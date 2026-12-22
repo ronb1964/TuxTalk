@@ -3,7 +3,7 @@ the rest before it's typed (TuxTalk Labs, with voice editing on). These pin
 which endings count as a tone and what the AI's rewrite must keep."""
 import pytest
 
-from tuxtalk.voice_edit_rules import restyle_keeps_facts, tone_at_end
+from tuxtalk.commands.voice_edit_rules import restyle_keeps_facts, tone_at_end
 
 
 @pytest.mark.parametrize("raw, message, instruction", [
@@ -115,8 +115,8 @@ def dictate(monkeypatch):
     returns what was typed, pressed and shown, in order."""
     import numpy as np
 
-    from tuxtalk import (delivery, dictation_text, engine, focused_window, notices, pipeline,
-                         voice_commands, voice_edit)
+    from tuxtalk import delivery, dictation_text, engine, focused_window, notices, pipeline
+    from tuxtalk.commands import voice_commands, voice_edit
     from tuxtalk import live_settings as live
     from tuxtalk import recording_state as rs
 
@@ -251,7 +251,7 @@ def test_type_at_pause_presses_a_key_said_after_the_tone_once_it_is_changed(
         dictate, monkeypatch, changed, pressed):
     """"..., make that formal, press enter": the Enter was dropped without a
     word. It's the user's own, so it goes once the recording is changed."""
-    from tuxtalk import voice_edit
+    from tuxtalk.commands import voice_edit
     edits = []
     monkeypatch.setattr(voice_edit, "edit_last_dictation",
                         lambda instruction, *a: edits.append(instruction) or changed)
@@ -395,7 +395,8 @@ def test_a_tone_on_text_already_typed_gets_the_same_check(answer, kept, monkeypa
     """Type at pause and a tone said alone change the text on screen through
     voice editing's own path, which once took any answer."""
     from tuxtalk import live_settings as live
-    from tuxtalk import notices, voice_edit
+    from tuxtalk import notices
+    from tuxtalk.commands import voice_edit
     problems = []
     monkeypatch.setattr(live, "ai_engine", _FakeAI(answer))
     monkeypatch.setattr(live, "swiss_spelling", False)

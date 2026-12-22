@@ -201,7 +201,8 @@ def test_long_enough_to_read():
 
 
 def test_the_label_says_it_short_and_the_notification_in_full(monkeypatch):
-    from tuxtalk import edit_notices, screen_message
+    from tuxtalk.commands import edit_notices
+    from tuxtalk import screen_message
     shown, notified = [], []
     monkeypatch.setattr(screen_message, "show_over_active_window", shown.append)
     monkeypatch.setattr("tuxtalk.notify.notify", lambda title, msg: notified.append(msg))

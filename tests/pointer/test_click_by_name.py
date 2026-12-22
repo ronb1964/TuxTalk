@@ -10,8 +10,8 @@ from types import SimpleNamespace
 import pytest
 from gi.repository import Gio, GLib
 
-from tuxtalk import (atspi_helper, command_phrases, focused_window, gtk_loop, keyboard_output,
-                     notices, voice_actions)
+from tuxtalk import atspi_helper, focused_window, gtk_loop, keyboard_output, notices
+from tuxtalk.commands import command_phrases, voice_actions
 from tuxtalk.pointer import click_by_name, click_match, click_numbers, click_targets
 from tuxtalk import output_backends
 from tuxtalk import recording_state as rs

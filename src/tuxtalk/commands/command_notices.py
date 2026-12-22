@@ -6,10 +6,10 @@ was, the log line and the ready beep, with a short label where the result
 isn't seen on the screen."""
 from tuxtalk.apps import app_focus
 from tuxtalk.audio import beeps
-from . import desktop_detect, notices, screen_message
-from .i18n import ntr, tr
-from .logger import setup_logger
-from .modifier_hotkeys import HELD_LIMIT_S
+from tuxtalk import desktop_detect, notices, screen_message
+from tuxtalk.i18n import ntr, tr
+from tuxtalk.logger import setup_logger
+from tuxtalk.modifier_hotkeys import HELD_LIMIT_S
 
 logger = setup_logger(__name__)
 

@@ -254,7 +254,7 @@ def test_a_question_sent_with_press_enter_gets_its_question_mark(pipeline, monke
 
 
 def test_undo_said_mid_sentence_forgets_the_words_it_took_away(pipeline, monkeypatch):
-    from tuxtalk import voice_commands
+    from tuxtalk.commands import voice_commands
     texts, typed = pipeline
     monkeypatch.setattr(voice_commands, "handle_undo", lambda raw, *a: raw == "undo that")
     texts.extend(["don't you think", "undo that"])

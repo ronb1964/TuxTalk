@@ -12,7 +12,8 @@ import pytest
 from voice_edit_rig import fake_edit_world
 
 from tuxtalk import clipboard as cb
-from tuxtalk import atspi_helper, focused_window, keyboard_output, output_backends, voice_edit
+from tuxtalk import atspi_helper, focused_window, keyboard_output, output_backends
+from tuxtalk.commands import voice_edit
 from tuxtalk import recording_state as rs
 
 PARAGRAPH = ("Okay, this is another little dictation. It's going to be a new "
@@ -185,7 +186,7 @@ def selected_by(keys, line):
 def test_after_a_save_select_that_selects_the_dictation(kwrite, monkeypatch, dictated, line):
     """KWrite takes the spaces after a dictation off when it saves; still
     counted, "select that" selected the space before it and left the period."""
-    from tuxtalk import voice_navigation as nav
+    from tuxtalk.commands import voice_navigation as nav
     monkeypatch.setattr(rs.state, "last_inserted_text", dictated)
     kwrite["board"].selected = line + "\n"
     assert copy_in(KWRITE) is None
@@ -296,7 +297,7 @@ def test_after_edit_that_kwrite_isnt_asked(kwrite, monkeypatch):
     ids=["the space taken off", "one of two left", "a tab now a space", "not saved"])
 def test_with_nothing_selected_after_a_save_select_that_still_selects_the_dictation(
         kwrite, monkeypatch, dictated, line):
-    from tuxtalk import voice_navigation as nav
+    from tuxtalk.commands import voice_navigation as nav
     kwrite["selected"] = False
     monkeypatch.setattr(rs.state, "last_inserted_text", dictated)
     monkeypatch.setattr(keyboard_output, "text_around_cursor", lambda cancelled: (line, ""))

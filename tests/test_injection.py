@@ -17,7 +17,7 @@ import pytest
 
 from tuxtalk import focused_window
 from tuxtalk import delivery
-from tuxtalk import voice_commands
+from tuxtalk.commands import voice_commands
 from tuxtalk import keyboard_layout
 from tuxtalk import keyboard_output
 from tuxtalk import live_settings as live

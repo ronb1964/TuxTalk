@@ -1,4 +1,4 @@
-"""Volume up, volume down, mute and unmute by voice (sound_control.py), with
+"""Volume up, volume down, mute and unmute by voice (commands/sound_control.py), with
 stand-ins for wpctl and pactl: no test touches the real volume."""
 import shutil
 import subprocess
@@ -8,8 +8,8 @@ import pytest
 from conftest import esc
 from sound_fakes import FakePactl
 from tuxtalk.sound import audio_duck
-from tuxtalk import sound_control
-from tuxtalk.command_phrases import SoundRequest
+from tuxtalk.commands import sound_control
+from tuxtalk.commands.command_phrases import SoundRequest
 
 SINK = "@DEFAULT_SINK@"
 AUDIO_SINK = "@DEFAULT_AUDIO_SINK@"

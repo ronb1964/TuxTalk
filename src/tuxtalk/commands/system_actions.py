@@ -1,5 +1,5 @@
 """System voice commands (TuxTalk Labs): lock the screen, "what can I say" and
-screenshots (screenshot.py).
+screenshots (commands/screenshot.py).
 
 The lock goes through the desktop's own lock screen, so its password
 applies and TuxTalk never handles one: through logind
@@ -26,9 +26,10 @@ from typing import NamedTuple
 from gi.repository import Gio, GLib
 
 from tuxtalk.audio import beeps
-from . import command_notices, desktop_detect, screenshot, tray_link
+from . import command_notices, screenshot
+from tuxtalk import desktop_detect, tray_link
 from .command_phrases import SystemRequest
-from .logger import FailureNotes, setup_logger
+from tuxtalk.logger import FailureNotes, setup_logger
 
 logger = setup_logger(__name__)
 # screen_locked's question, asked every few seconds: its failure is logged once.

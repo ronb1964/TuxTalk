@@ -67,7 +67,7 @@ numbers_language = "en"
 # understood too. See settings_schema.COMMAND_LANGUAGES.
 command_language = "en"
 
-# Select and move by voice (TuxTalk Labs, voice_navigation.py).
+# Select and move by voice (TuxTalk Labs, commands/voice_navigation.py).
 voice_navigation = False
 
 # Open apps by voice (TuxTalk Labs, apps/open_app.py); off in the Flatpak (_labs).
@@ -84,7 +84,7 @@ adapt_to_app = True
 no_final_period = False
 
 # Press Enter after every dictation, as if each ended with "press enter"
-# (key_commands.py).
+# (commands/key_commands.py).
 press_enter_after = False      # after send_countdown's wait
 # That wait in seconds, and the dictation key a tap of which holds it, as
 # its "Sending in 2 s. Tap F8 to hold it." label names it.

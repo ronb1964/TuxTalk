@@ -23,14 +23,14 @@ sending half a sentence can't be taken back (auto_send).
 import re
 
 from tuxtalk.text.french_marks import MOT_ALONE
-from .logger import setup_logger
+from tuxtalk.logger import setup_logger
 from tuxtalk.text.german_marks import WOERTLICH
 from tuxtalk.text.normalize import LITERAL_REPLACEMENTS
 from tuxtalk.text.russian_marks import SLOVO
 
 logger = setup_logger(__name__)
 
-# The keys these commands and select and move by voice (voice_navigation.py)
+# The keys these commands and select and move by voice (commands/voice_navigation.py)
 # press, by name, as Linux key codes: one table for both ways of typing
 # (keyboard_output.send_chords, libei_ctypes.press_chords). Letters aren't in it: their
 # keys depend on the keyboard layout.

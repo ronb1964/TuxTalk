@@ -16,10 +16,11 @@ import pytest
 from conftest import CHAT_WINDOW
 from desktop_fakes import set_desktop
 from tuxtalk.apps import app_finder, app_focus, running_programs
-from tuxtalk import compositor_ipc, desktop_actions, focused_window, tiling_windows, window_actions
+from tuxtalk import compositor_ipc, focused_window, tiling_windows
+from tuxtalk.commands import desktop_actions, window_actions
 from tuxtalk.apps.app_commands import OpenRequest
 from tuxtalk.apps.app_finder import AppEntry
-from tuxtalk.command_phrases import DesktopRequest, WindowRequest
+from tuxtalk.commands.command_phrases import DesktopRequest, WindowRequest
 
 FIREFOX = AppEntry("firefox.desktop", "Firefox", "Firefox", "Web Browser", "firefox", "")
 KWRITE = AppEntry("org.kde.kwrite.desktop", "KWrite", "KWrite", "Text Editor", "kwrite", "")

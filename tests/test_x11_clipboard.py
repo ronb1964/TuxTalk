@@ -753,7 +753,8 @@ def test_a_slow_x_server_cant_hold_a_voice_edit_past_its_limit(x11_only, monkeyp
     couldn't be used, and the user's copy still comes back. A shorter limit
     here, and each answer well inside READ_WAIT_S, so it's the limit for
     the whole that stops the edit, not one question given up on."""
-    from tuxtalk import notices, voice_edit
+    from tuxtalk import notices
+    from tuxtalk.commands import voice_edit
     monkeypatch.setattr(cb, "SELECTION_READ_S", 1.5)
     for name in ("_ask_owner", "_own_probe", "_look", "_request_text", "_request_probe"):
         monkeypatch.setattr(x11, name, _slowly(getattr(x11, name), x11.READ_WAIT_S * 0.6))

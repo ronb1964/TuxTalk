@@ -1,7 +1,7 @@
 """Mouse by voice's words: numbers and "click" only while a grid shows."""
 import pytest
 
-from tuxtalk import command_phrases
+from tuxtalk.commands import command_phrases
 from tuxtalk.pointer.click_phrases import ClickRequest
 from tuxtalk.pointer.mouse_phrases import MouseRequest
 

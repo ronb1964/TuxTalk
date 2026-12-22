@@ -326,7 +326,7 @@ def _take_stop_request(cfg, svc: ServiceState, now: float) -> None:
 
 def _end_recording_a_command_cancelled() -> None:
     """End the recording under way if a phrase of it was a voice command that
-    acted: the dictation worker cancelled its message (voice_actions.py), so
+    acted: the dictation worker cancelled its message (commands/voice_actions.py), so
     nothing more of it is typed, and this stops the microphone. Only that
     recording: one started since has a message of its own. No cancel beep and
     no notification: the ready beep said it worked."""

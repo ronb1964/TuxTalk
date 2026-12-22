@@ -121,7 +121,7 @@ class Settings:
     numbers_as_digits: bool = False
     # ...but a lone one to nine stays a word ("three cats", "25 chickens")
     numbers_small_as_words: bool = False
-    # TuxTalk Labs: "select the last sentence", "go to the end" (voice_navigation.py)
+    # TuxTalk Labs: "select the last sentence", "go to the end" (commands/voice_navigation.py)
     voice_navigation: bool = False
     # TuxTalk Labs: apps, windows, keys and the mouse by voice ("open Firefox",
     # "close window", "new tab", "mouse grid"); the name is from when it only opened apps

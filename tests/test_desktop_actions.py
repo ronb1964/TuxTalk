@@ -16,11 +16,11 @@ from conftest import esc
 from desktop_fakes import FakeShell
 from type_at_pause_rig import service_tick_runs
 from tuxtalk.apps import app_focus
-from tuxtalk import (command_notices, command_phrases, desktop_actions, kwin_desktop, notify,
-                     voice_actions)
+from tuxtalk.commands import command_notices, command_phrases, desktop_actions, voice_actions
+from tuxtalk import kwin_desktop, notify
 from tuxtalk import recording_state as rs
 from tuxtalk.audio.beeps import READY_BEEP
-from tuxtalk.command_phrases import DesktopRequest
+from tuxtalk.commands.command_phrases import DesktopRequest
 
 KWRITE_LOOK = ("org.kde.kwrite", ("tray", "1"))
 KONSOLE_LOOK = ("org.kde.konsole", ("tray", "2"))

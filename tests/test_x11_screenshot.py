@@ -1,4 +1,4 @@
-"""A screenshot from the X server (x11_screenshot.py), for X11 desktops with
+"""A screenshot from the X server (commands/x11_screenshot.py), for X11 desktops with
 no screenshot portal or tool (MATE). A fake display hands out the pixels in
 most tests; the last ones read a private Xvfb, with the stand-in window
 manager of desktop_fakes.py naming the focused window."""
@@ -9,7 +9,8 @@ import threading
 import pytest
 from gi.repository import GdkPixbuf
 
-from tuxtalk import x11_activate, x11_desktop, x11_screenshot
+from tuxtalk import x11_activate, x11_desktop
+from tuxtalk.commands import x11_screenshot
 from tuxtalk.xcb_ctypes import Image
 
 # Two pixels a row, blue-green-red-unused as the X server sends them: red,

@@ -34,7 +34,7 @@ CODE = ("src/tuxtalk/*", "gnome-extension/*")
 # Help's pages and examples, not its code, which is in help/ too.
 DOCS = ("CHANGELOG.md", "README.md", "docs/*.html", "io.github.ronb1964.TuxTalk.appdata.xml",
         "src/tuxtalk/help/pages/*", "src/tuxtalk/help/text.py",
-        "src/tuxtalk/help/help_pages.py", "src/tuxtalk/commands_reference.py")
+        "src/tuxtalk/help/help_pages.py", "src/tuxtalk/commands/reference.py")
 _DOCS_LINE = re.compile(r"^docs:[ \t]*(.*)$", re.IGNORECASE | re.MULTILINE)
 _NONE = re.compile(r"none\b[\s,:;-]*(.*)", re.IGNORECASE)
 

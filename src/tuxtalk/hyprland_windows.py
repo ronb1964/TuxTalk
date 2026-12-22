@@ -24,7 +24,7 @@ place of its own to centre in ("tiled").
 import json
 import os
 
-from .command_phrases import numbered_desktop_after
+from tuxtalk.commands.command_phrases import numbered_desktop_after
 from .compositor_ipc import Refused, hyprland_request, hyprland_text
 from .tiling_windows import is_apps
 

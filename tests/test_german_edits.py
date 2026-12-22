@@ -4,7 +4,7 @@ exactly, as "make this all caps" and "remove the commas" are, instead of
 going to the AI."""
 import pytest
 
-from tuxtalk.voice_edit_rules import formatting, is_delete, mechanical_edit
+from tuxtalk.commands.voice_edit_rules import formatting, is_delete, mechanical_edit
 
 TEXT = "eins, zwei Test\n    - drei"
 

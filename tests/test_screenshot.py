@@ -1,4 +1,4 @@
-"""Take a screenshot by voice (screenshot.py). A recorder stands in for every
+"""Take a screenshot by voice (commands/screenshot.py). A recorder stands in for every
 program run and the portal is a fake on the test's bus: no test takes a real
 screenshot."""
 import logging
@@ -9,7 +9,8 @@ from pathlib import Path
 import pytest
 
 from desktop_fakes import set_desktop
-from tuxtalk import screen_message, screenshot, ui_style
+from tuxtalk import screen_message, ui_style
+from tuxtalk.commands import screenshot
 
 
 class Tools:

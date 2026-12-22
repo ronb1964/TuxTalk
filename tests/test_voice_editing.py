@@ -103,7 +103,7 @@ def test_the_engine_has_room_for_a_selection(monkeypatch):
 
 from tuxtalk import config
 from tuxtalk import hotkeys
-from tuxtalk import voice_edit
+from tuxtalk.commands import voice_edit
 from tuxtalk import focused_window
 from tuxtalk import notices
 from tuxtalk import delivery
@@ -428,7 +428,7 @@ def test_a_rewrite_kept_out_of_another_window_says_the_window_changed(edit_env, 
     Alt to come up, to an F8 user who never pressed either."""
     monkeypatch.setattr(delivery, "inject_text", lambda text, mode, **kw: "moved")
     run_edit()
-    from tuxtalk import edit_notices
+    from tuxtalk.commands import edit_notices
     assert edit_env["notices"] == [edit_notices.NOTICES["window_changed"]]
 
 
@@ -442,7 +442,7 @@ def test_a_selection_changed_while_the_ai_worked_is_left_alone(edit_env, monkeyp
         return answer(text, instruction, keep_lines=keep_lines)
     monkeypatch.setattr(edit_env["engine"], "edit", select_other_text_meanwhile)
     run_edit()
-    from tuxtalk import edit_notices
+    from tuxtalk.commands import edit_notices
     assert edit_env["typed"] == []
     assert edit_env["history"] == ["We completed the electrical work today."]
     assert edit_env["notices"] == [edit_notices.NOTICES["selection_changed"]]
@@ -452,7 +452,8 @@ def test_a_selection_changed_during_an_edit_done_in_code_doesnt_blame_the_ai(
         edit_env, monkeypatch):
     """"remove the commas" needs no AI, yet the notice for a selection
     changed meanwhile said "while the AI was working"."""
-    from tuxtalk import clipboard, edit_notices
+    from tuxtalk import clipboard
+    from tuxtalk.commands import edit_notices
     from tuxtalk import engine as speech_engine
     monkeypatch.setattr(speech_engine, "transcribe", lambda audio, lang: "remove the commas")
     edit_env["selection"]["text"] = "Eggs, milk, bread."
@@ -480,7 +481,7 @@ def test_a_selection_clicked_away_while_the_ai_worked_says_it_changed(edit_env, 
         return answer(text, instruction, keep_lines=keep_lines)
     monkeypatch.setattr(edit_env["engine"], "edit", click_away_meanwhile)
     run_edit()
-    from tuxtalk import edit_notices
+    from tuxtalk.commands import edit_notices
     assert edit_env["typed"] == []
     assert edit_env["history"] == ["We completed the electrical work today."]
     assert edit_env["notices"] == [edit_notices.NOTICES["selection_changed"]]
@@ -503,7 +504,7 @@ def test_a_case_or_indent_changed_meanwhile_is_left_alone(edit_env, monkeypatch,
 
 def test_a_selection_that_cant_be_read_again_says_so(edit_env, monkeypatch):
     """A failed second copy isn't a changed selection."""
-    from tuxtalk import edit_notices
+    from tuxtalk.commands import edit_notices
     answer = edit_env["engine"].edit
 
     def clipboard_gone(text, instruction, keep_lines):
@@ -1281,7 +1282,8 @@ def test_a_rewrite_goes_in_as_a_replacement_and_the_next_delivery_does_not(monke
     selection is left alone (GTK drops its selection when another program
     takes it: GNOME VMs typed the rewrite in front of the text); a delivery
     after it, even after one that failed, is an ordinary one again."""
-    from tuxtalk import delivery, voice_edit
+    from tuxtalk import delivery
+    from tuxtalk.commands import voice_edit
     seen = []
 
     def inject(text, mode, **_):

@@ -37,10 +37,10 @@
   "vocabulary.py::save_word": {
    "decisions": 16
   },
-  "voice_edit_rules.py::formatting": {
+  "commands/voice_edit_rules.py::formatting": {
    "decisions": 21
   },
-  "voice_edit_rules.py::mechanical_edit": {
+  "commands/voice_edit_rules.py::mechanical_edit": {
    "decisions": 18
   },
   "text/word_spelling.py::fix_spelling": {

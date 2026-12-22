@@ -121,7 +121,7 @@ def test_the_window_checks_skipped_before_the_extension_run_again_with_it():
     ("restore_window", "unmaximize"),
 ])
 def test_the_window_phrases_are_window_commands(phrase, action):
-    from tuxtalk import command_phrases
+    from tuxtalk.commands import command_phrases
     said = voices.load_phrases()[phrase]["say"]
     request = command_phrases.parse(said, navigation=True, actions=True)
     assert isinstance(request, command_phrases.WindowRequest)
@@ -131,7 +131,7 @@ def test_the_window_phrases_are_window_commands(phrase, action):
 def test_the_go_back_phrase_is_the_command_and_the_sentence_is_typed():
     """The VM says "Go back a page." for the command, and "Go back." among
     the sentences that must be typed."""
-    from tuxtalk import command_phrases
+    from tuxtalk.commands import command_phrases
     phrases = voices.load_phrases()
     command = command_phrases.parse(phrases["go_back"]["say"], navigation=True, actions=True)
     assert command == command_phrases.KeyRequest("go back")

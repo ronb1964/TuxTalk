@@ -1,4 +1,4 @@
-"""Ending a dictation with "press tab" presses the real Tab key (key_commands.py),
+"""Ending a dictation with "press tab" presses the real Tab key (commands/key_commands.py),
 except in Claude Desktop, where it types four spaces.
 
 Forms are filled one box at a time ("John, press tab"). A tab character at
@@ -15,7 +15,7 @@ from tuxtalk import engine
 from tuxtalk import keyboard_output
 from tuxtalk import output_backends
 from tuxtalk import recording_state as rs
-from tuxtalk.key_commands import split_key_command
+from tuxtalk.commands.key_commands import split_key_command
 from tuxtalk import live_settings as live
 from tuxtalk import delivery
 

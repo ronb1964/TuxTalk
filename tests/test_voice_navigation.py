@@ -2,13 +2,13 @@
 the keys each one presses."""
 import pytest
 
-from tuxtalk import voice_navigation as nav
+from tuxtalk.commands import voice_navigation as nav
 from tuxtalk import recording_state as rs
 from tuxtalk import live_settings as live
 from tuxtalk import keyboard_output
 from tuxtalk import output_backends
 from tuxtalk import notices
-from tuxtalk import voice_commands
+from tuxtalk.commands import voice_commands
 from tuxtalk import delivery
 from tuxtalk import focused_window
 
@@ -462,7 +462,7 @@ def test_the_last_paragraph_after_a_voice_edit_is_the_rewrites(dictation, monkey
     """#68: right after a voice edit, "select the last paragraph" selects the
     rewrite's last paragraph, pasted over a selection that a select command
     made (which forgot the dictation before it)."""
-    from tuxtalk import voice_edit
+    from tuxtalk.commands import voice_edit
     monkeypatch.setattr(live, "command_language", language)
     monkeypatch.setattr(focused_window, "is_password", lambda budget=None: False)
     monkeypatch.setattr(keyboard_output, "paste_text", lambda text: True)

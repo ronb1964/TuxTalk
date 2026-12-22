@@ -13,7 +13,8 @@ gi.require_version('Gtk', '3.0')
 from gi.repository import Gtk, GLib
 
 from . import cards, commands_cards
-from tuxtalk import commands_reference, languages, ui_style, window_fit
+from tuxtalk.commands import reference as commands_reference
+from tuxtalk import languages, ui_style, window_fit
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
 from tuxtalk.message_box import close_on_escape

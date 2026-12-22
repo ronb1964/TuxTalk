@@ -12,11 +12,12 @@ import time
 from typing import NamedTuple
 
 from tuxtalk.apps import app_finder, app_focus, app_launcher
-from . import command_notices, desktop_detect, focused_window
-from . import keyboard_layout, keyboard_output, output_backends, virtual_keyboard
+from . import command_notices
+from tuxtalk import desktop_detect, focused_window
+from tuxtalk import keyboard_layout, keyboard_output, output_backends, virtual_keyboard
 from tuxtalk.apps.app_finder import AppEntry
 from .command_phrases import AddressRequest, SearchRequest
-from .window_classes import is_browser_class
+from tuxtalk.window_classes import is_browser_class
 
 BROWSER_WAIT_S = 10.0     # how long a browser brought forward may take to have the focus
 BROWSER_START_WAIT_S = 20.0   # and one that had to start: a first start on a slow disk

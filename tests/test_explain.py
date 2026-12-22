@@ -4,7 +4,8 @@ explain this again"; then the short label alone. The label made little sense
 on its own, and the notification was gone before it could be read."""
 import pytest
 
-from tuxtalk import edit_notices, explain
+from tuxtalk.commands import edit_notices
+from tuxtalk import explain
 from tuxtalk import notices
 
 # The real open_window, before the suite's stand-in replaces it (conftest).

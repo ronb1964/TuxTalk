@@ -590,7 +590,7 @@ def said(watch, note, monkeypatch):
     """voice_commands.handle_remember on what was said, with the last
     dictation (watch) fixed in the window and no note on screen."""
     from tuxtalk import live_settings as live
-    from tuxtalk import voice_commands
+    from tuxtalk.commands import voice_commands
     monkeypatch.setattr(live, "command_language", "en")
     monkeypatch.setattr(note.module._note, "current", None)
     return lambda words: voice_commands.handle_remember(words, beeps_on=False)

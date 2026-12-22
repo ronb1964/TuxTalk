@@ -1,4 +1,4 @@
-"""Voice edits that don't go to the AI (voice_edit_rules.py).
+"""Voice edits that don't go to the AI (commands/voice_edit_rules.py).
 
 The 1.5B model is unreliable at exact jobs: on two selected lines "Testing one,
 two, three, four." / "Testing one, two, three." it wrote "DRYWALL ScreWz" for
@@ -9,7 +9,7 @@ are done in code; formatting is the app's own shortcut, or an honest "can't".
 import pytest
 
 from tuxtalk import keyboard_layout as kl
-from tuxtalk import voice_edit_rules as r
+from tuxtalk.commands import voice_edit_rules as r
 
 RON = "Testing one, two, three, four.\nTesting one, two, three."
 
@@ -286,7 +286,7 @@ def test_colour_and_point_words_about_the_wording_still_go_to_the_ai(said):
     ("remove the commas and delete it", ["remove the commas and delete it"]),
 ])
 def test_split_steps(said, steps):
-    from tuxtalk.voice_edit_rules import split_steps
+    from tuxtalk.commands.voice_edit_rules import split_steps
     assert split_steps(said) == steps
 
 
@@ -306,20 +306,20 @@ def test_split_steps(said, steps):
 def test_german_changes_said_together_are_made_one_after_the_other(said, steps):
     """They went to the AI whole, whose German isn't measured, and an exact
     change ("die Kommas entfernen") then wasn't made in code."""
-    from tuxtalk.voice_edit_rules import split_steps
+    from tuxtalk.commands.voice_edit_rules import split_steps
     assert split_steps(said, "de") == steps
 
 
 def test_english_changes_said_together_are_still_split_with_german_commands_on():
     """English is understood in every command language: with German on, an
     English instruction went to the AI whole, the commas with it."""
-    from tuxtalk.voice_edit_rules import split_steps
+    from tuxtalk.commands.voice_edit_rules import split_steps
     assert split_steps("make it formal and remove the commas", "de") == [
         "make it formal", "remove the commas"]
 
 
 def test_at_most_three_steps():
-    from tuxtalk.voice_edit_rules import split_steps
+    from tuxtalk.commands.voice_edit_rules import split_steps
     said = "make it formal and remove the commas and add a title and make it all caps"
     assert split_steps(said) == [said]
 

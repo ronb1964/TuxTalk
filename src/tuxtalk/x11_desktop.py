@@ -24,7 +24,7 @@ import threading
 import time
 
 from . import desktop_detect, x11_activate
-from .command_phrases import DESKTOP_STEPS
+from tuxtalk.commands.command_phrases import DESKTOP_STEPS
 from .logger import setup_logger
 from .window_geometry import overlap
 

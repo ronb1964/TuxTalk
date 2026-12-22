@@ -22,7 +22,7 @@ place of its own to centre in ("tiled").
 import json
 import os
 
-from .command_phrases import DESKTOP_STEPS, numbered_desktop_after
+from tuxtalk.commands.command_phrases import DESKTOP_STEPS, numbered_desktop_after
 from .compositor_ipc import (I3_GET_OUTPUTS, I3_GET_TREE, I3_GET_WORKSPACES, i3_request,
                              sway_command)
 from .tiling_windows import is_apps

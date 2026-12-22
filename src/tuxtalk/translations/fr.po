@@ -183,464 +183,464 @@ msgstr "Test terminé : aucune pause trouvée, tout aurait donc été écrit à
 msgid "Test stopped. It didn't hear you talk."
 msgstr "Test arrêté. Il ne vous a pas entendu parler."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Doesn't apply in a terminal"
 msgstr "Sans effet dans un terminal"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "This key doesn't apply in a terminal. Use the terminal's own keys."
 msgstr "Cette touche est sans effet dans un terminal. Utilisez les touches du terminal."
 
-#: command_notices.py
+#: commands/command_notices.py
 #, python-brace-format
 msgid "{app} has no open window"
 msgstr "{app} n'a aucune fenêtre ouverte"
 
-#: command_notices.py
+#: commands/command_notices.py
 #, python-brace-format
 msgid "There's no {app} window open to do that to. Open one, then try again."
 msgstr "Aucune fenêtre de {app} n'est ouverte pour faire cela. Ouvrez-en une, puis réessayez."
 
-#: command_notices.py
+#: commands/command_notices.py
 #, python-brace-format
 msgid "{app} isn't open"
 msgstr "{app} n'est pas ouvert"
 
-#: command_notices.py
+#: commands/command_notices.py
 #, python-brace-format
 msgid "There is no {app} running to do that to. Say \"open {app}\" first."
 msgstr "Aucun {app} ne tourne pour faire cela. Dites d'abord « open {app} »."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Can't close windows on this desktop"
 msgstr "Impossible de fermer des fenêtres sur ce bureau"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "This desktop doesn't let TuxTalk close a window. Close it yourself."
 msgstr "Ce bureau ne laisse pas TuxTalk fermer une fenêtre. Fermez-la vous-même."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Can't switch windows on this desktop"
 msgstr "Impossible de changer de fenêtre sur ce bureau"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "This desktop doesn't let TuxTalk bring another window forward. Click the window you want."
 msgstr "Ce bureau ne laisse pas TuxTalk mettre une autre fenêtre au premier plan. Cliquez sur la fenêtre voulue."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Can't minimize here"
 msgstr "Impossible de réduire ici"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "This desktop doesn't let TuxTalk minimize a window. Use your desktop's own keys."
 msgstr "Ce bureau ne laisse pas TuxTalk réduire une fenêtre. Utilisez les touches de votre bureau."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Can't minimize or maximize here"
 msgstr "Impossible de réduire ou d'agrandir ici"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "This desktop doesn't let TuxTalk change a window's size. Use the window's own buttons or your desktop's keys."
 msgstr "Ce bureau ne laisse pas TuxTalk changer la taille d'une fenêtre. Utilisez les boutons de la fenêtre ou les touches de votre bureau."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Couldn't tell which window"
 msgstr "Fenêtre inconnue"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "TuxTalk couldn't tell which window has the focus, so it did nothing. Click the window and try again."
 msgstr "TuxTalk n'a pas pu savoir quelle fenêtre a le focus, il n'a donc rien fait. Cliquez sur la fenêtre et réessayez."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "TuxTalk couldn't tell which window has the focus, so it did nothing. Turn on the TuxTalk GNOME extension, or click the window and try again."
 msgstr "TuxTalk n'a pas pu savoir quelle fenêtre a le focus, il n'a donc rien fait. Activez l'extension GNOME de TuxTalk, ou cliquez sur la fenêtre et réessayez."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Log out and back in for this"
 msgstr "Déconnectez-vous et reconnectez-vous pour cela"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "This needs the newer TuxTalk GNOME extension. Log out and back in once, then try again."
 msgstr "Cela demande la nouvelle extension GNOME de TuxTalk. Déconnectez-vous et reconnectez-vous une fois, puis réessayez."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "No web browser is set up"
 msgstr "Aucun navigateur web configuré"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "TuxTalk found no web browser to search with. Set a default browser in your desktop's settings."
 msgstr "TuxTalk n'a trouvé aucun navigateur pour chercher. Choisissez un navigateur par défaut dans les réglages de votre bureau."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Two copies of your browser"
 msgstr "Deux copies de votre navigateur"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Two copies of your default browser are installed, and TuxTalk can't tell their windows apart, so nothing was searched. Bring the one you want to the front, then say it again."
 msgstr "Deux copies de votre navigateur par défaut sont installées, et TuxTalk ne distingue pas leurs fenêtres, donc rien n'a été cherché. Mettez celle que vous voulez au premier plan, puis redites-le."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Your browser didn't start"
 msgstr "Votre navigateur n'a pas démarré"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Your browser didn't start, so nothing was searched. Try opening it yourself."
 msgstr "Votre navigateur n'a pas démarré, donc rien n'a été cherché. Essayez de l'ouvrir vous-même."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "The browser didn't come forward"
 msgstr "Le navigateur n'est pas passé au premier plan"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Nothing was searched. Bring your browser to the front, then say it again."
 msgstr "Rien n'a été cherché. Mettez votre navigateur au premier plan, puis redites-le."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Couldn't open that address"
 msgstr "Impossible d'ouvrir cette adresse"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "TuxTalk couldn't hand the address to your browser. Try typing it there."
 msgstr "TuxTalk n'a pas pu passer l'adresse à votre navigateur. Essayez de la taper dedans."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Can't move windows on this desktop"
 msgstr "Impossible de déplacer des fenêtres sur ce bureau"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "This desktop doesn't let TuxTalk snap or move a window. Drag it, or use the desktop's own keys."
 msgstr "Ce bureau ne laisse pas TuxTalk ancrer ou déplacer une fenêtre. Faites-la glisser, ou utilisez les touches du bureau."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Can't switch desktops here"
 msgstr "Impossible de changer de bureau ici"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "This desktop doesn't let TuxTalk show the desktop or switch desktops. Use the desktop's own keys."
 msgstr "Ce bureau ne laisse pas TuxTalk afficher le bureau ou changer de bureau. Utilisez les touches du bureau."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Only a floating window can be centered"
 msgstr "Seule une fenêtre flottante peut être centrée"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "This window is tiled, so it has no place of its own to center in. Make it float with your desktop's own keys, then say it again."
 msgstr "Cette fenêtre est en mosaïque, elle n'a donc pas de place à elle où se centrer. Rendez-la flottante avec les touches de votre bureau, puis redites-le."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "No window overview here"
 msgstr "Pas de vue d'ensemble des fenêtres ici"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "This desktop has no overview of all windows that TuxTalk can open. Try Alt+Tab."
 msgstr "Ce bureau n'a pas de vue d'ensemble des fenêtres que TuxTalk puisse ouvrir. Essayez Alt+Tab."
 
-#: command_notices.py
+#: commands/command_notices.py
 #, python-brace-format
 msgid "There's no desktop {number}"
 msgstr "Il n'y a pas de bureau {number}"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "This computer has fewer desktops than that. Say a smaller number, or add desktops in your desktop's settings."
 msgstr "Cet ordinateur a moins de bureaux que cela. Dites un nombre plus petit, ou ajoutez des bureaux dans les réglages de votre bureau."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "There's only one desktop"
 msgstr "Il n'y a qu'un bureau"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "This computer has one desktop, so there's nowhere to go. Add desktops in your desktop's settings."
 msgstr "Cet ordinateur n'a qu'un bureau, il n'y a donc nulle part où aller. Ajoutez des bureaux dans les réglages de votre bureau."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "No desktop that way"
 msgstr "Pas de bureau de ce côté"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "You're on the last desktop that way. Say \"next desktop\" or \"previous desktop\" for the other way."
 msgstr "Vous êtes sur le dernier bureau de ce côté. Dites « next desktop » ou « previous desktop » pour l'autre sens."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "There's only one screen"
 msgstr "Il n'y a qu'un écran"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "TuxTalk sees one screen here, so the window stays where it is."
 msgstr "TuxTalk voit un seul écran ici, la fenêtre reste donc où elle est."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "The desktop didn't answer"
 msgstr "Le bureau n'a pas répondu"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "The desktop didn't answer in time. It may still have done it: look before you say it again."
 msgstr "Le bureau n'a pas répondu à temps. Il l'a peut-être fait quand même : regardez avant de le redire."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "The desktop said no"
 msgstr "Le bureau a refusé"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "The desktop refused to do that, so nothing changed."
 msgstr "Le bureau a refusé de le faire, donc rien n'a changé."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Couldn't change the volume"
 msgstr "Impossible de changer le volume"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "TuxTalk couldn't reach the sound system (PipeWire or PulseAudio). Use your desktop's volume control."
 msgstr "TuxTalk n'a pas pu joindre le système audio (PipeWire ou PulseAudio). Utilisez le réglage du volume de votre bureau."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "No music player to control"
 msgstr "Aucun lecteur de musique à piloter"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "TuxTalk found no music or video player it can control. Start one, then try again."
 msgstr "TuxTalk n'a trouvé aucun lecteur de musique ou de vidéo qu'il sache piloter. Lancez-en un, puis réessayez."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "No music is playing"
 msgstr "Aucune musique ne joue"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Nothing is playing, so there was nothing to pause."
 msgstr "Rien ne joue, il n'y avait donc rien à mettre en pause."
 
-#: command_notices.py
+#: commands/command_notices.py
 #, python-brace-format
 msgid "Several players paused: {players}"
 msgstr "Plusieurs lecteurs en pause : {players}"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "More than one player is paused, so TuxTalk didn't pick one. Start the one you want yourself."
 msgstr "Plus d'un lecteur est en pause, TuxTalk n'en a donc choisi aucun. Lancez vous-même celui que vous voulez."
 
-#: command_notices.py
+#: commands/command_notices.py
 #, python-brace-format
 msgid "Several players playing: {players}"
 msgstr "Plusieurs lecteurs en lecture : {players}"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "More than one player is playing, so TuxTalk didn't pick one. Pause the others, then try again."
 msgstr "Plus d'un lecteur joue, TuxTalk n'en a donc choisi aucun. Mettez les autres en pause, puis réessayez."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "The music player didn't answer"
 msgstr "Le lecteur de musique n'a pas répondu"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "TuxTalk asked the player, but it didn't answer in time. Try again in a moment."
 msgstr "TuxTalk a demandé au lecteur, mais il n'a pas répondu à temps. Réessayez dans un instant."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Couldn't show the voice commands"
 msgstr "Impossible d'afficher les commandes vocales"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "TuxTalk's tray didn't answer. Open Voice Commands from the TuxTalk menu, or see Help, Commands."
 msgstr "L'icône de TuxTalk n'a pas répondu. Ouvrez Commandes vocales depuis le menu de TuxTalk, ou voyez Aide, Commandes."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Couldn't lock the screen"
 msgstr "Impossible de verrouiller l'écran"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "The computer didn't take the request to lock. Lock it from your desktop's menu."
 msgstr "L'ordinateur n'a pas accepté la demande de verrouillage. Verrouillez-le depuis le menu de votre bureau."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Lock not confirmed"
 msgstr "Verrouillage non confirmé"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "TuxTalk asked the computer to lock but couldn't confirm it did. Check the screen before you walk away."
 msgstr "TuxTalk a demandé à l'ordinateur de se verrouiller mais n'a pas pu le confirmer. Vérifiez l'écran avant de partir."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Couldn't take a screenshot"
 msgstr "Impossible de faire une capture d'écran"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "TuxTalk found no way to take a screenshot on this desktop. Use your desktop's screenshot tool, often the Print Screen key."
 msgstr "TuxTalk n'a trouvé aucun moyen de faire une capture d'écran sur ce bureau. Utilisez l'outil de capture de votre bureau, souvent la touche Impr. écran."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Screenshot not confirmed"
 msgstr "Capture d'écran non confirmée"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "TuxTalk asked for a screenshot, but didn't hear back. It may still be saved where your desktop keeps screenshots."
 msgstr "TuxTalk a demandé une capture d'écran, sans réponse. Elle est peut-être quand même enregistrée là où votre bureau range les captures."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Screenshot cancelled"
 msgstr "Capture d'écran annulée"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "The screenshot was cancelled, so nothing was saved."
 msgstr "La capture d'écran a été annulée, rien n'a donc été enregistré."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Screenshot tool already open"
 msgstr "Outil de capture déjà ouvert"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Choose the window in the screenshot tool that's open, or press Escape there."
 msgstr "Choisissez la fenêtre dans l'outil de capture déjà ouvert, ou appuyez sur Échap dedans."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Can't take just the window here"
 msgstr "Impossible de capturer seulement la fenêtre ici"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "This desktop can't take a screenshot of one window. Say \"take a screenshot\" for the whole screen."
 msgstr "Ce bureau ne sait pas capturer une seule fenêtre. Dites « take a screenshot » pour tout l'écran."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "The mouse grid needs X (XWayland) here"
 msgstr "La grille de souris demande X (XWayland) ici"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "This desktop has no X display for TuxTalk to draw the grid on. \"Left click\" and \"right click\" still click where the pointer is."
 msgstr "Ce bureau n'a pas d'affichage X où TuxTalk puisse dessiner la grille. « Left click » et « right click » cliquent toujours là où est le pointeur."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "The mouse grid needs see-through windows here"
 msgstr "La grille de souris demande des fenêtres transparentes ici"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "This desktop isn't drawing windows see-through (compositing is off), so the grid would hide the screen. Turn compositing on in the desktop's settings. \"Left click\" and \"right click\" still click where the pointer is."
 msgstr "Ce bureau n'affiche pas de fenêtres transparentes (la composition est désactivée), donc la grille cacherait l'écran. Activez la composition dans les réglages du bureau. « Left click » et « right click » cliquent toujours là où est le pointeur."
 
-#: command_notices.py
+#: commands/command_notices.py
 #, python-brace-format
 msgid "No cell {number} here"
 msgstr "Pas de case {number} ici"
 
-#: command_notices.py
+#: commands/command_notices.py
 #, python-brace-format
 msgid "The grid has no cell {number}. Say one of the numbers on the screen."
 msgstr "La grille n'a pas de case {number}. Dites un des numéros affichés."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Say a number first"
 msgstr "Dites d'abord un numéro"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "There's more than one screen, so say the number of a cell, or \"click\" and the number."
 msgstr "Il y a plus d'un écran : dites le numéro d'une case, ou « click » et le numéro."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Say the number of a part first, then \"left\", \"right\", \"up\" or \"down\" to move the dot."
 msgstr "Dites d'abord le numéro d'une partie, puis « left », « right », « up » ou « down » pour déplacer le point."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "That's as small as it goes"
 msgstr "C'est le plus petit possible"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "The cells can't get any smaller. Say \"click\" to click the middle, or \"click\" and a number."
 msgstr "Les cases ne peuvent pas être plus petites. Dites « click » pour cliquer au milieu, ou « click » et un numéro."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Can't place the pointer exactly on this screen setup"
 msgstr "Impossible de placer le pointeur exactement avec cette configuration d'écrans"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "TuxTalk couldn't put the pointer exactly on that spot, so it didn't click. Use the mouse for this one."
 msgstr "TuxTalk n'a pas pu placer le pointeur exactement à cet endroit, il n'a donc pas cliqué. Utilisez la souris pour celui-ci."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Not clicked: the desktop is still zoomed in"
 msgstr "Pas cliqué : le bureau est encore zoomé"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "TuxTalk couldn't put the desktop's zoom back, and a click would land where you can't see it. Zoom out with your desktop's own zoom keys, then say it again."
 msgstr "TuxTalk n'a pas pu remettre le zoom du bureau, et un clic tomberait là où vous ne voyez pas. Dézoomez avec les touches de zoom de votre bureau, puis redites-le."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Not clicked: a dictation key stayed down"
 msgstr "Pas cliqué : une touche de dictée est restée enfoncée"
 
-#: command_notices.py
+#: commands/command_notices.py
 #, python-brace-format
 msgid "Your dictation key read as held down for {seconds} second, and the click would have been a Ctrl or Alt click. Let go of the key and say it again."
 msgid_plural "Your dictation key read as held down for {seconds} seconds, and the click would have been a Ctrl or Alt click. Let go of the key and say it again."
 msgstr[0] "Votre touche de dictée semblait enfoncée depuis {seconds} seconde, et le clic aurait été un clic avec Ctrl ou Alt. Relâchez la touche et redites-le."
 msgstr[1] "Votre touche de dictée semblait enfoncée depuis {seconds} secondes, et le clic aurait été un clic avec Ctrl ou Alt. Relâchez la touche et redites-le."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "The mouse didn't work this time"
 msgstr "La souris n'a pas marché cette fois"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "TuxTalk's virtual pointer didn't move or click. Say it again; if it keeps happening, open Preferences, System, Show system check."
 msgstr "Le pointeur virtuel de TuxTalk n'a ni bougé ni cliqué. Redites-le ; si cela se reproduit, ouvrez Préférences, Système, Afficher la vérification du système."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Can't see this window's buttons"
 msgstr "Impossible de voir les boutons de cette fenêtre"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "This window doesn't tell TuxTalk what's in it, so nothing was clicked. Say \"mouse grid\" to click with the grid instead."
 msgstr "Cette fenêtre ne dit pas à TuxTalk ce qu'elle contient, donc rien n'a été cliqué. Dites « mouse grid » pour cliquer avec la grille."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Nothing to click here"
 msgstr "Rien à cliquer ici"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "TuxTalk found nothing it can click in this window. Say \"mouse grid\" to click with the grid instead."
 msgstr "TuxTalk n'a rien trouvé à cliquer dans cette fenêtre. Dites « mouse grid » pour cliquer avec la grille."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Numbers need X (XWayland) here"
 msgstr "Les numéros demandent X (XWayland) ici"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "This desktop has no X display for TuxTalk to draw the numbers on. \"Click\" and a name still work."
 msgstr "Ce bureau n'a pas d'affichage X où TuxTalk puisse dessiner les numéros. « Click » et un nom marchent toujours."
 
-#: command_notices.py
+#: commands/command_notices.py
 #, python-brace-format
 msgid "No number {number} here"
 msgstr "Pas de numéro {number} ici"
 
-#: command_notices.py
+#: commands/command_notices.py
 #, python-brace-format
 msgid "There's no number {number} on the screen. Say one of the numbers shown, or \"hide numbers\"."
 msgstr "Il n'y a pas de numéro {number} à l'écran. Dites un des numéros affichés, ou « hide numbers »."
 
-#: command_notices.py
+#: commands/command_notices.py
 #, python-brace-format
 msgid "Couldn't click “{name}”"
 msgstr "Impossible de cliquer sur « {name} »"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "The window didn't take the click. Say \"mouse grid\" to click with the grid instead."
 msgstr "La fenêtre n'a pas pris le clic. Dites « mouse grid » pour cliquer avec la grille."
 
-#: command_notices.py
+#: commands/command_notices.py
 #, python-brace-format
 msgid "Volume {percent}%"
 msgstr "Volume {percent} %"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Sound muted"
 msgstr "Son coupé"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Sound on"
 msgstr "Son remis"
 
-#: command_notices.py
+#: commands/command_notices.py
 #, python-brace-format
 msgid "Screenshot saved in {folder}"
 msgstr "Capture d'écran enregistrée dans {folder}"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Screenshot saved"
 msgstr "Capture d'écran enregistrée"
 
@@ -663,604 +663,604 @@ msgstr "{title}, demande Labs : {box}"
 msgid "Usage Examples"
 msgstr "Exemples"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "Voice editing"
 msgstr "Modifier à la voix"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "Select and move by voice"
 msgstr "Sélectionner et se déplacer à la voix"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "Apps, windows, keys and the mouse by voice"
 msgstr "Applications, fenêtres, touches et souris à la voix"
 
-#: commands_reference.py tray/menu_window.py prefs/prefs.py
+#: commands/reference.py tray/menu_window.py prefs/prefs.py
 msgid "Dictation"
 msgstr "Dictée"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "Editing"
 msgstr "Modifier"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "Fixing"
 msgstr "Corriger"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "Apps and Windows"
 msgstr "Applications et fenêtres"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "Keys and Web"
 msgstr "Touches et web"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "Sound and System"
 msgstr "Son et système"
 
-#: commands_reference.py
+#: commands/reference.py
 #, python-brace-format
 msgid "a no-break space and {mark}, as French writes it"
 msgstr "une espace insécable et {mark}, comme l'écrit le français"
 
-#: commands_reference.py
+#: commands/reference.py
 #, python-brace-format
 msgid "\"{own}\" (not {instead}); the English ways type \"{word}\""
 msgstr "« {own} » (pas {instead}) ; les formes anglaises écrivent « {word} »"
 
-#: commands_reference.py
+#: commands/reference.py
 #, python-brace-format
 msgid "\"{word}\" (not {result})"
 msgstr "« {word} » (pas {result})"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "Punctuation"
 msgstr "Ponctuation"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "Said on its own it goes on the end of what's there: \"Is it ready?\" then a period said alone makes \"Is it ready.\"; an exclamation mark after a question mark makes \"?!\""
 msgstr "Dit seul, il s'ajoute à la fin de ce qui est là : « Is it ready? » puis un point dit seul donne « Is it ready. » ; un point d'exclamation après un point d'interrogation donne « ?! »"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "quotes around what's between: quote hi quote → “hi”"
 msgstr "des guillemets autour de ce qui est entre : quote hi quote → “hi”"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "Said as a word (\"a quote for the job\", \"to quote him\") it stays the word; a lone one otherwise is a plain \""
 msgstr "Dit comme un mot (« a quote for the job », « to quote him »), il reste le mot ; sinon, un seul donne un simple \""
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "quotes around what's between, in English only: in German, <b>Anführungszeichen auf</b> … <b>Anführungszeichen zu</b>"
 msgstr "des guillemets autour de ce qui est entre, en anglais seulement : en allemand, <b>Anführungszeichen auf</b> … <b>Anführungszeichen zu</b>"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "« and » around what's between, with a no-break space inside, as French writes it: quote hi quote → « hi »"
 msgstr "« et » autour de ce qui est entre, avec une espace insécable à l'intérieur, comme on l'écrit en français : quote hi quote → « hi »"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "„ and “ around what's between, as Bulgarian writes them: quote hi quote → „hi“"
 msgstr "„ et “ autour de ce qui est entre les deux, comme le bulgare les écrit : quote hi quote → „hi“"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "« and » around what's between, as Russian writes them: quote hi quote → «hi»"
 msgstr "« et » autour de ce qui est entre les deux, comme le russe les écrit, sans espace insécable : quote hi quote → «hi»"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "„ (“ when said in English)"
 msgstr "„ (“ quand c'est dit en anglais)"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "« and a no-break space, as French writes it"
 msgstr "« et une espace insécable, comme l'écrit le français"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "\"unquote\" and \"end quote\" with no quote open stay the words (\"the end quote\")"
 msgstr "« unquote » et « end quote » sans guillemet ouvert restent les mots (« the end quote »)"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "“ (German's closing quote; ” when said in English)"
 msgstr "“ (le guillemet fermant allemand ; ” quand c'est dit en anglais)"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "a no-break space and »"
 msgstr "une espace insécable et »"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "“next word”"
 msgstr "“mot suivant”"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "Just the next word: a quote unquote expert"
 msgstr "Seulement le mot suivant : a quote unquote expert"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "“next word”, in English only: German says „in Anführungszeichen“ in everyday speech, so say <b>Anführungszeichen auf</b> … <b>Anführungszeichen zu</b>"
 msgstr "“mot suivant”, en anglais seulement : l'allemand dit „in Anführungszeichen“ dans la langue de tous les jours, alors dites <b>Anführungszeichen auf</b> … <b>Anführungszeichen zu</b>"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "« next word », as French writes it"
 msgstr "« mot suivant », comme on l'écrit en français"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "„next word“, as Bulgarian writes it"
 msgstr "„mot suivant“, comme l'écrit le bulgare"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "«next word», as Russian writes it"
 msgstr "«mot suivant», comme l'écrit le russe"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "– (a space each side)"
 msgstr "– (une espace de chaque côté)"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "Brackets"
 msgstr "Parenthèses et crochets"
 
-#: commands_reference.py prefs/text.py
+#: commands/reference.py prefs/text.py
 msgid "Formatting"
 msgstr "Mise en forme"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "line break"
 msgstr "saut de ligne"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "a space in a terminal, where a line break would run the line"
 msgstr "une espace dans un terminal, où un saut de ligne lancerait la commande"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "double line break"
 msgstr "double saut de ligne"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "a space in a terminal"
 msgstr "une espace dans un terminal"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "period, then a double line break"
 msgstr "point, puis un double saut de ligne"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "period, then a line break"
 msgstr "point, puis un saut de ligne"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "tab character (just <b>tab</b> is the word)"
 msgstr "caractère de tabulation (<b>tab</b> seul est le mot)"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "tab character, in English only: mid-sentence „Tab drücken“ is everyday German („du könntest Tab drücken, um ...“)"
 msgstr "caractère de tabulation, en anglais seulement : au milieu d'une phrase, „Tab drücken“ est de l'allemand courant („du könntest Tab drücken, um ...“)"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "at the end: presses the Tab key, to the next box in a form (in Claude Desktop, four spaces)"
 msgstr "à la fin : appuie sur la touche Tab, vers la case suivante d'un formulaire (dans Claude Desktop, quatre espaces)"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "Help → Writing → Filling in a form has the steps"
 msgstr "Aide → Écrire → Remplir un formulaire donne les étapes"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "three spaces"
 msgstr "trois espaces"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "three spaces, in English only: German's „weicher Zeilenumbruch“ is a line break here, as in a word processor"
 msgstr "trois espaces, en anglais seulement : „weicher Zeilenumbruch“ en allemand est ici un saut de ligne, comme dans un traitement de texte"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "at the end: types it, then presses Enter"
 msgstr "à la fin : l'écrit, puis appuie sur Entrée"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "It sends a chat message or runs a command. <b>literal press enter</b> types the words"
 msgstr "Cela envoie un message de discussion ou lance une commande. <b>literal press enter</b> écrit les mots"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "Literal Words"
 msgstr "Mots tels quels"
 
-#: commands_reference.py
+#: commands/reference.py
 #, python-brace-format
 msgid "Say <b>literal</b> before a punctuation or line-break word to type the word itself: <b>literal comma</b> types \"comma\". It works with: {words}. Said with <b>the word</b> before it, the mark word is typed with \"the word\", as you said it: <b>I don't like the word comma</b> types \"I don't like the word comma.\" <b>literal</b> before a command from Select and Move, Apps and Windows, Keys and Web or Sound and System types its words too (<b>literal open Firefox</b>). With voice commands in German, <b>wörtlich</b> does the same at the start, after a pause or after a line break or dash: in the middle of a sentence it's the everyday word, so <b>Das meine ich wörtlich Ausrufezeichen</b> types \"Das meine ich wörtlich!\". Before <b>Enter drücken</b> or <b>Tab drücken</b> it never presses the key, wherever it's said; <b>das Wort Komma</b> types \"das Wort Komma\". In Spanish, <b>literal coma</b> types \"coma\", and <b>la palabra coma</b> types \"la palabra coma\"; in French, <b>mot virgule</b> types \"virgule\" (so does <b>literal virgule</b>), and <b>le mot virgule</b> types \"le mot virgule\". In Italian, Portuguese, Bulgarian and Russian, <b>literal</b> works the same, and <b>la parola</b>, <b>a palavra</b>, <b>думата</b> and <b>слово</b> are typed with the mark word, as Spanish's <b>la palabra</b> is."
 msgstr "Dites <b>literal</b> avant un mot de ponctuation ou de saut de ligne pour écrire le mot lui-même : <b>literal comma</b> écrit « comma ». Cela marche avec : {words}. Dit avec <b>the word</b> devant, le mot de ponctuation est écrit avec « the word », comme vous l'avez dit : <b>I don't like the word comma</b> écrit « I don't like the word comma. » <b>literal</b> devant une commande de Sélectionner et se déplacer, Applications et fenêtres, Touches et web ou Son et système écrit aussi ses mots (<b>literal open Firefox</b>). Avec les commandes vocales en allemand, <b>wörtlich</b> fait de même au début, après une pause, après un saut de ligne ou un tiret : au milieu d'une phrase, c'est le mot courant, donc <b>Das meine ich wörtlich Ausrufezeichen</b> écrit « Das meine ich wörtlich! ». Devant <b>Enter drücken</b> ou <b>Tab drücken</b>, il n'appuie jamais sur la touche, où qu'il soit dit ; <b>das Wort Komma</b> écrit « das Wort Komma ». En espagnol, <b>literal coma</b> écrit « coma », et <b>la palabra coma</b> écrit « la palabra coma » ; en français, <b>mot virgule</b> écrit « virgule » (tout comme <b>literal virgule</b>), et <b>le mot virgule</b> écrit « le mot virgule ». En italien, portugais, bulgare et russe, <b>literal</b> fonctionne de la même façon, et <b>la parola</b>, <b>a palavra</b>, <b>думата</b> et <b>слово</b> s'écrivent avec le mot du signe, comme <b>la palabra</b> en espagnol."
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "a tab character"
 msgstr "un caractère de tabulation"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "the Tab key"
 msgstr "la touche Tab"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "a line break"
 msgstr "un saut de ligne"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "Undo"
 msgstr "Annuler"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "delete the last word you dictated"
 msgstr "supprimer le dernier mot dicté"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "delete back to the previous sentence"
 msgstr "supprimer jusqu'à la phrase précédente"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "delete back to the last line break"
 msgstr "supprimer jusqu'au dernier saut de ligne"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "counted undo (1 to 10, in words or digits)"
 msgstr "annulation comptée (1 à 10, en lettres ou en chiffres)"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "Clear the Whole Box"
 msgstr "Vider toute la zone"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "empty the whole box, including text TuxTalk didn't type; in a terminal, the line you're typing"
 msgstr "vider toute la zone, y compris le texte que TuxTalk n'a pas écrit ; dans un terminal, la ligne en cours"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "It presses Ctrl+A then Backspace; in a terminal, Ctrl+E then Ctrl+U"
 msgstr "Il appuie sur Ctrl+A puis Retour arrière ; dans un terminal, Ctrl+E puis Ctrl+U"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "Fixing a Word"
 msgstr "Corriger un mot"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "open Fix a Word on what you just said, to teach TuxTalk the right spelling for next time"
 msgstr "ouvrir Corriger un mot sur ce que vous venez de dire, pour apprendre la bonne orthographe à TuxTalk pour la prochaine fois"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "remember the names you fixed by hand in your last dictation, as Fix a Word would"
 msgstr "retenir les noms corrigés à la main dans votre dernière dictée, comme le ferait Corriger un mot"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "Say it on its own, in the same window, after retyping the word there. It works where TuxTalk can read the text around the cursor, as fitting a dictation into the sentence does, and for now only with English among the languages you dictate in"
 msgstr "Dites-le seul, dans la même fenêtre, après y avoir retapé le mot. Cela marche là où TuxTalk peut lire le texte autour du curseur, comme pour ajuster une dictée à la phrase, et pour l'instant seulement si l'anglais fait partie des langues que vous dictez"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "Changing Your Mind"
 msgstr "Changer d'avis"
 
-#: commands_reference.py
+#: commands/reference.py
 #, python-brace-format
 msgid "Needs <b>Fix self-corrections with AI</b> turned on in Preferences → Text (a one-time download of about {ai_size}). English only, even with voice commands in another language"
 msgstr "Demande que <b>Corriger les reprises avec l'IA</b> soit activé dans Préférences → Texte (un téléchargement unique d'environ {ai_size}). En anglais seulement, même avec les commandes vocales dans une autre langue"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "correct yourself mid-sentence: \"meet at 3, no wait, 4\" → \"meet at 4\""
 msgstr "se reprendre en pleine phrase : « meet at 3, no wait, 4 » → « meet at 4 »"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "Editing by Voice"
 msgstr "Modifier à la voix"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "the AI rewrites the selected text: hold Shift, then your dictation key, as you say it"
 msgstr "l'IA réécrit le texte sélectionné : maintenez Shift, puis votre touche de dictée, pendant que vous le dites"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "Help → Writing has the details"
 msgstr "Aide → Écrire donne les détails"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "the same way, done exactly, without the AI"
 msgstr "de la même façon, fait exactement, sans l'IA"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "each line a point, without the AI"
 msgstr "chaque ligne devient un point, sans l'IA"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "One paragraph goes to the AI, which decides where the points are"
 msgstr "Un seul paragraphe va à l'IA, qui décide où sont les points"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "takes out just that, or the whole selection"
 msgstr "retire juste cela, ou toute la sélection"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "presses the app's own shortcut, in LibreOffice and other word processors"
 msgstr "appuie sur le raccourci propre à l'application, dans LibreOffice et les autres traitements de texte"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "Font, size and color can't be changed by voice"
 msgstr "La police, la taille et la couleur ne se changent pas à la voix"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "right after dictating, no keys: changes it"
 msgstr "juste après la dictée, sans touche : la modifie"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "at the end: typed already in that tone; alone: changes what was just typed"
 msgstr "à la fin : écrit directement sur ce ton ; seul : change ce qui vient d'être écrit"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "Also professional, casual and polite. Never sent automatically: read it first"
 msgstr "Aussi professional, casual et polite. Jamais envoyé automatiquement : relisez d'abord"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "at the end: typed already in that tone; alone: changes what was just typed. In English only for now: there are no German tone words yet, and the English ones work with German on"
 msgstr "à la fin : écrit directement sur ce ton ; seul : change ce qui vient d'être écrit. En anglais seulement pour l'instant : il n'y a pas encore de mots de ton allemands, et les anglais marchent avec l'allemand activé"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "Select and Move"
 msgstr "Sélectionner et se déplacer"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "select what you just said"
 msgstr "sélectionner ce que vous venez de dire"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "select on the screen"
 msgstr "sélectionner à l'écran"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "select from the cursor to there"
 msgstr "sélectionner du curseur jusque-là"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "move the cursor there"
 msgstr "déplacer le curseur là"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "move the cursor"
 msgstr "déplacer le curseur"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "drop the selection"
 msgstr "annuler la sélection"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "Apps"
 msgstr "Applications"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "opens it, or brings its window to the front"
 msgstr "l'ouvre, ou met sa fenêtre au premier plan"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "starts a second one"
 msgstr "en lance une deuxième"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "that copy of it, when you have more than one"
 msgstr "cette copie-là, quand vous en avez plusieurs"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "the app your desktop uses for that"
 msgstr "l'application que votre bureau utilise pour cela"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "brings its window to the front"
 msgstr "met sa fenêtre au premier plan"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "closes its window (all of them); an app with unsaved work asks to save first"
 msgstr "ferme sa fenêtre (toutes) ; une application avec du travail non enregistré demande d'abord d'enregistrer"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "its window, by name"
 msgstr "sa fenêtre, par son nom"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "Any app on the computer, by the name in its menu entry. On GNOME, bringing a window forward, closing, minimizing, maximizing and restoring need TuxTalk's GNOME extension. Hyprland and Sway have no minimize, and on Sway maximize is full screen. On COSMIC, open starts the app again instead of bringing its window forward, and the others say they can't be done there."
 msgstr "N'importe quelle application de l'ordinateur, par le nom de son entrée de menu. Sous GNOME, ramener une fenêtre au premier plan, fermer, réduire, agrandir et restaurer demandent l'extension GNOME de TuxTalk. Hyprland et Sway n'ont pas de réduction, et sous Sway agrandir passe en plein écran. Sous COSMIC, ouvrir relance l'application au lieu de ramener sa fenêtre, et les autres disent qu'elles n'y sont pas possibles."
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "The Window You're In"
 msgstr "La fenêtre où vous êtes"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "closes it; an app with unsaved work asks to save first"
 msgstr "la ferme ; une application avec du travail non enregistré demande d'abord d'enregistrer"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "hides it, fills the screen, or puts it back"
 msgstr "la masque, lui fait remplir l'écran, ou la remet comme avant"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "fills that half of the screen"
 msgstr "remplit cette moitié de l'écran"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "fills that quarter"
 msgstr "remplit ce quart"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "moves it to the middle"
 msgstr "la déplace au milieu"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "moves it to your other screen (with two or more)"
 msgstr "la déplace sur votre autre écran (avec deux écrans ou plus)"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "On GNOME these need TuxTalk's GNOME extension. Hyprland and Sway have no minimize or snapping; maximize fills the screen (on Sway, full screen), and center needs a floating window. COSMIC says they can't be done there."
 msgstr "Sur GNOME, il faut l'extension GNOME de TuxTalk. Hyprland et Sway n'ont ni réduction ni ancrage ; agrandir remplit l'écran (sur Sway, en plein écran), et centrer demande une fenêtre flottante. COSMIC répond qu'ils ne sont pas possibles là."
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "Clicking by Name"
 msgstr "Cliquer par le nom"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "presses the button, link, tab or menu item called that in the window you're in"
 msgstr "appuie sur le bouton, le lien, l'onglet ou l'élément de menu portant ce nom dans la fenêtre où vous êtes"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "puts a number beside everything that can be clicked"
 msgstr "met un numéro à côté de tout ce qui peut être cliqué"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "presses the thing with that number, while numbers show"
 msgstr "appuie sur l'élément portant ce numéro, pendant que les numéros s'affichent"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "takes the numbers down"
 msgstr "retire les numéros"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "Two things with the same name each get a number: say the one you want. It works where apps tell the desktop's accessibility system what's in them (KDE and GNOME apps, Firefox, Chrome), with Preferences → Text → Fine-tuning → Turn on the desktop's accessibility; apps like Claude Desktop, VS Code and Discord show almost nothing, so use the mouse grid there. On GNOME it needs TuxTalk's GNOME extension, and on Wayland the numbers need XWayland (without it, \"click\" and a name still work). If nothing is called what you said, the words are typed."
 msgstr "Deux éléments du même nom reçoivent chacun un numéro : dites celui que vous voulez. Cela marche là où les applications décrivent leur contenu au système d'accessibilité du bureau (applications KDE et GNOME, Firefox, Chrome), avec Préférences → Texte → Réglages fins → Activer l'accessibilité du bureau ; des applications comme Claude Desktop, VS Code et Discord ne montrent presque rien, utilisez donc la grille de la souris. Sur GNOME, il faut l'extension GNOME de TuxTalk, et sous Wayland les numéros ont besoin de XWayland (sans lui, « click » et un nom marchent quand même). Si rien ne porte le nom dit, les mots sont écrits."
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "The Mouse"
 msgstr "La souris"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "numbers each part of the screen (a second screen carries on from 10)"
 msgstr "numérote chaque partie de l'écran (un second écran continue à partir de 10)"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "zooms into that part, with a new grid inside it"
 msgstr "zoome sur cette partie, avec une nouvelle grille dedans"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "clicks the middle of what the grid shows"
 msgstr "clique au milieu de ce que montre la grille"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "clicks that part straight away"
 msgstr "clique tout de suite sur cette partie"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "puts the pointer there without clicking"
 msgstr "place le pointeur là sans cliquer"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "moves the click dot a little (a number moves it more)"
 msgstr "déplace un peu le point de clic (un nombre le déplace davantage)"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "closes the grid"
 msgstr "ferme la grille"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "with no grid: clicks where the pointer is"
 msgstr "sans grille : clique là où est le pointeur"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "Where the desktop's own zoom can be used (KDE, GNOME, Cinnamon) it zooms in about three times on the part you say, and goes back after the click. The pointer hides while the grid shows; a dot marks the spot. With no grid or click numbers showing, a bare number or <b>click</b> is typed as a word. The grid closes by itself after a minute, a click, Esc, or anything else you dictate. If the pointer can't be put exactly there, nothing is clicked."
 msgstr "Là où le zoom du bureau peut servir (KDE, GNOME, Cinnamon), il zoome environ trois fois sur la partie dite, et revient après le clic. Le pointeur se cache pendant que la grille s'affiche ; un point marque l'endroit. Sans grille ni numéros de clic affichés, un nombre seul ou <b>click</b> est écrit comme un mot. La grille se ferme d'elle-même après une minute, un clic, Échap, ou toute autre dictée. Si le pointeur ne peut pas être placé exactement là, rien n'est cliqué."
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "Desktops"
 msgstr "Bureaux"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "hides the windows; say it again to bring them back"
 msgstr "masque les fenêtres ; redites-le pour les faire revenir"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "every window at once, to pick one"
 msgstr "toutes les fenêtres à la fois, pour en choisir une"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "changes the desktop (one to nine)"
 msgstr "change de bureau (un à neuf)"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "sends the window you're in there"
 msgstr "y envoie la fenêtre où vous êtes"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "On GNOME these need TuxTalk's GNOME extension. X11 desktops have all but show all windows. On Hyprland and Sway a desktop is a numbered workspace, and there's no show desktop or show all windows. COSMIC says they can't be done there."
 msgstr "Sur GNOME, il faut l'extension GNOME de TuxTalk. Les bureaux X11 ont tout sauf show all windows. Sur Hyprland et Sway, un bureau est un espace de travail numéroté, et il n'y a ni show desktop ni show all windows. COSMIC répond qu'ils ne sont pas possibles là."
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "Tabs and Pages"
 msgstr "Onglets et pages"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "in a browser or any app with tabs"
 msgstr "dans un navigateur ou toute application à onglets"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "back, forward, reload"
 msgstr "précédente, suivante, recharger"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "a screen at a time, or all the way"
 msgstr "un écran à la fois, ou jusqu'au bout"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "scrolls what's under the mouse pointer; a number scrolls more"
 msgstr "fait défiler ce qui est sous le pointeur ; un nombre fait défiler davantage"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "opens the page's search"
 msgstr "ouvre la recherche de la page"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "Everyday Keys"
 msgstr "Touches courantes"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "presses the key in the window you're in"
 msgstr "appuie sur la touche dans la fenêtre où vous êtes"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "One word alone (copy, paste, save) is typed: people say those as answers."
 msgstr "Un mot seul (copy, paste, save) est écrit : on les dit aussi comme réponses."
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "Addresses and Search"
 msgstr "Adresses et recherche"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "opens the address; in a browser, in that tab"
 msgstr "ouvre l'adresse ; dans un navigateur, dans cet onglet"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "your browser's own search, in a new tab"
 msgstr "la recherche de votre navigateur, dans un nouvel onglet"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "Sound and Music"
 msgstr "Son et musique"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "louder or quieter; a number for more steps"
 msgstr "plus fort ou moins fort ; un nombre pour plus de crans"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "turns the sound off or on"
 msgstr "coupe ou remet le son"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "the player that's playing, or the paused one"
 msgstr "le lecteur qui joue, ou celui en pause"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "in that player"
 msgstr "dans ce lecteur"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "Lock, Screenshots and Help"
 msgstr "Verrouillage, captures d'écran et aide"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "your desktop's own lock; the ready beep means it's locked"
 msgstr "le verrouillage de votre bureau ; le bip de fin signifie que c'est verrouillé"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "the whole screen, saved to your screenshots folder"
 msgstr "tout l'écran, enregistré dans votre dossier de captures d'écran"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "just the window you're in (GNOME and COSMIC: pick it in the screenshot tool; not on Hyprland or Sway)"
 msgstr "juste la fenêtre où vous êtes (GNOME et COSMIC : choisissez-la dans l'outil de capture ; pas sur Hyprland ni Sway)"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "opens this list"
 msgstr "ouvre cette liste"
 
@@ -1801,215 +1801,215 @@ msgstr "une autre installation de {what} n'était pas terminée"
 msgid "Not enough disk space: {what} needs about {needed} MB free, only {free} MB available"
 msgstr "Pas assez d'espace disque : {what} a besoin d'environ {needed} Mo libres, seulement {free} Mo disponibles"
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "Voice editing needs its AI. Turn it on in Preferences, Labs."
 msgstr "L'édition vocale a besoin de son IA. Activez-la dans Préférences, Labs."
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "Voice editing's AI is still starting. Try again in a few seconds."
 msgstr "L'IA de l'édition vocale démarre encore. Réessayez dans quelques secondes."
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "Select the text to change first. Then hold Shift, press your dictation key with it, and say how to change it."
 msgstr "Sélectionnez d'abord le texte à changer. Puis maintenez Maj, appuyez en même temps sur votre touche de dictée, et dites comment le changer."
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "That's too much text to edit at once. Select a smaller part."
 msgstr "C'est trop de texte à modifier d'un coup. Sélectionnez une partie plus petite."
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "I didn't catch what to change. Hold Shift, then your dictation key, and say it, like “make this more formal”."
 msgstr "Je n'ai pas compris quoi changer. Maintenez Maj, puis votre touche de dictée, et dites-le, par exemple « make this more formal »."
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "No change: the text may already read that way. Try saying it another way."
 msgstr "Aucun changement : le texte se lit peut-être déjà ainsi. Essayez de le dire autrement."
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "Voice editing doesn't work in a terminal: there's no selection there to replace."
 msgstr "L'édition vocale ne marche pas dans un terminal : il n'y a pas de sélection à remplacer."
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "TuxTalk couldn't use the clipboard to read the selection, so nothing was changed."
 msgstr "TuxTalk n'a pas pu utiliser le presse-papiers pour lire la sélection, rien n'a donc été changé."
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "Your clipboard is still going back after the last edit, so nothing was changed. Try again in a moment."
 msgstr "Votre presse-papiers revient encore de la dernière modification, rien n'a donc été changé. Réessayez dans un instant."
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "You switched windows while TuxTalk was working on the edit, so the rewrite wasn't typed. It's in Recent Dictations in the TuxTalk menu."
 msgstr "Vous avez changé de fenêtre pendant que TuxTalk travaillait sur la modification, la réécriture n'a donc pas été tapée. Elle est dans Dictées récentes, dans le menu de TuxTalk."
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "The selection changed while TuxTalk was working on the edit, so the rewrite wasn't typed. It's in Recent Dictations in the TuxTalk menu."
 msgstr "La sélection a changé pendant que TuxTalk travaillait sur la modification, la réécriture n'a donc pas été tapée. Elle est dans Dictées récentes, dans le menu de TuxTalk."
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "The selection changed before TuxTalk pressed the key, so nothing was changed."
 msgstr "La sélection a changé avant que TuxTalk appuie sur la touche, rien n'a donc été changé."
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "You switched windows before the edit was done, so nothing was changed."
 msgstr "Vous avez changé de fenêtre avant la fin de la modification, rien n'a donc été changé."
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "TuxTalk couldn't tell which window has the focus, so it didn't press Delete. Press it yourself to delete the selection."
 msgstr "TuxTalk n'a pas pu savoir quelle fenêtre a le focus, il n'a donc pas appuyé sur Suppr. Appuyez-y vous-même pour supprimer la sélection."
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "Bold, italics and underline work in LibreOffice and other word processors. This app has no formatting TuxTalk can use."
 msgstr "Gras, italique et souligné marchent dans LibreOffice et d'autres traitements de texte. Cette appli n'a pas de mise en forme que TuxTalk puisse utiliser."
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "Voice editing changes the words. It can't change the font, size or color."
 msgstr "L'édition vocale change les mots. Elle ne peut pas changer la police, la taille ou la couleur."
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "TuxTalk couldn't press the keys for that. Try doing it from the keyboard yourself."
 msgstr "TuxTalk n'a pas pu appuyer sur les touches pour cela. Essayez de le faire vous-même au clavier."
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "TuxTalk's keyboard stopped while pressing Delete, so the selection may or may not be deleted. Check before going on."
 msgstr "Le clavier de TuxTalk s'est arrêté en appuyant sur Suppr, la sélection est donc peut-être supprimée, peut-être pas. Vérifiez avant de continuer."
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "TuxTalk can only select what you just dictated, right after you dictate it. For other text, say “select the previous 3 words” or “select the line”, or use the mouse."
 msgstr "TuxTalk ne peut sélectionner que ce que vous venez de dicter, juste après. Pour un autre texte, dites « select the previous 3 words » ou « select the line », ou utilisez la souris."
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "Select and move by voice doesn't work in a terminal, where those keys mean other things."
 msgstr "Sélectionner et déplacer à la voix ne marche pas dans un terminal, où ces touches veulent dire autre chose."
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "TuxTalk can only delete what you just dictated, right after you dictate it. Use Ctrl+Z in this app instead."
 msgstr "TuxTalk ne peut supprimer que ce que vous venez de dicter, juste après. Utilisez plutôt Ctrl+Z dans cette appli."
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "Say what to change after “edit that”, for example “edit that, make it shorter”."
 msgstr "Dites quoi changer après « edit that », par exemple « edit that, make it shorter »."
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "That dictation was already sent, so there's nothing to edit."
 msgstr "Cette dictée a déjà été envoyée, il n'y a donc rien à modifier."
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "The text has changed since you dictated it, so “edit that” left it alone. Select what to change and hold Shift, then your dictation key, instead."
 msgstr "Le texte a changé depuis votre dictée, « edit that » n'y a donc pas touché. Sélectionnez plutôt ce qu'il faut changer et maintenez Maj, puis votre touche de dictée."
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "That dictation was already sent, so there's nothing to edit. With Send each dictation automatically on, tap the dictation hotkey during the countdown to keep it, then say “edit that”."
 msgstr "Cette dictée a déjà été envoyée, il n'y a donc rien à modifier. Quand l'envoi automatique est activé, touchez la touche de dictée pendant le compte à rebours pour la garder, puis dites « edit that »."
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "TuxTalk couldn't change the tone, so your words are typed as you said them."
 msgstr "TuxTalk n'a pas pu changer le ton, vos mots sont donc tapés tels que vous les avez dits."
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "The tone wasn't changed: the rewrite changed a number or a “not”, or added too much, so your text stays as it was."
 msgstr "Le ton n'a pas été changé : la réécriture modifiait un nombre ou une négation, ou ajoutait trop, votre texte reste donc tel quel."
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "Turn on voice editing's AI in Preferences"
 msgstr "Activez l'IA d'édition dans les Préférences"
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "The AI is still starting"
 msgstr "L'IA démarre encore"
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "Select some text first"
 msgstr "Sélectionnez d'abord du texte"
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "Too much text, select less"
 msgstr "Trop de texte, sélectionnez moins"
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "Didn't catch what to change"
 msgstr "Pas compris quoi changer"
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "No change, try other words"
 msgstr "Aucun changement, essayez d'autres mots"
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "Can't edit in a terminal"
 msgstr "Pas d'édition dans un terminal"
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "Couldn't read the selection"
 msgstr "Impossible de lire la sélection"
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "Clipboard busy, try again"
 msgstr "Presse-papiers occupé, réessayez"
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "Window changed, see Recent Dictations"
 msgstr "Fenêtre changée, voir Dictées récentes"
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "Selection changed, see Recent Dictations"
 msgstr "Sélection changée, voir Dictées récentes"
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "Selection changed, nothing done"
 msgstr "Sélection changée, rien de fait"
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "Window changed, nothing done"
 msgstr "Fenêtre changée, rien de fait"
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "Couldn't check the window, nothing deleted"
 msgstr "Fenêtre non vérifiée, rien supprimé"
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "No bold or italics in this app"
 msgstr "Pas de gras ni d'italique dans cette appli"
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "Can't change font, size or color"
 msgstr "Police, taille ou couleur non modifiables"
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "Couldn't press the keys"
 msgstr "Impossible d'appuyer sur les touches"
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "Delete stopped partway, check the text"
 msgstr "Suppression interrompue, vérifiez le texte"
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "Works only right after dictating"
 msgstr "Seulement juste après une dictée"
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "Can't select or move in a terminal"
 msgstr "Ni sélection ni déplacement dans un terminal"
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "Say what to change"
 msgstr "Dites quoi changer"
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "Already sent, nothing to edit"
 msgstr "Déjà envoyée, rien à modifier"
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "Text changed since, nothing done"
 msgstr "Texte changé depuis, rien de fait"
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "Already sent. Tap the hotkey sooner"
 msgstr "Déjà envoyée. Touchez la touche plus tôt"
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "Tone not changed, typed as said"
 msgstr "Ton inchangé, tapé tel que dit"
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "Tone not changed, your text kept"
 msgstr "Ton inchangé, votre texte gardé"
 
@@ -10142,76 +10142,76 @@ msgstr "Mise à jour installée"
 msgid "Please quit TuxTalk from the tray icon and open it again to finish updating."
 msgstr "Quittez TuxTalk depuis l'icône de la barre d'état et rouvrez-le pour terminer la mise à jour."
 
-#: voice_commands.py
+#: commands/voice_commands.py
 msgid "Nothing to undo"
 msgstr "Rien à annuler"
 
-#: voice_commands.py
+#: commands/voice_commands.py
 msgid "Cleared the text box"
 msgstr "Zone de texte vidée"
 
-#: voice_commands.py
+#: commands/voice_commands.py
 msgid "Couldn't clear the text box"
 msgstr "Impossible de vider la zone de texte"
 
-#: voice_commands.py
+#: commands/voice_commands.py
 msgid "Undo stopped partway"
 msgstr "L'annulation s'est arrêtée en cours de route"
 
-#: voice_commands.py
+#: commands/voice_commands.py
 msgid "Some of the text may still be there."
 msgstr "Une partie du texte est peut-être encore là."
 
-#: voice_commands.py
+#: commands/voice_commands.py
 msgid "The text couldn't be deleted."
 msgstr "Le texte n'a pas pu être supprimé."
 
-#: voice_commands.py
+#: commands/voice_commands.py
 msgid "Undo failed"
 msgstr "L'annulation a échoué"
 
-#: voice_commands.py
+#: commands/voice_commands.py
 msgid "Undid the last sentence"
 msgstr "Dernière phrase annulée"
 
-#: voice_commands.py
+#: commands/voice_commands.py
 msgid "Undid the last word"
 msgstr "Dernier mot annulé"
 
-#: voice_commands.py
+#: commands/voice_commands.py
 msgid "Undid the last paragraph"
 msgstr "Dernier paragraphe annulé"
 
-#: voice_commands.py
+#: commands/voice_commands.py
 #, python-brace-format
 msgid "Undid the last {count} word"
 msgid_plural "Undid the last {count} words"
 msgstr[0] "{count} dernier mot annulé"
 msgstr[1] "{count} derniers mots annulés"
 
-#: voice_commands.py
+#: commands/voice_commands.py
 #, python-brace-format
 msgid "Undid the last {count} sentence"
 msgid_plural "Undid the last {count} sentences"
 msgstr[0] "{count} dernière phrase annulée"
 msgstr[1] "{count} dernières phrases annulées"
 
-#: voice_commands.py
+#: commands/voice_commands.py
 #, python-brace-format
 msgid "Undid the last {count} paragraph"
 msgid_plural "Undid the last {count} paragraphs"
 msgstr[0] "{count} dernier paragraphe annulé"
 msgstr[1] "{count} derniers paragraphes annulés"
 
-#: voice_commands.py
+#: commands/voice_commands.py
 msgid "Fix a Word didn't open"
 msgstr "Corriger un mot ne s'est pas ouvert"
 
-#: voice_commands.py
+#: commands/voice_commands.py
 msgid "Choose it in the TuxTalk menu instead."
 msgstr "Choisissez-le plutôt dans le menu de TuxTalk."
 
-#: voice_commands.py
+#: commands/voice_commands.py
 msgid "Already remembered"
 msgstr "Déjà retenu"
 
@@ -11086,6 +11086,6 @@ msgstr "le test de vitesse a pris trop de temps"
 msgid "speed check run failed (exit {code})"
 msgstr "le test de vitesse a échoué (code {code})"
 
-#: window_actions.py
+#: commands/window_actions.py
 msgid "Nothing was done."
 msgstr "Rien n'a été fait."

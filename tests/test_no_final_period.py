@@ -55,7 +55,7 @@ def never(monkeypatch):
 def test_a_tone_rewrite_of_a_dictation_typed_without_one_gets_no_full_stop(never):
     """Type at pause's "make that formal" rewrites the last phrase, typed
     with Never, after the full stop was left off it: the AI puts one back."""
-    from tuxtalk import voice_edit
+    from tuxtalk.commands import voice_edit
     assert voice_edit._ending_as_before("The cabinets are delayed.", "cabinets are late") == \
         "The cabinets are delayed"
     assert voice_edit._ending_as_before("It is ready.", "It\u2019s ready.") == "It is ready."
@@ -66,7 +66,7 @@ def test_a_tone_rewrite_of_a_dictation_typed_without_one_gets_no_full_stop(never
 def test_an_edit_in_code_keeps_the_full_stop_it_leaves(never):
     """Never is about how a dictation ends, not the user's own text: "remove
     the quotes" on a quoted sentence keeps its full stop."""
-    from tuxtalk import voice_edit
+    from tuxtalk.commands import voice_edit
     assert voice_edit._rewritten('He said "Go home."', "remove the quotes", False) == \
         "He said Go home."
 
@@ -126,7 +126,7 @@ def test_a_tone_rewrite_said_at_the_end_is_typed_without_the_ais_full_stop(never
                                                                            monkeypatch):
     """The words were shaped without one; the AI's rewrite in the tone adds it back."""
     from tuxtalk import live_settings as live
-    from tuxtalk import voice_edit
+    from tuxtalk.commands import voice_edit
     monkeypatch.setattr(live, "voice_editing", True)
     monkeypatch.setattr(voice_edit, "restyle", lambda text, tone, beeps: "Thank you for your help.")
     dictate(monkeypatch, "Thanks for the help, make that formal.")

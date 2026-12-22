@@ -39,11 +39,11 @@ is for.
   `parakeet_ultra.py` (the Parakeet download), `whisper_vulkan.py` (the Vulkan
   engine), `model_helper.py` (loading the models, and the windows that download
   them) and `model_download.py` (fetching a model's files).
-- **Voice commands:** `voice_actions.py`, with `command_phrases.py` (the one
-  parser), `voice_commands.py` (undo, "fix that word", select and move),
-  `commands_reference.py` (the table Help shows), and one file per kind of
-  command (`apps/open_app.py`, `window_actions.py`, `desktop_actions.py`,
-  `web_commands.py`, `pointer/mouse_grid.py`, `voice_edit.py` and others).
+- **Voice commands:** `commands/voice_actions.py`, with `commands/command_phrases.py` (the one
+  parser), `commands/voice_commands.py` (undo, "fix that word", select and move),
+  `commands/reference.py` (the table Help shows), and one file per kind of
+  command (`apps/open_app.py`, `commands/window_actions.py`, `commands/desktop_actions.py`,
+  `commands/web_commands.py`, `pointer/mouse_grid.py`, `commands/voice_edit.py` and others).
 - **Help:** `help/dialog.py`, with `help/pages/*.txt` (what it says, a file a
   page, in other languages from `translations/help/`, a paragraph at a time,
   `help_outline.translated`), `help/text.py` (fills them in for this
@@ -84,11 +84,11 @@ is for.
   `text/word_cases.py` for common English words that are never a name and German
   ones seldom a noun,
   `text/custom_commands.py` for snippets), the AI correction check
-  (`ai/correction_safety.py`), voice editing's exact rules (`voice_edit_rules.py`),
+  (`ai/correction_safety.py`), voice editing's exact rules (`commands/voice_edit_rules.py`),
   Parakeet's lean toward Your Words (`parakeet_bias.py`) and its hold to your
   languages' alphabets (`parakeet_alphabets.py`), the AI's requests
   (`ai/cleanup.py`, handed the server that runs it), the spoken commands
-  (`text/undo.py`, `voice_navigation.py`, `command_phrases.py`, `apps/app_commands.py`,
+  (`text/undo.py`, `commands/voice_navigation.py`, `commands/command_phrases.py`, `apps/app_commands.py`,
   `pointer/mouse_phrases.py`), the microphone (`audio/mic_stream.py`), silence and voice
   detection (`audio/silence.py`, `audio/chunking.py`, `audio/voice_detector.py`), the wake word's
   phrases and judge (`wake/words.py`; `wake/spotter.py` runs its two listeners,

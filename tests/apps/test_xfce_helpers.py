@@ -401,7 +401,7 @@ def test_a_web_search_waits_for_the_browser_xfce_starts(xdg, monkeypatch):
     """From the menu's own entries: with Xfce's "Web Browser" the default
     for web links, the browser the search brings forward or starts, and
     whose window it waits for, is LibreWolf."""
-    from tuxtalk import web_commands
+    from tuxtalk.commands import web_commands
     menu = [MenuEntry(WEB, "xfce-open --launch WebBrowser %u"),
             MenuEntry("librewolf.desktop", "/usr/lib/librewolf/librewolf %u")]
     picked(xdg, "{bin}/librewolf")
@@ -419,8 +419,9 @@ def test_a_web_search_goes_into_the_browser_xfce_starts(xdg, monkeypatch):
     tab once its window has the focus."""
     from conftest import FakeClock
     from tuxtalk.apps import app_focus
-    from tuxtalk import focused_window, keyboard_output, web_commands
-    from tuxtalk.command_phrases import SearchRequest
+    from tuxtalk import focused_window, keyboard_output
+    from tuxtalk.commands import web_commands
+    from tuxtalk.commands.command_phrases import SearchRequest
     menu = [MenuEntry(WEB, "xfce-open --launch WebBrowser %u"),
             MenuEntry("librewolf.desktop", "/usr/lib/librewolf/librewolf %u")]
     picked(xdg, "{bin}/librewolf")

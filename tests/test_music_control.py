@@ -1,4 +1,4 @@
-"""Pause music, play music, next and previous track by voice (music_control.py),
+"""Pause music, play music, next and previous track by voice (commands/music_control.py),
 with a pretend session bus (sound_fakes.FakeBus): no test reaches a real
 media player. TuxTalk pauses music while you dictate; these commands share
 its worker, so a "pause music" said during a recording isn't undone when the
@@ -12,12 +12,13 @@ from conftest import esc
 from sound_fakes import FakeBus, run
 from type_at_pause_rig import service_tick_runs
 from tuxtalk.sound import media_pause
-from tuxtalk import music_control, recording
+from tuxtalk.commands import music_control
+from tuxtalk import recording
 from tuxtalk import live_settings as live
 from tuxtalk import recording_state as rs
-from tuxtalk.command_phrases import MusicRequest
+from tuxtalk.commands.command_phrases import MusicRequest
 from tuxtalk.sound.media_pause import MediaPauser
-from tuxtalk.music_control import Choice
+from tuxtalk.commands.music_control import Choice
 
 
 @pytest.fixture

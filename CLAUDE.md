@@ -149,7 +149,7 @@ check the change against this list:
   Catch the errors that can happen there, by name: the gate counts every
   catch-all (`except Exception`), and the total may only go down.
 - **Every change updates what users read in the same commit**: Help
-  (`src/tuxtalk/help/pages/*.txt`, a file a page), the Voice Commands list (`commands_reference.py`, in
+  (`src/tuxtalk/help/pages/*.txt`, a file a page), the Voice Commands list (`commands/reference.py`, in
   English and German), tooltips, the README, the website (`docs/*.html`)
   and CHANGELOG's [Unreleased]. The commit message names them in a line
   `Docs: CHANGELOG.md, writing.txt, ...`, or says `Docs: none, <why>` for

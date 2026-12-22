@@ -8,9 +8,10 @@ the sounds come back. Runs through wpctl (PipeWire), or pactl where wpctl is
 missing or doesn't answer (installed beside PulseAudio)."""
 import shutil
 
-from . import command_notices, keyboard_output
+from . import command_notices
+from tuxtalk import keyboard_output
 from .command_phrases import SoundRequest
-from .logger import setup_logger
+from tuxtalk.logger import setup_logger
 from tuxtalk.sound.tools import read_percent, run_sound_tool, volume_value
 
 logger = setup_logger(__name__)

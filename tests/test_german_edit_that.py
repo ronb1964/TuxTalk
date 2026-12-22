@@ -2,7 +2,7 @@
 without its key, as "edit that, ..." is in English."""
 import pytest
 
-from tuxtalk.voice_edit_rules import spoken_edit
+from tuxtalk.commands.voice_edit_rules import spoken_edit
 
 
 @pytest.mark.parametrize("said, instruction", [
@@ -32,10 +32,10 @@ def test_german_waits_for_german_commands():
 
 @pytest.mark.parametrize("instruction", ["mach es kürzer", "als Liste", "fasse es zusammen"])
 def test_a_german_instruction_that_lays_the_text_out_anew_is_known(instruction):
-    from tuxtalk.voice_edit_rules import keeps_lines
+    from tuxtalk.commands.voice_edit_rules import keeps_lines
     assert not keeps_lines(instruction)
 
 
 def test_an_english_instruction_with_in_still_keeps_its_lines():
-    from tuxtalk.voice_edit_rules import keeps_lines
+    from tuxtalk.commands.voice_edit_rules import keeps_lines
     assert keeps_lines("fix the spelling in this")

@@ -3,7 +3,7 @@ last as most say it ("den letzten Satz markieren") or first ("markiere den
 letzten Satz"), and the same keys as the English command."""
 import pytest
 
-from tuxtalk import voice_navigation as nav
+from tuxtalk.commands import voice_navigation as nav
 
 
 @pytest.mark.parametrize("german, english", [

@@ -1003,7 +1003,7 @@ def test_dictated_text_in_the_runtime_folder_goes_and_the_locks_stay(home, monke
     """Fix a Word's hand-over file has a name of its own each time
     (tuxtalk-fix-word-<random>.json): the uninstall looked for one fixed
     name and left it. A lock file is shared with a copy still running."""
-    from tuxtalk import voice_commands
+    from tuxtalk.commands import voice_commands
     run = home.parent / "run"
     run.mkdir(mode=0o700)
     (run / "talktype-history.json").write_text("[]")

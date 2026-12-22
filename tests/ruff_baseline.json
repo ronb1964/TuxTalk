@@ -21,7 +21,7 @@
  "src/tuxtalk/vocabulary.py": {
   "SIM905": 1
  },
- "src/tuxtalk/voice_edit_rules.py": {
+ "src/tuxtalk/commands/voice_edit_rules.py": {
   "SIM905": 2
  }
 }

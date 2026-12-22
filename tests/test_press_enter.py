@@ -1,4 +1,4 @@
-"""Ending a dictation with "press enter" sends a real Enter (key_commands.py).
+"""Ending a dictation with "press enter" sends a real Enter (commands/key_commands.py).
 
 Saying it sends a chat message without reaching for the keyboard. A spoken
 "new line" stays Shift+Enter, which never sends a chat message.
@@ -8,7 +8,8 @@ import time
 import pytest
 
 from stand_ins import held_timers
-from tuxtalk import config, focused_window, key_commands, send_countdown, settings_schema
+from tuxtalk import config, focused_window, send_countdown, settings_schema
+from tuxtalk.commands import key_commands
 from tuxtalk import window_classes
 from tuxtalk import hotkeys
 from tuxtalk import pipeline
@@ -18,10 +19,10 @@ from tuxtalk import output_backends
 from tuxtalk import keyboard_grab
 from tuxtalk import live_settings as live
 from tuxtalk import recording_state as rs
-from tuxtalk.key_commands import split_key_command
+from tuxtalk.commands.key_commands import split_key_command
 from tuxtalk import notices
 from tuxtalk import dictation_text
-from tuxtalk import voice_commands
+from tuxtalk.commands import voice_commands
 from tuxtalk import delivery
 from tuxtalk import recording
 
@@ -90,13 +91,13 @@ def test_german_press_enter_and_tab_with_german_commands_on(raw, expected):
     ("Ich ziehe nächste Woche um.", ""),
 ])
 def test_a_german_dictation_cut_off_holds_the_automatic_enter(text, word):
-    from tuxtalk.key_commands import ends_unfinished
+    from tuxtalk.commands.key_commands import ends_unfinished
     assert ends_unfinished(text, "de") == word
 
 
 @pytest.mark.parametrize("text", ["I live in a den.", "See you, Des.", "Ich wollte und"])
 def test_with_english_commands_german_words_never_hold_the_enter(text):
-    from tuxtalk.key_commands import ends_unfinished
+    from tuxtalk.commands.key_commands import ends_unfinished
     assert ends_unfinished(text) == ""
 
 

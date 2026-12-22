@@ -3,7 +3,7 @@ happen (notices.edit_problem), by kind: the whole sentence for the notification,
 and a few words for the label floating over the window. explain.py has the
 longer explanations for the kinds that are rules rather than errors.
 """
-from .i18n import tr
+from tuxtalk.i18n import tr
 
 NOTICES = {
     "not_installed": tr("Voice editing needs its AI. Turn it on in Preferences, Labs."),

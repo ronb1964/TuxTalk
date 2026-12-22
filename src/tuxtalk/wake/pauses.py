@@ -9,7 +9,7 @@ import os
 import time
 
 from tuxtalk.sound import audio_duck
-from tuxtalk import system_actions
+from tuxtalk.commands import system_actions
 from tuxtalk.config import has_battery
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger

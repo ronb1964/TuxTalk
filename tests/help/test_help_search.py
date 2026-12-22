@@ -240,7 +240,7 @@ def test_text_outside_the_cards_is_found_where_it_is(query, tab, title):
 def test_a_command_group_is_found_by_the_heading_help_shows(entries, monkeypatch):
     """In a translated Help, a Commands group's heading is searched as it
     reads ("Touches et web"), not by its English name."""
-    from tuxtalk import commands_reference as ref
+    from tuxtalk.commands import reference as ref
     monkeypatch.setitem(ref.GROUP_TITLES, ref.KEYS, "Touches et web")
     found = help_search.search(entries, "Touches et web")
     assert found[0].part == ref.KEYS

@@ -9,7 +9,7 @@ import pytest
 from tuxtalk import recording_state as rs
 from tuxtalk import keyboard_output
 from tuxtalk import output_backends
-from tuxtalk import voice_commands
+from tuxtalk.commands import voice_commands
 from tuxtalk import delivery
 
 

@@ -10,7 +10,7 @@ from gi.repository import Gtk
 from tuxtalk import explain
 from tuxtalk.help import dialog as help_dialog, tours
 from tuxtalk.wake import words as wake_words
-from tuxtalk.commands_reference import LABS_ACTIONS, LABS_EDIT, LABS_SELECT
+from tuxtalk.commands.reference import LABS_ACTIONS, LABS_EDIT, LABS_SELECT
 from tuxtalk.dictation_keys import shown_name
 from tuxtalk.i18n import tr
 from .ai import ai_model
@@ -86,7 +86,7 @@ class LabsTab(Tab):
             "\u201cmake it shorter\u201d, \u201cmore formal\u201d.").format(key=hold),
                       tours.show_me("voice_editing", tr("voice editing")))
 
-        # Select and move by voice (voice_navigation.py): a dictation that
+        # Select and move by voice (commands/voice_navigation.py): a dictation that
         # is only "select the last sentence" or "go to the end" is done as
         # a command. Works with or without voice editing.
         nav_check = Gtk.CheckButton(label=LABS_SELECT)
@@ -125,7 +125,7 @@ class LabsTab(Tab):
         grid.attach(tips_again, 0, row, 2, 1)
 
     def _open_apps(self, grid):
-        """Voice commands for apps, windows and keys (voice_actions.py).
+        """Voice commands for apps, windows and keys (commands/voice_actions.py).
 
         The setting keeps its old name, `open_apps`, so saved configs and
         backups keep their meaning.

@@ -4,7 +4,7 @@ yet (Discussion #60). These pin what they type, and the everyday words they
 must leave alone: "coma" is also the verb, "punto" a noun in many phrases."""
 import pytest
 
-from tuxtalk.key_commands import ends_unfinished, split_key_command
+from tuxtalk.commands.key_commands import ends_unfinished, split_key_command
 from tuxtalk.text.normalize import LINE_BREAK, normalize_text
 
 
@@ -142,7 +142,7 @@ def test_la_palabra_types_every_mark_phrase_the_list_shows():
     """Help says "la palabra" before a mark types its words, "la palabra"
     with them; before ¿, (, " and the other opening and closing marks it
     typed the mark."""
-    from tuxtalk.commands_reference import SECTIONS
+    from tuxtalk.commands.reference import SECTIONS
     phrases = [phrase for section in SECTIONS for command in section.commands
                for phrase in command.said_in("es")
                if not phrase.startswith(("literal", "pulsa", "presiona"))]

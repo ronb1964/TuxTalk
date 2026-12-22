@@ -22,11 +22,11 @@ import os
 
 from tuxtalk.apps import app_focus
 from tuxtalk.audio import beeps
-from . import (command_notices, desktop_detect, kwin_desktop, tiling_windows, window_actions,
-               x11_desktop)
+from . import command_notices, window_actions
+from tuxtalk import desktop_detect, kwin_desktop, tiling_windows, x11_desktop
 from tuxtalk.audio.beeps import READY_BEEP
 from .command_phrases import FRONT_WINDOW_ACTIONS, DesktopRequest
-from .logger import setup_logger
+from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
 

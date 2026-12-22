@@ -8,7 +8,7 @@ import pytest
 from tuxtalk import live_settings as live
 from tuxtalk.config import Settings
 from tuxtalk.dictation_text import prepare_text
-from tuxtalk.key_commands import ends_unfinished, split_key_command
+from tuxtalk.commands.key_commands import ends_unfinished, split_key_command
 from tuxtalk.text.normalize import LINE_BREAK, normalize_text
 
 NBSP = " "
@@ -184,7 +184,7 @@ def test_an_address_said_alone_in_french_is_the_address(said, typed):
 
 def test_le_mot_types_every_mark_phrase_the_list_shows():
     """Help says "le mot" before a mark types its words, "le mot" with them."""
-    from tuxtalk.commands_reference import SECTIONS
+    from tuxtalk.commands.reference import SECTIONS
     phrases = [phrase for section in SECTIONS for command in section.commands
                for phrase in command.said_in("fr")
                if not phrase.startswith(("literal", "appuie", "appuyez"))]

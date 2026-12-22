@@ -1,5 +1,5 @@
 """A screenshot straight from the X server, for an X11 desktop with no
-screenshot portal and none of the tools screenshot.py runs (Ubuntu MATE:
+screenshot portal and none of the tools commands/screenshot.py runs (Ubuntu MATE:
 mate-screenshot saves only through its own dialog). The whole screen, or
 the part of it the focused window covers, is read with GetImage through XCB
 (x11_activate.Display) and written as a PNG by GdkPixbuf: no program runs
@@ -22,9 +22,9 @@ import gi
 gi.require_version("GdkPixbuf", "2.0")
 from gi.repository import GdkPixbuf, GLib  # noqa: E402  (needs the version above)
 
-from . import x11_activate, x11_desktop  # noqa: E402
-from .logger import setup_logger  # noqa: E402
-from .window_geometry import overlap  # noqa: E402
+from tuxtalk import x11_activate, x11_desktop  # noqa: E402
+from tuxtalk.logger import setup_logger  # noqa: E402
+from tuxtalk.window_geometry import overlap  # noqa: E402
 
 logger = setup_logger(__name__)
 

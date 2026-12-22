@@ -16,12 +16,13 @@ from conftest import CHAT_WINDOW, esc
 from desktop_fakes import FakeShell, set_desktop
 from type_at_pause_rig import service_tick_runs
 from tuxtalk.apps import app_finder, app_focus, app_launcher, app_match
-from tuxtalk import command_phrases, i18n, kwin_windows, voice_actions, window_actions, x11_windows
+from tuxtalk.commands import command_phrases, voice_actions, window_actions
+from tuxtalk import i18n, kwin_windows, x11_windows
 from tuxtalk import recording_state as rs
 from tuxtalk.apps.app_commands import OpenRequest
 from tuxtalk.apps.app_finder import AppEntry
 from tuxtalk.audio.beeps import READY_BEEP
-from tuxtalk.command_phrases import WindowRequest
+from tuxtalk.commands.command_phrases import WindowRequest
 
 FIREFOX = AppEntry("firefox.desktop", "Firefox", "Firefox", "Web Browser", "firefox", "")
 KWRITE = AppEntry("org.kde.kwrite.desktop", "KWrite", "KWrite", "Text Editor", "kwrite", "")

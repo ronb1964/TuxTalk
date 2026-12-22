@@ -157,7 +157,8 @@ def test_a_line_typed_through_wtype_counts_as_typed(monkeypatch):
 def test_a_voice_edit_esc_stops_at_its_first_key_and_says_nothing_more(monkeypatch):
     """Esc while the rewrite got ready to go in: the same check as for a
     dictation, and no notice or beep after Esc's own."""
-    from tuxtalk import notices, voice_edit
+    from tuxtalk import notices
+    from tuxtalk.commands import voice_edit
     message = rs.Message()
     watched, told = [], []
 

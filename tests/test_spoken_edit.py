@@ -7,18 +7,18 @@ import types
 import numpy as np
 import pytest
 
-from tuxtalk import edit_notices
+from tuxtalk.commands import edit_notices
 from tuxtalk import pipeline
 from tuxtalk import type_at_pause
 from tuxtalk import keyboard_output
 from tuxtalk import output_backends
 from tuxtalk import recording_state as rs
-from tuxtalk.voice_edit_rules import spoken_edit
+from tuxtalk.commands.voice_edit_rules import spoken_edit
 from tuxtalk import live_settings as live
 from tuxtalk import engine
 from tuxtalk import notices
 from tuxtalk import delivery
-from tuxtalk import voice_edit
+from tuxtalk.commands import voice_edit
 from tuxtalk import focused_window
 from tuxtalk import clipboard
 from voice_edit_rig import FakeBoard, fake_edit_world
@@ -100,7 +100,7 @@ def test_edit_that_selects_the_dictation_and_edits_it(editing):
 def test_a_dictation_that_cant_be_selected_can_still_be_undone(editing, monkeypatch):
     """No keys select it, so it's on screen as typed: it was forgotten all
     the same, and "undo that" couldn't reach it."""
-    from tuxtalk import voice_navigation
+    from tuxtalk.commands import voice_navigation
     pressed, edits, problems = editing
     monkeypatch.setattr(voice_navigation, "plan", lambda *a, **k: None)
     assert _said("Edit that, make it shorter.")       # taken as the command, not typed

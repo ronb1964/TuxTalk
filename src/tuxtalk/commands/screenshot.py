@@ -25,9 +25,10 @@ from datetime import datetime
 
 from gi.repository import Gio, GLib
 
-from . import command_notices, desktop_detect, portal_common, x11_desktop, x11_screenshot
-from .home_paths import tilde
-from .logger import setup_logger
+from . import command_notices, x11_screenshot
+from tuxtalk import desktop_detect, portal_common, x11_desktop
+from tuxtalk.home_paths import tilde
+from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
 

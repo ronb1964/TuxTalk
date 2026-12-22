@@ -35,7 +35,7 @@ from . import live_settings as live
 from . import recording_state as rs
 from tuxtalk.audio.beeps import READY_BEEP
 from tuxtalk.text.chunk_text import boundary_mark, engine_period, word_count, words_in_context
-from .key_commands import log_held_back, split_key_command
+from tuxtalk.commands.key_commands import log_held_back, split_key_command
 from .logger import error_without_words, setup_logger
 from .window_classes import app_kind, why_no_automatic_enter
 

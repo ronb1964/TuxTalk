@@ -1,6 +1,6 @@
 """Voice editing (TuxTalk Labs): change the selected text as the user
 says ("make this more formal", "remove the commas", "make this bold"),
-in code where an exact rule covers it (voice_edit_rules.py) and by the
+in code where an exact rule covers it (commands/voice_edit_rules.py) and by the
 local AI where not, then type the result over the selection. The
 clipboard the selection was copied through is put back afterwards."""
 import functools
@@ -12,7 +12,7 @@ from tuxtalk.audio import (
     resampling,
     silence,
 )
-from . import (
+from tuxtalk import (
     delivery,
     delivery_notices,
     dictation_text,
@@ -24,15 +24,17 @@ from . import (
     output_backends,
     type_at_pause,
     virtual_keyboard,
+)
+from . import (
     voice_commands,
     voice_edit_rules,
 )
-from . import live_settings as live
-from . import recording_state as rs
+from tuxtalk import live_settings as live
+from tuxtalk import recording_state as rs
 from tuxtalk.audio.beeps import CANCEL_BEEP, READY_BEEP
-from .logger import error_without_words, setup_logger
+from tuxtalk.logger import error_without_words, setup_logger
 from tuxtalk.text.normalize import LINE_BREAK, PLAIN_LOOKALIKES, swiss_spelling
-from .window_classes import KDE_EDITOR_CLASSES_LOWER, is_word_processor
+from tuxtalk.window_classes import KDE_EDITOR_CLASSES_LOWER, is_word_processor
 
 logger = setup_logger(__name__)
 
@@ -229,7 +231,7 @@ def _put_clipboard_back(put_back, went_in):
     first. The rewrite that went in, whole or in part, may still be on the
     clipboard, whole or (pasted a line at a time) its last line; that may be
     replaced."""
-    from . import clipboard
+    from tuxtalk import clipboard
     if not went_in:
         put_back()
         return
@@ -310,7 +312,7 @@ def _selection_now(where):
     clipboard (the edit's own copy) goes back at once, no paste being under
     way; the edit's restore runs after it (edit_selection) and puts back the
     user's clipboard over it."""
-    from . import clipboard
+    from tuxtalk import clipboard
     try:
         selected, put_back = _copy_in(
             where, lambda: keyboard_output.send_copy_keystroke(_only_into(*where)))
@@ -484,7 +486,7 @@ def _type_rewrite(result, injection_mode, message, beeps_on, into):
     one block (see delivery.inject_text), as part of *message*, and only
     into *into* (a look, or None when the window isn't known); its outcome,
     "ok" when it all went in."""
-    from . import history
+    from tuxtalk import history
     try:
         # Esc while the rewrite gets ready to go in stops it at the first key,
         # and its paste replaces the selection (keyboard_output.over_selection).
@@ -605,7 +607,7 @@ def _copy_selection(where, beeps_on, message, ask=True):
     clipboard back), copied with Ctrl+C there only: Ctrl+C in a terminal
     switched to during the password check would stop the program running
     there. None, with the user told, when it couldn't be copied."""
-    from . import clipboard
+    from tuxtalk import clipboard
     copy_sent = []
 
     def send_copy():
@@ -635,7 +637,7 @@ def _copy_in(where, send_copy, message=None, ask=True):
     they make being on the primary selection tells a selection from a copied
     line, and the cursor is put back where it can be (_put_cursor_back).
     Esc on *message* stops the cursor going back."""
-    from . import clipboard
+    from tuxtalk import clipboard
     if (where[0] or "").lower() not in KDE_EDITOR_CLASSES_LOWER:
         return clipboard.copy_selection(send_copy)
     selected = focused_window.has_selection() if ask else None
@@ -761,7 +763,7 @@ def _rewrite_over_selection(result, selected, injection_mode, message, beeps_on,
     started in, as _change_selection's last step, and answer as it does:
     only while *selected*, the text it rewrites, is still what's selected.
     *went_in* gets *result* once some or all of it went in."""
-    from . import history
+    from tuxtalk import history
     history.add_entry(result)
     focused_class, window = where
     into = where

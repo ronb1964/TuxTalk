@@ -49,7 +49,7 @@ def key_name(keyval: int, state: int, hardware_keycode: int = 0) -> str | None:
     elif len(name) == 1 and name.isalpha():
         name = name.upper()
     elif Gdk.keyval_to_unicode(keyval) and chr(Gdk.keyval_to_unicode(keyval)).isalpha():
-        from tuxtalk.key_commands import US_LETTER_KEYS
+        from tuxtalk.commands.key_commands import US_LETTER_KEYS
         by_code = {code: letter.upper() for letter, code in US_LETTER_KEYS.items()}
         name = by_code.get(hardware_keycode - _EVDEV_OFFSET, name)
     mods = [mod for mod, mask in _MASKS if state & mask]

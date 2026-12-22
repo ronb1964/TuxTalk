@@ -13,7 +13,7 @@ from tuxtalk.text import word_cases
 from tuxtalk import live_settings as live
 from tuxtalk.config import Settings, load_toml_file
 from tuxtalk.dictation_text import prepare_text
-from tuxtalk.key_commands import split_key_command
+from tuxtalk.commands.key_commands import split_key_command
 from tuxtalk.language_limit import possible_languages
 from tuxtalk.text.normalize import LINE_BREAK
 
@@ -60,7 +60,7 @@ def test_an_ai_example_is_recognised_as_its_feature(example):
     """The AI's own wording varies, so Help says "something like"; what it's
     asked to do must still be what the example shows."""
     if example["ai"] == "tone":
-        from tuxtalk.voice_edit_rules import tone_at_end
+        from tuxtalk.commands.voice_edit_rules import tone_at_end
         assert tone_at_end(example["say"]) is not None
     else:
         from tuxtalk.ai.cleanup import has_correction

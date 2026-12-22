@@ -47,7 +47,7 @@ class OutputBackend:
 
     def press_keys(self, chords, claim=None) -> bool:
         """Press [(modifiers, key)] in order, by name ("CTRL", "LEFT"), for
-        select and move by voice (voice_navigation.py). *claim*, if given,
+        select and move by voice (commands/voice_navigation.py). *claim*, if given,
         is virtual_keyboard.send's (send_countdown._claim): made right
         before the first key, it returns *take*, which must be called too,
         last; either may stop them all by raising virtual_keyboard.GaveUp."""

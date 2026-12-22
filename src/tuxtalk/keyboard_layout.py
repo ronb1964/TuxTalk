@@ -56,7 +56,7 @@ import unicodedata
 
 from . import compositor_ipc, desktop_detect, gsettings, sway_config, virtual_keyboard
 from tuxtalk.apps import running_programs
-from .key_commands import US_LETTER_KEYS
+from tuxtalk.commands.key_commands import US_LETTER_KEYS
 from .logger import FailureNotes, setup_logger
 
 logger = setup_logger(__name__)

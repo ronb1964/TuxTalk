@@ -5,8 +5,9 @@ running program."""
 import pytest
 
 from desktop_fakes import FakeShell
-from tuxtalk import atspi_helper, everyday_keys, focused_window, keyboard_output, screen_message
-from tuxtalk.command_phrases import KEY_PHRASES, KeyRequest
+from tuxtalk import atspi_helper, focused_window, keyboard_output, screen_message
+from tuxtalk.commands import everyday_keys
+from tuxtalk.commands.command_phrases import KEY_PHRASES, KeyRequest
 
 FIREFOX = ("firefox", ("tray", "1"))
 KONSOLE = ("org.kde.konsole", ("tray", "2"))

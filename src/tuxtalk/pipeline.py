@@ -26,6 +26,8 @@ from . import (
     recording,
     send_countdown,
     type_at_pause,
+)
+from tuxtalk.commands import (
     voice_actions,
     voice_commands,
     voice_edit,
@@ -50,7 +52,7 @@ from tuxtalk.audio.beeps import CANCEL_BEEP, READY_BEEP
 from tuxtalk.text.chunk_text import carry_question, hold_back_boundary
 from .dictation_job import Capitals, Job, Words
 from .i18n import tr
-from .key_commands import ends_unfinished, split_key_command
+from tuxtalk.commands.key_commands import ends_unfinished, split_key_command
 from .language_limit import chosen_languages, heard_in, possible_languages
 from .logger import error_without_words, setup_logger
 from tuxtalk.text.normalize import LINE_BREAK, plain_for_app, without_french_spaces

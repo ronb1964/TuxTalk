@@ -14,7 +14,7 @@ import re
 from typing import NamedTuple
 
 from . import cards, commands_cards, outline as help_outline, word_search
-from tuxtalk import commands_reference as ref
+from tuxtalk.commands import reference as ref
 from .text import COMMANDS_TITLE, PROBLEMS_TITLE, REPORT_BUTTON, REPORT_NOTE, filled_page
 
 

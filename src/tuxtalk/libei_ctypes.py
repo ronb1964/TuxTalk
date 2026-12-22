@@ -13,7 +13,7 @@ import select
 import time
 import unicodedata
 
-from .key_commands import KEY_CODES, US_LETTER_KEYS
+from tuxtalk.commands.key_commands import KEY_CODES, US_LETTER_KEYS
 from .logger import setup_logger
 from tuxtalk.text.normalize import LINE_BREAK, PLAIN_LOOKALIKES
 
@@ -372,7 +372,7 @@ class LibeiSession:
 
     def press_chords(self, chords, ready=None) -> bool:
         """Press [(modifiers, key)] by name, each modifier held around its key:
-        select and move by voice inside the sandbox (voice_navigation.py).
+        select and move by voice inside the sandbox (commands/voice_navigation.py).
         Key codes are a US layout's, like the rest of this path. *ready*, if
         given, is asked right before the first key, once the device is ready,
         and False presses nothing (an automatic send a tap held meanwhile)."""

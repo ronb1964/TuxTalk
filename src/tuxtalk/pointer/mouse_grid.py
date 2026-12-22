@@ -22,7 +22,8 @@ from typing import NamedTuple
 from gi.repository import GLib
 
 from tuxtalk.audio import beeps
-from tuxtalk import command_notices, delivery, gtk_loop, keyboard_output
+from tuxtalk.commands import command_notices
+from tuxtalk import delivery, gtk_loop, keyboard_output
 from . import desktop_zoom, virtual_pointer
 from tuxtalk.logger import setup_logger
 from .mouse_grid_model import Fit, Grid, close_enough

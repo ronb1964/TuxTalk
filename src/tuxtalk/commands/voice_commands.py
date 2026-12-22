@@ -8,16 +8,17 @@ import re
 import time
 
 from tuxtalk.audio import beeps
-from . import (delivery, focused_window, keyboard_output, last_dictation, notices, output_backends,
-               virtual_keyboard, voice_actions)
-from . import live_settings as live
-from . import notify as notify_module
-from . import recording_state as rs
+from tuxtalk import (delivery, focused_window, keyboard_output, last_dictation, notices,
+                     output_backends, virtual_keyboard)
+from . import voice_actions
+from tuxtalk import live_settings as live
+from tuxtalk import notify as notify_module
+from tuxtalk import recording_state as rs
 from tuxtalk.audio.beeps import CANCEL_BEEP, READY_BEEP
-from .i18n import ntr, tr
-from .logger import setup_logger
+from tuxtalk.i18n import ntr, tr
+from tuxtalk.logger import setup_logger
 from tuxtalk.text.undo import calculate_undo_length, detect_undo_command
-from .window_classes import is_terminal_class
+from tuxtalk.window_classes import is_terminal_class
 
 logger = setup_logger(__name__)
 
@@ -221,7 +222,7 @@ def handle_fix_word(raw: str, beeps_on: bool) -> bool:
         last_dictation.forget_shown()
         rs.state.nav_context = None
     try:
-        from .explain import start_helper_window
+        from tuxtalk.explain import start_helper_window
         window = start_helper_window("tuxtalk.fix_word_dialog", *args)
         beeps.beep(beeps_on, *READY_BEEP)
     except Exception as e:
@@ -260,7 +261,7 @@ def handle_remember(raw: str, beeps_on: bool) -> bool:
     german = said in _GERMAN_REMEMBER_PHRASES and live.command_language == "de"
     if said not in _REMEMBER_PHRASES and not german:
         return False
-    from . import correction_watch, remember_note, screen_message, vocabulary
+    from tuxtalk import correction_watch, remember_note, screen_message, vocabulary
     saved = remember_note.answer_shown()
     if saved is not None:
         logger.info("Voice command: remember that, the note's answer")
@@ -288,7 +289,7 @@ def _hand_over(typed, focused):
     disk: without a private runtime folder there's no hand-over."""
     import json
     import tempfile
-    from .single_instance import private_session_dir
+    from tuxtalk.single_instance import private_session_dir
     folder = private_session_dir()
     if folder is None:
         logger.info("Fix a Word can't fix it in the text: no private runtime folder")

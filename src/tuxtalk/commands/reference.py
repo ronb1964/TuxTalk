@@ -28,7 +28,7 @@ processor's own shortcut),
 from types import MappingProxyType
 from typing import NamedTuple
 
-from .i18n import tr
+from tuxtalk.i18n import tr
 from tuxtalk.text.normalize import LINE_BREAK, LITERAL_REPLACEMENTS, SAID, SOFT_BREAK
 
 # The TuxTalk Labs tickboxes (Preferences → Labs) that turn commands on.

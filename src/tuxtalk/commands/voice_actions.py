@@ -7,11 +7,11 @@ the dictation (voice_commands.handle_navigation)."""
 from collections.abc import Callable
 
 from tuxtalk.pointer import click_by_name, mouse_grid
-from . import (command_phrases, delivery, desktop_actions, everyday_keys, focused_window,
-               keyboard_output, music_control, sound_control, system_actions, web_commands,
-               window_actions)
+from . import (command_phrases, desktop_actions, everyday_keys, music_control, sound_control,
+               system_actions, web_commands, window_actions)
+from tuxtalk import delivery, focused_window, keyboard_output
 from tuxtalk.apps import open_app
-from . import live_settings as live
+from tuxtalk import live_settings as live
 from tuxtalk.apps.app_commands import OpenRequest
 from tuxtalk.pointer.click_phrases import ClickRequest, NumbersRequest
 from .command_phrases import (AddressRequest, DesktopRequest, KeyRequest, MusicRequest,

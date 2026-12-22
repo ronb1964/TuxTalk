@@ -8,7 +8,7 @@ import time
 import pytest
 
 from tuxtalk import explain, focused_window
-from tuxtalk import voice_commands
+from tuxtalk.commands import voice_commands
 from tuxtalk import keyboard_output
 from tuxtalk import output_backends
 from tuxtalk import recording_state as rs

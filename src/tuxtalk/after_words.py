@@ -19,7 +19,7 @@ from . import recording_state as rs
 from tuxtalk.audio.beeps import READY_BEEP
 from tuxtalk.text.chunk_text import engine_period
 from .dictation_job import Job, Words
-from .key_commands import auto_send
+from tuxtalk.commands.key_commands import auto_send
 from .logger import setup_logger
 from .window_classes import tab_may_send, why_no_automatic_enter
 
@@ -99,7 +99,7 @@ def key_to_press(raw: str, said: str, job: Job):
     "and" the automatic send was held back by: only where it would have
     sent). "... press enter" types the words, then a real Enter that sends
     the message or runs the command; "... press tab" moves on to the next
-    box (key_commands.py). Or Enter every time, when "Send each dictation
+    box (commands/key_commands.py). Or Enter every time, when "Send each dictation
     automatically" is on, but only at the end of the recording, not each
     phrase of Type at pause."""
     if said or not live.press_enter_after or job.chunk_role == "middle":

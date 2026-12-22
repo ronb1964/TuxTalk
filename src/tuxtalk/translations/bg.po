@@ -183,464 +183,464 @@ msgstr "Тестът завърши: не са открити паузи, так
 msgid "Test stopped. It didn't hear you talk."
 msgstr "Тестът спря. Не ви чу да говорите."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Doesn't apply in a terminal"
 msgstr "Не важи в терминал"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "This key doesn't apply in a terminal. Use the terminal's own keys."
 msgstr "Този клавиш не важи в терминал. Използвайте клавишите на самия терминал."
 
-#: command_notices.py
+#: commands/command_notices.py
 #, python-brace-format
 msgid "{app} has no open window"
 msgstr "{app} няма отворен прозорец"
 
-#: command_notices.py
+#: commands/command_notices.py
 #, python-brace-format
 msgid "There's no {app} window open to do that to. Open one, then try again."
 msgstr "Няма отворен прозорец на {app}, върху който да се направи това. Отворете един и опитайте отново."
 
-#: command_notices.py
+#: commands/command_notices.py
 #, python-brace-format
 msgid "{app} isn't open"
 msgstr "{app} не е отворено"
 
-#: command_notices.py
+#: commands/command_notices.py
 #, python-brace-format
 msgid "There is no {app} running to do that to. Say \"open {app}\" first."
 msgstr "Няма работещо {app}, върху което да се направи това. Първо кажете „open {app}“."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Can't close windows on this desktop"
 msgstr "Прозорците не могат да се затварят в тази работна среда"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "This desktop doesn't let TuxTalk close a window. Close it yourself."
 msgstr "Тази работна среда не позволява на TuxTalk да затвори прозорец. Затворете го сами."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Can't switch windows on this desktop"
 msgstr "Прозорците не могат да се превключват в тази работна среда"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "This desktop doesn't let TuxTalk bring another window forward. Click the window you want."
 msgstr "Тази работна среда не позволява на TuxTalk да изведе друг прозорец отпред. Щракнете върху прозореца, който искате."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Can't minimize here"
 msgstr "Тук не може да се минимизира"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "This desktop doesn't let TuxTalk minimize a window. Use your desktop's own keys."
 msgstr "Тази работна среда не позволява на TuxTalk да минимизира прозорец. Използвайте клавишите на работната си среда."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Can't minimize or maximize here"
 msgstr "Тук не може да се минимизира или максимизира"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "This desktop doesn't let TuxTalk change a window's size. Use the window's own buttons or your desktop's keys."
 msgstr "Тази работна среда не позволява на TuxTalk да променя размера на прозорец. Използвайте бутоните на прозореца или клавишите на работната си среда."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Couldn't tell which window"
 msgstr "Не стана ясно кой прозорец"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "TuxTalk couldn't tell which window has the focus, so it did nothing. Click the window and try again."
 msgstr "TuxTalk не можа да разбере кой прозорец е на фокус, затова не направи нищо. Щракнете върху прозореца и опитайте отново."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "TuxTalk couldn't tell which window has the focus, so it did nothing. Turn on the TuxTalk GNOME extension, or click the window and try again."
 msgstr "TuxTalk не можа да разбере кой прозорец е на фокус, затова не направи нищо. Включете разширението на TuxTalk за GNOME или щракнете върху прозореца и опитайте отново."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Log out and back in for this"
 msgstr "За това излезте и влезте отново"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "This needs the newer TuxTalk GNOME extension. Log out and back in once, then try again."
 msgstr "Това изисква по-новото разширение на TuxTalk за GNOME. Излезте и влезте отново веднъж, после опитайте пак."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "No web browser is set up"
 msgstr "Няма настроен уеб браузър"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "TuxTalk found no web browser to search with. Set a default browser in your desktop's settings."
 msgstr "TuxTalk не намери уеб браузър, с който да търси. Задайте браузър по подразбиране в настройките на работната си среда."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Two copies of your browser"
 msgstr "Две копия на браузъра ви"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Two copies of your default browser are installed, and TuxTalk can't tell their windows apart, so nothing was searched. Bring the one you want to the front, then say it again."
 msgstr "Инсталирани са две копия на браузъра ви по подразбиране и TuxTalk не може да различи прозорците им, затова нищо не беше потърсено. Изведете отпред този, който искате, после го кажете отново."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Your browser didn't start"
 msgstr "Браузърът ви не се стартира"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Your browser didn't start, so nothing was searched. Try opening it yourself."
 msgstr "Браузърът ви не се стартира, затова нищо не беше потърсено. Опитайте да го отворите сами."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "The browser didn't come forward"
 msgstr "Браузърът не излезе отпред"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Nothing was searched. Bring your browser to the front, then say it again."
 msgstr "Нищо не беше потърсено. Изведете браузъра си отпред, после го кажете отново."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Couldn't open that address"
 msgstr "Този адрес не може да се отвори"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "TuxTalk couldn't hand the address to your browser. Try typing it there."
 msgstr "TuxTalk не можа да подаде адреса на браузъра ви. Опитайте да го въведете там."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Can't move windows on this desktop"
 msgstr "Прозорците не могат да се местят в тази работна среда"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "This desktop doesn't let TuxTalk snap or move a window. Drag it, or use the desktop's own keys."
 msgstr "Тази работна среда не позволява на TuxTalk да закачи или премести прозорец. Плъзнете го или използвайте клавишите на работната среда."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Can't switch desktops here"
 msgstr "Тук работните плотове не могат да се превключват"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "This desktop doesn't let TuxTalk show the desktop or switch desktops. Use the desktop's own keys."
 msgstr "Тази работна среда не позволява на TuxTalk да покаже работния плот или да превключи работни плотове. Използвайте клавишите на работната среда."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Only a floating window can be centered"
 msgstr "Само плаващ прозорец може да се центрира"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "This window is tiled, so it has no place of its own to center in. Make it float with your desktop's own keys, then say it again."
 msgstr "Този прозорец е подреден в мозайка, затова няма свое място, в което да се центрира. Направете го плаващ с клавишите на работната си среда, после го кажете отново."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "No window overview here"
 msgstr "Тук няма преглед на прозорците"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "This desktop has no overview of all windows that TuxTalk can open. Try Alt+Tab."
 msgstr "Тази работна среда няма преглед на всички прозорци, който TuxTalk да може да отвори. Опитайте Alt+Tab."
 
-#: command_notices.py
+#: commands/command_notices.py
 #, python-brace-format
 msgid "There's no desktop {number}"
 msgstr "Няма работен плот {number}"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "This computer has fewer desktops than that. Say a smaller number, or add desktops in your desktop's settings."
 msgstr "Този компютър има по-малко работни плотове. Кажете по-малко число или добавете работни плотове в настройките на работната среда."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "There's only one desktop"
 msgstr "Има само един работен плот"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "This computer has one desktop, so there's nowhere to go. Add desktops in your desktop's settings."
 msgstr "Този компютър има един работен плот, така че няма къде да се отиде. Добавете работни плотове в настройките на работната среда."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "No desktop that way"
 msgstr "Няма работен плот в тази посока"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "You're on the last desktop that way. Say \"next desktop\" or \"previous desktop\" for the other way."
 msgstr "Вие сте на последния работен плот в тази посока. Кажете „next desktop“ или „previous desktop“ за другата посока."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "There's only one screen"
 msgstr "Има само един екран"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "TuxTalk sees one screen here, so the window stays where it is."
 msgstr "TuxTalk вижда един екран тук, затова прозорецът остава, където е."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "The desktop didn't answer"
 msgstr "Работната среда не отговори"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "The desktop didn't answer in time. It may still have done it: look before you say it again."
 msgstr "Работната среда не отговори навреме. Може все пак да го е направила: погледнете, преди да го кажете отново."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "The desktop said no"
 msgstr "Работната среда отказа"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "The desktop refused to do that, so nothing changed."
 msgstr "Работната среда отказа да направи това, затова нищо не се промени."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Couldn't change the volume"
 msgstr "Силата на звука не може да се промени"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "TuxTalk couldn't reach the sound system (PipeWire or PulseAudio). Use your desktop's volume control."
 msgstr "TuxTalk не можа да се свърже със звуковата система (PipeWire или PulseAudio). Използвайте регулатора на звука на работната си среда."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "No music player to control"
 msgstr "Няма музикален плейър за управление"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "TuxTalk found no music or video player it can control. Start one, then try again."
 msgstr "TuxTalk не намери музикален или видео плейър, който да може да управлява. Пуснете някой, после опитайте отново."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "No music is playing"
 msgstr "Не свири музика"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Nothing is playing, so there was nothing to pause."
 msgstr "Нищо не свири, така че нямаше какво да се постави на пауза."
 
-#: command_notices.py
+#: commands/command_notices.py
 #, python-brace-format
 msgid "Several players paused: {players}"
 msgstr "Няколко плейъра на пауза: {players}"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "More than one player is paused, so TuxTalk didn't pick one. Start the one you want yourself."
 msgstr "Повече от един плейър е на пауза, затова TuxTalk не избра нито един. Пуснете сами този, който искате."
 
-#: command_notices.py
+#: commands/command_notices.py
 #, python-brace-format
 msgid "Several players playing: {players}"
 msgstr "Няколко плейъра свирят: {players}"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "More than one player is playing, so TuxTalk didn't pick one. Pause the others, then try again."
 msgstr "Повече от един плейър свири, затова TuxTalk не избра нито един. Поставете другите на пауза, после опитайте отново."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "The music player didn't answer"
 msgstr "Музикалният плейър не отговори"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "TuxTalk asked the player, but it didn't answer in time. Try again in a moment."
 msgstr "TuxTalk попита плейъра, но той не отговори навреме. Опитайте отново след малко."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Couldn't show the voice commands"
 msgstr "Гласовите команди не могат да се покажат"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "TuxTalk's tray didn't answer. Open Voice Commands from the TuxTalk menu, or see Help, Commands."
 msgstr "Иконата на TuxTalk не отговори. Отворете Гласови команди от менюто на TuxTalk или вижте Помощ, Команди."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Couldn't lock the screen"
 msgstr "Екранът не може да се заключи"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "The computer didn't take the request to lock. Lock it from your desktop's menu."
 msgstr "Компютърът не прие заявката за заключване. Заключете го от менюто на работната си среда."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Lock not confirmed"
 msgstr "Заключването не е потвърдено"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "TuxTalk asked the computer to lock but couldn't confirm it did. Check the screen before you walk away."
 msgstr "TuxTalk поиска компютърът да се заключи, но не можа да потвърди, че е станало. Проверете екрана, преди да се отдалечите."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Couldn't take a screenshot"
 msgstr "Не може да се направи снимка на екрана"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "TuxTalk found no way to take a screenshot on this desktop. Use your desktop's screenshot tool, often the Print Screen key."
 msgstr "TuxTalk не намери начин да направи снимка на екрана в тази работна среда. Използвайте инструмента за снимки на работната си среда, често клавиша Print Screen."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Screenshot not confirmed"
 msgstr "Снимката на екрана не е потвърдена"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "TuxTalk asked for a screenshot, but didn't hear back. It may still be saved where your desktop keeps screenshots."
 msgstr "TuxTalk поиска снимка на екрана, но не получи отговор. Може все пак да е запазена там, където работната ви среда пази снимките."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Screenshot cancelled"
 msgstr "Снимката на екрана е отказана"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "The screenshot was cancelled, so nothing was saved."
 msgstr "Снимката на екрана беше отказана, затова нищо не е запазено."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Screenshot tool already open"
 msgstr "Инструментът за снимки вече е отворен"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Choose the window in the screenshot tool that's open, or press Escape there."
 msgstr "Изберете прозореца в отворения инструмент за снимки или натиснете Escape там."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Can't take just the window here"
 msgstr "Тук не може да се снима само прозорецът"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "This desktop can't take a screenshot of one window. Say \"take a screenshot\" for the whole screen."
 msgstr "Тази работна среда не може да снима само един прозорец. Кажете „take a screenshot“ за целия екран."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "The mouse grid needs X (XWayland) here"
 msgstr "Мрежата за мишката тук изисква X (XWayland)"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "This desktop has no X display for TuxTalk to draw the grid on. \"Left click\" and \"right click\" still click where the pointer is."
 msgstr "Тази работна среда няма X дисплей, върху който TuxTalk да начертае мрежата. „Left click“ и „right click“ пак щракват там, където е показалецът."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "The mouse grid needs see-through windows here"
 msgstr "Мрежата за мишката тук изисква прозрачни прозорци"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "This desktop isn't drawing windows see-through (compositing is off), so the grid would hide the screen. Turn compositing on in the desktop's settings. \"Left click\" and \"right click\" still click where the pointer is."
 msgstr "Тази работна среда не рисува прозрачни прозорци (композирането е изключено), затова мрежата би скрила екрана. Включете композирането в настройките на работната среда. „Left click“ и „right click“ пак щракват там, където е показалецът."
 
-#: command_notices.py
+#: commands/command_notices.py
 #, python-brace-format
 msgid "No cell {number} here"
 msgstr "Тук няма клетка {number}"
 
-#: command_notices.py
+#: commands/command_notices.py
 #, python-brace-format
 msgid "The grid has no cell {number}. Say one of the numbers on the screen."
 msgstr "Мрежата няма клетка {number}. Кажете едно от числата на екрана."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Say a number first"
 msgstr "Първо кажете число"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "There's more than one screen, so say the number of a cell, or \"click\" and the number."
 msgstr "Има повече от един екран, затова кажете номера на клетка или „click“ и номера."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Say the number of a part first, then \"left\", \"right\", \"up\" or \"down\" to move the dot."
 msgstr "Първо кажете номера на част, после „left“, „right“, „up“ или „down“, за да преместите точката."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "That's as small as it goes"
 msgstr "По-малко от това не може"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "The cells can't get any smaller. Say \"click\" to click the middle, or \"click\" and a number."
 msgstr "Клетките не могат да станат по-малки. Кажете „click“, за да щракнете в средата, или „click“ и номер."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Can't place the pointer exactly on this screen setup"
 msgstr "Показалецът не може да се постави точно при тази подредба на екраните"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "TuxTalk couldn't put the pointer exactly on that spot, so it didn't click. Use the mouse for this one."
 msgstr "TuxTalk не можа да постави показалеца точно на това място, затова не щракна. За това използвайте мишката."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Not clicked: the desktop is still zoomed in"
 msgstr "Без щракване: работната среда още е увеличена"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "TuxTalk couldn't put the desktop's zoom back, and a click would land where you can't see it. Zoom out with your desktop's own zoom keys, then say it again."
 msgstr "TuxTalk не можа да върне увеличението на работната среда и щракването би попаднало там, където не виждате. Намалете с клавишите за увеличение на работната среда, после го кажете отново."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Not clicked: a dictation key stayed down"
 msgstr "Без щракване: клавиш за диктовка остана натиснат"
 
-#: command_notices.py
+#: commands/command_notices.py
 #, python-brace-format
 msgid "Your dictation key read as held down for {seconds} second, and the click would have been a Ctrl or Alt click. Let go of the key and say it again."
 msgid_plural "Your dictation key read as held down for {seconds} seconds, and the click would have been a Ctrl or Alt click. Let go of the key and say it again."
 msgstr[0] "Клавишът ви за диктовка изглеждаше натиснат от {seconds} секунда и щракването щеше да е с Ctrl или Alt. Пуснете клавиша и го кажете отново."
 msgstr[1] "Клавишът ви за диктовка изглеждаше натиснат от {seconds} секунди и щракването щеше да е с Ctrl или Alt. Пуснете клавиша и го кажете отново."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "The mouse didn't work this time"
 msgstr "Мишката не проработи този път"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "TuxTalk's virtual pointer didn't move or click. Say it again; if it keeps happening, open Preferences, System, Show system check."
 msgstr "Виртуалният показалец на TuxTalk не се премести и не щракна. Кажете го отново; ако продължава, отворете Настройки, Система, Показване на проверката на системата."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Can't see this window's buttons"
 msgstr "Бутоните на този прозорец не се виждат"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "This window doesn't tell TuxTalk what's in it, so nothing was clicked. Say \"mouse grid\" to click with the grid instead."
 msgstr "Този прозорец не казва на TuxTalk какво има в него, затова нищо не е щракнато. Кажете „mouse grid“, за да щракнете с мрежата."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Nothing to click here"
 msgstr "Тук няма какво да се щракне"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "TuxTalk found nothing it can click in this window. Say \"mouse grid\" to click with the grid instead."
 msgstr "TuxTalk не намери нищо, което може да щракне в този прозорец. Кажете „mouse grid“, за да щракнете с мрежата."
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Numbers need X (XWayland) here"
 msgstr "Числата тук изискват X (XWayland)"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "This desktop has no X display for TuxTalk to draw the numbers on. \"Click\" and a name still work."
 msgstr "Тази работна среда няма X дисплей, върху който TuxTalk да начертае числата. „Click“ и име пак работят."
 
-#: command_notices.py
+#: commands/command_notices.py
 #, python-brace-format
 msgid "No number {number} here"
 msgstr "Тук няма номер {number}"
 
-#: command_notices.py
+#: commands/command_notices.py
 #, python-brace-format
 msgid "There's no number {number} on the screen. Say one of the numbers shown, or \"hide numbers\"."
 msgstr "На екрана няма номер {number}. Кажете един от показаните номера или „hide numbers“."
 
-#: command_notices.py
+#: commands/command_notices.py
 #, python-brace-format
 msgid "Couldn't click “{name}”"
 msgstr "Не може да се щракне върху „{name}“"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "The window didn't take the click. Say \"mouse grid\" to click with the grid instead."
 msgstr "Прозорецът не прие щракването. Кажете „mouse grid“, за да щракнете с мрежата."
 
-#: command_notices.py
+#: commands/command_notices.py
 #, python-brace-format
 msgid "Volume {percent}%"
 msgstr "Сила на звука {percent}%"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Sound muted"
 msgstr "Звукът е изключен"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Sound on"
 msgstr "Звукът е включен"
 
-#: command_notices.py
+#: commands/command_notices.py
 #, python-brace-format
 msgid "Screenshot saved in {folder}"
 msgstr "Снимката на екрана е запазена в {folder}"
 
-#: command_notices.py
+#: commands/command_notices.py
 msgid "Screenshot saved"
 msgstr "Снимката на екрана е запазена"
 
@@ -663,604 +663,604 @@ msgstr "{title}, изисква Labs: {box}"
 msgid "Usage Examples"
 msgstr "Примери"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "Voice editing"
 msgstr "Редактиране с глас"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "Select and move by voice"
 msgstr "Избиране и местене с глас"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "Apps, windows, keys and the mouse by voice"
 msgstr "Приложения, прозорци, клавиши и мишка с глас"
 
-#: commands_reference.py tray/menu_window.py prefs/prefs.py
+#: commands/reference.py tray/menu_window.py prefs/prefs.py
 msgid "Dictation"
 msgstr "Диктовка"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "Editing"
 msgstr "Редактиране"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "Fixing"
 msgstr "Поправяне"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "Apps and Windows"
 msgstr "Приложения и прозорци"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "Keys and Web"
 msgstr "Клавиши и уеб"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "Sound and System"
 msgstr "Звук и система"
 
-#: commands_reference.py
+#: commands/reference.py
 #, python-brace-format
 msgid "a no-break space and {mark}, as French writes it"
 msgstr "неразделящ интервал и {mark}, както пише френският"
 
-#: commands_reference.py
+#: commands/reference.py
 #, python-brace-format
 msgid "\"{own}\" (not {instead}); the English ways type \"{word}\""
 msgstr "„{own}“ (не {instead}); английските форми въвеждат „{word}“"
 
-#: commands_reference.py
+#: commands/reference.py
 #, python-brace-format
 msgid "\"{word}\" (not {result})"
 msgstr "„{word}“ (не {result})"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "Punctuation"
 msgstr "Пунктуация"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "Said on its own it goes on the end of what's there: \"Is it ready?\" then a period said alone makes \"Is it ready.\"; an exclamation mark after a question mark makes \"?!\""
 msgstr "Казан самостоятелно, отива в края на написаното: „Is it ready?“ и след това точка, казана самостоятелно, дава „Is it ready.“; удивителна след въпросителна дава „?!“"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "quotes around what's between: quote hi quote → “hi”"
 msgstr "кавички около казаното между тях: quote hi quote → “hi”"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "Said as a word (\"a quote for the job\", \"to quote him\") it stays the word; a lone one otherwise is a plain \""
 msgstr "Казано като дума („a quote for the job“, „to quote him“), остава думата; иначе само една дава обикновено \""
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "quotes around what's between, in English only: in German, <b>Anführungszeichen auf</b> … <b>Anführungszeichen zu</b>"
 msgstr "кавички около казаното между тях, само на английски: на немски <b>Anführungszeichen auf</b> … <b>Anführungszeichen zu</b>"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "« and » around what's between, with a no-break space inside, as French writes it: quote hi quote → « hi »"
 msgstr "« и » около казаното между тях, с неразделящ интервал отвътре, както пише френският: quote hi quote → « hi »"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "„ and “ around what's between, as Bulgarian writes them: quote hi quote → „hi“"
 msgstr "„ и “ около казаното между тях, както се пишат на български: quote hi quote → „hi“"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "« and » around what's between, as Russian writes them: quote hi quote → «hi»"
 msgstr "« и » около казаното между тях, както се пишат на руски: quote hi quote → «hi»"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "„ (“ when said in English)"
 msgstr "„ (“ когато е казано на английски)"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "« and a no-break space, as French writes it"
 msgstr "« и неразделящ интервал, както пише френският"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "\"unquote\" and \"end quote\" with no quote open stay the words (\"the end quote\")"
 msgstr "„unquote“ и „end quote“ без отворени кавички остават думите („the end quote“)"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "“ (German's closing quote; ” when said in English)"
 msgstr "“ (немската затваряща кавичка; ” когато е казано на английски)"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "a no-break space and »"
 msgstr "неразделящ интервал и »"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "“next word”"
 msgstr "“следващата дума”"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "Just the next word: a quote unquote expert"
 msgstr "Само следващата дума: a quote unquote expert"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "“next word”, in English only: German says „in Anführungszeichen“ in everyday speech, so say <b>Anführungszeichen auf</b> … <b>Anführungszeichen zu</b>"
 msgstr "“следващата дума”, само на английски: в ежедневната реч немският казва „in Anführungszeichen“, затова кажете <b>Anführungszeichen auf</b> … <b>Anführungszeichen zu</b>"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "« next word », as French writes it"
 msgstr "« следващата дума », както пише френският"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "„next word“, as Bulgarian writes it"
 msgstr "„следващата дума“, както се пише на български"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "«next word», as Russian writes it"
 msgstr "«следващата дума», както се пише на руски"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "– (a space each side)"
 msgstr "– (с интервал от двете страни)"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "Brackets"
 msgstr "Скоби"
 
-#: commands_reference.py prefs/text.py
+#: commands/reference.py prefs/text.py
 msgid "Formatting"
 msgstr "Форматиране"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "line break"
 msgstr "нов ред"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "a space in a terminal, where a line break would run the line"
 msgstr "интервал в терминал, където нов ред би изпълнил реда"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "double line break"
 msgstr "двоен нов ред"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "a space in a terminal"
 msgstr "интервал в терминал"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "period, then a double line break"
 msgstr "точка, после двоен нов ред"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "period, then a line break"
 msgstr "точка, после нов ред"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "tab character (just <b>tab</b> is the word)"
 msgstr "знак за табулация (само <b>tab</b> е думата)"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "tab character, in English only: mid-sentence „Tab drücken“ is everyday German („du könntest Tab drücken, um ...“)"
 msgstr "знак за табулация, само на английски: в средата на изречение „Tab drücken“ е ежедневен немски („du könntest Tab drücken, um ...“)"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "at the end: presses the Tab key, to the next box in a form (in Claude Desktop, four spaces)"
 msgstr "накрая: натиска клавиша Tab, към следващото поле на формуляр (в Claude Desktop четири интервала)"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "Help → Writing → Filling in a form has the steps"
 msgstr "Помощ → Писане → Попълване на формуляр описва стъпките"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "three spaces"
 msgstr "три интервала"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "three spaces, in English only: German's „weicher Zeilenumbruch“ is a line break here, as in a word processor"
 msgstr "три интервала, само на английски: немското „weicher Zeilenumbruch“ тук е нов ред, както в текстообработваща програма"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "at the end: types it, then presses Enter"
 msgstr "накрая: въвежда го, после натиска Enter"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "It sends a chat message or runs a command. <b>literal press enter</b> types the words"
 msgstr "Изпраща съобщение в чат или изпълнява команда. <b>literal press enter</b> въвежда думите"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "Literal Words"
 msgstr "Дословни думи"
 
-#: commands_reference.py
+#: commands/reference.py
 #, python-brace-format
 msgid "Say <b>literal</b> before a punctuation or line-break word to type the word itself: <b>literal comma</b> types \"comma\". It works with: {words}. Said with <b>the word</b> before it, the mark word is typed with \"the word\", as you said it: <b>I don't like the word comma</b> types \"I don't like the word comma.\" <b>literal</b> before a command from Select and Move, Apps and Windows, Keys and Web or Sound and System types its words too (<b>literal open Firefox</b>). With voice commands in German, <b>wörtlich</b> does the same at the start, after a pause or after a line break or dash: in the middle of a sentence it's the everyday word, so <b>Das meine ich wörtlich Ausrufezeichen</b> types \"Das meine ich wörtlich!\". Before <b>Enter drücken</b> or <b>Tab drücken</b> it never presses the key, wherever it's said; <b>das Wort Komma</b> types \"das Wort Komma\". In Spanish, <b>literal coma</b> types \"coma\", and <b>la palabra coma</b> types \"la palabra coma\"; in French, <b>mot virgule</b> types \"virgule\" (so does <b>literal virgule</b>), and <b>le mot virgule</b> types \"le mot virgule\". In Italian, Portuguese, Bulgarian and Russian, <b>literal</b> works the same, and <b>la parola</b>, <b>a palavra</b>, <b>думата</b> and <b>слово</b> are typed with the mark word, as Spanish's <b>la palabra</b> is."
 msgstr "Кажете <b>literal</b> пред дума за пунктуация или нов ред, за да въведете самата дума: <b>literal comma</b> въвежда „comma“. Работи с: {words}. Казана с <b>the word</b> пред нея, думата за знака се въвежда с „the word“, както сте я казали: <b>I don't like the word comma</b> въвежда „I don't like the word comma.“ <b>literal</b> пред команда от Избиране и местене, Приложения и прозорци, Клавиши и уеб или Звук и система също въвежда думите ѝ (<b>literal open Firefox</b>). С гласови команди на немски <b>wörtlich</b> прави същото в началото, след пауза или след нов ред или тире: в средата на изречение е обикновената дума, затова <b>Das meine ich wörtlich Ausrufezeichen</b> въвежда „Das meine ich wörtlich!“. Пред <b>Enter drücken</b> или <b>Tab drücken</b> никога не натиска клавиша, където и да е казано; <b>das Wort Komma</b> въвежда „das Wort Komma“. На испански <b>literal coma</b> въвежда „coma“, а <b>la palabra coma</b> въвежда „la palabra coma“; на френски <b>mot virgule</b> въвежда „virgule“ (както и <b>literal virgule</b>), а <b>le mot virgule</b> въвежда „le mot virgule“. На италиански, португалски, български и руски <b>literal</b> действа по същия начин, а <b>la parola</b>, <b>a palavra</b>, <b>думата</b> и <b>слово</b> се въвеждат заедно с думата за знака, както испанското <b>la palabra</b>."
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "a tab character"
 msgstr "знак за табулация"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "the Tab key"
 msgstr "клавиша Tab"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "a line break"
 msgstr "нов ред"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "Undo"
 msgstr "Отмяна"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "delete the last word you dictated"
 msgstr "изтрива последната продиктувана дума"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "delete back to the previous sentence"
 msgstr "изтрива назад до предишното изречение"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "delete back to the last line break"
 msgstr "изтрива назад до последния нов ред"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "counted undo (1 to 10, in words or digits)"
 msgstr "отмяна с брой (от 1 до 10, с думи или цифри)"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "Clear the Whole Box"
 msgstr "Изчистване на цялото поле"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "empty the whole box, including text TuxTalk didn't type; in a terminal, the line you're typing"
 msgstr "изпразва цялото поле, включително текст, който TuxTalk не е въвел; в терминал реда, който пишете"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "It presses Ctrl+A then Backspace; in a terminal, Ctrl+E then Ctrl+U"
 msgstr "Натиска Ctrl+A, после Backspace; в терминал Ctrl+E, после Ctrl+U"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "Fixing a Word"
 msgstr "Поправяне на дума"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "open Fix a Word on what you just said, to teach TuxTalk the right spelling for next time"
 msgstr "отваря Поправяне на дума за току-що казаното, за да научи TuxTalk правилното изписване за следващия път"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "remember the names you fixed by hand in your last dictation, as Fix a Word would"
 msgstr "запомня имената, които сте поправили на ръка в последната диктовка, както би направило Поправяне на дума"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "Say it on its own, in the same window, after retyping the word there. It works where TuxTalk can read the text around the cursor, as fitting a dictation into the sentence does, and for now only with English among the languages you dictate in"
 msgstr "Кажете го самостоятелно, в същия прозорец, след като сте написали думата наново там. Работи там, където TuxTalk може да чете текста около курсора, както при напасването на диктовка към изречението, и засега само ако английският е сред езиците, на които диктувате"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "Changing Your Mind"
 msgstr "Ако размислите"
 
-#: commands_reference.py
+#: commands/reference.py
 #, python-brace-format
 msgid "Needs <b>Fix self-corrections with AI</b> turned on in Preferences → Text (a one-time download of about {ai_size}). English only, even with voice commands in another language"
 msgstr "Изисква <b>Поправяне на лапсуси с ИИ</b> да е включено в Настройки → Текст (еднократно изтегляне от около {ai_size}). Само на английски, дори с гласови команди на друг език"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "correct yourself mid-sentence: \"meet at 3, no wait, 4\" → \"meet at 4\""
 msgstr "поправете се посред изречението: „meet at 3, no wait, 4“ → „meet at 4“"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "Editing by Voice"
 msgstr "Редактиране с глас"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "the AI rewrites the selected text: hold Shift, then your dictation key, as you say it"
 msgstr "ИИ пренаписва избрания текст: задръжте Shift, после клавиша за диктовка, докато го казвате"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "Help → Writing has the details"
 msgstr "Подробностите са в Помощ → Писане"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "the same way, done exactly, without the AI"
 msgstr "по същия начин, точно, без ИИ"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "each line a point, without the AI"
 msgstr "всеки ред става точка от списък, без ИИ"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "One paragraph goes to the AI, which decides where the points are"
 msgstr "Един абзац отива при ИИ, който решава къде са точките"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "takes out just that, or the whole selection"
 msgstr "маха само това или целия избор"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "presses the app's own shortcut, in LibreOffice and other word processors"
 msgstr "натиска собствената клавишна комбинация на приложението, в LibreOffice и други текстообработващи програми"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "Font, size and color can't be changed by voice"
 msgstr "Шрифтът, размерът и цветът не се променят с глас"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "right after dictating, no keys: changes it"
 msgstr "веднага след диктовка, без клавиши: променя я"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "at the end: typed already in that tone; alone: changes what was just typed"
 msgstr "накрая: въвежда се направо в този тон; самостоятелно: променя току-що въведеното"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "Also professional, casual and polite. Never sent automatically: read it first"
 msgstr "Също professional, casual и polite. Никога не се изпраща автоматично: първо го прочетете"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "at the end: typed already in that tone; alone: changes what was just typed. In English only for now: there are no German tone words yet, and the English ones work with German on"
 msgstr "накрая: въвежда се направо в този тон; самостоятелно: променя току-що въведеното. Засега само на английски: още няма немски думи за тон, а английските работят и при включен немски"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "Select and Move"
 msgstr "Избиране и местене"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "select what you just said"
 msgstr "избира току-що казаното"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "select on the screen"
 msgstr "избира на екрана"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "select from the cursor to there"
 msgstr "избира от курсора дотам"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "move the cursor there"
 msgstr "премества курсора там"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "move the cursor"
 msgstr "премества курсора"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "drop the selection"
 msgstr "махане на избора"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "Apps"
 msgstr "Приложения"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "opens it, or brings its window to the front"
 msgstr "отваря го или извежда прозореца му отпред"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "starts a second one"
 msgstr "стартира второ"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "that copy of it, when you have more than one"
 msgstr "точно това копие, когато имате повече от едно"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "the app your desktop uses for that"
 msgstr "приложението, което работната ви среда използва за това"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "brings its window to the front"
 msgstr "извежда прозореца му отпред"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "closes its window (all of them); an app with unsaved work asks to save first"
 msgstr "затваря прозореца му (всички); приложение с незапазена работа първо пита дали да запази"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "its window, by name"
 msgstr "прозореца му, по име"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "Any app on the computer, by the name in its menu entry. On GNOME, bringing a window forward, closing, minimizing, maximizing and restoring need TuxTalk's GNOME extension. Hyprland and Sway have no minimize, and on Sway maximize is full screen. On COSMIC, open starts the app again instead of bringing its window forward, and the others say they can't be done there."
 msgstr "Всяко приложение на компютъра, по името в елемента му в менюто. В GNOME извеждането на прозорец отпред, затварянето, минимизирането, максимизирането и възстановяването изискват разширението на TuxTalk за GNOME. Hyprland и Sway нямат минимизиране, а в Sway максимизирането е цял екран. В COSMIC open стартира приложението отново, вместо да изведе прозореца му отпред, а другите казват, че там не може."
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "The Window You're In"
 msgstr "Прозорецът, в който сте"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "closes it; an app with unsaved work asks to save first"
 msgstr "затваря го; приложение с незапазена работа първо пита дали да запази"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "hides it, fills the screen, or puts it back"
 msgstr "скрива го, разпъва го на целия екран или го връща както беше"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "fills that half of the screen"
 msgstr "запълва тази половина на екрана"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "fills that quarter"
 msgstr "запълва тази четвъртина"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "moves it to the middle"
 msgstr "премества го в средата"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "moves it to your other screen (with two or more)"
 msgstr "премества го на другия ви екран (при два или повече)"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "On GNOME these need TuxTalk's GNOME extension. Hyprland and Sway have no minimize or snapping; maximize fills the screen (on Sway, full screen), and center needs a floating window. COSMIC says they can't be done there."
 msgstr "В GNOME те изискват разширението на TuxTalk за GNOME. Hyprland и Sway нямат минимизиране и закачане; максимизирането запълва екрана (в Sway цял екран), а центрирането изисква плаващ прозорец. COSMIC казва, че там не може."
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "Clicking by Name"
 msgstr "Щракване по име"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "presses the button, link, tab or menu item called that in the window you're in"
 msgstr "натиска бутона, връзката, раздела или елемента от менюто с това име в прозореца, в който сте"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "puts a number beside everything that can be clicked"
 msgstr "поставя номер до всичко, което може да се щракне"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "presses the thing with that number, while numbers show"
 msgstr "натиска елемента с този номер, докато номерата се виждат"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "takes the numbers down"
 msgstr "маха номерата"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "Two things with the same name each get a number: say the one you want. It works where apps tell the desktop's accessibility system what's in them (KDE and GNOME apps, Firefox, Chrome), with Preferences → Text → Fine-tuning → Turn on the desktop's accessibility; apps like Claude Desktop, VS Code and Discord show almost nothing, so use the mouse grid there. On GNOME it needs TuxTalk's GNOME extension, and on Wayland the numbers need XWayland (without it, \"click\" and a name still work). If nothing is called what you said, the words are typed."
 msgstr "Две неща с едно и също име получават по номер: кажете кое искате. Работи там, където приложенията казват на системата за достъпност на работната среда какво има в тях (приложения на KDE и GNOME, Firefox, Chrome), с Настройки → Текст → Фини настройки → Включване на достъпността на работния плот; приложения като Claude Desktop, VS Code и Discord не показват почти нищо, затова там използвайте мрежата за мишката. В GNOME изисква разширението на TuxTalk за GNOME, а в Wayland номерата изискват XWayland (без него „click“ и име пак работят). Ако нищо не се казва така, както сте казали, думите се въвеждат."
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "The Mouse"
 msgstr "Мишката"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "numbers each part of the screen (a second screen carries on from 10)"
 msgstr "номерира всяка част от екрана (втори екран продължава от 10)"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "zooms into that part, with a new grid inside it"
 msgstr "увеличава тази част, с нова мрежа в нея"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "clicks the middle of what the grid shows"
 msgstr "щраква в средата на показаното от мрежата"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "clicks that part straight away"
 msgstr "щраква веднага върху тази част"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "puts the pointer there without clicking"
 msgstr "поставя показалеца там, без да щраква"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "moves the click dot a little (a number moves it more)"
 msgstr "премества точката за щракване малко (число я премества повече)"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "closes the grid"
 msgstr "затваря мрежата"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "with no grid: clicks where the pointer is"
 msgstr "без мрежа: щраква там, където е показалецът"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "Where the desktop's own zoom can be used (KDE, GNOME, Cinnamon) it zooms in about three times on the part you say, and goes back after the click. The pointer hides while the grid shows; a dot marks the spot. With no grid or click numbers showing, a bare number or <b>click</b> is typed as a word. The grid closes by itself after a minute, a click, Esc, or anything else you dictate. If the pointer can't be put exactly there, nothing is clicked."
 msgstr "Където може да се използва увеличението на работната среда (KDE, GNOME, Cinnamon), увеличава около три пъти казаната част и се връща след щракването. Показалецът се скрива, докато мрежата се вижда; точка отбелязва мястото. Когато не се виждат мрежа или номера за щракване, само число или <b>click</b> се въвежда като дума. Мрежата се затваря сама след минута, след щракване, Esc или каквото и да е друго продиктувано. Ако показалецът не може да се постави точно там, нищо не се щраква."
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "Desktops"
 msgstr "Работни плотове"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "hides the windows; say it again to bring them back"
 msgstr "скрива прозорците; кажете го отново, за да ги върнете"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "every window at once, to pick one"
 msgstr "всички прозорци наведнъж, за да изберете един"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "changes the desktop (one to nine)"
 msgstr "сменя работния плот (от едно до девет)"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "sends the window you're in there"
 msgstr "изпраща там прозореца, в който сте"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "On GNOME these need TuxTalk's GNOME extension. X11 desktops have all but show all windows. On Hyprland and Sway a desktop is a numbered workspace, and there's no show desktop or show all windows. COSMIC says they can't be done there."
 msgstr "В GNOME те изискват разширението на TuxTalk за GNOME. Работните среди с X11 имат всичко без show all windows. В Hyprland и Sway работният плот е номерирано работно пространство и няма show desktop и show all windows. COSMIC казва, че там не може."
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "Tabs and Pages"
 msgstr "Раздели и страници"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "in a browser or any app with tabs"
 msgstr "в браузър или в приложение с раздели"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "back, forward, reload"
 msgstr "назад, напред, презареждане"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "a screen at a time, or all the way"
 msgstr "по един екран или докрай"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "scrolls what's under the mouse pointer; a number scrolls more"
 msgstr "превърта това под показалеца на мишката; число превърта повече"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "opens the page's search"
 msgstr "отваря търсенето в страницата"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "Everyday Keys"
 msgstr "Обичайни клавиши"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "presses the key in the window you're in"
 msgstr "натиска клавиша в прозореца, в който сте"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "One word alone (copy, paste, save) is typed: people say those as answers."
 msgstr "Една дума сама (copy, paste, save) се въвежда: хората ги казват като отговори."
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "Addresses and Search"
 msgstr "Адреси и търсене"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "opens the address; in a browser, in that tab"
 msgstr "отваря адреса; в браузър, в този раздел"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "your browser's own search, in a new tab"
 msgstr "търсенето на браузъра ви, в нов раздел"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "Sound and Music"
 msgstr "Звук и музика"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "louder or quieter; a number for more steps"
 msgstr "по-силно или по-тихо; число за повече стъпки"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "turns the sound off or on"
 msgstr "изключва или включва звука"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "the player that's playing, or the paused one"
 msgstr "плейърът, който свири, или този на пауза"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "in that player"
 msgstr "в този плейър"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "Lock, Screenshots and Help"
 msgstr "Заключване, снимки на екрана и помощ"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "your desktop's own lock; the ready beep means it's locked"
 msgstr "заключването на работната ви среда; звукът за готовност значи, че е заключено"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "the whole screen, saved to your screenshots folder"
 msgstr "целия екран, запазено в папката ви за снимки на екрана"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "just the window you're in (GNOME and COSMIC: pick it in the screenshot tool; not on Hyprland or Sway)"
 msgstr "само прозореца, в който сте (GNOME и COSMIC: изберете го в инструмента за снимки; не и в Hyprland или Sway)"
 
-#: commands_reference.py
+#: commands/reference.py
 msgid "opens this list"
 msgstr "отваря този списък"
 
@@ -1801,215 +1801,215 @@ msgstr "друго инсталиране на {what} не завърши"
 msgid "Not enough disk space: {what} needs about {needed} MB free, only {free} MB available"
 msgstr "Няма достатъчно място на диска: {what} се нуждае от около {needed} MB свободни, налични са само {free} MB"
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "Voice editing needs its AI. Turn it on in Preferences, Labs."
 msgstr "Редактирането с глас се нуждае от своя ИИ. Включете го в Настройки, Labs."
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "Voice editing's AI is still starting. Try again in a few seconds."
 msgstr "ИИ на редактирането с глас още се стартира. Опитайте отново след няколко секунди."
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "Select the text to change first. Then hold Shift, press your dictation key with it, and say how to change it."
 msgstr "Първо изберете текста за промяна. После задръжте Shift, натиснете с него клавиша за диктовка и кажете как да се промени."
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "That's too much text to edit at once. Select a smaller part."
 msgstr "Това е твърде много текст за редактиране наведнъж. Изберете по-малка част."
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "I didn't catch what to change. Hold Shift, then your dictation key, and say it, like “make this more formal”."
 msgstr "Не разбрах какво да променя. Задръжте Shift, после клавиша за диктовка, и го кажете, например „make this more formal“."
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "No change: the text may already read that way. Try saying it another way."
 msgstr "Няма промяна: текстът може би вече е такъв. Опитайте да го кажете по друг начин."
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "Voice editing doesn't work in a terminal: there's no selection there to replace."
 msgstr "Редактирането с глас не работи в терминал: там няма избран текст за замяна."
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "TuxTalk couldn't use the clipboard to read the selection, so nothing was changed."
 msgstr "TuxTalk не можа да използва клипборда, за да прочете избрания текст, затова нищо не е променено."
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "Your clipboard is still going back after the last edit, so nothing was changed. Try again in a moment."
 msgstr "Клипбордът ви още се връща след последната редакция, затова нищо не е променено. Опитайте отново след малко."
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "You switched windows while TuxTalk was working on the edit, so the rewrite wasn't typed. It's in Recent Dictations in the TuxTalk menu."
 msgstr "Сменихте прозореца, докато TuxTalk работеше по редакцията, затова пренаписаното не беше въведено. То е в Скорошни диктовки в менюто на TuxTalk."
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "The selection changed while TuxTalk was working on the edit, so the rewrite wasn't typed. It's in Recent Dictations in the TuxTalk menu."
 msgstr "Изборът се промени, докато TuxTalk работеше по редакцията, затова пренаписаното не беше въведено. То е в Скорошни диктовки в менюто на TuxTalk."
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "The selection changed before TuxTalk pressed the key, so nothing was changed."
 msgstr "Изборът се промени, преди TuxTalk да натисне клавиша, затова нищо не е променено."
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "You switched windows before the edit was done, so nothing was changed."
 msgstr "Сменихте прозореца, преди редакцията да завърши, затова нищо не е променено."
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "TuxTalk couldn't tell which window has the focus, so it didn't press Delete. Press it yourself to delete the selection."
 msgstr "TuxTalk не можа да разбере кой прозорец е на фокус, затова не натисна Delete. Натиснете го сами, за да изтриете избрания текст."
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "Bold, italics and underline work in LibreOffice and other word processors. This app has no formatting TuxTalk can use."
 msgstr "Получер, курсив и подчертаване работят в LibreOffice и други текстообработващи програми. Това приложение няма форматиране, което TuxTalk може да използва."
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "Voice editing changes the words. It can't change the font, size or color."
 msgstr "Редактирането с глас променя думите. Не може да промени шрифта, размера или цвета."
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "TuxTalk couldn't press the keys for that. Try doing it from the keyboard yourself."
 msgstr "TuxTalk не можа да натисне клавишите за това. Опитайте да го направите сами от клавиатурата."
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "TuxTalk's keyboard stopped while pressing Delete, so the selection may or may not be deleted. Check before going on."
 msgstr "Клавиатурата на TuxTalk спря, докато натискаше Delete, затова избраният текст може да е изтрит, а може и да не е. Проверете, преди да продължите."
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "TuxTalk can only select what you just dictated, right after you dictate it. For other text, say “select the previous 3 words” or “select the line”, or use the mouse."
 msgstr "TuxTalk може да избере само току-що продиктуваното, веднага след диктовката. За друг текст кажете „select the previous 3 words“ или „select the line“ или използвайте мишката."
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "Select and move by voice doesn't work in a terminal, where those keys mean other things."
 msgstr "Избирането и местенето с глас не работят в терминал, където тези клавиши значат други неща."
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "TuxTalk can only delete what you just dictated, right after you dictate it. Use Ctrl+Z in this app instead."
 msgstr "TuxTalk може да изтрие само току-що продиктуваното, веднага след диктовката. Вместо това използвайте Ctrl+Z в това приложение."
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "Say what to change after “edit that”, for example “edit that, make it shorter”."
 msgstr "Кажете какво да се промени след „edit that“, например „edit that, make it shorter“."
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "That dictation was already sent, so there's nothing to edit."
 msgstr "Тази диктовка вече е изпратена, така че няма какво да се редактира."
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "The text has changed since you dictated it, so “edit that” left it alone. Select what to change and hold Shift, then your dictation key, instead."
 msgstr "Текстът се е променил, откакто го продиктувахте, затова „edit that“ не го пипна. Вместо това изберете какво да се промени и задръжте Shift, после клавиша за диктовка."
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "That dictation was already sent, so there's nothing to edit. With Send each dictation automatically on, tap the dictation hotkey during the countdown to keep it, then say “edit that”."
 msgstr "Тази диктовка вече е изпратена, така че няма какво да се редактира. При включено Автоматично изпращане на всяка диктовка докоснете клавиша за диктовка по време на обратното броене, за да я задържите, после кажете „edit that“."
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "TuxTalk couldn't change the tone, so your words are typed as you said them."
 msgstr "TuxTalk не можа да смени тона, затова думите ви се въвеждат, както сте ги казали."
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "The tone wasn't changed: the rewrite changed a number or a “not”, or added too much, so your text stays as it was."
 msgstr "Тонът не е сменен: пренаписаното променяше число или „not“ или добавяше твърде много, затова текстът ви остава какъвто беше."
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "Turn on voice editing's AI in Preferences"
 msgstr "Включете ИИ на редактирането с глас в Настройки"
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "The AI is still starting"
 msgstr "ИИ още се стартира"
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "Select some text first"
 msgstr "Първо изберете текст"
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "Too much text, select less"
 msgstr "Твърде много текст, изберете по-малко"
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "Didn't catch what to change"
 msgstr "Не стана ясно какво да се промени"
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "No change, try other words"
 msgstr "Няма промяна, опитайте други думи"
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "Can't edit in a terminal"
 msgstr "Не може да се редактира в терминал"
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "Couldn't read the selection"
 msgstr "Избраният текст не може да се прочете"
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "Clipboard busy, try again"
 msgstr "Клипбордът е зает, опитайте пак"
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "Window changed, see Recent Dictations"
 msgstr "Прозорецът се смени, вижте Скорошни диктовки"
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "Selection changed, see Recent Dictations"
 msgstr "Изборът се смени, вижте Скорошни диктовки"
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "Selection changed, nothing done"
 msgstr "Изборът се смени, нищо не е направено"
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "Window changed, nothing done"
 msgstr "Прозорецът се смени, нищо не е направено"
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "Couldn't check the window, nothing deleted"
 msgstr "Прозорецът не е проверен, нищо не е изтрито"
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "No bold or italics in this app"
 msgstr "Няма получер и курсив в това приложение"
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "Can't change font, size or color"
 msgstr "Шрифтът, размерът и цветът не се променят"
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "Couldn't press the keys"
 msgstr "Клавишите не можаха да се натиснат"
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "Delete stopped partway, check the text"
 msgstr "Изтриването спря по средата, проверете текста"
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "Works only right after dictating"
 msgstr "Работи само веднага след диктовка"
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "Can't select or move in a terminal"
 msgstr "Не може да се избира и мести в терминал"
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "Say what to change"
 msgstr "Кажете какво да се промени"
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "Already sent, nothing to edit"
 msgstr "Вече е изпратено, няма какво да се редактира"
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "Text changed since, nothing done"
 msgstr "Текстът се е променил, нищо не е направено"
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "Already sent. Tap the hotkey sooner"
 msgstr "Вече е изпратено. Докоснете клавиша по-рано"
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "Tone not changed, typed as said"
 msgstr "Тонът не е сменен, въведено е както е казано"
 
-#: edit_notices.py
+#: commands/edit_notices.py
 msgid "Tone not changed, your text kept"
 msgstr "Тонът не е сменен, текстът ви е запазен"
 
@@ -10139,76 +10139,76 @@ msgstr "Обновлението е инсталирано"
 msgid "Please quit TuxTalk from the tray icon and open it again to finish updating."
 msgstr "Излезте от TuxTalk чрез иконата в системната област и го отворете отново, за да завърши обновяването."
 
-#: voice_commands.py
+#: commands/voice_commands.py
 msgid "Nothing to undo"
 msgstr "Няма какво да се отмени"
 
-#: voice_commands.py
+#: commands/voice_commands.py
 msgid "Cleared the text box"
 msgstr "Текстовото поле е изчистено"
 
-#: voice_commands.py
+#: commands/voice_commands.py
 msgid "Couldn't clear the text box"
 msgstr "Текстовото поле не можа да се изчисти"
 
-#: voice_commands.py
+#: commands/voice_commands.py
 msgid "Undo stopped partway"
 msgstr "Отмяната спря по средата"
 
-#: voice_commands.py
+#: commands/voice_commands.py
 msgid "Some of the text may still be there."
 msgstr "Част от текста може още да е там."
 
-#: voice_commands.py
+#: commands/voice_commands.py
 msgid "The text couldn't be deleted."
 msgstr "Текстът не можа да се изтрие."
 
-#: voice_commands.py
+#: commands/voice_commands.py
 msgid "Undo failed"
 msgstr "Отмяната не успя"
 
-#: voice_commands.py
+#: commands/voice_commands.py
 msgid "Undid the last sentence"
 msgstr "Последното изречение е отменено"
 
-#: voice_commands.py
+#: commands/voice_commands.py
 msgid "Undid the last word"
 msgstr "Последната дума е отменена"
 
-#: voice_commands.py
+#: commands/voice_commands.py
 msgid "Undid the last paragraph"
 msgstr "Последният абзац е отменен"
 
-#: voice_commands.py
+#: commands/voice_commands.py
 #, python-brace-format
 msgid "Undid the last {count} word"
 msgid_plural "Undid the last {count} words"
 msgstr[0] "Последната {count} дума е отменена"
 msgstr[1] "Последните {count} думи са отменени"
 
-#: voice_commands.py
+#: commands/voice_commands.py
 #, python-brace-format
 msgid "Undid the last {count} sentence"
 msgid_plural "Undid the last {count} sentences"
 msgstr[0] "Последното {count} изречение е отменено"
 msgstr[1] "Последните {count} изречения са отменени"
 
-#: voice_commands.py
+#: commands/voice_commands.py
 #, python-brace-format
 msgid "Undid the last {count} paragraph"
 msgid_plural "Undid the last {count} paragraphs"
 msgstr[0] "Последният {count} абзац е отменен"
 msgstr[1] "Последните {count} абзаца са отменени"
 
-#: voice_commands.py
+#: commands/voice_commands.py
 msgid "Fix a Word didn't open"
 msgstr "Поправяне на дума не се отвори"
 
-#: voice_commands.py
+#: commands/voice_commands.py
 msgid "Choose it in the TuxTalk menu instead."
 msgstr "Изберете го от менюто на TuxTalk вместо това."
 
-#: voice_commands.py
+#: commands/voice_commands.py
 msgid "Already remembered"
 msgstr "Вече е запомнено"
 
@@ -11083,6 +11083,6 @@ msgstr "проверката на скоростта отне твърде дъ�
 msgid "speed check run failed (exit {code})"
 msgstr "проверката на скоростта не успя (изход {code})"
 
-#: window_actions.py
+#: commands/window_actions.py
 msgid "Nothing was done."
 msgstr "Нищо не е направено."

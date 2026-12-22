@@ -9,8 +9,8 @@ import pytest
 from conftest import QueuedWorker, esc, next_recording
 from type_at_pause_rig import frames_of, service_tick_runs, speech, type_chunk
 from tuxtalk.apps import app_finder, app_focus, app_launcher
-from tuxtalk import (config, dictation_worker, pipeline, recording, screen_message,
-                     settings_schema, voice_actions)
+from tuxtalk import config, dictation_worker, pipeline, recording, screen_message, settings_schema
+from tuxtalk.commands import voice_actions
 from tuxtalk import service_signals
 from tuxtalk import live_settings as live
 from tuxtalk import recording_state as rs

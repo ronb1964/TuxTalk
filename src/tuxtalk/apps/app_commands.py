@@ -1,6 +1,6 @@
 """Open apps by voice (TuxTalk Labs): "open Firefox", "launch the calculator".
 
-Pure logic, like voice_navigation.py: which dictations are an open command and
+Pure logic, like commands/voice_navigation.py: which dictations are an open command and
 what they ask for. Finding the app and starting it are other modules' jobs.
 
 A dictation is a command only when the WHOLE of it is a verb and up to four
@@ -12,7 +12,7 @@ left alone here: the caller strips "literal" and types the rest.
 """
 from dataclasses import dataclass, replace
 
-from tuxtalk.voice_navigation import normalize
+from tuxtalk.commands.voice_navigation import normalize
 
 VERBS = ("open", "launch", "start")
 # Long enough for "visual studio code" or "gnome system monitor"; a longer

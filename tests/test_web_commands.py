@@ -11,10 +11,10 @@ import pytest
 from conftest import FakeClock
 from desktop_fakes import set_desktop
 from tuxtalk.apps import app_finder, app_focus, app_launcher
-from tuxtalk import (focused_window, keyboard_layout, keyboard_output, screen_message,
-                     voice_actions, web_commands, window_classes)
+from tuxtalk import focused_window, keyboard_layout, keyboard_output, screen_message, window_classes
+from tuxtalk.commands import voice_actions, web_commands
 from tuxtalk.apps.app_finder import AppEntry
-from tuxtalk.command_phrases import AddressRequest, SearchRequest
+from tuxtalk.commands.command_phrases import AddressRequest, SearchRequest
 
 FIREFOX = ("firefox", ("tray", "1"))
 KWRITE = ("org.kde.kwrite", ("tray", "2"))

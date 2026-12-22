@@ -12,8 +12,9 @@ from evdev import ecodes as e
 
 from conftest import FakeClock, esc
 from tuxtalk.audio import beeps
-from tuxtalk import (command_notices, config, desktop_detect, dictation_worker, focused_window,
-                     keyboard_output, modifier_hotkeys, notices, service_tick, voice_actions)
+from tuxtalk.commands import command_notices, voice_actions
+from tuxtalk import (config, desktop_detect, dictation_worker, focused_window, keyboard_output,
+                     modifier_hotkeys, notices, service_tick)
 from tuxtalk.pointer import desktop_zoom, mouse_grid, mouse_grid_window, virtual_pointer
 from tuxtalk import live_settings as live
 from tuxtalk.pointer.mouse_grid_model import Rect, close_enough
@@ -700,7 +701,8 @@ def test_a_grid_word_whose_grid_went_meanwhile_isnt_typed_in_a_password_field(
 def test_a_voice_edit_closes_the_grid(grid_on_screen, monkeypatch):
     """Shift and the dictation key: the edit's recording goes to voice
     editing, not through the voice commands, and closes the grid too."""
-    from tuxtalk import pipeline, recording, voice_edit
+    from tuxtalk import pipeline, recording
+    from tuxtalk.commands import voice_edit
     from tuxtalk import recording_state as rs
     edited = []
     monkeypatch.setattr(rs.state.current, "edit_mode", True)

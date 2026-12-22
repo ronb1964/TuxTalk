@@ -20,7 +20,7 @@ from tuxtalk import keyboard_output  # noqa: E402
 from tuxtalk import engine as speech_engine  # noqa: E402
 from tuxtalk import dictation_text  # noqa: E402
 from tuxtalk import delivery  # noqa: E402
-from tuxtalk import voice_edit  # noqa: E402
+from tuxtalk.commands import voice_edit  # noqa: E402
 from tuxtalk import recording_state as rs  # noqa: E402
 from tuxtalk import pipeline  # noqa: E402
 

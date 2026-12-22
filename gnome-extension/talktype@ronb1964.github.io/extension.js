@@ -461,7 +461,7 @@ const AppFocus = {
     },
 
     // Voice commands that snap or move the focused window, switch workspace
-    // or show the desktop or overview (desktop_actions.py). *number* is the
+    // or show the desktop or overview (commands/desktop_actions.py). *number* is the
     // workspace's for "desktop" and "to desktop", else 0. The answer is
     // 'done', or why nothing was done: no_window, no_desktop, one_desktop,
     // edge (no workspace further that way), one_screen, unknown.

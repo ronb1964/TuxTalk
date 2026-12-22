@@ -1,4 +1,4 @@
-"""Lock the screen and "what can I say" by voice (system_actions.py). A
+"""Lock the screen and "what can I say" by voice (commands/system_actions.py). A
 stand-in for loginctl replaces every program run, and a stand-in
 screensaver on the test's own session bus answers for Cinnamon, MATE and
 Xfce: no test locks the session."""
@@ -12,8 +12,9 @@ from gi.repository import Gio, GLib
 
 from desktop_fakes import FakeXfconf, set_desktop
 from tuxtalk.audio import beeps
-from tuxtalk import system_actions, tray_link
-from tuxtalk.command_phrases import SystemRequest
+from tuxtalk.commands import system_actions
+from tuxtalk import tray_link
+from tuxtalk.commands.command_phrases import SystemRequest
 
 
 class Loginctl:
@@ -145,7 +146,7 @@ def test_what_can_i_say_opens_the_voice_commands_window(monkeypatch):
 def test_what_can_i_say_with_no_tray_to_answer_says_so(monkeypatch):
     """It gave the ready beep though no window opened."""
     from tuxtalk.audio import beeps
-    from tuxtalk import command_notices
+    from tuxtalk.commands import command_notices
     played, said = [], []
     monkeypatch.setattr(tray_link, "show_voice_commands", lambda: False)
     monkeypatch.setattr(beeps, "beep", lambda on, *tone: played.append(tone))

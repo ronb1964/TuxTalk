@@ -3,8 +3,8 @@ German (command_language "de"): each German command does what the English
 one it means does, and German sentences stay text."""
 import pytest
 
-from tuxtalk import command_phrases
-from tuxtalk.german_commands import to_english
+from tuxtalk.commands import command_phrases
+from tuxtalk.commands.german_commands import to_english
 
 
 @pytest.mark.parametrize("german, english", [

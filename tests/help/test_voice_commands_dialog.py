@@ -151,7 +151,7 @@ def test_the_window_opens_with_the_keyboard_on_the_tabs(monkeypatch):
 def test_the_tabs_are_the_groups_of_commands(monkeypatch):
     from gi.repository import Gtk
     from gtk_text import widgets
-    from tuxtalk import commands_reference
+    from tuxtalk.commands import reference as commands_reference
     dialog = _open_window(monkeypatch)
     try:
         tabs = next(w for w in widgets(dialog) if isinstance(w, Gtk.Notebook))

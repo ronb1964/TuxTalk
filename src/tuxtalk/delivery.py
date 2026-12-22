@@ -283,7 +283,7 @@ def erase_typed(text: str, what: str = "Correction across a pause", read_in=None
 
 
 def press_key_now(key: str, why: str, claim=None) -> bool:
-    """A real "ENTER" or "TAB" after a dictation (key_commands.py): Enter
+    """A real "ENTER" or "TAB" after a dictation (commands/key_commands.py): Enter
     sends a chat message, runs a command or submits a form; Tab moves on to
     a form's next box. Undo can't reach what's behind either; the caller
     forgets the dictation once it's pressed (press_key). Not pressed, a key
