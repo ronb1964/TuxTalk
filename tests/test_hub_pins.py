@@ -204,6 +204,23 @@ def test_a_resumed_download_that_brings_no_new_bytes_is_still_checked(pinned, mo
     assert not _in_cache(monkeypatch)
 
 
+def test_a_file_fetched_again_over_one_that_wont_load_is_checked(pinned, monkeypatch):
+    """The Hub can hand back the new copy without reporting progress, and
+    it was then trusted unchecked, as the cached one had been."""
+    monkeypatch.setitem(hub_pins.SHA256, (_REPO, "model.gguf"),
+                        hashlib.sha256(b"weights").hexdigest())
+    _folder, link = _snapshot(pinned, _COMMIT, "model.gguf")     # in the cache, no check owed
+
+    def replaced_quietly(repo_id, filename, tqdm_class, force_download, revision):
+        assert force_download
+        link.resolve().write_bytes(b"tampered")
+        return str(link)
+    monkeypatch.setattr(huggingface_hub, "hf_hub_download", replaced_quietly)
+    assert model_download._fetch_files(_REPO, "test", [("model.gguf", 8)], True, lambda *a: None,
+                                       threading.Event(), force=True) is False
+    assert not _in_cache(monkeypatch)
+
+
 def test_a_damaged_file_in_a_cache_without_links_is_removed_without_a_warning(
         pinned, monkeypatch, caplog):
     """With HF_HUB_DISABLE_SYMLINKS the snapshot holds the file itself."""

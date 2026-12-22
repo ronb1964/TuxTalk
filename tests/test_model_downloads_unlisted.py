@@ -40,9 +40,9 @@ def hub(monkeypatch):
     return raises, fetched, tries
 
 
-def _download(model):
-    return model_download.make_model_download_func(model)(lambda text, percent: None,
-                                                          threading.Event())
+def _download(model, shown=None):
+    report = (lambda text, percent: shown.append(text)) if shown is not None else lambda *a: None
+    return model_download.make_model_download_func(model)(report, threading.Event())
 
 
 def test_without_the_file_list_a_model_with_one_vocabulary_file_downloads(hub):
@@ -62,9 +62,13 @@ def test_a_dropped_connection_on_the_preprocessor_file_fails_the_download(hub):
     raises, _fetched, tries = hub
     raises["vocabulary.txt"] = _not_on_the_hub("vocabulary.txt")
     raises["preprocessor_config.json"] = LocalEntryNotFoundError("connection error, not cached")
-    assert _download("large-v3") is False
+    shown = []
+    assert _download("large-v3", shown) is False
     assert tries.count("preprocessor_config.json") == 3     # tried again, like any failure
     assert tries.count("vocabulary.txt") == 1               # not there: no point trying again
+    # The window gives the dropped connection as the reason, not the
+    # vocabulary file large-v3 has no copy of.
+    assert shown[-1] == "Download failed: connection error, not cached (2 file(s))"
 
 
 def test_a_model_file_the_hub_says_is_missing_still_fails_the_download(hub):

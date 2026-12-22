@@ -158,6 +158,31 @@ def test_one_dropped_connection_doesnt_sink_the_download(monkeypatch):
     assert tries == ["model.bin", "model.bin"]
 
 
+def test_a_file_that_fails_partway_counts_once_in_the_progress(monkeypatch):
+    """80 of a file's 100 bytes in before the connection went: they were
+    counted, then the whole file again, and the bar ran ahead of the
+    download (90 % with half the files still to come)."""
+    import huggingface_hub
+    from tuxtalk import download_utils
+
+    def hub(filename, tqdm_class, **kwargs):
+        bar = tqdm_class(total=100, desc=filename)
+        bar.update(80 if filename == "model.bin" else 10)
+        if filename == "model.bin":
+            raise OSError("Read timed out")
+        return f"/cache/{filename}"
+    monkeypatch.setattr(model_download, "_HUB_SHA256", {})
+    monkeypatch.setattr(huggingface_hub, "hf_hub_download", hub)
+    monkeypatch.setattr(model_download, "_files_to_download",
+                        lambda repo: [("model.bin", 100), ("config.json", 100)])
+    monkeypatch.setattr("tuxtalk.download_utils.RETRY_WAITS", (0, 0))
+    monkeypatch.setattr(download_utils, "free_space_bytes", lambda path: 10 ** 12)
+    shown = []
+    model_download.make_model_download_func("small")(
+        lambda text, percent: shown.append((text, percent)), threading.Event())
+    assert ("Downloading config.json...", 54) in shown       # (100 + 10) of 200
+
+
 def test_a_model_that_looked_downloaded_but_wont_load_is_fetched_afresh(monkeypatch):
     """Damaged files in the cache: the download "again" found them cached,
     fetched nothing, and the model failed to load again."""

@@ -55,6 +55,10 @@ before 0.15.0, so older entries use that name.
   it heard, so numbers and capital letters could follow your usual
   language instead. It now keeps it.
 
+- When a model download fails, its window gives the real reason, such as a
+  dropped connection, instead of blaming a file that model doesn't have,
+  and its bar no longer runs ahead after a file that failed partway.
+
 ## [0.29.0] - 2026-12-21
 
 - TuxTalk's windows come in French, German and Spanish, following the

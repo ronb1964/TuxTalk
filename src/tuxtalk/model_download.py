@@ -262,7 +262,7 @@ def _fetch_files(repo, model_name, files, all_needed, progress_callback, cancel_
             downloaded_bytes[0] += n
             report(tr("Downloading {file}...").format(file=self._current_file))
 
-    failed_files, absent, first_error = [], [], None
+    failed_files, absent, errors = [], [], {}
     for filename, file_size in files:
         if cancel_event.is_set():
             return False
@@ -276,7 +276,8 @@ def _fetch_files(repo, model_name, files, all_needed, progress_callback, cancel_
 
         try:
             _fetch_and_check(repo, filename, fetch, cancel_event, report,
-                             arrived=lambda before=bytes_before: downloaded_bytes[0] != before)
+                             arrived=lambda before=bytes_before: downloaded_bytes[0] != before,
+                             force=force)
             # No progress means the file was already cached; count it anyway.
             if downloaded_bytes[0] == bytes_before:
                 downloaded_bytes[0] += file_size
@@ -293,16 +294,18 @@ def _fetch_files(repo, model_name, files, all_needed, progress_callback, cancel_
             # a model missing essential files must not be reported as
             # downloaded (the service would stall loading it).
             failed_files.append(filename)
-            first_error = first_error or e
-            downloaded_bytes[0] += file_size
+            errors[filename] = e
+            downloaded_bytes[0] = bytes_before + file_size     # the part that came counts once
 
     if failed_files and (all_needed or not _download_is_usable(
             failed_files, [name for name, _ in files], absent)):
         logger.error(f"Model {model_name} download incomplete: "
                      f"{len(failed_files)} file(s) failed: {failed_files[:3]}")
-        # At 0 %, so the window shows the reason (download_utils.failure_reason).
+        # At 0 %, so the window shows the reason (download_utils.failure_reason):
+        # a file the model lacks (the other vocabulary file) didn't cause it.
+        cause = next((f for f in failed_files if f not in absent), failed_files[0])
         progress_callback(tr("{error} ({count} file(s))").format(
-            error=_failure_text(first_error), count=len(failed_files)), 0)
+            error=_failure_text(errors[cause]), count=len(failed_files)), 0)
         return False
     if failed_files:
         # Only non-essential files (README, .gitattributes, alternative
@@ -314,11 +317,12 @@ def _fetch_files(repo, model_name, files, all_needed, progress_callback, cancel_
     return True
 
 
-def _fetch_and_check(repo, filename, fetch, cancel_event, report, arrived):
+def _fetch_and_check(repo, filename, fetch, cancel_event, report, arrived, force=False):
     """*fetch*() *filename* from *repo*, with retries, then check its SHA256
     (_check_download) if hub_pins names one, unless it was in the commit's
     snapshot already with no check owed, and no bytes *arrived*(): such a
-    file is trusted, as is_model_cached_fast trusts it. One the Hub links
+    file is trusted, as is_model_cached_fast trusts it, but never one
+    fetched again over a copy that won't load (*force*). One the Hub links
     from a blob already in the cache (an earlier try cut short, another
     program's download) without fetching it is checked. Until the check
     passes the file is marked owed one (download_utils.check_owed), so it
@@ -326,8 +330,10 @@ def _fetch_and_check(repo, filename, fetch, cancel_event, report, arrived):
     Raises what the fetch or the check raised."""
     from huggingface_hub.errors import RemoteEntryNotFoundError
     pinned = (repo, filename) in _HUB_SHA256
-    trusted = pinned and not download_utils.check_owed(repo, filename) and os.path.isfile(
-        os.path.join(download_utils.repo_folder(repo), "snapshots", _revision(repo), filename))
+    snapshot = os.path.join(download_utils.repo_folder(repo), "snapshots", _revision(repo),
+                            filename)
+    trusted = (pinned and not force and not download_utils.check_owed(repo, filename)
+               and os.path.isfile(snapshot))
     if pinned:
         download_utils.set_check_owed(repo, filename, True)
     path = download_utils.with_retries(fetch, filename, cancel_event,
