@@ -2,15 +2,15 @@
  "counts": {
   "broad_except": 346,
   "global": 146,
-  "import_inside": 827,
+  "import_inside": 824,
   "long_function_docstring": 46,
   "long_module_docstring": 11,
   "near_duplicate": 0
  },
  "files": {},
  "findings": {
-  "parakeet_gpu_worker.py::main::swallowed_error": 2,
-  "first_run/welcome_dialog.py::WelcomeDialog._run_in_background.runner::swallowed_error": 1
+  "first_run/welcome_dialog.py::WelcomeDialog._run_in_background.runner::swallowed_error": 1,
+  "parakeet_gpu_worker.py::main::swallowed_error": 2
  },
  "functions": {
   "ai/cleanup.py::fix_self_corrections": {

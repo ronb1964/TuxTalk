@@ -30,7 +30,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from . import language_limit
+from . import language_limit, word_spelling
 from .audio_pieces import cut_points
 from .i18n import tr
 from .logger import setup_logger
@@ -174,7 +174,6 @@ class FileEngine:
         """The text of one piece of the file, from whichever engine is loaded,
         with the user's words steered and spelled as dictation does; from
         Whisper, Heard (language_limit), with the language it heard."""
-        from . import language_limit, word_spelling
         heard = None
         if self.kind == "parakeet":
             from .parakeet_engine import keep_to, steer

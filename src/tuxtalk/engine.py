@@ -9,7 +9,8 @@ import sys
 import threading
 import time
 
-from . import cuda_helper, gtk_loop, hallucinations, silence, tray_link, whisper_vulkan
+from . import (cuda_helper, gtk_loop, hallucinations, language_limit, silence, tray_link,
+               whisper_vulkan, word_spelling)
 from . import live_settings as live
 from . import notify as notify_module
 from .config import Settings, load_config
@@ -54,7 +55,6 @@ def transcribe(audio_f32, language: str | None) -> str | None:
     engine = wake()
     if engine is None:
         return None
-    from . import language_limit, word_spelling
     words_prompt = word_spelling.prompt(live.words)
     # Parakeet has no language setting; the list only holds its alphabets.
     language, limit_to = language_limit.language_and_limit(language, live.auto_languages)
@@ -154,7 +154,6 @@ WHISPER_OPTIONS = dict(
 def _transcribe_whisper(engine, audio_f32, language, limit_to, words_prompt, started):
     """transcribe() on faster-whisper (processor or CUDA). Your Words go in
     as hotwords, which faster-whisper puts in every 30-second window's prompt."""
-    from . import language_limit, word_spelling
     options = dict(WHISPER_OPTIONS, hotwords=words_prompt)
     segments, info = language_limit.whisper_held_to(engine.transcribe, audio_f32, language,
                                                     limit_to, **options)
