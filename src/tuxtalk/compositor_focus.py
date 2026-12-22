@@ -438,26 +438,24 @@ def focused_window():
 # and X11 is asked through GDK in window_geometry.
 
 def _frame_from_i3(path):
-    from .window_geometry import Rect
     node = _focused_i3_node(path)
     if not node:
         return None
     r = node.get("rect") or {}
     if not r.get("width"):
         return None
-    return Rect(r["x"], r["y"], r["width"], r["height"]), node.get("id")
+    return (r["x"], r["y"], r["width"], r["height"]), node.get("id")
 
 
 def _frame_from_hyprland(signature):
-    from .window_geometry import Rect
     window = hyprland_request(signature, b"j/activewindow")
     at, size = window.get("at"), window.get("size")
-    return (Rect(at[0], at[1], size[0], size[1]), window.get("address")) if at and size else None
+    return ((at[0], at[1], size[0], size[1]), window.get("address")) if at and size else None
 
 
 def focused_frame():
     """(the focused window's frame, its id) on Sway, i3 or Hyprland, or
-    None: the frame a window_geometry.Rect in compositor coordinates, the id
+    None: the frame (x, y, width, height) in compositor coordinates, the id
     focused_window's, both from one answer. A failure is logged once, as
     focused_window's is."""
     env = os.environ

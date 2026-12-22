@@ -15,7 +15,7 @@ from conftest import KeyEvent
 from hotkey_helper_fakes import FakeKeyboard, ready_client
 from hotkey_loop_fakes import Cfg, Grabbable, Keyboard, quick_time
 from tuxtalk import (atspi_helper, combo_keys, cosmic_hotkeys, ctrl_kept, ctrl_space_clashes,
-                     focused_window, gnome_hotkeys, hotkey_claims, hotkeys, keyboard_grab,
+                     gnome_hotkeys, hotkey_claims, hotkeys, keyboard_grab,
                      keyboard_layout, keyboard_output, modifier_hotkeys, pipeline, recording,
                      x11_hotkeys)
 from tuxtalk import live_settings as live
@@ -373,7 +373,7 @@ def test_the_text_beside_the_cursor_is_read_once_left_ctrl_is_up(keyboard, watch
     monkeypatch.setattr(atspi_helper, "text_around_cursor",
                         lambda chars, focused_app: screen["around"])
     watched([Keyboard(pressed, code=LCTRL)])
-    assert focused_window.text_around_cursor() == ("", "")
+    assert keyboard_output.text_around_cursor() == ("", "")
 
 
 def test_a_left_ctrl_stuck_down_costs_the_dictation_one_wait_not_two(keyboard, watched,
@@ -385,7 +385,7 @@ def test_a_left_ctrl_stuck_down_costs_the_dictation_one_wait_not_two(keyboard, w
     monkeypatch.setattr(atspi_helper, "text_around_cursor",
                         lambda chars, focused_app: ("old", ""))
     watched([Keyboard(lambda look: True, code=LCTRL)])
-    assert focused_window.text_around_cursor() == ("old", "")
+    assert keyboard_output.text_around_cursor() == ("old", "")
     assert keyboard_output.send_keys(A_KEY, what="a") is False
     assert keyboard.events == []
     assert modifier_hotkeys.HELD_LIMIT_S <= keyboard.clock.now < modifier_hotkeys.HELD_LIMIT_S + 1
@@ -397,7 +397,7 @@ def test_a_key_already_found_stuck_isnt_waited_for_again(keyboard, watched, monk
                         lambda chars, focused_app: ("old", ""))
     watched([Keyboard(lambda look: True, code=LCTRL)])
     modifier_hotkeys._stuck.add(LCTRL)
-    assert focused_window.text_around_cursor() == ("old", "")
+    assert keyboard_output.text_around_cursor() == ("old", "")
     assert keyboard.clock.now == 0
 
 
@@ -409,7 +409,7 @@ def test_esc_with_left_ctrl_still_down_ends_the_wait_at_once(keyboard, watched, 
     monkeypatch.setattr(atspi_helper, "text_around_cursor",
                         lambda chars, focused_app: reads.append(1) or ("old", ""))
     watched([Keyboard(lambda look: True, code=LCTRL)])
-    assert focused_window.text_around_cursor(cancelled=lambda: keyboard.clock.now >= 0.5) is None
+    assert keyboard_output.text_around_cursor(cancelled=lambda: keyboard.clock.now >= 0.5) is None
     assert reads == [] and keyboard.clock.now < 1
 
 

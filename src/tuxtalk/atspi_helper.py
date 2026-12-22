@@ -44,7 +44,7 @@ CALL_TIMEOUT_MS = 100
 # before typing; whether anything is selected, before a voice edit): a
 # little longer than a line's recheck, as it walks to the widget first.
 CONTEXT_BUDGET_S = 0.1
-# The read a dictation is fitted by (focused_window.text_around_cursor): with
+# The read a dictation is fitted by (keyboard_output.text_around_cursor): with
 # no answer in time it's typed with a capital, a period and a space. A web
 # page's box needs a walk to the paragraph the cursor is in, a dozen calls
 # or more, and 0.1 s for all of them is tight on a slower computer, where a

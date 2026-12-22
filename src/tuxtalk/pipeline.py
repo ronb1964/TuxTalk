@@ -476,8 +476,8 @@ def _read_cursor(job: _Job) -> tuple[str, str] | None:
     if (_after_a_phrase(job) and job.chunk_role != "last") \
             or app_kind(focused_window.acts_as(focused_window.window_class())) == "terminal":
         return None
-    around = focused_window.text_around_cursor(lambda: job.message.cancelled,
-                                               for_dictation=True)
+    around = keyboard_output.text_around_cursor(lambda: job.message.cancelled,
+                                                for_dictation=True)
     if around is None:
         logger.info("The app didn't say what's around the cursor: typed as heard")
     elif not _after_a_phrase(job):
@@ -559,7 +559,7 @@ def _join_said_mark(text: str, job: _Job) -> None:
     where = focused_window.look()
     if app_kind(focused_window.acts_as(where[0])) == "terminal":
         return      # its "text" is the prompt and what scrolled by
-    around = focused_window.text_around_cursor(lambda: job.message.cancelled)
+    around = keyboard_output.text_around_cursor(lambda: job.message.cancelled)
     if around is None or job.message.cancelled:
         return
     tail = sentence_fit.taken_by_mark(around[0], text[0])

@@ -3,7 +3,8 @@ through TuxTalk's own virtual keyboard (virtual_keyboard.py) or, where it
 has none, wtype; text through the clipboard and the paste shortcut the
 window takes. output_backends.VirtualKeyboardOutputBackend is how the rest
 of the service reaches this. A dictation's keys never go into a password
-field (refuse_password_field)."""
+field (refuse_password_field), and the text beside the cursor that shapes
+them is read once the dictation key is up (text_around_cursor)."""
 import contextlib
 import functools
 import os
@@ -16,7 +17,8 @@ from typing import NamedTuple
 
 from evdev import ecodes
 
-from . import delivery_notices, desktop_detect, focused_window, modifier_hotkeys, virtual_keyboard
+from . import (atspi_helper, delivery_notices, desktop_detect, focused_window, modifier_hotkeys,
+               sentence_fit, text_language, virtual_keyboard)
 from . import live_settings as live
 from . import notify as notify_module
 from . import recording_state as rs
@@ -173,7 +175,6 @@ def refuse_password_field() -> None:
     """GaveUp("password_field") when the cursor is in a password field now:
     a dictation's next line, its line break or its paste key goes nowhere.
     A line break there could submit the form."""
-    from . import atspi_helper
     if focused_window.is_password(budget=atspi_helper.RECHECK_BUDGET_S):
         logger.warning("Stopped typing: a password field has the focus now")
         raise virtual_keyboard.GaveUp("password_field")
@@ -340,6 +341,27 @@ def not_where_typed(focused, now=None) -> bool:
         return not same
     return focused_window.same_window((focused, None),
                                       (rs.state.last_inserted_window, None)) is False
+
+
+def text_around_cursor(cancelled=lambda: False, for_dictation: bool = False) \
+        -> tuple[str, str] | None:
+    """Wait while a dictation modifier is down, then read the few characters
+    (sentence_fit.WINDOW) on either side of the cursor in the app with the
+    focus (atspi_helper.text_around_cursor); *for_dictation*, the read a
+    dictation is fitted by, takes enough to tell its language
+    (text_language.CHARS) and longer to answer (atspi_helper.FIT_BUDGET_S).
+    None when that can't be told, or when *cancelled* says the dictation was
+    cancelled meanwhile. While the key is down the user may still be changing
+    the text (modifier_hotkeys.wait_until_let_go), and typing waits for it
+    anyway."""
+    modifier_hotkeys.wait_until_let_go(cancelled)
+    if cancelled():
+        return None
+    focused_app = focused_window.focused_app
+    if for_dictation:
+        return atspi_helper.text_around_cursor(text_language.CHARS, atspi_helper.FIT_BUDGET_S,
+                                               focused_app=focused_app)
+    return atspi_helper.text_around_cursor(sentence_fit.WINDOW, focused_app=focused_app)
 
 
 def press_key(key: str, why: str, claim=None) -> bool:

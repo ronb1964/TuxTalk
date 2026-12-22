@@ -229,12 +229,12 @@ def test_a_dictation_reads_enough_to_tell_its_language_and_waits_longer(monkeypa
     """A word or two said into a sentence takes the sentence's language
     (text_language); on a slow computer Firefox's answer took over 0.1 s now
     and then, and the word came out with a capital."""
-    from tuxtalk import focused_window, modifier_hotkeys, text_language
+    from tuxtalk import keyboard_output, modifier_hotkeys, text_language
     asked = []
     monkeypatch.setattr(modifier_hotkeys, "wait_until_let_go", lambda cancelled: None)
     monkeypatch.setattr(atspi_helper, "text_around_cursor",
                         lambda chars, budget=None, focused_app=None: asked.append((chars, budget)))
-    focused_window.text_around_cursor(for_dictation=True)
+    keyboard_output.text_around_cursor(for_dictation=True)
     assert asked == [(text_language.CHARS, atspi_helper.FIT_BUDGET_S)]
     assert atspi_helper.FIT_BUDGET_S >= 0.3
 

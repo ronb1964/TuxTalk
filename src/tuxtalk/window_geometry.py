@@ -18,6 +18,7 @@ import functools
 import os
 from collections import namedtuple
 
+from . import compositor_focus, focused_window
 from .logger import setup_logger
 
 logger = setup_logger(__name__)
@@ -125,8 +126,7 @@ def _reported():
     the tray, from one answer: the frame as parse_reported reads it, the
     window ("tray", id) as focused_window.look() tags it, None when not
     told; None when no frame was told."""
-    from .focused_window import reported
-    _class, window_id, frame = reported(timeout=_DBUS_TIMEOUT_S) or ("", "", "")
+    _class, window_id, frame = focused_window.reported(timeout=_DBUS_TIMEOUT_S) or ("", "", "")
     return (frame, ("tray", window_id) if window_id else None) if frame else None
 
 
@@ -183,7 +183,6 @@ def _report_and_window():
     """(active_window_report's answer, which window it is as
     focused_window.look() tags it, or None), both from one answer of the
     first source that knows, or None."""
-    from . import compositor_focus
     reported = _reported()
     parsed = parse_reported(reported[0]) if reported else None
     if parsed:
@@ -192,7 +191,7 @@ def _report_and_window():
     if framed is None:
         return None
     rect, window_id = framed
-    return (rect, "", None), (None if window_id is None else ("compositor", window_id))
+    return (Rect(*rect), "", None), (None if window_id is None else ("compositor", window_id))
 
 
 def active_window_rect(report=_ASK):
@@ -212,12 +211,11 @@ def frame_of(where):
     *where*: a frame read on its own may be another window's, as after an
     Alt+Tab and back meanwhile, and a click aimed by it lands at that one's
     place. GTK thread only."""
-    from .focused_window import is_window
     found = _report_and_window()
     if found is None:
         x11 = _x11_active_frame()
         found = None if x11 is None else ((x11[0], "", None), ("compositor", x11[1]))
-    if found is None or not is_window(where, found[1]):
+    if found is None or not focused_window.is_window(where, found[1]):
         return None
     return to_screen_rect(*found[0], screen_monitors())
 

@@ -302,7 +302,7 @@ def test_with_nothing_selected_after_a_save_select_that_still_selects_the_dictat
     from tuxtalk import voice_navigation as nav
     kwrite["selected"] = False
     monkeypatch.setattr(rs.state, "last_inserted_text", dictated)
-    monkeypatch.setattr(focused_window, "text_around_cursor", lambda cancelled: (line, ""))
+    monkeypatch.setattr(keyboard_output, "text_around_cursor", lambda cancelled: (line, ""))
     assert copy_in(KWRITE) is None
     keys = nav.chords(nav.parse("select that"), rs.state.last_inserted_text)
     assert selected_by(keys, line) == "Hello."
@@ -311,7 +311,7 @@ def test_with_nothing_selected_after_a_save_select_that_still_selects_the_dictat
 def test_with_the_cursor_away_from_the_dictation_it_is_remembered_as_it_was(kwrite, monkeypatch):
     kwrite["selected"] = False
     monkeypatch.setattr(rs.state, "last_inserted_text", "Hello. ")
-    monkeypatch.setattr(focused_window, "text_around_cursor",
+    monkeypatch.setattr(keyboard_output, "text_around_cursor",
                         lambda cancelled: ("Other words", " here"))
     copy_in(KWRITE)
     assert rs.state.last_inserted_text == "Hello. "
@@ -323,7 +323,7 @@ def test_esc_during_the_read_after_a_kwrite_edit_is_seen_by_it(kwrite, monkeypat
     kwrite["selected"] = False
     monkeypatch.setattr(rs.state, "last_inserted_text", "Hello. ")
     seen = {}
-    monkeypatch.setattr(focused_window, "text_around_cursor",
+    monkeypatch.setattr(keyboard_output, "text_around_cursor",
                         lambda cancelled: seen.setdefault("cancelled", cancelled) and None)
     message = types.SimpleNamespace(cancelled=False)
     copy_in(KWRITE, message)

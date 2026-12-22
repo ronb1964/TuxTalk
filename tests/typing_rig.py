@@ -47,7 +47,7 @@ def fake_desktop(monkeypatch):
     monkeypatch.setattr("tuxtalk.beeps.beep", lambda on, *tone, **k: None)
     monkeypatch.setattr(screen_message, "show_over_active_window", lambda text, **k: None)
     monkeypatch.setattr(focused_window, "window_class", lambda: seen["class"])
-    monkeypatch.setattr(focused_window, "text_around_cursor", read)
+    monkeypatch.setattr(keyboard_output, "text_around_cursor", read)
     monkeypatch.setattr(focused_window, "has_selection", lambda: seen["selected"])
     monkeypatch.setattr(atspi_helper, "focused_is_password", lambda *a, **k: False)
     monkeypatch.setattr(live, "usage_stats", False, raising=False)

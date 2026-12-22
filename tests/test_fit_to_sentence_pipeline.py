@@ -136,7 +136,7 @@ def cursor_reads(monkeypatch, *texts):
     """The app's text around the cursor at each read, *texts* (before,
     after) cut to the few characters a real read gets."""
     reads = iter([(before[-WINDOW:], after[:WINDOW]) for before, after in texts])
-    monkeypatch.setattr(focused_window, "text_around_cursor",
+    monkeypatch.setattr(keyboard_output, "text_around_cursor",
                         lambda cancelled, for_dictation=False: next(reads))
 
 
@@ -226,7 +226,7 @@ def test_esc_while_the_text_before_is_read_erases_nothing(desktop, monkeypatch):
         if len(reads) > 1:              # the join's own read, after the fit's
             rs.state.current.message.cancelled = True
         return ("Is it ready. ", "")
-    monkeypatch.setattr(focused_window, "text_around_cursor", read_then_cancel)
+    monkeypatch.setattr(keyboard_output, "text_around_cursor", read_then_cancel)
     dictate(monkeypatch, "Question mark.")
     assert all(not isinstance(key, tuple) for key in desktop["typed"])
 
