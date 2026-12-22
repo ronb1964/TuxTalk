@@ -12,7 +12,7 @@
  * cosmetic: this sheet must be installed screen-wide to reach child widgets
  * at all (a window-scoped provider does not), so without the scope it would
  * restyle every other GTK window in the process. See prefs/prefs.py::_load_css and
- * tests/test_prefs_stylesheet.py.
+ * tests/prefs/test_prefs_stylesheet.py.
  */
 
 /* Window background - clean dark (a Gtk.Dialog's node is "dialog") */
