@@ -24,10 +24,8 @@ from . import (
     send_countdown,
     type_at_pause,
 )
-from tuxtalk import (
-    compose_key,
-    focused_window,
-)
+from tuxtalk import compose_key
+from tuxtalk.desktop import focused_window
 from tuxtalk.output import keyboard_output
 from tuxtalk.commands import (
     voice_actions,
@@ -58,7 +56,7 @@ from tuxtalk.commands.key_commands import ends_unfinished, split_key_command
 from tuxtalk.engines.language_limit import chosen_languages, heard_in, possible_languages
 from tuxtalk.logger import error_without_words, setup_logger
 from tuxtalk.text.normalize import LINE_BREAK, plain_for_app, without_french_spaces
-from tuxtalk.window_classes import app_kind
+from tuxtalk.desktop.window_classes import app_kind
 
 logger = setup_logger(__name__)
 

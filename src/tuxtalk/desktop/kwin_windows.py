@@ -1,7 +1,7 @@
 """Close, minimize and maximize windows on KDE, for the voice commands
 "close Firefox", "minimize window" and so on.
 
-Like kwin_activate.py, a short KWin script does it: it sees every window,
+Like desktop/kwin_activate.py, a short KWin script does it: it sees every window,
 and closeWindow() asks the app to close as its own close button would (the
 app may ask to save first), never kills it. The script answers over D-Bus
 whether it found a window to act on (kwin_activate.ask runs it and waits),

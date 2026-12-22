@@ -9,7 +9,7 @@ import pytest
 from conftest import esc
 from type_at_pause_rig import service_tick_runs
 from tuxtalk.commands import everyday_keys, voice_actions
-from tuxtalk import focused_window
+from tuxtalk.desktop import focused_window
 from tuxtalk.output import keyboard_output
 from tuxtalk.service import live_settings as live
 from tuxtalk.service import recording_state as rs

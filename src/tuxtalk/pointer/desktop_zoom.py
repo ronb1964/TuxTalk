@@ -32,7 +32,8 @@ from typing import NamedTuple
 import dbus
 from gi.repository import Gio
 
-from tuxtalk import config, desktop_detect, kwin_desktop
+from tuxtalk import config
+from tuxtalk.desktop import detect as desktop_detect, kwin_desktop
 from tuxtalk.logger import setup_logger
 from .mouse_grid_model import Rect
 

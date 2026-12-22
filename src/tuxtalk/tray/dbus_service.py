@@ -11,10 +11,10 @@ import dbus
 import dbus.service
 import dbus.mainloop.glib
 
-from tuxtalk import desktop_detect
+from tuxtalk.desktop import detect as desktop_detect
 from . import extension_words
 from tuxtalk.dbus_names import DBUS_INTERFACE, DBUS_NAME, DBUS_PATH
-from tuxtalk.desktop_identity import is_clipboard_tool_class
+from tuxtalk.desktop.identity import is_clipboard_tool_class
 from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
@@ -25,8 +25,8 @@ class FocusReport(NamedTuple):
     focused window, "" for what it didn't: its class, the compositor's own id
     for it (KWin's internalId, Mutter's window id), which tells two windows
     of one app apart, and its frame, "x,y,w,h|output|ox,oy,ow,oh"
-    (window_geometry.py). Paste picks Ctrl+V or, in a terminal,
-    Ctrl+Shift+V by the class (focused_window.py)."""
+    (desktop/window_geometry.py). Paste picks Ctrl+V or, in a terminal,
+    Ctrl+Shift+V by the class (desktop/focused_window.py)."""
     wm_class: str = ""
     window_id: str = ""
     geometry: str = ""
@@ -396,7 +396,7 @@ class TuxTalkDBusService(dbus.service.Object):
     def SetFocusedWindowGeometry(self, geometry: str, sender=None):
         """Where the focused window is now, from the KWin script or GNOME
         extension, sent as it moves or is resized: "x,y,w,h|output|ox,oy,ow,oh"
-        (window_geometry.py). Sent on every move, so it is cached without
+        (desktop/window_geometry.py). Sent on every move, so it is cached without
         logging."""
         global _focus
         if not _clipboard_tool_focused and self._from_the_desktop(sender):
@@ -406,7 +406,7 @@ class TuxTalkDBusService(dbus.service.Object):
     def GetFocusedWindow(self):
         """The focused window's class, id and frame, "" for what isn't known:
         the cache the focus reporters push into, for the dictation service,
-        which runs in a process of its own (focused_window.py)."""
+        which runs in a process of its own (desktop/focused_window.py)."""
         return tuple(_focus)
 
     @dbus.service.method(DBUS_INTERFACE, out_signature='a(sss)')

@@ -9,7 +9,7 @@ that waited, and an automatic send, need to know which window it is too. GNOME's
 extension and KDE's KWin script push both to the tray; these compositors
 have nothing to push them, but each answers the question over a local
 socket, so the dictation service asks them when nobody has reported it
-(focused_window.py).
+(desktop/focused_window.py).
 
   Sway / i3   i3 IPC on $SWAYSOCK or $I3SOCK: GET_TREE, then the focused node.
               A native Wayland window has an app_id; an XWayland one has the
@@ -43,13 +43,13 @@ import socket
 import struct
 import threading
 
-from . import desktop_detect
+from . import detect as desktop_detect
 from .compositor_ipc import (I3_GET_TREE, TIMEOUT, hyprland_request, i3_request, niri_request,
                              session_compositor)
-from .logger import FailureNotes, setup_logger
-from .single_instance import session_runtime_dir
-from .xcb_ctypes import (XCB_ATOM_WM_CLASS, get_property, intern_atom, window_owner_pid,
-                         x11_root, xcb_lib)
+from tuxtalk.logger import FailureNotes, setup_logger
+from tuxtalk.single_instance import session_runtime_dir
+from .xcb_ctypes import (XCB_ATOM_WM_CLASS, get_property, intern_atom, window_owner_pid, x11_root,
+                         xcb_lib)
 
 logger = setup_logger(__name__)
 _failures = FailureNotes()      # asked before every typed chunk: each failure logged once
@@ -433,7 +433,7 @@ def focused_window():
     return found
 
 
-# --- Where the focused window is (window_geometry.py) ----------------------------------
+# --- Where the focused window is (desktop/window_geometry.py) ----------------------------------
 # Sway / i3 and Hyprland say where it is too; niri doesn't (its windows scroll),
 # and X11 is asked through GDK in window_geometry.
 

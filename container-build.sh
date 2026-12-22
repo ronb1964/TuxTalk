@@ -290,7 +290,7 @@ cp /usr/lib/girepository-1.0/*.typelib AppDir/usr/lib/girepository-1.0/ 2>/dev/n
 # Typelibs behind a try/except are deliberately NOT listed: the code degrades
 # without them. Desktop notifications and password-field detection use none:
 # notify.py talks to the notification service over D-Bus, because a bundled
-# libnotify couldn't find Fedora's Notify typelib, and atspi_helper.py asks
+# libnotify couldn't find Fedora's Notify typelib, and desktop/atspi_helper.py asks
 # the accessibility bus over D-Bus too, as libatspi's typelib isn't bundled.
 #
 # tests/test_bundled_typelibs.py derives the unguarded set from the source and

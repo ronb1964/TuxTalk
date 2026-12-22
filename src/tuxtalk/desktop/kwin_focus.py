@@ -25,9 +25,9 @@ directory costs the paste hint; it must never cost the tray.
 
 import os
 
-from . import desktop_detect
-from .dbus_names import DBUS_INTERFACE, DBUS_NAME, DBUS_PATH
-from .logger import setup_logger
+from . import detect as desktop_detect
+from tuxtalk.dbus_names import DBUS_INTERFACE, DBUS_NAME, DBUS_PATH
+from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
 
@@ -73,7 +73,7 @@ _FRAME_JS = """function tuxtalkNumbers(g) {
     return [g.x, g.y, g.width, g.height].map(Math.round).join(",");
 }
 
-// "x,y,w,h|output|ox,oy,ow,oh": the window's frame and its screen (window_geometry.py),
+// "x,y,w,h|output|ox,oy,ow,oh": the window's frame and its screen (desktop/window_geometry.py),
 // or "" for none. A Plasma 5 window has no output: with one screen its rectangle
 // goes without a name, enough to scale by; with several, none, and TuxTalk takes
 // the frame as it is, as X11 itself would give it. Never fatal: the class and id
@@ -106,7 +106,7 @@ def script_path() -> str:
     It has to be a real file: loadScript takes a path, and KWin reads it. The
     data directory is stable across runs, unlike an AppImage's mount point.
     """
-    from .config import get_data_dir
+    from tuxtalk.config import get_data_dir
 
     return os.path.join(get_data_dir(), "kwin", "tuxtalk-focus.js")
 
@@ -152,7 +152,7 @@ function tuxtalkMoveEndSignal(w) {{
 function tuxtalkReport(w) {{
     var cls = (w && w.resourceClass) ? String(w.resourceClass) : "";
     // Its class, which window it is and where, in one call: two windows of
-    // one app look the same by their class (focused_window.py), and a look
+    // one app look the same by their class (desktop/focused_window.py), and a look
     // between separate calls would pair one window's class with another's id.
     callDBus("{DBUS_NAME}",
              "{DBUS_PATH}",
@@ -200,7 +200,7 @@ DBUS_TIMEOUT_S = 3.0
 def session_bus():
     """A .call(method, *args) shim over KWin's Scripting interface, on
     dbus_calls' connection: it's called from the dictation worker too."""
-    from . import dbus_calls
+    from tuxtalk import dbus_calls
 
     bus = dbus_calls.session()
 

@@ -6,10 +6,10 @@ for a Right Ctrl or Right Alt dictation key, and an automatic send, also need
 to know whether the window is still the one the text went to, so a look
 (look()) says which window it is too, asking each source once:
 
-  1. the tray, which the KWin script (kwin_focus.py) and the GNOME extension
+  1. the tray, which the KWin script (desktop/kwin_focus.py) and the GNOME extension
      tell on every focus change: the class, the window's own id and its frame;
   2. when they haven't told it all, Sway, i3, Hyprland, niri, COSMIC or X11
-     directly (compositor_focus.py).
+     directly (desktop/compositor_focus.py).
 
 Which window it is, is the compositor's own id for it wherever one is known:
 KWin's internalId, Mutter's window id, X11's window, Sway's and i3's con id,
@@ -39,8 +39,8 @@ import threading
 from typing import NamedTuple
 
 from . import compositor_focus
-from .dbus_names import DBUS_INTERFACE, DBUS_NAME, DBUS_PATH
-from .logger import setup_logger
+from tuxtalk.dbus_names import DBUS_INTERFACE, DBUS_NAME, DBUS_PATH
+from tuxtalk.logger import setup_logger
 from .window_classes import TERMINAL_PANEL_HOSTS_LOWER, is_terminal_class
 
 logger = setup_logger(__name__)
@@ -70,7 +70,7 @@ def reported(timeout: float = TRAY_TIMEOUT_S):
     tray, each "" when not told; None when the tray couldn't be asked. The
     frame is "x,y,w,h|output|ox,oy,ow,oh" (window_geometry.parse_reported)."""
     import dbus
-    from . import dbus_calls
+    from tuxtalk import dbus_calls
     from tuxtalk.tray import dbus_service
     try:
         bus = dbus_calls.session()
@@ -98,7 +98,7 @@ def look(timeout: float = TRAY_TIMEOUT_S):
     TuxTalk's own is ("own", that or None when it has no id), with no
     class. *timeout* is how long each question to the tray may take. Safe
     from any thread."""
-    from .desktop_identity import is_clipboard_tool_class, is_own_window_class
+    from .identity import is_clipboard_tool_class, is_own_window_class
     wm_class, tray_id, _frame = reported(timeout) or ("", "", "")
     if is_own_window_class(wm_class):
         return None, ("own", ("tray", tray_id) if tray_id else None)
@@ -297,7 +297,7 @@ def _password_prompt_has_focus() -> bool:
     waiting = _polkit_prompt_waiting()
     if waiting is False:
         return False
-    from .desktop_detect import get_desktop_environment
+    from .detect import get_desktop_environment
     if waiting and get_desktop_environment() in ("cinnamon", "cosmic"):
         # Said, so a refusal's log tells it from the accessibility bus's.
         logger.info("Password field check: a password prompt is waiting "

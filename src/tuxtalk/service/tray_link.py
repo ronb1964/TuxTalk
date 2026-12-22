@@ -5,7 +5,7 @@ microphone stuck in the audio system). The tray re-sends these to the GNOME
 extension.
 Every call has a short time limit: a busy or missing tray must never hold
 up a dictation."""
-from tuxtalk import focused_window
+from tuxtalk.desktop import focused_window
 from tuxtalk.dbus_names import DBUS_INTERFACE, DBUS_NAME, DBUS_PATH
 from tuxtalk.logger import setup_logger
 

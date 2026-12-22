@@ -373,7 +373,8 @@ def test_a_finished_download_no_longer_reads_as_its_cancel(monkeypatch):
 
 def test_the_extension_task_shows_why_its_install_failed(monkeypatch):
     """A checksum or turn-on failure read only "Installation failed"."""
-    from tuxtalk import download_progress_dialog, extension_helper
+    from tuxtalk import download_progress_dialog
+    from tuxtalk.desktop import extension_helper
     tasks, said = [], []
     monkeypatch.setattr(UnifiedDownloadDialog, "run", lambda self: tasks.extend(self.tasks))
 

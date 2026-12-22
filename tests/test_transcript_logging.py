@@ -267,7 +267,7 @@ def test_a_dictation_never_writes_the_words(monkeypatch, caplog, capsys, keyboar
     monkeypatch.setattr(speech_engine, "transcribe",
                         lambda audio, language: "zanzibar quokka password hunter two")
     monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a, **k: None)
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: "org.kde.kwrite")
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: "org.kde.kwrite")
     frames = [(np.ones(speech_engine.SAMPLE_RATE, dtype=np.int16) * 1000).tobytes()]
     _hear_every_level(caplog)
     pipeline.transcribe_and_inject(frames, speech_engine.SAMPLE_RATE, beeps_on=False,
@@ -296,7 +296,7 @@ def test_a_voice_edit_never_writes_the_words(monkeypatch, caplog, capsys):
                         typed.append(text) or "ok")
     monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a, **k: None)
     monkeypatch.setattr(cb, "put_back_later", put_back_at_once)
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: "org.kde.kwrite")
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: "org.kde.kwrite")
     monkeypatch.setattr(keyboard_output, "is_wayland_session", lambda: True)
     frames = [np.full(16000, 1000, dtype=np.int16).tobytes()]
     _hear_every_level(caplog)
@@ -385,7 +385,7 @@ def test_a_typing_error_never_writes_the_words(monkeypatch, caplog, capsys):
     monkeypatch.setattr(delivery, "inject_text", _words_in_an_error)
     monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a, **k: None)
     monkeypatch.setattr("tuxtalk.notify.notify", lambda *a, **k: None)
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: "org.kde.kwrite")
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: "org.kde.kwrite")
     frames = [(np.ones(speech_engine.SAMPLE_RATE, dtype=np.int16) * 1000).tobytes()]
     _hear_every_level(caplog)
     pipeline.transcribe_and_inject(frames, speech_engine.SAMPLE_RATE, beeps_on=False,
@@ -411,7 +411,7 @@ def test_a_voice_edit_typing_error_never_writes_the_words(monkeypatch, caplog, c
     monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a, **k: None)
     monkeypatch.setattr("tuxtalk.notify.notify", lambda *a, **k: None)
     monkeypatch.setattr(cb, "put_back_later", put_back_at_once)
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: "org.kde.kwrite")
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: "org.kde.kwrite")
     monkeypatch.setattr(keyboard_output, "is_wayland_session", lambda: True)
     frames = [np.full(16000, 1000, dtype=np.int16).tobytes()]
     _hear_every_level(caplog)

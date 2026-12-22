@@ -11,7 +11,7 @@ import json
 import os
 import subprocess
 
-from tuxtalk import gsettings
+from tuxtalk.desktop import gsettings
 from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)

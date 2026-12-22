@@ -30,7 +30,7 @@ def desk(monkeypatch):
     monkeypatch.setattr(history, "add_entry", _real_add_entry)
     monkeypatch.setattr("tuxtalk.notify.notify",
                         lambda title, body: seen["notices"].append((title, body)))
-    monkeypatch.setattr("tuxtalk.focused_window.is_password", lambda budget=None: False)
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.is_password", lambda budget=None: False)
     monkeypatch.setattr(engine, "model", "a model")
     monkeypatch.setattr(history, "_came_back", {})      # a new service's
     failed_dictations.ready_to_retry.set()
@@ -338,7 +338,7 @@ def test_a_phrase_lost_mid_recording_stops_the_automatic_enter(chat, keyboard, m
     """Type at pause into a chat with "Send each dictation automatically"
     on: an Enter would send the message with a hole in it."""
     focus, heard, typed, notices = chat
-    monkeypatch.setattr("tuxtalk.focused_window.is_password", lambda budget=None: False)
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.is_password", lambda budget=None: False)
     if first_phrase == "lost":
         _fail_a_dictation(monkeypatch, chunk_role="first")
     else:
@@ -374,7 +374,7 @@ def test_only_the_first_recordings_are_kept(monkeypatch, desk):
 
 def test_a_password_field_s_recording_is_never_kept(monkeypatch, desk):
     """Its words would go into Recent Dictations, which never holds a password."""
-    monkeypatch.setattr("tuxtalk.focused_window.is_password", lambda budget=None: True)
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.is_password", lambda budget=None: True)
     _fail_a_dictation(monkeypatch)
     assert _kept() == []
     assert failed_dictations.KEPT_NOTE not in desk["notices"][-1][1]
@@ -391,7 +391,7 @@ def test_a_password_field_left_while_the_engine_failed_keeps_nothing(monkeypatch
             look.join()
         field["password"] = False          # the focus moves on meanwhile
         raise RuntimeError("Parakeet stopped working on the graphics card.")
-    monkeypatch.setattr("tuxtalk.focused_window.is_password",
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.is_password",
                         lambda budget=None: field["password"])
     monkeypatch.setattr(engine, "transcribe", broken)
     pipeline.transcribe_and_inject(_frames(), engine.SAMPLE_RATE, beeps_on=False,

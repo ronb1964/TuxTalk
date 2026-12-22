@@ -13,7 +13,8 @@ from evdev import ecodes as e
 from conftest import FakeClock, esc
 from tuxtalk.audio import beeps
 from tuxtalk.commands import command_notices, voice_actions
-from tuxtalk import config, desktop_detect, focused_window
+from tuxtalk import config
+from tuxtalk.desktop import detect as desktop_detect, focused_window
 from tuxtalk.service import dictation_worker, notices, tick as service_tick
 from tuxtalk.hotkeys import modifier_hotkeys
 from tuxtalk.output import keyboard_output

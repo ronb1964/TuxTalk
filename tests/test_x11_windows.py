@@ -1,10 +1,10 @@
-"""Close, minimize and maximize windows by voice on X11 (x11_windows.py):
+"""Close, minimize and maximize windows by voice on X11 (desktop/x11_windows.py):
 TuxTalk asks the window manager, as a taskbar does, and never closes a
 window itself. The window manager is a stand-in on a private X server
 (desktop_fakes.py): nothing here touches the real desktop.
 """
 from desktop_fakes import set_desktop
-from tuxtalk import x11_windows
+from tuxtalk.desktop import x11_windows
 
 FIREFOX = frozenset({"firefox"})
 

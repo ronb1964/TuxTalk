@@ -158,7 +158,7 @@ def test_the_signals_are_handled_before_the_lock_is_waited_for(monkeypatch):
     monkeypatch.setattr(app, "_install_signal_handlers", lambda: order.append("signals"))
     monkeypatch.setattr(app, "_acquire_single_instance", lambda: order.append("lock"))
     monkeypatch.setattr(app, "load_config", lambda: (_ for _ in ()).throw(SystemExit))
-    monkeypatch.setattr("tuxtalk.desktop_identity.apply", lambda: None)
+    monkeypatch.setattr("tuxtalk.desktop.identity.apply", lambda: None)
     monkeypatch.setattr("tuxtalk.ui_style.prepare_windows", lambda: None)
     with pytest.raises(SystemExit):
         app._load_settings()

@@ -9,9 +9,9 @@ import threading
 import pytest
 from gi.repository import GdkPixbuf
 
-from tuxtalk import x11_activate, x11_desktop
+from tuxtalk.desktop import x11_activate, x11_desktop
 from tuxtalk.commands import x11_screenshot
-from tuxtalk.xcb_ctypes import Image
+from tuxtalk.desktop.xcb_ctypes import Image
 
 # Two pixels a row, blue-green-red-unused as the X server sends them: red,
 # green on the first row, blue, white on the second.

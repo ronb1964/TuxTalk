@@ -105,7 +105,7 @@ def test_the_engine_has_room_for_a_selection(monkeypatch):
 from tuxtalk import config
 from tuxtalk.hotkeys import hotkeys
 from tuxtalk.commands import voice_edit
-from tuxtalk import focused_window
+from tuxtalk.desktop import focused_window
 from tuxtalk.service import notices
 from tuxtalk.service import delivery
 from tuxtalk.service import dictation_text
@@ -376,7 +376,7 @@ def test_no_key_goes_to_a_window_switched_to_while_it_waited(edit_env, keyboard,
     first, second = (focused, ("tray", "{first}")), (focused, ("tray", "{second}"))
     now = {"look": first}
     monkeypatch.setattr(focused_window, "look", lambda: now["look"])
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: focused)
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: focused)
     monkeypatch.setattr("tuxtalk.output.keyboard_layout.active_layout", lambda: ("us", "", ""))
     monkeypatch.setattr(speech_engine, "transcribe", lambda audio, lang: said)
 
@@ -560,7 +560,7 @@ def test_without_the_ai_downloaded_it_says_where_to_turn_it_on(edit_env, monkeyp
 
 
 def test_in_a_password_field_the_selection_isnt_even_read(edit_env, monkeypatch):
-    from tuxtalk import atspi_helper
+    from tuxtalk.desktop import atspi_helper
     monkeypatch.setattr(atspi_helper, "focused_is_password", lambda *a, **k: True)
     monkeypatch.setattr(cb, "copy_selection", lambda send_copy, **_: pytest.fail("read the selection"))
     run_edit()
@@ -570,7 +570,7 @@ def test_in_a_password_field_the_selection_isnt_even_read(edit_env, monkeypatch)
 
 def test_a_rewrite_is_not_typed_or_kept_if_the_focus_moved_to_a_password_field(edit_env,
                                                                                 monkeypatch):
-    from tuxtalk import atspi_helper
+    from tuxtalk.desktop import atspi_helper
     answers = [False]       # a text box at the start, a password field by the end
     monkeypatch.setattr(atspi_helper, "focused_is_password",
                         lambda *a, **k: answers.pop(0) if answers else True)
@@ -721,7 +721,7 @@ def test_a_cut_off_answer_is_not_used(engine, monkeypatch):
 
 
 def test_no_edit_in_a_terminal(edit_env, monkeypatch):
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: "org.kde.konsole")
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: "org.kde.konsole")
     run_edit()
     assert edit_env["typed"] == [] and "terminal" in edit_env["notices"][0]
 
@@ -729,22 +729,22 @@ def test_no_edit_in_a_terminal(edit_env, monkeypatch):
 def test_an_unknown_window_that_is_a_terminal_gets_no_ctrl_c(edit_env, monkeypatch):
     """GNOME without TuxTalk's extension: Ctrl+C in GNOME Terminal or Ptyxis
     would stop the program running there."""
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: None)
-    monkeypatch.setattr("tuxtalk.focused_window.unknown_is_terminal", lambda: True)
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: None)
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.unknown_is_terminal", lambda: True)
     run_edit()
     assert edit_env["typed"] == [] and "terminal" in edit_env["notices"][0]
 
 
 def test_an_unknown_window_that_isnt_a_terminal_is_edited(edit_env, monkeypatch):
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: None)
-    monkeypatch.setattr("tuxtalk.focused_window.unknown_is_terminal", lambda: False)
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: None)
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.unknown_is_terminal", lambda: False)
     run_edit()
     assert edit_env["typed"] == ["We completed the electrical work today."]
 
 
 def test_a_window_change_while_the_ai_works_keeps_the_rewrite_safe(edit_env, monkeypatch):
     classes = iter(["org.kde.kwrite", "org.mozilla.firefox"])
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: next(classes))
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: next(classes))
     run_edit()
     assert edit_env["typed"] == []
     assert edit_env["history"] == ["We completed the electrical work today."]
@@ -776,7 +776,7 @@ def test_tapping_the_toggle_key_during_a_hold_edit_lets_go_of_the_keyboard(keylo
 def injection(monkeypatch):
     """_inject_text with the desktop faked: what was pasted, typed, keyed."""
     seen = {"pasted": [], "typed": [], "shift_enter": 0}
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: "org.kde.kwrite")
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: "org.kde.kwrite")
     monkeypatch.setattr(keyboard_output, "paste_text", lambda t: seen["pasted"].append(t) or True)
     monkeypatch.setattr(keyboard_output, "send_shift_enter", lambda: seen.__setitem__("shift_enter", seen["shift_enter"] + 1) or True)
 
@@ -798,7 +798,7 @@ def test_one_block_is_pasted_once_with_its_line_breaks(injection, monkeypatch):
 
 def test_dictation_still_pastes_line_by_line(injection, monkeypatch):
     """In a chat app; KDE's editors get one paste (test_terminal_line_breaks)."""
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: "discord")
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: "discord")
     monkeypatch.setattr(delivery, "determine_injection_method", lambda mode: ("paste", "test"))
     delivery.inject_text("one§SHIFT_ENTER§two", "auto")
     assert injection["pasted"] == ["one", "two"] and injection["shift_enter"] == 1
@@ -902,7 +902,7 @@ def keys_sent(edit_env, monkeypatch):
 
 def test_bold_in_a_word_processor_is_its_shortcut(edit_env, keys_sent, monkeypatch):
     monkeypatch.setattr(speech_engine, "transcribe", lambda audio, lang: "Make this bold and italic.")
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: "libreoffice-writer")
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: "libreoffice-writer")
     run_edit()
     assert keys_sent == [[(29, 1), (48, 1), (48, 0), (29, 0)], [(29, 1), (23, 1), (23, 0), (29, 0)]]
     assert edit_env["typed"] == [] and edit_env["notices"] == [] and edit_env["engine"].asked == []
@@ -920,7 +920,7 @@ def test_bold_in_a_plain_text_app_says_where_it_works(edit_env, keys_sent, monke
 
 def test_font_size_says_it_cant(edit_env, keys_sent, monkeypatch):
     monkeypatch.setattr(speech_engine, "transcribe", lambda audio, lang: "Make this text larger.")
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: "libreoffice-writer")
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: "libreoffice-writer")
     run_edit()
     assert keys_sent == [] and edit_env["typed"] == []
     assert "font, size or color" in edit_env["notices"][0]
@@ -954,7 +954,7 @@ def test_other_text_selected_while_it_was_heard_is_left_alone(edit_env, keys_sen
     waiting in Recent Dictations, as a rewrite's notice says."""
     where = (focused, ("tray", "{doc}"))
     monkeypatch.setattr(focused_window, "look", lambda: where)
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: focused)
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: focused)
 
     def heard_then_reselected(audio, lang):
         edit_env["selection"]["text"] = "Paragraph B, which the user selected next."
@@ -993,7 +993,7 @@ def test_esc_while_a_delete_or_bold_waits_presses_nothing(edit_env, keyboard, mo
     message = rs.state.current.message
     problems = []
     monkeypatch.setattr(focused_window, "look", lambda: where)
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: focused)
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: focused)
     monkeypatch.setattr("tuxtalk.output.keyboard_layout.active_layout", lambda: ("us", "", ""))
     monkeypatch.setattr(speech_engine, "transcribe", lambda audio, lang: said)
     monkeypatch.setattr(notices, "edit_problem", lambda kind, beeps: problems.append(kind))
@@ -1068,7 +1068,7 @@ def test_no_key_goes_to_a_window_switched_to_while_transcribing(edit_env, keys_s
     """Delete and Ctrl+B are sent after transcription, so without a check they
     could land in whatever window the user had clicked into."""
     classes = iter([focused, "org.kde.konsole"])
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: next(classes))
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: next(classes))
     monkeypatch.setattr(speech_engine, "transcribe", lambda audio, lang: said)
     run_edit()
     assert keys_sent == [] and edit_env["typed"] == []
@@ -1080,7 +1080,7 @@ def test_no_key_goes_to_a_window_switched_to_while_transcribing(edit_env, keys_s
 def test_no_key_is_pressed_when_the_window_is_unknown(edit_env, keys_sent, monkeypatch, said):
     """Unknown both times (None == None) is not "the same window", or a
     switch during transcription goes unnoticed."""
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: None)
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: None)
     monkeypatch.setattr(speech_engine, "transcribe", lambda audio, lang: said)
     run_edit()
     assert keys_sent == [] and edit_env["typed"] == []
@@ -1091,7 +1091,7 @@ def test_no_key_is_pressed_when_the_window_is_unknown(edit_env, keys_sent, monke
 def test_a_window_that_cant_be_found_after_transcribing_counts_as_moved(edit_env, keys_sent,
                                                                        monkeypatch, said):
     classes = iter(["libreoffice-writer", None])
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: next(classes))
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: next(classes))
     monkeypatch.setattr(speech_engine, "transcribe", lambda audio, lang: said)
     run_edit()
     assert keys_sent == [] and edit_env["typed"] == []
@@ -1101,7 +1101,7 @@ def test_a_window_that_cant_be_found_after_transcribing_counts_as_moved(edit_env
 def test_a_rewrite_is_still_typed_where_the_window_is_never_known(edit_env, monkeypatch):
     """Refusing would turn voice editing off on desktops that can't report
     the window; the rewrite is typed like ordinary dictation."""
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: None)
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: None)
     run_edit()
     assert edit_env["typed"] == ["We completed the electrical work today."]
     assert edit_env["notices"] == []
@@ -1137,7 +1137,7 @@ def test_a_long_selection_can_still_be_deleted_or_made_bold(edit_env, keys_sent,
     edit_env["selection"]["text"] = "x " * 2000
     monkeypatch.setattr(speech_engine, "transcribe", lambda audio, lang: "Delete this.")
     run_edit()
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: "libreoffice-writer")
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: "libreoffice-writer")
     monkeypatch.setattr(speech_engine, "transcribe", lambda audio, lang: "Make this bold.")
     run_edit()
     assert keys_sent == [[(111, 1), (111, 0)], [(29, 1), (48, 1), (48, 0), (29, 0)]]

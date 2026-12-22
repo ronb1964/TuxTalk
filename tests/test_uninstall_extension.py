@@ -4,7 +4,7 @@ import types
 
 import pytest
 
-from tuxtalk import extension_helper as eh, gnome_extensions
+from tuxtalk.desktop import extension_helper as eh, gnome_extensions
 
 
 def test_uninstall_removes_the_files_and_both_list_entries(monkeypatch, tmp_path):
@@ -42,7 +42,7 @@ def test_no_extension_needs_attention_only_without_a_tray(monkeypatch, has_tray)
     Install Extension, where the menu window's "Add TuxTalk to the Top Bar"
     sends the user. With a tray, not installing it is just a choice."""
     from tuxtalk.prefs.system_check import SystemCheck
-    from tuxtalk import desktop_detect
+    from tuxtalk.desktop import detect as desktop_detect
     from gi.repository import Gtk
 
     win = types.SimpleNamespace(

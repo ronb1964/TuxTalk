@@ -3,7 +3,8 @@ import os
 
 from tuxtalk.install import (autostart, desktop_launcher, installation, update_checker,
                              update_install)
-from tuxtalk import config, desktop_identity
+from tuxtalk import config
+from tuxtalk.desktop import identity as desktop_identity
 
 
 def test_appimage_and_launchers_use_the_new_name(monkeypatch):

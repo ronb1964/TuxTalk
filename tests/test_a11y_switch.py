@@ -6,7 +6,7 @@ import types
 import pytest
 from gi.repository import GLib
 
-from tuxtalk import a11y_switch
+from tuxtalk.desktop import a11y_switch
 from tuxtalk.tray import startup_notices
 from places import ROOT
 
@@ -155,7 +155,8 @@ def gnome_notices(monkeypatch, tmp_path):
     the user's own folder (own) or the distribution's; the messages shown,
     with their text. The look at the extension runs at once, on this
     thread."""
-    from tuxtalk import config, desktop_detect, extension_helper, gnome_extensions
+    from tuxtalk import config
+    from tuxtalk.desktop import detect as desktop_detect, extension_helper, gnome_extensions
     state = types.SimpleNamespace(running=False, shell_state=2.0, shell_knows=True,
                                   shell_enabled=None, enabled=False, installed=True,
                                   own=True, all_off=False, shown=[], texts=[], desktop="gnome",
@@ -272,7 +273,7 @@ def test_an_extension_installed_for_everyone_isnt_called_not_installed(gnome_not
 def test_the_system_extension_folder_counts_as_installed(monkeypatch, tmp_path, data):
     """In a folder of XDG_DATA_DIRS, or of XDG_DATA_HOME, where GNOME Shell
     looks for the user's own."""
-    from tuxtalk import extension_helper, gnome_extensions
+    from tuxtalk.desktop import extension_helper, gnome_extensions
     monkeypatch.setenv("HOME", str(tmp_path / "home"))
     monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "data-home"))
     monkeypatch.setenv("XDG_DATA_DIRS", f"{tmp_path / 'local'}:{tmp_path / 'share'}")
@@ -289,7 +290,7 @@ def test_with_xdg_data_home_set_the_extension_is_installed_where_gnome_looks(mon
     """GNOME Shell reads the user's extensions from $XDG_DATA_HOME; TuxTalk
     installed into ~/.local/share all the same and then didn't own the
     copy it found, so Install Extension wrote one GNOME never loads."""
-    from tuxtalk import extension_helper, gnome_extensions
+    from tuxtalk.desktop import extension_helper, gnome_extensions
     monkeypatch.setenv("HOME", str(tmp_path / "home"))
     monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "data-home"))
     uuid = extension_helper.EXTENSION_UUID
@@ -334,7 +335,7 @@ def test_the_extension_notice_names_only_buttons_preferences_lets_you_use(gnome_
                                                                           shell_state, own):
     """Uninstall Extension (and Update Extension) work on the user's own
     copy only, greyed out for one the distribution installed."""
-    from tuxtalk import extension_helper
+    from tuxtalk.desktop import extension_helper
     gnome_notices.enabled, gnome_notices.shell_state, gnome_notices.own = True, shell_state, own
     gnome_notices.notices._say_extension_needed_once()
     [text] = gnome_notices.texts
@@ -392,7 +393,7 @@ def test_the_look_at_the_extension_doesnt_hold_up_the_start(gnome_notices, monke
     meanwhile. It's made on a thread of its own, the notice shown on GTK's."""
     import queue
     import threading
-    from tuxtalk import gnome_extensions
+    from tuxtalk.desktop import gnome_extensions
     answer = threading.Event()
     idle = queue.Queue()
     monkeypatch.setattr(startup_notices, "threading", threading)

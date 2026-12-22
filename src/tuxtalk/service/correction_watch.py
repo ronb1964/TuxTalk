@@ -23,7 +23,7 @@ import threading
 from dataclasses import dataclass
 from typing import NamedTuple
 
-from tuxtalk import atspi_helper, focused_window
+from tuxtalk.desktop import atspi_helper, focused_window
 from . import last_dictation
 from tuxtalk.logger import setup_logger
 

@@ -298,7 +298,7 @@ def _offer_kde_notification_help():
     interactive). It's reopenable from Preferences too.
     """
     try:
-        from tuxtalk.desktop_detect import get_desktop_environment
+        from tuxtalk.desktop.detect import get_desktop_environment
         if not (os.environ.get("FLATPAK_ID") and get_desktop_environment() == "kde"):
             return
         from .notification_help import show_notification_help_window

@@ -6,7 +6,8 @@ import os
 import threading
 
 from tuxtalk import config as config_module
-from tuxtalk import desktop_detect, languages
+from tuxtalk.desktop import detect as desktop_detect
+from tuxtalk import languages
 from tuxtalk.config import load_custom_commands
 from tuxtalk.i18n import tr
 from tuxtalk.logger import redact_text, setup_logger

@@ -22,9 +22,9 @@ import gi
 gi.require_version("GdkPixbuf", "2.0")
 from gi.repository import GdkPixbuf, GLib  # noqa: E402  (needs the version above)
 
-from tuxtalk import x11_activate, x11_desktop  # noqa: E402
+from tuxtalk.desktop import x11_activate, x11_desktop  # noqa: E402
 from tuxtalk.logger import setup_logger  # noqa: E402
-from tuxtalk.window_geometry import overlap  # noqa: E402
+from tuxtalk.desktop.window_geometry import overlap  # noqa: E402
 
 logger = setup_logger(__name__)
 

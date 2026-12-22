@@ -129,7 +129,7 @@ def test_no_automatic_enter_after_a_pause_in_a_terminal_or_editor(enter, monkeyp
     running "git status" unread."""
     texts, typed, _ = enter
     monkeypatch.setattr(live, "press_enter_after", True)
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: window)
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: window)
     texts.append("git status")
     type_chunk(frames_of(speech(1.0)), "middle", auto_period=False)
     type_chunk([], "last", auto_period=False)

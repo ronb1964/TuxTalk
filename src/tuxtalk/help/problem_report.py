@@ -17,7 +17,8 @@ import subprocess
 from dataclasses import asdict
 from typing import NamedTuple
 
-from tuxtalk import __version__, desktop_detect
+from tuxtalk import __version__
+from tuxtalk.desktop import detect as desktop_detect
 from tuxtalk.engines import recommend
 from tuxtalk.logger import setup_logger
 

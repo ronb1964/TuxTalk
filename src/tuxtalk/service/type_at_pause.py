@@ -24,7 +24,7 @@ from . import (
     notices,
     send_countdown,
 )
-from tuxtalk import focused_window
+from tuxtalk.desktop import focused_window
 from tuxtalk.output import (
     keyboard_layout,
     keyboard_output,
@@ -39,7 +39,7 @@ from tuxtalk.audio.beeps import READY_BEEP
 from tuxtalk.text.chunk_text import boundary_mark, engine_period, word_count, words_in_context
 from tuxtalk.commands.key_commands import log_held_back, split_key_command
 from tuxtalk.logger import error_without_words, setup_logger
-from tuxtalk.window_classes import app_kind, why_no_automatic_enter
+from tuxtalk.desktop.window_classes import app_kind, why_no_automatic_enter
 
 logger = setup_logger(__name__)
 

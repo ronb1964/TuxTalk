@@ -7,7 +7,7 @@ import types
 import pytest
 from gi.repository import Gtk
 
-from tuxtalk import a11y_switch
+from tuxtalk.desktop import a11y_switch
 from tuxtalk.tray import startup_notices
 from tuxtalk.first_run import marker as first_run_marker
 

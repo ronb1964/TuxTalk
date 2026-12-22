@@ -18,7 +18,7 @@ import subprocess
 import pytest
 
 from tuxtalk.output import clipboard
-from tuxtalk import compositor_focus, desktop_identity, focused_window
+from tuxtalk.desktop import compositor_focus, identity as desktop_identity, focused_window
 from tuxtalk.tray import dbus_service
 from tuxtalk.service import recording_state as rs
 from tuxtalk.service import live_settings as live
@@ -114,7 +114,7 @@ def paste_env(monkeypatch):
 
 
 def test_an_unknown_window_gets_the_text_on_both_selections_and_shift_insert(monkeypatch, paste_env):
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: None)
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: None)
     assert keyboard_output.paste_text("hello") is True
     assert ["wl-copy"] in paste_env["copies"]
     assert ["wl-copy", "--primary"] in paste_env["copies"]
@@ -123,7 +123,7 @@ def test_an_unknown_window_gets_the_text_on_both_selections_and_shift_insert(mon
 
 def test_without_a_primary_selection_an_unknown_window_gets_ctrl_v(monkeypatch, paste_env):
     """Shift+Insert would paste the old primary selection into a terminal."""
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: None)
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: None)
     paste_env["primary_rc"] = 1
     assert keyboard_output.paste_text("hello") is True
     assert paste_env["keys"] == [CTRL_V]
@@ -134,8 +134,8 @@ def test_an_unknown_window_said_not_to_be_a_terminal_still_gets_both_selections(
     """GNOME without TuxTalk's extension: an app in the background can still
     say its window is active while kitty, off the accessibility bus, is in
     front, where Ctrl+V alone would type nothing."""
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: None)
-    monkeypatch.setattr("tuxtalk.focused_window.unknown_is_terminal", lambda: False)
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: None)
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.unknown_is_terminal", lambda: False)
     assert keyboard_output.paste_text("hello") is True
     assert ["wl-copy", "--primary"] in paste_env["copies"]
     assert paste_env["keys"] == [SHIFT_INSERT]
@@ -147,7 +147,7 @@ def test_an_unknown_window_said_not_to_be_a_terminal_still_gets_both_selections(
 ])
 def test_a_known_window_keeps_its_shortcut_and_leaves_the_primary_alone(monkeypatch, paste_env,
                                                                         wm_class, keys):
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: wm_class)
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: wm_class)
     assert keyboard_output.paste_text("hello") is True
     assert not any("--primary" in c for c in paste_env["copies"])
     assert paste_env["keys"] == [keys]

@@ -18,7 +18,7 @@ import glob
 import subprocess
 
 from . import appimg, installation, source_install
-from tuxtalk import desktop_detect
+from tuxtalk.desktop import detect as desktop_detect
 from tuxtalk.exec_line import desktop_exec_program, exec_program
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger

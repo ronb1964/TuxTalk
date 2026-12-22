@@ -13,7 +13,7 @@ gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
 from gi.repository import Gtk, Gdk, GObject
 
-from . import desktop_detect
+from tuxtalk.desktop import detect as desktop_detect
 from .logger import setup_logger
 
 logger = setup_logger(__name__)

@@ -231,8 +231,8 @@ def test_flatpak_electron_app_types_via_libei_not_the_virtual_keyboard(monkeypat
     # the libei backend directly, keeping only the tab→spaces safety (a real Tab
     # jumps focus to Claude Desktop's Send button).
     monkeypatch.setenv("FLATPAK_ID", "io.github.ronb1964.TuxTalk")
-    from tuxtalk import focused_window
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: "Claude")
+    from tuxtalk.desktop import focused_window
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: "Claude")
     monkeypatch.setattr(focused_window, "look", lambda: ("Claude", None))
     typed = []
     from tuxtalk.output.backends import OutputBackend
@@ -328,7 +328,7 @@ def test_flatpak_typing_records_what_libei_types_for_undo(monkeypatch):
     """libei types "…" as "..." (three keys), so undo must count three."""
     from tuxtalk.output.backends import LibeiOutputBackend
     monkeypatch.setenv("FLATPAK_ID", "io.github.ronb1964.TuxTalk")
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: "org.kde.kwrite")
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: "org.kde.kwrite")
     typed = []
 
     class FakeLibei(LibeiOutputBackend):
@@ -489,7 +489,7 @@ def _libei_with_the_focus_moving(monkeypatch, focus_moves_while_the_device_is_aw
     (paused) right before typing and comes back; while it's away, the focus
     moves from KWrite to a chat or doesn't. Returns the backend and the keys
     libei got."""
-    from tuxtalk import focused_window
+    from tuxtalk.desktop import focused_window
     from tuxtalk.output import libei_ctypes
     from tuxtalk.output.backends import LibeiOutputBackend
     focus = [("org.kde.kwrite", ("tray", "{1}"))]
@@ -571,7 +571,7 @@ def test_a_flatpak_dictation_goes_nowhere_once_the_cursor_is_in_a_password_field
     """The portal's approval dialog and keyboard can take a while: a tab
     into a password box meanwhile got the dictation, which may be the
     password itself."""
-    from tuxtalk import focused_window
+    from tuxtalk.desktop import focused_window
     b, keys = _libei_with_the_focus_moving(monkeypatch, focus_moves_while_the_device_is_away=False)
     monkeypatch.setenv("FLATPAK_ID", "io.github.ronb1964.TalkType")
     monkeypatch.setattr(output_backends, "output_backend", lambda: b)
@@ -585,7 +585,7 @@ def test_a_flatpak_dictation_stops_before_a_line_break_into_a_password_field(mon
     """Typed through the portal in one go, the lines were checked once: a
     tab into a password box after the first line got the line break, which
     can press a login form's button, and the next line."""
-    from tuxtalk import focused_window
+    from tuxtalk.desktop import focused_window
     b, keys = _libei_with_the_focus_moving(monkeypatch, focus_moves_while_the_device_is_away=False)
     monkeypatch.setenv("FLATPAK_ID", "io.github.ronb1964.TalkType")
     monkeypatch.setattr(output_backends, "output_backend", lambda: b)

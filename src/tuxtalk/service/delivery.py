@@ -17,7 +17,7 @@ from . import (
     last_dictation,
     send_countdown,
 )
-from tuxtalk import focused_window
+from tuxtalk.desktop import focused_window
 from tuxtalk.hotkeys import modifier_hotkeys
 from tuxtalk.output import (
     keyboard_output,
@@ -30,7 +30,7 @@ from . import recording_state as rs
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
 from tuxtalk.text.normalize import LINE_BREAK
-from tuxtalk.window_classes import KDE_EDITOR_CLASSES_LOWER, is_desktop_shell, tab_may_send
+from tuxtalk.desktop.window_classes import KDE_EDITOR_CLASSES_LOWER, is_desktop_shell, tab_may_send
 
 logger = setup_logger(__name__)
 

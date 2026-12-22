@@ -16,7 +16,8 @@ import pytest
 from conftest import FakeClock
 from gi.repository import Gio, GLib
 
-from tuxtalk import atspi_helper, focused_window, screen_message
+from tuxtalk.desktop import atspi_helper, focused_window
+from tuxtalk import screen_message
 from tuxtalk.service import delivery_notices, history, send_countdown
 from tuxtalk.service import recording_state as rs
 from tuxtalk.service import live_settings as live
@@ -71,7 +72,7 @@ def desktop(monkeypatch):
     monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda on, *tone, **k: on and seen["beeps"].append(tone))
     monkeypatch.setattr(screen_message, "show_over_active_window",
                         lambda text, **k: seen["labels"].append(text))
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: None)
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: None)
     monkeypatch.setattr(live, "usage_stats", False, raising=False)
     monkeypatch.setattr(atspi_helper, "focused_is_password",
                         lambda *a, **k: (seen["answers"].pop(0) if seen["answers"]
@@ -462,7 +463,7 @@ def test_fix_a_word_doesnt_touch_a_password_field(desktop, monkeypatch):
 ])
 def test_the_desktops_own_password_prompt_gets_nothing(desktop, monkeypatch, desktop_name,
                                                        focused, waiting, refused):
-    from tuxtalk import desktop_detect
+    from tuxtalk.desktop import detect as desktop_detect
     monkeypatch.setattr(desktop_detect, "get_desktop_environment", lambda: desktop_name)
     monkeypatch.setattr(focused_window, "_polkit_prompt_waiting", lambda: waiting)
     monkeypatch.setattr(focused_window, "window_class", lambda: focused)
@@ -474,10 +475,10 @@ def test_the_log_says_a_waiting_prompt_refused_the_dictation(monkeypatch, caplog
     """A dictation refused on Cinnamon said only "the cursor is in a
     password field", which the accessibility bus and a waiting prompt both
     lead to (issue #40)."""
-    from tuxtalk import desktop_detect
+    from tuxtalk.desktop import detect as desktop_detect
     monkeypatch.setattr(desktop_detect, "get_desktop_environment", lambda: "cinnamon")
     monkeypatch.setattr(focused_window, "_polkit_prompt_waiting", lambda: True)
-    with caplog.at_level(logging.INFO, logger="tuxtalk.focused_window"):
+    with caplog.at_level(logging.INFO, logger="tuxtalk.desktop.focused_window"):
         assert focused_window._password_prompt_has_focus() is True
     assert "password prompt is waiting" in caplog.text
 
@@ -864,7 +865,7 @@ def test_a_look_that_never_answers_doesnt_hold_up_quitting():
     import subprocess
     import sys
     code = ("import threading, time\n"
-            "import tuxtalk.atspi_helper as atspi_helper\n"
+            "import tuxtalk.desktop.atspi_helper as atspi_helper\n"
             "never = threading.Event()\n"
             "assert atspi_helper._in_time(never.wait, time.monotonic() + 0.05) is None\n"
             "print('unknown', flush=True)\n")
@@ -1025,7 +1026,7 @@ def test_an_app_not_known_to_be_the_focused_process_cant_clear_a_password_field(
 def test_the_log_says_which_apps_password_field_refused_the_dictation(bus, caplog, focused,
                                                                      said):
     bus.app("Chromium", PASSWORD, pid=3643)
-    with caplog.at_level(logging.INFO, logger="tuxtalk.atspi_helper"):
+    with caplog.at_level(logging.INFO, logger="tuxtalk.desktop.atspi_helper"):
         assert atspi_helper.focused_is_password(focused_app=lambda: focused) is True
     assert f"a password field has the focus in Chromium {said}" in caplog.text
 
@@ -1037,7 +1038,7 @@ def test_the_log_says_which_apps_password_field_refused_the_dictation(bus, caplo
 ])
 def test_the_focused_app_is_told_with_its_process_where_the_compositor_says(
         monkeypatch, look, expected):
-    from tuxtalk import compositor_focus
+    from tuxtalk.desktop import compositor_focus
     monkeypatch.setattr(focused_window, "look", lambda: look)
     monkeypatch.setattr(compositor_focus, "window_pid",
                         lambda window: 4003 if window == 0x5600006 else pytest.fail(window))
@@ -1217,7 +1218,7 @@ def test_every_active_window_is_asked(bus, caplog):
     the app the focus is really in."""
     bus.app("cinnamon", TEXT)
     bus.app("gedit", PASSWORD)
-    with caplog.at_level(logging.INFO, logger="tuxtalk.atspi_helper"):
+    with caplog.at_level(logging.INFO, logger="tuxtalk.desktop.atspi_helper"):
         assert atspi_helper.focused_is_password() is True
     assert "several apps" in caplog.text
 
@@ -1236,7 +1237,7 @@ def test_the_shells_own_prompt_is_logged_without_asking_for_the_focused_app(bus,
     looks = []
     bus.app("gedit", TEXT)
     bus.app("gnome-shell", PASSWORD)
-    with caplog.at_level(logging.INFO, logger="tuxtalk.atspi_helper"):
+    with caplog.at_level(logging.INFO, logger="tuxtalk.desktop.atspi_helper"):
         assert atspi_helper.focused_is_password(focused_app=lambda: looks.append(1)) is True
     assert "gnome-shell's own password prompt has the focus" in caplog.text
     assert looks == []
@@ -1246,7 +1247,7 @@ def test_gnome_shell_beside_an_app_is_not_several_apps(bus, caplog):
     """Its stage always says it's active, which says nothing about the focus."""
     bus.app("gnome-shell", TEXT)
     bus.app("gedit", TEXT)
-    with caplog.at_level(logging.INFO, logger="tuxtalk.atspi_helper"):
+    with caplog.at_level(logging.INFO, logger="tuxtalk.desktop.atspi_helper"):
         assert atspi_helper.focused_is_password() is False
     assert "several apps" not in caplog.text
 

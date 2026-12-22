@@ -10,7 +10,8 @@ from types import SimpleNamespace
 import dbus
 import pytest
 
-from tuxtalk import config, dbus_calls, desktop_detect, kwin_desktop
+from tuxtalk import config, dbus_calls
+from tuxtalk.desktop import detect as desktop_detect, kwin_desktop
 from tuxtalk.pointer import desktop_zoom
 from tuxtalk.pointer.mouse_grid_model import Rect
 

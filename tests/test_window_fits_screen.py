@@ -278,7 +278,8 @@ def test_each_small_window_program_prepares_its_windows(program, argv, monkeypat
     """Fix a Word, Transcribe a File and the explanation windows run as
     processes of their own too."""
     import importlib
-    from tuxtalk import desktop_identity, single_instance
+    from tuxtalk.desktop import identity as desktop_identity
+    from tuxtalk import single_instance
     done = []
     monkeypatch.setattr(desktop_identity, "apply", lambda: done.append("names itself"))
 

@@ -8,7 +8,7 @@ is really in the document, or "undo that" deletes the user's own writing.
 
 import pytest
 
-from tuxtalk import focused_window
+from tuxtalk.desktop import focused_window
 from tuxtalk.service import delivery
 from tuxtalk.output import keyboard_output
 from tuxtalk.output import backends as output_backends
@@ -150,7 +150,7 @@ def test_terminal_remainder_never_presses_a_plain_enter(monkeypatch, quiet):
     would run the command, and terminals such as gnome-terminal treat
     Shift+Enter as Enter."""
     monkeypatch.setattr(delivery, "determine_injection_method", lambda m: ("paste", "test"))
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: "konsole")
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: "konsole")
     monkeypatch.setattr(keyboard_output, "paste_text", lambda t: False)
     typed, shift_enters = [], []
     monkeypatch.setattr(keyboard_output, "type_text_raw", lambda t: typed.append(t) or True)
@@ -173,7 +173,7 @@ def test_typed_snippet_newline_is_shift_enter_on_x11(monkeypatch, quiet):
     """A snippet keeps real newlines. Typed as a plain Enter, the first line of
     a signature would send a chat message or run a terminal command."""
     monkeypatch.delenv("WAYLAND_DISPLAY", raising=False)
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: "discord")
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: "discord")
     keys = []
     monkeypatch.setattr(keyboard_output, "type_text_raw", lambda t: keys.append(t) or True)
     monkeypatch.setattr(keyboard_output, "send_shift_enter", lambda: keys.append("SHIFT+ENTER") or True)
@@ -189,7 +189,7 @@ def test_typed_snippet_newline_is_shift_enter_on_x11(monkeypatch, quiet):
 
 def test_failed_typing_empties_the_undo_buffer(monkeypatch, quiet):
     monkeypatch.setattr(delivery, "determine_injection_method", lambda m: ("type", "test"))
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: None)
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: None)
     monkeypatch.setattr(keyboard_output, "type_text", lambda t: False)
     rs.state.last_inserted_text = "the previous dictation"
 
@@ -201,7 +201,7 @@ def test_smart_paste_records_the_line_break_that_landed(monkeypatch, quiet):
     """Part 1 and the break after it land, then part 2's paste fails. The
     buffer must include that break, or an undo leaves a stray blank line."""
     monkeypatch.setattr(delivery, "determine_injection_method", lambda m: ("paste", "test"))
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: None)
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: None)
     monkeypatch.setattr(keyboard_output, "paste_text", lambda t: t == "first")
     monkeypatch.setattr(keyboard_output, "send_shift_enter", lambda: True)
     monkeypatch.setattr(keyboard_output, "type_text", lambda t: False)
@@ -214,7 +214,7 @@ def test_smart_paste_records_the_line_break_that_landed(monkeypatch, quiet):
 
 def test_smart_paste_leaves_out_a_line_break_that_failed(monkeypatch, quiet):
     monkeypatch.setattr(delivery, "determine_injection_method", lambda m: ("paste", "test"))
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: None)
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: None)
     monkeypatch.setattr(keyboard_output, "paste_text", lambda t: True)
     monkeypatch.setattr(keyboard_output, "send_shift_enter", lambda: False)
     monkeypatch.setattr(keyboard_output, "type_text", lambda t: False)

@@ -255,7 +255,7 @@ def test_a_paste_keeps_the_clipboard_only_when_the_setting_is_on(monkeypatch):
     monkeypatch.setattr(keyboard_output, "_clipboard_keeper", None)
     monkeypatch.setattr(x11, "offer_dictation", lambda text: events.append(("offer", text)) or True)
     monkeypatch.setattr(keyboard_output, "send_paste_keystroke", lambda *a, **k: True)
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: "xed")
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: "xed")
     monkeypatch.setattr("time.sleep", lambda s: None)
 
     monkeypatch.setattr(live, "restore_clipboard", False)
@@ -455,7 +455,7 @@ def pasting(monkeypatch):
     monkeypatch.setattr(keyboard_output, "_clipboard_keeper", None)
     monkeypatch.setattr(live, "restore_clipboard", True)
     window = {"looked_up": lambda: "xed"}
-    monkeypatch.setattr("tuxtalk.focused_window.window_class",
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class",
                         lambda: window["looked_up"]())
     return window
 

@@ -23,10 +23,11 @@ dictation worker, never GTK's thread.
 """
 import os
 
-from tuxtalk import (compositor_ipc, desktop_detect, gnome_extensions, hyprland_windows,
-                     kwin_activate, sway_windows, tiling_windows, x11_activate)
+from tuxtalk.desktop import (compositor_ipc, detect as desktop_detect, gnome_extensions,
+                             hyprland_windows, kwin_activate, sway_windows, tiling_windows,
+                             x11_activate)
 from .app_finder import AppEntry
-from tuxtalk.extension_helper import EXTENSION_UUID
+from tuxtalk.desktop.extension_helper import EXTENSION_UUID
 from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)

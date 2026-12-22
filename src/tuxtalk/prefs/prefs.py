@@ -925,7 +925,7 @@ class PreferencesWindow:
 def main():
     """Open Preferences (python -m tuxtalk.prefs [--tab TAB]), or bring the
     one already open to the front."""
-    from tuxtalk import desktop_identity
+    from tuxtalk.desktop import identity as desktop_identity
     desktop_identity.apply()        # TuxTalk's icon on its windows, not KDE's generic one
     ui_style.prepare_windows()   # emoji that show, buttons clear of panels and docks
     # Before anything opens the shared D-Bus connection, as in the tray: one

@@ -18,8 +18,8 @@ import os
 
 from gi.repository import Gio, GLib
 
-from . import config
-from .logger import setup_logger
+from tuxtalk import config
+from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
 

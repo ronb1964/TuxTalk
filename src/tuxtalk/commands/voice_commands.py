@@ -9,7 +9,8 @@ import time
 
 from tuxtalk.audio import beeps
 from tuxtalk.service import correction_watch, delivery, last_dictation, notices, remember_note
-from tuxtalk import focused_window, screen_message, vocabulary
+from tuxtalk.desktop import focused_window
+from tuxtalk import screen_message, vocabulary
 from tuxtalk.output import keyboard_output, backends as output_backends, virtual_keyboard
 from . import voice_actions
 from tuxtalk.service import live_settings as live
@@ -19,7 +20,7 @@ from tuxtalk.audio.beeps import CANCEL_BEEP, READY_BEEP
 from tuxtalk.i18n import ntr, tr
 from tuxtalk.logger import setup_logger
 from tuxtalk.text.undo import calculate_undo_length, detect_undo_command
-from tuxtalk.window_classes import is_terminal_class
+from tuxtalk.desktop.window_classes import is_terminal_class
 
 logger = setup_logger(__name__)
 

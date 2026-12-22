@@ -19,7 +19,7 @@ from tuxtalk.service import engine
 from tuxtalk.service import notices
 from tuxtalk.service import delivery
 from tuxtalk.commands import voice_edit
-from tuxtalk import focused_window
+from tuxtalk.desktop import focused_window
 from tuxtalk.output import clipboard
 from voice_edit_rig import FakeBoard, fake_edit_world
 
@@ -67,7 +67,7 @@ def editing(monkeypatch):
             return True
 
     monkeypatch.setattr(live, "voice_editing", True)
-    monkeypatch.setattr("tuxtalk.focused_window.look", lambda: ("org.kde.kwrite", None))
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.look", lambda: ("org.kde.kwrite", None))
     monkeypatch.setattr(output_backends, "output_backend", lambda: Backend())
     monkeypatch.setattr(voice_edit, "edit_selection",
                         lambda get, beeps, mode, focused, t0, message, expected=None, window=None:
@@ -178,7 +178,7 @@ def test_nothing_just_typed_means_the_words_are_typed(editing):
 
 def test_a_dictation_in_another_window_isnt_edited(editing, monkeypatch):
     _pressed, edits, _ = editing
-    monkeypatch.setattr("tuxtalk.focused_window.look", lambda: ("google-chrome", None))
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.look", lambda: ("google-chrome", None))
     assert not _said("Edit that, make it shorter.")
     assert edits == []
 
@@ -192,7 +192,7 @@ def test_off_unless_voice_editing_is_on(editing, monkeypatch):
 
 def test_not_in_a_terminal(editing, monkeypatch):
     pressed, edits, problems = editing
-    monkeypatch.setattr("tuxtalk.focused_window.look", lambda: ("org.kde.konsole", None))
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.look", lambda: ("org.kde.konsole", None))
     monkeypatch.setattr(rs.state, "last_inserted_window", "org.kde.konsole")
     assert _said("Edit that, make it shorter.")
     assert problems == ["terminal"] and pressed == [] and edits == []
@@ -203,10 +203,10 @@ def test_not_in_kates_terminal_panel(editing, monkeypatch):
     bus tells it's a terminal, whose Ctrl+C would stop its program."""
     pressed, edits, problems = editing
     kate = ("org.kde.kate", ("tray", "{5e2a}"))
-    monkeypatch.setattr("tuxtalk.focused_window.look", lambda: kate)
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.look", lambda: kate)
     monkeypatch.setattr(rs.state, "last_inserted_window", "org.kde.kate")
     monkeypatch.setattr(rs.state, "last_inserted_where", kate)
-    monkeypatch.setattr("tuxtalk.atspi_helper.focused_is_terminal", lambda **_: True)
+    monkeypatch.setattr("tuxtalk.desktop.atspi_helper.focused_is_terminal", lambda **_: True)
     assert _said("Edit that, make it shorter.")
     assert problems == ["terminal"] and pressed == [] and edits == []
 
@@ -225,7 +225,7 @@ def test_a_switch_during_the_pause_after_edit_that_changes_nothing(editing, monk
     as many characters of the other app's text were selected and rewritten."""
     pressed, edits, problems = editing
     assert _said("Edit that.", "middle")
-    monkeypatch.setattr("tuxtalk.focused_window.look", lambda: ("google-chrome", None))
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.look", lambda: ("google-chrome", None))
     assert _said("Make it more formal.", "middle")       # not typed into Chrome either
     assert pressed == [] and edits == [] and problems == ["focus_moved"]
 
@@ -348,7 +348,7 @@ def test_edit_that_edits_nothing_in_a_window_switched_to_after_the_target_was_fo
     """The dictation was found in the first KWrite document, then a click
     into a second: as many characters of the second one's text were selected
     and rewritten."""
-    from tuxtalk import focused_window
+    from tuxtalk.desktop import focused_window
     pressed, edits, problems = editing
     first, second = ("org.kde.kwrite", ("tray", "{first}")), ("org.kde.kwrite", ("tray", "{second}"))
     looks = iter([first, first])                # finding what was typed there, then...
@@ -362,7 +362,7 @@ def test_edit_that_selects_nothing_in_a_window_switched_to_before_the_keys(editi
     """A click into a second KWrite document between "edit that" and its
     select keys: Shift+Left there would select as many characters of that
     document's text, and the rewrite would replace them."""
-    from tuxtalk import focused_window
+    from tuxtalk.desktop import focused_window
     from tuxtalk.output import virtual_keyboard
     pressed, edits, problems = editing
     first, second = ("org.kde.kwrite", ("tray", "{first}")), ("org.kde.kwrite", ("tray", "{second}"))

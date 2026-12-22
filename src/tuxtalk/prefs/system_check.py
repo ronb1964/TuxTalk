@@ -8,7 +8,7 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk
 
 from tuxtalk.engines.cuda_download import DOWNLOAD_SIZE_TEXT as CUDA_SIZE_TEXT
-from tuxtalk.desktop_detect import is_gnome, is_x11_session
+from tuxtalk.desktop.detect import is_gnome, is_x11_session
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
 from tuxtalk.message_box import show_message
@@ -750,7 +750,7 @@ class SystemCheck(Tab):
         screen, and System check opens on Install Extension (the no-tray menu
         window's "Add TuxTalk to the Top Bar" brings the user here)."""
         try:
-            from tuxtalk import extension_helper
+            from tuxtalk.desktop import extension_helper
             status = extension_helper.get_extension_status()
 
             if not status['available']:
@@ -783,7 +783,7 @@ class SystemCheck(Tab):
             self.install_extension_button.set_sensitive(True)
             self.uninstall_extension_button.set_sensitive(False)
             self._set_restart_info_sensitive(True)
-            from tuxtalk.desktop_detect import tray_host_available
+            from tuxtalk.desktop.detect import tray_host_available
             return tray_host_available()
 
         except Exception as e:
@@ -814,7 +814,7 @@ class SystemCheck(Tab):
     def _install_extension(self, button):
         """Download and install the extension with a progress window, then
         say how to make GNOME load it."""
-        from tuxtalk import extension_helper
+        from tuxtalk.desktop import extension_helper
         button.set_sensitive(False)
 
         def finish(success):
@@ -843,7 +843,7 @@ class SystemCheck(Tab):
 
     def _on_uninstall_extension_clicked(self, button):
         """Remove the GNOME extension, once the user says yes."""
-        from tuxtalk import extension_helper
+        from tuxtalk.desktop import extension_helper
         response = show_message(
             self.window, Gtk.MessageType.WARNING, tr("Uninstall GNOME Extension?"),
             tr("This will remove the TuxTalk GNOME Shell extension.\n\n"

@@ -3,7 +3,7 @@ and the monitors those windows go on (main_monitor_rect, monitor_rect_at).
 
 Wayland doesn't let an app ask where other apps' windows are, so this asks
 whoever does know, first answer wins:
-  1. the tray's cache, which KDE's KWin script (kwin_focus.py) and the GNOME
+  1. the tray's cache, which KDE's KWin script (desktop/kwin_focus.py) and the GNOME
      extension push to, the way they already push the window's class;
   2. Sway / i3 and Hyprland directly (compositor_focus.focused_frame);
   3. in an X11 session, the window manager, through GDK.
@@ -19,7 +19,7 @@ import os
 from collections import namedtuple
 
 from . import compositor_focus, focused_window
-from .logger import setup_logger
+from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
 
@@ -134,7 +134,7 @@ def _x11_active_frame():
     """(the active window's frame, its X11 window) in an X11 session, from
     the window manager, or None. Not under Wayland: XWayland knows only the
     X11 apps."""
-    from .desktop_detect import is_x11_session
+    from .detect import is_x11_session
     if not is_x11_session(os.environ):
         return None
     import gi

@@ -171,7 +171,7 @@ def test_a_password_field_starts_the_sentence_afresh(pipeline, monkeypatch):
     texts, typed = pipeline
     texts.extend(["don't you think"])
     type_chunk(frames_of(speech(1.0)), "middle")
-    monkeypatch.setattr("tuxtalk.focused_window.is_password", lambda: True)
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.is_password", lambda: True)
     monkeypatch.setattr("tuxtalk.service.notices.password_field_refused", lambda beeps: None)
     texts.extend(["my secret"])
     type_chunk(frames_of(speech(1.0)), "middle")
@@ -181,7 +181,7 @@ def test_a_password_field_starts_the_sentence_afresh(pipeline, monkeypatch):
 def test_a_sentence_in_another_window_doesnt_hear_the_last_ones_phrases(pipeline, monkeypatch):
     """Without the held marks no boundary sees the switch; the kept phrases
     remember their window."""
-    from tuxtalk import focused_window
+    from tuxtalk.desktop import focused_window
     from tuxtalk.service import live_settings as live
     texts, typed = pipeline
     monkeypatch.setattr(live, "chunk_context_marks", False)
@@ -210,7 +210,7 @@ def test_a_question_that_ended_inside_the_last_phrase_keeps_the_period(pipeline)
 
 def test_switching_windows_starts_the_next_sentence_afresh(pipeline, monkeypatch):
     texts, typed = pipeline
-    from tuxtalk import focused_window
+    from tuxtalk.desktop import focused_window
     focus = {"now": "kwrite"}
     monkeypatch.setattr(focused_window, "look", lambda: (focus["now"], None))
     texts.extend(["don't you think", "it would be smart.", DECOY])

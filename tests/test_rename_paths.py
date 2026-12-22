@@ -1,5 +1,6 @@
 """Folder names, log name and app ID after the rename (TuxTalk, 0.15.0)."""
-from tuxtalk import config, config_folders, desktop_identity, logger
+from tuxtalk import config, config_folders, logger
+from tuxtalk.desktop import identity as desktop_identity
 
 
 def test_new_folder_names():

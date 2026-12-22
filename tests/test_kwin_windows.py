@@ -1,4 +1,4 @@
-"""Close, minimize and maximize windows by voice on KDE (kwin_windows.py):
+"""Close, minimize and maximize windows by voice on KDE (desktop/kwin_windows.py):
 a KWin script acts on the app's windows or the active one, and says whether
 there was one. The KWin it runs in is a stand-in (desktop_fakes.py).
 """
@@ -6,7 +6,7 @@ import json
 
 import pytest
 
-from tuxtalk import kwin_windows
+from tuxtalk.desktop import kwin_windows
 
 KONSOLE = 'makeWindow("org.kde.konsole", "{k}", 0, 0, 800, 600)'
 FIREFOX = 'makeWindow("firefox", "{f}", 0, 0, 800, 600)'

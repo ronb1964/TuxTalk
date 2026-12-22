@@ -40,7 +40,7 @@ def _no_real_send_countdown(monkeypatch, request):
     # earlier test's text "landed" must not stop this test's send, nor its
     # held-back mark. A test that fakes the typing has its words in a window
     # the desktop named, where an automatic Enter may go.
-    from tuxtalk import focused_window
+    from tuxtalk.desktop import focused_window
     monkeypatch.setattr(rs.state, "last_inserted_where", (None, None))
     monkeypatch.setattr(rs.state, "current", rs.Recording(rs.Message(
         focused_window.Destination(None, ("tray", "{test window}")))))
@@ -55,7 +55,7 @@ def _no_real_password_check(monkeypatch, request):
     test_password_fields fakes them itself. A recording's start wakes the
     focused app on that bus, on a thread that would ask which window has
     the focus at any moment: never here."""
-    from tuxtalk import atspi_helper, focused_window
+    from tuxtalk.desktop import atspi_helper, focused_window
     monkeypatch.setattr(focused_window, "_polkit_prompt_waiting", lambda: False)
     monkeypatch.setattr(focused_window, "wake_text_reading", lambda: None)
     # Where the window is unknown, whether it's a terminal can't be told either.
@@ -106,7 +106,7 @@ def _no_real_gsettings_reads(monkeypatch):
     """GNOME's and IBus's settings read as unset: a test reaching the
     Ctrl+Space or shortcut checks would otherwise go by the computer's own
     shortcuts and input methods. Tests that need answers set their own."""
-    from tuxtalk import gsettings
+    from tuxtalk.desktop import gsettings
     monkeypatch.setattr(gsettings, "read", lambda *args: "")
 
 

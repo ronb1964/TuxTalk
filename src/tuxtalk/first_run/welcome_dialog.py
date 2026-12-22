@@ -16,7 +16,8 @@ import gi
 gi.require_version('Gtk', '3.0')
 gi.require_version('Gdk', '3.0')
 from gi.repository import Gtk, GLib
-from tuxtalk import config, extension_helper, languages
+from tuxtalk import config, languages
+from tuxtalk.desktop import extension_helper
 from tuxtalk.hotkeys import secure_input
 from tuxtalk.message_box import show_message
 from tuxtalk.ui_style import WARNING_AMBER, add_screen_css, animations_on, more_below_bar
@@ -341,7 +342,7 @@ class WelcomeDialog:
         graphics card and language to recommend a setup for, typing and
         PortAudio, and in the Flatpak, the desktop's shortcut portal.
         *force_gnome* overrides the GNOME check (None/True/False)."""
-        from tuxtalk.desktop_detect import is_gnome
+        from tuxtalk.desktop.detect import is_gnome
         self.has_gnome = is_gnome() if force_gnome is None else force_gnome
         # The extension is offered only when it isn't already running;
         # updating an installed one is Preferences' job.
@@ -1009,7 +1010,7 @@ class WelcomeDialog:
         # Plain GNOME (Fedora, Silverblue, Debian...) shows no tray icons, so
         # without the extension TuxTalk has no menu on screen at all: tick it
         # and say why. Ubuntu's GNOME has a tray, so there it stays optional.
-        from tuxtalk.desktop_detect import tray_host_available
+        from tuxtalk.desktop.detect import tray_host_available
         if not tray_host_available():
             self.extension_check.set_active(True)
             no_tray = Gtk.Label(xalign=0)

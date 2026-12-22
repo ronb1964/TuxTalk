@@ -54,7 +54,7 @@ import shutil
 import subprocess
 import unicodedata
 
-from tuxtalk import compositor_ipc, desktop_detect, gsettings, sway_config
+from tuxtalk.desktop import compositor_ipc, detect as desktop_detect, gsettings, sway_config
 from . import virtual_keyboard
 from tuxtalk.apps import running_programs
 from tuxtalk.commands.key_commands import US_LETTER_KEYS

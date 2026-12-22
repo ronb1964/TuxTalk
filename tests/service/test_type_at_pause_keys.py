@@ -7,7 +7,7 @@ import pytest
 from evdev import ecodes
 
 from tuxtalk.service import delivery, history
-from tuxtalk import focused_window
+from tuxtalk.desktop import focused_window
 from tuxtalk.output import keyboard_output
 from tuxtalk.service import live_settings as live
 from tuxtalk.service import recording_state as rs
@@ -41,7 +41,7 @@ def kwrite(monkeypatch, keyboard):
     monkeypatch.setattr(focused_window, "window_class", lambda: WINDOW[0])
     monkeypatch.setattr(keyboard_output, "text_around_cursor",
                         lambda cancelled=None, for_dictation=False: None)
-    monkeypatch.setattr("tuxtalk.atspi_helper.focused_is_password", lambda *a, **k: False)
+    monkeypatch.setattr("tuxtalk.desktop.atspi_helper.focused_is_password", lambda *a, **k: False)
     monkeypatch.setattr("tuxtalk.output.keyboard_layout.input_method_in_use", lambda: False)
     monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a, **k: None)
     monkeypatch.setattr("tuxtalk.notify.notify", lambda *a, **k: None)

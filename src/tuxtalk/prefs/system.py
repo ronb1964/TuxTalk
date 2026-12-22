@@ -11,7 +11,7 @@ gi.require_version("Pango", "1.0")
 from gi.repository import GLib, Gtk, Pango
 
 from tuxtalk.install import installation, source_install
-from tuxtalk.desktop_detect import is_gnome
+from tuxtalk.desktop.detect import is_gnome
 from tuxtalk.home_paths import tilde
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
@@ -650,7 +650,7 @@ class SystemTab(Tab):
 
     def _update_extension(self, done):
         """Start the extension's download and install; *done()* once it's over."""
-        from tuxtalk import extension_helper
+        from tuxtalk.desktop import extension_helper
 
         def finish(success):
             done()

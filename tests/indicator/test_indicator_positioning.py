@@ -24,7 +24,7 @@ def test_positioning_available_follows_the_x_display(monkeypatch):
     )
 
     monkeypatch.delenv("DISPLAY", raising=False)
-    monkeypatch.setattr("tuxtalk.desktop_detect.is_gnome", lambda: False)
+    monkeypatch.setattr("tuxtalk.desktop.detect.is_gnome", lambda: False)
     assert positioning_available() is False, (
         "With no X display the service falls back to native Wayland, which "
         "ignores gtk_window_move() and centres the indicator."
@@ -43,10 +43,10 @@ def test_on_gnome_without_an_x_display_only_the_extension_places_it(monkeypatch,
     """Extension 32 draws the indicator in the Shell, where Preferences said
     "XWayland is not available, so the indicator always appears centred";
     without it, the position offered there was never honoured."""
-    from tuxtalk import gnome_extensions
+    from tuxtalk.desktop import gnome_extensions
     from tuxtalk.indicator.recording_indicator import positioning_available
     monkeypatch.delenv("DISPLAY", raising=False)
-    monkeypatch.setattr("tuxtalk.desktop_detect.is_gnome", lambda: True)
+    monkeypatch.setattr("tuxtalk.desktop.detect.is_gnome", lambda: True)
     monkeypatch.setattr(gnome_extensions, "extension_info", lambda uuid: info)
     assert positioning_available() is placed
 
@@ -89,7 +89,7 @@ def test_on_gnome_the_greyed_position_says_to_turn_the_extension_on(prefs_window
     from gtk_text import find, shown_text
     from tuxtalk.indicator import recording_indicator
     monkeypatch.setattr(recording_indicator, "positioning_available", lambda: False)
-    monkeypatch.setattr("tuxtalk.desktop_detect.is_gnome", lambda: True)
+    monkeypatch.setattr("tuxtalk.desktop.detect.is_gnome", lambda: True)
     window = prefs_window()
     find(window.window, Gtk.Button, "Customize…").clicked()
     assert ("⚠️ The indicator appears centred until the TuxTalk GNOME extension is on"

@@ -39,7 +39,7 @@ onto the dictation.
 """
 import threading
 
-from tuxtalk import focused_window
+from tuxtalk.desktop import focused_window
 from tuxtalk.hotkeys import modifier_hotkeys
 from tuxtalk.output import keyboard_output, virtual_keyboard
 from tuxtalk.text import sentence_fit

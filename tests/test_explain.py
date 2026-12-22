@@ -133,7 +133,7 @@ def test_show_tips_again_brings_everything_back(problems):
 
 
 def test_the_window_is_centred_over_the_app_and_kept_on_its_monitor():
-    from tuxtalk.window_geometry import Rect
+    from tuxtalk.desktop.window_geometry import Rect
     right_monitor = Rect(2560, 0, 2560, 1440)
     # A window over an app on the right-hand monitor.
     assert explain.position_over((500, 240), (3400, 700), right_monitor) == (3150, 580)

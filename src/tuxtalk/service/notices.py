@@ -16,7 +16,7 @@ from . import (
     delivery_notices,
     gtk_loop,
 )
-from tuxtalk import focused_window
+from tuxtalk.desktop import focused_window
 from tuxtalk.hotkeys import uinput_helper
 from tuxtalk.commands import edit_notices
 from . import live_settings as live

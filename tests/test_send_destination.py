@@ -19,7 +19,7 @@ from conftest import CHAT_WINDOW as FIRST, HELD_TITLE, next_recording
 from hotkey_loop_fakes import quick_time
 from stand_ins import held_timers
 from voice_edit_rig import put_back_at_once
-from tuxtalk import atspi_helper, compositor_focus, focused_window
+from tuxtalk.desktop import atspi_helper, compositor_focus, focused_window
 from tuxtalk.service import history, send_countdown
 from tuxtalk.hotkeys import modifier_hotkeys
 from tuxtalk.tray import dbus_service

@@ -599,7 +599,7 @@ def test_hyprland_reports_the_active_layout(monkeypatch):
 def test_an_empty_answer_from_hyprland_is_logged_and_the_system_layout_used(
         monkeypatch, caplog):
     import logging
-    from tuxtalk import compositor_ipc
+    from tuxtalk.desktop import compositor_ipc
     monkeypatch.setenv("HYPRLAND_INSTANCE_SIGNATURE", "x")
     monkeypatch.setattr(compositor_ipc, "exchange", lambda path, request, read: b"")
     monkeypatch.setattr(kl, "_system_layout", lambda: ("de", "", ""))

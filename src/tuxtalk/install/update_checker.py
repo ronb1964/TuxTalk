@@ -11,8 +11,8 @@ import urllib.error
 from pathlib import Path
 from typing import Optional, Tuple
 
-from tuxtalk import gnome_extensions
-from tuxtalk.extension_helper import EXTENSION_UUID
+from tuxtalk.desktop import gnome_extensions
+from tuxtalk.desktop.extension_helper import EXTENSION_UUID
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
 

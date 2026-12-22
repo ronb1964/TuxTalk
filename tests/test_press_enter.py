@@ -8,10 +8,11 @@ import time
 import pytest
 
 from stand_ins import held_timers
-from tuxtalk import config, focused_window, settings_schema
+from tuxtalk import config, settings_schema
+from tuxtalk.desktop import focused_window
 from tuxtalk.service import send_countdown
 from tuxtalk.commands import key_commands
-from tuxtalk import window_classes
+from tuxtalk.desktop import window_classes
 from tuxtalk.hotkeys import hotkeys
 from tuxtalk.service import pipeline
 from tuxtalk.service import engine
@@ -118,7 +119,7 @@ def _dictate(monkeypatch, raw, prepared=None, outcome="ok", window="brave-browse
     monkeypatch.setattr(voice_commands, "handle_undo", lambda *a, **k: False)
     monkeypatch.setattr(voice_commands, "handle_navigation", lambda *a, **k: False)
     monkeypatch.setattr(voice_commands, "handle_fix_word", lambda *a, **k: False)
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: window)
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: window)
     monkeypatch.setattr(focused_window, "look", lambda: (window, ("tray", "{window}")))
     monkeypatch.setattr(notices, "report_undelivered", lambda *a, **k: events.append("not delivered"))
 
@@ -416,7 +417,7 @@ def countdown(monkeypatch):
     from tuxtalk import screen_message
     monkeypatch.setattr(screen_message, "show_over_active_window",
                         lambda text, **kw: labels.append(text))
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: "brave-browser")
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: "brave-browser")
     monkeypatch.setattr(focused_window, "look", lambda: BRAVE)
     monkeypatch.setattr(rs.state, "last_inserted_window", "brave-browser")
     TYPED.clear()
@@ -460,7 +461,7 @@ def test_no_enter_into_another_window(countdown, monkeypatch):
     """Enter in whatever the user switched to could send something else."""
     pressed, _ = countdown
     start_send("test")
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: "konsole")
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: "konsole")
     monkeypatch.setattr(focused_window, "look", lambda: ("konsole", None))
     sends()[0].fire()
     assert pressed == []
@@ -774,7 +775,7 @@ def test_no_space_into_another_window(countdown, monkeypatch):
     monkeypatch.setattr(send_countdown, "_owed", None)
     start_send("test", " ", "type")
     send_countdown.hold(announce=True)
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: "konsole")
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: "konsole")
     monkeypatch.setattr(focused_window, "look", lambda: ("konsole", None))
     send_countdown.give_back_space()
     assert TYPED == []
@@ -826,7 +827,7 @@ def test_switching_windows_stops_the_countdown_at_once(countdown, monkeypatch):
     monkeypatch.setattr(screen_message, "relabel", lambda tag, text: relabels.append(text))
     monkeypatch.setattr(live, "press_enter_delay", 4.0)
     start_send("test")
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: "konsole")
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: "konsole")
     monkeypatch.setattr(focused_window, "look", lambda: ("konsole", None))
     ticks = [t for t in TIMERS if t.fn is send_countdown._count_down]
     ticks[0].fire()
@@ -840,7 +841,7 @@ def test_switching_windows_stops_the_countdown_at_once(countdown, monkeypatch):
 def test_switching_in_the_last_second_says_not_sent(countdown, monkeypatch):
     pressed, labels = countdown
     start_send("test")
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: "konsole")
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: "konsole")
     monkeypatch.setattr(focused_window, "look", lambda: ("konsole", None))
     sends()[0].fire()
     assert pressed == [] and labels[-1] == send_countdown.SWITCHED_WINDOW_NOTICE
@@ -920,7 +921,7 @@ def test_a_pause_at_the_end_after_switching_windows_sends_nothing(monkeypatch, k
     from tuxtalk.service import history
     focus = ["brave-browser", ("compositor", 0x3200007)]
     monkeypatch.setattr(focused_window, "look", lambda: tuple(focus))
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: focus[0])
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: focus[0])
     monkeypatch.setattr(delivery, "deliver_text",
                         lambda text, mode, one_block=False, *, where: "ok")
     monkeypatch.setattr("time.sleep", lambda s: None)
@@ -962,7 +963,7 @@ def test_a_type_at_pause_recording_that_lost_audio_sends_nothing(monkeypatch, ke
     from tuxtalk.service import history
     focus = ("brave-browser", ("compositor", 0x3200007))
     monkeypatch.setattr(focused_window, "look", lambda: focus)
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: focus[0])
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: focus[0])
     monkeypatch.setattr(delivery, "deliver_text",
                         lambda text, mode, one_block=False, *, where: "ok")
     monkeypatch.setattr("time.sleep", lambda s: None)

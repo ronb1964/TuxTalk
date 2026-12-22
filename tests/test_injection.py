@@ -15,7 +15,7 @@ import types
 
 import pytest
 
-from tuxtalk import focused_window
+from tuxtalk.desktop import focused_window
 from tuxtalk.service import delivery
 from tuxtalk.commands import voice_commands
 from tuxtalk.output import keyboard_layout
@@ -70,7 +70,7 @@ def wayland(monkeypatch):
     """A working Wayland session with both tools present."""
     monkeypatch.setenv("WAYLAND_DISPLAY", "wayland-0")
     monkeypatch.setattr(keyboard_output, "which", lambda name: f"/usr/bin/{name}")
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: None)
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: None)
     monkeypatch.setattr("time.sleep", lambda s: None)
 
 
@@ -104,7 +104,7 @@ def test_paste_reports_failure_when_the_clipboard_tool_dies(monkeypatch, wayland
 def test_paste_reports_success_when_the_clipboard_is_set_and_ctrl_v_sent(monkeypatch, wayland, keyboard):
     monkeypatch.setattr(keyboard_output.subprocess, "Popen", lambda *a, **k: FakePopen(returncode=0))
     monkeypatch.setattr(keyboard_output.subprocess, "run", lambda *a, **k: FakeCompleted(returncode=0))
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: "org.kde.kwrite")
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: "org.kde.kwrite")
 
     assert keyboard_output.paste_text("hello") is True
     assert keyboard.events == [(29, 1), (47, 1), (47, 0), (29, 0)]     # Ctrl+V
@@ -117,7 +117,7 @@ def test_on_gnome_the_paste_key_waits_for_wl_copys_window_to_give_the_focus_back
     steps = []
     monkeypatch.setattr(keyboard_output.subprocess, "Popen", lambda *a, **k: FakePopen(returncode=0))
     monkeypatch.setattr(keyboard_output.subprocess, "run", lambda *a, **k: FakeCompleted(returncode=0))
-    monkeypatch.setattr("tuxtalk.desktop_detect.is_gnome", lambda: gnome)
+    monkeypatch.setattr("tuxtalk.desktop.detect.is_gnome", lambda: gnome)
     monkeypatch.setattr("time.sleep", lambda s: steps.append(("wait", s)))
     monkeypatch.setattr(keyboard_output, "send_paste_keystroke",
                         lambda *a: steps.append(("key",)) or True)
@@ -136,7 +136,7 @@ def test_on_gnome_the_extension_sets_the_clipboard_so_no_window_flashes(
     the screen, and a wait before the paste key for the focus to come back."""
     steps = []
     monkeypatch.setattr(keyboard_output.subprocess, "Popen", _no_wl_copy)
-    monkeypatch.setattr("tuxtalk.focused_window.window_class",
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class",
                         lambda: "org.gnome.TextEditor")
     monkeypatch.setattr("time.sleep", lambda s: steps.append(("wait", s)))
     monkeypatch.setattr(keyboard_output, "send_paste_keystroke",
@@ -161,7 +161,7 @@ def test_an_extension_from_before_set_clipboard_leaves_it_to_wl_copy(
     shell = FakeShell(extension="old")
     proc = FakePopen(returncode=0)
     monkeypatch.setattr(keyboard_output.subprocess, "Popen", lambda *a, **k: proc)
-    monkeypatch.setattr("tuxtalk.focused_window.window_class",
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class",
                         lambda: "org.gnome.TextEditor")
     try:
         assert keyboard_output.paste_text("hello")
@@ -178,14 +178,14 @@ def _paste_on_gnome(monkeypatch, enabled=(), copyq=False, marks=True, gpaste=Fal
     what the extension was)."""
     from desktop_fakes import FakeGPaste, FakeShell
     from tuxtalk.output import clipboard
-    monkeypatch.setattr("tuxtalk.gnome_extensions.read_enabled_extensions",
+    monkeypatch.setattr("tuxtalk.desktop.gnome_extensions.read_enabled_extensions",
                         lambda timeout=None: None if enabled is None else list(enabled))
     monkeypatch.setattr("tuxtalk.apps.running_programs.is_running",
                         lambda name: None if copyq is None else copyq and name == "copyq")
     monkeypatch.setattr(clipboard, "_sensitive_supported", lambda: marks)
     proc = FakePopen(returncode=0)
     monkeypatch.setattr(keyboard_output.subprocess, "Popen", lambda *a, **k: proc)
-    monkeypatch.setattr("tuxtalk.focused_window.window_class",
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class",
                         lambda: "org.gnome.TextEditor")
     shell = FakeShell()
     daemon = FakeGPaste() if gpaste else None
@@ -237,7 +237,7 @@ def test_a_kept_clipboard_is_set_by_wl_copy_and_the_paste_key_waits(
         before_paste=lambda: None))
     monkeypatch.setattr(keyboard_output, "_clipboard_keeper", types.SimpleNamespace(
         after_paste=lambda text: None))
-    monkeypatch.setattr("tuxtalk.focused_window.window_class",
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class",
                         lambda: "org.gnome.TextEditor")
     monkeypatch.setattr("time.sleep", lambda s: steps.append(("wait", s)))
     monkeypatch.setattr(keyboard_output, "send_paste_keystroke",
@@ -325,7 +325,7 @@ def test_failed_chunk_only_retypes_the_remainder(monkeypatch, wayland):
     monkeypatch.setattr(keyboard_output, "type_text", lambda t: typed.append(t) or True)
     monkeypatch.setattr(keyboard_output, "send_shift_enter", lambda: True)
     monkeypatch.setattr(delivery, "determine_injection_method", lambda m: ("paste", "test"))
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: None)
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: None)
 
     marker = "\xa7SHIFT_ENTER\xa7"
     text = marker.join(["first", "second", "third", "fourth"])
@@ -347,7 +347,7 @@ def test_undo_buffer_records_only_what_actually_landed(monkeypatch, wayland):
     monkeypatch.setattr(keyboard_output, "paste_text", lambda *a, **k: False)
     monkeypatch.setattr(keyboard_output, "type_text", lambda t: False)
     monkeypatch.setattr(delivery, "determine_injection_method", lambda m: ("paste", "test"))
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: None)
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: None)
     rs.state.last_inserted_text = "previous dictation"
 
     delivery.inject_text("brand new text", "paste")
@@ -359,7 +359,7 @@ def test_undo_buffer_records_only_what_actually_landed(monkeypatch, wayland):
 def test_undo_buffer_updates_on_a_successful_injection(monkeypatch, wayland):
     monkeypatch.setattr(keyboard_output, "paste_text", lambda *a, **k: True)
     monkeypatch.setattr(delivery, "determine_injection_method", lambda m: ("paste", "test"))
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: None)
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: None)
     rs.state.last_inserted_text = "previous"
 
     delivery.inject_text("brand new text", "paste")
@@ -533,7 +533,7 @@ def _typing_into(monkeypatch, window_class, mode="type"):
     typed = []
     monkeypatch.setattr(keyboard_output, "type_text", lambda t: typed.append(t) or True)
     monkeypatch.setattr(delivery, "determine_injection_method", lambda m: (mode, "test"))
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: window_class)
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: window_class)
     monkeypatch.setattr(focused_window, "look", lambda: (window_class, None))
     return typed
 
@@ -591,7 +591,7 @@ def _focus_moves_on_paste(monkeypatch, before, after):
 
     monkeypatch.setattr(keyboard_output, "paste_text", fake_paste)
     monkeypatch.setattr(delivery, "determine_injection_method", lambda m: ("paste", "test"))
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: focus["now"])
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: focus["now"])
     monkeypatch.setattr(focused_window, "look", lambda: (focus["now"], None))
 
 
@@ -622,7 +622,7 @@ def test_a_switch_to_another_document_as_the_text_goes_in_leaves_nothing_to_undo
         return True
     monkeypatch.setattr(keyboard_output, "paste_text", paste_then_switch)
     monkeypatch.setattr(delivery, "determine_injection_method", lambda m: ("paste", "test"))
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: focus[0][0])
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: focus[0][0])
     monkeypatch.setattr(focused_window, "look", lambda: focus[0])
     assert delivery.inject_text("Testing 1, 2, 3. ", "paste") == "ok"
     assert rs.state.last_inserted_text == ""

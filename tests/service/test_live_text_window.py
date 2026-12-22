@@ -3,7 +3,7 @@ import pytest
 
 from tuxtalk.service import live_text_window as ltw
 from tuxtalk.service import recording_state as rs
-from tuxtalk.window_geometry import Rect
+from tuxtalk.desktop.window_geometry import Rect
 
 SCREEN = Rect(0, 0, 1920, 1080)
 

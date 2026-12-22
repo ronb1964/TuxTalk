@@ -41,9 +41,10 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk  # noqa: E402
 
-from tuxtalk import (a11y_switch, config, custom_words, desktop_detect,  # noqa: E402
-                     extension_helper, gnome_extensions, kept_answers, model_download,
-                     service_launcher, settings_backup, settings_schema, single_instance)
+from tuxtalk.desktop import (a11y_switch, detect as desktop_detect, extension_helper,  # noqa: E402
+                             gnome_extensions)
+from tuxtalk import (config, custom_words, kept_answers, model_download, service_launcher,
+                     settings_backup, settings_schema, single_instance)
 from tuxtalk.service import correction_watch, failed_dictations, transcript_history
 from tuxtalk.hotkeys import secure_input, ydotoold_leftovers
 from tuxtalk.engines import parakeet_engine, whisper_vulkan

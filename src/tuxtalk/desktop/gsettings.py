@@ -4,7 +4,7 @@ shortcuts (gnome_shortcuts) and IBus's, the extension lists
 (gnome_keybindings) and the input sources (keyboard_layout)."""
 import subprocess
 
-from .logger import setup_logger
+from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
 

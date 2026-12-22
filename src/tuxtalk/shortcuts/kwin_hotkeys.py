@@ -35,9 +35,9 @@ never cost dictation.
 import os
 import time
 
-from tuxtalk import desktop_detect, kwin_focus
+from tuxtalk.desktop import detect as desktop_detect, kwin_focus
 from .hotkey_claims import keys_to_claim, qt_key_code
-from tuxtalk.kwin_focus import DBUS_TIMEOUT_S, load_and_start
+from tuxtalk.desktop.kwin_focus import DBUS_TIMEOUT_S, load_and_start
 from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)

@@ -322,7 +322,7 @@ def test_a_helper_before_1_16_is_offered_the_update_quietly(monkeypatch, running
 def test_on_kde_system_check_says_why_the_start_asks_for_the_update(monkeypatch):
     """The question at start says Num Lock goes off; System check mustn't
     call the same update a matter of taste."""
-    monkeypatch.setattr("tuxtalk.desktop_detect.get_desktop_environment", lambda: "kde")
+    monkeypatch.setattr("tuxtalk.desktop.detect.get_desktop_environment", lambda: "kde")
     P, prefs = _typing_prefs(monkeypatch, running="1.15")
     markup = prefs.typing_status_label.markup
     assert "Num Lock" in markup and "up to you" not in markup
@@ -332,7 +332,7 @@ def test_on_kde_system_check_says_why_the_start_asks_for_the_update(monkeypatch)
 def test_system_check_says_the_update_keeps_a_shift_from_sticking(monkeypatch):
     """#68: the question at start asks for 1.18 because 1.17 lets a Shift
     stick; System check called that update "up to you"."""
-    monkeypatch.setattr("tuxtalk.desktop_detect.get_desktop_environment", lambda: "xfce")
+    monkeypatch.setattr("tuxtalk.desktop.detect.get_desktop_environment", lambda: "xfce")
     P, prefs = _typing_prefs(monkeypatch, running="1.17")
     markup = prefs.typing_status_label.markup
     assert "Shift" in markup and "capitals" in markup and "up to you" not in markup
@@ -543,7 +543,7 @@ def test_why_the_helper_is_asked_about_at_start(monkeypatch, running, desktop, k
     """One answer for the question at start and first run's screen: the
     keys before Num Lock before a stuck Shift, so the offer says what stops
     dictation first."""
-    monkeypatch.setattr("tuxtalk.desktop_detect.get_desktop_environment", lambda: desktop)
+    monkeypatch.setattr("tuxtalk.desktop.detect.get_desktop_environment", lambda: desktop)
     monkeypatch.setattr(si, "saved_keys", lambda: keys)
     assert si.update_reason(running) == reason
 

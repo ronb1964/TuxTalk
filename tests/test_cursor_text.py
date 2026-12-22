@@ -8,7 +8,7 @@ import pytest
 from conftest import FakeClock
 from gi.repository import Gio, GLib
 
-from tuxtalk import atspi_helper
+from tuxtalk.desktop import atspi_helper
 from tuxtalk.sound import microphones
 
 ACTIVE, EDITABLE, FOCUSED, SHOWING = 1 << 1, 1 << 7, 1 << 12, 1 << 25
@@ -530,7 +530,7 @@ def test_a_recording_start_wakes_the_app_with_the_focus(monkeypatch):
     bus only once asked: asked when the recording starts, they're there by
     the time the words are typed."""
     from tuxtalk.service import engine, recording
-    from tuxtalk import focused_window
+    from tuxtalk.desktop import focused_window
     from tuxtalk.service import recording_state as rs
     woken = []
     monkeypatch.setattr(focused_window, "wake_text_reading", lambda: woken.append(True))

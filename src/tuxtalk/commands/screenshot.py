@@ -26,7 +26,7 @@ from datetime import datetime
 from gi.repository import Gio, GLib
 
 from . import command_notices, x11_screenshot
-from tuxtalk import desktop_detect, x11_desktop
+from tuxtalk.desktop import detect as desktop_detect, x11_desktop
 from tuxtalk.output import portal_common
 from tuxtalk.home_paths import tilde
 from tuxtalk.logger import setup_logger

@@ -14,7 +14,7 @@ from tuxtalk.indicator import shell_indicator as si  # noqa: E402
 from tuxtalk.service import live_text_window, recording  # noqa: E402
 from tuxtalk.audio.indicator_dsp import SpectrumProcessor  # noqa: E402
 from tuxtalk.indicator.recording_indicator import RecordingIndicator  # noqa: E402
-from tuxtalk.window_geometry import Rect  # noqa: E402
+from tuxtalk.desktop.window_geometry import Rect  # noqa: E402
 
 INTERFACE_XML = f"""
 <node>

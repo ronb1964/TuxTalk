@@ -1,4 +1,4 @@
-"""Snapping, centring, desktops and screens on KDE (kwin_desktop.py), against
+"""Snapping, centring, desktops and screens on KDE (desktop/kwin_desktop.py), against
 stand-ins for kglobalaccel and KWin (desktop_fakes.py): nothing here touches
 the real desktop."""
 import json
@@ -6,7 +6,7 @@ import re
 
 import pytest
 
-from tuxtalk import kwin_desktop
+from tuxtalk.desktop import kwin_desktop
 
 # Read from Plasma 6.7.5 (shortcutNames of /component/kwin); a renamed shortcut does nothing.
 KWIN_SHORTCUTS = {

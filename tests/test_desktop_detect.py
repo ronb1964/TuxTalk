@@ -1,8 +1,8 @@
-"""Which desktop TuxTalk is on (desktop_detect.py), from XDG_CURRENT_DESKTOP
+"""Which desktop TuxTalk is on (desktop/detect.py), from XDG_CURRENT_DESKTOP
 and DESKTOP_SESSION as each desktop really sets them."""
 import pytest
 
-from tuxtalk import desktop_detect
+from tuxtalk.desktop import detect as desktop_detect
 from tuxtalk.shortcuts import x11_hotkeys
 
 

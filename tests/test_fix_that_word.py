@@ -7,7 +7,8 @@ import time
 
 import pytest
 
-from tuxtalk import explain, focused_window
+from tuxtalk import explain
+from tuxtalk.desktop import focused_window
 from tuxtalk.commands import voice_commands
 from tuxtalk.output import keyboard_output
 from tuxtalk.output import backends as output_backends
@@ -102,7 +103,7 @@ def test_right_after_a_dictation_it_can_fix_the_text(opened, typed, monkeypatch)
     calls = []
     monkeypatch.setattr(explain, "start_helper_window",
                         lambda module, *a: calls.append(a) or _OpenWindow())
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: "org.kde.kwrite")
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: "org.kde.kwrite")
     voice_commands.handle_fix_word("fix that word", False)
     flag, path = calls[0]
     import json, os, stat
@@ -134,7 +135,7 @@ def test_a_window_that_cannot_start_leaves_no_copy_of_the_dictation(typed, monke
                         lambda *a: (_ for _ in ()).throw(OSError("no python")))
     monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a: None)
     monkeypatch.setattr("tuxtalk.notify.notify", lambda title, msg: None)
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: "org.kde.kwrite")
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: "org.kde.kwrite")
     assert voice_commands.handle_fix_word("fix that word", False) is True
     assert list(typed.glob("tuxtalk-fix-word*")) == []
 
@@ -146,7 +147,7 @@ def test_a_window_that_dies_before_reading_leaves_no_copy(typed, monkeypatch):
             return 1
     monkeypatch.setattr(explain, "start_helper_window", lambda module, *a: Gone())
     monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a: None)
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: "org.kde.kwrite")
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: "org.kde.kwrite")
     voice_commands.handle_fix_word("fix that word", False)
     for _ in range(100):
         if not list(typed.glob("tuxtalk-fix-word*")):
@@ -162,7 +163,7 @@ def test_fix_a_word_gets_the_window_the_dictation_went_to(opened, typed, monkeyp
     monkeypatch.setattr(rs.state, "last_inserted_where", ("org.kde.kwrite", ("tray", "{first}")))
     monkeypatch.setattr(explain, "start_helper_window",
                         lambda module, *a: calls.append(a) or _OpenWindow())
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: "org.kde.kwrite")
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: "org.kde.kwrite")
     voice_commands.handle_fix_word("fix that word", False)
     assert json.loads(pathlib.Path(calls[0][1]).read_text())["where"] == ["tray", "{first}"]
 
@@ -181,7 +182,7 @@ def test_in_another_window_it_only_saves_the_fix(opened, typed, monkeypatch):
     calls = []
     monkeypatch.setattr(explain, "start_helper_window",
                         lambda module, *a: calls.append(a) or _OpenWindow())
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: "libreoffice-writer")
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: "libreoffice-writer")
     voice_commands.handle_fix_word("fix that word", False)
     assert calls == [()]
 

@@ -16,7 +16,8 @@ import threading
 from tuxtalk.indicator import ai_working
 from tuxtalk.pointer import desktop_zoom
 from tuxtalk.service import engine, gtk_loop, recording, signals as service_signals, tray_link
-from . import custom_words, desktop_identity, single_instance, ui_style
+from . import custom_words, single_instance, ui_style
+from tuxtalk.desktop import identity as desktop_identity
 from tuxtalk.output import keyboard_output, virtual_keyboard
 from tuxtalk.audio import voice_detector
 from tuxtalk.sound import microphones

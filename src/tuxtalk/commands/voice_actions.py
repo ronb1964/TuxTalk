@@ -10,7 +10,7 @@ from tuxtalk.pointer import click_by_name, mouse_grid
 from . import (command_phrases, desktop_actions, everyday_keys, music_control, sound_control,
                system_actions, web_commands, window_actions)
 from tuxtalk.service import delivery
-from tuxtalk import focused_window
+from tuxtalk.desktop import focused_window
 from tuxtalk.output import keyboard_output
 from tuxtalk.apps import open_app
 from tuxtalk.service import live_settings as live

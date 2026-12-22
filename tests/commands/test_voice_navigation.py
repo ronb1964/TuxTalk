@@ -10,7 +10,7 @@ from tuxtalk.output import backends as output_backends
 from tuxtalk.service import notices
 from tuxtalk.commands import voice_commands
 from tuxtalk.service import delivery
-from tuxtalk import focused_window
+from tuxtalk.desktop import focused_window
 
 C, S = "CTRL", "SHIFT"
 
@@ -161,7 +161,7 @@ def dictation(monkeypatch):
     backend = Backend()
     monkeypatch.setattr(live, "voice_navigation", True)
     monkeypatch.setattr(output_backends, "output_backend", lambda: backend)
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: "org.kde.kwrite")
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: "org.kde.kwrite")
     # Of the window a test names by its class; which of its windows isn't told.
     monkeypatch.setattr(focused_window, "look", lambda: (focused_window.window_class(), None))
     monkeypatch.setattr(notices, "edit_problem", lambda kind, beeps: seen["problems"].append(kind))
@@ -189,7 +189,7 @@ def test_off_means_typed_as_text(dictation, monkeypatch):
 
 
 def test_a_terminal_is_refused(dictation, monkeypatch):
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: "org.kde.konsole")
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: "org.kde.konsole")
     assert voice_commands.handle_navigation("select all", False) is True
     assert dictation["pressed"] == [] and dictation["problems"] == ["nav_terminal"]
 
@@ -197,8 +197,8 @@ def test_a_terminal_is_refused(dictation, monkeypatch):
 def test_kates_terminal_panel_is_refused_too(dictation, monkeypatch):
     """Kate's terminal panel has Kate's class; the accessibility bus says
     it's a terminal, where select and move keys mean other things."""
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: "org.kde.kate")
-    monkeypatch.setattr("tuxtalk.atspi_helper.focused_is_terminal", lambda **_: True)
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: "org.kde.kate")
+    monkeypatch.setattr("tuxtalk.desktop.atspi_helper.focused_is_terminal", lambda **_: True)
     assert voice_commands.handle_navigation("select all", False) is True
     assert dictation["pressed"] == [] and dictation["problems"] == ["nav_terminal"]
 
@@ -252,7 +252,7 @@ def test_what_i_said_is_only_trusted_in_the_window_it_went_to(dictation, monkeyp
     """A chat message dictated, then "select the last sentence" said in
     Writer: it selected the chat sentence's length of Writer's text."""
     monkeypatch.setattr(rs.state, "last_inserted_window", "claude")
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: "libreoffice-writer")
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: "libreoffice-writer")
     assert voice_commands.handle_navigation("select the last sentence", False) is True
     assert dictation["pressed"] == [] and dictation["problems"] == ["nothing_said"]
     # A word move there uses the app's own keys instead of counting.
@@ -346,7 +346,7 @@ def test_delete_last_word_in_another_window_deletes_nothing(dictation, monkeypat
     deleted = []
     dictation["backend"].backspaces = lambda n: deleted.append(n) or True
     monkeypatch.setattr(rs.state, "last_inserted_window", "claude")
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: "libreoffice-writer")
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: "libreoffice-writer")
     assert voice_commands.handle_undo("delete last word", False, False) is True
     assert deleted == [] and dictation["problems"] == ["undo_other_window"]
     assert rs.state.last_inserted_text == " We finished early."   # still there for its window
@@ -415,15 +415,15 @@ def test_delete_last_word_in_its_own_window_still_works(dictation, monkeypatch):
 def test_delete_everything_in_a_terminal_clears_the_line_the_shells_way(dictation, monkeypatch):
     """Ctrl+A in Konsole jumped to the start of the line and Backspace
     deleted nothing."""
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: "org.kde.konsole")
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: "org.kde.konsole")
     dictation["backend"].select_all_delete = lambda: pytest.fail("Ctrl+A in a terminal")
     assert voice_commands.handle_undo("delete everything", False, False) is True
     assert dictation["pressed"] == [[((C,), "E"), ((C,), "U")]]
 
 
 def test_delete_everything_in_kates_terminal_panel_clears_the_line_too(dictation, monkeypatch):
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: "org.kde.kate")
-    monkeypatch.setattr("tuxtalk.atspi_helper.focused_is_terminal", lambda **_: True)
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: "org.kde.kate")
+    monkeypatch.setattr("tuxtalk.desktop.atspi_helper.focused_is_terminal", lambda **_: True)
     dictation["backend"].select_all_delete = lambda: pytest.fail("Ctrl+A in a terminal")
     assert voice_commands.handle_undo("delete everything", False, False) is True
     assert dictation["pressed"] == [[((C,), "E"), ((C,), "U")]]

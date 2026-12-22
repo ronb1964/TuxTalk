@@ -8,7 +8,8 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
 
-from tuxtalk import a11y_switch, languages
+from tuxtalk.desktop import a11y_switch
+from tuxtalk import languages
 from tuxtalk.tray import startup_notices
 from tuxtalk.i18n import ntr, tr
 from tuxtalk.message_box import show_message

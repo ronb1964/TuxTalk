@@ -1502,15 +1502,15 @@ msgid_plural "Right Ctrl or Right Alt read as held down for {seconds} seconds, a
 msgstr[0] "Right Ctrl или Right Alt изглеждаше натиснат от {seconds} секунда и {key} щеше да влезе като клавишна комбинация. Текстът е в полето: натиснете {key} сами, когато сте готови."
 msgstr[1] "Right Ctrl или Right Alt изглеждаше натиснат от {seconds} секунди и {key} щеше да влезе като клавишна комбинация. Текстът е в полето: натиснете {key} сами, когато сте готови."
 
-#: desktop_detect.py
+#: desktop/detect.py
 msgid "Open System Settings → Keyboard → Shortcuts, find TuxTalk under Applications, and set “Hold to talk” and “Toggle dictation”."
 msgstr "Отворете Системни настройки → Клавиатура → Клавишни комбинации, намерете TuxTalk под Приложения и задайте „Hold to talk“ и „Toggle dictation“."
 
-#: desktop_detect.py
+#: desktop/detect.py
 msgid "Open Settings → Keyboard → View and Customize Shortcuts, find TuxTalk, and set “Hold to talk” and “Toggle dictation”."
 msgstr "Отворете Настройки → Клавиатура → Преглед и промяна на клавишните комбинации, намерете TuxTalk и задайте „Hold to talk“ и „Toggle dictation“."
 
-#: desktop_detect.py
+#: desktop/detect.py
 msgid "Open your desktop's global keyboard shortcut settings, find TuxTalk, and set “Hold to talk” and “Toggle dictation”."
 msgstr "Отворете настройките за глобални клавишни комбинации на работната си среда, намерете TuxTalk и задайте „Hold to talk“ и „Toggle dictation“."
 
@@ -2186,68 +2186,68 @@ msgstr "Да не се обяснява повече"
 msgid "Got it"
 msgstr "Разбрах"
 
-#: extension_helper.py
+#: desktop/extension_helper.py
 msgid "its icon in the top bar"
 msgstr "иконата му в горната лента"
 
-#: extension_helper.py
+#: desktop/extension_helper.py
 msgid "its tray icon"
 msgstr "иконата му в системния панел"
 
-#: extension_helper.py
+#: desktop/extension_helper.py
 msgid "open TuxTalk again from your apps"
 msgstr "отворете TuxTalk отново от приложенията си"
 
-#: extension_helper.py install/uninstall.py
+#: desktop/extension_helper.py install/uninstall.py
 msgid "the GNOME extension"
 msgstr "разширението за GNOME"
 
-#: extension_helper.py
+#: desktop/extension_helper.py
 msgid "GNOME desktop not detected"
 msgstr "Не е открита работна среда GNOME"
 
-#: extension_helper.py
+#: desktop/extension_helper.py
 msgid "Installing the extension..."
 msgstr "Инсталиране на разширението..."
 
-#: extension_helper.py
+#: desktop/extension_helper.py
 msgid "GNOME wouldn't turn the extension on"
 msgstr "GNOME не пожела да включи разширението"
 
-#: extension_helper.py
+#: desktop/extension_helper.py
 msgid "Extension installed successfully!"
 msgstr "Разширението е инсталирано!"
 
-#: extension_helper.py prefs/system.py
+#: desktop/extension_helper.py prefs/system.py
 msgid "Downloading extension..."
 msgstr "Изтегляне на разширението..."
 
-#: extension_helper.py
+#: desktop/extension_helper.py
 #, python-brace-format
 msgid "Downloading... {percent}%"
 msgstr "Изтегляне... {percent}%"
 
-#: extension_helper.py
+#: desktop/extension_helper.py
 msgid "Could not verify the extension download"
 msgstr "Изтеглянето на разширението не може да се провери"
 
-#: extension_helper.py
+#: desktop/extension_helper.py
 msgid "Extension download failed or was corrupted"
 msgstr "Изтеглянето на разширението не успя или е повредено"
 
-#: extension_helper.py
+#: desktop/extension_helper.py
 msgid "Extracting extension..."
 msgstr "Разархивиране на разширението..."
 
-#: extension_helper.py
+#: desktop/extension_helper.py
 msgid "Installing and enabling extension..."
 msgstr "Инсталиране и включване на разширението..."
 
-#: extension_helper.py
+#: desktop/extension_helper.py
 msgid "The extension couldn't be installed or turned on"
 msgstr "Разширението не можа да се инсталира или включи"
 
-#: extension_helper.py sound/portaudio_setup.py
+#: desktop/extension_helper.py sound/portaudio_setup.py
 msgid "Installation failed:"
 msgstr "Инсталирането не успя:"
 

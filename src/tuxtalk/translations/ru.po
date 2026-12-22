@@ -1508,15 +1508,15 @@ msgstr[0] "Right Ctrl или Right Alt считалась нажатой уже 
 msgstr[1] "Right Ctrl или Right Alt считалась нажатой уже {seconds} с, и {key} сработала бы как сочетание клавиш. Текст в поле: нажмите {key} сами, когда будете готовы."
 msgstr[2] "Right Ctrl или Right Alt считалась нажатой уже {seconds} с, и {key} сработала бы как сочетание клавиш. Текст в поле: нажмите {key} сами, когда будете готовы."
 
-#: desktop_detect.py
+#: desktop/detect.py
 msgid "Open System Settings → Keyboard → Shortcuts, find TuxTalk under Applications, and set “Hold to talk” and “Toggle dictation”."
 msgstr "Откройте Параметры системы → Клавиатура → Комбинации клавиш, найдите TuxTalk в разделе «Приложения» и задайте «Hold to talk» и «Toggle dictation»."
 
-#: desktop_detect.py
+#: desktop/detect.py
 msgid "Open Settings → Keyboard → View and Customize Shortcuts, find TuxTalk, and set “Hold to talk” and “Toggle dictation”."
 msgstr "Откройте Параметры → Клавиатура → Просмотр и настройка комбинаций клавиш, найдите TuxTalk и задайте «Hold to talk» и «Toggle dictation»."
 
-#: desktop_detect.py
+#: desktop/detect.py
 msgid "Open your desktop's global keyboard shortcut settings, find TuxTalk, and set “Hold to talk” and “Toggle dictation”."
 msgstr "Откройте настройки глобальных комбинаций клавиш своего окружения, найдите TuxTalk и задайте «Hold to talk» и «Toggle dictation»."
 
@@ -2192,68 +2192,68 @@ msgstr "Больше не объяснять"
 msgid "Got it"
 msgstr "Понятно"
 
-#: extension_helper.py
+#: desktop/extension_helper.py
 msgid "its icon in the top bar"
 msgstr "его значок на верхней панели"
 
-#: extension_helper.py
+#: desktop/extension_helper.py
 msgid "its tray icon"
 msgstr "его значок в системном лотке"
 
-#: extension_helper.py
+#: desktop/extension_helper.py
 msgid "open TuxTalk again from your apps"
 msgstr "снова откройте TuxTalk из списка приложений"
 
-#: extension_helper.py install/uninstall.py
+#: desktop/extension_helper.py install/uninstall.py
 msgid "the GNOME extension"
 msgstr "расширение GNOME"
 
-#: extension_helper.py
+#: desktop/extension_helper.py
 msgid "GNOME desktop not detected"
 msgstr "Окружение GNOME не обнаружено"
 
-#: extension_helper.py
+#: desktop/extension_helper.py
 msgid "Installing the extension..."
 msgstr "Установка расширения..."
 
-#: extension_helper.py
+#: desktop/extension_helper.py
 msgid "GNOME wouldn't turn the extension on"
 msgstr "GNOME не стал включать расширение"
 
-#: extension_helper.py
+#: desktop/extension_helper.py
 msgid "Extension installed successfully!"
 msgstr "Расширение установлено!"
 
-#: extension_helper.py prefs/system.py
+#: desktop/extension_helper.py prefs/system.py
 msgid "Downloading extension..."
 msgstr "Загрузка расширения..."
 
-#: extension_helper.py
+#: desktop/extension_helper.py
 #, python-brace-format
 msgid "Downloading... {percent}%"
 msgstr "Загрузка... {percent}%"
 
-#: extension_helper.py
+#: desktop/extension_helper.py
 msgid "Could not verify the extension download"
 msgstr "Не удалось проверить загрузку расширения"
 
-#: extension_helper.py
+#: desktop/extension_helper.py
 msgid "Extension download failed or was corrupted"
 msgstr "Загрузка расширения не удалась или повреждена"
 
-#: extension_helper.py
+#: desktop/extension_helper.py
 msgid "Extracting extension..."
 msgstr "Распаковка расширения..."
 
-#: extension_helper.py
+#: desktop/extension_helper.py
 msgid "Installing and enabling extension..."
 msgstr "Установка и включение расширения..."
 
-#: extension_helper.py
+#: desktop/extension_helper.py
 msgid "The extension couldn't be installed or turned on"
 msgstr "Расширение не удалось установить или включить"
 
-#: extension_helper.py sound/portaudio_setup.py
+#: desktop/extension_helper.py sound/portaudio_setup.py
 msgid "Installation failed:"
 msgstr "Установка не удалась:"
 

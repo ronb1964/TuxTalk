@@ -9,7 +9,7 @@ import pytest
 
 from desktop_fakes import FakeShell, set_desktop
 from tuxtalk.apps import app_focus
-from tuxtalk import kwin_activate
+from tuxtalk.desktop import kwin_activate
 from tuxtalk.apps.app_finder import AppEntry
 
 

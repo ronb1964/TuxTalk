@@ -17,7 +17,7 @@ differently:
 
 import pytest
 
-from tuxtalk import desktop_identity
+from tuxtalk.desktop import identity as desktop_identity
 from places import ROOT
 
 

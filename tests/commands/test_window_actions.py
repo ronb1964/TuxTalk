@@ -17,7 +17,8 @@ from desktop_fakes import FakeShell, set_desktop
 from type_at_pause_rig import service_tick_runs
 from tuxtalk.apps import app_finder, app_focus, app_launcher, app_match
 from tuxtalk.commands import command_phrases, voice_actions, window_actions
-from tuxtalk import i18n, kwin_windows, x11_windows
+from tuxtalk import i18n
+from tuxtalk.desktop import kwin_windows, x11_windows
 from tuxtalk.service import recording_state as rs
 from tuxtalk.apps.app_commands import OpenRequest
 from tuxtalk.apps.app_finder import AppEntry

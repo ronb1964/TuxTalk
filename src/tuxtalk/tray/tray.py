@@ -150,7 +150,7 @@ class DictationTray(ServiceLifecycle, Presets):
         """On GNOME, hide or show the tray icon as the extension turns on or
         off while TuxTalk runs: started at login before Shell had loaded the
         extension, the icon stayed beside the extension's, two menus (#66)."""
-        from tuxtalk import desktop_detect, extension_helper, gnome_extensions
+        from tuxtalk.desktop import detect as desktop_detect, extension_helper, gnome_extensions
         if os.environ.get('DEV_MODE') == '1' or not desktop_detect.is_gnome():
             return
         gnome_extensions.watch_state(extension_helper.EXTENSION_UUID, self._on_extension_state)
@@ -180,7 +180,7 @@ class DictationTray(ServiceLifecycle, Presets):
 
         # Check if GNOME extension is enabled
         try:
-            from tuxtalk import extension_helper
+            from tuxtalk.desktop import extension_helper
             if extension_helper.is_extension_enabled():
                 logger.info("GNOME extension is enabled - hiding GTK tray")
                 return False
@@ -214,7 +214,7 @@ class DictationTray(ServiceLifecycle, Presets):
         """Load the KWin focus reporter on KDE. Never fatal."""
         self._kwin_focus_started = False
         try:
-            from tuxtalk import kwin_focus
+            from tuxtalk.desktop import kwin_focus
 
             if not kwin_focus.should_provide():
                 return
@@ -227,7 +227,7 @@ class DictationTray(ServiceLifecycle, Presets):
         if not getattr(self, "_kwin_focus_started", False):
             return
         try:
-            from tuxtalk import kwin_focus
+            from tuxtalk.desktop import kwin_focus
 
             kwin_focus.stop(kwin_focus.session_bus())
         except Exception as e:      # the quit goes on; the next start unloads it first
@@ -524,7 +524,7 @@ class DictationTray(ServiceLifecycle, Presets):
             if self._menu_window is not None:
                 self._menu_window.present()
                 return False
-            from tuxtalk import desktop_detect, extension_helper
+            from tuxtalk.desktop import detect as desktop_detect, extension_helper
             from .menu_window import MenuWindow
             extension_on = extension_helper.is_extension_enabled()
             no_tray = not extension_on and not desktop_detect.tray_host_available()
@@ -563,7 +563,7 @@ class DictationTray(ServiceLifecycle, Presets):
         if self._quitting:
             return False
         try:
-            from tuxtalk import desktop_detect, extension_helper
+            from tuxtalk.desktop import detect as desktop_detect, extension_helper
             if extension_helper.is_extension_enabled() or desktop_detect.tray_host_available():
                 return False
             logger.info("No system tray and no extension running: showing the menu window")
@@ -635,7 +635,7 @@ def main():
     """The tray process: what comes before the tray (the command line, the
     single-instance lock, an old install adopted), the tray, then first-run
     setup or the dictation service, and GTK's main loop."""
-    from tuxtalk import desktop_identity
+    from tuxtalk.desktop import identity as desktop_identity
     desktop_identity.apply()        # TuxTalk's icon on its windows, not KDE's generic one
     ui_style.prepare_windows()   # emoji that show, buttons clear of panels and docks
     command, open_window = _handle_command_line()
@@ -667,7 +667,7 @@ def main():
     retire_ydotoold()       # what TuxTalk typed through until 0.18
     from tuxtalk.engines.cuda_download import recover_cut_off_install
     recover_cut_off_install()   # before the service loads CUDA
-    from tuxtalk import extension_helper
+    from tuxtalk.desktop import extension_helper
     extension_helper.recover_cut_off_install()     # GNOME's menu, cut off mid-update
     from tuxtalk.engines.cuda_helper import remove_pytorch_link, remove_unused_cudnn
     remove_unused_cudnn()   # downloaded with CUDA until 0.19

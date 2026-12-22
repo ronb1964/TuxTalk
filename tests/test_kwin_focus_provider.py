@@ -21,7 +21,7 @@ import pytest
 
 from gnome_extension_js import run_kwin_script
 from tuxtalk import dbus_calls
-from tuxtalk import kwin_focus as K
+from tuxtalk.desktop import kwin_focus as K
 
 
 class FakeBus:

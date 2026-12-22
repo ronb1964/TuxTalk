@@ -22,8 +22,9 @@ Answers are the strings desktop_actions turns into a spoken-style note:
 import json
 from collections.abc import Callable
 
-from . import dbus_calls, kwin_activate, kwin_focus
-from .logger import setup_logger
+from tuxtalk import dbus_calls
+from . import kwin_activate, kwin_focus
+from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
 

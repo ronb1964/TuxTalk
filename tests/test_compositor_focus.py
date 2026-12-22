@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pytest
 
-from tuxtalk import compositor_focus as cf
+from tuxtalk.desktop import compositor_focus as cf
 
 
 def _serve(path, handler):
@@ -209,14 +209,14 @@ def test_a_compositor_that_never_answers_is_given_up_on_quickly(tmp_path, monkey
 # --- where the dictation service uses it ---------------------------------------------
 
 def test_the_service_asks_the_compositor_when_nobody_reported_focus(monkeypatch):
-    from tuxtalk import focused_window
+    from tuxtalk.desktop import focused_window
     monkeypatch.setattr(focused_window, "reported", lambda timeout=None: None)
     monkeypatch.setattr(cf, "focused_window", lambda: ("foot", None))
     assert focused_window.window_class() == "foot"
 
 
 def test_a_reported_window_wins_over_asking_the_compositor(monkeypatch):
-    from tuxtalk import focused_window
+    from tuxtalk.desktop import focused_window
     monkeypatch.setattr(focused_window, "reported", lambda timeout=None: ("org.kde.konsole", "", ""))
     monkeypatch.setattr(cf, "focused_window", lambda: ("Xwayland", 0x400001))
     assert focused_window.window_class() == "org.kde.konsole"
@@ -227,7 +227,7 @@ def test_a_reported_window_wins_over_asking_the_compositor(monkeypatch):
     "com.system76.CosmicTerm", "Kitty", "foot",
 ])
 def test_terminals_common_on_tiling_desktops_get_terminal_paste(app_id):
-    from tuxtalk.window_classes import is_terminal_class
+    from tuxtalk.desktop.window_classes import is_terminal_class
     assert is_terminal_class(app_id)
 
 
@@ -342,7 +342,7 @@ def test_an_x11_windows_process_is_the_x_servers_answer_not_its_own(own_x11_wind
 
 
 def test_without_x_resource_the_process_isnt_known(own_x11_window, monkeypatch):
-    from tuxtalk import xcb_ctypes
+    from tuxtalk.desktop import xcb_ctypes
     monkeypatch.setattr(xcb_ctypes, "_res_lib", lambda: None)
     assert cf.window_pid(own_x11_window) is None
 
@@ -379,7 +379,7 @@ def test_no_x_server_at_all_is_unknown_not_an_error(monkeypatch):
 
 @pytest.mark.parametrize("wm_class", ["Guake", "Tilda", "Roxterm", "cool-retro-term", "Mate-terminal"])
 def test_x11_terminals_get_terminal_paste(wm_class):
-    from tuxtalk.window_classes import is_terminal_class
+    from tuxtalk.desktop.window_classes import is_terminal_class
     assert is_terminal_class(wm_class)
 
 
@@ -616,7 +616,7 @@ def test_a_malformed_message_ends_the_connection_instead_of_spinning():
 
 def test_gnome_terminal_on_cosmic_gets_terminal_paste():
     """COSMIC names GNOME Terminal's windows after its server process."""
-    from tuxtalk.window_classes import is_terminal_class
+    from tuxtalk.desktop.window_classes import is_terminal_class
     assert is_terminal_class("gnome-terminal-server")
 
 

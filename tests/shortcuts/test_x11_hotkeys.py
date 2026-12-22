@@ -18,7 +18,7 @@ import time
 import pytest
 
 from desktop_fakes import hotkey_settings as _cfg
-from tuxtalk import xcb_ctypes
+from tuxtalk.desktop import xcb_ctypes
 from tuxtalk.shortcuts import x11_hotkeys as xh
 
 _XTST = ctypes.util.find_library("Xtst")

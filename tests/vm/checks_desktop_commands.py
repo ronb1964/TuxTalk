@@ -90,7 +90,7 @@ def _sink_box(run):
 
 
 # GetFocusedWindow's answer, as gdbus prints it: the class, the id and the
-# frame, "x,y,w,h|output|..." (window_geometry.py).
+# frame, "x,y,w,h|output|..." (desktop/window_geometry.py).
 _FOCUS_ANSWER = re.compile(r"\('([^']*)', '[^']*', '(-?\d+),(-?\d+),(\d+),(\d+)")
 
 

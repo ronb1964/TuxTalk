@@ -11,7 +11,7 @@ from . import (
     send_countdown,
     type_at_pause,
 )
-from tuxtalk import focused_window
+from tuxtalk.desktop import focused_window
 from tuxtalk.output import keyboard_output
 from . import live_settings as live
 from tuxtalk import notify as notify_module
@@ -21,7 +21,7 @@ from tuxtalk.text.chunk_text import engine_period
 from .dictation_job import Job, Words
 from tuxtalk.commands.key_commands import auto_send
 from tuxtalk.logger import setup_logger
-from tuxtalk.window_classes import tab_may_send, why_no_automatic_enter
+from tuxtalk.desktop.window_classes import tab_may_send, why_no_automatic_enter
 
 logger = setup_logger(__name__)
 

@@ -4,7 +4,7 @@
 Typing into it waits at least 6 ms a key; every other app keeps the setting."""
 import pytest
 
-from tuxtalk import focused_window
+from tuxtalk.desktop import focused_window
 from tuxtalk.output import keyboard_layout, keyboard_output
 
 

@@ -17,7 +17,7 @@ from typing import NamedTuple
 
 from evdev import ecodes
 
-from tuxtalk import atspi_helper, desktop_detect, focused_window
+from tuxtalk.desktop import atspi_helper, detect as desktop_detect, focused_window
 from tuxtalk.hotkeys import modifier_hotkeys
 from . import virtual_keyboard
 from tuxtalk.text import sentence_fit, language as text_language
@@ -26,7 +26,7 @@ from tuxtalk.service import recording_state as rs
 from tuxtalk.commands.key_commands import KEY_CODES
 from tuxtalk.logger import error_without_words, setup_logger
 from tuxtalk.text.normalize import LINE_BREAK
-from tuxtalk.window_classes import KDE_EDITOR_CLASSES_LOWER, is_terminal_class
+from tuxtalk.desktop.window_classes import KDE_EDITOR_CLASSES_LOWER, is_terminal_class
 
 logger = setup_logger(__name__)
 
@@ -93,7 +93,7 @@ def key_delay() -> int:
 
 def key_delay_for(wm_class: str | None) -> int:
     """key_delay(), at least LIBREOFFICE_KEY_DELAY_MS when typing into LibreOffice."""
-    from tuxtalk.window_classes import is_libreoffice
+    from tuxtalk.desktop.window_classes import is_libreoffice
     if is_libreoffice(wm_class):
         return max(key_delay(), LIBREOFFICE_KEY_DELAY_MS)
     return key_delay()

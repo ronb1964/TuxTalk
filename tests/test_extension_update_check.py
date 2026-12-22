@@ -86,7 +86,7 @@ def _wait_for(condition):
 def test_the_update_check_reads_the_extension_from_the_install_folder(tmp_path, monkeypatch):
     """The installed version is read from gnome_extensions' folder, the one
     the install and the uninstall use, not from a copy of its path."""
-    from tuxtalk import extension_helper, gnome_extensions
+    from tuxtalk.desktop import extension_helper, gnome_extensions
     monkeypatch.setattr(gnome_extensions, "get_extension_dir", lambda: str(tmp_path))
     folder = tmp_path / extension_helper.EXTENSION_UUID
     folder.mkdir()
@@ -99,7 +99,7 @@ def test_an_extension_version_that_isnt_a_whole_number_counts_as_unknown(
         tmp_path, monkeypatch, version):
     """A string in one metadata.json and a number in the other stopped the
     whole check when compared; too big a number, the D-Bus signal."""
-    from tuxtalk import extension_helper, gnome_extensions
+    from tuxtalk.desktop import extension_helper, gnome_extensions
     monkeypatch.setattr(gnome_extensions, "get_extension_dir", lambda: str(tmp_path))
     folder = tmp_path / extension_helper.EXTENSION_UUID
     folder.mkdir()

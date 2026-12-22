@@ -20,7 +20,8 @@ from collections import Counter
 
 from gi.repository import GLib
 
-from tuxtalk import config, screen_message, window_geometry
+from tuxtalk import config, screen_message
+from tuxtalk.desktop import window_geometry
 from tuxtalk.engines import language_limit
 from tuxtalk.text import language as text_language
 from . import live_settings as live

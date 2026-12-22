@@ -36,7 +36,7 @@ def _labels_with(widget, style):
 
 def test_every_section_title_and_small_heading_has_its_style(prefs_window, monkeypatch):
     # Accessibility shows only where the desktop has the switch.
-    from tuxtalk import a11y_switch
+    from tuxtalk.desktop import a11y_switch
     monkeypatch.setattr(a11y_switch, "is_on", lambda: False)
     window = prefs_window().window
     titles = _labels_with(window, "section-title")
@@ -66,7 +66,7 @@ def test_each_card_is_a_framed_box_and_each_description_dimmer_than_its_name():
 
 def test_every_setting_in_a_card_says_what_it_does(prefs_window, monkeypatch):
     """The line under each setting is what makes a tab readable at a glance."""
-    from tuxtalk import a11y_switch
+    from tuxtalk.desktop import a11y_switch
     monkeypatch.setattr(a11y_switch, "is_on", lambda: False)
     from gtk_text import widgets
     window = prefs_window().window

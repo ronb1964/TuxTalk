@@ -540,7 +540,7 @@ def show_unified_download_dialog(cuda=False, extension=False, model=None, parent
         dialog.add_task(task)
 
     if extension:
-        from tuxtalk import extension_helper
+        from tuxtalk.desktop import extension_helper
 
         def extension_download(progress_callback, _cancel_event):
             # It can't be stopped part-way; its own steps say how it goes,

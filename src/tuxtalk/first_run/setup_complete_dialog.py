@@ -9,7 +9,7 @@ import gi
 gi.require_version('Gtk', '3.0')
 from gi.repository import GLib, Gtk
 
-from tuxtalk import desktop_detect, extension_helper
+from tuxtalk.desktop import detect as desktop_detect, extension_helper
 from tuxtalk.config import saved_hold_key
 from tuxtalk.hotkeys.dictation_keys import shown_name
 from tuxtalk.i18n import tr

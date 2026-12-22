@@ -112,7 +112,7 @@ def test_signal_handlers_are_installed_before_anything_slow(monkeypatch):
         assert signal.getsignal(signal.SIGUSR2) == app._handle_sigusr2
         raise Stop
 
-    from tuxtalk import desktop_identity
+    from tuxtalk.desktop import identity as desktop_identity
     monkeypatch.setattr(desktop_identity, "apply", lambda: None)
     monkeypatch.setattr(app, "_acquire_single_instance", lambda: None)
     monkeypatch.setattr(app, "load_config", first_slow_step)

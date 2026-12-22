@@ -4,7 +4,8 @@ around the cursor made up, for the tests of how a dictation ends up typed.
 A test module makes its fixture of fake_desktop."""
 import numpy as np
 
-from tuxtalk import atspi_helper, focused_window, screen_message
+from tuxtalk.desktop import atspi_helper, focused_window
+from tuxtalk import screen_message
 from tuxtalk.service import delivery, engine, history, pipeline
 from tuxtalk.output import keyboard_output
 from tuxtalk.text import sentence_fit, language as text_language

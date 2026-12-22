@@ -289,7 +289,8 @@ def watch(monkeypatch, tmp_path):
     as *text*; returns what was offered, the settings and the text to change."""
     from types import SimpleNamespace
 
-    from tuxtalk import atspi_helper, config, focused_window
+    from tuxtalk.desktop import atspi_helper, focused_window
+    from tuxtalk import config
     from tuxtalk.service import last_dictation
     from tuxtalk.service import live_settings as live
     from tuxtalk.service import recording_state as rs
@@ -432,7 +433,7 @@ def test_an_unreadable_declined_list_offers_nothing_and_says_why(watch, tmp_path
 
 def test_a_dictation_typed_while_reading_isnt_taken_for_a_fix(watch, monkeypatch):
     """The text read was the new dictation's, the dictation compared the old."""
-    from tuxtalk import atspi_helper
+    from tuxtalk.desktop import atspi_helper
     from tuxtalk.service import recording_state as rs
 
     def read_meanwhile(chars, focused_app=None):

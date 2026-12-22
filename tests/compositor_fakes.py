@@ -17,7 +17,7 @@ import threading
 import pytest
 
 from desktop_fakes import set_desktop
-from tuxtalk import compositor_ipc, sway_config
+from tuxtalk.desktop import compositor_ipc, sway_config
 
 
 def _patient(monkeypatch):

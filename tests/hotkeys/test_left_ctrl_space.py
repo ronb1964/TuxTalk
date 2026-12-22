@@ -14,7 +14,7 @@ from evdev import ecodes
 from conftest import KeyEvent
 from hotkey_helper_fakes import FakeKeyboard, ready_client
 from hotkey_loop_fakes import Cfg, Grabbable, Keyboard, quick_time
-from tuxtalk import atspi_helper
+from tuxtalk.desktop import atspi_helper
 from tuxtalk.service import pipeline, recording
 from tuxtalk.hotkeys import combo_keys, ctrl_kept, hotkeys, keyboard_grab, modifier_hotkeys
 from tuxtalk.output import keyboard_layout, keyboard_output

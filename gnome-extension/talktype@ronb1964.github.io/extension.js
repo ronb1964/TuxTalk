@@ -684,7 +684,7 @@ class TuxTalkIndicator extends PanelMenu.Button {
     }
 
     // Follow the focused window's moves and resizes, so TuxTalk's messages
-    // can float over it (window_geometry.py in the app).
+    // can float over it (desktop/window_geometry.py in the app).
     _watchFocusedWindow(win) {
         if (this._geometryWindow && this._geometrySignalIds) {
             for (const id of this._geometrySignalIds) {

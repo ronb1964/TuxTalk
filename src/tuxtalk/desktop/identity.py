@@ -22,8 +22,8 @@ imported, as long as it runs before the first window is shown.
 """
 from gi.repository import GLib
 
-from .config import APP_ID  # noqa: E402  (one app ID, defined in config)
-from .logger import setup_logger
+from tuxtalk.config import APP_ID  # noqa: E402  (one app ID, defined in config)
+from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
 

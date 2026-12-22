@@ -41,8 +41,8 @@ import json
 import os
 import threading
 
-from tuxtalk import sway_config
-from tuxtalk.compositor_ipc import (hyprland_events, hyprland_request, hyprland_text,
+from tuxtalk.desktop import sway_config
+from tuxtalk.desktop.compositor_ipc import (hyprland_events, hyprland_request, hyprland_text,
                                     i3_events, session_compositor, sway_command)
 from .hotkey_claims import keys_to_claim, keysym
 from tuxtalk.logger import setup_logger

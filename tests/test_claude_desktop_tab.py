@@ -6,7 +6,7 @@ as four spaces (window_classes.tab_may_send). An app id missing from its
 list means that guard never fires.
 """
 
-from tuxtalk import window_classes
+from tuxtalk.desktop import window_classes
 
 # Both spellings are live: which one a user's build reports depends on how
 # their Claude Desktop was packaged.

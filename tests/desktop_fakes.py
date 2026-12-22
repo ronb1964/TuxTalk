@@ -18,8 +18,8 @@ from gi.repository import Gio, GLib
 
 from gnome_extension_js import run_kwin_script
 from tuxtalk.apps import app_focus
-from tuxtalk import (extension_helper, kwin_activate, kwin_desktop, kwin_windows, x11_desktop,
-                     x11_windows, xcb_ctypes)
+from tuxtalk.desktop import (extension_helper, kwin_activate, kwin_desktop, kwin_windows,
+                             x11_desktop, x11_windows, xcb_ctypes)
 
 
 def set_desktop(monkeypatch, desktop, session):
@@ -410,7 +410,7 @@ class FakeGPaste(_BusService):
 def no_clipboard_history(monkeypatch):
     """No clipboard history in the way of the extension setting the clipboard:
     one on the computer the tests run on would send every paste to wl-copy."""
-    monkeypatch.setattr("tuxtalk.gnome_extensions.read_enabled_extensions",
+    monkeypatch.setattr("tuxtalk.desktop.gnome_extensions.read_enabled_extensions",
                         lambda timeout=None: [])
     monkeypatch.setattr("tuxtalk.apps.running_programs.is_running", lambda _name: False)
     # Cached for the whole run, and asked of the real wl-copy: a test that

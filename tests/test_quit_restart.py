@@ -928,7 +928,8 @@ def test_preferences_closes_on_the_uninstalls_request_as_its_own_close_does(monk
     not applied), and is handled before the pidfile tells anyone where to
     send it."""
     import dbus.mainloop.glib
-    from tuxtalk import desktop_identity, ui_style
+    from tuxtalk.desktop import identity as desktop_identity
+    from tuxtalk import ui_style
     from tuxtalk.prefs import prefs, ipc as prefs_ipc
     handlers, steps = {}, []
 

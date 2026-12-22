@@ -4,7 +4,7 @@ Ctrl+Space list were said, so Alt+D picked on GNOME did both jobs unsaid."""
 import pytest
 
 from tuxtalk.shortcuts import cosmic_hotkeys, gnome_shortcuts
-from tuxtalk import desktop_detect
+from tuxtalk.desktop import detect as desktop_detect
 from tuxtalk.shortcuts import desktop_shortcut_clashes as dsc
 
 LISTING = """org.gnome.desktop.wm.keybindings panel-run-dialog ['<Alt>F2']

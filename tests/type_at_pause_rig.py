@@ -81,7 +81,7 @@ def fake_pipeline(monkeypatch):
     monkeypatch.setattr(delivery, "inject_text", fake_inject)
     monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda enabled, *tone: beeps.append(tone))
     monkeypatch.setattr("tuxtalk.notify.notify", lambda *a, **k: None)
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: None)
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: None)
     monkeypatch.setattr(live, "adapt_to_app", False)
     monkeypatch.setattr(live, "usage_stats", False)
     monkeypatch.setattr(history, "add_entry", lambda text, replaces=None: None)

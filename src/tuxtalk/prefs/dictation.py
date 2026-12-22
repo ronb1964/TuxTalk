@@ -281,7 +281,7 @@ class DictationTab(Tab):
         which the sandbox blocks: the key controls are hidden and a note says
         where the keys live. The dropdowns still exist, hidden, so saving
         reads them as everywhere else. Returns the next free row."""
-        from tuxtalk.desktop_detect import flatpak_hotkey_hint, get_desktop_environment
+        from tuxtalk.desktop.detect import flatpak_hotkey_hint, get_desktop_environment
         # Each key's whole row: its label's box holds the line saying what
         # the key does, which would stand there alone.
         rows = []

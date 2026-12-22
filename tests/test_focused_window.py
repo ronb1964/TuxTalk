@@ -1,9 +1,10 @@
-"""Which window has the focus (focused_window.py): one look says what the
+"""Which window has the focus (desktop/focused_window.py): one look says what the
 window is and which one, so typing that waited and an automatic send can
 tell the window the text went to from any other."""
 import pytest
 
-from tuxtalk import atspi_helper, compositor_focus, dbus_calls, focused_window
+from tuxtalk.desktop import atspi_helper, compositor_focus, focused_window
+from tuxtalk import dbus_calls
 from tuxtalk.output import keyboard_output
 
 FRAME = "0,0,800,600|DP-1|0,0,1920,1080"

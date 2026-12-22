@@ -39,7 +39,7 @@ import os
 import re
 import tempfile
 
-from tuxtalk import desktop_detect
+from tuxtalk.desktop import detect as desktop_detect
 from .hotkey_claims import keys_to_claim, keysym
 from tuxtalk.logger import setup_logger
 

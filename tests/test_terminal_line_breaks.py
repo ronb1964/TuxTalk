@@ -22,7 +22,7 @@ without that a terminal is indistinguishable from anything else.
 
 import pytest
 
-from tuxtalk import focused_window
+from tuxtalk.desktop import focused_window
 from tuxtalk.service import delivery
 from tuxtalk.output import keyboard_output
 

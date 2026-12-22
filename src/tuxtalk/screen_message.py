@@ -58,7 +58,7 @@ def place(width, height, center, monitor):
 def _ends_show_desktop():
     """Whether a label appearing now would end the desktop's "show desktop"
     (x11_desktop.popup_ends_show_desktop); asked on the caller's thread."""
-    from . import x11_desktop
+    from tuxtalk.desktop import x11_desktop
     if x11_desktop.popup_ends_show_desktop():
         logger.info("Not showing a message: it would end show desktop")
         return True
@@ -74,7 +74,7 @@ def show_over_active_window(text, seconds=None, warning=True, tag=None, low=Fals
     only be used from the thread that runs Gtk.main()."""
     try:
         from gi.repository import GLib
-        from . import window_geometry
+        from tuxtalk.desktop import window_geometry
         if _ends_show_desktop():
             return
         GLib.idle_add(_show_over_window_now, text, window_geometry.active_window_report(),
@@ -113,7 +113,7 @@ def _relabel_now(tag, text):
 def _show_over_window_now(text, report, seconds=None, warning=True, tag=None, low=False):
     """GTK-thread half of show_over_active_window."""
     try:
-        from . import window_geometry
+        from tuxtalk.desktop import window_geometry
         if low:
             rect = window_geometry.active_window_rect(report)
             center = low_center(rect) if rect else None
@@ -134,7 +134,7 @@ def _show_now(text, center, seconds=None, warning=True, tag=None):
         gi.require_version("Gtk", "3.0")
         from gi.repository import Gdk, GLib, Gtk
         from .ui_style import NEWS_EDGE, click_through, is_x11, paint_label
-        from .window_geometry import main_monitor_rect, monitor_rect_at
+        from tuxtalk.desktop.window_geometry import main_monitor_rect, monitor_rect_at
 
         display = Gdk.Display.get_default()
         # A label floats over the active window without taking the keyboard

@@ -18,7 +18,8 @@ import subprocess
 import threading
 import time
 
-from tuxtalk import dbus_calls, gnome_extensions
+from tuxtalk import dbus_calls
+from tuxtalk.desktop import gnome_extensions
 from tuxtalk.apps import running_programs
 from tuxtalk.clipboard_common import (EMPTY, MAX_SAVED_BYTES, NOTHING, RESTORE_DELAY_S, TEXT_TYPES,
                                       UNREADABLE, best_type, time_left)
@@ -414,7 +415,7 @@ def shell_may_set() -> bool:
     that takes the focus for a moment and flashes on the screen at each
     paste. Not while a clipboard history that skips marked text keeps one,
     nor when that can't be told, unless this wl-copy can't mark it either."""
-    from tuxtalk import desktop_detect
+    from tuxtalk.desktop import detect as desktop_detect
     if not desktop_detect.is_gnome():
         return False
     history = _history_skipping_marked() if _sensitive_supported() else None
@@ -620,7 +621,7 @@ class WaylandSelection:
 def _selection_board():
     """The clipboard copy_selection reads: X11's in an X11 session, where the
     apps are, even with a Wayland compositor nested in it; else Wayland's."""
-    from tuxtalk import desktop_detect
+    from tuxtalk.desktop import detect as desktop_detect
     if not desktop_detect.is_x11_session(os.environ):
         return WaylandSelection
     return X11Selection

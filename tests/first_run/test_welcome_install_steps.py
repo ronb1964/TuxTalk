@@ -208,7 +208,7 @@ def _kde_with_helper_1_15(monkeypatch):
     monkeypatch.setattr(secure_input, "is_installed", lambda: True)
     monkeypatch.setattr(secure_input, "helper_hello", lambda: ("1.15", 1))
     monkeypatch.setattr(secure_input, "saved_keys", lambda: ["F8", "F9"])
-    monkeypatch.setattr("tuxtalk.desktop_detect.get_desktop_environment", lambda: "kde")
+    monkeypatch.setattr("tuxtalk.desktop.detect.get_desktop_environment", lambda: "kde")
     monkeypatch.delenv("FLATPAK_ID", raising=False)
     monkeypatch.setattr(wd, "helper_sees_no_keyboard", lambda hello: False)
 
@@ -288,7 +288,7 @@ def test_set_it_up_goes_straight_on_when_nothing_is_needed(dialog, monkeypatch):
 @pytest.mark.parametrize("active, offered", [(True, False), (False, True)])
 def test_the_extension_is_offered_only_when_it_is_not_running(welcome_screen, monkeypatch,
                                                               active, offered):
-    monkeypatch.setattr("tuxtalk.extension_helper.is_extension_enabled", lambda: active)
+    monkeypatch.setattr("tuxtalk.desktop.extension_helper.is_extension_enabled", lambda: active)
     d = welcome_screen(gnome=True)
     assert (d.extension_check is not None) is offered
 

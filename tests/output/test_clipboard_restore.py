@@ -271,7 +271,7 @@ def test_the_unknown_window_paste_saves_the_primary_before_setting_it(monkeypatc
     monkeypatch.setattr(keyboard_output, "_clipboard_keeper", Keeper())
     monkeypatch.setattr(keyboard_output.subprocess, "Popen", lambda *a, **k: wl_copy)
     monkeypatch.setattr(cb, "_sensitive_supported", lambda: False)     # it would run the fake
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: None)
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: None)
     monkeypatch.setattr(cb, "copy_to_primary", lambda text, timeout: done.append("sets the primary") or True)
     monkeypatch.setattr(keyboard_output, "send_paste_keystroke", lambda cls, primary: done.append("pastes") or True)
     assert keyboard_output.paste_text("dictated words") is True
@@ -292,7 +292,7 @@ def test_a_rewrite_pasted_over_a_selection_leaves_the_primary_selection_alone(mo
     monkeypatch.setattr(live, "restore_clipboard", False)
     monkeypatch.setattr(keyboard_output.subprocess, "Popen", lambda *a, **k: wl_copy)
     monkeypatch.setattr(cb, "_sensitive_supported", lambda: False)
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: None)
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: None)
     monkeypatch.setattr(cb, "copy_to_primary", lambda text, timeout: sent.append("primary") or True)
     monkeypatch.setattr(keyboard_output, "send_paste_keystroke",
                         lambda cls, primary: sent.append(("paste", primary)) or True)
@@ -388,7 +388,7 @@ def test_paste_uses_the_keeper_only_when_the_setting_is_on(monkeypatch):
     commands = []
     monkeypatch.setenv("WAYLAND_DISPLAY", "wayland-0")
     monkeypatch.setattr(keyboard_output, "which", lambda name: True)
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: "kwrite")
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: "kwrite")
     monkeypatch.setattr(keyboard_output.subprocess, "Popen", lambda cmd, **kw: commands.append(cmd) or Proc())
     monkeypatch.setattr("time.sleep", lambda s: None)
     monkeypatch.setattr(cb, "wl_copy_command", lambda: ["wl-copy", "--sensitive"])
@@ -433,7 +433,7 @@ def typing_into_kwrite(monkeypatch, board, keyboard):
     monkeypatch.setattr(keyboard_output, "which", lambda name: f"/usr/bin/{name}")
     monkeypatch.setattr(cb, "wl_copy_command", lambda: ["wl-copy", "--sensitive"])
     monkeypatch.setattr(keyboard_output.subprocess, "Popen", lambda cmd, **kw: _WlCopyInto(board))
-    monkeypatch.setattr("tuxtalk.focused_window.look", lambda: ("org.kde.kwrite", None))
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.look", lambda: ("org.kde.kwrite", None))
     monkeypatch.setattr("time.sleep", lambda s: None)
     return pending
 
@@ -522,7 +522,7 @@ def test_a_typed_line_break_in_kwrite_on_x11_gives_the_clipboard_back(monkeypatc
     monkeypatch.delenv("WAYLAND_DISPLAY", raising=False)
     monkeypatch.setattr(x11_clipboard, "offer_dictation", lambda text: True)
     monkeypatch.setattr(keyboard_output, "send_paste_keystroke", lambda *a, **k: True)
-    monkeypatch.setattr("tuxtalk.focused_window.look", lambda: ("kate", None))
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.look", lambda: ("kate", None))
     monkeypatch.setattr(keyboard_output, "type_text_raw", lambda text: True)
     monkeypatch.setattr("time.sleep", lambda s: None)
     assert keyboard_output.type_text("one\xa7SHIFT_ENTER\xa7two") is True

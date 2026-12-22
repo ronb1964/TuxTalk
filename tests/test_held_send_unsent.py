@@ -13,7 +13,7 @@ from evdev import ecodes
 from conftest import CHAT_WINDOW as FIRST, HELD_TITLE
 from stand_ins import held_timers
 from tuxtalk.service import delivery, dictation_worker, recording, send_countdown, tray_link
-from tuxtalk import focused_window
+from tuxtalk.desktop import focused_window
 from tuxtalk.hotkeys import hotkeys, keyboard_grab
 from tuxtalk.audio import mic_stream
 from tuxtalk.sound import microphones

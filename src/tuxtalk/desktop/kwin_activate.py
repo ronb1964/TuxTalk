@@ -23,7 +23,7 @@ import os
 from gi.repository import Gio, GLib
 
 from . import kwin_focus
-from .logger import setup_logger
+from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
 
@@ -45,7 +45,7 @@ _ANSWER_XML = f"""<node>
 
 def script_path(name: str) -> str:
     """Where the script *name* is written: loadScript takes a file."""
-    from .config import get_data_dir
+    from tuxtalk.config import get_data_dir
 
     return os.path.join(get_data_dir(), "kwin", name)
 

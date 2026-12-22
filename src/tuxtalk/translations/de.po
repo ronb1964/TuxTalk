@@ -1502,15 +1502,15 @@ msgid_plural "Right Ctrl or Right Alt read as held down for {seconds} seconds, a
 msgstr[0] "Strg rechts oder Alt rechts galt seit {seconds} Sekunde als gedrückt, und {key} wäre als Tastenkürzel angekommen. Der Text steht im Feld: Drücken Sie {key} selbst, wenn Sie so weit sind."
 msgstr[1] "Strg rechts oder Alt rechts galt seit {seconds} Sekunden als gedrückt, und {key} wäre als Tastenkürzel angekommen. Der Text steht im Feld: Drücken Sie {key} selbst, wenn Sie so weit sind."
 
-#: desktop_detect.py
+#: desktop/detect.py
 msgid "Open System Settings → Keyboard → Shortcuts, find TuxTalk under Applications, and set “Hold to talk” and “Toggle dictation”."
 msgstr "Öffnen Sie Systemeinstellungen → Tastatur → Kurzbefehle, suchen Sie TuxTalk unter Anwendungen und legen Sie „Hold to talk“ und „Toggle dictation“ fest."
 
-#: desktop_detect.py
+#: desktop/detect.py
 msgid "Open Settings → Keyboard → View and Customize Shortcuts, find TuxTalk, and set “Hold to talk” and “Toggle dictation”."
 msgstr "Öffnen Sie Einstellungen → Tastatur → Tastenkombinationen anzeigen und anpassen, suchen Sie TuxTalk und legen Sie „Hold to talk“ und „Toggle dictation“ fest."
 
-#: desktop_detect.py
+#: desktop/detect.py
 msgid "Open your desktop's global keyboard shortcut settings, find TuxTalk, and set “Hold to talk” and “Toggle dictation”."
 msgstr "Öffnen Sie die Einstellungen für globale Tastenkürzel Ihres Desktops, suchen Sie TuxTalk und legen Sie „Hold to talk“ und „Toggle dictation“ fest."
 
@@ -2186,68 +2186,68 @@ msgstr "Das nicht mehr erklären"
 msgid "Got it"
 msgstr "Verstanden"
 
-#: extension_helper.py
+#: desktop/extension_helper.py
 msgid "its icon in the top bar"
 msgstr "sein Symbol in der oberen Leiste"
 
-#: extension_helper.py
+#: desktop/extension_helper.py
 msgid "its tray icon"
 msgstr "sein Symbol im Systembereich"
 
-#: extension_helper.py
+#: desktop/extension_helper.py
 msgid "open TuxTalk again from your apps"
 msgstr "TuxTalk erneut aus Ihren Programmen starten"
 
-#: extension_helper.py install/uninstall.py
+#: desktop/extension_helper.py install/uninstall.py
 msgid "the GNOME extension"
 msgstr "die GNOME-Erweiterung"
 
-#: extension_helper.py
+#: desktop/extension_helper.py
 msgid "GNOME desktop not detected"
 msgstr "Kein GNOME-Desktop erkannt"
 
-#: extension_helper.py
+#: desktop/extension_helper.py
 msgid "Installing the extension..."
 msgstr "Erweiterung wird installiert..."
 
-#: extension_helper.py
+#: desktop/extension_helper.py
 msgid "GNOME wouldn't turn the extension on"
 msgstr "GNOME wollte die Erweiterung nicht einschalten"
 
-#: extension_helper.py
+#: desktop/extension_helper.py
 msgid "Extension installed successfully!"
 msgstr "Erweiterung erfolgreich installiert!"
 
-#: extension_helper.py prefs/system.py
+#: desktop/extension_helper.py prefs/system.py
 msgid "Downloading extension..."
 msgstr "Erweiterung wird heruntergeladen..."
 
-#: extension_helper.py
+#: desktop/extension_helper.py
 #, python-brace-format
 msgid "Downloading... {percent}%"
 msgstr "Wird heruntergeladen... {percent} %"
 
-#: extension_helper.py
+#: desktop/extension_helper.py
 msgid "Could not verify the extension download"
 msgstr "Der Download der Erweiterung konnte nicht geprüft werden"
 
-#: extension_helper.py
+#: desktop/extension_helper.py
 msgid "Extension download failed or was corrupted"
 msgstr "Der Download der Erweiterung ist fehlgeschlagen oder beschädigt"
 
-#: extension_helper.py
+#: desktop/extension_helper.py
 msgid "Extracting extension..."
 msgstr "Erweiterung wird entpackt..."
 
-#: extension_helper.py
+#: desktop/extension_helper.py
 msgid "Installing and enabling extension..."
 msgstr "Erweiterung wird installiert und eingeschaltet..."
 
-#: extension_helper.py
+#: desktop/extension_helper.py
 msgid "The extension couldn't be installed or turned on"
 msgstr "Die Erweiterung konnte nicht installiert oder eingeschaltet werden"
 
-#: extension_helper.py sound/portaudio_setup.py
+#: desktop/extension_helper.py sound/portaudio_setup.py
 msgid "Installation failed:"
 msgstr "Installation fehlgeschlagen:"
 

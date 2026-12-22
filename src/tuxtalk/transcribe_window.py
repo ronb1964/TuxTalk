@@ -33,7 +33,8 @@ from gi.repository import Gdk, GLib, Gtk, Pango  # noqa: E402
 from tuxtalk.engines import file_transcribe as ft  # noqa: E402
 from tuxtalk.service import transcript_history as history  # noqa: E402
 from tuxtalk.engines.language_limit import possible_languages  # noqa: E402
-from . import desktop_identity, ui_style  # noqa: E402
+from tuxtalk.desktop import identity as desktop_identity  # noqa: E402
+from . import ui_style  # noqa: E402
 from .i18n import ntr, tr  # noqa: E402
 from .logger import error_without_words, setup_logger  # noqa: E402
 from .plain_words import clock_said, date_said  # noqa: E402

@@ -16,7 +16,8 @@ import gi
 gi.require_version('Gtk', '3.0')
 from gi.repository import Gtk, Gdk, GLib
 
-from . import desktop_identity, ui_style, vocabulary
+from tuxtalk.desktop import identity as desktop_identity
+from . import ui_style, vocabulary
 from .config import ConfigNotLoadedError
 from tuxtalk.service.history import get_entries, preview
 from .i18n import tr
@@ -453,8 +454,8 @@ _LEFT_ALONE = {
 def _not_here(window, where):
     """Why the fix mustn't go into the window that has the focus now (a key
     of _LEFT_ALONE), or None."""
-    from . import focused_window
-    from .window_classes import is_terminal_class
+    from tuxtalk.desktop import focused_window
+    from tuxtalk.desktop.window_classes import is_terminal_class
     now = focused_window.look()
     if focused_window.same_window((window, where), now) is False:
         return "window"

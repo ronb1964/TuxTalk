@@ -27,7 +27,7 @@ from gi.repository import Gio, GLib
 
 from tuxtalk.audio import beeps
 from . import command_notices, screenshot
-from tuxtalk import desktop_detect
+from tuxtalk.desktop import detect as desktop_detect
 from tuxtalk.service import tray_link
 from .command_phrases import SystemRequest
 from tuxtalk.logger import FailureNotes, setup_logger

@@ -26,7 +26,8 @@ HOME = "/home/archer"
 def report(monkeypatch, tmp_path):
     """build() on a made-up computer: settings, a log, and facts that answer
     without asking the real system."""
-    from tuxtalk import config, desktop_detect
+    from tuxtalk import config
+    from tuxtalk.desktop import detect as desktop_detect
     from tuxtalk.hotkeys import secure_input
     from tuxtalk.engines import recommend
     from tuxtalk.output import keyboard_layout
@@ -156,7 +157,7 @@ def test_no_log_yet_says_so(report, tmp_path):
 
 
 def test_the_bug_form_opens_with_what_tuxtalk_knows(monkeypatch):
-    from tuxtalk import desktop_detect
+    from tuxtalk.desktop import detect as desktop_detect
     monkeypatch.setattr(desktop_detect, "get_desktop_environment", lambda: "kde")
     monkeypatch.setattr(problem_report, "os_name", lambda: "Nobara Linux 44")
     monkeypatch.setenv("XDG_SESSION_TYPE", "wayland")

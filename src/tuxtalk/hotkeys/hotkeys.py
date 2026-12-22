@@ -26,9 +26,9 @@ from . import (
 )
 from tuxtalk import (
     compose_key,
-    desktop_detect,
     noted_keys,
 )
+from tuxtalk.desktop import detect as desktop_detect
 from tuxtalk.service import (
     delivery,
     delivery_notices,

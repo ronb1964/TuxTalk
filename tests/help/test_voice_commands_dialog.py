@@ -312,7 +312,7 @@ def test_the_flatpak_names_no_shortcut_it_cant_register(monkeypatch):
     and Recent Dictations a Ctrl+Alt+P."""
     import types
     from tuxtalk.help import voice_commands_dialog as vcd
-    from tuxtalk.desktop_detect import more_shortcut
+    from tuxtalk.desktop.detect import more_shortcut
     saved = types.SimpleNamespace(voice_commands_hotkey="Ctrl+Alt+V",
                                   paste_last_hotkey="Ctrl+Alt+P")
     monkeypatch.setattr("tuxtalk.config.load_config", lambda: saved)

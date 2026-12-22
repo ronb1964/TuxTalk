@@ -403,7 +403,7 @@ def lock_lights_reason(running):
     light was seen to go, so that's no reason to ask."""
     if running is None or _version(running) >= _version(LOCK_LIGHTS_SINCE):
         return None
-    from tuxtalk.desktop_detect import get_desktop_environment
+    from tuxtalk.desktop.detect import get_desktop_environment
     if get_desktop_environment() != "kde":
         return None
     return tr("On KDE Plasma, the hotkey helper on this computer can turn Num Lock and Caps "

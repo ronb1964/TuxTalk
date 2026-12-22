@@ -10,7 +10,8 @@ import urllib.parse
 
 from gi.repository import GLib, Gtk
 
-from tuxtalk import __version__, desktop_detect, web_links
+from tuxtalk import __version__, web_links
+from tuxtalk.desktop import detect as desktop_detect
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
 from tuxtalk.ui_style import WARNING_AMBER

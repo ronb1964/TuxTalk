@@ -21,7 +21,7 @@ from tuxtalk.service import (
     notices,
     type_at_pause,
 )
-from tuxtalk import focused_window
+from tuxtalk.desktop import focused_window
 from tuxtalk.output import (
     keyboard_output,
     backends as output_backends,
@@ -36,7 +36,7 @@ from tuxtalk.service import recording_state as rs
 from tuxtalk.audio.beeps import CANCEL_BEEP, READY_BEEP
 from tuxtalk.logger import error_without_words, setup_logger
 from tuxtalk.text.normalize import LINE_BREAK, PLAIN_LOOKALIKES, swiss_spelling
-from tuxtalk.window_classes import KDE_EDITOR_CLASSES_LOWER, is_word_processor
+from tuxtalk.desktop.window_classes import KDE_EDITOR_CLASSES_LOWER, is_word_processor
 
 logger = setup_logger(__name__)
 

@@ -8,7 +8,7 @@ import urllib.error
 import pytest
 
 from conftest import UrlResponse
-from tuxtalk import extension_helper as E
+from tuxtalk.desktop import extension_helper as E
 
 
 def _http_error(code):

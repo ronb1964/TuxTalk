@@ -10,7 +10,7 @@ _NET_WM_STATE. The windows are found as x11_activate finds them.
 """
 
 from . import x11_activate
-from .logger import setup_logger
+from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
 

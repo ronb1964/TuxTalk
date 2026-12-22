@@ -100,7 +100,7 @@ def test_off_the_words_are_typed(desktop, monkeypatch, say):
 
 def test_an_app_opens_from_a_password_field(desktop, monkeypatch, say):
     """It types nothing there, so it isn't refused; other words still are."""
-    from tuxtalk import focused_window
+    from tuxtalk.desktop import focused_window
     from tuxtalk.service import notices
     refused = []
     monkeypatch.setattr(focused_window, "is_password", lambda: True)

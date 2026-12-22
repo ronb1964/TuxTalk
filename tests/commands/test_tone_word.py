@@ -116,7 +116,7 @@ def dictate(monkeypatch):
     import numpy as np
 
     from tuxtalk.service import delivery, dictation_text, engine, notices, pipeline
-    from tuxtalk import focused_window
+    from tuxtalk.desktop import focused_window
     from tuxtalk.commands import voice_commands, voice_edit
     from tuxtalk.service import live_settings as live
     from tuxtalk.service import recording_state as rs
@@ -198,7 +198,7 @@ def test_a_key_said_after_the_tone_is_pressed_after_the_rewrite(dictate):
 
 def test_in_a_terminal_the_rewrite_is_plain_text_like_the_words(dictate, monkeypatch):
     """"Plain text in terminals": "Run the backup." isn't a command there."""
-    from tuxtalk import focused_window
+    from tuxtalk.desktop import focused_window
     from tuxtalk.service import live_settings as live
     monkeypatch.setattr(live, "adapt_to_app", True)
     monkeypatch.setattr(focused_window, "window_class", lambda: "org.kde.konsole")

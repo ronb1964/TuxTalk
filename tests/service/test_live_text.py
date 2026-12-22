@@ -8,7 +8,7 @@ import numpy as np
 import pytest
 
 from tuxtalk.service import dictation_worker, engine, live_text
-from tuxtalk import focused_window, x11_desktop
+from tuxtalk.desktop import focused_window, x11_desktop
 from tuxtalk.service import live_settings as live
 from tuxtalk import logger as tt_logger
 from tuxtalk.service import recording_state as rs

@@ -15,8 +15,9 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk  # noqa: E402
 
 from tuxtalk.ai import download as ai_download  # noqa: E402
-from tuxtalk import (__version__, a11y_switch, config, desktop_detect,  # noqa: E402
-                     extension_helper, gnome_extensions)
+from tuxtalk import __version__, config  # noqa: E402
+from tuxtalk.desktop import (a11y_switch, detect as desktop_detect, extension_helper,
+                             gnome_extensions)
 from tuxtalk.install import rename_migration, update_install
 from tuxtalk.help import whats_new
 from tuxtalk.first_run import marker as first_run_marker

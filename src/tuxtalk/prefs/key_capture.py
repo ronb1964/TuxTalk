@@ -16,7 +16,7 @@ from gi.repository import Gdk, Gtk  # noqa: E402
 
 from tuxtalk.shortcuts import (cosmic_hotkeys, kwin_hotkeys, tiling_hotkeys,  # noqa: E402
                                x11_hotkeys)
-from tuxtalk import desktop_detect
+from tuxtalk.desktop import detect as desktop_detect
 from tuxtalk.hotkeys import dictation_keys
 from tuxtalk.wake import words as wake_words  # noqa: E402
 from tuxtalk.i18n import tr
@@ -93,8 +93,8 @@ def _desktop_holds_keys() -> bool:
         return True
     if not desktop_detect.is_gnome():
         return False
-    from tuxtalk.extension_helper import EXTENSION_UUID
-    from tuxtalk.gnome_extensions import is_extension_enabled
+    from tuxtalk.desktop.extension_helper import EXTENSION_UUID
+    from tuxtalk.desktop.gnome_extensions import is_extension_enabled
     return is_extension_enabled(EXTENSION_UUID)
 
 

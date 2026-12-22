@@ -31,7 +31,7 @@ def offer(corrections) -> None:
     on GTK's thread."""
     try:
         from gi.repository import GLib
-        from tuxtalk import window_geometry
+        from tuxtalk.desktop import window_geometry
         GLib.idle_add(_show_now, corrections, window_geometry.active_window_report())
     except Exception as e:      # an offer mustn't break the recording that made it
         logger.info(f"Couldn't offer to remember the fix: {e}")

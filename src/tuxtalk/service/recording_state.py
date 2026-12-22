@@ -4,7 +4,7 @@ service keeps across recordings, read as recording_state.state."""
 import threading
 from dataclasses import dataclass, field
 
-from tuxtalk import focused_window
+from tuxtalk.desktop import focused_window
 
 
 @dataclass

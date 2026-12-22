@@ -5,8 +5,9 @@ import json
 
 import pytest
 
-from tuxtalk import compositor_focus, compositor_ipc, dbus_calls, window_geometry as wg
-from tuxtalk.window_geometry import Rect
+from tuxtalk.desktop import compositor_focus, compositor_ipc, window_geometry as wg
+from tuxtalk import dbus_calls
+from tuxtalk.desktop.window_geometry import Rect
 from tuxtalk.service import notices
 
 
@@ -127,7 +128,7 @@ def test_the_tray_caches_the_geometry(monkeypatch):
 # --- KDE and GNOME report it ------------------------------------------------------------------
 
 def test_the_kwin_script_reports_geometry_and_follows_moves():
-    from tuxtalk import kwin_focus
+    from tuxtalk.desktop import kwin_focus
     js = kwin_focus.build_script()
     assert "SetFocusedWindowGeometry" in js
     assert "frameGeometryChanged" in js and "w.output" in js
@@ -253,7 +254,7 @@ def test_a_low_label_sits_above_a_chat_windows_message_box():
     """The send countdown goes over the lower part of the window, near where a
     chat app's message box is, not in the middle (Ron, 2026-10-18)."""
     from tuxtalk import screen_message
-    from tuxtalk.window_geometry import Rect
+    from tuxtalk.desktop.window_geometry import Rect
     assert screen_message.low_center(Rect(100, 50, 1000, 1200)) == (600, 1050)
     # A short window: a quarter of its height above the bottom.
     assert screen_message.low_center(Rect(0, 0, 400, 400)) == (200, 300)

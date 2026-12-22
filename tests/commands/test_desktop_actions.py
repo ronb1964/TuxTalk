@@ -17,7 +17,8 @@ from desktop_fakes import FakeShell
 from type_at_pause_rig import service_tick_runs
 from tuxtalk.apps import app_focus
 from tuxtalk.commands import command_notices, command_phrases, desktop_actions, voice_actions
-from tuxtalk import kwin_desktop, notify
+from tuxtalk.desktop import kwin_desktop
+from tuxtalk import notify
 from tuxtalk.service import recording_state as rs
 from tuxtalk.audio.beeps import READY_BEEP
 from tuxtalk.commands.command_phrases import DesktopRequest
@@ -209,7 +210,7 @@ def test_x11_overview_says_there_is_none(x11_session, actions_on):
 
 def test_x11_asks_the_window_manager(x11_session, actions_on, focus_on, monkeypatch):
     asked = []
-    monkeypatch.setattr("tuxtalk.x11_desktop.act",
+    monkeypatch.setattr("tuxtalk.desktop.x11_desktop.act",
                         lambda action, number, heard_in: asked.append((action, number)) or "done")
     focus_on(KWRITE_LOOK)
     assert desktop_actions.run(DesktopRequest("to desktop", 3), KWRITE_LOOK, False) is True
@@ -219,7 +220,7 @@ def test_x11_asks_the_window_manager(x11_session, actions_on, focus_on, monkeypa
 def test_an_x11_error_says_it_cant_and_is_logged(x11_session, actions_on, monkeypatch, caplog):
     def refused(*_args):
         raise OSError("the X server refused the request (error 3)")
-    monkeypatch.setattr("tuxtalk.x11_desktop.act", refused)
+    monkeypatch.setattr("tuxtalk.desktop.x11_desktop.act", refused)
     with caplog.at_level(logging.INFO, logger="tuxtalk"):
         assert desktop_actions.run(DesktopRequest("show desktop"), KWRITE_LOOK,
                                    False) is False

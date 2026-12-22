@@ -7,7 +7,7 @@ land on the seam between two side-by-side screens, split across both, and
 import pytest
 
 from tuxtalk.indicator import recording_indicator as ri
-from tuxtalk.window_geometry import Rect
+from tuxtalk.desktop.window_geometry import Rect
 
 W, H = 200, 180
 ONE = Rect(0, 0, 1920, 1080)

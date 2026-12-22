@@ -6,9 +6,10 @@ import types
 
 import pytest
 
-from tuxtalk import config, window_geometry as wg
+from tuxtalk import config
+from tuxtalk.desktop import window_geometry as wg
 from tuxtalk.indicator import recording_indicator as ri
-from tuxtalk.window_geometry import Rect
+from tuxtalk.desktop.window_geometry import Rect
 from tuxtalk.service import tick as service_tick
 
 

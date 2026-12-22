@@ -33,7 +33,7 @@ from . import (
     tray_link,
     type_at_pause,
 )
-from tuxtalk import focused_window
+from tuxtalk.desktop import focused_window
 from tuxtalk.hotkeys import keyboard_grab
 from tuxtalk.wake import listener as wake_listener
 from . import live_settings as live

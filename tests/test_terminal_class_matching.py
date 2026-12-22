@@ -12,7 +12,7 @@ Real values captured from a live Plasma 6.7.4 Wayland session: Konsole reports
 
 import pytest
 
-from tuxtalk import window_classes
+from tuxtalk.desktop import window_classes
 
 
 class TestKnownTerminalsAreRecognized:

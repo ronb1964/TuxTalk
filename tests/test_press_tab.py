@@ -69,7 +69,7 @@ def _dictate(monkeypatch, raw, window="brave-browser"):
     events = []
     monkeypatch.setattr(engine, "transcribe", lambda audio, language: raw)
     monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a, **k: None)
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: window)
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: window)
     monkeypatch.setattr(delivery, "inject_text",
                         lambda text, mode, **kw: events.append(("typed", text)) or "ok")
     monkeypatch.setattr(delivery, "press_key_now",
@@ -211,7 +211,7 @@ def test_press_tab_alone_in_a_claude_desktop_password_box_presses_the_key(monkey
                                                                           no_auto_send):
     """Spaces would be refused there, so the Tab is the real key, as in any
     password field."""
-    from tuxtalk import focused_window
+    from tuxtalk.desktop import focused_window
     monkeypatch.setattr(focused_window, "is_password", lambda **k: True)
     assert _dictate(monkeypatch, "Press tab.", window="com.anthropic.Claude") == [
         ("TAB", 'said "press tab"')]
@@ -222,7 +222,7 @@ def test_four_spaces_kept_back_by_a_stuck_key_say_so(monkeypatch):
     instead must too, or the box looks as if nothing was heard."""
     from tuxtalk.service import delivery_notices
     notes = []
-    monkeypatch.setattr("tuxtalk.focused_window.window_class",
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class",
                         lambda: "com.anthropic.Claude")
     monkeypatch.setattr(delivery, "inject_text", lambda text, mode, **kw: "key_held")
     monkeypatch.setattr("tuxtalk.notify.notify", lambda title, body: notes.append((title, body)))
@@ -234,7 +234,7 @@ def test_four_spaces_said_alone_are_their_own_undo_record(monkeypatch):
     """Dictate into Firefox, switch to Claude Desktop and say only "press
     tab": the spaces joined the Firefox dictation's undo record, and "undo
     that" in Claude Desktop pressed Backspace 17 times for 4 spaces."""
-    from tuxtalk import focused_window
+    from tuxtalk.desktop import focused_window
     monkeypatch.setattr(rs.state, "last_inserted_text", "Hello world. ")
     monkeypatch.setattr(rs.state, "last_inserted_window", "firefox")
     monkeypatch.setattr(focused_window, "window_class", lambda: "com.anthropic.Claude")

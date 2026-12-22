@@ -763,7 +763,8 @@ def prefs_main(monkeypatch):
     """Preferences' main(): its window and the tab asked for on the command line."""
     import sys
     import dbus.mainloop.glib
-    from tuxtalk import desktop_identity, ui_style
+    from tuxtalk.desktop import identity as desktop_identity
+    from tuxtalk import ui_style
     from tuxtalk.prefs import prefs
     done = []
 
@@ -814,8 +815,8 @@ def tray_main(monkeypatch):
     import dbus.mainloop.glib
     from tuxtalk.install import autostart, desktop_launcher, rename_migration, update_install
     from tuxtalk.engines import cuda_download, cuda_helper
-    from tuxtalk import (desktop_identity, extension_helper, service_launcher, settings_backup,
-                         ui_style)
+    from tuxtalk.desktop import identity as desktop_identity, extension_helper
+    from tuxtalk import service_launcher, settings_backup, ui_style
     from tuxtalk.hotkeys import ydotoold_leftovers
     from tuxtalk.tray import control, tray
     from tuxtalk.first_run import marker as first_run_marker, setup as first_run_setup
@@ -895,7 +896,8 @@ def service_main(monkeypatch):
     """The dictation service's main(): *cached* says whether the speech model
     is already downloaded. The service's own globals are put back afterwards."""
     import types
-    from tuxtalk import app, config, custom_words, desktop_identity, ui_style
+    from tuxtalk import app, config, custom_words, ui_style
+    from tuxtalk.desktop import identity as desktop_identity
     from tuxtalk.service import gtk_loop
     from tuxtalk.hotkeys import input_backends
     from tuxtalk.engines import model_helper
@@ -1185,11 +1187,11 @@ def chat(monkeypatch, keyboard):
     on, sent right away. *focus* is the window that has the focus; typed
     holds (text, window it went into); notices what floated over it."""
     from tuxtalk.service import delivery, history, send_countdown
-    from tuxtalk import focused_window
+    from tuxtalk.desktop import focused_window
     focus = list(CHAT_WINDOW)
     heard, typed, notices = [], [], []
     monkeypatch.setattr(focused_window, "look", lambda: tuple(focus))
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: focus[0])
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: focus[0])
 
     def deliver(text, mode, one_block=False, *, where):
         typed.append((text, focus[1]))

@@ -16,7 +16,7 @@ from tuxtalk.hotkeys import hotkeys
 from tuxtalk.service import live_settings as live
 from tuxtalk.service import recording_state as rs
 from tuxtalk.service.dictation_worker import DictationWorker
-from tuxtalk.focused_window import Destination
+from tuxtalk.desktop.focused_window import Destination
 
 CHAT = Destination("brave-browser", ("tray", "{5c1d0e2a}"))
 
@@ -184,7 +184,7 @@ def test_a_send_about_to_claim_its_enter_when_a_recording_begins_stays_held(sent
     """The claim's checks pass, then the next recording begins: an Enter
     claimed the moment that recording was counted, before its send was held,
     went out as the user started talking again."""
-    from tuxtalk import focused_window
+    from tuxtalk.desktop import focused_window
     monkeypatch.setattr(focused_window, "look", lambda: CHAT[:2])
     monkeypatch.setattr(focused_window, "destination", lambda: CHAT)
     monkeypatch.setattr(send_countdown, "_send_right_away", lambda pending: None)
@@ -270,7 +270,7 @@ def test_a_send_held_or_switched_away_from_while_its_enter_waits_its_turn(real_w
     waited its turn there: a tap of the hold key, or a click into another
     window, during that wait must still keep it from going, and the
     dictation stays where undo reaches it."""
-    from tuxtalk import focused_window
+    from tuxtalk.desktop import focused_window
     from tuxtalk.output import virtual_keyboard
     now = {"look": CHAT}
     monkeypatch.setattr(focused_window, "look", lambda: now["look"][:2])

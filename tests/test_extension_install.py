@@ -3,8 +3,9 @@ import os
 
 import pytest
 
-from tuxtalk import gnome_extensions, package_files
-from tuxtalk import extension_helper as eh
+from tuxtalk.desktop import gnome_extensions
+from tuxtalk import package_files
+from tuxtalk.desktop import extension_helper as eh
 from places import ROOT
 
 

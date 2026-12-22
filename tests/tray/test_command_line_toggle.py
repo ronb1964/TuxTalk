@@ -322,7 +322,7 @@ def test_the_command_runs_before_the_tray_takes_its_lock(monkeypatch):
         assert action == "toggle"
         raise Asked
 
-    from tuxtalk import desktop_identity
+    from tuxtalk.desktop import identity as desktop_identity
     monkeypatch.setattr(desktop_identity, "apply", lambda: None)
     monkeypatch.setattr(tray.sys, "argv", ["tuxtalk", "--toggle"])
     monkeypatch.setattr(tray.tray_instance, "run_command_line", ask)

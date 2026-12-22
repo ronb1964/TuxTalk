@@ -43,13 +43,14 @@ import time
 
 import numpy as np
 
-from tuxtalk import atspi_helper, focused_window
+from tuxtalk.desktop import atspi_helper, focused_window
 from . import dictation_text, dictation_worker, engine
 from tuxtalk.audio import resampling
 from . import live_settings as live
 from . import recording_state as rs
 from tuxtalk import notify as notify_module
-from tuxtalk import screen_message, x11_desktop
+from tuxtalk import screen_message
+from tuxtalk.desktop import x11_desktop
 from tuxtalk.i18n import tr
 from tuxtalk.logger import quietly, setup_logger
 

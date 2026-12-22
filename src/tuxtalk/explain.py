@@ -23,7 +23,7 @@ import os
 import subprocess
 import sys
 
-from . import desktop_identity
+from tuxtalk.desktop import identity as desktop_identity
 from .i18n import tr
 from .logger import setup_logger
 
@@ -191,7 +191,7 @@ def place_over_active_window(dialog):
     be found."""
     try:
         from gi.repository import Gdk, Gtk
-        from . import window_geometry
+        from tuxtalk.desktop import window_geometry
         center = window_geometry.active_window_center()
         if center is None:
             return

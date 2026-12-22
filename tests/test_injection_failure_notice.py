@@ -14,7 +14,7 @@ is saved before injection is even attempted.
 import numpy as np
 import pytest
 
-from tuxtalk import focused_window
+from tuxtalk.desktop import focused_window
 from tuxtalk.service import pipeline
 from tuxtalk.service import recording_state as rs
 from tuxtalk.service import delivery
@@ -31,7 +31,7 @@ MARKER = "\xa7SHIFT_ENTER\xa7"
 def quiet(monkeypatch):
     """No real tools, sleeps or focus lookups."""
     monkeypatch.setattr("time.sleep", lambda s: None)
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: None)
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: None)
     monkeypatch.setattr(keyboard_output, "send_shift_enter", lambda: True)
     monkeypatch.delenv("FLATPAK_ID", raising=False)
 
@@ -81,7 +81,7 @@ def test_claude_desktop_is_pasted_into_at_once(monkeypatch, quiet):
     """Since TuxTalk has its own keyboard, Claude Desktop takes its Ctrl+V:
     typed key by key, a long dictation took seconds to go in."""
     cls = "com.anthropic.Claude"
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: cls)
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: cls)
     monkeypatch.setattr(focused_window, "look", lambda: (cls, None))
     _paste_mode(monkeypatch)
     pasted = []

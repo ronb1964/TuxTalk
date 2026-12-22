@@ -10,7 +10,7 @@ from types import SimpleNamespace
 import pytest
 from gi.repository import Gio, GLib
 
-from tuxtalk import atspi_helper, focused_window
+from tuxtalk.desktop import atspi_helper, focused_window
 from tuxtalk.service import gtk_loop, notices
 from tuxtalk.output import keyboard_output
 from tuxtalk.commands import command_phrases, voice_actions
@@ -504,7 +504,7 @@ def window(monkeypatch):
     seen = dict(numbered=[], said=[], keys=[], beeps=[])
     monkeypatch.setattr(atspi_helper, "on_bus", lambda what, budget, work: work(fake))
     monkeypatch.setattr(focused_window, "look", lambda *a: KATE)
-    monkeypatch.setattr("tuxtalk.compositor_focus.window_pid", lambda window_id: None)
+    monkeypatch.setattr("tuxtalk.desktop.compositor_focus.window_pid", lambda window_id: None)
     monkeypatch.setattr(gtk_loop, "call", lambda fn, *a: fn(*a))
     monkeypatch.setattr(click_numbers, "show",
                         lambda targets, size, where, found_in: seen["numbered"].append(
@@ -783,7 +783,7 @@ def _numbered_folder_moved(window, monkeypatch, box):
     """A folder numbered, then scrolled to *box* and its window resized
     (the app counting half the screen's pixels); what the pointer clicked."""
     from tuxtalk.pointer import mouse_grid
-    from tuxtalk import window_geometry
+    from tuxtalk.desktop import window_geometry
     clicked = []
     folder = window.add(TABLE_CELL, "Documents. Folder", ["listitem.scroll-to"])
     monkeypatch.setattr(mouse_grid, "click_at",
@@ -1049,7 +1049,7 @@ def test_literal_and_a_number_types_the_number_while_numbers_show(monkeypatch):
 def test_a_number_goes_at_its_button_below_the_title_bar(monkeypatch):
     """The desktop gives the window's frame, title bar included; the app
     its own window without it, here at half the scale of the screen."""
-    from tuxtalk import window_geometry
+    from tuxtalk.desktop import window_geometry
     frame = window_geometry.Rect(100, 50, 1600, 1260)
     monkeypatch.setattr(window_geometry, "frame_of", lambda where: frame)
     save = click_targets.Target("Save", "button", (":a", "/1"), 0, (10, 20, 80, 30))
@@ -1064,7 +1064,7 @@ def test_a_number_goes_at_its_button_below_the_title_bar(monkeypatch):
 def frame_told(monkeypatch):
     """The tray tells nothing; the compositor's one answer tells the
     focused window's frame and id, set by the test; GDK lists one monitor."""
-    from tuxtalk import compositor_focus, window_geometry
+    from tuxtalk.desktop import compositor_focus, window_geometry
     told = {}
     monkeypatch.setattr(window_geometry, "_reported", lambda: None)
     monkeypatch.setattr(compositor_focus, "focused_frame", lambda: told.get("frame"))
@@ -1077,7 +1077,7 @@ def test_a_spot_is_only_worked_out_from_a_frame_told_as_the_windows_own(frame_to
     """An Alt+Tab to Dolphin and back while the spot was worked out: the
     frame read was Dolphin's, the focus back in Kate by every check, and
     the folder in Kate was clicked at Dolphin's place."""
-    from tuxtalk import window_geometry
+    from tuxtalk.desktop import window_geometry
     frame_told["frame"] = (window_geometry.Rect(100, 50, 800, 600), 8)     # Dolphin's
     assert click_numbers.middle(SAVE, (0, 0, 800, 600), KATE) is None
     frame_told["frame"] = (window_geometry.Rect(100, 50, 800, 600), 7)     # Kate's
@@ -1087,7 +1087,7 @@ def test_a_spot_is_only_worked_out_from_a_frame_told_as_the_windows_own(frame_to
 def test_numbers_go_up_only_by_the_windows_own_frame(frame_told):
     """A quick switch to Dolphin as the labels were placed put them by
     Dolphin's frame, beside other controls than their numbers'."""
-    from tuxtalk import window_geometry
+    from tuxtalk.desktop import window_geometry
     frame_told["frame"] = (window_geometry.Rect(100, 50, 800, 600), 8)     # Dolphin's
     assert click_numbers._spots([SAVE], (0, 0, 800, 600), KATE) == [None]
     frame_told["frame"] = (window_geometry.Rect(100, 50, 800, 600), 7)     # Kate's
@@ -1099,7 +1099,7 @@ def test_a_folder_isnt_clicked_by_another_windows_frame_with_the_focus_back(
     """Every look says Kate; the one frame told while the spot was worked
     out was Dolphin's: the folder is selected and opened with Enter instead."""
     from tuxtalk.pointer import mouse_grid
-    from tuxtalk import window_geometry
+    from tuxtalk.desktop import window_geometry
     clicked = []
     window.add(TABLE_CELL, "Documents. Folder", ["listitem.scroll-to"])
     monkeypatch.setattr(focused_window, "look", lambda *a: KATE)
@@ -1113,7 +1113,7 @@ def test_a_folder_isnt_clicked_by_another_windows_frame_with_the_focus_back(
 def test_a_number_goes_at_its_button_when_the_app_counts_from_inside_its_window(monkeypatch):
     """Firefox on Wayland says its window starts 45 pixels in, past its
     shadow, and its widgets with it: the "2" went 45 pixels below "New Tab"."""
-    from tuxtalk import window_geometry
+    from tuxtalk.desktop import window_geometry
     monkeypatch.setattr(window_geometry, "frame_of",
                         lambda where: window_geometry.Rect(45, 45, 1988, 1394))
     new_tab = click_targets.Target("New Tab", "button", (":a", "/1"), 0, (54, 185, 155, 32))

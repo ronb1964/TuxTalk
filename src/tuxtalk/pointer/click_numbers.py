@@ -16,7 +16,7 @@ imports this, and parts of TuxTalk that never draw a window import that.
 """
 from gi.repository import GLib
 
-from tuxtalk import window_geometry
+from tuxtalk.desktop import window_geometry
 from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)

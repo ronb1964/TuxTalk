@@ -14,7 +14,7 @@ from conftest import KeyEvent
 from hotkey_dialog_rig import emit_key, run_dialog
 from hotkey_loop_fakes import Cfg, Grabbable, Keyboard, quick_time
 from tuxtalk.service import after_words, delivery_notices, send_countdown
-from tuxtalk import focused_window
+from tuxtalk.desktop import focused_window
 from tuxtalk.hotkeys import modifier_hotkeys
 from tuxtalk.output import keyboard_layout, virtual_keyboard
 from tuxtalk.shortcuts import cosmic_hotkeys, gnome_hotkeys, x11_hotkeys
@@ -310,7 +310,7 @@ def test_a_busy_tray_at_the_release_doesnt_keep_the_keyboards_grabbed(
     with every keyboard grabbed: a tray busy opening Preferences held them,
     and the dictation's stop, for seconds."""
     import time
-    from tuxtalk import compositor_focus
+    from tuxtalk.desktop import compositor_focus
     asked = []
 
     def reported(timeout=focused_window.TRAY_TIMEOUT_S):
@@ -715,7 +715,7 @@ def test_a_dictation_stopped_by_a_stuck_key_stays_in_recent_dictations(
     kept, notes = [], []
     monkeypatch.setattr(engine, "transcribe", lambda audio, language: "hello there")
     monkeypatch.setattr(delivery, "determine_injection_method", lambda mode: ("type", "test"))
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: None)
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: None)
     monkeypatch.setattr(focused_window, "look", lambda: (None, None))
     monkeypatch.setattr(focused_window, "is_password", lambda **k: False)
     monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a, **k: None)
@@ -741,7 +741,7 @@ def test_a_stuck_key_types_nothing_another_way(keyboard, stuck_right_ctrl, monke
     monkeypatch.setattr(keyboard_output, "which", lambda name: f"/usr/bin/{name}")
     monkeypatch.setattr(subprocess, "Popen", lambda *a, **k: ran.append(a) or 1 / 0)
     monkeypatch.setattr(delivery, "determine_injection_method", lambda mode: ("type", "test"))
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: "kwrite")
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: "kwrite")
     monkeypatch.setattr(focused_window, "look", lambda: KWRITE)
     assert delivery.inject_text("hello there", "type") == "key_held"
     assert ran == [] and keyboard.events == []
@@ -778,7 +778,7 @@ def test_a_stuck_key_that_keeps_back_the_enter_says_so(keyboard, stuck_right_ctr
 @pytest.fixture
 def typing_into_kwrite(monkeypatch):
     monkeypatch.setattr(delivery, "determine_injection_method", lambda mode: ("type", "test"))
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: "kwrite")
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: "kwrite")
     monkeypatch.setattr(focused_window, "look", lambda: KWRITE)
     monkeypatch.setattr("time.sleep", lambda s: None)
 
@@ -789,7 +789,7 @@ def test_a_key_stuck_after_the_first_line_says_only_part_was_typed(keyboard, stu
     """The first line is in the app: "Not typed" would have the user paste it
     all again over it. In an editor whose line break is Shift+Enter (KWrite's
     is pasted, through the clipboard)."""
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: "xed")
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: "xed")
     board = stuck_right_ctrl()
     board.pressed = lambda look: len(keyboard.events) >= 2      # once "a" is typed
     assert delivery.inject_text("a\xa7SHIFT_ENTER\xa7b", "type") == "partial"
@@ -887,7 +887,7 @@ def test_a_tap_while_a_due_send_waits_for_right_ctrl_still_holds_it(keyboard, no
     """The send stays pending while it waits: the tap of a Right Ctrl toggle
     the hotkey loop reads meanwhile holds it. Taken before the wait, the
     tap found nothing to hold and the Enter went out after it."""
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: "kwrite")
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: "kwrite")
     monkeypatch.setattr(focused_window, "look", lambda: KWRITE)
     held = []
 
@@ -926,7 +926,7 @@ def test_a_tap_while_the_enter_itself_waits_for_right_ctrl_still_holds_it(keyboa
     """Right Ctrl went down after the first wait, as the Enter was about to
     go: the Enter waits again, and a tap read meanwhile still holds the send.
     Taken before the Enter, the tap found nothing to hold, and Enter went."""
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: "kwrite")
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: "kwrite")
     monkeypatch.setattr(focused_window, "look", lambda: KWRITE)
     held = []
 
@@ -942,7 +942,7 @@ def test_where_the_enter_goes_is_asked_once_it_has_waited(keyboard, due_send, mo
     """Clicked into another window while the Enter waited for Right Ctrl:
     asked before the wait, the answer was out of date."""
     focus = ["kwrite"]
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: focus[0])
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: focus[0])
     monkeypatch.setattr(focused_window, "look", lambda: named(focus[0]))
 
     def pressed(look):
@@ -981,7 +981,7 @@ def test_a_tap_during_the_focus_questions_holds_the_send(keyboard, due_send, mon
     def focused():
         held.append(send_countdown.hold(announce=True))
         return "kwrite"
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", focused)
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", focused)
     monkeypatch.setattr(focused_window, "look", lambda: named(focused()))
     monkeypatch.setattr(focused_window, "is_password", lambda **k: False)
     due_send(lambda look: False)
@@ -994,7 +994,7 @@ def test_a_tap_while_the_enter_waits_for_the_keyboard_holds_the_send(keyboard, d
     send is taken only once the Enter has the keyboard, so a tap read while
     it waited still holds it."""
     import threading
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: "kwrite")
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: "kwrite")
     monkeypatch.setattr(focused_window, "look", lambda: KWRITE)
     monkeypatch.setattr(focused_window, "is_password", lambda **k: False)
     held, typing, checked = [], threading.Event(), threading.Event()
@@ -1056,7 +1056,7 @@ def test_a_right_ctrl_pressed_during_the_focus_questions_makes_the_enter_wait(
             written_while_down.append(len(keyboard.events))
         return down
     board_looks = [0]
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", focused)
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", focused)
     monkeypatch.setattr(focused_window, "look", lambda: named(focused()))
     monkeypatch.setattr(focused_window, "is_password", lambda **k: False)
     due_send(pressed)
@@ -1067,7 +1067,7 @@ def test_a_right_ctrl_pressed_during_the_focus_questions_makes_the_enter_wait(
 def test_a_key_stuck_through_a_due_send_holds_it_and_says_so(keyboard, due_send, monkeypatch):
     monkeypatch.setattr(modifier_hotkeys, "time", keyboard.clock)
     monkeypatch.setattr(modifier_hotkeys, "_stuck", set())
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: "kwrite")
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: "kwrite")
     monkeypatch.setattr(focused_window, "look", lambda: KWRITE)
     notices = []
     monkeypatch.setattr(send_countdown, "show_notice", notices.append)
@@ -1077,7 +1077,7 @@ def test_a_key_stuck_through_a_due_send_holds_it_and_says_so(keyboard, due_send,
 
 
 def test_a_due_send_with_nothing_held_presses_enter(keyboard, due_send, monkeypatch):
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: "kwrite")
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: "kwrite")
     monkeypatch.setattr(focused_window, "look", lambda: KWRITE)
     due_send(lambda look: False)
     assert keyboard.typed_keys() == [ecodes.KEY_ENTER] and send_countdown._pending is None

@@ -3,7 +3,8 @@ the start in a terminal, and no period at the end in either, so "ls dash la"
 types `ls -la`, not `Ls -la.`. Chat apps keep full punctuation."""
 import pytest
 
-from tuxtalk import config, window_classes
+from tuxtalk import config
+from tuxtalk.desktop import window_classes
 from tuxtalk.service import dictation_text
 from tuxtalk.service import live_settings as live
 from tuxtalk.text.normalize import LINE_BREAK, plain_for_app

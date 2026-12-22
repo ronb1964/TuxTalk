@@ -8,7 +8,7 @@ import sys
 
 import pytest
 
-from tuxtalk import focused_window
+from tuxtalk.desktop import focused_window
 from tuxtalk.output import virtual_keyboard
 from tuxtalk.service import delivery
 from tuxtalk.commands import voice_commands
@@ -240,7 +240,7 @@ def breaks_once(keyboard, monkeypatch):
 def test_a_dictation_typed_partway_is_partial_and_not_typed_again(breaks_once, monkeypatch):
     """Claude Desktop: the typing fell back to typing it all again, so the
     first words came out twice."""
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: "Claude")
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: "Claude")
     monkeypatch.setattr(delivery, "determine_injection_method", lambda m: ("paste", "test"))
     monkeypatch.setattr(rs.state, "last_inserted_text", "earlier dictation")
     assert delivery.inject_text("hello world", "auto") == "partial"
@@ -253,7 +253,7 @@ def test_a_paste_shortcut_cut_off_is_partial_and_not_typed_after(breaks_once, mo
     then would put it in twice."""
     breaks_once.events.extend([(0, 0)] * 4)       # the failure comes inside Ctrl+V
     monkeypatch.setenv("WAYLAND_DISPLAY", "wayland-0")
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: "org.kde.kwrite")
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: "org.kde.kwrite")
     monkeypatch.setattr(keyboard_output, "which", lambda name: f"/usr/bin/{name}")
 
     class Copied:

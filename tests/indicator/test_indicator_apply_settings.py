@@ -19,7 +19,7 @@ import pytest
 
 from tuxtalk.indicator import styles as indicator_styles
 from tuxtalk.indicator.recording_indicator import RecordingIndicator, fixed_position
-from tuxtalk.window_geometry import main_monitor_rect
+from tuxtalk.desktop.window_geometry import main_monitor_rect
 
 
 def _apply(indicator, *args, **kwargs):

@@ -323,7 +323,7 @@ def test_an_include_folder_that_isnt_there_holds_the_keys(sway, tmp_path, monkey
 def test_an_included_file_gone_before_it_is_read_holds_nothing(sway, tmp_path, monkeypatch):
     """Found by the include's glob and deleted before it was opened: it may
     have bound F8."""
-    from tuxtalk import sway_config
+    from tuxtalk.desktop import sway_config
     keys = _sway_keys_file(tmp_path, monkeypatch, sway, "")
     keys.unlink()
     monkeypatch.setattr(sway_config.glob, "glob", lambda pattern: [str(keys)])
@@ -333,7 +333,7 @@ def test_an_included_file_gone_before_it_is_read_holds_nothing(sway, tmp_path, m
 
 def test_an_unreadable_include_is_logged_once_not_at_every_typed_chunk(sway, tmp_path,
                                                                      monkeypatch, caplog):
-    from tuxtalk import sway_config
+    from tuxtalk.desktop import sway_config
     keys = _sway_keys_file(tmp_path, monkeypatch, sway, "")
     keys.write_bytes(b"# caf\xe9\n")
     with caplog.at_level(logging.INFO, logger="tuxtalk"):
@@ -364,7 +364,7 @@ def test_sway_keys_are_held_with_fifty_included_files_and_none_past_that(sway, t
 def test_sway_is_asked_once_which_config_it_started_with(sway, monkeypatch):
     """The config is read before every typed chunk, for the keyboard's
     options; which file Sway started with never changes while it runs."""
-    from tuxtalk import sway_config
+    from tuxtalk.desktop import sway_config
     asked = []
     real = sway_config.i3_request
     monkeypatch.setattr(sway_config, "i3_request",

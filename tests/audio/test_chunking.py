@@ -10,7 +10,7 @@ import pytest
 
 from conftest import next_recording
 from tuxtalk.service.history import add_entry as REAL_ADD_ENTRY
-from tuxtalk import focused_window
+from tuxtalk.desktop import focused_window
 from tuxtalk.service import recording_state as rs
 from tuxtalk.service import live_settings as live
 from tuxtalk.hotkeys import keyboard_grab
@@ -865,7 +865,7 @@ def test_a_password_field_after_a_correction_backspaced_says_to_check_the_text(a
     texts.extend(["meet at three.", "no wait, four.", "meet at three. No wait, four."])
     type_chunk(frames_of(speech(1.0)), "middle")
     password = []
-    monkeypatch.setattr("tuxtalk.focused_window.is_password", lambda **k: bool(password))
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.is_password", lambda **k: bool(password))
     said = []
     monkeypatch.setattr("tuxtalk.notify.notify", lambda title, body="": said.append(title))
     erased = _erase_then(monkeypatch, lambda: password.append(True))
@@ -1269,7 +1269,7 @@ def test_a_held_mark_stays_in_the_window_its_phrase_went_to(pipeline, monkeypatc
     phrase's held "?" belongs in the first window; the chat starts afresh."""
     texts, typed, _ = pipeline
     focus = {"now": "brave-browser"}
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: focus["now"])
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: focus["now"])
     monkeypatch.setattr(focused_window, "look", lambda: (focus["now"], None))
     texts.extend(["what's next?", "what's next?"])
     type_chunk(frames_of(speech(1.0)), "middle", auto_period=True)

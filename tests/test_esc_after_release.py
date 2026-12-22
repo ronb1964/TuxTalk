@@ -28,7 +28,7 @@ def test_esc_while_the_typing_gets_ready_types_nothing(chat, keyboard, let_go, m
     at the focused window and picks how to type, stops the words as well as
     the send (the words used to go in). Its first key is the last moment to
     stop it."""
-    from tuxtalk import focused_window
+    from tuxtalk.desktop import focused_window
     focus, heard, typed, notices = chat
     destination = focused_window.destination
 
@@ -177,7 +177,7 @@ def test_esc_before_the_first_key_keeps_the_window_undo_goes_to(monkeypatch):
     """Dictated into one app, then Esc on the next in another before its
     first key: undo of the first must still point at the first app, not
     reach into the second (deliver_text takes the window early)."""
-    from tuxtalk import focused_window
+    from tuxtalk.desktop import focused_window
     from tuxtalk.output import virtual_keyboard
     monkeypatch.setattr(focused_window, "destination", lambda: None)
     monkeypatch.setattr(rs.state, "last_inserted_window", "kwrite")
@@ -215,7 +215,7 @@ def test_esc_before_a_press_enter_said_alone_presses_nothing(chat, keyboard, let
 def test_esc_before_a_press_tab_said_alone_types_no_spaces(chat, keyboard, let_go, monkeypatch):
     """Claude Desktop gets four spaces for "press tab": Esc while they get
     ready to go in, and none go in (they used to)."""
-    from tuxtalk import focused_window
+    from tuxtalk.desktop import focused_window
     focus, heard, typed, notices = chat
     focus[0] = "com.anthropic.Claude"
     destination = focused_window.destination
@@ -240,7 +240,7 @@ def test_esc_on_a_dictation_cut_off_on_and_leaves_the_next_one_capitalised(chat,
     """"meet me at noon and", then Esc before its first key: nothing went in,
     yet the next dictation began in lowercase, carrying on a sentence that
     isn't on the screen."""
-    from tuxtalk import focused_window
+    from tuxtalk.desktop import focused_window
     focus, heard, typed, notices = chat
     destination = focused_window.destination
     escs = [esc]

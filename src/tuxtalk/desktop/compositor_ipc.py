@@ -17,7 +17,7 @@ import os
 import socket
 import struct
 
-from .single_instance import session_runtime_dir
+from tuxtalk.single_instance import session_runtime_dir
 
 TIMEOUT = 0.25      # seconds
 

@@ -6,7 +6,7 @@ import time
 
 import pytest
 
-from tuxtalk import x11_activate, x11_desktop
+from tuxtalk.desktop import x11_activate, x11_desktop
 
 ROOT_STATE = ((b"_NET_WORKAREA", (0, 0, 1280, 1000)), (b"_NET_NUMBER_OF_DESKTOPS", (4,)),
               (b"_NET_CURRENT_DESKTOP", (0,)))

@@ -11,10 +11,10 @@ import subprocess
 import urllib.error
 from typing import Optional, Callable
 
-from . import desktop_detect, gnome_extensions
-from .i18n import tr
-from .logger import setup_logger
-from .package_files import checkout_root
+from . import detect as desktop_detect, gnome_extensions
+from tuxtalk.i18n import tr
+from tuxtalk.logger import setup_logger
+from tuxtalk.package_files import checkout_root
 
 logger = setup_logger(__name__)
 
@@ -44,7 +44,7 @@ def _fetch_extension_sha256() -> str:
     fails for any other reason: the zip is JavaScript that runs in GNOME
     Shell, and isn't installed unchecked.
     """
-    from .download_utils import fetch_sha256sums
+    from tuxtalk.download_utils import fetch_sha256sums
     try:
         sums = fetch_sha256sums(EXTENSION_CHECKSUMS_URL)
     except urllib.error.HTTPError as e:
@@ -154,7 +154,7 @@ def _swap_in(source_dir):
     a copy that failed partway (a full disk) left GNOME with no TuxTalk menu
     at all. Installs take turns (Preferences and first run at once used each
     other's folders)."""
-    from . import download_utils
+    from tuxtalk import download_utils
     _check_is_extension(source_dir)
     target, old, staging = _swap_paths()
     with download_utils.install_turn("extension", tr("the GNOME extension"), wait_s=INSTALL_WAIT_S):
@@ -174,7 +174,7 @@ def recover_cut_off_install():
     hidden, until the next install. It is put back here, with nothing
     downloaded, unless another install is running now (that one puts it
     back). Never raises."""
-    from . import download_utils
+    from tuxtalk import download_utils
     target, old, _staging = _swap_paths()
     if not os.path.lexists(old):
         return
@@ -275,7 +275,7 @@ def download_and_install_extension(progress_callback: Optional[Callable] = None)
             # Download extension zip. The timeout keeps a stalled connection
             # from hanging the install dialog forever. The sha256 verifies
             # the JS bundle before install.
-            from .download_utils import download_file
+            from tuxtalk.download_utils import download_file
             try:
                 expected_sha256 = _fetch_extension_sha256()
             except ChecksumUnavailableError as e:
