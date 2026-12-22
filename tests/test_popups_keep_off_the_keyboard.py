@@ -15,10 +15,11 @@ gi.require_version("Gdk", "3.0")
 from gi.repository import Gdk, Gtk  # noqa: E402
 
 from tuxtalk.pointer import click_numbers  # noqa: E402
-from tuxtalk import language_offer, remember_note, screen_message  # noqa: E402
-from tuxtalk import send_countdown  # noqa: E402
+from tuxtalk.service import language_offer, remember_note  # noqa: E402
+from tuxtalk import screen_message  # noqa: E402
+from tuxtalk.service import send_countdown  # noqa: E402
 from tuxtalk.indicator import recording_indicator  # noqa: E402
-from tuxtalk.correction_watch import Correction  # noqa: E402
+from tuxtalk.service.correction_watch import Correction  # noqa: E402
 
 # The window types both compositors leave the keyboard alone for; NORMAL,
 # GTK's default, isn't one of them.

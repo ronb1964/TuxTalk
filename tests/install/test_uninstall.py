@@ -1032,7 +1032,7 @@ def test_recordings_kept_to_be_heard_again_go_too(home, monkeypatch, linked):
     (failed_dictations): what was said, like the list itself. Only those: a
     file of the user's put there stays, and a folder of theirs linked in its
     place isn't looked in, whatever its files are called."""
-    from tuxtalk import failed_dictations
+    from tuxtalk.service import failed_dictations
     run = home.parent / "run"
     run.mkdir(mode=0o700)
     monkeypatch.setenv("XDG_RUNTIME_DIR", str(run))

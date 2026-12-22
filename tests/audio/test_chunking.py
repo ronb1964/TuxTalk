@@ -9,21 +9,21 @@ import numpy as np
 import pytest
 
 from conftest import next_recording
-from tuxtalk.history import add_entry as REAL_ADD_ENTRY
+from tuxtalk.service.history import add_entry as REAL_ADD_ENTRY
 from tuxtalk import focused_window
-from tuxtalk import recording_state as rs
-from tuxtalk import live_settings as live
+from tuxtalk.service import recording_state as rs
+from tuxtalk.service import live_settings as live
 from tuxtalk.hotkeys import keyboard_grab
 from tuxtalk.output import keyboard_output, backends as output_backends
-from tuxtalk import engine
-from tuxtalk import last_dictation
-from tuxtalk import recording as capture
-from tuxtalk import delivery, service_signals
-from tuxtalk import type_at_pause
-from tuxtalk import after_words, dictation_worker
-from tuxtalk import pipeline as dictation_pipeline
+from tuxtalk.service import engine
+from tuxtalk.service import last_dictation
+from tuxtalk.service import recording as capture
+from tuxtalk.service import delivery, signals as service_signals
+from tuxtalk.service import type_at_pause
+from tuxtalk.service import after_words, dictation_worker
+from tuxtalk.service import pipeline as dictation_pipeline
 from tuxtalk.audio.beeps import CANCEL_BEEP, READY_BEEP
-from tuxtalk import service_tick
+from tuxtalk.service import tick as service_tick
 from type_at_pause_rig import (BLOCK, SR, blocks, fake_pipeline, feed, feed_block, frames_of,
                                noise, rng, speech, start_chunked_recording, stop,
                                type_chunk)
@@ -251,7 +251,7 @@ def test_snapshot_reports_what_the_detector_hears():
 # --- the dictation worker ----------------------------------------------------
 
 def test_worker_runs_jobs_in_order():
-    from tuxtalk.dictation_worker import DictationWorker
+    from tuxtalk.service.dictation_worker import DictationWorker
     w = DictationWorker()
     done = []
     for i in range(5):
@@ -261,7 +261,7 @@ def test_worker_runs_jobs_in_order():
 
 
 def test_a_failing_chunk_does_not_stop_the_next():
-    from tuxtalk.dictation_worker import DictationWorker
+    from tuxtalk.service.dictation_worker import DictationWorker
     w = DictationWorker()
     done = []
 
@@ -279,8 +279,8 @@ def test_a_failing_chunk_does_not_stop_the_next():
 def test_a_call_from_another_thread_gets_the_job_s_answer_or_its_error(monkeypatch):
     """delivery.press_key's Enter waits for its answer on the send's timer
     thread; an error in it reaches that thread, and the worker goes on."""
-    from tuxtalk import dictation_worker
-    from tuxtalk.dictation_worker import DictationWorker
+    from tuxtalk.service import dictation_worker
+    from tuxtalk.service.dictation_worker import DictationWorker
     monkeypatch.setattr(dictation_worker, "_instance", DictationWorker())
 
     def boom():
@@ -292,7 +292,7 @@ def test_a_call_from_another_thread_gets_the_job_s_answer_or_its_error(monkeypat
         "on the worker"
 
 def test_drain_waits_for_the_job_in_progress():
-    from tuxtalk.dictation_worker import DictationWorker
+    from tuxtalk.service.dictation_worker import DictationWorker
     w = DictationWorker()
     w.submit(lambda: time.sleep(0.5))
     assert w.drain(0.1) is False
@@ -300,7 +300,7 @@ def test_drain_waits_for_the_job_in_progress():
 
 
 def test_drain_with_nothing_queued_returns_at_once():
-    from tuxtalk.dictation_worker import DictationWorker
+    from tuxtalk.service.dictation_worker import DictationWorker
     assert DictationWorker().drain(0.01) is True
 
 
@@ -787,7 +787,7 @@ def test_a_correction_after_a_pause_counts_its_words_once(ai_on, monkeypatch, tm
     only took the place of the phrase before, counted when it was typed;
     and taking that back, a correction adding no more words than it
     replaced lost its seconds as well."""
-    from tuxtalk import stats
+    from tuxtalk.service import stats
     texts, _, _, _ = ai_on
     monkeypatch.setattr(live, "usage_stats", True)
     monkeypatch.setattr(stats, "stats_path", lambda: str(tmp_path / "stats.json"))
@@ -1081,7 +1081,7 @@ def test_describe_says_how_close_a_pause_came():
 def recent(pipeline, monkeypatch, tmp_path):
     """`pipeline` with the real Recent Dictations list (in a private runtime
     folder) and a recording just started."""
-    from tuxtalk import history
+    from tuxtalk.service import history
     monkeypatch.setenv("XDG_RUNTIME_DIR", str(tmp_path))
     monkeypatch.delenv("FLATPAK_ID", raising=False)
     monkeypatch.setattr(history, "add_entry", REAL_ADD_ENTRY)    # `pipeline` stubbed it
@@ -1092,7 +1092,7 @@ def recent(pipeline, monkeypatch, tmp_path):
 def test_a_recording_is_one_recent_dictation(recent):
     """Phrases typed at pauses make one entry, so Fix a Word and Paste Last
     get the whole recording, not its last phrase."""
-    from tuxtalk import history
+    from tuxtalk.service import history
     texts, typed, _ = recent
     texts.extend(["we meet.", "the end.", "we meet. The end."])
     type_chunk(frames_of(speech(1.0)), "middle", auto_period=True)
@@ -1106,7 +1106,7 @@ def test_a_recording_is_one_recent_dictation(recent):
 
 
 def test_a_correction_across_a_pause_leaves_one_entry(recent, ai_on):
-    from tuxtalk import history
+    from tuxtalk.service import history
     texts, typed, erased, _ = ai_on
     texts.extend(["meet at three.", "no wait, four.", "meet at three. No wait, four."])
     type_chunk(frames_of(speech(1.0)), "middle", auto_period=True)

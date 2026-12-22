@@ -24,10 +24,10 @@ import threading
 import time
 from typing import NamedTuple
 
-from .config import ATOMIC_TEMP, write_text_atomic
-from .i18n import tr
-from .logger import FailureNotes, setup_logger
-from .single_instance import private_session_dir
+from tuxtalk.config import ATOMIC_TEMP, write_text_atomic
+from tuxtalk.i18n import tr
+from tuxtalk.logger import FailureNotes, setup_logger
+from tuxtalk.single_instance import private_session_dir
 
 logger = setup_logger(__name__)
 

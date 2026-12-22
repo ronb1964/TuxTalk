@@ -12,13 +12,14 @@ from evdev import ecodes
 
 from conftest import CHAT_WINDOW as FIRST, HELD_TITLE
 from stand_ins import held_timers
-from tuxtalk import delivery, dictation_worker, focused_window, recording, send_countdown, tray_link
+from tuxtalk.service import delivery, dictation_worker, recording, send_countdown, tray_link
+from tuxtalk import focused_window
 from tuxtalk.hotkeys import hotkeys, keyboard_grab
 from tuxtalk.audio import mic_stream
 from tuxtalk.sound import microphones
 from tuxtalk import noted_keys
-from tuxtalk import live_settings as live
-from tuxtalk import recording_state as rs
+from tuxtalk.service import live_settings as live
+from tuxtalk.service import recording_state as rs
 
 F8, F9, ESC = ecodes.KEY_F8, ecodes.KEY_F9, ecodes.KEY_ESC
 CFG = types.SimpleNamespace(beeps=False, notify=False, smart_quotes=False, language=None,
@@ -37,8 +38,8 @@ def mic(monkeypatch):
         monkeypatch.setattr(recording, name, lambda *a, **k: 0)
     monkeypatch.setattr(recording, "open_input_stream", lambda rec, idx: None)
     monkeypatch.setattr(recording, "indicator", None)
-    monkeypatch.setattr("tuxtalk.type_at_pause.arm_chunker", lambda *a, **k: None)
-    monkeypatch.setattr("tuxtalk.tray_link.notify_recording_state", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.service.type_at_pause.arm_chunker", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.service.tray_link.notify_recording_state", lambda *a, **k: None)
     monkeypatch.setattr(keyboard_grab, "grab_keyboards_hiding", lambda *a, **k: None)
     monkeypatch.setattr(keyboard_grab, "release_all", lambda: None)
 

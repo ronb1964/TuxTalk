@@ -122,7 +122,7 @@ def test_preferences_opened_from_the_service_gets_the_users_gdk_backend(monkeypa
     a click. The user's own comes back, even one the same as the service's."""
     from tuxtalk.apps import launch_env
     from tuxtalk import service_launcher
-    from tuxtalk.service_dbus import AppInstance
+    from tuxtalk.service.dbus import AppInstance
     started = []
     monkeypatch.setattr(service_launcher.subprocess, "Popen",
                         lambda cmd, env=None: started.append(env))

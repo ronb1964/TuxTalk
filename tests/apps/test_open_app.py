@@ -9,11 +9,12 @@ import pytest
 from conftest import QueuedWorker, esc, next_recording
 from type_at_pause_rig import frames_of, service_tick_runs, speech, type_chunk
 from tuxtalk.apps import app_finder, app_focus, app_launcher
-from tuxtalk import config, dictation_worker, pipeline, recording, screen_message, settings_schema
+from tuxtalk import config, screen_message, settings_schema
+from tuxtalk.service import dictation_worker, pipeline, recording
 from tuxtalk.commands import voice_actions
-from tuxtalk import service_signals
-from tuxtalk import live_settings as live
-from tuxtalk import recording_state as rs
+from tuxtalk.service import signals as service_signals
+from tuxtalk.service import live_settings as live
+from tuxtalk.service import recording_state as rs
 from tuxtalk.apps.app_finder import AppEntry
 from tuxtalk.audio.beeps import CANCEL_BEEP, READY_BEEP
 
@@ -99,7 +100,8 @@ def test_off_the_words_are_typed(desktop, monkeypatch, say):
 
 def test_an_app_opens_from_a_password_field(desktop, monkeypatch, say):
     """It types nothing there, so it isn't refused; other words still are."""
-    from tuxtalk import focused_window, notices
+    from tuxtalk import focused_window
+    from tuxtalk.service import notices
     refused = []
     monkeypatch.setattr(focused_window, "is_password", lambda: True)
     monkeypatch.setattr(notices, "password_field_refused", lambda beeps_on: refused.append(1))

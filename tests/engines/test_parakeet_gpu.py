@@ -265,7 +265,7 @@ def test_the_fallback_is_told_even_when_the_processors_first_read_fails(fake, mo
 def test_the_menus_and_live_text_follow_parakeet_to_the_processor(monkeypatch):
     """What runs changes at once; the tray is told without the dictation
     waiting for it."""
-    from tuxtalk import engine
+    from tuxtalk.service import engine
     from tuxtalk.engines.parakeet_engine import PARAKEET_MODEL
     monkeypatch.setattr(engine, "_running_engine", (PARAKEET_MODEL, "vulkan"))
     monkeypatch.setattr(engine, "model", object())

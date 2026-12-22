@@ -19,10 +19,10 @@ import types
 
 import pytest
 
-from tuxtalk import dictation_worker, engine, service_tick
+from tuxtalk.service import dictation_worker, engine, tick as service_tick
 from tuxtalk.hotkeys import hotkey_keys
-from tuxtalk import live_settings as live
-from tuxtalk import recording_state as rs
+from tuxtalk.service import live_settings as live
+from tuxtalk.service import recording_state as rs
 
 
 def _cfg(**overrides):
@@ -247,7 +247,7 @@ def test_a_failed_wake_is_tried_once_per_dictation(monkeypatch, caplog):
         raise RuntimeError("CUDA driver version is insufficient")
     monkeypatch.setattr(engine, "build", broken)
     monkeypatch.setattr("tuxtalk.notify.notify", lambda title, body: shown.append(title))
-    with caplog.at_level("ERROR", logger="tuxtalk.engine"):
+    with caplog.at_level("ERROR", logger="tuxtalk.service.engine"):
         assert engine.wake(fresh=True) is None          # the recording starts
         assert engine.wake() is None                    # its transcription
     assert len(tries) == 1 and len(shown) == 1

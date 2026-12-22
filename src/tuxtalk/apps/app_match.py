@@ -6,7 +6,7 @@ from dataclasses import dataclass
 
 from . import app_finder
 from tuxtalk.output import keyboard_output
-from tuxtalk import notices
+from tuxtalk.service import notices
 from .app_commands import OpenRequest
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger

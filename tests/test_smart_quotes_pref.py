@@ -5,8 +5,8 @@ normalize_text, after the preference is applied to the raw text, so the
 preference must cover those too or curly quotes reach the document with it
 off.
 """
-from tuxtalk import dictation_text
-from tuxtalk import live_settings as live
+from tuxtalk.service import dictation_text
+from tuxtalk.service import live_settings as live
 
 
 def _prep(text, smart_quotes):

@@ -7,10 +7,11 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from tuxtalk import dictation_worker, engine, focused_window, live_text, x11_desktop
-from tuxtalk import live_settings as live
+from tuxtalk.service import dictation_worker, engine, live_text
+from tuxtalk import focused_window, x11_desktop
+from tuxtalk.service import live_settings as live
 from tuxtalk import logger as tt_logger
-from tuxtalk import recording_state as rs
+from tuxtalk.service import recording_state as rs
 
 
 class Window:
@@ -408,7 +409,7 @@ def test_on_the_processor_nothing_is_read_and_the_user_is_told_once(talking, mon
     monkeypatch.setattr(engine, "_running_engine", ("parakeet", "cpu"))
     monkeypatch.setattr(engine, "on_graphics_card", lambda: False)
     monkeypatch.setattr(live_text, "_said_processor", False)
-    with caplog.at_level(logging.INFO, logger="tuxtalk.live_text"):
+    with caplog.at_level(logging.INFO, logger="tuxtalk.service.live_text"):
         live_text.tick(now=100.0)
         live_text.tick(now=101.0)
     assert heard == [] and window.shown == []

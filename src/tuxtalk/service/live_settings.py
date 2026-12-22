@@ -5,11 +5,11 @@ service reads them here at the moment it uses them, as live_settings.X."""
 import os
 import threading
 
-from . import config as config_module
-from . import desktop_detect, languages
-from .config import load_custom_commands
-from .i18n import tr
-from .logger import redact_text, setup_logger
+from tuxtalk import config as config_module
+from tuxtalk import desktop_detect, languages
+from tuxtalk.config import load_custom_commands
+from tuxtalk.i18n import tr
+from tuxtalk.logger import redact_text, setup_logger
 
 logger = setup_logger(__name__)
 
@@ -19,7 +19,7 @@ logger = setup_logger(__name__)
 # takes effect on the next utterance without a restart.
 log_transcripts = False
 
-# Whether each dictation is counted in the usage stats (stats.py, Preferences >
+# Whether each dictation is counted in the usage stats (service/stats.py, Preferences >
 # Stats). Numbers only; the text itself is never stored.
 usage_stats = True
 
@@ -73,7 +73,7 @@ voice_navigation = False
 # Open apps by voice (TuxTalk Labs, apps/open_app.py); off in the Flatpak (_labs).
 open_apps = False
 
-# What's been said so far, shown while dictating (TuxTalk Labs, live_text.py);
+# What's been said so far, shown while dictating (TuxTalk Labs, service/live_text.py);
 # off in the Flatpak (_labs).
 live_text = False
 
@@ -300,7 +300,7 @@ def words_file_changed() -> bool:
     """Whether custom_words.txt's mtime has moved since the last check.
     Same contract as commands_file_changed()."""
     global _last_words_mtime
-    from . import custom_words
+    from tuxtalk import custom_words
     try:
         mtime = os.path.getmtime(custom_words.path())
     except OSError:
@@ -315,7 +315,7 @@ def reload_words() -> None:
     """Re-read custom_words.txt into the running service. A file that can't
     be read keeps the words already in force, like reload_commands."""
     global words
-    from . import custom_words
+    from tuxtalk import custom_words
     try:
         fresh = custom_words.load(strict=True)
     except (OSError, UnicodeDecodeError) as e:

@@ -3,11 +3,11 @@ the hotkeys."""
 
 import threading
 
-from tuxtalk import pipeline
-from tuxtalk import engine
-from tuxtalk import live_settings as live
-from tuxtalk import recording_state as rs
-from tuxtalk import recording
+from tuxtalk.service import pipeline
+from tuxtalk.service import engine
+from tuxtalk.service import live_settings as live
+from tuxtalk.service import recording_state as rs
+from tuxtalk.service import recording
 from tuxtalk.audio.beeps import CANCEL_BEEP
 
 

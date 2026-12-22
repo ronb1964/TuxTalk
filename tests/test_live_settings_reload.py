@@ -19,9 +19,10 @@ import dis
 import pytest
 
 from tuxtalk.ai import download as ai_download
-from tuxtalk import config, languages, service_tick
+from tuxtalk import config, languages
+from tuxtalk.service import tick as service_tick
 from tuxtalk.hotkeys import hotkey_keys
-from tuxtalk import live_settings as live
+from tuxtalk.service import live_settings as live
 
 
 class StubIndicator:

@@ -11,7 +11,7 @@ gi = pytest.importorskip("gi")
 from gi.repository import Gio, GLib, Gtk  # noqa: E402
 
 from tuxtalk.indicator import shell_indicator as si  # noqa: E402
-from tuxtalk import live_text_window, recording  # noqa: E402
+from tuxtalk.service import live_text_window, recording  # noqa: E402
 from tuxtalk.audio.indicator_dsp import SpectrumProcessor  # noqa: E402
 from tuxtalk.indicator.recording_indicator import RecordingIndicator  # noqa: E402
 from tuxtalk.window_geometry import Rect  # noqa: E402

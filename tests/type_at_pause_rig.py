@@ -13,12 +13,12 @@ import numpy as np
 import pytest
 
 from conftest import audio_rng, next_recording
-from tuxtalk import delivery, engine, service_tick, tray_link
+from tuxtalk.service import delivery, engine, tick as service_tick, tray_link
 from tuxtalk.audio import resampling
-from tuxtalk import live_settings as live
-from tuxtalk import pipeline as dictation_pipeline
-from tuxtalk import recording as capture
-from tuxtalk import recording_state as rs
+from tuxtalk.service import live_settings as live
+from tuxtalk.service import pipeline as dictation_pipeline
+from tuxtalk.service import recording as capture
+from tuxtalk.service import recording_state as rs
 from places import DATA
 
 SR = 16000
@@ -66,7 +66,7 @@ def fake_pipeline(monkeypatch):
     texts: what the engine 'hears', one per call, in call order (a chunk after
     a held-back one is transcribed alone, then together with it).
     Returns (texts, typed, beeps)."""
-    from tuxtalk import history
+    from tuxtalk.service import history
     texts, typed, beeps = [], [], []
     monkeypatch.setattr(engine, "transcribe", lambda audio, lang: texts.pop(0))
 

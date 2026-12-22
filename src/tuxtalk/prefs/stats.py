@@ -1,10 +1,10 @@
 """Preferences, Stats tab: how much has been dictated and the typing time
-saved. Numbers only; stats.py says what is (and isn't) stored."""
+saved. Numbers only; service/stats.py says what is (and isn't) stored."""
 import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
 
-from tuxtalk import stats as stats_module
+from tuxtalk.service import stats as stats_module
 from tuxtalk.i18n import ntr, number, tr
 from tuxtalk.message_box import show_message
 from tuxtalk.plain_words import date_said

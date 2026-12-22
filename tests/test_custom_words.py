@@ -130,9 +130,9 @@ def test_real_speech_is_not_an_echo():
 
 import numpy as np
 
-from tuxtalk import dictation_text
-from tuxtalk import engine
-from tuxtalk import live_settings as live
+from tuxtalk.service import dictation_text
+from tuxtalk.service import engine
+from tuxtalk.service import live_settings as live
 from tuxtalk.engines import whisper_vulkan as wv
 
 _load_words = cw.load     # the real one, before service_main replaces it

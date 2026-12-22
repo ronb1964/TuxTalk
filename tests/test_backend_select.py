@@ -6,8 +6,8 @@ from tuxtalk.output.backends import (
 from tuxtalk.hotkeys.input_backends import (
     get_input_backend, EvdevInputBackend, PortalInputBackend,
 )
-from tuxtalk import recording_state as rs
-from tuxtalk import service_signals
+from tuxtalk.service import recording_state as rs
+from tuxtalk.service import signals as service_signals
 
 
 def test_output_backend_is_the_virtual_keyboard_without_flatpak():

@@ -15,7 +15,7 @@ import numpy as np
 import pytest
 
 from tuxtalk.engines import whisper_vulkan as wv
-from tuxtalk import engine
+from tuxtalk.service import engine
 from places import DATA
 
 # Exactly what the engine printed on the development machine (NVIDIA card plus

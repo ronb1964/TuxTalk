@@ -1,8 +1,8 @@
 """The dictation service's shell: one process that loads the speech model,
 reads the hotkeys (hotkeys/hotkeys.py) and runs each dictation through the pipeline
-(pipeline.py). Here are its single-instance lock and signals, the
+(service/pipeline.py). Here are its single-instance lock and signals, the
 command-line toggle when no tray runs, and main(); the tick both input
-backends run each pass is service_tick.py's."""
+backends run each pass is service/tick.py's."""
 import os
 
 # Before any engine loads: makes TuxTalk's CUDA download findable.
@@ -15,13 +15,14 @@ import threading
 
 from tuxtalk.indicator import ai_working
 from tuxtalk.pointer import desktop_zoom
-from . import engine, gtk_loop, recording, service_signals, single_instance, tray_link
+from tuxtalk.service import engine, gtk_loop, recording, signals as service_signals, tray_link
+from . import single_instance
 from tuxtalk.output import keyboard_output, virtual_keyboard
 from tuxtalk.audio import voice_detector
 from tuxtalk.sound import microphones
 from tuxtalk.wake import listener as wake_listener
-from . import live_settings as live
-from . import recording_state as rs
+from tuxtalk.service import live_settings as live
+from tuxtalk.service import recording_state as rs
 from .config import load_config, load_custom_commands
 from .logger import setup_logger
 from tuxtalk.indicator.recording_indicator import settings_in
@@ -288,7 +289,7 @@ def _make_gtk_parts(cfg) -> None:
         _make_indicator(cfg)
     # Made whether or not live text is on: it's a Labs setting that applies
     # without a restart, and the window costs nothing until it's shown.
-    from . import live_text, live_text_window
+    from tuxtalk.service import live_text, live_text_window
     live_text.window = live_text_window.make(lambda: recording.indicator)
 
 
@@ -297,7 +298,7 @@ def _start_dbus_stand_in(cfg):
     runs; None in the normal case, where the tray owns the name."""
     try:
         from tuxtalk.tray.dbus_service import TuxTalkDBusService
-        from .service_dbus import AppInstance
+        from tuxtalk.service.dbus import AppInstance
 
         app_instance = AppInstance(cfg, service_signals.start_requested,
                                    service_signals.stop_requested, _control_in_service)

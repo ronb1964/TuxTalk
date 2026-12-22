@@ -252,7 +252,7 @@ def count_file(text):
 
 
 def _module_name(rel):
-    """("engine", False) for engine.py, ("ui", True) for ui/__init__.py: the
+    """("engine", False) for service/engine.py, ("ui", True) for ui/__init__.py: the
     dotted name inside the package, and whether it is a package's own file."""
     parts = rel[:-len(".py")].split("/")
     if parts[-1] == "__init__":
@@ -618,13 +618,13 @@ def test_a_subfolder_is_measured(tmp_path):
 def test_code_moved_to_another_file_keeps_its_allowance():
     baseline = {"files": {"app.py": 5000}, "functions": {"app.py::deliver": {"lines": 300}},
                 "findings": {"app.py::deliver::swallowed_error": 2}}
-    now = {"files": {"app.py": 4000, "delivery.py": 900},
-           "functions": {"delivery.py::deliver": {"lines": 300, "decisions": 9}},
-           "findings": {"delivery.py::deliver::swallowed_error": 2}}
+    now = {"files": {"app.py": 4000, "service/delivery.py": 900},
+           "functions": {"service/delivery.py::deliver": {"lines": 300, "decisions": 9}},
+           "findings": {"service/delivery.py::deliver::swallowed_error": 2}}
     assert problems(now, baseline) == []
     assert lowered(baseline, now) == {
-        "files": {"app.py": 4000}, "functions": {"delivery.py::deliver": {"lines": 300}},
-        "findings": {"delivery.py::deliver::swallowed_error": 2}}
+        "files": {"app.py": 4000}, "functions": {"service/delivery.py::deliver": {"lines": 300}},
+        "findings": {"service/delivery.py::deliver::swallowed_error": 2}}
 
 
 def test_the_ratchet_never_raises_a_number():

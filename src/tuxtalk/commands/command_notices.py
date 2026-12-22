@@ -6,7 +6,8 @@ was, the log line and the ready beep, with a short label where the result
 isn't seen on the screen."""
 from tuxtalk.apps import app_focus
 from tuxtalk.audio import beeps
-from tuxtalk import desktop_detect, notices, screen_message
+from tuxtalk import desktop_detect, screen_message
+from tuxtalk.service import notices
 from tuxtalk.i18n import ntr, tr
 from tuxtalk.logger import setup_logger
 from tuxtalk.hotkeys.modifier_hotkeys import HELD_LIMIT_S

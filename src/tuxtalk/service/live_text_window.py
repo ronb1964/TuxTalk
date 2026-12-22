@@ -1,4 +1,4 @@
-"""The live text window (TuxTalk Labs, live_text.py): what's been said so far,
+"""The live text window (TuxTalk Labs, service/live_text.py): what's been said so far,
 in a dark rounded box by the recording indicator, growing with the
 dictation.
 
@@ -18,9 +18,9 @@ import cairo
 from gi.repository import Gdk, GLib, Gtk, Pango
 
 from . import recording_state as rs
-from .logger import setup_logger
-from .ui_style import LABEL_FILL, NEWS_EDGE, click_through, is_x11, paint_label, rounded_box
-from .window_geometry import main_monitor_rect, monitor_rect_at
+from tuxtalk.logger import setup_logger
+from tuxtalk.ui_style import LABEL_FILL, NEWS_EDGE, click_through, is_x11, paint_label, rounded_box
+from tuxtalk.window_geometry import main_monitor_rect, monitor_rect_at
 
 logger = setup_logger(__name__)
 

@@ -246,7 +246,7 @@ class TrayMenu:
     # ----- Recent Dictations -----
 
     def _history_submenu(self):
-        """A new Recent Dictations item, its submenu filled from history.py,
+        """A new Recent Dictations item, its submenu filled from service/history.py,
         kept as the menu's history_item."""
         submenu = Gtk.Menu()
         self.fill_history(submenu)
@@ -257,9 +257,9 @@ class TrayMenu:
     def _watch_history(self):
         """Show the new Recent Dictations whenever the dictation service updates
         the history file, watched with a GIO file monitor (inotify; the file
-        lives on tmpfs, see history.py). The monitor, or None."""
+        lives on tmpfs, see service/history.py). The monitor, or None."""
         from gi.repository import Gio
-        from tuxtalk.history import history_path
+        from tuxtalk.service.history import history_path
         try:
             monitor = Gio.File.new_for_path(history_path()).monitor_file(
                 Gio.FileMonitorFlags.NONE, None)
@@ -297,7 +297,7 @@ class TrayMenu:
     def fill_history(self, menu):
         """Fill the new, empty *menu* with the recent dictations: the tray's
         submenu, and the menu window's popup (tray/menu_window.py)."""
-        from tuxtalk.history import get_entries, preview
+        from tuxtalk.service.history import get_entries, preview
 
         entries = get_entries()
         if not entries:
@@ -309,7 +309,7 @@ class TrayMenu:
             hint.set_sensitive(False)
             menu.append(hint)
             from tuxtalk.config import load_config
-            from tuxtalk.history import paste_last_hint
+            from tuxtalk.service.history import paste_last_hint
             paste_hint = paste_last_hint(more_shortcut(load_config(), "paste_last_hotkey"))
             if paste_hint:
                 hint2 = Gtk.MenuItem(label=paste_hint)
@@ -339,7 +339,7 @@ class TrayMenu:
         The text lines are left clickable (copying too) rather than greyed
         out, because disabled items are drawn dimmed and are hard to read.
         """
-        from tuxtalk.history import full_text_lines
+        from tuxtalk.service.history import full_text_lines
 
         submenu = Gtk.Menu()
         for line in full_text_lines(text):
@@ -359,7 +359,7 @@ class TrayMenu:
         """Clear History: forget the recent dictations, and show none. The
         clear may wait for another change to the list, so it runs on a
         thread of its own and the menu is redrawn once it's done."""
-        from tuxtalk.history import clear_in_background
+        from tuxtalk.service.history import clear_in_background
         clear_in_background(then=self.refresh_history_soon)
 
 

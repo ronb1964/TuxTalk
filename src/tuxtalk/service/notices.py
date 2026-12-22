@@ -3,7 +3,7 @@ nothing heard from the microphone, a microphone that wouldn't open or
 start, an audio system stuck on one, no keyboard reaching it at start, a
 dictation that didn't reach the window, a refused password field, a voice
 edit that didn't happen, an app not opened by voice. Most of the wording
-lives in delivery_notices.py and commands/edit_notices.py (the keyboard's in
+lives in service/delivery_notices.py and commands/edit_notices.py (the keyboard's in
 hotkeys/uinput_helper.py and hotkeys/hotkeys.py, an app's in apps/open_app.py, the
 microphone's here); this decides how it's said (a notification, a label
 over the window, the cancel beep)."""
@@ -14,16 +14,16 @@ import sounddevice as sd
 from tuxtalk.audio import beeps
 from . import (
     delivery_notices,
-    focused_window,
     gtk_loop,
 )
+from tuxtalk import focused_window
 from tuxtalk.hotkeys import uinput_helper
 from tuxtalk.commands import edit_notices
 from . import live_settings as live
-from . import notify as notify_module
+from tuxtalk import notify as notify_module
 from tuxtalk.audio.beeps import CANCEL_BEEP
-from .i18n import ntr, tr
-from .logger import setup_logger
+from tuxtalk.i18n import ntr, tr
+from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
 
@@ -166,7 +166,7 @@ def password_field_refused(beeps_on: bool) -> None:
     otherwise it's a rule, not an error (like edit_problem's)."""
     logger.info("Not typed: the cursor is in a password field")
     beeps.beep(beeps_on, *CANCEL_BEEP)
-    from . import screen_message
+    from tuxtalk import screen_message
     screen_message.show_over_active_window(delivery_notices.PASSWORD_FIELD_LABEL)
     if not (beeps_on and gtk_loop.running() and os.environ.get("DISPLAY")):
         notify_module.notify(delivery_notices.PASSWORD_FIELD_TITLE,
@@ -185,7 +185,7 @@ def edit_problem(kind: str, beeps_on: bool) -> None:
     message = edit_notices.NOTICES[kind]
     logger.info(f"Voice edit not done: {kind}")
     beeps.beep(beeps_on, *CANCEL_BEEP)
-    from . import explain
+    from tuxtalk import explain
     # "Don't explain this again" ticked, or a window already open: the
     # label is enough. Not opened (no window could start): the notification
     # as before.
@@ -198,7 +198,7 @@ def edit_problem(kind: str, beeps_on: bool) -> None:
     # Where the user is looking: over the active window (screen_message.py).
     # The notification stays as a backup, in the notification history.
     try:
-        from . import screen_message
+        from tuxtalk import screen_message
         screen_message.show_over_active_window(edit_notices.LABELS[kind])
     except Exception as e:
         logger.info(f"Could not float the message over the window: {e}")
@@ -213,7 +213,7 @@ def command_refused(label: str, sentence: str, beeps_on: bool, notify: bool = Tr
     history as a backup. Always said: otherwise nothing at all would seem
     to happen."""
     beeps.beep(beeps_on, *CANCEL_BEEP)
-    from . import screen_message
+    from tuxtalk import screen_message
     screen_message.show_over_active_window(label)
     if notify:
         notify_module.notify(label, sentence)

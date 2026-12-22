@@ -16,7 +16,7 @@ import time
 
 from tuxtalk.engines.file_transcribe import Piece
 from tuxtalk.engines.language_limit import Heard, offered_code
-from .logger import setup_logger
+from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
 
@@ -43,7 +43,7 @@ class Kept:
 
 
 def recent_path():
-    from . import config
+    from tuxtalk import config
     return os.path.join(config.get_data_dir(), RECENT_FILE)
 
 
@@ -214,7 +214,7 @@ def _write(entries):
     """Write the list whole or not at all, readable only by this user, and
     on the disk before it replaces the last one (config.write_text_atomic):
     a power cut mustn't leave the transcripts kept an empty file."""
-    from . import config
+    from tuxtalk import config
     data = [{"path": e.path, "total": e.total, "when": e.when,
              "languages": sorted(e.languages),
              "pieces": [[p.start, p.end, str(p.text)] for p in e.pieces],
@@ -260,7 +260,7 @@ def _copies_beside():
     holds them in full (config.write_text_atomic's temp file, or the .tmp an
     older TuxTalk wrote through). Raises OSError when they can't be looked
     for."""
-    from .config import ATOMIC_TEMP
+    from tuxtalk.config import ATOMIC_TEMP
     copy = re.compile(re.escape(RECENT_FILE) + f"(?:{SET_ASIDE_PATTERN}|{ATOMIC_TEMP}|\\.tmp)")
     try:
         with os.scandir(os.path.dirname(recent_path())) as found:

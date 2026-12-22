@@ -10,9 +10,9 @@ import pytest
 from tuxtalk.help import text as help_text
 from tuxtalk import languages
 from tuxtalk.text import word_cases
-from tuxtalk import live_settings as live
+from tuxtalk.service import live_settings as live
 from tuxtalk.config import Settings, load_toml_file
-from tuxtalk.dictation_text import prepare_text
+from tuxtalk.service.dictation_text import prepare_text
 from tuxtalk.commands.key_commands import split_key_command
 from tuxtalk.engines.language_limit import possible_languages
 from tuxtalk.text.normalize import LINE_BREAK

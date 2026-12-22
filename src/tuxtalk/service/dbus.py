@@ -8,7 +8,7 @@ import signal
 
 from . import recording_state as rs
 from tuxtalk.wake import listener as wake_listener
-from .logger import setup_logger
+from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
 
@@ -33,7 +33,7 @@ class AppInstance:
 
     def show_preferences(self):
         """Open Preferences, as the tray does (service_launcher)."""
-        from .service_launcher import launch_preferences
+        from tuxtalk.service_launcher import launch_preferences
         launch_preferences()
 
     def start_recording(self):

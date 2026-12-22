@@ -15,14 +15,14 @@ from gtk_text import find, shown_text  # noqa: E402
 from voice_edit_rig import put_back_at_once  # noqa: E402
 from tuxtalk import config  # noqa: E402
 from tuxtalk import logger as tlog  # noqa: E402
-from tuxtalk import live_settings as live  # noqa: E402
+from tuxtalk.service import live_settings as live  # noqa: E402
 from tuxtalk.output import keyboard_output  # noqa: E402
-from tuxtalk import engine as speech_engine  # noqa: E402
-from tuxtalk import dictation_text  # noqa: E402
-from tuxtalk import delivery  # noqa: E402
+from tuxtalk.service import engine as speech_engine  # noqa: E402
+from tuxtalk.service import dictation_text  # noqa: E402
+from tuxtalk.service import delivery  # noqa: E402
 from tuxtalk.commands import voice_edit  # noqa: E402
-from tuxtalk import recording_state as rs  # noqa: E402
-from tuxtalk import pipeline  # noqa: E402
+from tuxtalk.service import recording_state as rs  # noqa: E402
+from tuxtalk.service import pipeline  # noqa: E402
 
 
 # --- config flag -----------------------------------------------------------
@@ -449,7 +449,7 @@ def test_an_error_s_cause_is_named_without_its_words():
 def test_a_failed_pass_over_a_pause_never_writes_the_words(monkeypatch, caplog, capsys):
     """Type at pause hears the phrase before a pause with the next one."""
     import numpy as np
-    from tuxtalk import type_at_pause
+    from tuxtalk.service import type_at_pause
     monkeypatch.setattr(speech_engine, "transcribe", _words_in_an_error)
     pending = {"mark": ".", "audio": np.zeros(1600, dtype=np.float32), "raw": "zanzibar"}
     _hear_every_level(caplog)
@@ -459,7 +459,7 @@ def test_a_failed_pass_over_a_pause_never_writes_the_words(monkeypatch, caplog, 
 
 
 def test_a_failed_dictation_job_never_writes_the_words(caplog, capsys):
-    from tuxtalk import dictation_worker
+    from tuxtalk.service import dictation_worker
     worker = dictation_worker.DictationWorker()
     _hear_every_level(caplog)
     worker.submit(_words_in_an_error)

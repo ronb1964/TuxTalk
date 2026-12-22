@@ -19,24 +19,25 @@ from conftest import CHAT_WINDOW as FIRST, HELD_TITLE, next_recording
 from hotkey_loop_fakes import quick_time
 from stand_ins import held_timers
 from voice_edit_rig import put_back_at_once
-from tuxtalk import atspi_helper, compositor_focus, focused_window, history, send_countdown
+from tuxtalk import atspi_helper, compositor_focus, focused_window
+from tuxtalk.service import history, send_countdown
 from tuxtalk.hotkeys import modifier_hotkeys
 from tuxtalk.tray import dbus_service
 from tuxtalk import noted_keys
-from tuxtalk import recording_state as rs
-from tuxtalk import live_settings as live
+from tuxtalk.service import recording_state as rs
+from tuxtalk.service import live_settings as live
 from tuxtalk.hotkeys import keyboard_grab
 from tuxtalk.output import keyboard_output
 from tuxtalk.output import backends as output_backends
-from tuxtalk import engine
-from tuxtalk import last_dictation
-from tuxtalk import notices as service_notices
-from tuxtalk import recording
+from tuxtalk.service import engine
+from tuxtalk.service import last_dictation
+from tuxtalk.service import notices as service_notices
+from tuxtalk.service import recording
 from tuxtalk.sound import microphones
-from tuxtalk import delivery
-from tuxtalk import type_at_pause
-from tuxtalk import dictation_worker
-from tuxtalk import pipeline
+from tuxtalk.service import delivery
+from tuxtalk.service import type_at_pause
+from tuxtalk.service import dictation_worker
+from tuxtalk.service import pipeline
 from tuxtalk.hotkeys import hotkeys
 
 ENTER, RCTRL, F8, F9 = ecodes.KEY_ENTER, ecodes.KEY_RIGHTCTRL, ecodes.KEY_F8, ecodes.KEY_F9
@@ -260,7 +261,7 @@ def test_held_back_with_a_phrase_missing_says_that_instead(chat, keyboard, monke
     outcomes = iter(["failed"])
     monkeypatch.setattr(delivery, "deliver_text",
                         lambda *a, **k: deliver(*a, **k) and next(outcomes, "ok"))
-    monkeypatch.setattr("tuxtalk.notices.report_undelivered", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.service.notices.report_undelivered", lambda *a, **k: None)
     heard.extend(["See you at noon.", "and"])
     dictate("middle")
     dictate("last")
@@ -413,9 +414,9 @@ def test_the_hold_key_holds_the_send_before_it_hides_itself(chat, keyboard, monk
         send_countdown._send(waiting)                 # its thread got there first
     monkeypatch.setattr(keyboard_grab, "grab_keyboards_hiding", grab_then_the_send_runs)
     monkeypatch.setattr(recording, "open_input_stream", lambda rec, idx: None)
-    monkeypatch.setattr("tuxtalk.type_at_pause.arm_chunker", lambda *a, **k: None)
-    monkeypatch.setattr("tuxtalk.recording.pause_media_players", lambda *a, **k: None)
-    monkeypatch.setattr("tuxtalk.tray_link.notify_recording_state", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.service.type_at_pause.arm_chunker", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.service.recording.pause_media_players", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.service.tray_link.notify_recording_state", lambda *a, **k: None)
     monkeypatch.setattr("tuxtalk.notify.notify", lambda *a, **k: None)
     monkeypatch.setattr(keyboard_grab, "release_all", lambda: None)
     monkeypatch.setattr(recording, "indicator", None)
@@ -450,9 +451,9 @@ def test_a_tap_of_the_toggle_key_that_holds_the_send_says_so_aloud(chat, keyboar
 def test_a_short_tap_of_the_hold_key_that_holds_the_send_says_so_aloud_once(
         chat, keyboard, monkeypatch, notifications, notify_on):
     focus, heard, typed, notices = chat
-    monkeypatch.setattr("tuxtalk.recording.resume_media_players", lambda *a, **k: None)
-    monkeypatch.setattr("tuxtalk.recording.stop_stream_safely", lambda *a, **k: None)
-    monkeypatch.setattr("tuxtalk.tray_link.notify_recording_state", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.service.recording.resume_media_players", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.service.recording.stop_stream_safely", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.service.tray_link.notify_recording_state", lambda *a, **k: None)
     monkeypatch.setattr(recording, "indicator", None)
     monkeypatch.setattr(rs.state.current, "held_send", True)
     monkeypatch.setattr(rs.state.current, "silence", None)

@@ -295,7 +295,7 @@ def test_a_tray_that_doesnt_go_is_still_reported_running(tmp_path, quitting_tray
 def test_with_no_tray_the_service_stops_itself(action, monkeypatch):
     """Dictation off from the GNOME extension with no tray running asked
     every *other* service to stop, and this one went on."""
-    from tuxtalk import service_dbus
+    from tuxtalk.service import dbus as service_dbus
     sent = []
     monkeypatch.setattr(service_dbus.os, "kill", lambda pid, sig: sent.append((pid, sig)))
     instance = service_dbus.AppInstance.__new__(service_dbus.AppInstance)

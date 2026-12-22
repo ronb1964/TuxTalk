@@ -10,14 +10,14 @@ import numpy as np
 import pytest
 
 from tuxtalk.output import libei_ctypes
-from tuxtalk import after_words, pipeline
-from tuxtalk import engine
+from tuxtalk.service import after_words, pipeline
+from tuxtalk.service import engine
 from tuxtalk.output import keyboard_output
 from tuxtalk.output import backends as output_backends
-from tuxtalk import recording_state as rs
+from tuxtalk.service import recording_state as rs
 from tuxtalk.commands.key_commands import split_key_command
-from tuxtalk import live_settings as live
-from tuxtalk import delivery
+from tuxtalk.service import live_settings as live
+from tuxtalk.service import delivery
 
 
 @pytest.mark.parametrize("raw, expected", [
@@ -55,7 +55,7 @@ def test_an_escaped_tab_command_types_its_words_and_presses_nothing(lang, said, 
     """In French or Spanish the words asked for were lost ("le mot press
     tab" typed "Le mot."), or the escape word itself was typed."""
     from tuxtalk.config import Settings
-    from tuxtalk.dictation_text import prepare_text
+    from tuxtalk.service.dictation_text import prepare_text
     live.apply(Settings(command_language=lang))
     words, key = split_key_command(said, lang)
     assert key == ""
@@ -220,7 +220,7 @@ def test_press_tab_alone_in_a_claude_desktop_password_box_presses_the_key(monkey
 def test_four_spaces_kept_back_by_a_stuck_key_say_so(monkeypatch):
     """A real Tab kept back says so; the four spaces Claude Desktop gets
     instead must too, or the box looks as if nothing was heard."""
-    from tuxtalk import delivery_notices
+    from tuxtalk.service import delivery_notices
     notes = []
     monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: "com.anthropic.Claude")
     monkeypatch.setattr(delivery, "inject_text", lambda text, mode, **kw: "key_held")

@@ -119,7 +119,7 @@ def test_a_level_from_the_last_recording_handed_over_late_isnt_shown(indicator):
     a late block from the last recording as the new one's."""
     import numpy as np
     from gi.repository import Gtk
-    from tuxtalk import recording
+    from tuxtalk.service import recording
     indicator.style = "orb"
     last = indicator.start_recording()
     indicator.hide_indicator()

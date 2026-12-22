@@ -11,8 +11,8 @@ from type_at_pause_rig import service_tick_runs
 from tuxtalk.commands import everyday_keys, voice_actions
 from tuxtalk import focused_window
 from tuxtalk.output import keyboard_output
-from tuxtalk import live_settings as live
-from tuxtalk import recording_state as rs
+from tuxtalk.service import live_settings as live
+from tuxtalk.service import recording_state as rs
 
 ENTER = 28      # the chat's own automatic send
 CTRL_T = [29, keyboard_output.nav_keycode("T")]

@@ -13,8 +13,8 @@ import pytest
 
 from tuxtalk import config
 from tuxtalk.engines import language_limit
-from tuxtalk import engine
-from tuxtalk import live_settings as live
+from tuxtalk.service import engine
+from tuxtalk.service import live_settings as live
 from tuxtalk.engines import whisper_vulkan as wv
 
 

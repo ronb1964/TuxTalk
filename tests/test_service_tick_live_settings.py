@@ -8,10 +8,10 @@ would stay as they were though Preferences says "Applied without restart".
 
 import types
 
-from tuxtalk import service_tick
-from tuxtalk import recording_state as rs
-from tuxtalk import live_settings as live
-from tuxtalk import service_signals
+from tuxtalk.service import tick as service_tick
+from tuxtalk.service import recording_state as rs
+from tuxtalk.service import live_settings as live
+from tuxtalk.service import signals as service_signals
 
 
 def test_service_tick_reloads_live_settings_when_config_changed(monkeypatch):

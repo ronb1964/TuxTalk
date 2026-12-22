@@ -336,7 +336,7 @@ def test_a_new_model_restarts_only_the_ai_engine(monkeypatch):
     from types import SimpleNamespace
 
     from tuxtalk.ai import cleanup as ai_cleanup, server as ai_server
-    from tuxtalk import live_settings as live
+    from tuxtalk.service import live_settings as live
     events = []
 
     class Engine:

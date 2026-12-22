@@ -14,8 +14,8 @@ import types
 import pytest
 
 from tuxtalk.sound import mic_volume, microphones
-from tuxtalk import recording_state as rs
-from tuxtalk import recording
+from tuxtalk.service import recording_state as rs
+from tuxtalk.service import recording
 
 
 @pytest.fixture
@@ -94,10 +94,10 @@ def _start_recording(monkeypatch, idx):
     """start_recording with no real microphone: the device numbers it opened."""
     opened = []
     monkeypatch.setattr(recording, "open_input_stream", lambda rec, i: opened.append(i))
-    monkeypatch.setattr("tuxtalk.type_at_pause.arm_chunker", lambda *a, **k: None)
-    monkeypatch.setattr("tuxtalk.recording.pause_media_players", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.service.type_at_pause.arm_chunker", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.service.recording.pause_media_players", lambda *a, **k: None)
     monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a, **k: None)
-    monkeypatch.setattr("tuxtalk.tray_link.notify_recording_state", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.service.tray_link.notify_recording_state", lambda *a, **k: None)
     monkeypatch.setattr("tuxtalk.notify.notify", lambda *a, **k: None)
     monkeypatch.setattr(recording, "indicator", None)
     try:
@@ -194,8 +194,8 @@ def test_before_any_microphone_opens_audio_is_taken_at_the_engines_rate():
     """Chunks, the double-tap check and the trims read the stream's rate
     from the recording; before a stream opens it must be the rate the engines
     hear, or a phrase would be resampled from the wrong rate."""
-    from tuxtalk import engine
-    from tuxtalk.recording_state import Recording
+    from tuxtalk.service import engine
+    from tuxtalk.service.recording_state import Recording
     assert Recording().samplerate == engine.SAMPLE_RATE
 
 

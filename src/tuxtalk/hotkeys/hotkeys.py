@@ -26,24 +26,26 @@ from . import (
 )
 from tuxtalk import (
     compose_key,
+    desktop_detect,
+    noted_keys,
+)
+from tuxtalk.service import (
     delivery,
     delivery_notices,
-    desktop_detect,
     dictation_worker,
-    noted_keys,
     notices,
     pipeline,
     recording,
     send_countdown,
-    service_tick,
+    tick as service_tick,
     tray_link,
 )
 from tuxtalk.first_run import marker as first_run_marker
 from tuxtalk.shortcuts import ctrl_space_clashes
 from tuxtalk.pointer import mouse_grid
 from tuxtalk.wake import listener as wake_listener
-from tuxtalk import live_settings as live
-from tuxtalk import recording_state as rs
+from tuxtalk.service import live_settings as live
+from tuxtalk.service import recording_state as rs
 from tuxtalk.audio.beeps import CANCEL_BEEP
 from tuxtalk.config import Settings
 from .hotkey_keys import (MODIFIER_CODES, SHIFT_CODES, check_modifiers_held, dictation_keycode,
@@ -256,7 +258,7 @@ def _edit_shift(held_modifiers, key) -> set:
 def _paste_last_dictation(cfg) -> None:
     """Type the newest Recent Dictations entry again, the way a dictation is
     typed (line breaks, injection mode, the trailing space)."""
-    from tuxtalk.history import get_entries
+    from tuxtalk.service.history import get_entries
     entries = get_entries()
     if not entries:
         logger.info("Paste last dictation: nothing dictated yet")

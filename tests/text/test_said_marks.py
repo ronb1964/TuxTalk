@@ -4,9 +4,9 @@ dropped, and what it goes in place of at the end of the text before
 (sentence_fit.taken_by_mark)."""
 import pytest
 
-from tuxtalk import live_settings as live
+from tuxtalk.service import live_settings as live
 from tuxtalk.config import Settings
-from tuxtalk.dictation_text import prepare_text
+from tuxtalk.service.dictation_text import prepare_text
 from tuxtalk.text.sentence_fit import fit, starts_with_said_mark, taken_by_mark
 
 

@@ -7,10 +7,11 @@ import types
 import pytest
 from typing_rig import dictate, fake_desktop
 
-from tuxtalk import delivery, focused_window, pipeline
+from tuxtalk.service import delivery, pipeline
+from tuxtalk import focused_window
 from tuxtalk.output import keyboard_output
-from tuxtalk import live_settings as live
-from tuxtalk import recording_state as rs
+from tuxtalk.service import live_settings as live
+from tuxtalk.service import recording_state as rs
 from tuxtalk.text import language as text_language, word_cases
 from tuxtalk.text.sentence_fit import WINDOW
 
@@ -96,7 +97,7 @@ def test_a_correction_takes_the_fitted_start_of_the_phrase_it_replaces(monkeypat
     """" meet at three" was fitted into "the big|"; "no wait, four" erases
     it, space and all, so the fixed phrase starts the way it did."""
     from tuxtalk.ai import cleanup as ai_cleanup
-    from tuxtalk import type_at_pause
+    from tuxtalk.service import type_at_pause
     monkeypatch.setattr(rs.state, "last_inserted_text", " meet at three. ")
     monkeypatch.setattr(ai_cleanup, "fix_self_corrections", lambda text, engine, keep_um: "Meet at four.")
     monkeypatch.setattr(delivery, "erase_typed", lambda text, what="": True)
@@ -108,7 +109,7 @@ def test_a_correction_takes_the_fitted_start_of_the_phrase_it_replaces(monkeypat
 
 def test_a_corrected_german_noun_keeps_its_capital(monkeypatch):
     from tuxtalk.ai import cleanup as ai_cleanup
-    from tuxtalk import type_at_pause
+    from tuxtalk.service import type_at_pause
     monkeypatch.setattr(rs.state, "last_inserted_text", " drei Katzen ")
     monkeypatch.setattr(ai_cleanup, "fix_self_corrections", lambda text, engine, keep_um: "Hunde")
     monkeypatch.setattr(delivery, "erase_typed", lambda text, what="": True)
@@ -128,7 +129,7 @@ def test_a_held_german_cue_doesnt_make_the_noun_after_it_small(monkeypatch):
     """"nein," held from the phrase before, then "Hunde": with the AI
     changing nothing, the noun keeps its capital."""
     from tuxtalk.ai import cleanup as ai_cleanup
-    from tuxtalk import type_at_pause
+    from tuxtalk.service import type_at_pause
     monkeypatch.setattr(rs.state, "last_inserted_text", " drei Katzen ")
     monkeypatch.setattr(ai_cleanup, "fix_self_corrections", lambda text, engine, keep_um: text)
     message = types.SimpleNamespace(held_cue="nein", cancelled=False)

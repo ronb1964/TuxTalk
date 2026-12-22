@@ -3,7 +3,7 @@ it can, since the phrase after it waits for it, through the real pipeline
 with a fake engine and fake typing (type_at_pause_rig.py)."""
 import pytest
 
-from tuxtalk import delivery
+from tuxtalk.service import delivery
 from type_at_pause_rig import fake_pipeline, frames_of, speech, type_chunk
 
 

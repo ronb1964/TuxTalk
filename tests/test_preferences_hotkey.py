@@ -16,8 +16,8 @@ from conftest import KeyEvent
 from tuxtalk.hotkeys import combo_keys, hotkey_keys, hotkeys, keyboard_grab
 from tuxtalk import config
 from tuxtalk.shortcuts import gnome_hotkeys, kwin_hotkeys
-from tuxtalk import recording_state as rs
-from tuxtalk import tray_link
+from tuxtalk.service import recording_state as rs
+from tuxtalk.service import tray_link
 from tuxtalk.hotkeys.hotkey_helper_client import watch_specs
 
 O = ecodes.KEY_O

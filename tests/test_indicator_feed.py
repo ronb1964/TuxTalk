@@ -1,6 +1,6 @@
 """The audio callback feeds only the data the active style needs."""
 import numpy as np
-from tuxtalk import recording
+from tuxtalk.service import recording
 
 
 class StubInd:
@@ -61,7 +61,7 @@ def test_each_recordings_sound_says_which_recording_it_is(app, monkeypatch):
     """What lets the indicator drop a block an earlier recording's audio
     thread hands over late, once the next recording has started."""
     from conftest import next_recording
-    from tuxtalk import recording_state as rs
+    from tuxtalk.service import recording_state as rs
     ind = StubInd("waveform")
     monkeypatch.setattr(recording, "indicator", ind)
     monkeypatch.setattr(rs.state, "is_recording", True)
@@ -76,7 +76,7 @@ def test_sound_heard_before_the_indicator_starts_isnt_shown(app, monkeypatch):
     shows: a block with no generation passed for any recording's, the last
     one's still on screen included."""
     from conftest import next_recording
-    from tuxtalk import recording_state as rs
+    from tuxtalk.service import recording_state as rs
     ind = StubInd("waveform")
     monkeypatch.setattr(recording, "indicator", ind)
     monkeypatch.setattr(rs.state, "is_recording", True)

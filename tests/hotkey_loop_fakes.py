@@ -9,10 +9,10 @@ import pytest
 from evdev import ecodes
 
 from tuxtalk.hotkeys import hotkeys, keyboard_grab, modifier_hotkeys
-from tuxtalk import pipeline, recording, send_countdown
+from tuxtalk.service import pipeline, recording, send_countdown
 from tuxtalk.output import keyboard_output
 from tuxtalk import compose_key, noted_keys
-from tuxtalk import recording_state as rs
+from tuxtalk.service import recording_state as rs
 
 
 class Cfg:

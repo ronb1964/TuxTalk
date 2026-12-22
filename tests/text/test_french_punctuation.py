@@ -5,9 +5,9 @@ and the everyday words they must leave alone: "virgule" is also a decimal
 comma, "point" a noun in many phrases."""
 import pytest
 
-from tuxtalk import live_settings as live
+from tuxtalk.service import live_settings as live
 from tuxtalk.config import Settings
-from tuxtalk.dictation_text import prepare_text
+from tuxtalk.service.dictation_text import prepare_text
 from tuxtalk.commands.key_commands import ends_unfinished, split_key_command
 from tuxtalk.text.normalize import LINE_BREAK, normalize_text
 

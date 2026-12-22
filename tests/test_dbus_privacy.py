@@ -5,7 +5,7 @@ bus open) mustn't get it there, clear it, or say which window has the focus."""
 import dbus.exceptions
 import pytest
 
-from tuxtalk import history
+from tuxtalk.service import history
 from tuxtalk.tray.dbus_service import TuxTalkDBusService
 
 SHELL, KWIN = ":1.7", ":1.9"

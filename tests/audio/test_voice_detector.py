@@ -16,9 +16,9 @@ import numpy as np
 import pytest
 
 from conftest import next_recording
-from tuxtalk import live_settings, recording, type_at_pause
+from tuxtalk.service import live_settings, recording, type_at_pause
 from tuxtalk.audio import resampling, silence, voice_detector
-from tuxtalk import recording_state as rs
+from tuxtalk.service import recording_state as rs
 from tuxtalk.audio.chunk_meter import PauseTest
 from tuxtalk.audio.voice_detector import FRAME_S, VoiceDetector, speech_seconds
 from places import DATA

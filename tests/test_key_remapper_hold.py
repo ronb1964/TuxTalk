@@ -16,8 +16,8 @@ from evdev import ecodes
 
 from conftest import KeyEvent
 from tuxtalk.hotkeys import hotkeys, keyboard_grab
-from tuxtalk import pipeline, recording
-from tuxtalk import recording_state as rs
+from tuxtalk.service import pipeline, recording
+from tuxtalk.service import recording_state as rs
 
 F8, F9 = ecodes.KEY_F8, ecodes.KEY_F9
 

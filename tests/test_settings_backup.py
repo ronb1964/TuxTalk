@@ -8,7 +8,8 @@ import zipfile
 
 import pytest
 
-from tuxtalk import config, plain_words, settings_backup as sb, stats
+from tuxtalk import config, plain_words, settings_backup as sb
+from tuxtalk.service import stats
 
 
 CONFIG_TEXT = '# TalkType config\nhotkey = "F8"\nmodel = "parakeet-v3"\ndevice = "vulkan"\n'

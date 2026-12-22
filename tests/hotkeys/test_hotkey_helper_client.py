@@ -18,13 +18,13 @@ from tuxtalk.hotkeys import hotkey_helper as hh
 from tuxtalk.hotkeys import hotkeys, keyboard_devices
 from tuxtalk.output import keyboard_output
 from tuxtalk.hotkeys import keyboard_grab
-from tuxtalk import recording_state as rs
+from tuxtalk.service import recording_state as rs
 from tuxtalk.hotkeys.hotkey_helper_client import Asked, HelperKeyboard, watch_specs
 from tuxtalk.hotkeys.uinput_helper import connect_helper
 from tuxtalk.hotkeys.hotkey_keys import KeyEvent, track_modifier
-from tuxtalk import live_settings as live
-from tuxtalk import recording
-from tuxtalk import pipeline
+from tuxtalk.service import live_settings as live
+from tuxtalk.service import recording
+from tuxtalk.service import pipeline
 
 F8, F9, ESC = 66, 67, 1
 RCTRL = 97

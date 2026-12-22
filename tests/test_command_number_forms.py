@@ -13,8 +13,8 @@ gets typed still comes out exactly as Whisper and the normalizer produced it.
 
 import pytest
 
-from tuxtalk import dictation_text
-from tuxtalk import live_settings as live
+from tuxtalk.service import dictation_text
+from tuxtalk.service import live_settings as live
 
 
 @pytest.fixture

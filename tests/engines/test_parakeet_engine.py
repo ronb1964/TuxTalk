@@ -10,11 +10,11 @@ import sys
 from types import SimpleNamespace
 
 import numpy as np
-from tuxtalk import engine
+from tuxtalk.service import engine
 from tuxtalk import model_download
 from tuxtalk.engines import parakeet_engine
-from tuxtalk import pipeline
-from tuxtalk import recording_state as rs
+from tuxtalk.service import pipeline
+from tuxtalk.service import recording_state as rs
 from tuxtalk.audio.beeps import CANCEL_BEEP
 
 

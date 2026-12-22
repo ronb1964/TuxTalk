@@ -45,7 +45,7 @@ TRAY = textwrap.dedent("""
 DRIVER = textwrap.dedent("""
     import select, subprocess, sys
     import dbus
-    import tuxtalk.tray_link as tray_link
+    import tuxtalk.service.tray_link as tray_link
     TRAY = sys.argv[1]
     # Made first, with no main loop, as an early notification makes it
     # (guard_large_v3_without_cuda notifies before GTK starts).

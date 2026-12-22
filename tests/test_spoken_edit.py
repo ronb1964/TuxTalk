@@ -8,16 +8,16 @@ import numpy as np
 import pytest
 
 from tuxtalk.commands import edit_notices
-from tuxtalk import pipeline
-from tuxtalk import type_at_pause
+from tuxtalk.service import pipeline
+from tuxtalk.service import type_at_pause
 from tuxtalk.output import keyboard_output
 from tuxtalk.output import backends as output_backends
-from tuxtalk import recording_state as rs
+from tuxtalk.service import recording_state as rs
 from tuxtalk.commands.voice_edit_rules import spoken_edit
-from tuxtalk import live_settings as live
-from tuxtalk import engine
-from tuxtalk import notices
-from tuxtalk import delivery
+from tuxtalk.service import live_settings as live
+from tuxtalk.service import engine
+from tuxtalk.service import notices
+from tuxtalk.service import delivery
 from tuxtalk.commands import voice_edit
 from tuxtalk import focused_window
 from tuxtalk.output import clipboard

@@ -9,7 +9,7 @@ import pytest
 from tuxtalk import config, window_geometry as wg
 from tuxtalk.indicator import recording_indicator as ri
 from tuxtalk.window_geometry import Rect
-from tuxtalk import service_tick
+from tuxtalk.service import tick as service_tick
 
 
 # --- where the active window is, as a rectangle --------------------------------------

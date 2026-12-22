@@ -11,7 +11,7 @@ import pytest
 from tuxtalk.tray.dbus_service import TuxTalkDBusService
 from tuxtalk.engines.recommend import engine_status
 from tuxtalk.tray.presets import preset_notice
-from tuxtalk import engine
+from tuxtalk.service import engine
 
 
 @pytest.mark.parametrize("cfg_model,cfg_device,running,expected", [

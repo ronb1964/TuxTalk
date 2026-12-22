@@ -111,7 +111,7 @@ GERMAN, SPANISH, FRENCH = _own_phrases("de"), _own_phrases("es"), _own_phrases("
 @pytest.mark.parametrize("kind,phrase,result", GERMAN)
 def test_each_german_phrase_listed_works_with_german_commands_on(kind, phrase, result,
                                                                  monkeypatch):
-    from tuxtalk import live_settings
+    from tuxtalk.service import live_settings
     monkeypatch.setattr(live_settings, "command_language", "de")
     if kind == "inline":
         typed = normalize.normalize_text(f"Apfel {phrase} Birne {phrase} Kirsche", lang="de")

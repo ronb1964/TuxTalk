@@ -16,18 +16,18 @@ import pytest
 from conftest import FakeClock
 from gi.repository import Gio, GLib
 
-from tuxtalk import (atspi_helper, delivery_notices, focused_window, history,
-                     screen_message, send_countdown)
-from tuxtalk import recording_state as rs
-from tuxtalk import live_settings as live
+from tuxtalk import atspi_helper, focused_window, screen_message
+from tuxtalk.service import delivery_notices, history, send_countdown
+from tuxtalk.service import recording_state as rs
+from tuxtalk.service import live_settings as live
 from tuxtalk.output import keyboard_output
 from tuxtalk.output import backends as output_backends
-from tuxtalk import engine
-from tuxtalk import gtk_loop
-from tuxtalk import dictation_text
-from tuxtalk import delivery
-from tuxtalk import type_at_pause
-from tuxtalk import pipeline
+from tuxtalk.service import engine
+from tuxtalk.service import gtk_loop
+from tuxtalk.service import dictation_text
+from tuxtalk.service import delivery
+from tuxtalk.service import type_at_pause
+from tuxtalk.service import pipeline
 from tuxtalk.audio.beeps import CANCEL_BEEP
 from tuxtalk.hotkeys import hotkeys
 
@@ -304,7 +304,7 @@ def test_a_password_field_left_before_the_key_comes_up_gets_nothing(desktop, mon
 
 
 def test_live_text_finding_a_password_field_counts_for_the_dictation(desktop, monkeypatch):
-    from tuxtalk import live_text
+    from tuxtalk.service import live_text
     message = rs.state.current.message
     desktop["password"] = True
     monkeypatch.setattr(live_text, "_stop_reading", lambda dictation: None)
@@ -316,7 +316,7 @@ def test_live_text_shows_nothing_of_a_recording_found_private(desktop, monkeypat
     """The look as the recording started found a password field, and the
     focus moved to an ordinary one before live text's first read: it
     showed the password there."""
-    from tuxtalk import live_text
+    from tuxtalk.service import live_text
     rs.state.current.message.password_seen = True
     desktop["password"] = False
     monkeypatch.setattr(live_text, "_stop_reading", lambda dictation: None)
@@ -395,7 +395,7 @@ def test_only_a_typed_dictation_counts_toward_the_languages_question(desktop, mo
                                                                      answers, counted):
     """What a password field refused at the last moment was looked at for
     its language all the same, and could bring the question."""
-    from tuxtalk import language_offer
+    from tuxtalk.service import language_offer
     noticed = []
     monkeypatch.setattr(language_offer, "notice", lambda *args: noticed.append(args))
     desktop["answers"] = answers
@@ -1289,7 +1289,7 @@ def test_the_first_question_waits_for_a_quick_connection(no_connection_yet, monk
 def test_live_texts_quick_recheck_doesnt_make_the_recording_private(desktop, monkeypatch):
     """Its 50 ms budget can take a background browser's login field for the
     focused one: counted, the whole dictation was dropped."""
-    from tuxtalk import live_text
+    from tuxtalk.service import live_text
     monkeypatch.setattr(atspi_helper, "focused_is_password",
                         lambda budget, *a: budget == atspi_helper.RECHECK_BUDGET_S)
     monkeypatch.setattr(live_text, "_stop_reading", lambda dictation: None)
@@ -1304,7 +1304,7 @@ def test_a_password_field_live_texts_quick_recheck_finds_is_looked_at_fully(desk
     """Moved into a password field mid-recording and out again before
     letting go: the quick recheck hid the words but nothing noted the field,
     and the recording was typed and kept."""
-    from tuxtalk import live_text
+    from tuxtalk.service import live_text
     message = rs.state.current.message
     desktop["password"] = True
     monkeypatch.setattr(live_text, "_stop_reading", lambda dictation: None)

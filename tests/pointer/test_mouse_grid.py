@@ -13,11 +13,12 @@ from evdev import ecodes as e
 from conftest import FakeClock, esc
 from tuxtalk.audio import beeps
 from tuxtalk.commands import command_notices, voice_actions
-from tuxtalk import config, desktop_detect, dictation_worker, focused_window, notices, service_tick
+from tuxtalk import config, desktop_detect, focused_window
+from tuxtalk.service import dictation_worker, notices, tick as service_tick
 from tuxtalk.hotkeys import modifier_hotkeys
 from tuxtalk.output import keyboard_output
 from tuxtalk.pointer import desktop_zoom, mouse_grid, mouse_grid_window, virtual_pointer
-from tuxtalk import live_settings as live
+from tuxtalk.service import live_settings as live
 from tuxtalk.pointer.mouse_grid_model import Rect, close_enough
 from tuxtalk.pointer.mouse_phrases import MouseRequest
 from tuxtalk.output.virtual_keyboard import GaveUp
@@ -690,7 +691,7 @@ def test_a_grid_word_whose_grid_went_meanwhile_isnt_typed_in_a_password_field(
         grid_on_screen, in_a_password_field, chat, say, monkeypatch):
     """Let through as a grid command, then the minute ran out before it ran:
     not typed, and not handed to the AI either."""
-    from tuxtalk import dictation_text
+    from tuxtalk.service import dictation_text
     shaped = []
     monkeypatch.setattr(dictation_text, "prepare_text", lambda *a, **k: shaped.append(a) or "x")
     monkeypatch.setattr(voice_actions, "close_pickers_unless_for_them",
@@ -702,9 +703,9 @@ def test_a_grid_word_whose_grid_went_meanwhile_isnt_typed_in_a_password_field(
 def test_a_voice_edit_closes_the_grid(grid_on_screen, monkeypatch):
     """Shift and the dictation key: the edit's recording goes to voice
     editing, not through the voice commands, and closes the grid too."""
-    from tuxtalk import pipeline, recording
+    from tuxtalk.service import pipeline, recording
     from tuxtalk.commands import voice_edit
-    from tuxtalk import recording_state as rs
+    from tuxtalk.service import recording_state as rs
     edited = []
     monkeypatch.setattr(rs.state.current, "edit_mode", True)
     monkeypatch.setattr(recording, "finish_capture", lambda rec, beeps, notify: ([b""], 16000))

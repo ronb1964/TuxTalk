@@ -8,23 +8,24 @@ import time
 import pytest
 
 from stand_ins import held_timers
-from tuxtalk import config, focused_window, send_countdown, settings_schema
+from tuxtalk import config, focused_window, settings_schema
+from tuxtalk.service import send_countdown
 from tuxtalk.commands import key_commands
 from tuxtalk import window_classes
 from tuxtalk.hotkeys import hotkeys
-from tuxtalk import pipeline
-from tuxtalk import engine
+from tuxtalk.service import pipeline
+from tuxtalk.service import engine
 from tuxtalk.output import keyboard_output
 from tuxtalk.output import backends as output_backends
 from tuxtalk.hotkeys import keyboard_grab
-from tuxtalk import live_settings as live
-from tuxtalk import recording_state as rs
+from tuxtalk.service import live_settings as live
+from tuxtalk.service import recording_state as rs
 from tuxtalk.commands.key_commands import split_key_command
-from tuxtalk import notices
-from tuxtalk import dictation_text
+from tuxtalk.service import notices
+from tuxtalk.service import dictation_text
 from tuxtalk.commands import voice_commands
-from tuxtalk import delivery
-from tuxtalk import recording
+from tuxtalk.service import delivery
+from tuxtalk.service import recording
 
 
 @pytest.mark.parametrize("raw, expected", [
@@ -178,7 +179,7 @@ def test_a_recording_that_lost_audio_is_typed_but_not_sent(monkeypatch):
     """The computer stalled while it recorded and the microphone dropped
     audio: a word may be missing, and a sent message can't be taken back."""
     import types
-    from tuxtalk import recording
+    from tuxtalk.service import recording
     monkeypatch.setattr(live, "press_enter_after", True)
     monkeypatch.setattr(rs.state, "is_recording", True)
     rec = rs.state.current
@@ -199,7 +200,7 @@ def _first_block_dropped(monkeypatch, came, opened_in=0.0):
     came *came* seconds after the stream started (None: unknown), the stream
     *opened_in* seconds after the key press."""
     import types
-    from tuxtalk import recording
+    from tuxtalk.service import recording
     monkeypatch.setattr(live, "press_enter_after", True)
     monkeypatch.setattr(rs.state, "is_recording", True)
     rec = rs.state.current
@@ -215,7 +216,7 @@ def test_a_drop_as_the_stream_starts_doesnt_hold_the_send(monkeypatch):
     """Pausing a video as the recording starts, the sound system reported a
     drop with the microphone's first block, which came 0.03-0.09 s after the
     start: every such message was held. It's still logged."""
-    from tuxtalk.recording import FIRST_BLOCK_S
+    from tuxtalk.service.recording import FIRST_BLOCK_S
     rec = _first_block_dropped(monkeypatch, came=FIRST_BLOCK_S - 0.05)
     assert rec.overflows == [0.0] and not rec.message.lost_audio
     events = _dictate(monkeypatch, "Hello there", prepared=lambda r: r + ". ")
@@ -226,7 +227,7 @@ def test_a_microphone_slow_to_open_doesnt_hold_the_send(monkeypatch):
     """A Bluetooth or USB microphone waking up took longer than the first
     block's window just to open, and the send was held as if the computer
     had stalled."""
-    from tuxtalk.recording import FIRST_BLOCK_S
+    from tuxtalk.service.recording import FIRST_BLOCK_S
     rec = _first_block_dropped(monkeypatch, came=FIRST_BLOCK_S - 0.05, opened_in=0.6)
     assert not rec.message.lost_audio
 
@@ -236,7 +237,7 @@ def test_a_first_block_drop_after_a_stall_still_holds(monkeypatch, late):
     """A first block that came after FIRST_BLOCK_S means the computer
     stalled at the start, and a quick first word may be what was lost;
     with no start time to tell, it counts too."""
-    from tuxtalk.recording import FIRST_BLOCK_S
+    from tuxtalk.service.recording import FIRST_BLOCK_S
     came = None if late is None else FIRST_BLOCK_S + late
     assert _first_block_dropped(monkeypatch, came).message.lost_audio
 
@@ -247,7 +248,7 @@ def test_each_drop_is_kept_with_how_far_into_the_recording_it_came(monkeypatch):
     sent message can't be taken back. A block arriving once the recording
     has handed its audio over changes nothing."""
     import types
-    from tuxtalk import recording
+    from tuxtalk.service import recording
     monkeypatch.setattr(rs.state, "is_recording", True)
     rec = rs.state.current
     block = np.zeros((rec.samplerate // 10, 1), np.int16)         # a tenth of a second
@@ -256,7 +257,7 @@ def test_each_drop_is_kept_with_how_far_into_the_recording_it_came(monkeypatch):
     for status in (fine, fine, fine):
         recording._sd_callback(rec, block, len(block), None, status)
     # A Type at pause cut, the real one: the count goes on across it.
-    from tuxtalk import dictation_worker, type_at_pause
+    from tuxtalk.service import dictation_worker, type_at_pause
     monkeypatch.setattr(dictation_worker, "submit", lambda job: None)
     pause = types.SimpleNamespace(cut_from_end=lambda: (0, 0), last_pause=0.5)
     with type_at_pause.chunk_lock:
@@ -491,10 +492,10 @@ def test_pressing_the_hold_key_holds_the_send_and_records(countdown, monkeypatch
     pressed, _ = countdown
     start_send("test")
     monkeypatch.setattr(recording, "open_input_stream", lambda rec, idx: None)
-    monkeypatch.setattr("tuxtalk.type_at_pause.arm_chunker", lambda *a, **k: None)
-    monkeypatch.setattr("tuxtalk.recording.pause_media_players", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.service.type_at_pause.arm_chunker", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.service.recording.pause_media_players", lambda *a, **k: None)
     monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a, **k: None)
-    monkeypatch.setattr("tuxtalk.tray_link.notify_recording_state", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.service.tray_link.notify_recording_state", lambda *a, **k: None)
     monkeypatch.setattr("tuxtalk.notify.notify", lambda *a, **k: None)
     monkeypatch.setattr(recording, "indicator", None)
     try:
@@ -516,7 +517,7 @@ def test_a_tap_too_short_to_dictate_says_not_sent(countdown, monkeypatch):
     monkeypatch.setattr(recording, "stop_stream_safely", lambda rec: None)
     monkeypatch.setattr(recording, "resume_media_players", lambda: None)
     monkeypatch.setattr(recording, "indicator", None)
-    monkeypatch.setattr("tuxtalk.tray_link.notify_recording_state", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.service.tray_link.notify_recording_state", lambda *a, **k: None)
     monkeypatch.setattr(rs.state.current, "held_send", True)
     monkeypatch.setattr(rs.state.current, "silence", None)
     monkeypatch.setattr(rs.state.current, "press_t0", time.monotonic())
@@ -732,12 +733,12 @@ def test_a_quick_tap_holds_the_send_even_when_recording_starts_slowly(
                         lambda rec, beeps, notify, reason="": reasons.append(reason))
     monkeypatch.setattr(pipeline, "transcribe_and_inject", lambda *a, **k: dictated.append(1))
     monkeypatch.setattr(recording, "open_input_stream", lambda rec, idx: clock.sleep(start_s))
-    monkeypatch.setattr("tuxtalk.type_at_pause.arm_chunker", lambda *a, **k: None)
-    monkeypatch.setattr("tuxtalk.recording.pause_media_players", lambda *a, **k: None)
-    monkeypatch.setattr("tuxtalk.recording.resume_media_players", lambda *a, **k: None)
-    monkeypatch.setattr("tuxtalk.recording.stop_stream_safely", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.service.type_at_pause.arm_chunker", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.service.recording.pause_media_players", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.service.recording.resume_media_players", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.service.recording.stop_stream_safely", lambda *a, **k: None)
     monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a, **k: None)
-    monkeypatch.setattr("tuxtalk.tray_link.notify_recording_state", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.service.tray_link.notify_recording_state", lambda *a, **k: None)
     monkeypatch.setattr("tuxtalk.notify.notify", lambda *a, **k: None)
     monkeypatch.setattr(recording, "indicator", None)
     monkeypatch.setattr(send_countdown, "_owed", None)
@@ -865,7 +866,7 @@ def test_no_automatic_send_in_a_terminal(monkeypatch):
 def test_a_cut_off_dictation_in_a_terminal_says_nothing_about_a_send(monkeypatch):
     """Nothing would have been sent in a terminal, so "Not sent: it ended on
     'and'" would be about a send that was never coming."""
-    from tuxtalk import send_countdown
+    from tuxtalk.service import send_countdown
     monkeypatch.setattr(live, "press_enter_after", True)
     held = []
     monkeypatch.setattr(send_countdown, "say_held_back", lambda *a, **k: held.append(a))
@@ -916,7 +917,7 @@ def test_a_pause_at_the_end_after_switching_windows_sends_nothing(monkeypatch, k
     into Brave, a click into Konsole, and the recording ends in a pause. The
     Enter went to whichever window had the focus when the send was set up,
     and ran what was on Konsole's command line."""
-    from tuxtalk import history
+    from tuxtalk.service import history
     focus = ["brave-browser", ("compositor", 0x3200007)]
     monkeypatch.setattr(focused_window, "look", lambda: tuple(focus))
     monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: focus[0])
@@ -945,7 +946,7 @@ def test_a_pause_at_the_end_after_switching_windows_sends_nothing(monkeypatch, k
 def test_press_enter_said_after_lost_audio_still_presses_it(monkeypatch):
     """The user chose that Enter; only the automatic one is held back."""
     import types
-    from tuxtalk import recording
+    from tuxtalk.service import recording
     monkeypatch.setattr(live, "press_enter_after", False)
     monkeypatch.setattr(rs.state, "is_recording", True)
     recording._sd_callback(rs.state.current, np.zeros((320, 1), np.int16), 320, None,
@@ -958,7 +959,7 @@ def test_press_enter_said_after_lost_audio_still_presses_it(monkeypatch):
 def test_a_type_at_pause_recording_that_lost_audio_sends_nothing(monkeypatch, keyboard):
     """Its last phrase typed, audio dropped, and the recording ends in a
     pause: the Enter went out though a word may be missing."""
-    from tuxtalk import history
+    from tuxtalk.service import history
     focus = ("brave-browser", ("compositor", 0x3200007))
     monkeypatch.setattr(focused_window, "look", lambda: focus)
     monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: focus[0])

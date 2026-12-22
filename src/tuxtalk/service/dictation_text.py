@@ -13,7 +13,7 @@ import re
 from collections.abc import Callable
 
 from tuxtalk.text import custom_commands, word_cases
-from .logger import setup_logger
+from tuxtalk.logger import setup_logger
 from tuxtalk.text.normalize import (
     LINE_BREAK,
     SAID_MARKS,
@@ -48,7 +48,7 @@ def numbers_to_digits(text: str, settings, languages=frozenset()) -> str:
     though English is usual, and "um 14 30" isn't one number."""
     if not settings.numbers_mode:
         return text
-    from .language_codes import locale_language
+    from tuxtalk.language_codes import locale_language
     from tuxtalk.text.spoken_numbers import to_digits
     language = settings.numbers_language
     if len(languages) == 1 and locale_language(language) not in languages:

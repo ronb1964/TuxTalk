@@ -125,12 +125,12 @@ from tuxtalk import i18n  # noqa: E402
 # The windows' texts are checked in English, whatever the desktop's
 # language: set before the modules that build texts as they load.
 i18n.use("en")
-from tuxtalk import engine, recording  # noqa: E402
+from tuxtalk.service import engine, recording  # noqa: E402
 from tuxtalk.hotkeys import hotkeys  # noqa: E402
 from tuxtalk.output import keyboard_output  # noqa: E402
 from tuxtalk.sound import microphones
-from tuxtalk import service_signals
-from tuxtalk import live_settings as live  # noqa: E402
+from tuxtalk.service import signals as service_signals
+from tuxtalk.service import live_settings as live  # noqa: E402
 # The guards every test runs with (desktop_guards: off the user's desktop,
 # speakers and services), the fixtures the hotkey helper's tests, the hotkey
 # loop's, the window and the voice command tests share, and the stand-ins
@@ -139,7 +139,7 @@ from tuxtalk import live_settings as live  # noqa: E402
 pytest_plugins = ["desktop_guards", "hotkey_helper_fakes", "hotkey_loop_fakes",
                   "desktop_fakes", "voice_command_rig", "graphics_card_fakes",
                   "compositor_fakes"]
-from tuxtalk import recording_state as rs  # noqa: E402
+from tuxtalk.service import recording_state as rs  # noqa: E402
 
 
 def _not_private(address):
@@ -272,7 +272,7 @@ def _languages_heard_forgotten(monkeypatch):
     """Each test starts with no dictation counted toward the second-language
     question (language_offer): three German ones over several tests asked it
     in a later one."""
-    from tuxtalk import language_offer
+    from tuxtalk.service import language_offer
     monkeypatch.setattr(language_offer, "_watch", language_offer._Watch())
     monkeypatch.setattr(language_offer._note, "current", None)
 
@@ -306,7 +306,7 @@ def next_recording(samplerate=16000):
     without a microphone: numbered, a Recording of its own, and a pause
     detector when Type at pause is on. The one before keeps its own. Its
     key went down long enough ago to be a dictation, not a tap."""
-    from tuxtalk import send_countdown, type_at_pause
+    from tuxtalk.service import send_countdown, type_at_pause
     serial, _ = send_countdown.recording_begins()
     rec = rs.state.current = rs.Recording(rs.Message(serial=serial),
                                           press_t0=time.monotonic() - 10, samplerate=samplerate)
@@ -336,7 +336,7 @@ def _audio_rngs_from_their_seed():
 @pytest.fixture(autouse=True)
 def _dictation_work_runs_at_once(monkeypatch):
     from inline_worker import InlineWorker
-    from tuxtalk import dictation_worker
+    from tuxtalk.service import dictation_worker
     monkeypatch.setattr(dictation_worker, "_instance", InlineWorker())
 
 
@@ -507,7 +507,7 @@ def _no_real_history_or_stats(monkeypatch, tmp_path_factory):
     """Recent Dictations and the usage stats live in a throwaway folder: every
     full run used to put seven test sentences into the user's Recent
     Dictations (it keeps 20) and add to their word count."""
-    from tuxtalk import history, stats
+    from tuxtalk.service import history, stats
     folder = tmp_path_factory.mktemp("history")
     monkeypatch.setattr(history, "history_path", lambda: str(folder / "history.json"))
     monkeypatch.setattr(stats, "stats_path", lambda: str(folder / "stats.json"))
@@ -895,7 +895,8 @@ def service_main(monkeypatch):
     """The dictation service's main(): *cached* says whether the speech model
     is already downloaded. The service's own globals are put back afterwards."""
     import types
-    from tuxtalk import app, config, custom_words, desktop_identity, gtk_loop, ui_style
+    from tuxtalk import app, config, custom_words, desktop_identity, ui_style
+    from tuxtalk.service import gtk_loop
     from tuxtalk.hotkeys import input_backends
     from tuxtalk.engines import model_helper
     from tuxtalk.output import virtual_keyboard
@@ -1183,7 +1184,8 @@ def chat(monkeypatch, keyboard):
     """Dictation into a chat window with "Send each dictation automatically"
     on, sent right away. *focus* is the window that has the focus; typed
     holds (text, window it went into); notices what floated over it."""
-    from tuxtalk import delivery, focused_window, history, send_countdown
+    from tuxtalk.service import delivery, history, send_countdown
+    from tuxtalk import focused_window
     focus = list(CHAT_WINDOW)
     heard, typed, notices = [], [], []
     monkeypatch.setattr(focused_window, "look", lambda: tuple(focus))

@@ -5,7 +5,7 @@ Registered as a plugin in conftest.py."""
 import pytest
 
 from tuxtalk import notify, screen_message
-from tuxtalk import live_settings as live
+from tuxtalk.service import live_settings as live
 
 
 @pytest.fixture

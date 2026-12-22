@@ -9,10 +9,10 @@ is really in the document, or "undo that" deletes the user's own writing.
 import pytest
 
 from tuxtalk import focused_window
-from tuxtalk import delivery
+from tuxtalk.service import delivery
 from tuxtalk.output import keyboard_output
 from tuxtalk.output import backends as output_backends
-from tuxtalk import recording_state as rs
+from tuxtalk.service import recording_state as rs
 from tuxtalk.output import virtual_keyboard
 
 MARKER = "\xa7SHIFT_ENTER\xa7"

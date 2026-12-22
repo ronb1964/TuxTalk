@@ -8,8 +8,8 @@ choice keeps one to nine as words, the way many style guides write them.
 import pytest
 
 from tuxtalk import config
-from tuxtalk import dictation_text
-from tuxtalk import live_settings as live
+from tuxtalk.service import dictation_text
+from tuxtalk.service import live_settings as live
 from tuxtalk.text.spoken_numbers import SUPPORTED_LANGUAGES, to_digits
 from tuxtalk.text.normalize import LINE_BREAK
 

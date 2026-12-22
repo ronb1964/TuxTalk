@@ -25,8 +25,8 @@ import threading
 
 from . import failed_dictations
 from tuxtalk.hotkeys.dictation_keys import shown_name
-from .i18n import tr
-from .logger import FailureNotes, setup_logger
+from tuxtalk.i18n import tr
+from tuxtalk.logger import FailureNotes, setup_logger
 from tuxtalk.text.normalize import LINE_BREAK
 
 logger = setup_logger(__name__)
@@ -58,7 +58,7 @@ def history_path():
     the session has no private runtime folder: the locks' /tmp fallback may
     be on disk, where dictated text would outlive the session, so then
     nothing is kept."""
-    from .single_instance import private_session_dir
+    from tuxtalk.single_instance import private_session_dir
     base = private_session_dir()
     if base is None:
         if _failures.failed("history", "no private runtime folder"):
@@ -100,7 +100,7 @@ def _take_lock(wait_s):
     it can't be had within *wait_s*. Every error is caught here, before the change runs: a
     full runtime folder makes writing the PID in the lock fail, and that
     must not stop the dictation being typed."""
-    from . import single_instance
+    from tuxtalk import single_instance
     try:
         lock = single_instance.open_lock("history.lock")
     except OSError as e:
@@ -310,7 +310,7 @@ def clear_in_background(then=None):
     asked to go."""
     def run():
         if not clear():
-            from .notify import notify
+            from tuxtalk.notify import notify
             notify(tr("Recent Dictations not cleared"),
                    tr("TuxTalk couldn't delete the list. Try Clear History again."))
         if then is not None:

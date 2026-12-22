@@ -16,7 +16,7 @@ import pytest
 
 from tuxtalk.hotkeys import hotkey_keys
 from tuxtalk.output import keyboard_layout as kl
-from tuxtalk import live_settings as live
+from tuxtalk.service import live_settings as live
 from tuxtalk.output import keyboard_output
 
 xkb = pytest.importorskip("ctypes").CDLL("libxkbcommon.so.0")

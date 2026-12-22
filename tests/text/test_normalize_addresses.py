@@ -3,7 +3,7 @@ into one where they are addresses, and ordinary sentences with "at" or
 "dot" in them left alone."""
 import pytest
 
-from tuxtalk import live_settings as live
+from tuxtalk.service import live_settings as live
 from tuxtalk.text.normalize import LINE_BREAK, normalize_text
 
 # The email rule turns "name at domain.tld" into name@domain.tld. Country
@@ -166,7 +166,7 @@ def test_a_spoken_address_is_lower_case(said, expected):
 # word or words joined by spoken marks; "john doe at ..." could as well be
 # "ssh john at ..." or "it's john at ...", which stay as they were.
 def _whole(said, **kwargs):
-    from tuxtalk.dictation_text import prepare_text
+    from tuxtalk.service.dictation_text import prepare_text
     return prepare_text(said, True, True, True, **kwargs, settings=live)
 
 
@@ -275,7 +275,7 @@ def test_a_quoted_snippet_for_your_address_loses_the_engines_full_stop(monkeypat
 
 
 def test_a_snippet_holding_the_words_new_line_is_typed_as_written(monkeypatch):
-    from tuxtalk import dictation_text
+    from tuxtalk.service import dictation_text
     monkeypatch.setattr(dictation_text, "apply_custom_commands",
                         lambda raw, settings: ("§CMDLIT_0§", {"§CMDLIT_0§": "New line Ron@Example.com"}))
     assert _whole("My email.").startswith("New line Ron@Example.com")
@@ -312,14 +312,14 @@ def test_anything_more_than_an_address_stays_a_sentence(said, expected):
 
 def test_a_snippet_for_your_own_address_gets_no_period(monkeypatch):
     """Help suggests a snippet ("my email") for your own address."""
-    from tuxtalk import dictation_text
+    from tuxtalk.service import dictation_text
     monkeypatch.setattr(dictation_text, "apply_custom_commands",
                         lambda raw, settings: ("ron@example.com", {}))
     assert _whole("My email.") == "ron@example.com "
 
 
 def test_a_quoted_snippet_for_your_address_is_typed_as_written_with_no_period(monkeypatch):
-    from tuxtalk import dictation_text
+    from tuxtalk.service import dictation_text
     monkeypatch.setattr(dictation_text, "apply_custom_commands",
                         lambda raw, settings: ("§CMDLIT_0§", {"§CMDLIT_0§": "Ron@Example.com"}))
     assert _whole("My email.") == "Ron@Example.com "

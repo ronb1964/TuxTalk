@@ -6,7 +6,7 @@ keeps numbers only. Per day: how many dictations, how many words, and how many
 seconds of speech. Never the words themselves. The file lives in TuxTalk's
 data folder on this computer and nothing sends it anywhere.
 
-The dictation service records each dictation (pipeline.py); Preferences reads the
+The dictation service records each dictation (service/pipeline.py); Preferences reads the
 file and shows the totals on its Stats tab, and may reset it or add a
 restored backup's days. Each change holds a lock while it reads and rewrites
 the file, so two at once can't lose a count or bring a reset one back.
@@ -18,8 +18,8 @@ import os
 import re
 import tempfile
 
-from .i18n import number, tr
-from .logger import setup_logger
+from tuxtalk.i18n import number, tr
+from tuxtalk.logger import setup_logger
 from tuxtalk.text.normalize import LINE_BREAK
 
 logger = setup_logger(__name__)
@@ -47,7 +47,7 @@ _WORD_RE = re.compile(rf"[{_CJK}]|{_LETTERS}(?:['’]{_LETTERS})*")
 
 def stats_path():
     """stats.json in TuxTalk's data folder."""
-    from .config import get_data_dir
+    from tuxtalk.config import get_data_dir
     return os.path.join(get_data_dir(), "stats.json")
 
 
@@ -130,7 +130,7 @@ def _changing():
     doesn't end: going ahead could undo a reset, and the dictation that
     records a count waits for this. Without a usable runtime folder it goes
     ahead unlocked."""
-    from . import single_instance
+    from tuxtalk import single_instance
     try:
         lock = single_instance.open_lock("stats.lock")
     except OSError as e:

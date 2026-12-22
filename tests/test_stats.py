@@ -9,13 +9,13 @@ import json
 import pytest
 
 from stand_ins import tabbed_window
-from tuxtalk import recording_state as rs
-from tuxtalk import stats
-from tuxtalk import live_settings as live
-from tuxtalk import engine
-from tuxtalk import dictation_text
-from tuxtalk import delivery
-from tuxtalk import pipeline
+from tuxtalk.service import recording_state as rs
+from tuxtalk.service import stats
+from tuxtalk.service import live_settings as live
+from tuxtalk.service import engine
+from tuxtalk.service import dictation_text
+from tuxtalk.service import delivery
+from tuxtalk.service import pipeline
 
 D = datetime.date
 
@@ -171,7 +171,7 @@ def _dictate(monkeypatch, seconds=2.0):
     monkeypatch.setattr(dictation_text, "prepare_text", lambda raw, *a, **k: "Hello there, friend. ")
     monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a, **k: None)
     monkeypatch.setattr(delivery, "inject_text", lambda text, mode, **kw: None)
-    monkeypatch.setattr("tuxtalk.history.add_entry", lambda text: None)
+    monkeypatch.setattr("tuxtalk.service.history.add_entry", lambda text: None)
     frames = [(np.ones(int(engine.SAMPLE_RATE * seconds), dtype=np.int16) * 1000).tobytes()]
     pipeline.transcribe_and_inject(frames, engine.SAMPLE_RATE, beeps_on=False,
                                smart_quotes=False, notify_on=False,
@@ -241,7 +241,7 @@ def test_stats_are_saved_after_the_text_is_typed(stats_file, monkeypatch):
     monkeypatch.setattr(engine, "transcribe", lambda audio, language: "hello there")
     monkeypatch.setattr(dictation_text, "prepare_text", lambda raw, *a, **k: "Hello there. ")
     monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a, **k: None)
-    monkeypatch.setattr("tuxtalk.history.add_entry", lambda text: None)
+    monkeypatch.setattr("tuxtalk.service.history.add_entry", lambda text: None)
     monkeypatch.setattr(delivery, "inject_text", lambda text, mode, **kw: order.append("typed"))
     monkeypatch.setattr(stats, "record", lambda *a, **k: order.append("counted"))
     # A full second: a near-silent 0.1 s would be dropped as an accidental tap

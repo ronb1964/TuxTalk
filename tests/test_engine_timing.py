@@ -1,10 +1,10 @@
-"""How long a dictation took, as the log says it (engine.py)."""
+"""How long a dictation took, as the log says it (service/engine.py)."""
 import types
 
 import numpy as np
 
-from tuxtalk import engine
-from tuxtalk import live_settings as live
+from tuxtalk.service import engine
+from tuxtalk.service import live_settings as live
 
 
 class SlowDecoder:

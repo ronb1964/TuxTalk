@@ -13,7 +13,7 @@ from gi.repository import Gio, GLib
 from desktop_fakes import FakeXfconf, set_desktop
 from tuxtalk.audio import beeps
 from tuxtalk.commands import system_actions
-from tuxtalk import tray_link
+from tuxtalk.service import tray_link
 from tuxtalk.commands.command_phrases import SystemRequest
 
 

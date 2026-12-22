@@ -16,11 +16,11 @@ there is one owner rather than a snapshot and a parameter that disagree.
 import types
 
 
-from tuxtalk import service_tick
-from tuxtalk import live_settings as live
-from tuxtalk import recording
+from tuxtalk.service import tick as service_tick
+from tuxtalk.service import live_settings as live
+from tuxtalk.service import recording
 from tuxtalk.sound import microphones
-from tuxtalk import service_signals
+from tuxtalk.service import signals as service_signals
 
 
 def _cfg(mic=""):

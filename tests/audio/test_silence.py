@@ -12,14 +12,14 @@ import pytest
 
 from tuxtalk.audio import beeps, silence
 from tuxtalk.audio.silence import SilenceDetector
-from tuxtalk import recording_state as rs
-from tuxtalk import live_settings as live
-from tuxtalk import tray_link
-from tuxtalk import engine
-from tuxtalk import notices
-from tuxtalk import recording
-from tuxtalk import service_signals
-from tuxtalk import pipeline
+from tuxtalk.service import recording_state as rs
+from tuxtalk.service import live_settings as live
+from tuxtalk.service import tray_link
+from tuxtalk.service import engine
+from tuxtalk.service import notices
+from tuxtalk.service import recording
+from tuxtalk.service import signals as service_signals
+from tuxtalk.service import pipeline
 from conftest import audio_rng
 from type_at_pause_rig import noise
 from type_at_pause_rig import speech as _reading
@@ -158,7 +158,7 @@ def test_the_service_says_why_hands_free_stopped(monkeypatch, caplog):
     import logging
     from types import SimpleNamespace
     from tuxtalk.hotkeys import keyboard_grab
-    from tuxtalk import service_tick
+    from tuxtalk.service import tick as service_tick
     caplog.set_level(logging.INFO)
     stopped = []
     monkeypatch.setattr(pipeline, "stop_recording", lambda *a: stopped.append(a))

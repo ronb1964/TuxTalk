@@ -16,7 +16,7 @@ import pytest
 from tuxtalk.output import clipboard as cb
 from tuxtalk import clipboard_common
 from tuxtalk import config as C
-from tuxtalk import live_settings as live
+from tuxtalk.service import live_settings as live
 from tuxtalk.output import keyboard_output
 from voice_edit_rig import FakeBoard
 

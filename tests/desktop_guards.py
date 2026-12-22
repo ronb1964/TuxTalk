@@ -10,7 +10,7 @@ import threading
 
 import pytest
 
-from tuxtalk import recording_state as rs
+from tuxtalk.service import recording_state as rs
 
 
 @pytest.fixture(autouse=True)
@@ -19,8 +19,9 @@ def _no_real_send_countdown(monkeypatch, request):
     between tests. Sends happen at once, on the test's thread, unless a test
     sets a wait itself.
     test_window_messages tests the label itself, with its own fakes."""
-    from tuxtalk import live_settings as live
-    from tuxtalk import screen_message, send_countdown
+    from tuxtalk.service import live_settings as live
+    from tuxtalk import screen_message
+    from tuxtalk.service import send_countdown
     if request.module.__name__.rpartition(".")[2] != "test_window_messages":
         monkeypatch.setattr(screen_message, "show_over_active_window", lambda *a, **k: None)
         monkeypatch.setattr(screen_message, "hide", lambda *a, **k: None)

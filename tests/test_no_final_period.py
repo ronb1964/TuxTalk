@@ -6,7 +6,7 @@ last mark is left off too."""
 import pytest
 from typing_rig import dictate, fake_desktop
 
-from tuxtalk.dictation_text import without_final_period
+from tuxtalk.service.dictation_text import without_final_period
 from tuxtalk.text.normalize import LINE_BREAK
 from tuxtalk.prefs.text import TextTab, period_choice
 
@@ -46,7 +46,7 @@ def desktop(monkeypatch):
 
 @pytest.fixture
 def never(monkeypatch):
-    from tuxtalk import live_settings as live
+    from tuxtalk.service import live_settings as live
     monkeypatch.setattr(live, "no_final_period", True)
     monkeypatch.setattr(live, "swiss_spelling", False)
     monkeypatch.setattr(live, "numbers_mode", None)
@@ -116,7 +116,7 @@ def test_never_keeps_the_full_stop_of_a_snippet_typed_as_written(typed, heard, l
 
 def test_a_dictation_ending_in_a_literal_snippet_keeps_its_full_stop(never, desktop,
                                                                      monkeypatch):
-    from tuxtalk import live_settings as live
+    from tuxtalk.service import live_settings as live
     monkeypatch.setattr(live, "commands", SIGN_OFF)
     dictate(monkeypatch, "See you then. Sign off.")
     assert desktop["typed"] == ["See you then. Thanks. "]
@@ -125,7 +125,7 @@ def test_a_dictation_ending_in_a_literal_snippet_keeps_its_full_stop(never, desk
 def test_a_tone_rewrite_said_at_the_end_is_typed_without_the_ais_full_stop(never, desktop,
                                                                            monkeypatch):
     """The words were shaped without one; the AI's rewrite in the tone adds it back."""
-    from tuxtalk import live_settings as live
+    from tuxtalk.service import live_settings as live
     from tuxtalk.commands import voice_edit
     monkeypatch.setattr(live, "voice_editing", True)
     monkeypatch.setattr(voice_edit, "restyle", lambda text, tone, beeps: "Thank you for your help.")

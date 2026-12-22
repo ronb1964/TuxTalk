@@ -10,8 +10,8 @@ import time
 
 from sound_fakes import FakePactl
 from tuxtalk.sound import audio_duck
-from tuxtalk import live_settings as live
-from tuxtalk import recording
+from tuxtalk.service import live_settings as live
+from tuxtalk.service import recording
 
 OWN_PID = 4242
 

@@ -20,11 +20,11 @@ from evdev import ecodes
 from conftest import KeyEvent
 from tuxtalk.hotkeys import hotkeys
 from tuxtalk.hotkeys import keyboard_grab
-from tuxtalk import recording_state as rs
+from tuxtalk.service import recording_state as rs
 from tuxtalk.hotkeys import keyboard_devices
-from tuxtalk import recording
-from tuxtalk import pipeline
-from tuxtalk import live_settings as live
+from tuxtalk.service import recording
+from tuxtalk.service import pipeline
+from tuxtalk.service import live_settings as live
 from tuxtalk.hotkeys.hotkey_keys import track_modifier
 
 F8, LSHIFT, RCTRL = ecodes.KEY_F8, ecodes.KEY_LEFTSHIFT, ecodes.KEY_RIGHTCTRL

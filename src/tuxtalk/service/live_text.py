@@ -1,5 +1,5 @@
 """Live text (TuxTalk Labs): the words so far, shown in a small window
-(live_text_window.py) while the user is still talking.
+(service/live_text_window.py) while the user is still talking.
 
 About twice a second the dictation so far is read again with the model
 already loaded, on the dictation worker, with its log lines left out
@@ -43,14 +43,15 @@ import time
 
 import numpy as np
 
-from . import atspi_helper, dictation_text, dictation_worker, engine, focused_window
+from tuxtalk import atspi_helper, focused_window
+from . import dictation_text, dictation_worker, engine
 from tuxtalk.audio import resampling
 from . import live_settings as live
 from . import recording_state as rs
-from . import notify as notify_module
-from . import screen_message, x11_desktop
-from .i18n import tr
-from .logger import quietly, setup_logger
+from tuxtalk import notify as notify_module
+from tuxtalk import screen_message, x11_desktop
+from tuxtalk.i18n import tr
+from tuxtalk.logger import quietly, setup_logger
 
 logger = setup_logger(__name__)
 

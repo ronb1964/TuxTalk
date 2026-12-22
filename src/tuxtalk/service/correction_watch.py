@@ -23,8 +23,9 @@ import threading
 from dataclasses import dataclass
 from typing import NamedTuple
 
-from . import atspi_helper, focused_window, last_dictation
-from .logger import setup_logger
+from tuxtalk import atspi_helper, focused_window
+from . import last_dictation
+from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
 
@@ -119,7 +120,7 @@ def _any_word(word) -> bool:
     """Whether *word* (a _Word) as a fix's whole phrase would be rewritten
     everywhere: an everyday word, one Fix a Word calls risky, or an
     abbreviation the engine wrote in capitals ("MB": every megabyte)."""
-    from .vocabulary import is_risky
+    from tuxtalk.vocabulary import is_risky
     from tuxtalk.text.word_cases import is_everyday
     return is_everyday(word.low) or is_risky(word.low) or word.core.isupper()
 
@@ -286,7 +287,7 @@ def _within_a_sentence(typed, around, run, first, last):
 def _as_correction(typed, around, run) -> Correction | None:
     """The Correction *run* (as _replaced_runs gives it) makes, or None when
     it's an edit rather than a misheard name."""
-    from .vocabulary import is_risky
+    from tuxtalk.vocabulary import is_risky
     from tuxtalk.text.word_cases import is_everyday
     (i1, i2), (j1, j2) = run
     # Only everyday words typed in is an edit, not a misheard name: asked of
@@ -356,7 +357,7 @@ def _more_of(text, mark, partner) -> bool:
 # --- the pairs declined -----------------------------------------------------------------------
 
 def _declined_path():
-    from . import config
+    from tuxtalk import config
     return os.path.join(os.path.dirname(config.CONFIG_PATH), DECLINED_FILE)
 
 
@@ -392,7 +393,7 @@ def decline(correction) -> None:
 
 def worth_offering(correction) -> bool:
     """Whether to ask about *correction*: not declined, nor remembered already."""
-    from . import vocabulary
+    from tuxtalk import vocabulary
     return (not was_declined(correction)
             and vocabulary.existing_fix(correction.heard) != correction.meant)
 

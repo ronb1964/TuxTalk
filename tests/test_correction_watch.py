@@ -1,8 +1,8 @@
-"""Learning from corrections (correction_watch.py): a word the user retyped in
+"""Learning from corrections (service/correction_watch.py): a word the user retyped in
 their last dictation is noticed, and only a likely mishearing is offered."""
 import pytest
 
-from tuxtalk import correction_watch as cw
+from tuxtalk.service import correction_watch as cw
 
 TYPED = "I deployed it with cooper netties yesterday. "
 
@@ -289,9 +289,10 @@ def watch(monkeypatch, tmp_path):
     as *text*; returns what was offered, the settings and the text to change."""
     from types import SimpleNamespace
 
-    from tuxtalk import atspi_helper, config, focused_window, last_dictation
-    from tuxtalk import live_settings as live
-    from tuxtalk import recording_state as rs
+    from tuxtalk import atspi_helper, config, focused_window
+    from tuxtalk.service import last_dictation
+    from tuxtalk.service import live_settings as live
+    from tuxtalk.service import recording_state as rs
     from tuxtalk import vocabulary
     offered, text = [], {"now": "Notes. I deployed it with Kubernetes yesterday. "}
     settings = SimpleNamespace(offer_to_remember=True, language="", auto_languages="",
@@ -336,8 +337,8 @@ def test_nothing_is_offered_when_dictating_in_german_only(watch):
 
 def test_a_name_fixed_at_the_end_with_words_typed_after_it_is_offered_alone(watch,
                                                                             monkeypatch):
-    from tuxtalk import last_dictation
-    from tuxtalk import recording_state as rs
+    from tuxtalk.service import last_dictation
+    from tuxtalk.service import recording_state as rs
     message = rs.Message(shown=END_TYPED, edges=("Hi Bob. ", ""))
     monkeypatch.setattr(rs.state, "last_message", message)
     monkeypatch.setattr(last_dictation, "on_screen", lambda: END_TYPED)
@@ -367,7 +368,8 @@ def note(monkeypatch, tmp_path):
     """remember_note with saving and the floating label recorded."""
     from types import SimpleNamespace
 
-    from tuxtalk import config, remember_note, screen_message, vocabulary
+    from tuxtalk import config, screen_message, vocabulary
+    from tuxtalk.service import remember_note
     saved, said = [], []
     monkeypatch.setattr(config, "CONFIG_PATH", str(tmp_path / "config.toml"))
     monkeypatch.setattr(vocabulary, "save_fix", lambda phrase, word: saved.append((phrase, word)))
@@ -431,7 +433,7 @@ def test_an_unreadable_declined_list_offers_nothing_and_says_why(watch, tmp_path
 def test_a_dictation_typed_while_reading_isnt_taken_for_a_fix(watch, monkeypatch):
     """The text read was the new dictation's, the dictation compared the old."""
     from tuxtalk import atspi_helper
-    from tuxtalk import recording_state as rs
+    from tuxtalk.service import recording_state as rs
 
     def read_meanwhile(chars, focused_app=None):
         monkeypatch.setattr(rs.state, "last_message", rs.Message())
@@ -469,7 +471,7 @@ def test_the_note_stays_while_dictating_and_goes_ten_seconds_after(note, monkeyp
     paragraph outlasted it, and it went while still being read. Each
     dictation ends with its full ten seconds."""
     from gi.repository import Gtk
-    from tuxtalk import recording_state as rs
+    from tuxtalk.service import recording_state as rs
     win, finish = note.module._build([cw.Correction("cooper netties", "Kubernetes")], Gtk)
     monkeypatch.setattr(note.module._note, "current", finish)
     left = [note.module.SHOWN_S]
@@ -492,7 +494,7 @@ def test_the_note_stays_while_dictating_and_goes_ten_seconds_after(note, monkeyp
 def _gtk_gets_to_it_after(monkeypatch, meanwhile):
     """gtk_loop.call as GTK's thread runs it: queued, and *meanwhile*()
     happens on that thread before the call is reached."""
-    from tuxtalk import gtk_loop
+    from tuxtalk.service import gtk_loop
 
     def call(fn, *args, **_wait):
         meanwhile()
@@ -537,7 +539,7 @@ def test_remember_that_when_gtks_thread_doesnt_get_to_the_note_answers_none(
     import logging
     import threading
     from gi.repository import GLib, Gtk
-    from tuxtalk import gtk_loop
+    from tuxtalk.service import gtk_loop
     _win, finish = note.module._build([cw.Correction("cooper netties", "Kubernetes")], Gtk)
     monkeypatch.setattr(note.module._note, "current", finish)
     monkeypatch.setattr(gtk_loop, "_thread", threading.Thread(target=lambda: None))
@@ -574,7 +576,7 @@ def test_remember_saves_every_fix_and_no_declines_them_all(note):
 def test_the_note_says_it_can_be_answered_by_voice(note, monkeypatch):
     from gi.repository import Gtk
     from gtk_text import widgets
-    from tuxtalk import live_settings as live
+    from tuxtalk.service import live_settings as live
     monkeypatch.setattr(live, "command_language", "en")
     win, _finish = note.module._build(TWO, Gtk)
     assert any(isinstance(w, Gtk.Label) and w.get_text() == "or say “remember that”"
@@ -589,7 +591,7 @@ def test_the_note_says_it_can_be_answered_by_voice(note, monkeypatch):
 def said(watch, note, monkeypatch):
     """voice_commands.handle_remember on what was said, with the last
     dictation (watch) fixed in the window and no note on screen."""
-    from tuxtalk import live_settings as live
+    from tuxtalk.service import live_settings as live
     from tuxtalk.commands import voice_commands
     monkeypatch.setattr(live, "command_language", "en")
     monkeypatch.setattr(note.module._note, "current", None)
@@ -688,7 +690,7 @@ def test_remember_that_is_a_command_only_said_on_its_own(said, note, words):
 
 
 def test_merk_dir_das_with_voice_commands_in_german(said, note, monkeypatch):
-    from tuxtalk import live_settings as live
+    from tuxtalk.service import live_settings as live
     monkeypatch.setattr(live, "command_language", "de")
     assert said("Merk dir das.") is True
     assert note.saved == [("cooper netties", "Kubernetes")]
@@ -707,8 +709,8 @@ def test_the_note_doesnt_ask_about_a_word_remembered_on_its_way(note, monkeypatc
 def test_the_text_beside_a_dictation_is_used_only_for_all_of_it(monkeypatch):
     """With Type at pause the edges are its first phrase's: when only the
     last phrase is known on screen, they'd anchor the wrong words."""
-    from tuxtalk import last_dictation
-    from tuxtalk import recording_state as rs
+    from tuxtalk.service import last_dictation
+    from tuxtalk.service import recording_state as rs
     message = rs.Message(shown="First phrase. Second phrase.", edges=("Notes. ", ""))
     monkeypatch.setattr(rs.state, "last_message", message)
     monkeypatch.setattr(rs.state, "last_inserted_text", "Second phrase.")

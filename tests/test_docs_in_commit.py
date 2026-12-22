@@ -16,7 +16,7 @@ _spec = importlib.util.spec_from_file_location("docs_in_commit", HOOKS / "docs_i
 check = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(check)
 
-APP = "src/tuxtalk/pipeline.py"
+APP = "src/tuxtalk/service/pipeline.py"
 
 
 def test_a_change_to_the_app_without_a_docs_line_is_refused():
@@ -80,7 +80,7 @@ def test_the_hook_runs_the_check():
 
 @pytest.mark.parametrize("line, why", [
     ("Docs:", "names nothing"),
-    ("Docs: pipeline.py", "users don't read"),                       # a code file
+    ("Docs: service/pipeline.py", "users don't read"),                       # a code file
     ("Docs: README.md", "CHANGELOG.md"),                             # no CHANGELOG named
     ("Docs: nonexistent.md", "doesn't change"),                     # not read as "none"
 ])

@@ -188,7 +188,7 @@ class FileEngine:
                                          limit_to=self.limit_to)
             heard = text.language
         else:
-            from tuxtalk.engine import REPETITION_GUARD
+            from tuxtalk.service.engine import REPETITION_GUARD
             options = dict(beam_size=5, vad_filter=False, **REPETITION_GUARD,
                            hotwords=word_spelling.prompt(self.words))
             segments, info = language_limit.whisper_held_to(

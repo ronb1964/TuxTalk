@@ -11,11 +11,11 @@ import types
 import pytest
 from evdev import ecodes
 
-from tuxtalk import delivery, dictation_worker, pipeline, recording, send_countdown
+from tuxtalk.service import delivery, dictation_worker, pipeline, recording, send_countdown
 from tuxtalk.hotkeys import hotkeys
-from tuxtalk import live_settings as live
-from tuxtalk import recording_state as rs
-from tuxtalk.dictation_worker import DictationWorker
+from tuxtalk.service import live_settings as live
+from tuxtalk.service import recording_state as rs
+from tuxtalk.service.dictation_worker import DictationWorker
 from tuxtalk.focused_window import Destination
 
 CHAT = Destination("brave-browser", ("tray", "{5c1d0e2a}"))

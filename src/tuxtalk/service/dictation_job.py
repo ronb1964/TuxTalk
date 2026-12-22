@@ -1,4 +1,4 @@
-"""The data a dictation carries through the pipeline (pipeline.py): its
+"""The data a dictation carries through the pipeline (service/pipeline.py): its
 settings and rules as its work started (Job), and its words shaped for
 typing with what follows them (Words)."""
 from collections.abc import Callable

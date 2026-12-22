@@ -11,8 +11,8 @@ import numpy as np
 import pytest
 
 from tuxtalk.engines import parakeet_bias as pb
-from tuxtalk import live_settings as live
-from tuxtalk import engine
+from tuxtalk.service import live_settings as live
+from tuxtalk.service import engine
 
 # A tiny vocabulary in onnx-asr's form (word start = a plain space).
 VOCAB = {0: " T", 1: "uck", 2: "ux", 3: " talk", 4: "Talk", 5: " on", 6: " Linux",

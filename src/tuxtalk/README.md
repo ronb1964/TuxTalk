@@ -8,11 +8,11 @@ is for.
   (what the GNOME extension calls, with `tray/extension_words.py`, its menu's words
   in the desktop's language, and `dbus_names.py`, the names it is reached
   by), and `tray/menu_window.py` (the menu as a window where there is no tray).
-- **Dictation service:** `app.py`, with `pipeline.py` (audio to text in the
-  window, the data it carries in `dictation_job.py`, and what follows the
-  words in `after_words.py`: the key said after them, the automatic send,
-  carrying on), `recording.py`, `dictation_worker.py`, `service_tick.py`
-  (which takes the requests to start, stop and quit in `service_signals.py`)
+- **Dictation service:** `app.py`, with `service/pipeline.py` (audio to text in the
+  window, the data it carries in `service/dictation_job.py`, and what follows the
+  words in `service/after_words.py`: the key said after them, the automatic send,
+  carrying on), `service/recording.py`, `service/dictation_worker.py`, `service/tick.py`
+  (which takes the requests to start, stop and quit in `service/signals.py`)
   and `service_launcher.py` (the one place that starts and stops it).
 - **Preferences:** `prefs/prefs.py`, with one `prefs_*.py` file per tab or part
   (`prefs/dictation.py`, `prefs/speech.py`, `prefs/audio.py` for Sound,
@@ -33,9 +33,9 @@ is for.
   (`hotkeys/hotkey_test_dialog.py`).
 - **Typing and the virtual keyboard:** `output/virtual_keyboard.py`, with
   `output/keyboard_layout.py` (which keys to press for the layout), `output/keyboard_output.py`
-  (typing and pasting), `delivery.py` (a finished dictation into the window) and
+  (typing and pasting), `service/delivery.py` (a finished dictation into the window) and
   `output/clipboard.py`.
-- **Speech engines:** `engine.py`, with `engines/parakeet_engine.py`, `engines/parakeet_gpu.py`,
+- **Speech engines:** `service/engine.py`, with `engines/parakeet_engine.py`, `engines/parakeet_gpu.py`,
   `engines/parakeet_ultra.py` (the Parakeet download), `engines/whisper_vulkan.py` (the Vulkan
   engine), `engines/model_helper.py` (loading the models, and the windows that download
   them) and `model_download.py` (fetching a model's files).
@@ -67,7 +67,7 @@ is for.
   browser), `message_box.py` (message boxes, and Escape closing a
   window), `floating_note.py` (a question floating over the window you
   type in: the Remember note and the second-language one,
-  `language_offer.py`), `plain_words.py` (a list put as a sentence says it)
+  `service/language_offer.py`), `plain_words.py` (a list put as a sentence says it)
   and `home_paths.py` (a path with the home folder as ~, in a message or a
   command to paste).
 - **Files beside the code:** `package_files.py` (Help's pages, the translations,

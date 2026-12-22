@@ -8,13 +8,13 @@ import re
 import time
 
 from tuxtalk.audio import beeps
-from tuxtalk import (correction_watch, delivery, focused_window, last_dictation, notices,
-                     remember_note, screen_message, vocabulary)
+from tuxtalk.service import correction_watch, delivery, last_dictation, notices, remember_note
+from tuxtalk import focused_window, screen_message, vocabulary
 from tuxtalk.output import keyboard_output, backends as output_backends, virtual_keyboard
 from . import voice_actions
-from tuxtalk import live_settings as live
+from tuxtalk.service import live_settings as live
 from tuxtalk import notify as notify_module
-from tuxtalk import recording_state as rs
+from tuxtalk.service import recording_state as rs
 from tuxtalk.audio.beeps import CANCEL_BEEP, READY_BEEP
 from tuxtalk.i18n import ntr, tr
 from tuxtalk.logger import setup_logger

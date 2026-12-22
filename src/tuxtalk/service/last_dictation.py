@@ -5,7 +5,7 @@ which voice edits and "edit that" work from. The copy is dropped as soon as
 it can't be trusted."""
 import time
 
-from . import focused_window
+from tuxtalk import focused_window
 from . import recording_state as rs
 from tuxtalk.text.normalize import LINE_BREAK
 

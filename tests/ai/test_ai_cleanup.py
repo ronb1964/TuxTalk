@@ -8,7 +8,7 @@ import pytest
 
 from tuxtalk.ai import cleanup as ai
 from tuxtalk.ai import download as ai_download
-from tuxtalk import live_settings as live
+from tuxtalk.service import live_settings as live
 
 
 @pytest.mark.parametrize("sentence,expected", [

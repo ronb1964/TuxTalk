@@ -8,7 +8,7 @@ import types
 
 import pytest
 
-from tuxtalk import engine
+from tuxtalk.service import engine
 
 
 def _cfg(device):

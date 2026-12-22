@@ -13,8 +13,8 @@ import types
 
 import pytest
 
-from tuxtalk import service_tick
-from tuxtalk import live_settings as live
+from tuxtalk.service import tick as service_tick
+from tuxtalk.service import live_settings as live
 
 
 @pytest.fixture

@@ -4,8 +4,8 @@ types `ls -la`, not `Ls -la.`. Chat apps keep full punctuation."""
 import pytest
 
 from tuxtalk import config, window_classes
-from tuxtalk import dictation_text
-from tuxtalk import live_settings as live
+from tuxtalk.service import dictation_text
+from tuxtalk.service import live_settings as live
 from tuxtalk.text.normalize import LINE_BREAK, plain_for_app
 
 

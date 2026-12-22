@@ -15,16 +15,17 @@ import pytest
 from evdev import InputDevice, ecodes
 
 from conftest import KeyEvent
-from tuxtalk import compose_key, noted_keys, send_countdown
+from tuxtalk import compose_key, noted_keys
+from tuxtalk.service import send_countdown
 from tuxtalk.hotkeys import hotkeys
-from tuxtalk import tray_link
+from tuxtalk.service import tray_link
 from tuxtalk.hotkeys import keyboard_grab
-from tuxtalk import recording_state as rs
+from tuxtalk.service import recording_state as rs
 from tuxtalk.hotkeys import keyboard_devices
-from tuxtalk import recording
+from tuxtalk.service import recording
 from tuxtalk.sound import microphones
 from tuxtalk.audio import mic_stream
-from tuxtalk import pipeline
+from tuxtalk.service import pipeline
 
 
 class FakeDevice:

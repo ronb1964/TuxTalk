@@ -7,7 +7,7 @@ import pytest
 from gi.repository import Gtk
 
 from tuxtalk.prefs import stats as prefs_stats
-from tuxtalk import stats
+from tuxtalk.service import stats
 
 
 @pytest.fixture

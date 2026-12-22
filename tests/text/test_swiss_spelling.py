@@ -6,8 +6,8 @@ swaps it in the finished text, so it works the same with every engine.
 import pytest
 
 from tuxtalk import config, language_codes
-from tuxtalk import dictation_text
-from tuxtalk import live_settings as live
+from tuxtalk.service import dictation_text
+from tuxtalk.service import live_settings as live
 from tuxtalk.text.normalize import swiss_spelling
 
 

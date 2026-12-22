@@ -127,7 +127,7 @@ class Settings:
     # "close window", "new tab", "mouse grid"); the name is from when it only opened apps
     open_apps: bool = False
     # TuxTalk Labs: what's been said so far, in a box by the indicator
-    # while dictating (live_text.py)
+    # while dictating (service/live_text.py)
     live_text: bool = False
     # No closing period in terminals and code editors, no starting capital in terminals
     adapt_to_app: bool = True
@@ -197,7 +197,7 @@ class Settings:
     voice_editing: bool = False
     # the AI's model: "auto" (by this computer's memory), "large" or "small" (ai/download.py)
     ai_model: str = "auto"
-    # offer to remember a word corrected by hand in the last dictation (correction_watch.py)
+    # offer to remember a word corrected by hand in the last dictation (service/correction_watch.py)
     offer_to_remember: bool = True
     # toggle recordings stop by themselves when you stop talking (audio/silence.py)
     auto_stop_silence: bool = False
@@ -209,7 +209,7 @@ class Settings:
     chunk_pause_seconds: float = 0.8
     # decide the mark at a pause by hearing both chunks together
     chunk_context_marks: bool = True
-    # count words/dictations/speaking time per day (stats.py; numbers only, never text)
+    # count words/dictations/speaking time per day (service/stats.py; numbers only, never text)
     usage_stats: bool = True
     # put back what the user had copied after pasting a dictation (clipboard.ClipboardKeeper,
     # issue #7)
@@ -226,7 +226,7 @@ class Settings:
     recommend_notice_shown: bool = False
     # the one-time Parakeet Ultra offer was answered (tray/tray.py)
     parakeet_update_offered: bool = False
-    # the one-time question about a second language heard was answered (language_offer.py)
+    # the one-time question about a second language heard was answered (service/language_offer.py)
     two_languages_asked: bool = False
     # the speed check found the processor faster than the graphics chip
     vulkan_slower: bool = False

@@ -1,4 +1,4 @@
-"""What follows a dictation's words (pipeline.py): the key said after them
+"""What follows a dictation's words (service/pipeline.py): the key said after them
 ("press enter", "press tab"), the automatic send's Enter, and how the next
 phrase or dictation carries on from them: a sentence cut off on "and", or
 a Type at pause phrase whose sentence goes on or whose mark waits for the
@@ -7,21 +7,21 @@ from tuxtalk.audio import beeps
 from . import (
     delivery,
     delivery_notices,
-    focused_window,
     notices,
     send_countdown,
     type_at_pause,
 )
+from tuxtalk import focused_window
 from tuxtalk.output import keyboard_output
 from . import live_settings as live
-from . import notify as notify_module
+from tuxtalk import notify as notify_module
 from . import recording_state as rs
 from tuxtalk.audio.beeps import READY_BEEP
 from tuxtalk.text.chunk_text import engine_period
 from .dictation_job import Job, Words
 from tuxtalk.commands.key_commands import auto_send
-from .logger import setup_logger
-from .window_classes import tab_may_send, why_no_automatic_enter
+from tuxtalk.logger import setup_logger
+from tuxtalk.window_classes import tab_may_send, why_no_automatic_enter
 
 logger = setup_logger(__name__)
 

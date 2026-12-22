@@ -16,11 +16,11 @@ Elsewhere the first word carries on small but for I, an acronym and Your Words.
 import pytest
 
 from dictation_jobs import job
-from tuxtalk import after_words, dictation_text, pipeline
+from tuxtalk.service import after_words, dictation_text, pipeline
 from tuxtalk.output import keyboard_output
 from tuxtalk.text import word_cases
-from tuxtalk import live_settings as live
-from tuxtalk import recording_state as rs
+from tuxtalk.service import live_settings as live
+from tuxtalk.service import recording_state as rs
 
 
 def _prep(text, continues=True):

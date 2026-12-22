@@ -12,7 +12,7 @@ too: unlike select and move, it sends no keys to the focused window.
 from . import app_focus, app_launcher, app_match
 from tuxtalk.audio import beeps
 from tuxtalk.output import keyboard_output
-from tuxtalk import notices
+from tuxtalk.service import notices
 from .app_commands import OpenRequest
 from tuxtalk.audio.beeps import READY_BEEP
 from tuxtalk.i18n import tr

@@ -11,8 +11,8 @@ from types import SimpleNamespace
 import pytest
 
 from tuxtalk.engines import model_helper
-from tuxtalk import engine
-from tuxtalk import gtk_loop
+from tuxtalk.service import engine
+from tuxtalk.service import gtk_loop
 
 
 def _settings(model="small", device="cuda"):

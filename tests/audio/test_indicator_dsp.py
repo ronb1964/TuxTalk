@@ -101,8 +101,8 @@ def test_a_48_khz_microphone_lights_the_same_bar_as_16_khz(monkeypatch):
     so on a 48 kHz one a 1 kHz voice lit a bar three times too high. The
     recording builds them for the rate it opens the stream with."""
     from tuxtalk.audio import mic_stream
-    from tuxtalk import recording
-    from tuxtalk import recording_state as rs
+    from tuxtalk.service import recording
+    from tuxtalk.service import recording_state as rs
     monkeypatch.setattr(recording, "spectrum_processor", SpectrumProcessor(bins=20))
     monkeypatch.setattr(mic_stream, "input_samplerate", lambda idx, default: 48000)
 

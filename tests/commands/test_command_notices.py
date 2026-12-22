@@ -6,7 +6,7 @@ import re
 import pytest
 
 from tuxtalk.commands import command_notices
-from tuxtalk import notices
+from tuxtalk.service import notices
 
 NAMES = {"app": "Firefox", "number": 3, "players": "Spotify", "seconds": 10,
          "name": "Save"}

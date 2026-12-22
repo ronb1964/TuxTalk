@@ -16,12 +16,12 @@ import types
 import pytest
 
 from tuxtalk import focused_window
-from tuxtalk import delivery
+from tuxtalk.service import delivery
 from tuxtalk.commands import voice_commands
 from tuxtalk.output import keyboard_layout
 from tuxtalk.output import keyboard_output
-from tuxtalk import live_settings as live
-from tuxtalk import recording_state as rs
+from tuxtalk.service import live_settings as live
+from tuxtalk.service import recording_state as rs
 
 
 class FakeCompleted:

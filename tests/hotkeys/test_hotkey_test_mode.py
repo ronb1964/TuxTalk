@@ -20,10 +20,10 @@ from evdev import ecodes
 from conftest import KeyEvent
 from tuxtalk import app, service_launcher
 from tuxtalk.hotkeys import hotkeys
-from tuxtalk import recording_state as rs
+from tuxtalk.service import recording_state as rs
 from tuxtalk.hotkeys import keyboard_grab
-from tuxtalk import tray_link
-from tuxtalk import recording
+from tuxtalk.service import tray_link
+from tuxtalk.service import recording
 
 
 class FakeConfig:

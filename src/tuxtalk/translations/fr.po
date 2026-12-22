@@ -1431,71 +1431,71 @@ msgstr "Impossible d'installer les bibliothèques CUDA : {error}"
 msgid "CUDA libraries installed successfully!"
 msgstr "Bibliothèques CUDA installées !"
 
-#: delivery.py
+#: service/delivery.py
 msgid "Correction across a pause stopped partway"
 msgstr "La correction après une pause s'est arrêtée en cours de route"
 
-#: delivery.py
+#: service/delivery.py
 msgid "Fitting the mark stopped partway"
 msgstr "L'ajustement du signe s'est arrêté en cours de route"
 
-#: delivery.py
+#: service/delivery.py
 msgid "Check the text before it."
 msgstr "Vérifiez le texte qui précède."
 
-#: delivery_notices.py
+#: service/delivery_notices.py
 msgid "TuxTalk doesn't type into password fields"
 msgstr "TuxTalk ne tape pas dans les champs de mot de passe"
 
-#: delivery_notices.py
+#: service/delivery_notices.py
 msgid "Not typed into a password field"
 msgstr "Pas tapé dans un champ de mot de passe"
 
-#: delivery_notices.py
+#: service/delivery_notices.py
 msgid "TuxTalk doesn't type into password fields, so it stopped there. Type the password on the keyboard."
 msgstr "TuxTalk ne tape pas dans les champs de mot de passe, il s'est donc arrêté là. Tapez le mot de passe au clavier."
 
-#: delivery_notices.py
+#: service/delivery_notices.py
 msgid "Couldn't type the dictation"
 msgstr "Impossible de taper la dictée"
 
-#: delivery_notices.py
+#: service/delivery_notices.py
 msgid "Only part of the dictation was typed"
 msgstr "Seule une partie de la dictée a été tapée"
 
-#: delivery_notices.py
+#: service/delivery_notices.py
 msgid "Typing stopped: a dictation key stayed down"
 msgstr "Frappe arrêtée : une touche de dictée est restée enfoncée"
 
-#: delivery_notices.py
+#: service/delivery_notices.py
 msgid "Not typed: the window changed while waiting"
 msgstr "Pas tapé : la fenêtre a changé pendant l'attente"
 
-#: delivery_notices.py
+#: service/delivery_notices.py
 msgid "It's saved in Recent Dictations in the TuxTalk menu: click it to copy, then paste with Ctrl+V."
 msgstr "Elle est enregistrée dans Dictées récentes, dans le menu de TuxTalk : cliquez dessus pour la copier, puis collez avec Ctrl+V."
 
-#: delivery_notices.py
+#: service/delivery_notices.py
 msgid "The whole text is saved in Recent Dictations in the TuxTalk menu: click it to copy, then paste with Ctrl+V."
 msgstr "Le texte entier est enregistré dans Dictées récentes, dans le menu de TuxTalk : cliquez dessus pour le copier, puis collez avec Ctrl+V."
 
-#: delivery_notices.py
+#: service/delivery_notices.py
 #, python-brace-format
 msgid "Right Ctrl or Right Alt read as held down for {seconds} second, and the text would have gone in as shortcuts. It's saved in Recent Dictations in the TuxTalk menu: click it to copy, then paste with Ctrl+V."
 msgid_plural "Right Ctrl or Right Alt read as held down for {seconds} seconds, and the text would have gone in as shortcuts. It's saved in Recent Dictations in the TuxTalk menu: click it to copy, then paste with Ctrl+V."
 msgstr[0] "Ctrl droit ou Alt droit semblait enfoncé depuis {seconds} seconde, et le texte serait parti en raccourcis. Il est enregistré dans Dictées récentes, dans le menu de TuxTalk : cliquez dessus pour le copier, puis collez avec Ctrl+V."
 msgstr[1] "Ctrl droit ou Alt droit semblait enfoncé depuis {seconds} secondes, et le texte serait parti en raccourcis. Il est enregistré dans Dictées récentes, dans le menu de TuxTalk : cliquez dessus pour le copier, puis collez avec Ctrl+V."
 
-#: delivery_notices.py
+#: service/delivery_notices.py
 msgid "Another window or a password field took the focus while TuxTalk waited for Right Ctrl or Right Alt to come up. The text is saved in Recent Dictations in the TuxTalk menu: click it to copy, then paste with Ctrl+V."
 msgstr "Une autre fenêtre ou un champ de mot de passe a pris le focus pendant que TuxTalk attendait que Ctrl droit ou Alt droit soit relâché. Le texte est enregistré dans Dictées récentes, dans le menu de TuxTalk : cliquez dessus pour le copier, puis collez avec Ctrl+V."
 
-#: delivery_notices.py
+#: service/delivery_notices.py
 #, python-brace-format
 msgid "{key} not pressed: a dictation key stayed down"
 msgstr "{key} non appuyée : une touche de dictée est restée enfoncée"
 
-#: delivery_notices.py
+#: service/delivery_notices.py
 #, python-brace-format
 msgid "Right Ctrl or Right Alt read as held down for {seconds} second, and {key} would have gone in as a shortcut. The text is in the box: press {key} yourself when you're ready."
 msgid_plural "Right Ctrl or Right Alt read as held down for {seconds} seconds, and {key} would have gone in as a shortcut. The text is in the box: press {key} yourself when you're ready."
@@ -1680,7 +1680,7 @@ msgstr "{name} ne peut pas être arrêté"
 msgid "Waiting to start..."
 msgstr "En attente de démarrage..."
 
-#: download_progress_dialog.py recording.py
+#: download_progress_dialog.py service/recording.py
 msgid "Cancelled"
 msgstr "Annulé"
 
@@ -2013,88 +2013,88 @@ msgstr "Ton inchangé, tapé tel que dit"
 msgid "Tone not changed, your text kept"
 msgstr "Ton inchangé, votre texte gardé"
 
-#: engine.py
+#: service/engine.py
 msgid "The speech model wouldn't load"
 msgstr "Le modèle vocal n'a pas pu se charger"
 
-#: engine.py
+#: service/engine.py
 msgid "Choose Restart Service in the TuxTalk menu, or pick a model in Preferences."
 msgstr "Choisissez Redémarrer le service dans le menu de TuxTalk, ou choisissez un modèle dans les Préférences."
 
-#: engine.py
+#: service/engine.py
 msgid "Large-v3 needs CUDA, which the speech library installed here can't use. With a graphics card, pick Vulkan as the Device in Preferences → Dictation → Change model or device to use Large-v3."
 msgstr "Large-v3 a besoin de CUDA, que la bibliothèque vocale installée ici ne peut pas utiliser. Avec une carte graphique, choisissez Vulkan comme Appareil dans Préférences → Dictée → Changer de modèle ou d'appareil pour utiliser Large-v3."
 
-#: engine.py
+#: service/engine.py
 msgid "Large-v3 needs the CUDA files, which aren't installed. Pick CUDA as the Device in Preferences → Dictation → Change model or device to download them and use Large-v3 again."
 msgstr "Large-v3 a besoin des fichiers CUDA, qui ne sont pas installés. Choisissez CUDA comme Appareil dans Préférences → Dictée → Changer de modèle ou d'appareil pour les télécharger et utiliser de nouveau Large-v3."
 
-#: engine.py
+#: service/engine.py
 msgid "Using Medium instead of Large-v3"
 msgstr "Medium utilisé à la place de Large-v3"
 
-#: engine.py first_run/setup.py
+#: service/engine.py first_run/setup.py
 #, python-brace-format
 msgid "Using {model} for now"
 msgstr "{model} utilisé pour l'instant"
 
-#: engine.py
+#: service/engine.py
 #, python-brace-format
 msgid "{model} is downloaded but wouldn't load. TuxTalk tries it again the next time dictation starts."
 msgstr "{model} est téléchargé mais n'a pas pu se charger. TuxTalk réessaie au prochain démarrage de la dictée."
 
-#: engine.py
+#: service/engine.py
 #, python-brace-format
 msgid "{model} wasn't downloaded. You can choose it again in Preferences."
 msgstr "{model} n'a pas été téléchargé. Vous pouvez le choisir de nouveau dans les Préférences."
 
-#: engine.py
+#: service/engine.py
 msgid "Couldn't use the graphics card"
 msgstr "Impossible d'utiliser la carte graphique"
 
-#: engine.py
+#: service/engine.py
 msgid "TuxTalk is using the processor for now. Choose the device again in Preferences to set it up."
 msgstr "TuxTalk utilise le processeur pour l'instant. Choisissez de nouveau l'appareil dans les Préférences pour le configurer."
 
-#: engine.py
+#: service/engine.py
 msgid "Couldn't run Parakeet on the graphics card"
 msgstr "Impossible de faire tourner Parakeet sur la carte graphique"
 
-#: engine.py
+#: service/engine.py
 msgid "The CUDA files are missing"
 msgstr "Les fichiers CUDA sont manquants"
 
-#: engine.py
+#: service/engine.py
 msgid "TuxTalk is using the processor for now. Pick CUDA as the Device in Preferences → Dictation → Change model or device to download them again."
 msgstr "TuxTalk utilise le processeur pour l'instant. Choisissez CUDA comme Appareil dans Préférences → Dictée → Changer de modèle ou d'appareil pour les télécharger de nouveau."
 
-#: engine.py
+#: service/engine.py
 #, python-brace-format
 msgid "{card} is out of memory"
 msgstr "{card} n'a plus de mémoire"
 
-#: engine.py
+#: service/engine.py
 msgid "The NVIDIA graphics card is out of memory"
 msgstr "La carte graphique NVIDIA n'a plus de mémoire"
 
-#: engine.py
+#: service/engine.py
 msgid "TuxTalk is using the processor for now. Close what else uses the card (a game, another AI model), then choose Restart Service in the TuxTalk menu. If nothing else uses it, pick a smaller model in Preferences."
 msgstr "TuxTalk utilise le processeur pour l'instant. Fermez ce qui utilise aussi la carte (un jeu, un autre modèle d'IA), puis choisissez Redémarrer le service dans le menu de TuxTalk. Si rien d'autre ne l'utilise, choisissez un modèle plus petit dans les Préférences."
 
-#: engine.py
+#: service/engine.py
 msgid "Couldn't use the NVIDIA graphics card"
 msgstr "Impossible d'utiliser la carte graphique NVIDIA"
 
-#: engine.py
+#: service/engine.py
 msgid "TuxTalk switched to the processor. Choose the device again in Preferences to try the graphics card."
 msgstr "TuxTalk est passé au processeur. Choisissez de nouveau l'appareil dans les Préférences pour essayer la carte graphique."
 
-#: engine.py
+#: service/engine.py
 #, python-brace-format
 msgid "Couldn't use {card}"
 msgstr "Impossible d'utiliser {card}"
 
-#: engine.py
+#: service/engine.py
 msgid "TuxTalk switched to the processor. Choose the device again in Preferences, with another graphics card or Automatic."
 msgstr "TuxTalk est passé au processeur. Choisissez de nouveau l'appareil dans les Préférences, avec une autre carte graphique ou Automatique."
 
@@ -2340,7 +2340,7 @@ msgstr "Aucune dictée pour l'instant"
 msgid "Click one to copy it, then press Ctrl+V"
 msgstr "Cliquez sur une dictée pour la copier, puis appuyez sur Ctrl+V"
 
-#: tray/extension_words.py history.py
+#: tray/extension_words.py service/history.py
 #, python-brace-format
 msgid "{hotkey} types the newest one again"
 msgstr "{hotkey} retape la plus récente"
@@ -2402,7 +2402,7 @@ msgstr "TuxTalk, dictée désactivée"
 msgid "TuxTalk, dictation on"
 msgstr "TuxTalk, dictée activée"
 
-#: failed_dictations.py
+#: service/failed_dictations.py
 msgid "What you said is kept: TuxTalk tries it again when it can, and its words go into Recent Dictations, in the TuxTalk menu."
 msgstr "Ce que vous avez dit est conservé : TuxTalk réessaie dès qu'il le peut, et les mots vont dans Dictées récentes, dans le menu de TuxTalk."
 
@@ -3108,11 +3108,11 @@ msgstr "(nouvelle ligne)"
 msgid "(new paragraph)"
 msgstr "(nouveau paragraphe)"
 
-#: history.py
+#: service/history.py
 msgid "Recent Dictations not cleared"
 msgstr "Dictées récentes non effacées"
 
-#: history.py
+#: service/history.py
 msgid "TuxTalk couldn't delete the list. Try Clear History again."
 msgstr "TuxTalk n'a pas pu supprimer la liste. Réessayez Effacer l'historique."
 
@@ -3285,7 +3285,7 @@ msgstr "Cette touche ne peut pas servir à la dictée. Choisissez F1 à F24, Ctr
 msgid "{key} is already your other hotkey. Pick a different key."
 msgstr "{key} est déjà votre autre raccourci. Choisissez une autre touche."
 
-#: hotkeys/hotkeys.py recording.py
+#: hotkeys/hotkeys.py service/recording.py
 msgid "Cancelled by ESC"
 msgstr "Annulé par Échap"
 
@@ -3312,47 +3312,47 @@ msgstr "Toutes les langues"
 msgid "{languages} and {count} more"
 msgstr "{languages} et {count} de plus"
 
-#: language_offer.py
+#: service/language_offer.py
 #, python-brace-format
 msgid "Do you dictate in {first} and {second}?"
 msgstr "Dictez-vous en {first} et en {second} ?"
 
-#: language_offer.py
+#: service/language_offer.py
 msgid "Couldn't save your answer"
 msgstr "Impossible d'enregistrer votre réponse"
 
-#: language_offer.py
+#: service/language_offer.py
 msgid "Couldn't save your languages"
 msgstr "Impossible d'enregistrer vos langues"
 
-#: language_offer.py
+#: service/language_offer.py
 #, python-brace-format
 msgid "Now listening for {first} and {second}"
 msgstr "Langues écoutées : {first} et {second}"
 
-#: language_offer.py
+#: service/language_offer.py
 #, python-brace-format
 msgid "Do you dictate in {language} too?"
 msgstr "Dictez-vous aussi en {language} ?"
 
-#: language_offer.py
+#: service/language_offer.py
 #, python-brace-format
 msgid "To have TuxTalk listen for {first} and {second}, pick Two or more languages under I speak in Preferences → Dictation → Language."
 msgstr "Pour que TuxTalk écoute {first} et {second}, choisissez Deux langues ou plus sous Je parle dans Préférences → Dictée → Langue."
 
-#: language_offer.py
+#: service/language_offer.py
 msgid "TuxTalk then listens for either one."
 msgstr "TuxTalk écoute alors l'une ou l'autre."
 
-#: language_offer.py
+#: service/language_offer.py
 msgid "Or set it under I speak in Preferences → Dictation → Language."
 msgstr "Ou réglez-le sous Je parle dans Préférences → Dictée → Langue."
 
-#: language_offer.py remember_note.py
+#: service/language_offer.py service/remember_note.py
 msgid "No"
 msgstr "Non"
 
-#: language_offer.py
+#: service/language_offer.py
 msgid "Yes, use both"
 msgstr "Oui, les deux"
 
@@ -3496,23 +3496,23 @@ msgstr "Grec"
 msgid "Maltese"
 msgstr "Maltais"
 
-#: live_settings.py prefs/text.py
+#: service/live_settings.py prefs/text.py
 msgid "the hotkey"
 msgstr "le raccourci"
 
-#: live_text.py
+#: service/live_text.py
 msgid "Live text is off: your speech model runs on the processor. Your text is still typed."
 msgstr "La zone des mots est désactivée : votre modèle vocal tourne sur le processeur. Votre texte est quand même écrit."
 
-#: live_text.py
+#: service/live_text.py
 msgid "Live text is off for now: your graphics chip is too slow for it. Your text is still typed."
 msgstr "La zone des mots est désactivée pour l'instant : votre puce graphique est trop lente pour elle. Votre texte est quand même écrit."
 
-#: live_text.py
+#: service/live_text.py
 msgid "Live text can't show here: its box needs XWayland, which TuxTalk can't reach on this desktop. Your text is still typed."
 msgstr "La zone des mots ne peut pas s'afficher ici : elle a besoin de XWayland, que TuxTalk ne peut pas atteindre sur ce bureau. Votre texte est quand même écrit."
 
-#: live_text.py
+#: service/live_text.py
 msgid "Live text"
 msgstr "Zone des mots"
 
@@ -3743,80 +3743,80 @@ msgstr ""
 "\n"
 "Vérifiez votre connexion Internet et réessayez."
 
-#: notices.py
+#: service/notices.py
 msgid "No sound from the microphone"
 msgstr "Aucun son du micro"
 
-#: notices.py
+#: service/notices.py
 msgid "TuxTalk heard only silence. If you spoke, check that the microphone isn't muted or unplugged, and that the right one is picked in Preferences → Sound."
 msgstr "TuxTalk n'a entendu que du silence. Si vous avez parlé, vérifiez que le micro n'est ni coupé ni débranché, et que le bon est choisi dans Préférences → Son."
 
-#: notices.py
+#: service/notices.py
 msgid "TuxTalk can't read your keyboard"
 msgstr "TuxTalk ne peut pas lire votre clavier"
 
-#: notices.py
+#: service/notices.py
 msgid "Microphone isn't answering"
 msgstr "Le micro ne répond pas"
 
-#: notices.py
+#: service/notices.py
 msgid "Audio system stopped answering"
 msgstr "Le système audio ne répond plus"
 
-#: notices.py
+#: service/notices.py
 msgid "It sends no sound. If it's plugged in, unplug it and plug it back in."
 msgstr "Il n'envoie aucun son. S'il est branché, débranchez-le et rebranchez-le."
 
-#: notices.py
+#: service/notices.py
 msgid "Restarting the dictation service. Try again in a moment."
 msgstr "Redémarrage du service de dictée. Réessayez dans un instant."
 
-#: notices.py
+#: service/notices.py
 msgid "Quit TuxTalk and start it again."
 msgstr "Quittez TuxTalk et relancez-le."
 
-#: notices.py
+#: service/notices.py
 #, python-brace-format
 msgid "{key} won't start dictation"
 msgstr "{key} ne lancera pas la dictée"
 
-#: notices.py
+#: service/notices.py
 msgid "Preferences, Dictation."
 msgstr "Préférences, Dictée."
 
-#: notices.py
+#: service/notices.py
 msgid "A TuxTalk shortcut is off"
 msgstr "Un raccourci de TuxTalk est désactivé"
 
-#: notices.py
+#: service/notices.py
 #, python-brace-format
 msgid "The hotkey helper watches {count} key combination at most, your dictation keys included. Give dictation a single key, or turn a shortcut off, in Preferences → Dictation."
 msgid_plural "The hotkey helper watches {count} key combinations at most, your dictation keys included. Give dictation a single key, or turn a shortcut off, in Preferences → Dictation."
 msgstr[0] "L'assistant de raccourcis surveille au plus {count} combinaison de touches, vos touches de dictée comprises. Donnez une seule touche à la dictée, ou désactivez un raccourci, dans Préférences → Dictée."
 msgstr[1] "L'assistant de raccourcis surveille au plus {count} combinaisons de touches, vos touches de dictée comprises. Donnez une seule touche à la dictée, ou désactivez un raccourci, dans Préférences → Dictée."
 
-#: notices.py
+#: service/notices.py
 #, python-brace-format
 msgid "{old} didn't respond, so TuxTalk is recording from {new} instead. Unplugging the microphone and plugging it back in usually fixes this."
 msgstr "{old} n'a pas répondu, TuxTalk enregistre donc depuis {new}. Débrancher le micro et le rebrancher règle souvent cela."
 
-#: notices.py
+#: service/notices.py
 msgid "Your microphone"
 msgstr "Votre micro"
 
-#: notices.py
+#: service/notices.py
 msgid "another input"
 msgstr "une autre entrée"
 
-#: notices.py
+#: service/notices.py
 msgid "Recording from another microphone"
 msgstr "Enregistrement depuis un autre micro"
 
-#: notices.py
+#: service/notices.py
 msgid "The dictation is saved in Recent Dictations in the TuxTalk menu: click it to copy, then paste with Ctrl+V."
 msgstr "La dictée est enregistrée dans Dictées récentes, dans le menu de TuxTalk : cliquez dessus pour la copier, puis collez avec Ctrl+V."
 
-#: notices.py
+#: service/notices.py
 #, python-brace-format
 msgid "Or press {key} to type it again where your cursor is."
 msgstr "Ou appuyez sur {key} pour la retaper là où est votre curseur."
@@ -3879,43 +3879,43 @@ msgstr "Parakeet a cessé de marcher sur la carte graphique. Choisissez Redémar
 msgid "Downloading Parakeet..."
 msgstr "Téléchargement de Parakeet..."
 
-#: pipeline.py
+#: service/pipeline.py
 msgid "Transcription failed"
 msgstr "La transcription a échoué"
 
-#: pipeline.py
+#: service/pipeline.py
 msgid "A dictation TuxTalk kept is deleted"
 msgstr "Une dictée conservée par TuxTalk a été supprimée"
 
-#: pipeline.py
+#: service/pipeline.py
 msgid "It still couldn't be turned into text when it was tried again. Please say it again."
 msgstr "Elle n'a toujours pas pu être transformée en texte au nouvel essai. Veuillez la redire."
 
-#: pipeline.py
+#: service/pipeline.py
 msgid "Nothing to keep from a dictation TuxTalk kept"
 msgstr "Rien à garder d'une dictée conservée par TuxTalk"
 
-#: pipeline.py
+#: service/pipeline.py
 msgid "It was heard again and left no words for Recent Dictations, so it's deleted."
 msgstr "Elle a été réécoutée sans laisser de mots pour Dictées récentes, elle est donc supprimée."
 
-#: pipeline.py
+#: service/pipeline.py
 msgid "What you said is in Recent Dictations"
 msgstr "Ce que vous avez dit est dans Dictées récentes"
 
-#: pipeline.py
+#: service/pipeline.py
 msgid "It couldn't be transcribed before; now it was. Click it in the TuxTalk menu's Recent Dictations to copy it."
 msgstr "Elle n'avait pas pu être transcrite ; c'est fait. Cliquez dessus dans Dictées récentes, dans le menu de TuxTalk, pour la copier."
 
-#: pipeline.py
+#: service/pipeline.py
 msgid "A correction wasn't typed"
 msgstr "Une correction n'a pas été saisie"
 
-#: pipeline.py
+#: service/pipeline.py
 msgid "The phrase before it was taken back. Check the text."
 msgstr "La phrase précédente a été retirée. Vérifiez le texte."
 
-#: pipeline.py
+#: service/pipeline.py
 msgid "Transcribed"
 msgstr "Transcrit"
 
@@ -8233,60 +8233,60 @@ msgstr "Votre ordinateur : une carte NVIDIA, mais Vulkan n'y fonctionne pas, do
 msgid "Your computer: no graphics chip TuxTalk can use, so the processor column applies here."
 msgstr "Votre ordinateur : aucune puce graphique que TuxTalk puisse utiliser, donc la colonne processeur s'applique ici."
 
-#: recording.py
+#: service/recording.py
 msgid "Microphone unavailable"
 msgstr "Microphone indisponible"
 
-#: recording.py
+#: service/recording.py
 msgid "Check that no other app is using it."
 msgstr "Vérifiez qu'aucune autre application ne l'utilise."
 
-#: recording.py
+#: service/recording.py
 msgid "Recording… speak now"
 msgstr "Enregistrement… parlez maintenant"
 
-#: recording.py
+#: service/recording.py
 msgid "Nothing heard, so nothing was typed"
 msgstr "Rien entendu, donc rien n'a été saisi"
 
-#: recording.py
+#: service/recording.py
 #, python-brace-format
 msgid "Cancelled (held {ms} ms)"
 msgstr "Annulé (touche tenue {ms} ms)"
 
-#: remember_note.py
+#: service/remember_note.py
 #, python-brace-format
 msgid "Remember “{meant}” when you say “{heard}”?"
 msgstr "Retenir « {meant} » quand vous dites « {heard} » ?"
 
-#: remember_note.py
+#: service/remember_note.py
 #, python-brace-format
 msgid "Remember {fixes}?"
 msgstr "Retenir {fixes} ?"
 
-#: remember_note.py
+#: service/remember_note.py
 #, python-brace-format
 msgid "“{meant}” for “{heard}”"
 msgstr "« {meant} » pour « {heard} »"
 
-#: remember_note.py
+#: service/remember_note.py
 msgid "or say „merk dir das“"
 msgstr "ou dites « merk dir das »"
 
-#: remember_note.py
+#: service/remember_note.py
 msgid "or say “remember that”"
 msgstr "ou dites « remember that »"
 
-#: remember_note.py
+#: service/remember_note.py
 msgid "Couldn't remember that word"
 msgstr "Impossible de retenir ce mot"
 
-#: remember_note.py
+#: service/remember_note.py
 #, python-brace-format
 msgid "Remembered: {words}"
 msgstr "Retenu : {words}"
 
-#: remember_note.py
+#: service/remember_note.py
 msgid "Remember"
 msgstr "Retenir"
 
@@ -8377,137 +8377,137 @@ msgstr "Ajoute votre utilisateur au groupe « input »"
 msgid "TuxTalk's hotkey helper can't run here ({why}), so TuxTalk uses the 'input' group instead. That lets programs you run read the keyboard, which is how most Linux key tools work."
 msgstr "L'assistant de raccourcis de TuxTalk ne peut pas fonctionner ici ({why}), TuxTalk utilise donc le groupe « input » à la place. Cela permet aux programmes que vous lancez de lire le clavier, comme le font la plupart des outils de touches sous Linux."
 
-#: send_countdown.py
+#: service/send_countdown.py
 msgid "Not sent. Press Enter when you're ready."
 msgstr "Pas envoyé. Appuyez sur Entrée quand vous êtes prêt."
 
-#: send_countdown.py
+#: service/send_countdown.py
 msgid "Not sent: you switched windows."
 msgstr "Pas envoyé : vous avez changé de fenêtre."
 
-#: send_countdown.py
+#: service/send_countdown.py
 msgid "Not sent: the focus moved while the words went in."
 msgstr "Pas envoyé : le focus a changé pendant que les mots s'écrivaient."
 
-#: send_countdown.py
+#: service/send_countdown.py
 msgid "Not sent: the cursor is in a password field."
 msgstr "Pas envoyé : le curseur est dans un champ de mot de passe."
 
-#: send_countdown.py
+#: service/send_countdown.py
 msgid "Not sent: TuxTalk can't tell which window has the focus. Press Enter when you're ready."
 msgstr "Pas envoyé : TuxTalk ne sait pas quelle fenêtre a le focus. Appuyez sur Entrée quand vous êtes prêt."
 
-#: send_countdown.py
+#: service/send_countdown.py
 msgid "Not sent: a TuxTalk window has the focus."
 msgstr "Pas envoyé : une fenêtre de TuxTalk a le focus."
 
-#: send_countdown.py
+#: service/send_countdown.py
 msgid "Not sent: part of the message didn't go in."
 msgstr "Pas envoyé : une partie du message ne s'est pas écrite."
 
-#: send_countdown.py
+#: service/send_countdown.py
 msgid "Not sent: you pressed Esc."
 msgstr "Pas envoyé : vous avez appuyé sur Échap."
 
-#: send_countdown.py
+#: service/send_countdown.py
 msgid "Not sent: some of the sound was lost, so a word may be missing."
 msgstr "Pas envoyé : une partie du son s'est perdue, il manque peut-être un mot."
 
-#: send_countdown.py
+#: service/send_countdown.py
 msgid "another window has the focus now"
 msgstr "une autre fenêtre a maintenant le focus"
 
-#: send_countdown.py
+#: service/send_countdown.py
 msgid "the focus moved while the words were delivered"
 msgstr "le focus a changé pendant l'écriture des mots"
 
-#: send_countdown.py
+#: service/send_countdown.py
 msgid "a password field has the focus now"
 msgstr "un champ de mot de passe a maintenant le focus"
 
-#: send_countdown.py
+#: service/send_countdown.py
 msgid "a TuxTalk window has the focus"
 msgstr "une fenêtre de TuxTalk a le focus"
 
-#: send_countdown.py
+#: service/send_countdown.py
 msgid "part of the message didn't go in"
 msgstr "une partie du message ne s'est pas écrite"
 
-#: send_countdown.py
+#: service/send_countdown.py
 msgid "Esc cancelled the dictation"
 msgstr "Échap a annulé la dictée"
 
-#: send_countdown.py
+#: service/send_countdown.py
 msgid "some of the recording's audio was dropped"
 msgstr "une partie du son de l'enregistrement s'est perdue"
 
-#: send_countdown.py
+#: service/send_countdown.py
 msgid "other keys went out while it was checked"
 msgstr "d'autres touches sont parties pendant la vérification"
 
-#: send_countdown.py
+#: service/send_countdown.py
 msgid "which window has the focus isn't known"
 msgstr "on ne sait pas quelle fenêtre a le focus"
 
-#: send_countdown.py
+#: service/send_countdown.py
 msgid "a dictation key stayed down, or the key couldn't be pressed"
 msgstr "une touche de dictée est restée enfoncée, ou la touche n'a pas pu être pressée"
 
-#: send_countdown.py
+#: service/send_countdown.py
 msgid "Not sent"
 msgstr "Pas envoyé"
 
-#: send_countdown.py
+#: service/send_countdown.py
 #, python-brace-format
 msgid "{key} not pressed"
 msgstr "Touche {key} non pressée"
 
-#: send_countdown.py
+#: service/send_countdown.py
 #, python-brace-format
 msgid "{key} not pressed: {why}."
 msgstr "Touche {key} non pressée : {why}."
 
-#: send_countdown.py
+#: service/send_countdown.py
 #, python-brace-format
 msgid "The text is still in the box. Press {key} yourself when you're ready."
 msgstr "Le texte est toujours dans le champ. Appuyez vous-même sur {key} quand vous êtes prêt."
 
-#: send_countdown.py
+#: service/send_countdown.py
 msgid "TuxTalk can't tell which window has the focus here, so it doesn't press Enter by itself. Press Enter yourself, or end with “press enter”."
 msgstr "TuxTalk ne sait pas ici quelle fenêtre a le focus, donc il n'appuie pas sur Entrée tout seul. Appuyez vous-même sur Entrée, ou terminez par « press enter »."
 
-#: send_countdown.py
+#: service/send_countdown.py
 #, python-brace-format
 msgid "Sending in {seconds} s. Tap {key} to hold it."
 msgstr "Envoi dans {seconds} s. Touchez {key} pour le retenir."
 
-#: send_countdown.py
+#: service/send_countdown.py
 msgid "Not sent: you held it"
 msgstr "Pas envoyé : vous l'avez retenu"
 
-#: send_countdown.py
+#: service/send_countdown.py
 msgid "The text is still in the box. Press Enter when you're ready."
 msgstr "Le texte est toujours dans le champ. Appuyez sur Entrée quand vous êtes prêt."
 
-#: send_countdown.py
+#: service/send_countdown.py
 #, python-brace-format
 msgid "Not sent: it ended on “{word}”"
 msgstr "Pas envoyé : il se terminait par « {word} »"
 
-#: send_countdown.py
+#: service/send_countdown.py
 msgid "The text is still in the box. Press Enter when you're ready, or go on dictating: the next dictation carries the sentence on."
 msgstr "Le texte est toujours dans le champ. Appuyez sur Entrée quand vous êtes prêt, ou continuez à dicter : la dictée suivante poursuit la phrase."
 
-#: send_countdown.py
+#: service/send_countdown.py
 #, python-brace-format
 msgid "Not sent: it ended on “{word}”. Press Enter when you're ready."
 msgstr "Pas envoyé : il se terminait par « {word} ». Appuyez sur Entrée quand vous êtes prêt."
 
-#: service_tick.py
+#: service/tick.py
 msgid "A dictation wasn't typed"
 msgstr "Une dictée n'a pas été saisie"
 
-#: service_tick.py
+#: service/tick.py
 msgid "TuxTalk was quitting and couldn't finish it in time. Say it again once TuxTalk is back."
 msgstr "TuxTalk se fermait et n'a pas pu la terminer à temps. Redites-la quand TuxTalk sera de retour."
 
@@ -8943,21 +8943,21 @@ msgstr "Même appli, nouveau nom. Vos réglages, modèles, extraits et statistiq
 msgid "Why the change: another company owns the name TalkType for dictation software."
 msgstr "Pourquoi ce changement : une autre société possède le nom TalkType pour les logiciels de dictée."
 
-#: stats.py
+#: service/stats.py
 msgid "under a minute"
 msgstr "moins d'une minute"
 
-#: stats.py
+#: service/stats.py
 #, python-brace-format
 msgid "{minutes} min"
 msgstr "{minutes} min"
 
-#: stats.py
+#: service/stats.py
 #, python-brace-format
 msgid "{hours} hr"
 msgstr "{hours} h"
 
-#: stats.py
+#: service/stats.py
 #, python-brace-format
 msgid "{hours} hr {minutes} min"
 msgstr "{hours} h {minutes} min"

@@ -1,4 +1,4 @@
-"""The service's GTK code runs on GTK's own thread (gtk_loop.py): the
+"""The service's GTK code runs on GTK's own thread (service/gtk_loop.py): the
 recording indicator and the stand-in D-Bus service were made on the main
 thread and then run by Gtk.main() on another (CODE_HEALTH task 17).
 
@@ -10,7 +10,7 @@ import time
 
 import pytest
 
-from tuxtalk import gtk_loop
+from tuxtalk.service import gtk_loop
 
 
 @pytest.fixture

@@ -13,8 +13,8 @@ can happen:
 import pytest
 
 from tuxtalk.text import custom_commands
-from tuxtalk import dictation_text
-from tuxtalk import live_settings as live
+from tuxtalk.service import dictation_text
+from tuxtalk.service import live_settings as live
 
 
 @pytest.fixture

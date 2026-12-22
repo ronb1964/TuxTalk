@@ -7,11 +7,11 @@ import gzip
 import pytest
 
 from dictation_jobs import job
-from tuxtalk import live_settings as live
-from tuxtalk import pipeline
+from tuxtalk.service import live_settings as live
+from tuxtalk.service import pipeline
 from tuxtalk.text import word_cases
 from tuxtalk.config import Settings
-from tuxtalk.dictation_text import prepare_text
+from tuxtalk.service.dictation_text import prepare_text
 
 
 @pytest.fixture(autouse=True)

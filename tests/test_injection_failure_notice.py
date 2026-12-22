@@ -15,13 +15,13 @@ import numpy as np
 import pytest
 
 from tuxtalk import focused_window
-from tuxtalk import pipeline
-from tuxtalk import recording_state as rs
-from tuxtalk import delivery
-from tuxtalk import engine
-from tuxtalk import live_settings as live
+from tuxtalk.service import pipeline
+from tuxtalk.service import recording_state as rs
+from tuxtalk.service import delivery
+from tuxtalk.service import engine
+from tuxtalk.service import live_settings as live
 from tuxtalk.output import keyboard_output
-from tuxtalk import dictation_text
+from tuxtalk.service import dictation_text
 from tuxtalk.audio.beeps import CANCEL_BEEP, READY_BEEP
 
 MARKER = "\xa7SHIFT_ENTER\xa7"
@@ -101,7 +101,7 @@ def dictation(monkeypatch):
     monkeypatch.setattr(dictation_text, "prepare_text", lambda raw, *a, **k: "Hello there. ")
     monkeypatch.setattr("tuxtalk.notify.notify", lambda title, body: notes.append(f"{title}\n{body}"))
     monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda enabled, *tone, **k: enabled and beeps.append(tone))
-    monkeypatch.setattr("tuxtalk.history.add_entry", lambda text: None)
+    monkeypatch.setattr("tuxtalk.service.history.add_entry", lambda text: None)
     monkeypatch.setattr(live, "usage_stats", False, raising=False)
 
     def run(outcome, beeps_on=True, notify_on=False):

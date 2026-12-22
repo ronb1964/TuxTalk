@@ -18,7 +18,7 @@ from gi.repository import Gtk, Gdk, GLib
 
 from . import vocabulary
 from .config import ConfigNotLoadedError
-from .history import get_entries, preview
+from tuxtalk.service.history import get_entries, preview
 from .i18n import tr
 from .logger import setup_logger
 from .message_box import close_on_escape, show_message
@@ -540,7 +540,7 @@ def main(argv=None):
         # layout) long before the window closes. The service sets the user's
         # typing speed in its own main(); this process has to read it.
         from tuxtalk.output import keyboard_output, virtual_keyboard
-        from . import live_settings as live
+        from tuxtalk.service import live_settings as live
         from .config import load_config
         cfg = load_config()
         keyboard_output.key_delay_ms = cfg.key_delay

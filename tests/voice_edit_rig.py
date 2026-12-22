@@ -1,9 +1,9 @@
 """The world around a voice edit, faked, for the voice editing tests
 (commands/test_voice_editing.py, test_spoken_edit.py)."""
 from tuxtalk.output import clipboard as cb
-from tuxtalk import delivery, history
-from tuxtalk import engine as speech_engine
-from tuxtalk import live_settings as live
+from tuxtalk.service import delivery, history
+from tuxtalk.service import engine as speech_engine
+from tuxtalk.service import live_settings as live
 
 
 def fake_edit_world(monkeypatch):

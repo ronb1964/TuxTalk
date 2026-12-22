@@ -14,11 +14,11 @@ from . import gtk_loop, tray_link
 from tuxtalk.audio import silence
 from tuxtalk.text import hallucinations, word_spelling
 from . import live_settings as live
-from . import notify as notify_module
-from .config import Settings, load_config
-from .i18n import tr
-from .settings_schema import VALID_MODELS
-from .logger import is_quiet, setup_logger
+from tuxtalk import notify as notify_module
+from tuxtalk.config import Settings, load_config
+from tuxtalk.i18n import tr
+from tuxtalk.settings_schema import VALID_MODELS
+from tuxtalk.logger import is_quiet, setup_logger
 # Its is_parakeet asks of a model's name; this module's asks of the model loaded.
 from tuxtalk.engines.parakeet_engine import PARAKEET_MODEL, ParakeetModel, keep_to, steer
 from tuxtalk.engines.parakeet_engine import is_parakeet as selects_parakeet
@@ -372,7 +372,7 @@ def build_or_exit(settings: Settings):
                    "time dictation starts.").format(model=model_title(wanted)))
             return model
         try:
-            from .config import save_changes
+            from tuxtalk.config import save_changes
             save_changes(model=fallback)
         except Exception as save_error:
             logger.warning(f"Could not save the fallback model to settings: {save_error}")
@@ -676,7 +676,7 @@ def _save_the_processor():
     """Saves device = cpu after a CUDA failure that isn't the card's memory
     running out, so each start doesn't try the card again, fail and say so."""
     try:
-        from .config import save_changes
+        from tuxtalk.config import save_changes
         if load_config().device == "cuda":
             save_changes(device="cpu")
             logger.info("Updated config: device=cpu (CUDA failed to load)")

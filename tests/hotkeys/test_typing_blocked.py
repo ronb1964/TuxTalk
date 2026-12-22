@@ -12,8 +12,8 @@ import types
 import pytest
 
 from tuxtalk.hotkeys import uinput_helper as U
-from tuxtalk import live_settings as live
-from tuxtalk import notices
+from tuxtalk.service import live_settings as live
+from tuxtalk.service import notices
 
 @pytest.fixture
 def host(monkeypatch):
@@ -94,7 +94,7 @@ def test_failed_notice_names_the_cause(monkeypatch):
 
 
 def test_failed_notice_without_a_known_cause_is_unchanged(monkeypatch):
-    from tuxtalk import delivery_notices
+    from tuxtalk.service import delivery_notices
     monkeypatch.setattr(live, "paste_last_hotkey", "")   # its hint is tested in test_paste_last
     shown = []
     monkeypatch.setattr("tuxtalk.notify.notify", lambda title, body: shown.append(body))

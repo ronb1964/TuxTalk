@@ -1,9 +1,9 @@
 """A whole dictation's pipeline job, as transcribe_and_inject queues one, for
 the tests that run text through pipeline._prepared (the capital rules, the
 "um" filler) in a given language."""
-from tuxtalk import pipeline
-from tuxtalk.dictation_job import Job
-from tuxtalk import recording_state as rs
+from tuxtalk.service import pipeline
+from tuxtalk.service.dictation_job import Job
+from tuxtalk.service import recording_state as rs
 
 
 def job(language=None):

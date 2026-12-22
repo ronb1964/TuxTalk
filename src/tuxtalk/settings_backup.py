@@ -27,7 +27,8 @@ import zipfile
 import zlib
 from dataclasses import dataclass
 
-from . import config, custom_words, settings_schema, stats
+from . import config, custom_words, settings_schema
+from tuxtalk.service import stats
 from .i18n import ntr, tr
 from .logger import setup_logger
 from .plain_words import clock_said, date_said

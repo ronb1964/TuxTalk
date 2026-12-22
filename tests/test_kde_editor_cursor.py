@@ -15,7 +15,7 @@ from tuxtalk.output import clipboard as cb
 from tuxtalk import atspi_helper, focused_window
 from tuxtalk.output import keyboard_output, backends as output_backends
 from tuxtalk.commands import voice_edit
-from tuxtalk import recording_state as rs
+from tuxtalk.service import recording_state as rs
 
 PARAGRAPH = ("Okay, this is another little dictation. It's going to be a new "
              "paragraph, and I'll see if select works. ")

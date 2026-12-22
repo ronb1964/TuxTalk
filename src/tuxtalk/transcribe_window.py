@@ -2,7 +2,7 @@
 
 Pick or drop an audio or video file and its words come up in the window, to
 copy, or to save as text or as subtitles (.srt). The work is done by
-engines/file_transcribe.py, and transcript_history.py keeps the transcripts for next
+engines/file_transcribe.py, and service/transcript_history.py keeps the transcripts for next
 time; this is only the window around them.
 
 It runs as its own process, like Preferences, with its own copy of the
@@ -31,7 +31,7 @@ gi.require_version("Pango", "1.0")
 from gi.repository import Gdk, GLib, Gtk, Pango  # noqa: E402
 
 from tuxtalk.engines import file_transcribe as ft  # noqa: E402
-from . import transcript_history as history  # noqa: E402
+from tuxtalk.service import transcript_history as history  # noqa: E402
 from tuxtalk.engines.language_limit import possible_languages  # noqa: E402
 from .i18n import ntr, tr  # noqa: E402
 from .logger import error_without_words, setup_logger  # noqa: E402

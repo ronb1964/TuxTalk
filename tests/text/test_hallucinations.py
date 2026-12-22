@@ -6,7 +6,7 @@ for watching", and a bare "subscribe" is an ordinary verb.
 """
 
 from tuxtalk.text import hallucinations
-from tuxtalk import engine
+from tuxtalk.service import engine
 
 
 # --- ordinary sentences must survive ---------------------------------------

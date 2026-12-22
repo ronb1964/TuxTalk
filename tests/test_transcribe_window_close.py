@@ -7,7 +7,7 @@ import pytest
 from gi.repository import Gdk, Gtk
 
 from tuxtalk.engines import file_transcribe as ft
-from tuxtalk import transcript_history as history
+from tuxtalk.service import transcript_history as history
 
 
 @pytest.fixture

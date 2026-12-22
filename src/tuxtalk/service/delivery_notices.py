@@ -3,7 +3,7 @@ delivery ended (delivery.inject_text's outcome): a title for the notification
 and the sentence under it, and the label a password field gets over the
 window.
 """
-from .i18n import ntr, tr
+from tuxtalk.i18n import ntr, tr
 from tuxtalk.hotkeys.modifier_hotkeys import HELD_LIMIT_S
 
 PASSWORD_FIELD_LABEL = tr("TuxTalk doesn't type into password fields")

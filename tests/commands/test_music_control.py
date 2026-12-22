@@ -13,9 +13,9 @@ from sound_fakes import FakeBus, run
 from type_at_pause_rig import service_tick_runs
 from tuxtalk.sound import media_pause
 from tuxtalk.commands import music_control
-from tuxtalk import recording
-from tuxtalk import live_settings as live
-from tuxtalk import recording_state as rs
+from tuxtalk.service import recording
+from tuxtalk.service import live_settings as live
+from tuxtalk.service import recording_state as rs
 from tuxtalk.commands.command_phrases import MusicRequest
 from tuxtalk.sound.media_pause import MediaPauser
 from tuxtalk.commands.music_control import Choice

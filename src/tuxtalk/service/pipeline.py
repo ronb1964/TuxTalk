@@ -1,8 +1,8 @@
 """The dictation pipeline: from a recording's audio to text in the focused
 window. Transcribe, drop what isn't speech, run what was said as a command
 ("undo that", "press enter", "edit that") or shape it into text, type it,
-then press the key said after it or send it automatically (after_words.py).
-Type at pause runs each phrase through here too (type_at_pause.py)."""
+then press the key said after it or send it automatically (service/after_words.py).
+Type at pause runs each phrase through here too (service/type_at_pause.py)."""
 import functools
 import re
 import time
@@ -11,13 +11,11 @@ import numpy as np
 
 from . import (
     after_words,
-    compose_key,
     delivery,
     dictation_text,
     dictation_worker,
     engine,
     failed_dictations,
-    focused_window,
     history,
     language_offer,
     last_dictation,
@@ -25,6 +23,10 @@ from . import (
     recording,
     send_countdown,
     type_at_pause,
+)
+from tuxtalk import (
+    compose_key,
+    focused_window,
 )
 from tuxtalk.output import keyboard_output
 from tuxtalk.commands import (
@@ -46,17 +48,17 @@ from tuxtalk.text import (
 )
 from tuxtalk.pointer import mouse_grid
 from . import live_settings as live
-from . import notify as notify_module
+from tuxtalk import notify as notify_module
 from . import recording_state as rs
 from tuxtalk.audio.beeps import CANCEL_BEEP, READY_BEEP
 from tuxtalk.text.chunk_text import carry_question, hold_back_boundary
 from .dictation_job import Capitals, Job, Words
-from .i18n import tr
+from tuxtalk.i18n import tr
 from tuxtalk.commands.key_commands import ends_unfinished, split_key_command
 from tuxtalk.engines.language_limit import chosen_languages, heard_in, possible_languages
-from .logger import error_without_words, setup_logger
+from tuxtalk.logger import error_without_words, setup_logger
 from tuxtalk.text.normalize import LINE_BREAK, plain_for_app, without_french_spaces
-from .window_classes import app_kind
+from tuxtalk.window_classes import app_kind
 
 logger = setup_logger(__name__)
 
@@ -840,7 +842,7 @@ def _deliver(words: Words, audio_f32, job: Job) -> str:
         after_words.carry_on_after(words, text, audio_f32, job)
     if live.usage_stats and not job.message.cancelled:
         # After typing, so saving the counts never delays the text.
-        # Counts only (words, seconds dictating); see stats.py. A correction
+        # Counts only (words, seconds dictating); see service/stats.py. A correction
         # across a pause retypes the phrase before, counted when it went in.
         from .stats import count_words, record
         record(count_words(text), len(audio_f32) / engine.SAMPLE_RATE,

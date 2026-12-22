@@ -16,8 +16,8 @@ import pytest
 
 from tuxtalk.tray import control
 from tuxtalk.tray.control import WaitingStart, act_now, parse_action
-from tuxtalk import recording_state as rs
-from tuxtalk import service_signals
+from tuxtalk.service import recording_state as rs
+from tuxtalk.service import signals as service_signals
 from places import ROOT, SRC
 
 
@@ -531,7 +531,8 @@ def test_a_toggle_sent_right_after_ready_starts_a_recording(monkeypatch):
     the service says it's ready, while the service still connects to the
     hotkey helper. It was counted into the input loop's starting point and
     never acted on."""
-    from tuxtalk import app, service_tick
+    from tuxtalk import app
+    from tuxtalk.service import tick as service_tick
     monkeypatch.setattr(service_signals, "toggles_asked", 5)     # sent while the model loaded
     monkeypatch.setattr(rs.state, "is_recording", False)
     service_signals.start_requested.clear()

@@ -5,9 +5,9 @@ microphone stuck in the audio system). The tray re-sends these to the GNOME
 extension.
 Every call has a short time limit: a busy or missing tray must never hold
 up a dictation."""
-from . import focused_window
-from .dbus_names import DBUS_INTERFACE, DBUS_NAME, DBUS_PATH
-from .logger import setup_logger
+from tuxtalk import focused_window
+from tuxtalk.dbus_names import DBUS_INTERFACE, DBUS_NAME, DBUS_PATH
+from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
 
@@ -29,7 +29,7 @@ def call(method: str, *args, what: str, signature: str | None = None) -> bool:
     is made from the hotkey loop and the dictation worker.
     """
     try:
-        from . import dbus_calls
+        from tuxtalk import dbus_calls
         dbus_calls.session().call_blocking(DBUS_NAME, DBUS_PATH, DBUS_INTERFACE, method,
                                            signature, args, timeout=focused_window.TRAY_TIMEOUT_S)
         return True

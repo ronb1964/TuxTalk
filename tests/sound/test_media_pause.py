@@ -10,13 +10,13 @@ import time
 import pytest
 
 from sound_fakes import FakeBus, run
-from tuxtalk import live_settings as live
-from tuxtalk import recording_state as rs
+from tuxtalk.service import live_settings as live
+from tuxtalk.service import recording_state as rs
 from tuxtalk import config as C
 from tuxtalk.sound.media_pause import MediaPauser
 from tuxtalk.hotkeys import keyboard_grab
-from tuxtalk import tray_link
-from tuxtalk import recording
+from tuxtalk.service import tray_link
+from tuxtalk.service import recording
 from tuxtalk.sound import microphones
 from tuxtalk.audio import mic_stream
 
@@ -161,8 +161,8 @@ def test_the_service_never_pauses_real_players_until_config_says_so():
     """The service turns this on from config at startup, not at import."""
     import subprocess, sys
     out = subprocess.run(
-        [sys.executable, "-c", "from tuxtalk import app; import tuxtalk.live_settings as "
-         "live_settings; import tuxtalk.recording as recording; "
+        [sys.executable, "-c", "from tuxtalk import app; import tuxtalk.service.live_settings as "
+         "live_settings; import tuxtalk.service.recording as recording; "
          "print(live_settings.pause_media, recording.MediaPauser._one)"],
         capture_output=True, text=True, check=True)
     assert out.stdout.split()[-2:] == ["False", "None"]

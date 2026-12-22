@@ -6,11 +6,11 @@ backend."""
 import os
 
 import pytest
-from tuxtalk import recording_state as rs
+from tuxtalk.service import recording_state as rs
 from tuxtalk.output import keyboard_output
 from tuxtalk.output import backends as output_backends
 from tuxtalk.commands import voice_commands
-from tuxtalk import delivery
+from tuxtalk.service import delivery
 
 
 def _portal_fd():
@@ -530,8 +530,8 @@ def test_flatpak_typing_held_to_a_window_goes_in_while_it_has_the_focus(monkeypa
 def flatpak_commands(monkeypatch):
     """Voice commands said right after "hello world" was dictated into KWrite,
     in the Flatpak: the problems they reported."""
-    from tuxtalk import notices
-    from tuxtalk import live_settings as live
+    from tuxtalk.service import notices
+    from tuxtalk.service import live_settings as live
     problems = []
     monkeypatch.setattr(notices, "edit_problem", lambda kind, beeps: problems.append(kind))
     monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a, **k: None)

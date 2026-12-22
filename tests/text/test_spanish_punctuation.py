@@ -93,9 +93,9 @@ def test_a_spanish_dictation_cut_off_isnt_sent_automatically():
 
 
 def test_an_address_said_alone_in_spanish_is_the_address():
-    from tuxtalk import live_settings as live
+    from tuxtalk.service import live_settings as live
     from tuxtalk.config import Settings
-    from tuxtalk.dictation_text import prepare_text
+    from tuxtalk.service.dictation_text import prepare_text
     live.apply(Settings(command_language="es"))
     assert prepare_text("juan arroba gmail punto com", False, True, False, app_kind="",
                         ai=False, settings=live, languages={"es"}) == "juan@gmail.com"
@@ -114,9 +114,9 @@ def test_an_address_said_alone_in_spanish_is_the_address():
 def test_each_spanish_address_ending_is_kept_whole(said, typed):
     """"punto info" was joined, then taken apart again by the English rules,
     which didn't know the ending: "Juan@gmail. Info."."""
-    from tuxtalk import live_settings as live
+    from tuxtalk.service import live_settings as live
     from tuxtalk.config import Settings
-    from tuxtalk.dictation_text import prepare_text
+    from tuxtalk.service.dictation_text import prepare_text
     live.apply(Settings(command_language="es"))
     assert prepare_text(said, False, True, False, app_kind="", ai=False, settings=live,
                         languages={"es"}) == typed

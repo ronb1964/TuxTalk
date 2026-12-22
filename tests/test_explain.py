@@ -6,7 +6,7 @@ import pytest
 
 from tuxtalk.commands import edit_notices
 from tuxtalk import explain
-from tuxtalk import notices
+from tuxtalk.service import notices
 
 # The real open_window, before the suite's stand-in replaces it (conftest).
 REAL_OPEN_WINDOW = explain.open_window

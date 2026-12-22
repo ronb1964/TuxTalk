@@ -7,7 +7,7 @@ import pytest
 
 from tuxtalk import compositor_focus, compositor_ipc, dbus_calls, window_geometry as wg
 from tuxtalk.window_geometry import Rect
-from tuxtalk import notices
+from tuxtalk.service import notices
 
 
 # --- reading what the KWin script / GNOME extension reported ------------------------

@@ -529,8 +529,9 @@ def test_a_recording_start_wakes_the_app_with_the_focus(monkeypatch):
     """Chrome and Electron apps build their text boxes for the accessibility
     bus only once asked: asked when the recording starts, they're there by
     the time the words are typed."""
-    from tuxtalk import engine, focused_window, recording
-    from tuxtalk import recording_state as rs
+    from tuxtalk.service import engine, recording
+    from tuxtalk import focused_window
+    from tuxtalk.service import recording_state as rs
     woken = []
     monkeypatch.setattr(focused_window, "wake_text_reading", lambda: woken.append(True))
     monkeypatch.setattr(rs.state, "is_recording", False)
@@ -539,8 +540,8 @@ def test_a_recording_start_wakes_the_app_with_the_focus(monkeypatch):
     monkeypatch.setattr(recording, "open_input_stream", lambda rec, idx: None)
     monkeypatch.setattr(recording, "pause_media_players", lambda: None)
     monkeypatch.setattr(recording, "indicator", None)
-    monkeypatch.setattr("tuxtalk.type_at_pause.arm_chunker", lambda *a, **k: None)
-    monkeypatch.setattr("tuxtalk.tray_link.notify_recording_state", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.service.type_at_pause.arm_chunker", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.service.tray_link.notify_recording_state", lambda *a, **k: None)
     monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a, **k: None)
     assert recording.start_recording(False, False, 0) is not None
     assert woken == [True]

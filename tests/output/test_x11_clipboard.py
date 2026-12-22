@@ -18,9 +18,9 @@ import time
 import pytest
 
 from tuxtalk.output import clipboard as cb
-from tuxtalk import gtk_loop
+from tuxtalk.service import gtk_loop
 from tuxtalk.output import keyboard_output
-from tuxtalk import live_settings as live
+from tuxtalk.service import live_settings as live
 from tuxtalk.output import x11_clipboard as x11
 
 # An app pasting now: prints (text, the password hint) as it reads them.
@@ -484,7 +484,7 @@ def test_quitting_right_after_a_paste_still_puts_the_copy_back_and_keeps_it(
     before the restore ran, and the user's copy went with it. Now the
     restore runs first, and the clipboard manager keeps the copy."""
     from gi.repository import Gdk, Gtk
-    from tuxtalk import service_tick
+    from tuxtalk.service import tick as service_tick
     stored = []
     monkeypatch.setattr(Gdk.Display, "supports_clipboard_persistence", lambda self: True)
     monkeypatch.setattr(Gtk.Clipboard, "store", lambda self: stored.append(self.wait_for_text()))
@@ -753,7 +753,7 @@ def test_a_slow_x_server_cant_hold_a_voice_edit_past_its_limit(x11_only, monkeyp
     couldn't be used, and the user's copy still comes back. A shorter limit
     here, and each answer well inside READ_WAIT_S, so it's the limit for
     the whole that stops the edit, not one question given up on."""
-    from tuxtalk import notices
+    from tuxtalk.service import notices
     from tuxtalk.commands import voice_edit
     monkeypatch.setattr(cb, "SELECTION_READ_S", 1.5)
     for name in ("_ask_owner", "_own_probe", "_look", "_request_text", "_request_probe"):

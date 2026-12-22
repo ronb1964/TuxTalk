@@ -9,11 +9,12 @@ import types
 import numpy as np
 import pytest
 
-from tuxtalk import (config, dictation_worker, engine, failed_dictations, history, pipeline,
-                     recording, service_tick)
+from tuxtalk import config
+from tuxtalk.service import (dictation_worker, engine, failed_dictations, history, pipeline,
+                             recording, tick as service_tick)
 from tuxtalk.hotkeys import hotkeys
-from tuxtalk import live_settings as live
-from tuxtalk import recording_state as rs
+from tuxtalk.service import live_settings as live
+from tuxtalk.service import recording_state as rs
 from typing_rig import dictate, fake_desktop
 
 # The real one: the typing rig leaves Recent Dictations out.

@@ -1,5 +1,5 @@
 """Preferences, Labs tab: what happens while you talk,
-Live text (live_text.py) or Type at pause (audio/chunking.py), with Type at
+Live text (service/live_text.py) or Type at pause (audio/chunking.py), with Type at
 pause's settings and a live test of what its pause detector hears."""
 import time
 

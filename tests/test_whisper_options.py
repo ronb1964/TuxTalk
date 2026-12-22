@@ -1,10 +1,10 @@
-"""The decoding options a Whisper dictation is sent with (engine.py)."""
+"""The decoding options a Whisper dictation is sent with (service/engine.py)."""
 import types
 
 import numpy as np
 
-from tuxtalk import engine
-from tuxtalk import live_settings as live
+from tuxtalk.service import engine
+from tuxtalk.service import live_settings as live
 
 
 class Recorder:

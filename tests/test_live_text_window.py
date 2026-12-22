@@ -1,8 +1,8 @@
 """The live text window: under the indicator, growing with the dictation."""
 import pytest
 
-from tuxtalk import live_text_window as ltw
-from tuxtalk import recording_state as rs
+from tuxtalk.service import live_text_window as ltw
+from tuxtalk.service import recording_state as rs
 from tuxtalk.window_geometry import Rect
 
 SCREEN = Rect(0, 0, 1920, 1080)

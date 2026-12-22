@@ -10,12 +10,13 @@ from types import SimpleNamespace
 import pytest
 from gi.repository import Gio, GLib
 
-from tuxtalk import atspi_helper, focused_window, gtk_loop, notices
+from tuxtalk import atspi_helper, focused_window
+from tuxtalk.service import gtk_loop, notices
 from tuxtalk.output import keyboard_output
 from tuxtalk.commands import command_phrases, voice_actions
 from tuxtalk.pointer import click_by_name, click_match, click_numbers, click_targets
 from tuxtalk.output import backends as output_backends
-from tuxtalk import recording_state as rs
+from tuxtalk.service import recording_state as rs
 from tuxtalk.pointer.click_phrases import ClickRequest, NumbersRequest
 
 # Where the focus is, as focused_window.look() says it.
@@ -1016,7 +1017,7 @@ def test_a_number_not_on_screen_says_so(window, monkeypatch):
 
 
 def test_another_dictation_takes_the_numbers_down(monkeypatch):
-    from tuxtalk import live_settings as live
+    from tuxtalk.service import live_settings as live
     from tuxtalk.pointer import mouse_grid
     monkeypatch.setattr(live, "open_apps", True)
     monkeypatch.setattr(live, "voice_navigation", False)
@@ -1034,7 +1035,7 @@ def test_another_dictation_takes_the_numbers_down(monkeypatch):
 def test_literal_and_a_number_types_the_number_while_numbers_show(monkeypatch):
     """As "literal five" does with the mouse grid up: "literal seven" was
     typed as "literal seven"."""
-    from tuxtalk import live_settings as live
+    from tuxtalk.service import live_settings as live
     from tuxtalk.pointer import mouse_grid
     monkeypatch.setattr(live, "open_apps", True)
     monkeypatch.setattr(live, "voice_navigation", False)
@@ -1191,7 +1192,7 @@ def test_a_click_by_name_takes_the_numbers_down(window, monkeypatch):
 def test_esc_takes_the_numbers_down_when_nothing_is_recording(monkeypatch):
     from tuxtalk.hotkeys import hotkeys
     from tuxtalk.pointer import mouse_grid
-    from tuxtalk import recording_state as rs
+    from tuxtalk.service import recording_state as rs
     hidden = []
     monkeypatch.setattr(rs.state, "is_recording", False, raising=False)
     monkeypatch.setattr(rs.state.current.message, "finishing", False, raising=False)

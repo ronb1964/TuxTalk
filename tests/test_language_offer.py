@@ -1,4 +1,4 @@
-"""The question about a second language (language_offer.py): TuxTalk hears
+"""The question about a second language (service/language_offer.py): TuxTalk hears
 a few dictations in another language and asks, once, whether to listen for
 both."""
 import itertools
@@ -9,11 +9,12 @@ import pytest
 from gi.repository import Gtk
 
 from gtk_text import widgets
-from tuxtalk import config, language_offer, remember_note
+from tuxtalk import config
+from tuxtalk.service import language_offer, remember_note
 from tuxtalk.engines import language_limit
-from tuxtalk.correction_watch import Correction
-from tuxtalk import live_settings as live
-from tuxtalk import recording_state as rs
+from tuxtalk.service.correction_watch import Correction
+from tuxtalk.service import live_settings as live
+from tuxtalk.service import recording_state as rs
 from tuxtalk.engines.language_limit import Heard
 
 GERMAN = "Ich habe das heute nicht gewusst und bin zu Hause geblieben."

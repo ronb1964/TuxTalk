@@ -26,7 +26,6 @@ from . import (
     dictation_worker,
     engine,
     failed_dictations,
-    focused_window,
     live_text,
     notices,
     remember_note,
@@ -34,16 +33,17 @@ from . import (
     tray_link,
     type_at_pause,
 )
+from tuxtalk import focused_window
 from tuxtalk.hotkeys import keyboard_grab
 from tuxtalk.wake import listener as wake_listener
 from . import live_settings as live
 from tuxtalk.sound import microphones
-from . import notify as notify_module
+from tuxtalk import notify as notify_module
 from . import recording_state as rs
 from tuxtalk.audio.beeps import CANCEL_BEEP, HANDS_FREE_BEEP, START_BEEP
-from .config import load_config
-from .i18n import tr
-from .logger import error_without_words, setup_logger
+from tuxtalk.config import load_config
+from tuxtalk.i18n import tr
+from tuxtalk.logger import error_without_words, setup_logger
 from tuxtalk.sound.media_pause import MediaPauser
 from tuxtalk.audio.voice_detector import Unavailable
 

@@ -9,17 +9,18 @@ from evdev import ecodes
 
 from gtk_text import tree_text
 from conftest import KeyEvent
-from tuxtalk import config, history
+from tuxtalk import config
+from tuxtalk.service import history
 from tuxtalk.shortcuts import kwin_hotkeys
 from tuxtalk.hotkeys import hotkeys
-from tuxtalk import notices
-from tuxtalk import recording_state as rs
-from tuxtalk import live_settings as live
+from tuxtalk.service import notices
+from tuxtalk.service import recording_state as rs
+from tuxtalk.service import live_settings as live
 from tuxtalk.hotkeys import keyboard_grab
-from tuxtalk import delivery
+from tuxtalk.service import delivery
 from tuxtalk.audio.beeps import CANCEL_BEEP
-from tuxtalk import recording
-from tuxtalk import pipeline
+from tuxtalk.service import recording
+from tuxtalk.service import pipeline
 
 P = ecodes.KEY_P
 CTRL, ALT = ecodes.KEY_LEFTCTRL, ecodes.KEY_LEFTALT

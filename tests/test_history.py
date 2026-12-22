@@ -13,12 +13,12 @@ import time
 import numpy as np
 import pytest
 
-from tuxtalk import history
-from tuxtalk import recording_state as rs
-from tuxtalk import engine
-from tuxtalk import dictation_text
-from tuxtalk import delivery
-from tuxtalk import pipeline
+from tuxtalk.service import history
+from tuxtalk.service import recording_state as rs
+from tuxtalk.service import engine
+from tuxtalk.service import dictation_text
+from tuxtalk.service import delivery
+from tuxtalk.service import pipeline
 
 
 # Saved before conftest points every test at a throwaway file: these tests

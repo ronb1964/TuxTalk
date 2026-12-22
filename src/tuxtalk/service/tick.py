@@ -18,9 +18,9 @@ from . import (
     live_text,
     pipeline,
     recording,
-    service_signals,
-    settings_schema,
+    signals as service_signals,
 )
+from tuxtalk import settings_schema
 from tuxtalk.hotkeys import (
     hotkey_keys,
     keyboard_grab,
@@ -36,9 +36,9 @@ from tuxtalk.wake import (
 )
 from . import live_settings as live
 from . import recording_state as rs
-from .config import load_config
-from .i18n import tr
-from .logger import setup_logger
+from tuxtalk.config import load_config
+from tuxtalk.i18n import tr
+from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
 
@@ -287,7 +287,7 @@ def _quit(cfg, svc: ServiceState) -> None:
         # stays kept for the next start. Counted first, so one ending in
         # between can add a notice, never take a dictation's away.
         if dictation_worker.unfinished() > 1 or not failed_dictations.hearing.is_set():
-            from .notify import notify
+            from tuxtalk.notify import notify
             notify(tr("A dictation wasn't typed"),
                    tr("TuxTalk was quitting and couldn't finish it in time. Say it again once "
                       "TuxTalk is back."))

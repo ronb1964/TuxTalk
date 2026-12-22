@@ -6,9 +6,9 @@ from evdev import ecodes
 
 from conftest import CHAT_WINDOW, QueuedWorker, esc
 from type_at_pause_rig import fake_pipeline, frames_of, speech, type_chunk
-from tuxtalk import after_words, delivery, dictation_worker, send_countdown, type_at_pause
+from tuxtalk.service import after_words, delivery, dictation_worker, send_countdown, type_at_pause
 from tuxtalk.output import keyboard_output
-from tuxtalk import recording_state as rs
+from tuxtalk.service import recording_state as rs
 
 
 def test_esc_before_the_words_are_heard_types_nothing(chat, keyboard, let_go, monkeypatch):
@@ -111,7 +111,7 @@ def test_esc_before_a_type_at_pause_recording_ends_types_no_held_cue(monkeypatch
 def test_esc_partway_through_a_dictation_brings_no_paste_it_notice(monkeypatch):
     """Esc while the first of two lines goes in: the second stays out, and
     no "only part of it was typed, paste it" notice argues with the Esc."""
-    from tuxtalk import notices
+    from tuxtalk.service import notices
     told = []
     monkeypatch.setattr(notices, "report_undelivered", lambda *a: told.append(a))
     message = rs.Message()
@@ -157,7 +157,7 @@ def test_a_line_typed_through_wtype_counts_as_typed(monkeypatch):
 def test_a_voice_edit_esc_stops_at_its_first_key_and_says_nothing_more(monkeypatch):
     """Esc while the rewrite got ready to go in: the same check as for a
     dictation, and no notice or beep after Esc's own."""
-    from tuxtalk import notices
+    from tuxtalk.service import notices
     from tuxtalk.commands import voice_edit
     message = rs.Message()
     watched, told = [], []

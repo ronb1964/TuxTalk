@@ -18,7 +18,7 @@ from type_at_pause_rig import service_tick_runs
 from tuxtalk.apps import app_focus
 from tuxtalk.commands import command_notices, command_phrases, desktop_actions, voice_actions
 from tuxtalk import kwin_desktop, notify
-from tuxtalk import recording_state as rs
+from tuxtalk.service import recording_state as rs
 from tuxtalk.audio.beeps import READY_BEEP
 from tuxtalk.commands.command_phrases import DesktopRequest
 

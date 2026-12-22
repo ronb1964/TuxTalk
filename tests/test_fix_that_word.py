@@ -11,7 +11,7 @@ from tuxtalk import explain, focused_window
 from tuxtalk.commands import voice_commands
 from tuxtalk.output import keyboard_output
 from tuxtalk.output import backends as output_backends
-from tuxtalk import recording_state as rs
+from tuxtalk.service import recording_state as rs
 
 
 class _OpenWindow:
@@ -50,7 +50,7 @@ def test_inside_a_sentence_it_is_typed(opened, said):
 
 @pytest.mark.parametrize("said", ["Wort korrigieren.", "Korrigiere das Wort", "das letzte Wort korrigieren"])
 def test_the_german_phrases_open_fix_a_word_with_german_commands_on(opened, monkeypatch, said):
-    from tuxtalk import live_settings
+    from tuxtalk.service import live_settings
     monkeypatch.setattr(live_settings, "command_language", "de")
     assert voice_commands.handle_fix_word(said, False) is True
     assert opened == ["tuxtalk.fix_word_dialog"]

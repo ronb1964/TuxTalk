@@ -20,10 +20,10 @@ import pytest
 from tuxtalk.output import clipboard
 from tuxtalk import compositor_focus, desktop_identity, focused_window
 from tuxtalk.tray import dbus_service
-from tuxtalk import recording_state as rs
-from tuxtalk import live_settings as live
+from tuxtalk.service import recording_state as rs
+from tuxtalk.service import live_settings as live
 from tuxtalk.output import keyboard_output
-from tuxtalk import delivery
+from tuxtalk.service import delivery
 
 
 CTRL_V = [(29, 1), (47, 1), (47, 0), (29, 0)]

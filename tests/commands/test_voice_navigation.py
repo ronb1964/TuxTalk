@@ -3,13 +3,13 @@ the keys each one presses."""
 import pytest
 
 from tuxtalk.commands import voice_navigation as nav
-from tuxtalk import recording_state as rs
-from tuxtalk import live_settings as live
+from tuxtalk.service import recording_state as rs
+from tuxtalk.service import live_settings as live
 from tuxtalk.output import keyboard_output
 from tuxtalk.output import backends as output_backends
-from tuxtalk import notices
+from tuxtalk.service import notices
 from tuxtalk.commands import voice_commands
-from tuxtalk import delivery
+from tuxtalk.service import delivery
 from tuxtalk import focused_window
 
 C, S = "CTRL", "SHIFT"

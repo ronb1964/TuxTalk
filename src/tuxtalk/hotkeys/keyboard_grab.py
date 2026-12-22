@@ -35,7 +35,7 @@ from evdev import InputDevice, ecodes
 
 from tuxtalk import compose_key, noted_keys
 from . import ctrl_kept, keyboard_devices
-from tuxtalk import recording_state as rs
+from tuxtalk.service import recording_state as rs
 from .hotkey_keys import MODIFIER_CODES, keys_down
 from tuxtalk.logger import is_quiet, setup_logger
 

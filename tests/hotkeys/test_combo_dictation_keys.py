@@ -13,11 +13,11 @@ from evdev import ecodes
 from conftest import KeyEvent
 from hotkey_loop_fakes import Cfg
 from tuxtalk.hotkeys import combo_keys, hotkey_keys, hotkeys, keyboard_grab, modifier_hotkeys
-from tuxtalk import notices, recording
+from tuxtalk.service import notices, recording
 from tuxtalk.output import keyboard_layout
 from tuxtalk import compose_key, noted_keys
-from tuxtalk import live_settings as live
-from tuxtalk import recording_state as rs
+from tuxtalk.service import live_settings as live
+from tuxtalk.service import recording_state as rs
 from tuxtalk.hotkeys.hotkey_helper_client import watch_specs
 from tuxtalk.hotkeys.hotkey_keys import Hotkeys
 

@@ -10,10 +10,10 @@ import pytest
 
 from tuxtalk import focused_window
 from tuxtalk.output import virtual_keyboard
-from tuxtalk import delivery
+from tuxtalk.service import delivery
 from tuxtalk.commands import voice_commands
 from tuxtalk.output import keyboard_output
-from tuxtalk import recording_state as rs
+from tuxtalk.service import recording_state as rs
 
 
 @pytest.fixture

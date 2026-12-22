@@ -5,9 +5,9 @@ through the real pipeline with a fake engine and fake typing
 
 import pytest
 
-from tuxtalk import delivery
-from tuxtalk import live_settings as live
-from tuxtalk import recording_state as rs
+from tuxtalk.service import delivery
+from tuxtalk.service import live_settings as live
+from tuxtalk.service import recording_state as rs
 from tuxtalk.audio.beeps import READY_BEEP
 from type_at_pause_rig import fake_pipeline, frames_of, speech, type_chunk
 

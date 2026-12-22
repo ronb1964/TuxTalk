@@ -12,11 +12,12 @@ import types
 
 import pytest
 
-from tuxtalk import (app, dictation_worker, failed_dictations, pipeline, recording,
-                     service_launcher, service_tick)
-from tuxtalk import service_signals
-from tuxtalk import recording_state as rs
-from tuxtalk.dictation_worker import DictationWorker
+from tuxtalk import app, service_launcher
+from tuxtalk.service import (dictation_worker, failed_dictations, pipeline, recording,
+                             tick as service_tick)
+from tuxtalk.service import signals as service_signals
+from tuxtalk.service import recording_state as rs
+from tuxtalk.service.dictation_worker import DictationWorker
 
 
 @pytest.fixture

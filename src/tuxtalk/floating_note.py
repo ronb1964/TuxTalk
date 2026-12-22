@@ -15,7 +15,7 @@ worker imports this through what it offers.
 """
 from gi.repository import GLib
 
-from . import recording_state as rs
+from tuxtalk.service import recording_state as rs
 from . import screen_message, window_geometry
 from .logger import setup_logger
 

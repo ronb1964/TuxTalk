@@ -13,7 +13,7 @@ opening the keyboards, so the user needn't be in the "input" group.
 """
 import os
 
-from tuxtalk import service_signals, service_tick
+from tuxtalk.service import signals as service_signals, tick as service_tick
 from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
@@ -73,7 +73,7 @@ class PortalInputBackend(InputBackend):
         # (F8) and the toggle key (F9) both work at once — not a single mode-gated
         # key. "dictate_hold" = press-and-hold; "dictate_toggle" = tap on/off.
         sid = self._shortcut_id(params)
-        from tuxtalk import recording, recording_state
+        from tuxtalk.service import recording, recording_state
         if sid == "dictate_hold":
             service_signals.start_requested.set()
         elif sid == "dictate_toggle":

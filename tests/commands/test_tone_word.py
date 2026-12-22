@@ -115,10 +115,11 @@ def dictate(monkeypatch):
     returns what was typed, pressed and shown, in order."""
     import numpy as np
 
-    from tuxtalk import delivery, dictation_text, engine, focused_window, notices, pipeline
+    from tuxtalk.service import delivery, dictation_text, engine, notices, pipeline
+    from tuxtalk import focused_window
     from tuxtalk.commands import voice_commands, voice_edit
-    from tuxtalk import live_settings as live
-    from tuxtalk import recording_state as rs
+    from tuxtalk.service import live_settings as live
+    from tuxtalk.service import recording_state as rs
 
     events = []
     monkeypatch.setattr(live, "voice_editing", True)
@@ -182,7 +183,7 @@ def test_line_breaks_dont_count_toward_the_length_limit(dictate, monkeypatch):
 def test_a_rewrite_is_never_sent_automatically(dictate, monkeypatch):
     """The AI can change what a sentence means ("under a van" made formal
     came out "under the influence"): the user reads it before it goes."""
-    from tuxtalk import live_settings as live
+    from tuxtalk.service import live_settings as live
     monkeypatch.setattr(live, "press_enter_after", True)
     events = dictate("see you thursday, make that friendlier",
                      _FakeAI("Looking forward to seeing you Thursday!"))
@@ -198,7 +199,7 @@ def test_a_key_said_after_the_tone_is_pressed_after_the_rewrite(dictate):
 def test_in_a_terminal_the_rewrite_is_plain_text_like_the_words(dictate, monkeypatch):
     """"Plain text in terminals": "Run the backup." isn't a command there."""
     from tuxtalk import focused_window
-    from tuxtalk import live_settings as live
+    from tuxtalk.service import live_settings as live
     monkeypatch.setattr(live, "adapt_to_app", True)
     monkeypatch.setattr(focused_window, "window_class", lambda: "org.kde.konsole")
     monkeypatch.setattr(focused_window, "look", lambda: ("org.kde.konsole", None))
@@ -219,7 +220,7 @@ def test_when_the_ai_cant_the_words_are_typed_as_spoken_and_the_user_told(dictat
 
 
 def test_with_voice_editing_off_the_phrase_is_words(dictate, monkeypatch):
-    from tuxtalk import live_settings as live
+    from tuxtalk.service import live_settings as live
     monkeypatch.setattr(live, "voice_editing", False)
     ai = _FakeAI("Should not be asked.")
     events = dictate("see you there, make that formal", ai)
@@ -237,7 +238,7 @@ def test_a_self_correction_is_not_a_tone(dictate):
 def test_type_at_pause_changes_the_recording_on_screen_and_doesnt_send_it(dictate, monkeypatch):
     """The earlier phrases are on screen already: the last one goes in, then
     all of it is changed as "edit that" would, and the automatic Enter waits."""
-    from tuxtalk import live_settings as live
+    from tuxtalk.service import live_settings as live
     monkeypatch.setattr(live, "press_enter_after", True)
     ai = _FakeAI("Should not be asked here.")
     events = dictate("and the paint is ready, make that formal", ai, chunk_role="last")
@@ -352,7 +353,7 @@ def test_a_section_sign_in_the_rewrite_is_used(dictate):
 
 
 def test_the_words_as_said_are_kept_in_recent_dictations(dictate, monkeypatch):
-    from tuxtalk import history
+    from tuxtalk.service import history
     kept = []
     monkeypatch.setattr(history, "add_entry", lambda text, replaces=None: kept.append(text))
     dictate("tell him the van is ready, make that formal", _FakeAI("Please inform him the van is ready."))
@@ -362,7 +363,7 @@ def test_the_words_as_said_are_kept_in_recent_dictations(dictate, monkeypatch):
 def test_a_rewrite_refused_for_a_password_field_keeps_nothing(dictate, monkeypatch):
     """The words as said went into Recent Dictations before the check right
     before typing found a password field: they stayed there."""
-    from tuxtalk import history, notices
+    from tuxtalk.service import history, notices
     kept = []
     monkeypatch.setattr(history, "add_entry", lambda text, replaces=None: kept.append(text))
     monkeypatch.setattr(notices, "refuse_password_field", lambda beeps: True)
@@ -375,7 +376,7 @@ def test_a_rewrite_refused_as_it_was_typed_takes_the_words_as_said_out_again(dic
                                                                              monkeypatch):
     """The password field found only by the check as the rewrite went out:
     the words as said were in Recent Dictations already."""
-    from tuxtalk import delivery, history
+    from tuxtalk.service import delivery, history
     kept, added = [], []
     monkeypatch.setattr(history, "add_entry",
                         lambda text, replaces=None: kept.append(text) or added.append(text))
@@ -394,8 +395,8 @@ def test_a_rewrite_refused_as_it_was_typed_takes_the_words_as_said_out_again(dic
 def test_a_tone_on_text_already_typed_gets_the_same_check(answer, kept, monkeypatch):
     """Type at pause and a tone said alone change the text on screen through
     voice editing's own path, which once took any answer."""
-    from tuxtalk import live_settings as live
-    from tuxtalk import notices
+    from tuxtalk.service import live_settings as live
+    from tuxtalk.service import notices
     from tuxtalk.commands import voice_edit
     problems = []
     monkeypatch.setattr(live, "ai_engine", _FakeAI(answer))

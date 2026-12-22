@@ -13,7 +13,8 @@ from evdev import ecodes
 from conftest import KeyEvent
 from hotkey_dialog_rig import emit_key, run_dialog
 from hotkey_loop_fakes import Cfg, Grabbable, Keyboard, quick_time
-from tuxtalk import after_words, delivery_notices, focused_window, send_countdown
+from tuxtalk.service import after_words, delivery_notices, send_countdown
+from tuxtalk import focused_window
 from tuxtalk.hotkeys import modifier_hotkeys
 from tuxtalk.output import keyboard_layout, virtual_keyboard
 from tuxtalk.shortcuts import cosmic_hotkeys, gnome_hotkeys, x11_hotkeys
@@ -22,16 +23,16 @@ from tuxtalk.shortcuts import hotkey_claims
 from tuxtalk.hotkeys.dictation_keys import HOTKEY_CHOICES
 from tuxtalk.hotkeys.hotkey_keys import keycode_from_name, track_modifier
 from tuxtalk.hotkeys.hotkey_labels import hotkey_label, layout_label
-from tuxtalk import recording_state as rs
-from tuxtalk import live_settings as live
+from tuxtalk.service import recording_state as rs
+from tuxtalk.service import live_settings as live
 from tuxtalk.hotkeys import keyboard_grab
 from tuxtalk.output import keyboard_output
 from tuxtalk.output import backends as output_backends
-from tuxtalk import tray_link
-from tuxtalk import engine
-from tuxtalk import delivery
-from tuxtalk import pipeline
-from tuxtalk import recording
+from tuxtalk.service import tray_link
+from tuxtalk.service import engine
+from tuxtalk.service import delivery
+from tuxtalk.service import pipeline
+from tuxtalk.service import recording
 from tuxtalk.hotkeys import hotkeys
 
 RCTRL, RALT, LCTRL = ecodes.KEY_RIGHTCTRL, ecodes.KEY_RIGHTALT, ecodes.KEY_LEFTCTRL
@@ -709,7 +710,7 @@ def test_a_key_let_go_just_as_typing_gives_up_isnt_marked_stuck(keyboard, stuck_
 def test_a_dictation_stopped_by_a_stuck_key_stays_in_recent_dictations(
         keyboard, stuck_right_ctrl, monkeypatch):
     import numpy as np
-    from tuxtalk import history
+    from tuxtalk.service import history
     stuck_right_ctrl()
     kept, notes = [], []
     monkeypatch.setattr(engine, "transcribe", lambda audio, language: "hello there")
@@ -1030,7 +1031,7 @@ def test_keys_sent_by_another_typing_during_the_checks_stop_the_enter(keyboard, 
     monkeypatch.setattr(focused_window, "look", kwrite_while_another_types)
     notices = []
     monkeypatch.setattr(send_countdown, "show_notice", notices.append)
-    with caplog.at_level("INFO", logger="tuxtalk.send_countdown"):
+    with caplog.at_level("INFO", logger="tuxtalk.service.send_countdown"):
         due_send(lambda look: False)
     assert keyboard.typed_keys() == [ecodes.KEY_A]
     assert notices == [send_countdown.HELD_NOTICE] and send_countdown._pending is None

@@ -149,7 +149,7 @@ def test_english_quotes_stay_english_with_german_commands_on():
 
 
 def test_without_smart_quotes_german_quotes_are_plain(monkeypatch):
-    from tuxtalk import dictation_text, live_settings
+    from tuxtalk.service import dictation_text, live_settings
     monkeypatch.setattr(live_settings, "command_language", "de")
     text = dictation_text.prepare_text(
         "Er sagte Anführungszeichen unten Hallo Anführungszeichen oben", smart_quotes=False,

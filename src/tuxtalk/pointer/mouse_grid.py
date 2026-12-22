@@ -23,7 +23,7 @@ from gi.repository import GLib
 
 from tuxtalk.audio import beeps
 from tuxtalk.commands import command_notices
-from tuxtalk import delivery, gtk_loop
+from tuxtalk.service import delivery, gtk_loop
 from tuxtalk.output import keyboard_output
 from . import desktop_zoom, virtual_pointer
 from tuxtalk.logger import setup_logger

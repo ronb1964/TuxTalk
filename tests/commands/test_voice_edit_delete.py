@@ -4,7 +4,7 @@ import pytest
 
 from tuxtalk.output import keyboard_output, virtual_keyboard
 from tuxtalk.commands import voice_edit
-from tuxtalk import recording_state as rs
+from tuxtalk.service import recording_state as rs
 
 
 def _sending(result):

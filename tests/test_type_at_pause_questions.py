@@ -10,9 +10,9 @@ nothing else changes.
 import pytest
 
 from type_at_pause_rig import fake_pipeline, frames_of, speech, type_chunk
-from tuxtalk import engine
-from tuxtalk import recording_state as rs
-from tuxtalk import type_at_pause
+from tuxtalk.service import engine
+from tuxtalk.service import recording_state as rs
+from tuxtalk.service import type_at_pause
 
 
 @pytest.fixture
@@ -52,7 +52,7 @@ def test_with_period_at_the_end_never_a_question_over_pauses_keeps_its_mark(
         pipeline, monkeypatch):
     """The question is worked out from the last phrase's full stop: Never
     takes off a full stop, not the question mark that took its place."""
-    from tuxtalk import live_settings as live
+    from tuxtalk.service import live_settings as live
     monkeypatch.setattr(live, "no_final_period", True)
     texts, typed = pipeline
     texts.extend([
@@ -172,7 +172,7 @@ def test_a_password_field_starts_the_sentence_afresh(pipeline, monkeypatch):
     texts.extend(["don't you think"])
     type_chunk(frames_of(speech(1.0)), "middle")
     monkeypatch.setattr("tuxtalk.focused_window.is_password", lambda: True)
-    monkeypatch.setattr("tuxtalk.notices.password_field_refused", lambda beeps: None)
+    monkeypatch.setattr("tuxtalk.service.notices.password_field_refused", lambda beeps: None)
     texts.extend(["my secret"])
     type_chunk(frames_of(speech(1.0)), "middle")
     assert rs.state.current.message.sentence_audio == []
@@ -182,7 +182,7 @@ def test_a_sentence_in_another_window_doesnt_hear_the_last_ones_phrases(pipeline
     """Without the held marks no boundary sees the switch; the kept phrases
     remember their window."""
     from tuxtalk import focused_window
-    from tuxtalk import live_settings as live
+    from tuxtalk.service import live_settings as live
     texts, typed = pipeline
     monkeypatch.setattr(live, "chunk_context_marks", False)
     focus = {"now": ("kwrite", None)}
@@ -242,7 +242,7 @@ def test_the_whole_pass_hears_the_phrases_with_no_silence_put_between(pipeline, 
 def test_a_question_sent_with_press_enter_gets_its_question_mark(pipeline, monkeypatch):
     """The main chat case: heard whole, the sentence ends "... Press enter.";
     the key said after it isn't part of it."""
-    from tuxtalk import after_words
+    from tuxtalk.service import after_words
     monkeypatch.setattr(after_words, "press_said", lambda *a, **k: None)
     texts, typed = pipeline
     texts.extend(["don't you think", "it would be smart, press enter.",
@@ -264,7 +264,7 @@ def test_undo_said_mid_sentence_forgets_the_words_it_took_away(pipeline, monkeyp
 
 
 def test_a_phrase_that_didnt_go_in_isnt_kept_for_the_sentence(pipeline, monkeypatch):
-    from tuxtalk import delivery
+    from tuxtalk.service import delivery
     texts, typed = pipeline
     monkeypatch.setattr(delivery, "inject_text", lambda *a, **k: "failed")
     texts.extend(["don't you think"])
@@ -311,8 +311,8 @@ def test_starting_afresh_forgets_the_sentence(monkeypatch):
 def test_esc_during_the_last_whole_pass_sends_nothing(pipeline, monkeypatch):
     """"Send each dictation automatically" on, the recording ending in a
     pause: Esc while the engine hears the whole sentence mustn't send it."""
-    from tuxtalk import delivery
-    from tuxtalk import live_settings as live
+    from tuxtalk.service import delivery
+    from tuxtalk.service import live_settings as live
     texts, typed = pipeline
     sent = []
     monkeypatch.setattr(live, "press_enter_after", True)
@@ -358,7 +358,7 @@ def test_a_key_that_doesnt_end_the_message_leaves_the_phrase_in_the_sentence(
     """"don't you think, press tab" in Claude Desktop types four spaces (or
     the Tab didn't go): the message, and its sentence, go on, and the whole
     pass must hear this phrase too. A Tab that went begins the next one."""
-    from tuxtalk import after_words
+    from tuxtalk.service import after_words
     texts, typed = pipeline
 
     def press_said(key, chunk_role, after_words=False, message=None):
@@ -374,7 +374,7 @@ def test_a_failure_typing_the_mark_between_phrases_doesnt_lose_the_next_one(
         pipeline, monkeypatch):
     """An error delivering the space or mark between two phrases escaped and
     ended the next phrase's delivery before Recent Dictations kept it."""
-    from tuxtalk import delivery
+    from tuxtalk.service import delivery
     texts, typed = pipeline
     texts.extend(["we should change the settings", "so people can pick more.",
                   "we should change the settings so people can pick more",

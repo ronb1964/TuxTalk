@@ -6,10 +6,11 @@ fake inject_text, which wouldn't see the keys come out in another order."""
 import pytest
 from evdev import ecodes
 
-from tuxtalk import delivery, focused_window, history
+from tuxtalk.service import delivery, history
+from tuxtalk import focused_window
 from tuxtalk.output import keyboard_output
-from tuxtalk import live_settings as live
-from tuxtalk import recording_state as rs
+from tuxtalk.service import live_settings as live
+from tuxtalk.service import recording_state as rs
 from type_at_pause_rig import frames_of, speech, type_chunk
 
 WINDOW = ("org.kde.kwrite", ("kwin", "1"))
@@ -33,7 +34,7 @@ def as_text(keyboard):
 @pytest.fixture
 def kwrite(monkeypatch, keyboard):
     """Phrases heard in turn (*texts*) and typed for real into KWrite."""
-    from tuxtalk import engine
+    from tuxtalk.service import engine
     texts = []
     monkeypatch.setattr(engine, "transcribe", lambda audio, language: texts.pop(0))
     monkeypatch.setattr(focused_window, "look", lambda *a, **k: WINDOW)

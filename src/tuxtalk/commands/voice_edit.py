@@ -12,16 +12,16 @@ from tuxtalk.audio import (
     resampling,
     silence,
 )
-from tuxtalk import (
+from tuxtalk.service import (
     delivery,
     delivery_notices,
     dictation_text,
     engine,
-    focused_window,
     last_dictation,
     notices,
     type_at_pause,
 )
+from tuxtalk import focused_window
 from tuxtalk.output import (
     keyboard_output,
     backends as output_backends,
@@ -31,8 +31,8 @@ from . import (
     voice_commands,
     voice_edit_rules,
 )
-from tuxtalk import live_settings as live
-from tuxtalk import recording_state as rs
+from tuxtalk.service import live_settings as live
+from tuxtalk.service import recording_state as rs
 from tuxtalk.audio.beeps import CANCEL_BEEP, READY_BEEP
 from tuxtalk.logger import error_without_words, setup_logger
 from tuxtalk.text.normalize import LINE_BREAK, PLAIN_LOOKALIKES, swiss_spelling
@@ -488,7 +488,7 @@ def _type_rewrite(result, injection_mode, message, beeps_on, into):
     one block (see delivery.inject_text), as part of *message*, and only
     into *into* (a look, or None when the window isn't known); its outcome,
     "ok" when it all went in."""
-    from tuxtalk import history
+    from tuxtalk.service import history
     try:
         # Esc while the rewrite gets ready to go in stops it at the first key,
         # and its paste replaces the selection (keyboard_output.over_selection).
@@ -765,7 +765,7 @@ def _rewrite_over_selection(result, selected, injection_mode, message, beeps_on,
     started in, as _change_selection's last step, and answer as it does:
     only while *selected*, the text it rewrites, is still what's selected.
     *went_in* gets *result* once some or all of it went in."""
-    from tuxtalk import history
+    from tuxtalk.service import history
     history.add_entry(result)
     focused_class, window = where
     into = where

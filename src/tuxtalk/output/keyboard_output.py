@@ -21,8 +21,8 @@ from tuxtalk import atspi_helper, desktop_detect, focused_window
 from tuxtalk.hotkeys import modifier_hotkeys
 from . import virtual_keyboard
 from tuxtalk.text import sentence_fit, language as text_language
-from tuxtalk import live_settings as live
-from tuxtalk import recording_state as rs
+from tuxtalk.service import live_settings as live
+from tuxtalk.service import recording_state as rs
 from tuxtalk.commands.key_commands import KEY_CODES
 from tuxtalk.logger import error_without_words, setup_logger
 from tuxtalk.text.normalize import LINE_BREAK

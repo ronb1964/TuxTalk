@@ -7,8 +7,8 @@ because a person meant it.
 import pytest
 
 from tuxtalk.text.cleanup import clean_fillers_and_repeats as clean
-from tuxtalk import live_settings as live
-from tuxtalk import dictation_text
+from tuxtalk.service import live_settings as live
+from tuxtalk.service import dictation_text
 
 CLEANED = [
     ("Um, so I think we should, uh, go with the blue one. ", "So I think we should go with the blue one. "),
@@ -174,7 +174,7 @@ def test_without_such_a_language_um_is_still_a_filler():
 def test_the_dictation_s_language_decides_whether_um_is_a_word(monkeypatch, language, typed):
     """Through the pipeline, with Remove "um" on."""
     from dictation_jobs import job
-    from tuxtalk import pipeline
+    from tuxtalk.service import pipeline
     monkeypatch.setattr(live, "ai_engine", None)
     monkeypatch.setattr(live, "remove_fillers", True)
     assert pipeline._prepared("Wir treffen uns um 14 Uhr.", job(language), True, "",
@@ -189,7 +189,7 @@ def test_the_ai_may_not_take_out_an_um_that_is_a_word(monkeypatch, language, typ
     """The AI is told "um" is a filler: in German its answer that took
     the "um" out of "um 16 Uhr" is refused, and the words are typed as said."""
     from dictation_jobs import job
-    from tuxtalk import pipeline
+    from tuxtalk.service import pipeline
     engine = type("AI", (), {"correct": lambda self, sentence: "Wir treffen uns 16 Uhr."})()
     monkeypatch.setattr(live, "ai_engine", engine)
     monkeypatch.setattr(live, "ai_corrections", True)

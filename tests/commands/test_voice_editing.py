@@ -16,8 +16,8 @@ from tuxtalk.output import keyboard_output
 from tuxtalk.output import backends as output_backends
 from tuxtalk.output.backends import VirtualKeyboardOutputBackend
 from tuxtalk.audio.beeps import CANCEL_BEEP, READY_BEEP
-from tuxtalk import recording
-from tuxtalk import pipeline
+from tuxtalk.service import recording
+from tuxtalk.service import pipeline
 
 
 # --- the AI engine edits -----------------------------------------------------------
@@ -106,12 +106,12 @@ from tuxtalk import config
 from tuxtalk.hotkeys import hotkeys
 from tuxtalk.commands import voice_edit
 from tuxtalk import focused_window
-from tuxtalk import notices
-from tuxtalk import delivery
-from tuxtalk import dictation_text
-from tuxtalk import engine as speech_engine
-from tuxtalk import live_settings as live
-from tuxtalk import recording_state as rs
+from tuxtalk.service import notices
+from tuxtalk.service import delivery
+from tuxtalk.service import dictation_text
+from tuxtalk.service import engine as speech_engine
+from tuxtalk.service import live_settings as live
+from tuxtalk.service import recording_state as rs
 
 
 class FakeEngine:
@@ -455,7 +455,7 @@ def test_a_selection_changed_during_an_edit_done_in_code_doesnt_blame_the_ai(
     changed meanwhile said "while the AI was working"."""
     from tuxtalk.output import clipboard
     from tuxtalk.commands import edit_notices
-    from tuxtalk import engine as speech_engine
+    from tuxtalk.service import engine as speech_engine
     monkeypatch.setattr(speech_engine, "transcribe", lambda audio, lang: "remove the commas")
     edit_env["selection"]["text"] = "Eggs, milk, bread."
     first_copy = clipboard.copy_selection
@@ -1283,7 +1283,7 @@ def test_a_rewrite_goes_in_as_a_replacement_and_the_next_delivery_does_not(monke
     selection is left alone (GTK drops its selection when another program
     takes it: GNOME VMs typed the rewrite in front of the text); a delivery
     after it, even after one that failed, is an ordinary one again."""
-    from tuxtalk import delivery
+    from tuxtalk.service import delivery
     from tuxtalk.commands import voice_edit
     seen = []
 
@@ -1307,7 +1307,7 @@ def test_a_rewrite_goes_in_as_a_replacement_and_the_next_delivery_does_not(monke
 def test_an_edit_done_in_code_leaves_the_users_number_words(edit_env, monkeypatch, said, typed):
     """With digits on, "remove the commas" also made "two cats" "2 cats"."""
     import re
-    monkeypatch.setattr("tuxtalk.dictation_text.numbers_to_digits",
+    monkeypatch.setattr("tuxtalk.service.dictation_text.numbers_to_digits",
                         lambda text, settings: re.sub(r"(?i)\btwo\b", "2", text))
     edit_env["selection"]["text"] = "I have two cats, three dogs, and one fish."
     monkeypatch.setattr(speech_engine, "transcribe", lambda audio, lang: said)
@@ -1316,7 +1316,7 @@ def test_an_edit_done_in_code_leaves_the_users_number_words(edit_env, monkeypatc
 
 
 def test_the_ais_rewrite_gets_digits_as_dictation_does(edit_env, monkeypatch):
-    monkeypatch.setattr("tuxtalk.dictation_text.numbers_to_digits",
+    monkeypatch.setattr("tuxtalk.service.dictation_text.numbers_to_digits",
                         lambda text, settings: text.replace("two", "2"))
     edit_env["engine"].answer = "We finished two rooms of electrical work today."
     run_edit()

@@ -4,13 +4,13 @@ around the cursor made up, for the tests of how a dictation ends up typed.
 A test module makes its fixture of fake_desktop."""
 import numpy as np
 
-from tuxtalk import (atspi_helper, delivery, engine, focused_window, history, pipeline,
-                     screen_message)
+from tuxtalk import atspi_helper, focused_window, screen_message
+from tuxtalk.service import delivery, engine, history, pipeline
 from tuxtalk.output import keyboard_output
 from tuxtalk.text import sentence_fit, language as text_language
-from tuxtalk import live_settings as live
+from tuxtalk.service import live_settings as live
 from tuxtalk.output import backends as output_backends
-from tuxtalk import recording_state as rs
+from tuxtalk.service import recording_state as rs
 
 
 def fake_desktop(monkeypatch):

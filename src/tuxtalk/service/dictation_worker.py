@@ -14,7 +14,7 @@ import queue
 import threading
 import time
 
-from .logger import error_without_words, setup_logger
+from tuxtalk.logger import error_without_words, setup_logger
 
 logger = setup_logger(__name__)
 

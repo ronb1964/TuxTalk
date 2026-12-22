@@ -12,9 +12,9 @@ import types
 import numpy as np
 import pytest
 
-from tuxtalk import engine
+from tuxtalk.service import engine
 from tuxtalk.engines import parakeet_alphabets as pa, parakeet_engine
-from tuxtalk import live_settings as live
+from tuxtalk.service import live_settings as live
 
 # onnx-asr's form: a word start is a plain space.
 VOCAB = {0: " w", 1: "ww", 2: " Даб", 3: "даб", 4: " γει", 5: " café", 6: "µs",

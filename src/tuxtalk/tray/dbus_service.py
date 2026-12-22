@@ -431,7 +431,7 @@ class TuxTalkDBusService(dbus.service.Object):
 
     @dbus.service.method(DBUS_INTERFACE, out_signature='as', sender_keyword='sender')
     def GetRecentDictations(self, sender=None):
-        """Recent dictations, newest first (see history.py), for the GNOME
+        """Recent dictations, newest first (see service/history.py), for the GNOME
         extension's menu, so only to GNOME Shell: a program that may call
         TuxTalk on the session bus but not read its files (a Flatpak with
         the bus open) mustn't get what was said here.
@@ -444,7 +444,7 @@ class TuxTalkDBusService(dbus.service.Object):
             raise dbus.exceptions.DBusException(
                 "Only GNOME Shell may read Recent Dictations",
                 name=f"{DBUS_INTERFACE}.Error.AccessDenied")
-        from tuxtalk.history import get_entries
+        from tuxtalk.service.history import get_entries
         return get_entries()
 
     def _is_gnome_shell(self, sender) -> bool:
@@ -480,7 +480,7 @@ class TuxTalkDBusService(dbus.service.Object):
             raise dbus.exceptions.DBusException(
                 "Only GNOME Shell may clear Recent Dictations",
                 name=f"{DBUS_INTERFACE}.Error.AccessDenied")
-        from tuxtalk.history import clear_in_background
+        from tuxtalk.service.history import clear_in_background
         clear_in_background()
 
     @dbus.service.method(DBUS_INTERFACE)
