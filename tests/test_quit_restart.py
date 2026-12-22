@@ -828,7 +828,9 @@ def test_preferences_is_asked_to_close_and_waited_for(on_close, advertised, clos
         (tmp_path / "talktype-prefs.pid").write_text(
             f"{window.pid} close" if advertised else str(window.pid))
         monkeypatch.setattr(prefs_ipc, "is_prefs_pid", lambda pid: pid == window.pid)
-        assert prefs_ipc.ask_to_close(wait_s=1) is closed
+        # One that closes is waited for only until it has: 1 s was too short
+        # once in 20 runs on a copy of GitHub's 22.04 runner, all cores busy.
+        assert prefs_ipc.ask_to_close(wait_s=10 if closed else 1) is closed
         assert (window.poll() is not None) is closed        # an older one is left running
     finally:
         window.kill()
