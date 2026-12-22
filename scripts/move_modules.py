@@ -184,6 +184,12 @@ def rewrite_imports(text: str, old_path: str, new_path: str, moved: dict) -> str
         keep = f"  {comment}" if comment.startswith("#") else ""
         written = f"{keep}\n{indent}".join(_statement(module, names, new_package, indent, vertical)
                                             for module, names in groups)
+        # A comment inside the brackets (a noqa, a reason) stays, on the first line.
+        inner = [line.partition("#")[2].strip()
+                 for line in lines[node.lineno - 1:node.end_lineno - 1] if "#" in line]
+        if inner:
+            first, _, rest = written.partition("\n")
+            written = f"{first}  # {' '.join(inner)}" + (f"\n{rest}" if rest else "")
         edits.append((offset(node.lineno, node.col_offset),
                       offset(node.end_lineno, node.end_col_offset), written))
     for start, end, written in sorted(edits, reverse=True):

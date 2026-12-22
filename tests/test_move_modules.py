@@ -232,3 +232,14 @@ def test_no_test_finds_files_from_its_own_place():
                    if path.name != "places.py" and path.relative_to(TESTS).parts[0] != "vm"
                    and move_modules.finds_files_from_its_place(path.read_text(encoding="utf-8")))
     assert found == [], f"Find these tests' files through tests/places.py: {found}"
+
+
+def test_a_comment_inside_an_import_s_brackets_stays():
+    """A file's noqa or reason on a bracketed import isn't lost when the
+    import is written again for a moved module."""
+    written = move_modules.rewrite_imports(
+        "from . import (config,  # noqa: E402\n               garden_beds)\n",
+        "src/tuxtalk/porch.py", "src/tuxtalk/porch.py",
+        {"tuxtalk.garden_beds": "tuxtalk.garden.beds"})
+    assert written.split("\n")[0].endswith("# noqa: E402")
+    assert "beds as garden_beds" in written
