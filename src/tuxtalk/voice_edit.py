@@ -17,7 +17,6 @@ from . import (
     keyboard_output,
     last_dictation,
     notices,
-    recording,
     resampling,
     silence,
     type_at_pause,
@@ -67,7 +66,7 @@ def transcribe_and_edit(frames, rec_sr, beeps_on, language, injection_mode, mess
     behind a dictation still being typed; another window that has the focus
     by then, its own selection perhaps, is left alone."""
     t0 = time.time()
-    audio_f32 = recording.frames_f32(frames)
+    audio_f32 = resampling.frames_f32(frames)
     if audio_f32.size == 0:
         return
     if rec_sr != engine.SAMPLE_RATE:

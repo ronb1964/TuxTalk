@@ -700,12 +700,12 @@ def test_only_the_newest_audio_is_converted(talking, monkeypatch):
     second = _speech(1)[0]
     rec.frames = [second] * 90              # a minute and a half, in one-second blocks
     converted = []
-    real = live_text.recording.frames_f32
+    real = live_text.resampling.frames_f32
 
     def counting(frames):
         converted.append(len(frames))
         return real(frames)
-    monkeypatch.setattr(live_text.recording, "frames_f32", counting)
+    monkeypatch.setattr(live_text.resampling, "frames_f32", counting)
     live_text.tick(now=100.0)
     assert converted == [int(live_text.GROWTH_S)]
     assert heard == [int(live_text.GROWTH_S * 16000)]

@@ -1,9 +1,15 @@
 """Linear resampling of mono audio: a recording to the speech engine's rate
 (the dictation pipeline and voice editing), and the mic test's replay to the
 speakers' rate (beeps.play; a beep itself is made at the speakers' rate).
-Good enough for speech, and it needs nothing beyond numpy.
+Good enough for speech, and it needs nothing beyond numpy. Also the
+recording's raw frames as samples (frames_f32), which all of it starts from.
 """
 import numpy as np
+
+
+def frames_f32(frames):
+    """Raw int16 recording frames as float samples in -1..1."""
+    return np.frombuffer(b"".join(frames), dtype=np.int16).astype(np.float32) / 32768.0
 
 
 def resample(audio, orig_sr, target_sr):

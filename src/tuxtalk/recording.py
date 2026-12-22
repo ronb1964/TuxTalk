@@ -23,9 +23,11 @@ from . import (
     failed_dictations,
     focused_window,
     keyboard_grab,
+    live_text,
     mic_stream,
     notices,
     remember_note,
+    resampling,
     send_countdown,
     silence,
     tray_link,
@@ -196,14 +198,9 @@ def _rest_holds_speech(chunker) -> bool:
     return chunker.speech_since_cut > 0.0 or chunker.sounding()
 
 
-def frames_f32(frames):
-    """Raw int16 recording frames as float samples in -1..1."""
-    return np.frombuffer(b"".join(frames), dtype=np.int16).astype(np.float32) / 32768.0
-
-
 def frames_are_dead_mic(frames, rec_sr) -> bool:
     """silence.is_dead_mic for raw int16 recording frames."""
-    return silence.is_dead_mic(frames_f32(frames), rec_sr)
+    return silence.is_dead_mic(resampling.frames_f32(frames), rec_sr)
 
 
 MIN_HOLD_MS = 200
@@ -620,7 +617,7 @@ def _stops_when_quiet(rec, seconds: float) -> bool:
     # Hearing first, then looking back: a word arriving while the frames
     # are read is heard by one or the other.
     rec.silence = detector
-    if silence.has_a_word(frames_f32(list(rec.frames)), rec.samplerate):
+    if silence.has_a_word(resampling.frames_f32(list(rec.frames)), rec.samplerate):
         detector.heard_speech()
     return True
 
@@ -674,7 +671,6 @@ def finish_capture(rec, beeps_on: bool, notify_on: bool):
 
 def _hide_windows():
     """The recording ended: the indicator and the live text window go."""
-    from . import live_text
     if indicator:
         indicator.hide_indicator()
     live_text.hide()

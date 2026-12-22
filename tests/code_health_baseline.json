@@ -2,7 +2,7 @@
  "counts": {
   "broad_except": 346,
   "global": 148,
-  "import_inside": 903,
+  "import_inside": 902,
   "long_function_docstring": 46,
   "long_module_docstring": 11,
   "near_duplicate": 0
@@ -65,7 +65,6 @@
   "kwin_focus.py",
   "language_limit.py",
   "live_settings.py",
-  "live_text.py",
   "message_box.py",
   "model_helper.py",
   "modifier_hotkeys.py",
@@ -73,7 +72,6 @@
   "parakeet_alphabets.py",
   "parakeet_engine.py",
   "recommend.py",
-  "recording.py",
   "secure_input.py",
   "send_countdown.py",
   "tray_instance.py",

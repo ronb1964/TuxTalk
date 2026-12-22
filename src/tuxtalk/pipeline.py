@@ -604,7 +604,7 @@ def _nothing_in_chunk(what: str, job: _Job) -> bool:
 def _audio_to_hear(frames, rec_sr, job: _Job):
     """The recording as float audio at the engine's rate; None, the user
     told why, when there is nothing in it to transcribe."""
-    audio_f32 = recording.frames_f32(frames)
+    audio_f32 = resampling.frames_f32(frames)
     if audio_f32.size == 0:
         if not _nothing_in_chunk("had no audio", job):
             logger.info("No audio captured, so nothing was typed")

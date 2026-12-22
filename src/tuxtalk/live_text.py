@@ -44,7 +44,7 @@ import time
 import numpy as np
 
 from . import atspi_helper, dictation_text, dictation_worker, engine, focused_window
-from . import recording, resampling
+from . import resampling
 from . import live_settings as live
 from . import recording_state as rs
 from . import notify as notify_module
@@ -397,7 +397,7 @@ def _newest_audio(frames, rate, seconds):
         size += len(block) // 2
         if size >= keep:
             break
-    audio = recording.frames_f32(newest[::-1])[-keep:]
+    audio = resampling.frames_f32(newest[::-1])[-keep:]
     if audio.size < SHORTEST_S * rate:
         return None
     if rate != engine.SAMPLE_RATE:
