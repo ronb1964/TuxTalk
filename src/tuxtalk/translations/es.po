@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: TuxTalk\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 21:36-0500\n"
+"POT-Creation-Date: 2026-12-22 15:13-0500\n"
 "PO-Revision-Date: 2026-12-16 12:47-0500\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -1534,6 +1534,38 @@ msgid "the Windows key"
 msgstr "la tecla Windows"
 
 #: dictation_keys.py
+msgid "Left Ctrl"
+msgstr ""
+
+#: dictation_keys.py
+msgid "Right Ctrl"
+msgstr ""
+
+#: dictation_keys.py
+msgid "Left Alt"
+msgstr ""
+
+#: dictation_keys.py
+msgid "Right Alt"
+msgstr ""
+
+#: dictation_keys.py
+msgid "Ctrl"
+msgstr ""
+
+#: dictation_keys.py
+msgid "Scroll Lock"
+msgstr ""
+
+#: dictation_keys.py
+msgid "Space"
+msgstr ""
+
+#: dictation_keys.py
+msgid "Shift"
+msgstr ""
+
+#: dictation_keys.py
 #, python-brace-format
 msgid "{key} types, so it can't be a dictation key on its own. Hold Ctrl, Alt or the Windows key with it (Alt+D), or pick a key that doesn't type."
 msgstr "{key} escribe, así que no puede ser una tecla de dictado sola. Mantén Ctrl, Alt o la tecla Windows con ella (Alt+D), o elige una tecla que no escriba."
@@ -1740,7 +1772,7 @@ msgstr ""
 msgid "unknown size"
 msgstr "tamaño desconocido"
 
-#: download_utils.py model_helper.py parakeet_ultra.py update_install.py
+#: download_utils.py model_download.py parakeet_ultra.py update_install.py
 #: wake_models.py
 #, python-brace-format
 msgid "Download failed: {error}"
@@ -3319,6 +3351,150 @@ msgstr "No"
 msgid "Yes, use both"
 msgstr "Sí, usar los dos"
 
+#: languages.py
+msgid "English"
+msgstr "Inglés"
+
+#: languages.py
+msgid "French"
+msgstr "Francés"
+
+#: languages.py
+msgid "Spanish"
+msgstr "Español"
+
+#: languages.py
+msgid "German"
+msgstr "Alemán"
+
+#: languages.py
+msgid "Italian"
+msgstr "Italiano"
+
+#: languages.py
+msgid "Portuguese"
+msgstr "Portugués"
+
+#: languages.py
+msgid "Japanese"
+msgstr "Japonés"
+
+#: languages.py
+msgid "Korean"
+msgstr "Coreano"
+
+#: languages.py
+msgid "Russian"
+msgstr "Ruso"
+
+#: languages.py
+msgid "Arabic"
+msgstr "Árabe"
+
+#: languages.py
+msgid "Chinese"
+msgstr "Chino"
+
+#: languages.py
+msgid "Hindi"
+msgstr "Hindi"
+
+#: languages.py
+msgid "Dutch"
+msgstr "Neerlandés"
+
+#: languages.py
+msgid "Norwegian"
+msgstr "Noruego"
+
+#: languages.py
+msgid "Swedish"
+msgstr "Sueco"
+
+#: languages.py
+msgid "Danish"
+msgstr "Danés"
+
+#: languages.py
+msgid "Finnish"
+msgstr "Finés"
+
+#: languages.py
+msgid "Polish"
+msgstr "Polaco"
+
+#: languages.py
+msgid "Hebrew"
+msgstr "Hebreo"
+
+#: languages.py
+msgid "Thai"
+msgstr "Tailandés"
+
+#: languages.py
+msgid "Turkish"
+msgstr "Turco"
+
+#: languages.py
+msgid "Czech"
+msgstr "Checo"
+
+#: languages.py
+msgid "Ukrainian"
+msgstr "Ucraniano"
+
+#: languages.py
+msgid "Vietnamese"
+msgstr "Vietnamita"
+
+#: languages.py
+msgid "Bulgarian"
+msgstr "Búlgaro"
+
+#: languages.py
+msgid "Hungarian"
+msgstr "Húngaro"
+
+#: languages.py
+msgid "Romanian"
+msgstr "Rumano"
+
+#: languages.py
+msgid "Croatian"
+msgstr "Croata"
+
+#: languages.py
+msgid "Slovak"
+msgstr "Eslovaco"
+
+#: languages.py
+msgid "Slovenian"
+msgstr "Esloveno"
+
+#: languages.py
+msgid "Estonian"
+msgstr "Estonio"
+
+#: languages.py
+msgid "Latvian"
+msgstr "Letón"
+
+#: languages.py
+msgid "Lithuanian"
+msgstr "Lituano"
+
+#: languages.py
+msgid "Greek"
+msgstr "Griego"
+
+#: languages.py
+msgid "Maltese"
+msgstr "Maltés"
+
+#: live_settings.py prefs_text.py
+msgid "the hotkey"
+msgstr "el atajo"
+
 #: live_text.py
 msgid "Live text is off: your speech model runs on the processor. Your text is still typed."
 msgstr "El cuadro de palabras está desactivado: tu modelo de voz funciona en el procesador. Tu texto se escribe igualmente."
@@ -3439,50 +3615,50 @@ msgstr "la salida de sonido no responde"
 msgid "Playback failed!"
 msgstr "¡Falló la reproducción!"
 
-#: model_helper.py
+#: model_download.py
 #, python-brace-format
 msgid "Not enough disk space: model needs ~{needed} GB free, only {free} GB available"
 msgstr "No hay espacio suficiente: el modelo necesita ~{needed} GB libres, solo hay {free} GB disponibles"
 
-#: model_helper.py
+#: model_download.py
 msgid "Downloading model files..."
 msgstr "Descargando los archivos del modelo..."
 
-#: model_helper.py
+#: model_download.py
 #, python-brace-format
 msgid "Downloading {file}..."
 msgstr "Descargando {file}..."
 
-#: model_helper.py
+#: model_download.py
 #, python-brace-format
 msgid "Loaded from cache: {file}"
 msgstr "Cargado desde la caché: {file}"
 
-#: model_helper.py
+#: model_download.py
 #, python-brace-format
 msgid "{error} ({count} file(s))"
 msgstr "{error} ({count} archivo(s))"
 
-#: model_helper.py
+#: model_download.py
 msgid "All files downloaded!"
 msgstr "¡Todos los archivos descargados!"
 
-#: model_helper.py
+#: model_download.py
 #, python-brace-format
 msgid "Checking {file}..."
 msgstr "Comprobando {file}..."
 
-#: model_helper.py
+#: model_download.py
 #, python-brace-format
 msgid "{file} arrived damaged (its checksum doesn't match)"
 msgstr "{file} llegó dañado (su suma de comprobación no coincide)"
 
-#: model_helper.py
+#: model_download.py
 #, python-brace-format
 msgid "Unknown model: {model}"
 msgstr "Modelo desconocido: {model}"
 
-#: model_helper.py
+#: model_download.py
 msgid "Getting file list..."
 msgstr "Obteniendo la lista de archivos..."
 
@@ -6203,6 +6379,29 @@ msgid "<span color=\"#4CAF50\">✓ Ready. Only TuxTalk's hotkey helper reads the
 msgstr "<span color=\"#4CAF50\">✓ Listo. Solo el asistente de atajos de TuxTalk lee el teclado, y solo le avisa a TuxTalk de sus atajos, de cuando se pulsa Ctrl derecho o Alt derecho, y de cuando se pulsa y se suelta Ctrl izquierdo si Ctrl izquierdo+Espacio es una tecla de dictado, nunca de lo que escribes (salvo los caracteres AltGr cuando una opción del teclado pone AltGr en Alt izquierdo, Super o Ctrl derecho)</span>"
 
 #: prefs_system_check.py
+#, python-brace-format
+msgid "TuxTalk isn't allowed to open the keyboard {keyboard}, so its keys never reach TuxTalk"
+msgstr "TuxTalk no tiene permiso para abrir el teclado {keyboard}, así que sus teclas nunca llegan a TuxTalk"
+
+#: prefs_system_check.py
+#, python-brace-format
+msgid "TuxTalk isn't allowed to open the keyboards {keyboards}, so their keys never reach TuxTalk"
+msgstr "TuxTalk no tiene permiso para abrir los teclados {keyboards}, así que sus teclas nunca llegan a TuxTalk"
+
+#: prefs_system_check.py
+msgid "The hotkey helper reads every keyboard"
+msgstr "El asistente de atajos lee todos los teclados"
+
+#: prefs_system_check.py
+#, python-brace-format
+msgid "{where} has what's needed to find out why"
+msgstr "{where} tiene lo necesario para averiguar por qué"
+
+#: prefs_system_check.py
+msgid "<span color=\"#4CAF50\">✓ Working</span>, through permissions your system gives you for each keyboard"
+msgstr "<span color=\"#4CAF50\">✓ Funciona</span>, gracias a los permisos que tu sistema te da para cada teclado"
+
+#: prefs_system_check.py
 msgid "<span color=\"#4CAF50\">✓ Working</span>, through the 'input' group. TuxTalk's hotkey helper is safer: with it, other programs can't read what you type"
 msgstr "<span color=\"#4CAF50\">✓ Funciona</span>, a través del grupo «input». El asistente de atajos de TuxTalk es más seguro: con él, otros programas no pueden leer lo que escribes"
 
@@ -6399,6 +6598,14 @@ msgid ""
 "\n"
 msgstr ""
 "Esto configura TuxTalk para que los atajos y la escritura funcionen sin el grupo «input», y te saca de ese grupo, para que otros programas no puedan leer tu teclado. (Si otro programa que usas necesita el grupo, uno para reasignar teclas por ejemplo, vuelve a añadirte.)\n"
+"\n"
+
+#: prefs_system_check.py
+msgid ""
+"This sets TuxTalk up so its hotkey helper reads the keyboards for it, the ones you can't open yourself included.\n"
+"\n"
+msgstr ""
+"Esto configura TuxTalk para que su asistente de atajos lea los teclados por él, incluidos los que tú no puedes abrir.\n"
 "\n"
 
 #: prefs_system_check.py
@@ -7165,10 +7372,6 @@ msgstr "«veinticinco» como 25, o como lo escribe el modelo de voz."
 msgid "Send each dictation automatically (press Enter)"
 msgstr "Pulsar Intro tras cada dictado"
 
-#: prefs_text.py send_countdown.py
-msgid "the hotkey"
-msgstr "el atajo"
-
 #: prefs_text.py
 #, python-brace-format
 msgid ""
@@ -7825,146 +8028,6 @@ msgstr "No se pudo guardar: {error}"
 #, python-brace-format
 msgid "Saved {file}."
 msgstr "{file} guardado."
-
-#: recommend.py
-msgid "English"
-msgstr "Inglés"
-
-#: recommend.py
-msgid "French"
-msgstr "Francés"
-
-#: recommend.py
-msgid "Spanish"
-msgstr "Español"
-
-#: recommend.py
-msgid "German"
-msgstr "Alemán"
-
-#: recommend.py
-msgid "Italian"
-msgstr "Italiano"
-
-#: recommend.py
-msgid "Portuguese"
-msgstr "Portugués"
-
-#: recommend.py
-msgid "Japanese"
-msgstr "Japonés"
-
-#: recommend.py
-msgid "Korean"
-msgstr "Coreano"
-
-#: recommend.py
-msgid "Russian"
-msgstr "Ruso"
-
-#: recommend.py
-msgid "Arabic"
-msgstr "Árabe"
-
-#: recommend.py
-msgid "Chinese"
-msgstr "Chino"
-
-#: recommend.py
-msgid "Hindi"
-msgstr "Hindi"
-
-#: recommend.py
-msgid "Dutch"
-msgstr "Neerlandés"
-
-#: recommend.py
-msgid "Norwegian"
-msgstr "Noruego"
-
-#: recommend.py
-msgid "Swedish"
-msgstr "Sueco"
-
-#: recommend.py
-msgid "Danish"
-msgstr "Danés"
-
-#: recommend.py
-msgid "Finnish"
-msgstr "Finés"
-
-#: recommend.py
-msgid "Polish"
-msgstr "Polaco"
-
-#: recommend.py
-msgid "Hebrew"
-msgstr "Hebreo"
-
-#: recommend.py
-msgid "Thai"
-msgstr "Tailandés"
-
-#: recommend.py
-msgid "Turkish"
-msgstr "Turco"
-
-#: recommend.py
-msgid "Czech"
-msgstr "Checo"
-
-#: recommend.py
-msgid "Ukrainian"
-msgstr "Ucraniano"
-
-#: recommend.py
-msgid "Vietnamese"
-msgstr "Vietnamita"
-
-#: recommend.py
-msgid "Bulgarian"
-msgstr "Búlgaro"
-
-#: recommend.py
-msgid "Hungarian"
-msgstr "Húngaro"
-
-#: recommend.py
-msgid "Romanian"
-msgstr "Rumano"
-
-#: recommend.py
-msgid "Croatian"
-msgstr "Croata"
-
-#: recommend.py
-msgid "Slovak"
-msgstr "Eslovaco"
-
-#: recommend.py
-msgid "Slovenian"
-msgstr "Esloveno"
-
-#: recommend.py
-msgid "Estonian"
-msgstr "Estonio"
-
-#: recommend.py
-msgid "Latvian"
-msgstr "Letón"
-
-#: recommend.py
-msgid "Lithuanian"
-msgstr "Lituano"
-
-#: recommend.py
-msgid "Greek"
-msgstr "Griego"
-
-#: recommend.py
-msgid "Maltese"
-msgstr "Maltés"
 
 #: recommend.py
 msgid "Very accurate and nearly instant."
@@ -10866,14 +10929,6 @@ msgid "Remove"
 msgstr "Quitar"
 
 #: welcome_setup_card.py
-msgid "Remove this language"
-msgstr "Quitar este idioma"
-
-#: welcome_setup_card.py
-msgid "Remove {language}"
-msgstr "Quitar {language}"
-
-#: welcome_setup_card.py
 msgid "Change language, model or graphics card"
 msgstr "Cambiar idioma, modelo o tarjeta gráfica"
 
@@ -10922,6 +10977,15 @@ msgstr "Idiomas que dictas: {languages}."
 #: welcome_setup_card.py
 msgid "(recommended)"
 msgstr "(recomendado)"
+
+#: welcome_setup_card.py
+#, python-brace-format
+msgid "Remove {language}"
+msgstr "Quitar {language}"
+
+#: welcome_setup_card.py
+msgid "Remove this language"
+msgstr "Quitar este idioma"
 
 #: whats_new.py
 msgid "Preferences, sorted by what you do"

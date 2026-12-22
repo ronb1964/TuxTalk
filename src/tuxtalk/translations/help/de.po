@@ -573,6 +573,23 @@ msgid "{no_hotkey_block}"
 msgstr "{no_hotkey_block}"
 
 #: help/problems.txt
+msgid "### A key from a Steam Deck button or a key remapper does nothing"
+msgstr "### Eine Taste von einem Steam-Deck-Knopf oder einem Tasten-Umbelegungsprogramm bewirkt nichts"
+
+#: help/problems.txt
+msgid ""
+"A Steam Deck's back buttons set to a key in Steam, and key remappers, press it\n"
+"through a keyboard of their own. If TuxTalk isn't allowed to open that keyboard,\n"
+"<b>Preferences → System → System check</b> names it, and <b>Switch to Hotkey\n"
+"Helper</b> there lets TuxTalk's hotkey helper read it for TuxTalk."
+msgstr ""
+"Die hinteren Knöpfe eines Steam Deck, denen in Steam eine Taste zugewiesen ist, und\n"
+"Tasten-Umbelegungsprogramme drücken diese über eine eigene Tastatur. Darf TuxTalk diese\n"
+"Tastatur nicht öffnen, nennt sie <b>Einstellungen → System → Systemprüfung</b>, und\n"
+"<b>Zum Tastenkürzel-Helfer wechseln</b> dort lässt den Tastenkürzel-Helfer von TuxTalk\n"
+"sie für TuxTalk lesen."
+
+#: help/problems.txt
 msgid "### \"No sound from the microphone\""
 msgstr "### „Kein Ton vom Mikrofon“"
 

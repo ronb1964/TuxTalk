@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: TuxTalk\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 21:36-0500\n"
+"POT-Creation-Date: 2026-12-22 15:13-0500\n"
 "PO-Revision-Date: 2026-12-16 12:47-0500\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -1772,7 +1772,7 @@ msgstr ""
 msgid "unknown size"
 msgstr "unbekannte Größe"
 
-#: download_utils.py model_helper.py parakeet_ultra.py update_install.py
+#: download_utils.py model_download.py parakeet_ultra.py update_install.py
 #: wake_models.py
 #, python-brace-format
 msgid "Download failed: {error}"
@@ -3357,6 +3357,150 @@ msgstr "Nein"
 msgid "Yes, use both"
 msgstr "Ja, beide nutzen"
 
+#: languages.py
+msgid "English"
+msgstr "Englisch"
+
+#: languages.py
+msgid "French"
+msgstr "Französisch"
+
+#: languages.py
+msgid "Spanish"
+msgstr "Spanisch"
+
+#: languages.py
+msgid "German"
+msgstr "Deutsch"
+
+#: languages.py
+msgid "Italian"
+msgstr "Italienisch"
+
+#: languages.py
+msgid "Portuguese"
+msgstr "Portugiesisch"
+
+#: languages.py
+msgid "Japanese"
+msgstr "Japanisch"
+
+#: languages.py
+msgid "Korean"
+msgstr "Koreanisch"
+
+#: languages.py
+msgid "Russian"
+msgstr "Russisch"
+
+#: languages.py
+msgid "Arabic"
+msgstr "Arabisch"
+
+#: languages.py
+msgid "Chinese"
+msgstr "Chinesisch"
+
+#: languages.py
+msgid "Hindi"
+msgstr "Hindi"
+
+#: languages.py
+msgid "Dutch"
+msgstr "Niederländisch"
+
+#: languages.py
+msgid "Norwegian"
+msgstr "Norwegisch"
+
+#: languages.py
+msgid "Swedish"
+msgstr "Schwedisch"
+
+#: languages.py
+msgid "Danish"
+msgstr "Dänisch"
+
+#: languages.py
+msgid "Finnish"
+msgstr "Finnisch"
+
+#: languages.py
+msgid "Polish"
+msgstr "Polnisch"
+
+#: languages.py
+msgid "Hebrew"
+msgstr "Hebräisch"
+
+#: languages.py
+msgid "Thai"
+msgstr "Thailändisch"
+
+#: languages.py
+msgid "Turkish"
+msgstr "Türkisch"
+
+#: languages.py
+msgid "Czech"
+msgstr "Tschechisch"
+
+#: languages.py
+msgid "Ukrainian"
+msgstr "Ukrainisch"
+
+#: languages.py
+msgid "Vietnamese"
+msgstr "Vietnamesisch"
+
+#: languages.py
+msgid "Bulgarian"
+msgstr "Bulgarisch"
+
+#: languages.py
+msgid "Hungarian"
+msgstr "Ungarisch"
+
+#: languages.py
+msgid "Romanian"
+msgstr "Rumänisch"
+
+#: languages.py
+msgid "Croatian"
+msgstr "Kroatisch"
+
+#: languages.py
+msgid "Slovak"
+msgstr "Slowakisch"
+
+#: languages.py
+msgid "Slovenian"
+msgstr "Slowenisch"
+
+#: languages.py
+msgid "Estonian"
+msgstr "Estnisch"
+
+#: languages.py
+msgid "Latvian"
+msgstr "Lettisch"
+
+#: languages.py
+msgid "Lithuanian"
+msgstr "Litauisch"
+
+#: languages.py
+msgid "Greek"
+msgstr "Griechisch"
+
+#: languages.py
+msgid "Maltese"
+msgstr "Maltesisch"
+
+#: live_settings.py prefs_text.py
+msgid "the hotkey"
+msgstr "das Tastenkürzel"
+
 #: live_text.py
 msgid "Live text is off: your speech model runs on the processor. Your text is still typed."
 msgstr "Das Wörter-Feld ist aus: Ihr Sprachmodell läuft auf dem Prozessor. Ihr Text wird trotzdem geschrieben."
@@ -3477,50 +3621,50 @@ msgstr "die Tonausgabe antwortet nicht"
 msgid "Playback failed!"
 msgstr "Wiedergabe fehlgeschlagen!"
 
-#: model_helper.py
+#: model_download.py
 #, python-brace-format
 msgid "Not enough disk space: model needs ~{needed} GB free, only {free} GB available"
 msgstr "Nicht genug Speicherplatz: Das Modell braucht ~{needed} GB frei, nur {free} GB verfügbar"
 
-#: model_helper.py
+#: model_download.py
 msgid "Downloading model files..."
 msgstr "Modelldateien werden heruntergeladen..."
 
-#: model_helper.py
+#: model_download.py
 #, python-brace-format
 msgid "Downloading {file}..."
 msgstr "{file} wird heruntergeladen..."
 
-#: model_helper.py
+#: model_download.py
 #, python-brace-format
 msgid "Loaded from cache: {file}"
 msgstr "Aus dem Cache geladen: {file}"
 
-#: model_helper.py
+#: model_download.py
 #, python-brace-format
 msgid "{error} ({count} file(s))"
 msgstr "{error} ({count} Datei(en))"
 
-#: model_helper.py
+#: model_download.py
 msgid "All files downloaded!"
 msgstr "Alle Dateien heruntergeladen!"
 
-#: model_helper.py
+#: model_download.py
 #, python-brace-format
 msgid "Checking {file}..."
 msgstr "{file} wird geprüft..."
 
-#: model_helper.py
+#: model_download.py
 #, python-brace-format
 msgid "{file} arrived damaged (its checksum doesn't match)"
 msgstr "{file} kam beschädigt an (die Prüfsumme stimmt nicht)"
 
-#: model_helper.py
+#: model_download.py
 #, python-brace-format
 msgid "Unknown model: {model}"
 msgstr "Unbekanntes Modell: {model}"
 
-#: model_helper.py
+#: model_download.py
 msgid "Getting file list..."
 msgstr "Dateiliste wird abgerufen..."
 
@@ -6243,6 +6387,29 @@ msgid "<span color=\"#4CAF50\">✓ Ready. Only TuxTalk's hotkey helper reads the
 msgstr "<span color=\"#4CAF50\">✓ Bereit. Nur der Tastenkürzel-Helfer von TuxTalk liest die Tastatur, und er meldet TuxTalk nur seine Tastenkürzel, das Drücken von Strg rechts oder Alt rechts und das Drücken und Loslassen von Strg links, solange Strg links+Leertaste eine Diktiertaste ist, nie was Sie tippen (außer AltGr-Zeichen, wenn eine Tastaturoption AltGr auf Alt links, Super oder Strg rechts legt)</span>"
 
 #: prefs_system_check.py
+#, python-brace-format
+msgid "TuxTalk isn't allowed to open the keyboard {keyboard}, so its keys never reach TuxTalk"
+msgstr "TuxTalk darf die Tastatur {keyboard} nicht öffnen, daher erreichen ihre Tasten TuxTalk nie"
+
+#: prefs_system_check.py
+#, python-brace-format
+msgid "TuxTalk isn't allowed to open the keyboards {keyboards}, so their keys never reach TuxTalk"
+msgstr "TuxTalk darf die Tastaturen {keyboards} nicht öffnen, daher erreichen ihre Tasten TuxTalk nie"
+
+#: prefs_system_check.py
+msgid "The hotkey helper reads every keyboard"
+msgstr "Der Tastenkürzel-Helfer liest jede Tastatur"
+
+#: prefs_system_check.py
+#, python-brace-format
+msgid "{where} has what's needed to find out why"
+msgstr "{where} enthält, was nötig ist, um den Grund zu finden"
+
+#: prefs_system_check.py
+msgid "<span color=\"#4CAF50\">✓ Working</span>, through permissions your system gives you for each keyboard"
+msgstr "<span color=\"#4CAF50\">✓ Funktioniert</span>, über die Berechtigungen, die Ihr System Ihnen für jede Tastatur gibt"
+
+#: prefs_system_check.py
 msgid "<span color=\"#4CAF50\">✓ Working</span>, through the 'input' group. TuxTalk's hotkey helper is safer: with it, other programs can't read what you type"
 msgstr "<span color=\"#4CAF50\">✓ Funktioniert</span>, über die Gruppe „input“. Der Tastenkürzel-Helfer von TuxTalk ist sicherer: Mit ihm können andere Programme nicht mitlesen, was Sie tippen"
 
@@ -6439,6 +6606,14 @@ msgid ""
 "\n"
 msgstr ""
 "Damit wird TuxTalk so eingerichtet, dass Tastenkürzel und Tippen ohne die Gruppe „input“ funktionieren, und Sie werden aus dieser Gruppe genommen, damit andere Programme Ihre Tastatur nicht mitlesen können. (Braucht ein anderes Programm die Gruppe, etwa eines zum Umbelegen von Tasten, fügen Sie sich wieder hinzu.)\n"
+"\n"
+
+#: prefs_system_check.py
+msgid ""
+"This sets TuxTalk up so its hotkey helper reads the keyboards for it, the ones you can't open yourself included.\n"
+"\n"
+msgstr ""
+"Damit liest der Tastenkürzel-Helfer die Tastaturen für TuxTalk, auch die, die Sie selbst nicht öffnen können.\n"
 "\n"
 
 #: prefs_system_check.py
@@ -7205,10 +7380,6 @@ msgstr "„fünfundzwanzig“ als 25 oder so, wie das Sprachmodell es schreibt."
 msgid "Send each dictation automatically (press Enter)"
 msgstr "Nach jedem Diktat Enter drücken"
 
-#: prefs_text.py send_countdown.py
-msgid "the hotkey"
-msgstr "das Tastenkürzel"
-
 #: prefs_text.py
 #, python-brace-format
 msgid ""
@@ -7865,146 +8036,6 @@ msgstr "Speichern ging nicht: {error}"
 #, python-brace-format
 msgid "Saved {file}."
 msgstr "{file} gespeichert."
-
-#: recommend.py
-msgid "English"
-msgstr "Englisch"
-
-#: recommend.py
-msgid "French"
-msgstr "Französisch"
-
-#: recommend.py
-msgid "Spanish"
-msgstr "Spanisch"
-
-#: recommend.py
-msgid "German"
-msgstr "Deutsch"
-
-#: recommend.py
-msgid "Italian"
-msgstr "Italienisch"
-
-#: recommend.py
-msgid "Portuguese"
-msgstr "Portugiesisch"
-
-#: recommend.py
-msgid "Japanese"
-msgstr "Japanisch"
-
-#: recommend.py
-msgid "Korean"
-msgstr "Koreanisch"
-
-#: recommend.py
-msgid "Russian"
-msgstr "Russisch"
-
-#: recommend.py
-msgid "Arabic"
-msgstr "Arabisch"
-
-#: recommend.py
-msgid "Chinese"
-msgstr "Chinesisch"
-
-#: recommend.py
-msgid "Hindi"
-msgstr "Hindi"
-
-#: recommend.py
-msgid "Dutch"
-msgstr "Niederländisch"
-
-#: recommend.py
-msgid "Norwegian"
-msgstr "Norwegisch"
-
-#: recommend.py
-msgid "Swedish"
-msgstr "Schwedisch"
-
-#: recommend.py
-msgid "Danish"
-msgstr "Dänisch"
-
-#: recommend.py
-msgid "Finnish"
-msgstr "Finnisch"
-
-#: recommend.py
-msgid "Polish"
-msgstr "Polnisch"
-
-#: recommend.py
-msgid "Hebrew"
-msgstr "Hebräisch"
-
-#: recommend.py
-msgid "Thai"
-msgstr "Thailändisch"
-
-#: recommend.py
-msgid "Turkish"
-msgstr "Türkisch"
-
-#: recommend.py
-msgid "Czech"
-msgstr "Tschechisch"
-
-#: recommend.py
-msgid "Ukrainian"
-msgstr "Ukrainisch"
-
-#: recommend.py
-msgid "Vietnamese"
-msgstr "Vietnamesisch"
-
-#: recommend.py
-msgid "Bulgarian"
-msgstr "Bulgarisch"
-
-#: recommend.py
-msgid "Hungarian"
-msgstr "Ungarisch"
-
-#: recommend.py
-msgid "Romanian"
-msgstr "Rumänisch"
-
-#: recommend.py
-msgid "Croatian"
-msgstr "Kroatisch"
-
-#: recommend.py
-msgid "Slovak"
-msgstr "Slowakisch"
-
-#: recommend.py
-msgid "Slovenian"
-msgstr "Slowenisch"
-
-#: recommend.py
-msgid "Estonian"
-msgstr "Estnisch"
-
-#: recommend.py
-msgid "Latvian"
-msgstr "Lettisch"
-
-#: recommend.py
-msgid "Lithuanian"
-msgstr "Litauisch"
-
-#: recommend.py
-msgid "Greek"
-msgstr "Griechisch"
-
-#: recommend.py
-msgid "Maltese"
-msgstr "Maltesisch"
 
 #: recommend.py
 msgid "Very accurate and nearly instant."
@@ -10906,14 +10937,6 @@ msgid "Remove"
 msgstr "Entfernen"
 
 #: welcome_setup_card.py
-msgid "Remove this language"
-msgstr "Diese Sprache entfernen"
-
-#: welcome_setup_card.py
-msgid "Remove {language}"
-msgstr "{language} entfernen"
-
-#: welcome_setup_card.py
 msgid "Change language, model or graphics card"
 msgstr "Sprache, Modell oder Grafikkarte ändern"
 
@@ -10962,6 +10985,15 @@ msgstr "Für {languages}."
 #: welcome_setup_card.py
 msgid "(recommended)"
 msgstr "(empfohlen)"
+
+#: welcome_setup_card.py
+#, python-brace-format
+msgid "Remove {language}"
+msgstr "{language} entfernen"
+
+#: welcome_setup_card.py
+msgid "Remove this language"
+msgstr "Diese Sprache entfernen"
 
 #: whats_new.py
 msgid "Preferences, sorted by what you do"
