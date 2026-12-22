@@ -353,7 +353,8 @@ def test_minimize_on_x11_uses_the_window_manager(x11_session, x11_calls, actions
     assert x11_calls == [("minimize", "", frozenset(), False)]
 
 
-def test_close_window_on_x11_names_the_window_it_was_heard_in(x11_session, x11_calls, chat):
+def test_close_window_on_x11_names_the_window_it_was_heard_in(x11_session, x11_calls, chat,
+                                                             apps):
     """The X server's id from the look: a click into another window while
     the window manager is asked doesn't close that one instead."""
     heard_in = ("mousepad", ("compositor", 77))

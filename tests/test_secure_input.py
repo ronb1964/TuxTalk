@@ -551,6 +551,8 @@ def test_an_installed_helper_is_updated_even_when_its_check_fails(monkeypatch):
     ran = []
     monkeypatch.setattr(si, "can_install", lambda: (False, "Python didn't answer"))
     monkeypatch.setattr(si, "is_installed", lambda: True)
+    real_isdir = si.os.path.isdir       # on systemd, whatever the machine running the tests
+    monkeypatch.setattr(si.os.path, "isdir", lambda p: p == "/run/systemd/system" or real_isdir(p))
     monkeypatch.setattr(si, "install_with_pkexec", lambda: ran.append("helper") or (True, ""))
     monkeypatch.setattr("tuxtalk.uinput_helper.install_udev_rule_with_pkexec",
                         lambda: ran.append("group") or (True, ""))
