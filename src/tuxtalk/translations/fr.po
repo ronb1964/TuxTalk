@@ -10964,6 +10964,10 @@ msgid "Windows, menus and Help in French, German and Spanish, following your des
 msgstr "Fenêtres, menus et aide en français, en allemand et en espagnol, selon la langue de votre bureau, et commandes vocales en français en premier essai."
 
 #: whats_new.py
+msgid "Windows, menus and Help in Italian, Portuguese, Bulgarian and Russian too, and voice commands in each of them as a first try."
+msgstr "Fenêtres, menus et Aide aussi en italien, portugais, bulgare et russe, et des commandes vocales dans chacune de ces langues en premier essai."
+
+#: whats_new.py
 msgid "What's new in TuxTalk"
 msgstr "Nouveautés de TuxTalk"
 

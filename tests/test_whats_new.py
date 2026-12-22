@@ -49,7 +49,7 @@ def test_a_new_user_doesnt_see_it(updated, monkeypatch):
 
 
 def test_a_release_with_no_news_shows_nothing(updated, monkeypatch):
-    monkeypatch.setattr(whats_new, "__version__", "0.30.0")
+    monkeypatch.setattr(whats_new, "__version__", "9.0.0")
     assert whats_new.show_once() is False
 
 
