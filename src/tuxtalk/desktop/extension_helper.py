@@ -208,7 +208,7 @@ def install_extension_from_local(source_dir: str, auto_enable: bool = True) -> b
 
 def checkout_extension_path() -> Optional[str]:
     """The extension in the source checkout the dev version runs from, or
-    None. The AppImage carries none (container-build.sh): it downloads the
+    None. The AppImage carries none (scripts/container-build.sh): it downloads the
     extension from the release, so an extension fix needs no new AppImage."""
     path = os.path.join(checkout_root(), "gnome-extension", EXTENSION_UUID)
     if os.path.isfile(os.path.join(path, "metadata.json")):

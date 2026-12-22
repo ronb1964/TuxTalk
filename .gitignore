@@ -66,7 +66,7 @@ SHA256SUMS.txt
 # (attached to GitHub releases, not tracked)
 *.deb
 *.rpm
-# The pinned build tools container-build.sh keeps between builds, and the
+# The pinned build tools scripts/container-build.sh keeps between builds, and the
 # .part file pinned_download leaves if a build stops while it keeps one.
 appimagetool-*.AppImage.part.*
 type2-runtime-*
@@ -94,10 +94,10 @@ docs/superpowers/
 # (proper unit tests in tests/ are tracked)
 #
 # NOTE: the build and release toolchain does NOT belong in this section.
-# container-build.sh, scripts/package-extension.sh and scripts/fresh-start-for-testing.sh
-# were once filed here by mistake, which left a
-# clone of this repository unable to build or release itself — build-release.sh
-# is tracked but calls container-build.sh, which was not. Keep anything the
+# container-build.sh, package-extension.sh and fresh-start-for-testing.sh (in
+# scripts/) were once filed here by mistake, which left a clone of this
+# repository unable to build or release itself — build-release.sh is tracked
+# but calls container-build.sh, which was not. Keep anything the
 # documented release process in CLAUDE.md depends on OUT of this list.
 # ============================================
 test-*.sh

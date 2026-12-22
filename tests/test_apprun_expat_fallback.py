@@ -7,7 +7,7 @@ Ubuntu's security updates make the bundled python3 call a libexpat function
 bundled Python first, every symbol bound up front, and puts the bundled
 libexpat in front only when that fails: it is older than most systems' and
 would serve every library loaded after it. These run the real AppRun, taken
-from container-build.sh, and check the build still proves the fallback
+from scripts/container-build.sh, and check the build still proves the fallback
 with its own libexpat hidden.
 """
 import os
@@ -15,7 +15,7 @@ import re
 import subprocess
 from places import ROOT
 
-BUILD = (ROOT / "container-build.sh").read_text()
+BUILD = (ROOT / "scripts/container-build.sh").read_text()
 
 # Behaves like a python3 linked without full binding (today's binds every
 # function as it loads) on a system libexpat that is OLD_SYSTEM_EXPAT or
@@ -35,7 +35,7 @@ printf '%s\\n' "$LD_LIBRARY_PATH"
 
 
 def _apprun(tmp_path):
-    """The AppRun container-build.sh writes, in a tree with the stand-in python3."""
+    """The AppRun scripts/container-build.sh writes, in a tree with the stand-in python3."""
     script = re.search(r"cat > AppDir/AppRun << 'EOF'\n(.*?)\nEOF\n", BUILD, re.S).group(1)
     root = tmp_path / "AppDir"
     (root / "usr" / "bin").mkdir(parents=True)

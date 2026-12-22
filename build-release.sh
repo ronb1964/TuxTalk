@@ -84,7 +84,7 @@ else
 fi
 
 # Who owns the AppImage afterwards. Docker writes files as root, so the
-# container hands them back to your user (container-build.sh chowns when
+# container hands them back to your user (scripts/container-build.sh chowns when
 # BUILD_USER is set). Rootless podman already writes them as you, and that
 # same chown maps to a sub-UID (e.g. 525287), leaving files you can't delete
 # without `podman unshare`. So only Docker gets BUILD_USER.
@@ -103,7 +103,7 @@ $CONTAINER_CMD run --rm \
     -e HOME=/tmp \
     "${OWNER_ARGS[@]}" \
     ubuntu:22.04 \
-    bash /build/container-build.sh
+    bash /build/scripts/container-build.sh
 
 echo ""
 echo "📦 AppImage Details:"

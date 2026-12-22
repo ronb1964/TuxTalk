@@ -29,7 +29,7 @@ import ast
 import re
 from places import ROOT
 
-BUILD = ROOT / "container-build.sh"
+BUILD = ROOT / "scripts/container-build.sh"
 SRC = ROOT / "src/tuxtalk"
 
 
@@ -70,7 +70,7 @@ def _classify_source():
 def _verified_by_build():
     text = BUILD.read_text()
     parts = text.split("REQUIRED_TYPELIBS=(", 1)
-    assert len(parts) > 1, "container-build.sh no longer defines REQUIRED_TYPELIBS"
+    assert len(parts) > 1, "scripts/container-build.sh no longer defines REQUIRED_TYPELIBS"
     return set(re.findall(r'"([^"]+\.typelib)"', parts[1].split(")", 1)[0]))
 
 
@@ -79,9 +79,9 @@ def test_build_verifies_every_unguarded_typelib():
     missing = unguarded - _verified_by_build()
     assert not missing, (
         f"src/tuxtalk imports {sorted(missing)} without a try/except, but "
-        f"container-build.sh does not verify they were bundled. The AppImage "
+        f"scripts/container-build.sh does not verify they were bundled. The AppImage "
         f"would build successfully and then fail to start. Add them to "
-        f"REQUIRED_TYPELIBS in container-build.sh."
+        f"REQUIRED_TYPELIBS in scripts/container-build.sh."
     )
 
 
@@ -90,7 +90,7 @@ def test_build_does_not_require_optional_typelibs():
     _, guarded = _classify_source()
     wrongly_required = guarded & _verified_by_build()
     assert not wrongly_required, (
-        f"container-build.sh requires {sorted(wrongly_required)}, but the source "
+        f"scripts/container-build.sh requires {sorted(wrongly_required)}, but the source "
         f"imports them behind try/except — they are optional and are not bundled "
         f"in the AppImage. Requiring them fails every build."
     )
@@ -101,7 +101,7 @@ def test_build_does_not_require_typelibs_nothing_uses():
     unguarded, _ = _classify_source()
     stale = _verified_by_build() - unguarded
     assert not stale, (
-        f"container-build.sh requires {sorted(stale)}, but no source file "
+        f"scripts/container-build.sh requires {sorted(stale)}, but no source file "
         f"imports them unguarded. Either the dependency was dropped or the "
         f"list is out of date."
     )

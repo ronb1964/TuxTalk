@@ -9,7 +9,7 @@ were lost in the AppImage, .deb and .rpm on KDE (Ron, 2026-10-18).
 import re
 from places import ROOT
 
-SCRIPT = (ROOT / "container-build.sh").read_text()
+SCRIPT = (ROOT / "scripts/container-build.sh").read_text()
 
 
 def test_wayland_protocols_is_new_enough_and_pinned():

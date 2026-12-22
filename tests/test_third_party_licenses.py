@@ -9,14 +9,14 @@ keep the wiring, and the versions named in THIRD_PARTY_LICENSES.md, honest.
 import re
 from places import ROOT
 
-BUILD = (ROOT / "container-build.sh").read_text()
+BUILD = (ROOT / "scripts/container-build.sh").read_text()
 COLLECT = (ROOT / "packaging/collect-licenses.sh").read_text()
 NOTICE = (ROOT / "THIRD_PARTY_LICENSES.md").read_text()
 
 
 def _var(name):
     m = re.search(rf"^{name}=(\S+)$", BUILD, re.M)
-    assert m, f"container-build.sh no longer sets {name}"
+    assert m, f"scripts/container-build.sh no longer sets {name}"
     return m.group(1)
 
 

@@ -27,7 +27,7 @@ from places import ROOT
 # Launchers that start the TRAY. Setting the backend here leaks it to the
 # welcome dialog and to Preferences, which breaks every dropdown.
 TRAY_LAUNCHERS = [
-    "container-build.sh",  # writes the AppImage's AppRun
+    "scripts/container-build.sh",  # writes the AppImage's AppRun
     "run-dev.sh",          # dev launcher
 ]
 

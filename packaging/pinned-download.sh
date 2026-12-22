@@ -1,5 +1,5 @@
 #!/bin/bash
-# Shared by container-build.sh and scripts/vulkan-engine-container.sh, which download
+# Shared by scripts/container-build.sh and scripts/vulkan-engine-container.sh, which download
 # build tools pinned by SHA256 (wayland-protocols, appimagetool, its runtime,
 # the Vulkan SDK) and keep them between builds.
 

@@ -14,13 +14,13 @@ def _read(name):
 
 
 def test_appimage_is_named_tuxtalk_and_updates_from_the_renamed_repo():
-    s = _read("container-build.sh")
+    s = _read("scripts/container-build.sh")
     assert 'UPDATE_INFO="gh-releases-zsync|ronb1964|TuxTalk|latest|TuxTalk-*x86_64.AppImage.zsync"' in s
     assert 'AppDir "TuxTalk-v${VERSION}-x86_64.AppImage"' in s
 
 
 def test_pre_rename_appimages_get_a_talktype_named_zsync():
-    s = _read("container-build.sh")
+    s = _read("scripts/container-build.sh")
     assert 'COMPAT_ZSYNC="TalkType-v${VERSION}-x86_64.AppImage.zsync"' in s
     assert 'zsyncmake -u "TuxTalk-v${VERSION}-x86_64.AppImage" -o "$COMPAT_ZSYNC"' in s
 

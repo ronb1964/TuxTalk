@@ -16,13 +16,13 @@ of either line would otherwise go unnoticed until users hit it.
 
 from places import ROOT
 
-BUILD = (ROOT / "container-build.sh").read_text()
+BUILD = (ROOT / "scripts/container-build.sh").read_text()
 
 
 def test_uses_current_appimagetool_not_appimagekit():
     assert "AppImage/appimagetool/releases" in BUILD
     assert "AppImageKit/releases" not in BUILD, (
-        "container-build.sh downloads the retired AppImageKit appimagetool, "
+        "scripts/container-build.sh downloads the retired AppImageKit appimagetool, "
         "whose runtime needs libfuse2 on the user's system"
     )
 
@@ -36,7 +36,7 @@ def test_tray_library_itself_is_bundled():
 
 def test_portaudio_fallback_is_bundled_off_the_library_path():
     # tuxtalk/__init__.py expects it at usr/lib/portaudio/, and it must not
-    # sit in usr/lib, which is on LD_LIBRARY_PATH (see container-build.sh).
+    # sit in usr/lib, which is on LD_LIBRARY_PATH (see scripts/container-build.sh).
     assert "PA_DIR=AppDir/usr/lib/portaudio" in BUILD
     assert "libportaudio.so.2 libjack.so.0 libdb-5.3.so" in BUILD
 
