@@ -24,7 +24,8 @@ pytestmark = pytest.mark.skipif(not shutil.which("dbus-run-session"),
 DRIVER = textwrap.dedent("""
     import subprocess, sys, threading
     from gi.repository import GLib
-    from tuxtalk import app, notify
+    from tuxtalk import app
+    import tuxtalk.notify as notify
     from tuxtalk.config import load_config
     from tuxtalk.dbus_names import DBUS_NAME, DBUS_PATH
 
