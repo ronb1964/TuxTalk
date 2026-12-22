@@ -3,7 +3,7 @@
 Dictations are always marked sensitive, so clipboard managers that honour the
 mark (Klipper, CopyQ 8 and later) don't save them to their history, and on
 Wayland, with "Restore clipboard after pasting" on, whatever the user had
-copied comes back after the paste. X11: test_x11_clipboard.py.
+copied comes back after the paste. X11: output/test_x11_clipboard.py.
 """
 import os
 import subprocess
