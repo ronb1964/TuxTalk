@@ -70,7 +70,7 @@ logger = setup_logger(__name__)
 PERSONAL_DATA = ("stats.json", "stats.json.bak", transcript_history.RECENT_FILE,
                  transcript_history.OLD_LAST_FILE)
 # The rest of what TuxTalk puts there, downloaded or rebuilt by itself
-# (tests/test_uninstall.py makes every name in the code pick one of the two).
+# (tests/install/test_uninstall.py makes every name in the code pick one of the two).
 # A source install's venv is the program, gone whether settings stay or not.
 # .show_welcome_on_restart is only in an old TalkType's folder.
 DOWNLOADED_DATA = ("cuda", "ai-engine", "parakeet-ultra", "whisper-vulkan", "kwin", "updates",
@@ -79,7 +79,7 @@ DOWNLOADED_DATA = ("cuda", "ai-engine", "parakeet-ultra", "whisper-vulkan", "kwi
                    ".show_welcome_on_restart")
 # The folders in it whose programs TuxTalk runs, stopped before deleting.
 ENGINE_FOLDERS = ("whisper-vulkan", "ai-engine", "parakeet-ultra", "cuda")
-# What TuxTalk keeps in its settings folder (tests/test_uninstall.py again).
+# What TuxTalk keeps in its settings folder (tests/install/test_uninstall.py again).
 CONFIG_NAMES = ("config.toml", "custom_commands.toml", custom_words.FILE_NAME, "backups",
                 "config.toml.lock",
                 "kde-hotkeys.json", "explained.json", ".launchers-renamed",

@@ -12,7 +12,7 @@
 # Home folders are the user's (Debian policy), so their settings and models
 # stay; Preferences -> Updates & Backup -> Uninstall TuxTalk removes those.
 # The same paths as secure_input.py and uinput_helper.py
-# (tests/test_uninstall.py checks they match).
+# (tests/install/test_uninstall.py checks they match).
 
 case "$1" in
     remove|0) ;;
