@@ -15,6 +15,7 @@ from evdev import InputDevice, ecodes, list_devices
 from . import (
     beeps,
     combo_keys,
+    compose_key,
     ctrl_kept,
     ctrl_space_clashes,
     delivery,
@@ -29,6 +30,7 @@ from . import (
     keyboard_grab,
     modifier_hotkeys,
     mouse_grid,
+    noted_keys,
     notices,
     pipeline,
     recording,
@@ -319,7 +321,7 @@ def _hide_hold_key(hold_key, held_modifiers, devices) -> set:
         ctrl_kept.let_go()      # a Ctrl given back after the last hold is hidden too
     keyboard_grab.grab_keyboards_hiding(devices, {hold_key, *pair, *shift})
     _combo_presses.modifier_hidden(
-        {code for code in pair if modifier_hotkeys.hidden_by_own_grab(code)})
+        {code for code in pair if noted_keys.hidden_by_own_grab(code)})
     return shift
 
 
@@ -363,7 +365,7 @@ def _handle_key_event(event, hold_key, toggle_key, voice_cmds_combo, held_modifi
     if (modifier_hotkeys.right_alt_alone(event, (hold_key, toggle_key), held_modifiers)
             or _alt_combo_press(event, (hold_key, toggle_key), held_modifiers)):
         modifier_hotkeys.guard_alt_tap()
-    modifier_hotkeys.note_compose_key(event, (hold_key, toggle_key), held_modifiers)
+    compose_key.note_compose_key(event, (hold_key, toggle_key), held_modifiers)
 
     if _on_test_or_combo(event, hold_key, toggle_key,
                          _press_actions(voice_cmds_combo, prefs_combo, wake_mute_combo),
@@ -997,7 +999,7 @@ def _watch(cfg: Settings, devices, keys: "hotkey_keys.Hotkeys", level3=None) -> 
     *level3*: the keys the keyboard options make AltGr, read now when None."""
     _claim_desktop_hotkeys(cfg)
     _follow_combos(cfg, devices, keys, level3)
-    modifier_hotkeys.read_compose_keys()
+    compose_key.read_compose_keys()
     _log_ctrl_space_clashes(keys)
 
 
@@ -1007,7 +1009,7 @@ def _follow_combos(cfg: Settings, devices, keys: "hotkey_keys.Hotkeys", level3) 
     _use_combos(cfg, keys.combos, level3)
     _helper_watch(devices, keys.hold_key, keys.toggle_key, keys.voice_cmds_combo,
                   keys.paste_last_combo, keys.prefs_combo, keys.wake_mute_combo)
-    modifier_hotkeys.note(devices, keys.hold_key, keys.toggle_key,
+    noted_keys.note(devices, keys.hold_key, keys.toggle_key,
                           *_combo_presses.held_with(keys.hold_key),
                           *_combo_presses.held_with(keys.toggle_key))
 

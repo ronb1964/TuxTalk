@@ -13,7 +13,7 @@ import types
 import pytest
 
 from hotkey_helper_fakes import FakeKeyboard
-from tuxtalk import focused_window, hotkey_helper as hh
+from tuxtalk import compose_key, focused_window, hotkey_helper as hh, noted_keys
 from tuxtalk import hotkeys, keyboard_devices
 from tuxtalk import keyboard_output
 from tuxtalk import keyboard_grab
@@ -266,11 +266,12 @@ def right_ctrl(rig, keyboard, monkeypatch):
     for _ in range(3):
         helper.run_once(timeout=0)
     client.active_keys()
-    for name, value in (("_noted", ([], frozenset())), ("_hidden", (frozenset(), ())),
-                        ("_stuck", set()), ("time", keyboard.clock)):
+    monkeypatch.setattr(noted_keys, "_noted", ([], frozenset()))
+    monkeypatch.setattr(noted_keys, "_hidden", (frozenset(), ()))
+    for name, value in (("_stuck", set()), ("time", keyboard.clock)):
         monkeypatch.setattr(modifier_hotkeys, name, value)
     monkeypatch.setattr(focused_window, "destination", lambda: ("kwrite", None, False))
-    modifier_hotkeys.note([client], RCTRL, F9)
+    noted_keys.note([client], RCTRL, F9)
     return lambda: keyboard_output.send_keys([(ecodes.KEY_A, 1), (ecodes.KEY_A, 0)], what="a")
 
 
@@ -439,9 +440,8 @@ def test_only_a_hide_the_helper_said_ok_to_ends_a_compose(tmp_path, monkeypatch)
     come back through the remapper as the dictation key, so its compose is
     left. One the helper hid is TuxTalk's to end."""
     from collections import deque
-    from tuxtalk import modifier_hotkeys
-    press = modifier_hotkeys._ComposePress(7, RCTRL, False)
-    monkeypatch.setattr(modifier_hotkeys, "_compose", press)
+    press = compose_key._ComposePress(7, RCTRL, False)
+    monkeypatch.setattr(compose_key, "_compose", press)
     client = HelperKeyboard(str(tmp_path / "helper.sock"))
     client.asked = deque([Asked("HIDE", {RCTRL}, 7)])
     client._handle(["ERR", "listen-only", "keyboard"])
@@ -461,25 +461,24 @@ def compose_rig(tmp_path, monkeypatch):
     """A client on one end of a socket pair, the helper's end returned to
     answer by hand, with Right Ctrl the Compose key and the hold key; and
     what TuxTalk's keyboard pressed."""
-    from tuxtalk import modifier_hotkeys
     ours, helpers = socket.socketpair()
     ours.setblocking(False)
     client = HelperKeyboard(str(tmp_path / "helper.sock"))
     client.sock = ours
-    monkeypatch.setattr(modifier_hotkeys, "_noted", ([client], frozenset({RCTRL})))
-    monkeypatch.setattr(modifier_hotkeys, "_compose_keys", frozenset({(RCTRL, False)}))
-    monkeypatch.setattr(modifier_hotkeys, "_compose", None)
-    monkeypatch.setattr(modifier_hotkeys, "_hidden", (frozenset({RCTRL}), ()))
+    monkeypatch.setattr(noted_keys, "_noted", ([client], frozenset({RCTRL})))
+    monkeypatch.setattr(compose_key, "_compose_keys", frozenset({(RCTRL, False)}))
+    monkeypatch.setattr(compose_key, "_compose", None)
+    monkeypatch.setattr(noted_keys, "_hidden", (frozenset({RCTRL}), ()))
     monkeypatch.setattr(focused_window, "look", lambda timeout=None: ("kwrite", ("tray", "{kw}")))
-    monkeypatch.setattr(modifier_hotkeys, "_look_later", modifier_hotkeys._look)
+    monkeypatch.setattr(compose_key, "_look_later", compose_key._look)
     pressed = []
-    monkeypatch.setattr(modifier_hotkeys.virtual_keyboard, "send",
+    monkeypatch.setattr(compose_key.virtual_keyboard, "send",
                         lambda events, *a, **k: pressed.append(events) or True)
 
     def key(value):
         """The hotkey loop reads Right Ctrl go down (and asks the helper to
         hide it) or come up."""
-        modifier_hotkeys.note_compose_key(KeyEvent(1, RCTRL, value), (RCTRL,))
+        compose_key.note_compose_key(KeyEvent(1, RCTRL, value), (RCTRL,))
         if value:
             client.write(1, RCTRL, 0)
             client.grab()
@@ -511,9 +510,8 @@ def test_a_compose_whose_hiding_was_refused_on_a_real_keyboard_still_ends(
     began outlived it and swallowed what was typed next. Such a refusal
     comes only for a press on no remapper's keyboard, so Compose pressed
     again once the key is up ends it."""
-    from tuxtalk import modifier_hotkeys
     client, helpers, key, pressed = compose_rig
-    monkeypatch.setattr(modifier_hotkeys, "_hidden", (frozenset(), ()))
+    monkeypatch.setattr(noted_keys, "_hidden", (frozenset(), ()))
     key(1)
     helpers.sendall(refusal + b"\n")
     client.active_keys()                    # the hotkey loop takes the answer in
@@ -525,12 +523,11 @@ def test_a_late_ok_to_hiding_one_press_doesnt_confirm_the_next(compose_rig, monk
     """The OK to hiding a quick tap came in only after the next press: that
     one was never hidden, and through kanata Compose pressed again for it
     would come back as the dictation key."""
-    from tuxtalk import modifier_hotkeys
     client, helpers, key, pressed = compose_rig
-    monkeypatch.setattr(modifier_hotkeys, "_ANSWER_WAIT_S", 0)
+    monkeypatch.setattr(compose_key, "_ANSWER_WAIT_S", 0)
     key(1)
     key(0)                                  # no answer yet: its compose is left
-    modifier_hotkeys.note_compose_key(KeyEvent(1, RCTRL, 1), (RCTRL,))
+    compose_key.note_compose_key(KeyEvent(1, RCTRL, 1), (RCTRL,))
     helpers.sendall(b"OK HIDE\n")           # the first press's answer
     client.active_keys()
     key(0)

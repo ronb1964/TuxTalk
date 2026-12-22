@@ -16,6 +16,7 @@ from hotkey_loop_fakes import Cfg, Grabbable, Keyboard, quick_time
 from tuxtalk import (after_words, cosmic_hotkeys, delivery_notices, focused_window, gnome_hotkeys,
                      keyboard_layout, modifier_hotkeys, send_countdown, virtual_keyboard,
                      x11_hotkeys)
+from tuxtalk import compose_key, noted_keys
 from tuxtalk import hotkey_claims
 from tuxtalk.dictation_keys import HOTKEY_CHOICES
 from tuxtalk.hotkey_keys import keycode_from_name, track_modifier
@@ -35,7 +36,7 @@ from tuxtalk import hotkeys
 RCTRL, RALT, LCTRL = ecodes.KEY_RIGHTCTRL, ecodes.KEY_RIGHTALT, ecodes.KEY_LEFTCTRL
 # Before any test replaces them: the look at a press on a thread of its own,
 # and a look that asks the tray.
-LOOK_ON_A_THREAD, REAL_LOOK = modifier_hotkeys._look_later, focused_window.look
+LOOK_ON_A_THREAD, REAL_LOOK = compose_key._look_later, focused_window.look
 
 
 def named(wm_class):
@@ -135,17 +136,17 @@ COMPOSE_AGAIN = ("pressed", [(RCTRL, 1), (RCTRL, 0)])
 def right_ctrl_is_compose(monkeypatch):
     """Pop!_OS's keyboard options: Right Ctrl is the Compose key, with or
     without Shift; the focus stays in KWrite."""
-    monkeypatch.setattr(modifier_hotkeys, "_compose_keys",
+    monkeypatch.setattr(compose_key, "_compose_keys",
                         frozenset({(RCTRL, False), (RCTRL, True)}))
-    monkeypatch.setattr(modifier_hotkeys, "_compose", None)
-    monkeypatch.setattr(modifier_hotkeys, "_hidden", (frozenset(), ()))
+    monkeypatch.setattr(compose_key, "_compose", None)
+    monkeypatch.setattr(noted_keys, "_hidden", (frozenset(), ()))
     monkeypatch.setattr(focused_window, "look", lambda timeout=None: KWRITE)
-    monkeypatch.setattr(modifier_hotkeys, "_look_later", modifier_hotkeys._look)
+    monkeypatch.setattr(compose_key, "_look_later", compose_key._look)
 
 
 def compose_hidden(codes):
     """What a grab that caught *codes* down says about the press now."""
-    modifier_hotkeys.note_compose_hidden(codes, modifier_hotkeys.compose_press())
+    compose_key.note_compose_hidden(codes, compose_key.compose_press())
 
 
 def test_letting_go_of_a_compose_right_ctrl_presses_compose_again(service, right_ctrl_is_compose):
@@ -174,12 +175,14 @@ def test_a_toggle_stop_tap_no_longer_hidden_waits_before_compose_again(
     """The stop tap lets go of the grab as it's pressed, so when it comes up
     the desktop may still see it down for a moment: Compose waits first."""
     slept = []
-    monkeypatch.setattr(modifier_hotkeys, "time", quick_time(slept.append))
-    modifier_hotkeys.note_compose_key(KeyEvent(RCTRL, 1), (RCTRL,))
+    clock = quick_time(slept.append)
+    monkeypatch.setattr(modifier_hotkeys, "time", clock)
+    monkeypatch.setattr(compose_key, "time", clock)
+    compose_key.note_compose_key(KeyEvent(RCTRL, 1), (RCTRL,))
     compose_hidden({RCTRL})   # hidden as it's pressed...
-    modifier_hotkeys.note_hidden(())                # ...and let go of as it stops
-    modifier_hotkeys.note_compose_key(KeyEvent(RCTRL, 0), (RCTRL,))
-    assert slept == [modifier_hotkeys._SETTLE_S] and service == [COMPOSE_AGAIN]
+    noted_keys.note_hidden(())                # ...and let go of as it stops
+    compose_key.note_compose_key(KeyEvent(RCTRL, 0), (RCTRL,))
+    assert slept == [compose_key._SETTLE_S] and service == [COMPOSE_AGAIN]
 
 
 def test_a_compose_key_press_left_to_the_desktop_isnt_ended(service, right_ctrl_is_compose,
@@ -192,19 +195,19 @@ def test_a_compose_key_press_left_to_the_desktop_isnt_ended(service, right_ctrl_
     held = set()
     key(RCTRL, 1, held, toggle=RCTRL)
     key(RCTRL, 0, held, toggle=RCTRL)
-    assert COMPOSE_AGAIN not in service and modifier_hotkeys._compose is None
+    assert COMPOSE_AGAIN not in service and compose_key._compose is None
 
 
 def test_compose_pressed_again_that_didnt_go_out_is_tried_before_the_next_key(
         keyboard, no_hotkeys_noted, right_ctrl_is_compose, monkeypatch):
-    modifier_hotkeys.note([Keyboard(lambda look: False)], RCTRL, ecodes.KEY_F9)
-    modifier_hotkeys.note_compose_key(KeyEvent(RCTRL, 1), (RCTRL,))
-    modifier_hotkeys.note_hidden({RCTRL})
+    noted_keys.note([Keyboard(lambda look: False)], RCTRL, ecodes.KEY_F9)
+    compose_key.note_compose_key(KeyEvent(RCTRL, 1), (RCTRL,))
+    noted_keys.note_hidden({RCTRL})
     compose_hidden({RCTRL})
-    real_send = modifier_hotkeys.virtual_keyboard.send
-    monkeypatch.setattr(modifier_hotkeys.virtual_keyboard, "send", lambda *a, **k: False)
-    modifier_hotkeys.end_compose()
-    monkeypatch.setattr(modifier_hotkeys.virtual_keyboard, "send", real_send)
+    real_send = compose_key.virtual_keyboard.send
+    monkeypatch.setattr(compose_key.virtual_keyboard, "send", lambda *a, **k: False)
+    compose_key.end_compose()
+    monkeypatch.setattr(compose_key.virtual_keyboard, "send", real_send)
     assert keyboard_output.send_keys([(ecodes.KEY_A, 1), (ecodes.KEY_A, 0)], what="a")
     assert keyboard.typed_keys() == [RCTRL, ecodes.KEY_A]
 
@@ -212,17 +215,17 @@ def test_compose_pressed_again_that_didnt_go_out_is_tried_before_the_next_key(
 def test_compose_pressed_again_that_keeps_failing_is_given_up(
         keyboard, no_hotkeys_noted, right_ctrl_is_compose, monkeypatch):
     """A keyboard that can't be made again mustn't hold typing in a loop."""
-    modifier_hotkeys.note([Keyboard(lambda look: False)], RCTRL, ecodes.KEY_F9)
-    modifier_hotkeys.note_compose_key(KeyEvent(RCTRL, 1), (RCTRL,))
-    modifier_hotkeys.note_hidden({RCTRL})
+    noted_keys.note([Keyboard(lambda look: False)], RCTRL, ecodes.KEY_F9)
+    compose_key.note_compose_key(KeyEvent(RCTRL, 1), (RCTRL,))
+    noted_keys.note_hidden({RCTRL})
     compose_hidden({RCTRL})
     tries = []
-    monkeypatch.setattr(modifier_hotkeys.virtual_keyboard, "send",
+    monkeypatch.setattr(compose_key.virtual_keyboard, "send",
                         lambda *a, **k: tries.append(1) and False)
-    modifier_hotkeys.end_compose()
-    modifier_hotkeys.end_compose()
-    modifier_hotkeys.end_compose()
-    assert len(tries) == 2 and modifier_hotkeys._compose is None
+    compose_key.end_compose()
+    compose_key.end_compose()
+    compose_key.end_compose()
+    assert len(tries) == 2 and compose_key._compose is None
 
 
 def test_typing_waits_for_a_compose_being_ended_on_another_thread(keyboard, no_hotkeys_noted,
@@ -231,12 +234,12 @@ def test_typing_waits_for_a_compose_being_ended_on_another_thread(keyboard, no_h
     """The key let go while a phrase types: the phrase's next key goes only
     after Compose pressed again, never into the compose."""
     import threading
-    modifier_hotkeys.note([Keyboard(lambda look: False)], RCTRL, ecodes.KEY_F9)
-    modifier_hotkeys.note_compose_key(KeyEvent(RCTRL, 1), (RCTRL,))
-    modifier_hotkeys.note_hidden({RCTRL})
+    noted_keys.note([Keyboard(lambda look: False)], RCTRL, ecodes.KEY_F9)
+    compose_key.note_compose_key(KeyEvent(RCTRL, 1), (RCTRL,))
+    noted_keys.note_hidden({RCTRL})
     compose_hidden({RCTRL})
     sending, go_on = threading.Event(), threading.Event()
-    real_send = modifier_hotkeys.virtual_keyboard.send
+    real_send = compose_key.virtual_keyboard.send
 
     def held_up_send(events, *a, **k):
         if threading.current_thread() is ender:     # only Compose pressed again is slow
@@ -244,8 +247,8 @@ def test_typing_waits_for_a_compose_being_ended_on_another_thread(keyboard, no_h
             go_on.wait(2)
         return real_send(events, *a, **k)
 
-    monkeypatch.setattr(modifier_hotkeys.virtual_keyboard, "send", held_up_send)
-    ender = threading.Thread(target=modifier_hotkeys.end_compose)
+    monkeypatch.setattr(compose_key.virtual_keyboard, "send", held_up_send)
+    ender = threading.Thread(target=compose_key.end_compose)
     ender.start()
     assert sending.wait(2)
     typer = threading.Thread(target=keyboard_output.send_keys,
@@ -266,10 +269,10 @@ def test_a_compose_key_let_go_in_another_window_presses_nothing_there(
     swallow the first keys typed there."""
     held = set()
     key(RCTRL, 1, held, hold=RCTRL)
-    assert modifier_hotkeys._compose.where == KWRITE
+    assert compose_key._compose.where == KWRITE
     monkeypatch.setattr(focused_window, "look", lambda timeout=None: named("firefox"))
     key(RCTRL, 0, held, hold=RCTRL)
-    assert COMPOSE_AGAIN not in service and modifier_hotkeys._compose is None
+    assert COMPOSE_AGAIN not in service and compose_key._compose is None
 
 
 def test_a_compose_key_let_go_in_another_window_before_the_tray_answered_presses_nothing(
@@ -279,8 +282,8 @@ def test_a_compose_key_let_go_in_another_window_before_the_tray_answered_presses
     asked at the press still names the first window (the tray answers in
     the order asked), so the release waits for it."""
     import threading
-    monkeypatch.setattr(modifier_hotkeys, "_look_later", LOOK_ON_A_THREAD)
-    monkeypatch.setattr(modifier_hotkeys, "_LOOK_WAIT_S", 2.0)
+    monkeypatch.setattr(compose_key, "_look_later", LOOK_ON_A_THREAD)
+    monkeypatch.setattr(compose_key, "_LOOK_WAIT_S", 2.0)
     answer, looks = threading.Event(), []
 
     def look(timeout=None):
@@ -296,7 +299,7 @@ def test_a_compose_key_let_go_in_another_window_before_the_tray_answered_presses
     late.start()
     key(RCTRL, 0, held, hold=RCTRL)
     late.join()
-    assert COMPOSE_AGAIN not in service and modifier_hotkeys._compose is None
+    assert COMPOSE_AGAIN not in service and compose_key._compose is None
 
 
 def test_a_busy_tray_at_the_release_doesnt_keep_the_keyboards_grabbed(
@@ -330,31 +333,31 @@ def test_a_shift_right_alt_compose_is_ended_with_shift_too(service, monkeypatch)
     Alt is Compose: a voice edit began a compose, and Right Alt pressed
     again alone (AltGr) didn't end it."""
     shift = ecodes.KEY_LEFTSHIFT
-    monkeypatch.setattr(modifier_hotkeys, "_compose_keys", frozenset({(RALT, True)}))
-    monkeypatch.setattr(modifier_hotkeys, "_compose", None)
+    monkeypatch.setattr(compose_key, "_compose_keys", frozenset({(RALT, True)}))
+    monkeypatch.setattr(compose_key, "_compose", None)
     monkeypatch.setattr(focused_window, "look", lambda timeout=None: KWRITE)
-    modifier_hotkeys.note_compose_key(KeyEvent(RALT, 1), (RALT,), {shift})
-    modifier_hotkeys.note_hidden({RALT, shift})
+    compose_key.note_compose_key(KeyEvent(RALT, 1), (RALT,), {shift})
+    noted_keys.note_hidden({RALT, shift})
     compose_hidden({RALT, shift})
-    modifier_hotkeys.note_compose_key(KeyEvent(RALT, 0), (RALT,), {shift})
+    compose_key.note_compose_key(KeyEvent(RALT, 0), (RALT,), {shift})
     assert service == [("pressed", [(shift, 1), (RALT, 1), (RALT, 0), (shift, 0)])]
-    modifier_hotkeys.note_compose_key(KeyEvent(RALT, 1), (RALT,), set())
-    assert modifier_hotkeys._compose is None        # AltGr alone begins no compose
+    compose_key.note_compose_key(KeyEvent(RALT, 1), (RALT,), set())
+    assert compose_key._compose is None        # AltGr alone begins no compose
 
 
 def test_compose_that_didnt_go_out_is_tried_again_after_the_keys_change_to_f_keys(
         keyboard, no_hotkeys_noted, right_ctrl_is_compose, monkeypatch):
     """Preferences changed the dictation keys to F8 and F9 meanwhile: the
     compose the Right Ctrl began still needs ending before the next text."""
-    modifier_hotkeys.note([Keyboard(lambda look: False)], RCTRL, ecodes.KEY_F9)
-    modifier_hotkeys.note_compose_key(KeyEvent(RCTRL, 1), (RCTRL,))
-    modifier_hotkeys.note_hidden({RCTRL})
+    noted_keys.note([Keyboard(lambda look: False)], RCTRL, ecodes.KEY_F9)
+    compose_key.note_compose_key(KeyEvent(RCTRL, 1), (RCTRL,))
+    noted_keys.note_hidden({RCTRL})
     compose_hidden({RCTRL})
-    real_send = modifier_hotkeys.virtual_keyboard.send
-    monkeypatch.setattr(modifier_hotkeys.virtual_keyboard, "send", lambda *a, **k: False)
-    modifier_hotkeys.end_compose()
-    monkeypatch.setattr(modifier_hotkeys.virtual_keyboard, "send", real_send)
-    modifier_hotkeys.note([Keyboard(lambda look: False)], F8, ecodes.KEY_F9)
+    real_send = compose_key.virtual_keyboard.send
+    monkeypatch.setattr(compose_key.virtual_keyboard, "send", lambda *a, **k: False)
+    compose_key.end_compose()
+    monkeypatch.setattr(compose_key.virtual_keyboard, "send", real_send)
+    noted_keys.note([Keyboard(lambda look: False)], F8, ecodes.KEY_F9)
     assert keyboard_output.send_keys([(ecodes.KEY_A, 1), (ecodes.KEY_A, 0)], what="a")
     assert keyboard.typed_keys() == [RCTRL, ecodes.KEY_A]
 
@@ -363,22 +366,22 @@ def test_keyboard_options_changed_after_start_count_from_the_next_dictation(
         monkeypatch, right_ctrl_is_compose):
     """Compose:rctrl switched on in the desktop's settings while TuxTalk ran:
     every dictation lost its first keys until TuxTalk started again."""
-    monkeypatch.setattr(modifier_hotkeys, "_noted", ([], frozenset({RCTRL})))
-    monkeypatch.setattr(modifier_hotkeys, "_compose_keys", frozenset())
+    monkeypatch.setattr(noted_keys, "_noted", ([], frozenset({RCTRL})))
+    monkeypatch.setattr(compose_key, "_compose_keys", frozenset())
     monkeypatch.setattr(keyboard_layout, "compose_keys",
                         lambda: frozenset({(RCTRL, False), (RCTRL, True)}))
     pipeline.transcribe_and_inject([], 16000, False, False, False, message=rs.Message())
-    modifier_hotkeys.note_compose_key(KeyEvent(RCTRL, 1), (RCTRL,))
-    assert modifier_hotkeys._compose is not None
+    compose_key.note_compose_key(KeyEvent(RCTRL, 1), (RCTRL,))
+    assert compose_key._compose is not None
 
 
 def test_scroll_lock_is_never_taken_for_compose(monkeypatch):
     """A desktop holds Scroll Lock back from apps, so with compose:sclk its
     press begins no compose for TuxTalk to end."""
-    monkeypatch.setattr(modifier_hotkeys, "_noted", ([], frozenset({RCTRL})))
-    monkeypatch.setattr(modifier_hotkeys, "_compose_keys", frozenset())
-    modifier_hotkeys.note_compose_keys({(ecodes.KEY_SCROLLLOCK, False), (RCTRL, False)})
-    assert modifier_hotkeys._compose_keys == {(RCTRL, False)}
+    monkeypatch.setattr(noted_keys, "_noted", ([], frozenset({RCTRL})))
+    monkeypatch.setattr(compose_key, "_compose_keys", frozenset())
+    compose_key.note_compose_keys({(ecodes.KEY_SCROLLLOCK, False), (RCTRL, False)})
+    assert compose_key._compose_keys == {(RCTRL, False)}
 
 
 def test_the_log_names_a_compose_key_only_when_it_is_a_dictation_key(monkeypatch, caplog):
@@ -386,11 +389,11 @@ def test_the_log_names_a_compose_key_only_when_it_is_a_dictation_key(monkeypatch
     the log said Right Ctrl was among the dictation keys, which sends
     someone reading a problem report the wrong way."""
     import logging
-    monkeypatch.setattr(modifier_hotkeys, "_noted", ([], frozenset({RALT})))
-    monkeypatch.setattr(modifier_hotkeys, "_compose_keys", frozenset())
-    with caplog.at_level(logging.INFO, logger=modifier_hotkeys.logger.name):
-        modifier_hotkeys.note_compose_keys({(RCTRL, False), (RCTRL, True)})
-    assert "Right Ctrl" not in caplog.text and modifier_hotkeys._compose_keys == frozenset()
+    monkeypatch.setattr(noted_keys, "_noted", ([], frozenset({RALT})))
+    monkeypatch.setattr(compose_key, "_compose_keys", frozenset())
+    with caplog.at_level(logging.INFO, logger=compose_key.logger.name):
+        compose_key.note_compose_keys({(RCTRL, False), (RCTRL, True)})
+    assert "Right Ctrl" not in caplog.text and compose_key._compose_keys == frozenset()
 
 
 def test_a_compose_begun_by_a_key_no_longer_dictating_still_ends(service, right_ctrl_is_compose):
@@ -433,12 +436,12 @@ def test_the_compose_keys_are_read_when_the_keys_are_watched_not_on_each_press(m
                         lambda: asked.append(1) or frozenset({(RCTRL, False)}))
     for name in ("_claim_desktop_hotkeys", "_helper_watch"):
         monkeypatch.setattr(hotkeys, name, lambda *a, **k: None)
-    monkeypatch.setattr(modifier_hotkeys, "_compose_keys", frozenset())
+    monkeypatch.setattr(compose_key, "_compose_keys", frozenset())
     keys = hotkey_keys.Hotkeys(RCTRL, ecodes.KEY_F9, "", None, None)
     hotkeys._watch(Cfg(), [], keys)
-    assert modifier_hotkeys._compose_keys == {(RCTRL, False)} and asked == [1]
+    assert compose_key._compose_keys == {(RCTRL, False)} and asked == [1]
     hotkeys._watch(Cfg(), [], hotkey_keys.Hotkeys(F8, ecodes.KEY_F9, "", None, None))
-    assert modifier_hotkeys._compose_keys == frozenset() and asked == [1]
+    assert compose_key._compose_keys == frozenset() and asked == [1]
 
 
 def test_a_right_ctrl_that_isnt_compose_presses_nothing_more(service):
@@ -526,7 +529,7 @@ def test_typing_waits_while_right_ctrl_is_pressed_mid_text(keyboard, no_hotkeys_
         written_at_look[look] = len(keyboard.events)
         return 3 <= look <= 6           # pressed before the third key, held a while
 
-    modifier_hotkeys.note([Keyboard(pressed)], RCTRL, ecodes.KEY_F9)
+    noted_keys.note([Keyboard(pressed)], RCTRL, ecodes.KEY_F9)
     assert keyboard_output.send_keys([(ecodes.KEY_A, 1), (ecodes.KEY_A, 0)] * 4, what="aaaa")
     assert written_at_look[3] == written_at_look[6] == written_at_look[7] == 4
     assert keyboard.typed_keys() == [ecodes.KEY_A] * 4
@@ -537,13 +540,13 @@ def test_typing_under_a_held_compose_right_ctrl_ends_the_compose_first(keyboard,
                                                                       right_ctrl_is_compose):
     """Type at pause types a phrase while the key is still held, hidden from
     the desktop: Compose pressed again goes before the phrase, and only once."""
-    modifier_hotkeys.note([Keyboard(lambda look: False)], RCTRL, ecodes.KEY_F9)
-    modifier_hotkeys.note_compose_key(KeyEvent(RCTRL, 1), (RCTRL, ecodes.KEY_F9))
-    modifier_hotkeys.note_hidden({RCTRL})
+    noted_keys.note([Keyboard(lambda look: False)], RCTRL, ecodes.KEY_F9)
+    compose_key.note_compose_key(KeyEvent(RCTRL, 1), (RCTRL, ecodes.KEY_F9))
+    noted_keys.note_hidden({RCTRL})
     compose_hidden({RCTRL})
     assert keyboard_output.send_keys([(ecodes.KEY_A, 1), (ecodes.KEY_A, 0)] * 2, what="aa")
     assert keyboard_output.send_keys([(ecodes.KEY_A, 1), (ecodes.KEY_A, 0)], what="a")
-    modifier_hotkeys.note_compose_key(KeyEvent(RCTRL, 0), (RCTRL, ecodes.KEY_F9))
+    compose_key.note_compose_key(KeyEvent(RCTRL, 0), (RCTRL, ecodes.KEY_F9))
     assert keyboard.typed_keys() == [RCTRL] + [ecodes.KEY_A] * 3
 
 
@@ -559,7 +562,7 @@ def test_typing_that_waits_for_right_alt_doesnt_hold_up_the_menu_guard(keyboard,
     def pressed(look):
         looked.set()        # the first look is made with the keyboard taken
         return not up.wait(0.002)
-    modifier_hotkeys.note([Keyboard(pressed, code=RALT)], RALT, None)
+    noted_keys.note([Keyboard(pressed, code=RALT)], RALT, None)
     typer = threading.Thread(target=keyboard_output.send_keys, args=([(ecodes.KEY_A, 1), (ecodes.KEY_A, 0)],))
     typer.start()
     try:
@@ -578,7 +581,7 @@ def test_typing_that_waits_for_right_alt_doesnt_hold_up_the_menu_guard(keyboard,
 def test_a_shift_held_for_a_capital_is_let_go_while_typing_waits(keyboard, no_hotkeys_noted):
     """Others may type while it waits; under our Shift their letters would be capitals."""
     shift = ecodes.KEY_LEFTSHIFT
-    modifier_hotkeys.note([Keyboard(lambda look: look in (2, 3))], RCTRL, None)
+    noted_keys.note([Keyboard(lambda look: look in (2, 3))], RCTRL, None)
     assert keyboard_output.send_keys([(shift, 1), (ecodes.KEY_B, 1), (ecodes.KEY_B, 0), (shift, 0)],
                           what="B")
     assert keyboard.events == [(shift, 1), (shift, 0), (shift, 1), (ecodes.KEY_B, 1),
@@ -587,7 +590,7 @@ def test_a_shift_held_for_a_capital_is_let_go_while_typing_waits(keyboard, no_ho
 
 def test_f_keys_never_hold_typing_up(keyboard, no_hotkeys_noted):
     hotkeys = Keyboard(lambda look: True, code=F8)
-    modifier_hotkeys.note([hotkeys], F8, ecodes.KEY_F9)
+    noted_keys.note([hotkeys], F8, ecodes.KEY_F9)
     assert keyboard_output.send_keys([(ecodes.KEY_A, 1), (ecodes.KEY_A, 0)], what="a")
     assert hotkeys.looks == 0
 
@@ -597,7 +600,7 @@ def test_an_unplugged_keyboard_never_holds_typing_up(keyboard, no_hotkeys_noted)
         def active_keys(self):
             raise OSError(19, "No such device")
 
-    modifier_hotkeys.note([Unplugged(lambda look: True)], RCTRL, ecodes.KEY_F9)
+    noted_keys.note([Unplugged(lambda look: True)], RCTRL, ecodes.KEY_F9)
     assert keyboard_output.send_keys([(ecodes.KEY_A, 1), (ecodes.KEY_A, 0)], what="a")
     assert keyboard.typed_keys() == [ecodes.KEY_A]
 
@@ -608,13 +611,13 @@ def stuck_right_ctrl(keyboard, monkeypatch):
     or a remapper can leave it, and comes up only after minutes (so typing
     that waits for it fails a test instead of hanging it); the waits run on
     the keyboard's fake clock."""
-    monkeypatch.setattr(modifier_hotkeys, "_noted", ([], frozenset()))
+    monkeypatch.setattr(noted_keys, "_noted", ([], frozenset()))
     monkeypatch.setattr(modifier_hotkeys, "_stuck", set())
     monkeypatch.setattr(modifier_hotkeys, "time", keyboard.clock)
 
     def stick(start=1):
         board = Keyboard(lambda look: start <= look < 10_000)
-        modifier_hotkeys.note([board], RCTRL, ecodes.KEY_F9)
+        noted_keys.note([board], RCTRL, ecodes.KEY_F9)
         return board
     return stick
 
@@ -832,7 +835,7 @@ def test_typing_that_waited_stops_if_the_focus_moved_meanwhile(keyboard, no_hotk
     down: the text was checked for the window it was meant for, not this one."""
     answers = iter([("kwrite", None, False), now])
     monkeypatch.setattr(focused_window, "destination", lambda: next(answers))
-    modifier_hotkeys.note([Keyboard(lambda look: look <= 3)], RCTRL, None)
+    noted_keys.note([Keyboard(lambda look: look <= 3)], RCTRL, None)
     with pytest.raises(virtual_keyboard.GaveUp) as stop:
         keyboard_output.send_keys([(ecodes.KEY_A, 1), (ecodes.KEY_A, 0)], what="a", raise_if_partial=True)
     assert stop.value.reason == "moved" and keyboard.events == []
@@ -845,7 +848,7 @@ def test_typing_that_waited_stops_if_another_window_of_the_app_has_the_focus(
     windows = iter([("tray", "{4b1e}"), ("tray", "{9c07}")])
     monkeypatch.setattr(focused_window, "look", lambda: ("kwrite", next(windows)))
     monkeypatch.setattr(focused_window, "is_password", lambda **k: False)
-    modifier_hotkeys.note([Keyboard(lambda look: look <= 3)], RCTRL, None)
+    noted_keys.note([Keyboard(lambda look: look <= 3)], RCTRL, None)
     with pytest.raises(virtual_keyboard.GaveUp) as stop:
         keyboard_output.send_keys([(ecodes.KEY_A, 1), (ecodes.KEY_A, 0)], what="a", raise_if_partial=True)
     assert stop.value.reason == "moved" and keyboard.events == []
@@ -857,14 +860,14 @@ def test_a_focus_answer_that_didnt_come_isnt_a_move(keyboard, no_hotkeys_noted, 
     """A D-Bus question that timed out says None: not known, not another window."""
     answers = iter([("kwrite", ("tray", "{4b1e}"), False), now])
     monkeypatch.setattr(focused_window, "destination", lambda: next(answers))
-    modifier_hotkeys.note([Keyboard(lambda look: look <= 3)], RCTRL, None)
+    noted_keys.note([Keyboard(lambda look: look <= 3)], RCTRL, None)
     assert keyboard_output.send_keys([(ecodes.KEY_A, 1), (ecodes.KEY_A, 0)], what="a")
     assert keyboard.typed_keys() == [ecodes.KEY_A]
 
 
 def test_typing_that_waited_goes_on_where_it_was_going(keyboard, no_hotkeys_noted, monkeypatch):
     monkeypatch.setattr(focused_window, "destination", lambda: ("kwrite", None, False))
-    modifier_hotkeys.note([Keyboard(lambda look: look <= 3)], RCTRL, None)
+    noted_keys.note([Keyboard(lambda look: look <= 3)], RCTRL, None)
     assert keyboard_output.send_keys([(ecodes.KEY_A, 1), (ecodes.KEY_A, 0)], what="a")
     assert keyboard.typed_keys() == [ecodes.KEY_A]
 
@@ -889,7 +892,7 @@ def test_a_tap_while_a_due_send_waits_for_right_ctrl_still_holds_it(keyboard, no
         if look == 2:                   # the hotkey loop reads the tap
             held.append(send_countdown.hold(announce=True))
         return look <= 3
-    modifier_hotkeys.note([Keyboard(pressed)], ecodes.KEY_F8, RCTRL)
+    noted_keys.note([Keyboard(pressed)], ecodes.KEY_F8, RCTRL)
     pending = _send_to_kwrite()
     monkeypatch.setattr(send_countdown, "_cancel_timers", lambda pending: None)
     send_countdown._pending = pending
@@ -909,7 +912,7 @@ def due_send(keyboard, no_hotkeys_noted, monkeypatch):
     send_countdown._pending = pending
 
     def fire(pressed):
-        modifier_hotkeys.note([Keyboard(pressed)], ecodes.KEY_F8, RCTRL)
+        noted_keys.note([Keyboard(pressed)], ecodes.KEY_F8, RCTRL)
         send_countdown._send(pending)
     yield fire
     send_countdown._pending = None
@@ -1083,7 +1086,7 @@ def real_grabs(keyboard, stuck_right_ctrl, monkeypatch):
     on the keyboard's fake clock."""
     monkeypatch.setattr(hotkeys, "_hotkey_test_active", lambda: False)
     monkeypatch.setattr(keyboard_grab, "grabbed_devices", [])
-    monkeypatch.setattr(modifier_hotkeys, "_hidden", (frozenset(), ()))
+    monkeypatch.setattr(noted_keys, "_hidden", (frozenset(), ()))
     rs.state.is_recording = False
     yield
     keyboard_grab.release_all()
@@ -1099,7 +1102,7 @@ def holding(real_grabs, monkeypatch):
 
     def hold(code, grabs=True):
         board = Grabbable(lambda look: True, code, grabs)
-        modifier_hotkeys.note([board], code, ecodes.KEY_F9)
+        noted_keys.note([board], code, ecodes.KEY_F9)
         hotkeys._handle_key_event(KeyEvent(code, 1), code, ecodes.KEY_F9, None, {code},
                               [board], Cfg(), 0)
         assert rs.state.is_recording
@@ -1144,7 +1147,7 @@ def test_a_double_tap_of_a_right_ctrl_or_alt_toggle_goes_hands_free(keyboard, re
     stopped = []
     monkeypatch.setattr(pipeline, "stop_recording", lambda *a, **k: stopped.append(a))
     board = Grabbable(lambda look: False, code)
-    modifier_hotkeys.note([board], F8, code)
+    noted_keys.note([board], F8, code)
     held = set()
     for value in (1, 0, 1, 0):
         track_modifier(held, KeyEvent(code, value))
@@ -1157,7 +1160,7 @@ def test_a_double_tap_of_a_right_ctrl_or_alt_toggle_goes_hands_free(keyboard, re
 
 
 def test_the_right_alt_guard_goes_while_right_alt_is_held(keyboard, no_hotkeys_noted):
-    modifier_hotkeys.note([Keyboard(lambda look: True, code=RALT)], RALT, None)
+    noted_keys.note([Keyboard(lambda look: True, code=RALT)], RALT, None)
     modifier_hotkeys.guard_alt_tap()
     assert keyboard.events == [(LCTRL, 1), (LCTRL, 0)]
 
@@ -1172,7 +1175,7 @@ def test_typing_that_waits_for_right_alt_presses_the_guard_itself(keyboard, no_h
     def pressed(look):
         seen.append((look <= 4, list(keyboard.events)))
         return look <= 4
-    modifier_hotkeys.note([Keyboard(pressed, code=RALT)], RALT, None)
+    noted_keys.note([Keyboard(pressed, code=RALT)], RALT, None)
     assert keyboard_output.send_keys([(ecodes.KEY_A, 1), (ecodes.KEY_A, 0)], what="a")
     assert keyboard.events == [(LCTRL, 1), (LCTRL, 0), (ecodes.KEY_A, 1), (ecodes.KEY_A, 0)]
     assert any(down and (LCTRL, 0) in events for down, events in seen)
@@ -1189,7 +1192,7 @@ def test_the_guard_goes_before_the_slow_questions_about_the_window(keyboard, no_
         guarded_when_asked.append((LCTRL, 0) in keyboard.events)
         return ("soffice", None, False)
     monkeypatch.setattr(focused_window, "destination", destination)
-    modifier_hotkeys.note([Keyboard(lambda look: look <= 4, code=RALT)], RALT, None)
+    noted_keys.note([Keyboard(lambda look: look <= 4, code=RALT)], RALT, None)
     assert keyboard_output.send_keys([(ecodes.KEY_A, 1), (ecodes.KEY_A, 0)], what="a")
     assert guarded_when_asked and guarded_when_asked[0] is True
 
@@ -1201,7 +1204,7 @@ def test_typing_waits_for_right_alt_without_a_guard_when_ctrl_is_held_too(keyboa
         def active_keys(self):
             self.looks += 1
             return [RALT, LCTRL] if self.looks <= 4 else []
-    modifier_hotkeys.note([BothDown(None, code=RALT)], RALT, None)
+    noted_keys.note([BothDown(None, code=RALT)], RALT, None)
     assert keyboard_output.send_keys([(ecodes.KEY_A, 1), (ecodes.KEY_A, 0)], what="a")
     assert keyboard.events == [(ecodes.KEY_A, 1), (ecodes.KEY_A, 0)]
 

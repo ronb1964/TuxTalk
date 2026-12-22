@@ -33,7 +33,7 @@ import time
 
 from evdev import InputDevice, ecodes
 
-from . import ctrl_kept, keyboard_devices, modifier_hotkeys
+from . import compose_key, ctrl_kept, keyboard_devices, noted_keys
 from . import recording_state as rs
 from .hotkey_keys import MODIFIER_CODES, keys_down
 from .logger import is_quiet, setup_logger
@@ -132,10 +132,10 @@ def grab_keyboards_hiding(devices, codes) -> None:
             shown.add(code)
     # Caught down and held here; the hotkey helper says so itself once it has.
     # Before note_hidden: typing let go on by it must find the compose its own.
-    modifier_hotkeys.note_compose_hidden({code for dev, code in held if dev in grabbed_devices
+    compose_key.note_compose_hidden({code for dev, code in held if dev in grabbed_devices
                                           and not hasattr(dev, "held_now")},
-                                         modifier_hotkeys.compose_press())
-    modifier_hotkeys.note_hidden((set(codes) | hid) - shown,
+                                         compose_key.compose_press())
+    noted_keys.note_hidden((set(codes) | hid) - shown,
                                  [d for d in devices if d in grabbed_devices])
 
 
@@ -204,7 +204,7 @@ def release_all(give_ctrl_back=True) -> None:
     (hidden_briefly).
     """
     global grabbed_devices
-    ctrl_hidden = give_ctrl_back and modifier_hotkeys.hidden(ctrl_kept.CODE)
+    ctrl_hidden = give_ctrl_back and noted_keys.hidden(ctrl_kept.CODE)
     released, grabbed_devices = grabbed_devices, []
     quiet = list(_quiet_grabs)
     _quiet_grabs.clear()
@@ -215,7 +215,7 @@ def release_all(give_ctrl_back=True) -> None:
                 logger.info(f"Ungrabbed device: {getattr(dev, 'name', dev)}")
         except Exception as e:
             logger.warning(f"Could not ungrab {getattr(dev, 'name', dev)}: {e}")
-    modifier_hotkeys.note_hidden(())
+    noted_keys.note_hidden(())
     if ctrl_hidden:
         ctrl_kept.press_if_held(released)
 

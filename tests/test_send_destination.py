@@ -21,6 +21,7 @@ from stand_ins import held_timers
 from voice_edit_rig import put_back_at_once
 from tuxtalk import (atspi_helper, compositor_focus, dbus_service, focused_window, history,
                      modifier_hotkeys, send_countdown)
+from tuxtalk import noted_keys
 from tuxtalk import recording_state as rs
 from tuxtalk import live_settings as live
 from tuxtalk import keyboard_grab
@@ -330,9 +331,9 @@ class Keyboard:
 @pytest.fixture
 def right_ctrl_toggle(monkeypatch):
     """Right Ctrl is the toggle key, still down as a send is due."""
-    monkeypatch.setattr(modifier_hotkeys, "_noted", ([], frozenset()))
+    monkeypatch.setattr(noted_keys, "_noted", ([], frozenset()))
     monkeypatch.setattr(modifier_hotkeys, "time", quick_time())
-    return lambda pressed: modifier_hotkeys.note([Keyboard(pressed)], F8, RCTRL)
+    return lambda pressed: noted_keys.note([Keyboard(pressed)], F8, RCTRL)
 
 
 def test_right_away_checks_the_window_once_the_key_is_up(chat, keyboard, right_ctrl_toggle):
@@ -399,14 +400,14 @@ def test_the_hold_key_holds_the_send_before_it_hides_itself(chat, keyboard, monk
     the send. With F8 the grab can take as long as the countdown's last
     moment."""
     focus, heard, typed, notices = chat
-    monkeypatch.setattr(modifier_hotkeys, "_noted", ([], frozenset()))
+    monkeypatch.setattr(noted_keys, "_noted", ([], frozenset()))
     devices = [Keyboard(lambda look: True)]           # the hold key is down
-    modifier_hotkeys.note(devices, hold_key, F9)
+    noted_keys.note(devices, hold_key, F9)
     counting_down(monkeypatch)
     waiting = send_countdown._pending
 
     def grab_then_the_send_runs(devices, codes):
-        modifier_hotkeys.note_hidden(set(codes), devices)
+        noted_keys.note_hidden(set(codes), devices)
         send_countdown._send(waiting)                 # its thread got there first
     monkeypatch.setattr(keyboard_grab, "grab_keyboards_hiding", grab_then_the_send_runs)
     monkeypatch.setattr(recording, "open_input_stream", lambda rec, idx: None)

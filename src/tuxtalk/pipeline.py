@@ -12,6 +12,7 @@ import numpy as np
 from . import (
     after_words,
     beeps,
+    compose_key,
     delivery,
     dictation_text,
     dictation_worker,
@@ -22,7 +23,6 @@ from . import (
     keyboard_output,
     language_offer,
     last_dictation,
-    modifier_hotkeys,
     mouse_grid,
     notices,
     recording,
@@ -152,7 +152,7 @@ def transcribe_and_inject(frames, rec_sr, beeps_on, smart_quotes, notify_on,
         if chunk_role != "middle":
             # After the words, never before them: keyboard options changed
             # since the start count from the next press of the key.
-            modifier_hotkeys.read_compose_keys()
+            compose_key.read_compose_keys()
 
 
 def _failed(error: Exception, job: Job, unheard) -> None:

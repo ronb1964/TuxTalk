@@ -14,6 +14,7 @@ from conftest import KeyEvent
 from hotkey_loop_fakes import Cfg
 from tuxtalk import (combo_keys, hotkey_keys, hotkeys, keyboard_grab, keyboard_layout,
                      modifier_hotkeys, notices, recording)
+from tuxtalk import compose_key, noted_keys
 from tuxtalk import live_settings as live
 from tuxtalk import recording_state as rs
 from tuxtalk.hotkey_helper_client import watch_specs
@@ -144,7 +145,7 @@ def test_where_left_alt_types_alt_d_types_too_and_the_user_is_told_once(
     monkeypatch.setattr(notices, "warn_dictation_key_types", lambda key, why: told.append(key))
     monkeypatch.setattr(hotkeys, "_said_typing_keys", ())
     monkeypatch.setattr(hotkeys, "_claim_desktop_hotkeys", lambda cfg: None)
-    monkeypatch.setattr(modifier_hotkeys, "read_compose_keys", lambda: None)
+    monkeypatch.setattr(compose_key, "read_compose_keys", lambda: None)
     cfg = Cfg()
     cfg.hotkey = "Alt+D"
     keys = Hotkeys(D, K, "", None, None, combos=(ALT_D, CTRL_SHIFT_K))
@@ -218,7 +219,7 @@ def test_a_layout_change_read_while_running_tells_the_helper_again(monkeypatch):
     monkeypatch.setattr(hotkeys, "_said_typing_keys", ())
     monkeypatch.setattr(hotkeys, "_claim_desktop_hotkeys",
                         lambda cfg: pytest.fail("the desktop's claims made again"))
-    monkeypatch.setattr(modifier_hotkeys, "_noted", ([], frozenset()))
+    monkeypatch.setattr(noted_keys, "_noted", ([], frozenset()))
     monkeypatch.setattr(notices, "warn_dictation_key_types", lambda key, why: None)
     cfg = Cfg()
     cfg.hotkey = "Alt+D"
@@ -293,7 +294,7 @@ def test_a_switched_layout_moves_a_combo_to_its_letters_new_key(monkeypatch):
     and reached the app too, until a restart."""
     monkeypatch.setattr(hotkeys, "_combo_presses", combo_keys.Presses())
     monkeypatch.setattr(hotkeys, "_said_typing_keys", ())
-    monkeypatch.setattr(modifier_hotkeys, "_noted", ([], frozenset()))
+    monkeypatch.setattr(noted_keys, "_noted", ([], frozenset()))
     us_y, de_y = ecodes.KEY_Y, ecodes.KEY_Z     # German swaps Y and Z
     made_on = {"layout": ("us", "", "")}
 
@@ -305,7 +306,7 @@ def test_a_switched_layout_moves_a_combo_to_its_letters_new_key(monkeypatch):
     claimed = []
     monkeypatch.setattr(hotkeys, "_claim_desktop_hotkeys", claimed.append)
     monkeypatch.setattr(hotkeys, "_log_ctrl_space_clashes", lambda keys: None)
-    monkeypatch.setattr(modifier_hotkeys, "read_compose_keys", lambda: None)
+    monkeypatch.setattr(compose_key, "read_compose_keys", lambda: None)
     cfg = Cfg()
     cfg.hotkey = "Alt+Y"
     keys = from_settings(Hotkeys, cfg)

@@ -10,6 +10,7 @@ from evdev import ecodes
 
 from tuxtalk import (hotkeys, keyboard_grab, keyboard_output, modifier_hotkeys, pipeline,
                      recording, send_countdown)
+from tuxtalk import compose_key, noted_keys
 from tuxtalk import recording_state as rs
 
 
@@ -28,23 +29,23 @@ def service(monkeypatch):
     monkeypatch.setattr(hotkeys, "_hotkey_test_active", lambda: False)
     def grab(devices, codes):
         done.append("grab")
-        modifier_hotkeys.note_hidden(codes)
-        modifier_hotkeys.note_compose_hidden(codes, modifier_hotkeys.compose_press())
+        noted_keys.note_hidden(codes)
+        compose_key.note_compose_hidden(codes, compose_key.compose_press())
 
     def let_go(give_ctrl_back=True):
         done.append("let go")
-        modifier_hotkeys.note_hidden(())
+        noted_keys.note_hidden(())
 
     monkeypatch.setattr(keyboard_grab, "grab_keyboards_hiding", grab)
     monkeypatch.setattr(keyboard_grab, "release_all", let_go)
-    monkeypatch.setattr(modifier_hotkeys, "_hidden", (frozenset(), ()))
+    monkeypatch.setattr(noted_keys, "_hidden", (frozenset(), ()))
     monkeypatch.setattr(keyboard_output, "send_keys",
                         lambda events, **k: done.append(("keys", events)) or True)
     monkeypatch.setattr(modifier_hotkeys, "guard_alt_tap", lambda: done.append("Ctrl guard"))
-    monkeypatch.setattr(modifier_hotkeys, "_compose_keys", frozenset())
+    monkeypatch.setattr(compose_key, "_compose_keys", frozenset())
     # A thread of its own could outlive the test's other replacements.
-    monkeypatch.setattr(modifier_hotkeys, "_look_later", modifier_hotkeys._look)
-    monkeypatch.setattr(modifier_hotkeys.virtual_keyboard, "send",
+    monkeypatch.setattr(compose_key, "_look_later", compose_key._look)
+    monkeypatch.setattr(compose_key.virtual_keyboard, "send",
                         lambda events, *a, **k: done.append(("pressed", events)) or True)
 
     def start(*a, **k):
@@ -82,16 +83,17 @@ class Keyboard:
 
 
 def quick_time(sleep=lambda seconds: None):
-    """modifier_hotkeys' clock with its waits passing at once (or recorded
-    by *sleep*). Replacing modifier_hotkeys.time.sleep instead would replace
-    the real time.sleep for every thread of the test run."""
+    """modifier_hotkeys' or compose_key's clock with its waits passing at
+    once (or recorded by *sleep*). Replacing their time.sleep instead would
+    replace the real time.sleep for every thread of the test run."""
     return SimpleNamespace(monotonic=time.monotonic, sleep=sleep)
 
 
 @pytest.fixture
 def no_hotkeys_noted(monkeypatch):
-    monkeypatch.setattr(modifier_hotkeys, "_noted", ([], frozenset()))
+    monkeypatch.setattr(noted_keys, "_noted", ([], frozenset()))
     monkeypatch.setattr(modifier_hotkeys, "time", quick_time())
+    monkeypatch.setattr(compose_key, "time", quick_time())
 
 
 class Grabbable(Keyboard):

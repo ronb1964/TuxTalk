@@ -18,6 +18,7 @@ from tuxtalk import (atspi_helper, combo_keys, cosmic_hotkeys, ctrl_kept, ctrl_s
                      gnome_hotkeys, hotkey_claims, hotkeys, keyboard_grab,
                      keyboard_layout, keyboard_output, modifier_hotkeys, pipeline, recording,
                      x11_hotkeys)
+from tuxtalk import compose_key, noted_keys
 from tuxtalk import live_settings as live
 from tuxtalk import recording_state as rs
 from tuxtalk.hotkey_helper_client import HelperKeyboard
@@ -152,7 +153,7 @@ def test_a_left_ctrl_the_grab_left_to_the_desktop_makes_the_pair_again(service, 
     desktop saw Left Ctrl down all along: Space again under it is the pair."""
     def grab_shows_ctrl(devices, codes):
         service.append("grab")
-        modifier_hotkeys.note_hidden(set(codes) - {LCTRL})
+        noted_keys.note_hidden(set(codes) - {LCTRL})
     monkeypatch.setattr(keyboard_grab, "grab_keyboards_hiding", grab_shows_ctrl)
     held = set()
     for code, value in ((LCTRL, 1), (SPACE, 1), (SPACE, 0), (SPACE, 1)):
@@ -213,7 +214,7 @@ def test_a_space_the_helper_reports_under_the_held_left_ctrl_dictates(service, s
 
     def helper_hides(devices, codes):
         service.append("grab")
-        modifier_hotkeys.note_hidden(codes, [kb])
+        noted_keys.note_hidden(codes, [kb])
     monkeypatch.setattr(keyboard_grab, "grab_keyboards_hiding", helper_hides)
     for line in ("DOWN 29 -", "DOWN 57 29", "UP 57", "DOWN 57 29"):
         said(kb, line, held, svc)
@@ -267,8 +268,8 @@ def test_too_many_shortcuts_for_the_helper_drop_the_last_not_every_key(tmp_path,
 def watched(monkeypatch):
     """hotkeys._watch for Left Ctrl+Space as the hold key, the desktop and
     the helper left out; the keyboard options are never read."""
-    monkeypatch.setattr(modifier_hotkeys, "_noted", ([], frozenset()))
-    monkeypatch.setattr(modifier_hotkeys, "_compose_keys", frozenset())
+    monkeypatch.setattr(noted_keys, "_noted", ([], frozenset()))
+    monkeypatch.setattr(compose_key, "_compose_keys", frozenset())
     monkeypatch.setattr(modifier_hotkeys, "_stuck", set())
     monkeypatch.setattr(hotkeys, "_claim_desktop_hotkeys", lambda cfg: None)
     monkeypatch.setattr(hotkeys, "_helper_watch", lambda *a: None)
@@ -285,7 +286,7 @@ def watched(monkeypatch):
 @pytest.mark.parametrize("hold,toggle", [(SPACE, F9), (F8, SPACE)])
 def test_the_watch_notes_left_ctrl_as_a_dictation_modifier(watched, hold, toggle):
     watched([Keyboard(lambda look: False, code=LCTRL)], hold, toggle)
-    assert modifier_hotkeys._noted[1] == {LCTRL}
+    assert noted_keys._noted[1] == {LCTRL}
 
 
 def test_typing_waits_for_a_left_ctrl_the_desktop_sees(keyboard, watched, monkeypatch):
@@ -419,7 +420,7 @@ def holding_the_pair(keyboard, watched, monkeypatch):
     keyboard that reads Left Ctrl as down; recording itself is left out."""
     monkeypatch.setattr(hotkeys, "_hotkey_test_active", lambda: False)
     monkeypatch.setattr(keyboard_grab, "grabbed_devices", [])
-    monkeypatch.setattr(modifier_hotkeys, "_hidden", (frozenset(), ()))
+    monkeypatch.setattr(noted_keys, "_hidden", (frozenset(), ()))
     monkeypatch.setattr(modifier_hotkeys, "time", keyboard.clock)
     monkeypatch.setattr(recording, "start_recording",
                         lambda *a, **k: setattr(rs.state, "is_recording", True) or rs.state.current)
@@ -455,7 +456,7 @@ def test_after_the_hold_typing_waits_for_a_left_ctrl_still_held(keyboard, holdin
 
 def test_the_ctrl_pressed_again_is_let_go_with_the_real_one(keyboard, holding_the_pair):
     holding_the_pair(SPACE, 0)
-    modifier_hotkeys._noted[0][0].pressed = lambda look: False
+    noted_keys._noted[0][0].pressed = lambda look: False
     holding_the_pair(LCTRL, 0)
     assert keyboard.events == [(LCTRL, 1), (LCTRL, 0)]
     assert keyboard_output.send_keys(A_KEY, what="a")
@@ -464,7 +465,7 @@ def test_the_ctrl_pressed_again_is_let_go_with_the_real_one(keyboard, holding_th
 
 def test_a_left_ctrl_let_go_before_the_hold_ends_isnt_pressed_again(keyboard,
                                                                      holding_the_pair):
-    modifier_hotkeys._noted[0][0].pressed = lambda look: False
+    noted_keys._noted[0][0].pressed = lambda look: False
     holding_the_pair(LCTRL, 0)          # ends the dictation, as Space's release would
     holding_the_pair(SPACE, 0)
     assert keyboard.events == []
@@ -474,7 +475,7 @@ def test_typing_lets_go_of_the_ctrl_once_the_real_one_is_up(keyboard, holding_th
     """The real Left Ctrl came up and the hotkey loop hasn't read it yet:
     typing finds it up and gives the desktop's back first, then types."""
     holding_the_pair(SPACE, 0)
-    modifier_hotkeys._noted[0][0].pressed = lambda look: False
+    noted_keys._noted[0][0].pressed = lambda look: False
     assert keyboard_output.send_keys(A_KEY, what="a")
     assert keyboard.events == [(LCTRL, 1), (LCTRL, 0), *A_KEY]
 
@@ -488,7 +489,7 @@ def test_no_typed_key_follows_the_ctrl_pressed_again_until_it_is_let_go(keyboard
     import threading
     import time as real_time
     monkeypatch.setattr(modifier_hotkeys, "time", real_time)
-    board = modifier_hotkeys._noted[0][0]
+    board = noted_keys._noted[0][0]
     board.pressed = lambda look: (LCTRL, 1) not in keyboard.events
     ending, write = [], keyboard.write
 
@@ -517,7 +518,7 @@ def test_typing_reads_the_ctrl_as_held_from_before_its_press_to_after_its_releas
         write(_type, code, value)
     monkeypatch.setattr(keyboard, "write", write_noting)
     holding_the_pair(SPACE, 0)
-    modifier_hotkeys._noted[0][0].pressed = lambda look: False
+    noted_keys._noted[0][0].pressed = lambda look: False
     holding_the_pair(LCTRL, 0)
     assert read_as_held == [(1, True), (0, True)] and not ctrl_kept.pressed()
 
@@ -552,7 +553,7 @@ def test_a_ctrl_whose_release_was_lost_is_let_go_after_the_limit(keyboard, holdi
 def test_scroll_waits_for_the_ctrl_given_back(keyboard, holding_the_pair):
     """Under Ctrl a wheel turn zooms the page instead of scrolling it."""
     holding_the_pair(SPACE, 0)
-    modifier_hotkeys._noted[0][0].pressed = lambda look: False
+    noted_keys._noted[0][0].pressed = lambda look: False
     assert keyboard_output.send_scroll(-3)
     assert keyboard.events == [(LCTRL, 1), (LCTRL, 0)] and keyboard.wheel == [-1, -1, -1]
 
@@ -586,7 +587,7 @@ def test_a_stuck_left_ctrl_let_go_and_pressed_again_is_waited_for(keyboard, hold
     for it again rather than giving up at once."""
     holding_the_pair(SPACE, 0)
     keyboard_output.send_keys(A_KEY, what="a")          # gives up: Ctrl stuck down
-    board = modifier_hotkeys._noted[0][0]
+    board = noted_keys._noted[0][0]
     holding_the_pair(LCTRL, 0)
     looked = board.looks
     board.pressed = lambda look: look <= looked + 3      # down again, for a moment
@@ -643,7 +644,7 @@ def test_a_shortcut_leaves_no_left_ctrl_held_after_it(keyboard, monkeypatch, whi
                    combo if which == "paste_last" else None)
     shown = []
     monkeypatch.setattr(keyboard_grab, "grabbed_devices", [])
-    monkeypatch.setattr(modifier_hotkeys, "_hidden", (frozenset(), ()))
+    monkeypatch.setattr(noted_keys, "_hidden", (frozenset(), ()))
     monkeypatch.setattr(hotkeys.tray_link, "show_voice_commands", lambda: shown.append(True))
     monkeypatch.setattr(rs.state, "paste_last", None, raising=False)
     board = Grabbable(lambda look: True, code=LCTRL)
@@ -659,7 +660,7 @@ def test_the_ctrl_pressed_again_is_let_go_after_the_keys_changed(keyboard, holdi
     held after a Left Ctrl+Space hold: its release isn't a dictation key's
     any more, and the Ctrl TuxTalk pressed again must still go with it."""
     holding_the_pair(SPACE, 0)
-    board = modifier_hotkeys._noted[0][0]
+    board = noted_keys._noted[0][0]
     board.pressed = lambda look: False
     feed(KeyEvent(LCTRL, 0), set(), SimpleNamespace(last_activity=0.0, input_device_idx=0),
          hold=F8, toggle=F9, devices=[board])

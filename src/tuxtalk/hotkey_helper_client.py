@@ -33,7 +33,7 @@ import threading
 import time
 from collections import deque, namedtuple
 
-from . import modifier_hotkeys
+from . import compose_key
 from .hotkey_helper import KEY_SPACE, LEFT_CTRL, PROTOCOL, SOCKET_PATH
 from .hotkey_keys import KeyEvent
 from .logger import setup_logger
@@ -45,7 +45,7 @@ RECONNECT_S = 1.0
 EV_KEY, EV_SYN = 1, 0
 
 # A command the helper hasn't answered yet; a HIDE notes the keys it hides
-# and the Compose press it's for (modifier_hotkeys.compose_press), which an
+# and the Compose press it's for (compose_key.compose_press), which an
 # answer coming in after the next press must not confirm.
 Asked = namedtuple("Asked", "command codes press", defaults=((), None))
 
@@ -265,9 +265,9 @@ class HelperKeyboard:
                 # The desktop was told they're up. The answers come in the
                 # order asked, so this one is about the keys and the press
                 # its HIDE noted, however late it comes.
-                modifier_hotkeys.note_compose_hidden(asked.codes, asked.press)
+                compose_key.note_compose_hidden(asked.codes, asked.press)
             elif not ok and " ".join(args) in REFUSED_ON_A_REAL_KEYBOARD:
-                modifier_hotkeys.note_compose_shown(asked.codes, asked.press)
+                compose_key.note_compose_shown(asked.codes, asked.press)
             # An UNHIDE sent since has undone it already.
             self.hidden = ok and named and all(a.command != "UNHIDE" for a in self.asked)
         if not ok and args[:1] == ["listen-only"]:
@@ -359,7 +359,7 @@ class HelperKeyboard:
             if not codes:
                 return
             if not self._send("HIDE " + " ".join(map(str, codes)), frozenset(codes),
-                              modifier_hotkeys.compose_press()):
+                              compose_key.compose_press()):
                 raise OSError("the hotkey helper went away")
 
     def await_hide(self, press, timeout):

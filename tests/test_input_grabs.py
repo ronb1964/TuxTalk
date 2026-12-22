@@ -15,7 +15,7 @@ import pytest
 from evdev import InputDevice, ecodes
 
 from conftest import KeyEvent
-from tuxtalk import send_countdown
+from tuxtalk import compose_key, noted_keys, send_countdown
 from tuxtalk import hotkeys
 from tuxtalk import tray_link
 from tuxtalk import keyboard_grab
@@ -769,7 +769,6 @@ def test_a_right_ctrl_held_through_a_remapper_is_never_called_hidden(real_keyboa
     """kanata's keyboard isn't grabbed, so the desktop sees its Right Ctrl
     down: typing must wait for it, or the dictation turns into Ctrl
     shortcuts (Ctrl+W closes the tab). Also with another keyboard grabbed."""
-    from tuxtalk import modifier_hotkeys
     kanata = _HeldKeyboard("kanata", _kanata()._caps, "/dev/input/event18",
                            held=[ecodes.KEY_RIGHTCTRL])
     real = _HeldKeyboard("USB Keyboard", keyboard()._caps, "/dev/input/event3", held=[])
@@ -777,7 +776,7 @@ def test_a_right_ctrl_held_through_a_remapper_is_never_called_hidden(real_keyboa
     try:
         keyboard_grab.grab_keyboards_hiding(devices, {ecodes.KEY_RIGHTCTRL})
         assert real.is_grabbed is real_keyboard
-        assert ecodes.KEY_RIGHTCTRL not in modifier_hotkeys._hidden_now()
+        assert ecodes.KEY_RIGHTCTRL not in noted_keys.hidden_now()
     finally:
         keyboard_grab.release_all()
         keyboard_grab._injected_pending.clear()
@@ -1220,9 +1219,8 @@ def test_only_a_compose_key_caught_down_on_a_real_keyboard_is_ours_to_end(monkey
     """Pop!_OS makes Right Ctrl Compose. Held on a real keyboard, the grab
     hides it and TuxTalk ends the compose its press began; through kanata it
     can't, since kanata would hand Compose pressed again back as the key."""
-    from tuxtalk import modifier_hotkeys
-    press = modifier_hotkeys._ComposePress(1, ecodes.KEY_RIGHTCTRL, False)
-    monkeypatch.setattr(modifier_hotkeys, "_compose", press)
+    press = compose_key._ComposePress(1, ecodes.KEY_RIGHTCTRL, False)
+    monkeypatch.setattr(compose_key, "_compose", press)
     if through_kanata:
         board = _HeldKeyboard("kanata", _kanata()._caps, "/dev/input/event18",
                               held=[ecodes.KEY_RIGHTCTRL])

@@ -164,8 +164,8 @@ def watch(monkeypatch):
     monkeypatch.setattr(hotkeys, "_clash_lookup_for", None)
     monkeypatch.setattr(hotkeys, "_claim_desktop_hotkeys", lambda cfg: None)
     monkeypatch.setattr(hotkeys, "_helper_watch", lambda *a: None)
-    monkeypatch.setattr(hotkeys.modifier_hotkeys, "note", lambda *a: None)
-    monkeypatch.setattr(hotkeys.modifier_hotkeys, "read_compose_keys", lambda: None)
+    monkeypatch.setattr(hotkeys.noted_keys, "note", lambda *a: None)
+    monkeypatch.setattr(hotkeys.compose_key, "read_compose_keys", lambda: None)
 
     def run(hold):
         hotkeys._watch(None, [], Hotkeys(hold, ecodes.KEY_F9, "", None, None))

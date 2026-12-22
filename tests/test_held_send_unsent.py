@@ -13,7 +13,8 @@ from evdev import ecodes
 from conftest import CHAT_WINDOW as FIRST, HELD_TITLE
 from stand_ins import held_timers
 from tuxtalk import (delivery, dictation_worker, focused_window, hotkeys, keyboard_grab,
-                     mic_stream, modifier_hotkeys, recording, send_countdown, tray_link)
+                     mic_stream, recording, send_countdown, tray_link)
+from tuxtalk import noted_keys
 from tuxtalk import live_settings as live
 from tuxtalk import recording_state as rs
 
@@ -56,7 +57,7 @@ def mic(monkeypatch):
 
 
 class Keyboards:
-    """The keyboards the hotkey loop reads (modifier_hotkeys.note), with the
+    """The keyboards the hotkey loop reads (noted_keys.note), with the
     keys in *down* held on them."""
 
     def __init__(self):
@@ -73,7 +74,7 @@ class Keyboards:
 def keys_held(monkeypatch):
     """The keys held on the user's keyboard; empty to start with."""
     keyboards = Keyboards()
-    monkeypatch.setattr(modifier_hotkeys, "_noted", ([keyboards], frozenset()))
+    monkeypatch.setattr(noted_keys, "_noted", ([keyboards], frozenset()))
     return keyboards.down
 
 
@@ -416,7 +417,7 @@ def test_alt_going_down_as_the_space_goes_out_keeps_it_owed(keyboard, monkeypatc
         def active_keys(self):
             looks.append(1)
             return [ecodes.KEY_LEFTALT] if len(looks) > 1 else []
-    monkeypatch.setattr(modifier_hotkeys, "_noted", ([AltFromTheSecondLook()], frozenset()))
+    monkeypatch.setattr(noted_keys, "_noted", ([AltFromTheSecondLook()], frozenset()))
     chat_window = focused_window.Destination("brave-browser", ("tray", "{1}"))
     monkeypatch.setattr(focused_window, "look", lambda: chat_window[:2])
     monkeypatch.setattr(focused_window, "is_password", lambda **k: False)
@@ -440,7 +441,7 @@ def helper_keyboard(monkeypatch):
     helper.reconnect_at = float("inf")          # never tries to reconnect here
     pumps = []
     monkeypatch.setattr(helper, "_pump", lambda: pumps.append(1))
-    monkeypatch.setattr(modifier_hotkeys, "_noted", ([helper], frozenset()))
+    monkeypatch.setattr(noted_keys, "_noted", ([helper], frozenset()))
     yield helper, pumps
     os.close(helper._idle_r)
     os.close(helper._idle_w)

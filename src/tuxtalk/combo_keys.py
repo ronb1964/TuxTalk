@@ -113,7 +113,7 @@ class Presses:
 
     def modifier_hidden(self, codes) -> None:
         """TuxTalk's own grab has hidden modifier *codes* from the desktop
-        (modifier_hotkeys.hidden_by_own_grab): until each is pressed again,
+        (noted_keys.hidden_by_own_grab): until each is pressed again,
         by the user or by TuxTalk (ctrl_kept), a key under it reaches the
         app, and isn't the combo."""
         self._hidden |= set(codes)

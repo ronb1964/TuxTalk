@@ -23,7 +23,9 @@ is for.
   the tabs) searches them.
 - **Hotkeys and the hotkey helper:** `hotkeys.py`, with `hotkey_helper.py` (the
   helper that reads the keyboards), `hotkey_helper_client.py`,
-  `modifier_hotkeys.py` (Right Ctrl, Right Alt, Left Ctrl+Space),
+  `modifier_hotkeys.py` (Right Ctrl, Right Alt, Left Ctrl+Space: typing waits
+  while they're down), `noted_keys.py` (the keyboards and keys it waits on),
+  `compose_key.py` (a dictation key that's the Compose key),
   `secure_input.py`, the desktop hold-backs (`kwin_hotkeys.py`,
   `cosmic_hotkeys.py`, `tiling_hotkeys.py` for Hyprland and Sway,
   `x11_hotkeys.py`) and the first-run test
