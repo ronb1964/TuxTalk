@@ -576,12 +576,16 @@ def test_every_spoken_mark_is_listed():
 
 
 @pytest.mark.parametrize("lang, trailing", [("es", key_commands._SPANISH_TRAILING),
-                                             ("fr", key_commands._FRENCH_TRAILING)])
-def test_every_spanish_and_french_mark_and_key_is_listed(lang, trailing):
-    """With voice commands in Spanish or French, each of its phrases
-    normalize turns into a mark or a break is shown on that language's
-    list, and so is a way to press each key it presses at the end: one
-    added to the code without a row fails here. French's decimal comma
+                                             ("fr", key_commands._FRENCH_TRAILING),
+                                             ("it", key_commands._ITALIAN_TRAILING),
+                                             ("pt", key_commands._PORTUGUESE_TRAILING),
+                                             ("bg", key_commands._BULGARIAN_TRAILING),
+                                             ("ru", key_commands._RUSSIAN_TRAILING)])
+def test_every_first_try_mark_and_key_is_listed(lang, trailing):
+    """With voice commands in a first try (Spanish, French, ...), each of
+    its phrases normalize turns into a mark or a break is shown on that
+    language's list, and so is a way to press each key it presses at the
+    end: one added to the code without a row fails here. A decimal comma
     ("3 virgule 5") is a number, not a command."""
     words = normalize.SAID_MARKS[lang]
     missing = [pattern.pattern for pattern, english in words.quotes + words.to_english
@@ -694,6 +698,59 @@ def test_each_french_phrase_listed_works_with_french_commands_on(kind, phrase, r
         assert normalize.normalize_text(f"Écris {phrase} ici", lang="fr") == f"Écris {word} ici."
 
 
+# Three words to dictate between, a line to press a key after, a sentence
+# to write a word in, and "the word", in each of the later first tries.
+_FIRST_TRIES = {
+    "it": (("mela", "pera", "ciliegia"), "A domani, {}", "Scrivi {} qui", "la parola"),
+    "pt": (("maçã", "pera", "cereja"), "Até amanhã, {}", "Escreva {} aqui", "a palavra"),
+    "bg": (("ябълка", "круша", "череша"), "До утре, {}", "Пиши {} тук", "думата"),
+    "ru": (("яблоко", "груша", "вишня"), "До завтра, {}", "Пиши {} тут", "слово"),
+}
+
+
+@pytest.mark.parametrize("lang,kind,phrase,result", [
+    (lang, *row) for lang in _FIRST_TRIES for row in _own_phrases(lang)])
+def test_each_phrase_of_the_later_first_tries_works(lang, kind, phrase, result):
+    """As Spanish's: each phrase types what its row shows, mid-sentence and
+    twice, or presses its key at the end."""
+    (first, second, third), key_line, sentence, _the_word = _FIRST_TRIES[lang]
+    if kind == "inline":
+        typed = normalize.normalize_text(f"{first} {phrase} {second} {phrase} {third}", lang=lang)
+        left = [word for word in phrase.lower().split()
+                if re.search(rf"\b{re.escape(word)}\b", typed.lower())]
+        assert not left, typed
+        if "line break" in result:
+            breaks = 2 if "double" in result else 1
+            assert typed.count(normalize.LINE_BREAK) == 2 * breaks, typed
+            if result.startswith("period"):
+                assert typed.count(".") == 3, typed
+        else:
+            mark = result if len(result) == 1 else result.split(" ")[0]
+            assert typed.count(mark) == 2 + (mark == "."), typed
+    elif kind == "key":
+        key = "TAB" if re.search(r"\b(?:tab|таб)\b", phrase) else "ENTER"
+        assert key_commands.split_key_command(key_line.format(phrase), lang)[1] == key
+    else:
+        assert kind == "literal"
+        word = phrase.removeprefix("literal ")
+        assert normalize.normalize_text(sentence.format(phrase), lang=lang) == (
+            sentence.format(word) + ".")
+
+
+@pytest.mark.parametrize("lang", _FIRST_TRIES)
+def test_the_word_types_every_mark_phrase_the_list_shows(lang):
+    """The Literal Words note says "la parola", "a palavra", "думата" and
+    "слово" before a mark type its words, with them."""
+    _words, _key_line, sentence, the_word = _FIRST_TRIES[lang]
+    phrases = [phrase for section in commands_reference.SECTIONS
+               for command in section.commands if command.kind == "inline"
+               for phrase in command.said_in(lang)]
+    assert phrases
+    for phrase in phrases:
+        said = sentence.format(f"{the_word} {phrase}")
+        assert normalize.normalize_text(said, lang=lang).lower() == f"{said}.".lower(), phrase
+
+
 def test_with_spanish_commands_the_cards_show_the_spanish_words_first_and_say_its_a_first_try(
         monkeypatch):
     from gi.repository import Gtk
@@ -708,5 +765,19 @@ def test_with_spanish_commands_the_cards_show_the_spanish_words_first_and_say_it
     dialog = voice_commands_dialog.show_voice_commands_dialog()
     try:
         assert voice_commands_dialog.INTRO_SPANISH in _labels(dialog)
+    finally:
+        dialog.destroy()
+
+
+def test_with_russian_commands_the_window_names_russian_as_a_first_try(monkeypatch):
+    """The later first tries share one intro, with the language named in it."""
+    from gi.repository import Gtk
+    from tuxtalk import config, voice_commands_dialog
+    monkeypatch.setattr(config, "load_config", lambda: config.Settings(command_language="ru"))
+    monkeypatch.setattr(Gtk.Window, "show_all", lambda self: None)
+    monkeypatch.setattr(Gtk.Window, "present", lambda self: None)
+    dialog = voice_commands_dialog.show_voice_commands_dialog()
+    try:
+        assert "Russian is a first try" in _labels(dialog)
     finally:
         dialog.destroy()

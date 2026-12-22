@@ -51,11 +51,12 @@ _NO_WAYS = Ways()
 class Command(NamedTuple):
     """The ways to say one command (plain text), what it does, and a note
     under that (both Pango markup: <b>tab</b>); *languages*, by command
-    language ("de", "es", "fr"), its Ways there. One with no English ways is only
+    language ("de", "es", "ru"), its Ways there. One with no English ways is only
     for the languages it has ways in. One with no German ways says why it's
     English only in what it does in German or its section's note
-    (tests/test_commands_reference.py checks). Spanish's first try has only
-    some of the commands, and so has French's: the rest show in English."""
+    (tests/test_commands_reference.py checks). Each first try (Spanish,
+    French, Italian, ...) has only some of the commands: the rest show in
+    English."""
     said: tuple
     result: str
     kind: str
@@ -105,7 +106,8 @@ def _inline(*said, result, note="", **languages):
 
 
 # The word said before a mark word to type the word itself, by command language.
-_LITERAL = {"en": "literal", "de": "wörtlich", "es": "literal", "fr": "literal"}
+_LITERAL = {"en": "literal", "de": "wörtlich", "es": "literal", "fr": "literal", "it": "literal",
+            "pt": "literal", "bg": "literal", "ru": "literal"}
 # What French's ; : ! and ? type: French puts a space before them.
 _FRENCH_SPACE = tr("a no-break space and {mark}, as French writes it")
 
@@ -129,26 +131,35 @@ def _literal(word, result, **words):
 
 SECTIONS = (
     Section(tr("Punctuation"), DICTATION, commands=(
-        _inline("comma", result=",", de=("Komma", "Beistrich"), es=("coma",), fr=("virgule",)),
+        _inline("comma", result=",", de=("Komma", "Beistrich"), es=("coma",), fr=("virgule",),
+                it=("virgola",), pt=("vírgula",), bg=("запетая",), ru=("запятая",)),
         _inline("period", "full stop", result=".", de=("Punkt",),
                 es=("punto", "punto y seguido", "punto final"), fr=("point", "point final"),
+                it=("punto",), pt=("ponto", "ponto final"), bg=("точка",), ru=("точка",),
                 note=tr('Said on its own it goes on the end of what\'s there: "Is it ready?" '
                         'then a period said alone makes "Is it ready."; an exclamation '
                         'mark after a question mark makes "?!"')),
         _inline("question mark", result="?", de=("Fragezeichen",),
                 es=("signo de interrogación", "cierra interrogación"),
-                fr=Ways(("point d'interrogation",), _FRENCH_SPACE.format(mark="?"))),
+                fr=Ways(("point d'interrogation",), _FRENCH_SPACE.format(mark="?")),
+                it=("punto interrogativo", "punto di domanda"), pt=("ponto de interrogação",),
+                bg=("въпросителен знак",), ru=("вопросительный знак",)),
         _inline(result="¿", es=("abre interrogación",)),
         _inline("exclamation point", "exclamation mark", result="!",
                 de=("Ausrufezeichen",),
                 es=("signo de exclamación", "cierra exclamación"),
-                fr=Ways(("point d'exclamation",), _FRENCH_SPACE.format(mark="!"))),
+                fr=Ways(("point d'exclamation",), _FRENCH_SPACE.format(mark="!")),
+                it=("punto esclamativo",), pt=("ponto de exclamação",),
+                bg=("удивителен знак",), ru=("восклицательный знак",)),
         _inline(result="¡", es=("abre exclamación",)),
         _inline("semicolon", result=";", de=("Semikolon", "Strichpunkt"),
                 es=("punto y coma",),
-                fr=Ways(("point-virgule",), _FRENCH_SPACE.format(mark=";"))),
+                fr=Ways(("point-virgule",), _FRENCH_SPACE.format(mark=";")),
+                it=("punto e virgola",), pt=("ponto e vírgula",), bg=("точка и запетая",),
+                ru=("точка с запятой",)),
         _inline("colon", result=":", de=("Doppelpunkt",), es=("dos puntos",),
-                fr=Ways(("deux points",), _FRENCH_SPACE.format(mark=":"))),
+                fr=Ways(("deux points",), _FRENCH_SPACE.format(mark=":")),
+                it=("due punti",), pt=("dois pontos",), bg=("двоеточие",), ru=("двоеточие",)),
         _inline("apostrophe", result="'", de=("Apostroph", "Hochkomma")),
         _inline("quote", result=tr("quotes around what's between: quote hi quote → “hi”"),
                 note=tr('Said as a word ("a quote for the job", "to quote him") it stays '
@@ -156,12 +167,18 @@ SECTIONS = (
                 de=Ways(result=tr("quotes around what's between, in English only: in German, "
                                   "<b>Anführungszeichen auf</b> … <b>Anführungszeichen zu</b>")),
                 fr=Ways(result=tr("« and » around what's between, with a no-break space "
-                                  "inside, as French writes it: quote hi quote → « hi »"))),
+                                  "inside, as French writes it: quote hi quote → « hi »")),
+                bg=Ways(result=tr("„ and “ around what's between, as Bulgarian writes them: "
+                                  "quote hi quote → „hi“")),
+                ru=Ways(result=tr("« and » around what's between, as Russian writes them: "
+                                  "quote hi quote → «hi»"))),
         _inline("open quote", "begin quote", result="“",
                 de=Ways(("Anführungszeichen unten", "Anführungszeichen auf"),
                         tr("„ (“ when said in English)")), es=("abre comillas",),
                 fr=Ways(("ouvrez les guillemets", "ouvrir les guillemets"),
-                        tr("« and a no-break space, as French writes it"))),
+                        tr("« and a no-break space, as French writes it")),
+                it=("apri virgolette",), pt=("abre aspas",), bg=Ways(("отвори кавички",), "„"),
+                ru=Ways(("открой кавычки", "открыть кавычки"), "«")),
         _inline("close quote", "end quote", "unquote", result="”",
                 note=tr('"unquote" and "end quote" with no quote open stay the words '
                         '("the end quote")'),
@@ -169,26 +186,37 @@ SECTIONS = (
                         tr("“ (German's closing quote; ” when said in English)")),
                 es=("cierra comillas",),
                 fr=Ways(("fermez les guillemets", "fermer les guillemets"),
-                        tr("a no-break space and »"))),
+                        tr("a no-break space and »")),
+                it=("chiudi virgolette",), pt=("fecha aspas",), bg=Ways(("затвори кавички",), "“"),
+                ru=Ways(("закрой кавычки", "закрыть кавычки"), "»")),
         _inline("quote unquote", result=tr("“next word”"),
                 note=tr("Just the next word: a quote unquote expert"),
                 de=Ways(result=tr("“next word”, in English only: German says „in "
                                   "Anführungszeichen“ in everyday speech, so say "
                                   "<b>Anführungszeichen auf</b> … <b>Anführungszeichen zu</b>")),
-                fr=Ways(result=tr("« next word », as French writes it"))),
+                fr=Ways(result=tr("« next word », as French writes it")),
+                bg=Ways(result=tr("„next word“, as Bulgarian writes it")),
+                ru=Ways(result=tr("«next word», as Russian writes it"))),
         _inline("hyphen", "dash", result="-", de=("Bindestrich",), es=("guion",),
-                fr=("trait d'union", "tiret")),
-        _inline("em dash", result="—", de=("Geviertstrich",)),
+                fr=("trait d'union", "tiret"), it=("trattino",), pt=("hífen",), bg=("дефис",),
+                ru=("дефис",)),
+        _inline("em dash", result="—", de=("Geviertstrich",), bg=("тире",), ru=("тире",)),
         _inline(result=tr("– (a space each side)"), de=("Gedankenstrich",)),
         _inline("dot dot dot", "ellipsis", result="…",
                 de=("Punkt Punkt Punkt", "Auslassungspunkte"),
-                es=("puntos suspensivos",), fr=("points de suspension",)),
+                es=("puntos suspensivos",), fr=("points de suspension",),
+                it=("puntini di sospensione", "punti di sospensione"), pt=("reticências",),
+                bg=("многоточие",), ru=("многоточие",)),
     )),
     Section(tr("Brackets"), DICTATION, commands=(
         _inline("open parenthesis", result="(", de=("Klammer auf",),
-                es=("abre paréntesis",), fr=("ouvrez la parenthèse", "ouvrir la parenthèse")),
+                es=("abre paréntesis",), fr=("ouvrez la parenthèse", "ouvrir la parenthèse"),
+                it=("apri parentesi",), pt=("abre parênteses",), bg=("отвори скоба",),
+                ru=("открой скобку", "открывающая скобка")),
         _inline("close parenthesis", result=")", de=("Klammer zu",),
-                es=("cierra paréntesis",), fr=("fermez la parenthèse", "fermer la parenthèse")),
+                es=("cierra paréntesis",), fr=("fermez la parenthèse", "fermer la parenthèse"),
+                it=("chiudi parentesi",), pt=("fecha parênteses",), bg=("затвори скоба",),
+                ru=("закрой скобку", "закрывающая скобка")),
         _inline("open bracket", result="[", de=("eckige Klammer auf",)),
         _inline("close bracket", result="]", de=("eckige Klammer zu",)),
         _inline("open brace", result="{", de=("geschweifte Klammer auf",)),
@@ -199,12 +227,17 @@ SECTIONS = (
                 note=tr("a space in a terminal, where a line break would run the line"),
                 de=("neue Zeile", "Zeilenumbruch", "weicher Zeilenumbruch"),
                 es=("nueva línea", "salto de línea"),
-                fr=("à la ligne", "retour à la ligne", "nouvelle ligne")),
+                fr=("à la ligne", "retour à la ligne", "nouvelle ligne"),
+                it=("a capo", "nuova riga"), pt=("nova linha",), bg=("нов ред",),
+                ru=("новая строка", "с новой строки")),
         _inline("new paragraph", "paragraph break", result=tr("double line break"),
                 note=tr("a space in a terminal"), de=("neuer Absatz",),
-                es=("nuevo párrafo",), fr=("nouveau paragraphe",)),
-        _inline(result=tr("period, then a double line break"), es=("punto y aparte",)),
-        _inline(result=tr("period, then a line break"), fr=("point à la ligne",)),
+                es=("nuevo párrafo",), fr=("nouveau paragraphe",), it=("nuovo paragrafo",),
+                pt=("novo parágrafo",), bg=("нов абзац",), ru=("новый абзац",)),
+        _inline(result=tr("period, then a double line break"), es=("punto y aparte",),
+                pt=("ponto parágrafo",)),
+        _inline(result=tr("period, then a line break"), fr=("point à la ligne",),
+                it=("punto a capo", "punto e a capo")),
         _inline("press tab", result=tr("tab character (just <b>tab</b> is the word)"),
                 de=Ways(result=tr("tab character, in English only: mid-sentence „Tab drücken“ "
                                   "is everyday German („du könntest Tab drücken, um ...“)"))),
@@ -214,7 +247,10 @@ SECTIONS = (
                  tr("Help → Writing → Filling in a form has the steps"),
                  de=("Tab drücken", "Tab-Taste drücken"),
                  es=("pulsa tabulador", "presiona tabulador"),
-                 fr=("appuie sur tabulation", "appuyez sur la touche tabulation")),
+                 fr=("appuie sur tabulation", "appuyez sur la touche tabulation"),
+                 it=("premi tab", "premi il tasto tab"), pt=("aperte tab", "pressione a tecla tab"),
+                 bg=("натисни таб", "натиснете клавиша таб"),
+                 ru=("нажми таб", "нажмите клавишу таб")),
         _inline("soft break", "soft line", result=tr("three spaces"),
                 de=Ways(result=tr("three spaces, in English only: German's „weicher "
                                   "Zeilenumbruch“ is a line break here, as in a word processor"))),
@@ -222,7 +258,8 @@ SECTIONS = (
                  "key", tr("It sends a chat message or runs a command. <b>literal press enter</b> "
                            "types the words"), de=("Enter drücken", "Eingabe drücken"),
                  es=("pulsa intro", "presiona intro", "pulsa enter"),
-                 fr=("appuie sur entrée", "appuyez sur entrée")),
+                 fr=("appuie sur entrée", "appuyez sur entrée"), it=("premi invio",),
+                 pt=("aperte enter",), bg=("натисни ентър",), ru=("нажми ввод", "нажми энтер")),
     )),
     Section(tr("Literal Words"), DICTATION,
             note=tr("Say <b>literal</b> before a punctuation or line-break word to type the "
@@ -243,18 +280,28 @@ SECTIONS = (
                  "Spanish, <b>literal coma</b> types \"coma\", and <b>la palabra coma</b> "
                  "types \"la palabra coma\"; in French, <b>mot virgule</b> types "
                  "\"virgule\" (so does <b>literal virgule</b>), and <b>le mot virgule</b> "
-                 "types \"le mot virgule\".")
+                 "types \"le mot virgule\". In Italian, Portuguese, Bulgarian and Russian, "
+                 "<b>literal</b> works the same, and <b>la parola</b>, <b>a palavra</b>, "
+                 "<b>думата</b> and <b>слово</b> are typed with the mark word, as Spanish's "
+                 "<b>la palabra</b> is.")
             .format(words=", ".join(LITERAL_REPLACEMENTS)),
             commands=(
-                _literal("period", ".", de="Punkt", es="punto", fr="point"),
-                _literal("comma", ",", de="Komma", es="coma", fr="virgule"),
+                _literal("period", ".", de="Punkt", es="punto", fr="point", it="punto",
+                         pt="ponto", bg="точка", ru="точка"),
+                _literal("comma", ",", de="Komma", es="coma", fr="virgule", it="virgola",
+                         pt="vírgula", bg="запетая", ru="запятая"),
                 _literal("press tab", tr("a tab character"), de=("Tab drücken", tr("the Tab key"))),
                 _literal("new line", tr("a line break"), de="neue Zeile", es="nueva línea",
-                         fr="à la ligne"),
+                         fr="à la ligne", it="a capo", pt="nova linha", bg="нов ред",
+                         ru="новая строка"),
                 _literal("question mark", "?", de="Fragezeichen", es="signo de interrogación",
-                         fr="point d'interrogation"),
+                         fr="point d'interrogation", it="punto interrogativo",
+                         pt="ponto de interrogação", bg="въпросителен знак",
+                         ru="вопросительный знак"),
                 _literal("exclamation point", "!", de="Ausrufezeichen",
-                         es="signo de exclamación", fr="point d'exclamation"),
+                         es="signo de exclamación", fr="point d'exclamation",
+                         it="punto esclamativo", pt="ponto de exclamação", bg="удивителен знак",
+                         ru="восклицательный знак"),
             )),
     Section(tr("Undo"), FIXING, commands=(
         _command(("delete last word", "undo last word", "remove last word"),

@@ -23,7 +23,11 @@ _WIDTH = 480
 # The marks to say in the tip, in each command language (German has its own tip).
 _SAY_EXAMPLES = {"en": ("period", "comma", "new line"),
                  "fr": ("point", "virgule", "à la ligne"),
-                 "es": ("punto", "coma", "nueva línea")}
+                 "es": ("punto", "coma", "nueva línea"),
+                 "it": ("punto", "virgola", "a capo"),
+                 "pt": ("ponto", "vírgula", "nova linha"),
+                 "bg": ("точка", "запетая", "нов ред"),
+                 "ru": ("точка", "запятая", "новая строка")}
 
 
 def _open_preferences():

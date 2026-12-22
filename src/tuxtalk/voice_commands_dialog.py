@@ -12,7 +12,7 @@ import gi
 gi.require_version('Gtk', '3.0')
 from gi.repository import Gtk, GLib
 
-from . import cards, commands_cards, commands_reference, ui_style, window_fit
+from . import cards, commands_cards, commands_reference, recommend, ui_style, window_fit
 from .i18n import tr
 from .logger import setup_logger
 from .message_box import close_on_escape
@@ -29,9 +29,9 @@ _active_shows = None
 WIDTH, HEIGHT = 900, 640
 
 INTRO = tr("Hold your dictation key, say the command, let go. The commands are English "
-           "words, whatever language you dictate in, or German, Spanish or French as well with "
-           "Voice commands in set to Deutsch, Español or Français in Preferences → Dictation → "
-           "Language.")
+           "words, whatever language you dictate in, or another language's as well with Voice "
+           "commands in set to it in Preferences → Dictation → Language: German, or a first try "
+           "in Spanish, French, Italian, Portuguese, Bulgarian or Russian.")
 # With German on, each row shows its German words first and then the English
 # ones, which still work: say so, or the English looks left over.
 INTRO_GERMAN = tr("Hold your dictation key, say the command, let go. Voice commands are in "
@@ -51,7 +51,17 @@ INTRO_FRENCH = tr("Hold your dictation key, say the command, let go. Voice comma
                   "speaker's list, and has most punctuation, line breaks, Enter and Tab; the "
                   "rest are English only for now. If a word sounds wrong, say so in "
                   "Discussion #75 on TuxTalk's GitHub.")
-INTROS = {"de": INTRO_GERMAN, "es": INTRO_SPANISH, "fr": INTRO_FRENCH}
+# The later first tries, all written the same way so far: one text, the
+# language named in it.
+INTRO_FIRST_TRY = tr("Hold your dictation key, say the command, let go. Voice commands are in "
+                     "{language} and English: rows with words in {language} show them first, "
+                     "and the English ones work just the same. {language} is a first try, "
+                     "written without a speaker of it yet, and has most punctuation, line breaks, "
+                     "Enter and Tab; the rest are English only for now. If a word sounds wrong, "
+                     "say so in Discussions on TuxTalk's GitHub.")
+INTROS = {"de": INTRO_GERMAN, "es": INTRO_SPANISH, "fr": INTRO_FRENCH,
+          **{lang: INTRO_FIRST_TRY.format(language=recommend.language_name(lang))
+             for lang in ("it", "pt", "bg", "ru")}}
 SNIPPETS = tr("<b>Snippets</b>: say a short phrase, get the full text. Add your own in "
               "<b>Preferences → Words</b>; wrap the text in <b>\"quotes\"</b> to type it "
               "exactly as written.")

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: TuxTalk\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 20:19-0500\n"
+"POT-Creation-Date: 2026-12-21 21:36-0500\n"
 "PO-Revision-Date: 2026-12-16 12:47-0500\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -741,6 +741,14 @@ msgid "« and » around what's between, with a no-break space inside, as French 
 msgstr "« et » autour de ce qui est entre, avec une espace insécable à l'intérieur, comme on l'écrit en français : quote hi quote → « hi »"
 
 #: commands_reference.py
+msgid "„ and “ around what's between, as Bulgarian writes them: quote hi quote → „hi“"
+msgstr "„ et “ autour de ce qui est entre les deux, comme le bulgare les écrit : quote hi quote → „hi“"
+
+#: commands_reference.py
+msgid "« and » around what's between, as Russian writes them: quote hi quote → «hi»"
+msgstr "« et » autour de ce qui est entre les deux, comme le russe les écrit, sans espace insécable : quote hi quote → «hi»"
+
+#: commands_reference.py
 msgid "„ (“ when said in English)"
 msgstr "„ (“ quand c'est dit en anglais)"
 
@@ -775,6 +783,14 @@ msgstr "“mot suivant”, en anglais seulement : l'allemand dit „in Anführu
 #: commands_reference.py
 msgid "« next word », as French writes it"
 msgstr "« mot suivant », comme on l'écrit en français"
+
+#: commands_reference.py
+msgid "„next word“, as Bulgarian writes it"
+msgstr "„mot suivant“, comme l'écrit le bulgare"
+
+#: commands_reference.py
+msgid "«next word», as Russian writes it"
+msgstr "«mot suivant», comme l'écrit le russe"
 
 #: commands_reference.py
 msgid "– (a space each side)"
@@ -850,8 +866,8 @@ msgstr "Mots tels quels"
 
 #: commands_reference.py
 #, python-brace-format
-msgid "Say <b>literal</b> before a punctuation or line-break word to type the word itself: <b>literal comma</b> types \"comma\". It works with: {words}. Said with <b>the word</b> before it, the mark word is typed with \"the word\", as you said it: <b>I don't like the word comma</b> types \"I don't like the word comma.\" <b>literal</b> before a command from Select and Move, Apps and Windows, Keys and Web or Sound and System types its words too (<b>literal open Firefox</b>). With voice commands in German, <b>wörtlich</b> does the same at the start, after a pause or after a line break or dash: in the middle of a sentence it's the everyday word, so <b>Das meine ich wörtlich Ausrufezeichen</b> types \"Das meine ich wörtlich!\". Before <b>Enter drücken</b> or <b>Tab drücken</b> it never presses the key, wherever it's said; <b>das Wort Komma</b> types \"das Wort Komma\". In Spanish, <b>literal coma</b> types \"coma\", and <b>la palabra coma</b> types \"la palabra coma\"; in French, <b>mot virgule</b> types \"virgule\" (so does <b>literal virgule</b>), and <b>le mot virgule</b> types \"le mot virgule\"."
-msgstr "Dites <b>literal</b> avant un mot de ponctuation ou de saut de ligne pour écrire le mot lui-même : <b>literal comma</b> écrit « comma ». Cela marche avec : {words}. Dit avec <b>the word</b> devant, le mot de ponctuation est écrit avec « the word », comme vous l'avez dit : <b>I don't like the word comma</b> écrit « I don't like the word comma. » <b>literal</b> devant une commande de Sélectionner et se déplacer, Applications et fenêtres, Touches et web ou Son et système écrit aussi ses mots (<b>literal open Firefox</b>). Avec les commandes vocales en allemand, <b>wörtlich</b> fait de même au début, après une pause, après un saut de ligne ou un tiret : au milieu d'une phrase, c'est le mot courant, donc <b>Das meine ich wörtlich Ausrufezeichen</b> écrit « Das meine ich wörtlich! ». Devant <b>Enter drücken</b> ou <b>Tab drücken</b>, il n'appuie jamais sur la touche, où qu'il soit dit ; <b>das Wort Komma</b> écrit « das Wort Komma ». En espagnol, <b>literal coma</b> écrit « coma », et <b>la palabra coma</b> écrit « la palabra coma » ; en français, <b>mot virgule</b> écrit « virgule » (tout comme <b>literal virgule</b>), et <b>le mot virgule</b> écrit « le mot virgule »."
+msgid "Say <b>literal</b> before a punctuation or line-break word to type the word itself: <b>literal comma</b> types \"comma\". It works with: {words}. Said with <b>the word</b> before it, the mark word is typed with \"the word\", as you said it: <b>I don't like the word comma</b> types \"I don't like the word comma.\" <b>literal</b> before a command from Select and Move, Apps and Windows, Keys and Web or Sound and System types its words too (<b>literal open Firefox</b>). With voice commands in German, <b>wörtlich</b> does the same at the start, after a pause or after a line break or dash: in the middle of a sentence it's the everyday word, so <b>Das meine ich wörtlich Ausrufezeichen</b> types \"Das meine ich wörtlich!\". Before <b>Enter drücken</b> or <b>Tab drücken</b> it never presses the key, wherever it's said; <b>das Wort Komma</b> types \"das Wort Komma\". In Spanish, <b>literal coma</b> types \"coma\", and <b>la palabra coma</b> types \"la palabra coma\"; in French, <b>mot virgule</b> types \"virgule\" (so does <b>literal virgule</b>), and <b>le mot virgule</b> types \"le mot virgule\". In Italian, Portuguese, Bulgarian and Russian, <b>literal</b> works the same, and <b>la parola</b>, <b>a palavra</b>, <b>думата</b> and <b>слово</b> are typed with the mark word, as Spanish's <b>la palabra</b> is."
+msgstr "Dites <b>literal</b> avant un mot de ponctuation ou de saut de ligne pour écrire le mot lui-même : <b>literal comma</b> écrit « comma ». Cela marche avec : {words}. Dit avec <b>the word</b> devant, le mot de ponctuation est écrit avec « the word », comme vous l'avez dit : <b>I don't like the word comma</b> écrit « I don't like the word comma. » <b>literal</b> devant une commande de Sélectionner et se déplacer, Applications et fenêtres, Touches et web ou Son et système écrit aussi ses mots (<b>literal open Firefox</b>). Avec les commandes vocales en allemand, <b>wörtlich</b> fait de même au début, après une pause, après un saut de ligne ou un tiret : au milieu d'une phrase, c'est le mot courant, donc <b>Das meine ich wörtlich Ausrufezeichen</b> écrit « Das meine ich wörtlich! ». Devant <b>Enter drücken</b> ou <b>Tab drücken</b>, il n'appuie jamais sur la touche, où qu'il soit dit ; <b>das Wort Komma</b> écrit « das Wort Komma ». En espagnol, <b>literal coma</b> écrit « coma », et <b>la palabra coma</b> écrit « la palabra coma » ; en français, <b>mot virgule</b> écrit « virgule » (tout comme <b>literal virgule</b>), et <b>le mot virgule</b> écrit « le mot virgule ». En italien, portugais, bulgare et russe, <b>literal</b> fonctionne de la même façon, et <b>la parola</b>, <b>a palavra</b>, <b>думата</b> et <b>слово</b> s'écrivent avec le mot du signe, comme <b>la palabra</b> en espagnol."
 
 #: commands_reference.py
 msgid "a tab character"
@@ -8448,6 +8464,20 @@ msgid "{date}, {clock}"
 msgstr "{date}, {clock}"
 
 #: settings_backup.py
+#, python-brace-format
+msgid "{file} is too large to back up: over 4 MB. Make it smaller first."
+msgstr "{file} est trop volumineux pour être sauvegardé : plus de 4 Mo. Réduisez-le d'abord."
+
+#: settings_backup.py
+msgid "There are no settings to back up yet."
+msgstr "Il n'y a pas encore de réglages à sauvegarder."
+
+#: settings_backup.py
+#, python-brace-format
+msgid "Your {file} can't be read, so no backup was saved. Fix it or move it out of TuxTalk's folder first."
+msgstr "Votre fichier {file} ne peut pas être lu, aucune sauvegarde n'a donc été enregistrée. Réparez-le ou sortez-le d'abord du dossier de TuxTalk."
+
+#: settings_backup.py
 msgid "This file isn't a TuxTalk settings backup."
 msgstr "Ce fichier n'est pas une sauvegarde des réglages de TuxTalk."
 
@@ -8466,20 +8496,6 @@ msgstr "Cette sauvegarde ne contient aucun réglage."
 
 #: settings_backup.py
 #, python-brace-format
-msgid "{file} is too large to back up: over 4 MB. Make it smaller first."
-msgstr "{file} est trop volumineux pour être sauvegardé : plus de 4 Mo. Réduisez-le d'abord."
-
-#: settings_backup.py
-msgid "There are no settings to back up yet."
-msgstr "Il n'y a pas encore de réglages à sauvegarder."
-
-#: settings_backup.py
-#, python-brace-format
-msgid "Your {file} can't be read, so no backup was saved. Fix it or move it out of TuxTalk's folder first."
-msgstr "Votre fichier {file} ne peut pas être lu, aucune sauvegarde n'a donc été enregistrée. Réparez-le ou sortez-le d'abord du dossier de TuxTalk."
-
-#: settings_backup.py
-#, python-brace-format
 msgid "The settings in this backup are damaged ({file})."
 msgstr "Les réglages de cette sauvegarde sont abîmés ({file})."
 
@@ -8489,13 +8505,13 @@ msgid "The backup uses {device}, which this computer doesn't have, so the Device
 msgstr "La sauvegarde utilise {device}, que cet ordinateur n'a pas, donc l'appareil reste sur {kept}."
 
 #: settings_backup.py
-msgid "These settings log what you dictate, which stays off here: turn on Log transcribed text in Preferences, Text, Fine-tuning, if you need it."
-msgstr "Ces réglages notent dans le journal ce que vous dictez, ce qui reste désactivé ici : activez « Noter le texte transcrit dans le journal » dans Préférences, Texte, Réglages fins, si vous en avez besoin."
-
-#: settings_backup.py
 #, python-brace-format
 msgid "The backup uses {device}, which the speech library installed here can't use, so the Device stays on {kept}."
 msgstr "La sauvegarde utilise {device}, que la bibliothèque vocale installée ici ne peut pas utiliser, donc l'appareil reste sur {kept}."
+
+#: settings_backup.py
+msgid "These settings log what you dictate, which stays off here: turn on Log transcribed text in Preferences, Text, Fine-tuning, if you need it."
+msgstr "Ces réglages notent dans le journal ce que vous dictez, ce qui reste désactivé ici : activez « Noter le texte transcrit dans le journal » dans Préférences, Texte, Réglages fins, si vous en avez besoin."
 
 #: settings_backup.py
 msgid "The backup's usage stats couldn't be saved, so your current stats were left as they are."
@@ -8547,6 +8563,22 @@ msgstr "Español (premier essai)"
 #: settings_schema.py
 msgid "Français (first try)"
 msgstr "Français (premier essai)"
+
+#: settings_schema.py
+msgid "Italiano (first try)"
+msgstr "Italiano (premier essai)"
+
+#: settings_schema.py
+msgid "Português (first try)"
+msgstr "Português (premier essai)"
+
+#: settings_schema.py
+msgid "Български (first try)"
+msgstr "Български (premier essai)"
+
+#: settings_schema.py
+msgid "Русский (first try)"
+msgstr "Русский (premier essai)"
 
 #: setup_complete_dialog.py
 #, python-brace-format
@@ -10105,8 +10137,8 @@ msgid "Already remembered"
 msgstr "Déjà retenu"
 
 #: voice_commands_dialog.py
-msgid "Hold your dictation key, say the command, let go. The commands are English words, whatever language you dictate in, or German, Spanish or French as well with Voice commands in set to Deutsch, Español or Français in Preferences → Dictation → Language."
-msgstr "Maintenez votre touche de dictée, dites la commande, relâchez. Les commandes sont des mots anglais, quelle que soit la langue de dictée, ou aussi allemands, espagnols ou français si « Commandes vocales en » est réglé sur Deutsch, Español ou Français dans Préférences → Dictée → Langue."
+msgid "Hold your dictation key, say the command, let go. The commands are English words, whatever language you dictate in, or another language's as well with Voice commands in set to it in Preferences → Dictation → Language: German, or a first try in Spanish, French, Italian, Portuguese, Bulgarian or Russian."
+msgstr "Maintenez votre touche de dictée, dites la commande, relâchez. Les commandes sont des mots anglais, quelle que soit la langue de dictée, ou aussi ceux d'une autre langue si « Commandes vocales en » est réglé sur elle dans Préférences → Dictée → Langue : l'allemand, ou en premier essai l'espagnol, le français, l'italien, le portugais, le bulgare ou le russe."
 
 #: voice_commands_dialog.py
 msgid "Hold your dictation key, say the command, let go. Voice commands are in German and English: each row shows the German words first, and the English ones after them work just the same. A few rows are English only, and say so."
@@ -10119,6 +10151,11 @@ msgstr "Maintenez votre touche de dictée, dites la commande, relâchez. Les com
 #: voice_commands_dialog.py
 msgid "Hold your dictation key, say the command, let go. Voice commands are in French and English: rows with French words show them first, and the English ones work just the same. French is a first try, from a French speaker's list, and has most punctuation, line breaks, Enter and Tab; the rest are English only for now. If a word sounds wrong, say so in Discussion #75 on TuxTalk's GitHub."
 msgstr "Maintenez votre touche de dictée, dites la commande, relâchez. Les commandes vocales sont en français et en anglais : les lignes avec des mots français les montrent d'abord, et les mots anglais marchent tout autant. Le français est un premier essai, d'après la liste d'un francophone, et couvre la plupart de la ponctuation, les sauts de ligne, Entrée et Tab ; le reste est seulement en anglais pour le moment. Si un mot sonne faux, dites-le dans la Discussion #75 sur le GitHub de TuxTalk."
+
+#: voice_commands_dialog.py
+#, python-brace-format
+msgid "Hold your dictation key, say the command, let go. Voice commands are in {language} and English: rows with words in {language} show them first, and the English ones work just the same. {language} is a first try, written without a speaker of it yet, and has most punctuation, line breaks, Enter and Tab; the rest are English only for now. If a word sounds wrong, say so in Discussions on TuxTalk's GitHub."
+msgstr "Maintenez votre touche de dictée, dites la commande, relâchez. Les commandes vocales sont en anglais et dans la langue choisie ({language}) : les lignes avec des mots de cette langue ({language}) les montrent d'abord, et les mots anglais marchent tout autant. {language} : c'est un premier essai, écrit sans locuteur natif pour l'instant, qui couvre la plupart de la ponctuation, les sauts de ligne, Entrée et Tab ; le reste est seulement en anglais pour le moment. Si un mot sonne faux, dites-le dans les Discussions sur le GitHub de TuxTalk."
 
 #: voice_commands_dialog.py
 msgid "<b>Snippets</b>: say a short phrase, get the full text. Add your own in <b>Preferences → Words</b>; wrap the text in <b>\"quotes\"</b> to type it exactly as written."

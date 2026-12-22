@@ -25,8 +25,9 @@ before 0.15.0, so older entries use that name.
   its size while the computer was busy. It now shows where you put it.
 
 - Voice commands in Italian, Brazilian Portuguese, Bulgarian and Russian,
-  a first try: punctuation, new lines, Enter and Tab. They were written
-  without a speaker of each yet, so corrections in Discussions are welcome.
+  a first try: punctuation, new lines, Enter and Tab, which the Voice
+  Commands list shows first. They were written without a speaker of each
+  yet, so corrections in Discussions are welcome.
 
 ## [0.29.0] - 2026-12-21
 
