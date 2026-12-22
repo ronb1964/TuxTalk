@@ -21,7 +21,7 @@ from .written_numbers import format_times, join_letter_numbers
 LINE_BREAK = "\xa7SHIFT_ENTER\xa7"
 # "soft break": three spaces, held as this until the space tidy is over,
 # which would make them one.
-_SOFT_BREAK = "\xa7SOFT_BREAK\xa7"
+SOFT_BREAK = "\xa7SOFT_BREAK\xa7"
 
 # Typographic marks and their plain look-alikes: TuxTalk's smart quotes and
 # ellipsis, and the ones an app's autocorrect puts in (LibreOffice Writer's).
@@ -66,49 +66,63 @@ def _restore_quoted(text: str, sections) -> str:
     return text
 
 
-# --- _protect_command_words: "literal <word>" ---
-# Map of spoken words to placeholder tokens. When the user says
-# "literal period" we preserve the word "period" instead of inserting "."
-LITERAL_REPLACEMENTS = {
-    "period": "__LIT_PERIOD__",
-    "comma": "__LIT_COMMA__",
-    "press tab": "__LIT_PRESS_TAB__",
-    "newline": "__LIT_NEWLINE__",
-    "new line": "__LIT_NEW_LINE__",
-    "return": "__LIT_RETURN__",
-    "line break": "__LIT_LINEBREAK__",
-    "new paragraph": "__LIT_NEWPARA__",
-    "paragraph break": "__LIT_PARABK__",
-    "question mark": "__LIT_QMARK__",
-    "exclamation point": "__LIT_EPOINT__",
-    "exclamation mark": "__LIT_EPOINT2__",
-    "semicolon": "__LIT_SEMICOLON__",
-    "colon": "__LIT_COLON__",
-    "apostrophe": "__LIT_APOSTROPHE__",
-    "quote": "__LIT_QUOTE__",
-    "hyphen": "__LIT_HYPHEN__",
-    "dash": "__LIT_DASH__",
-    "ellipsis": "__LIT_ELLIPSIS__",
-    "dot dot dot": "__LIT_DOTDOTDOT__",
-    "full stop": "__LIT_FULLSTOP__",
+# --- The English mark and break words, each once ---
+# Every way to say each, by what it makes: the rules below, "literal" and
+# "the word" before one, one talked about ("add a comma", "remove this colon
+# from it"), a greeting's name and the Voice Commands list all read these.
+# A name's spaces are any space. Quotes are spoken_quotes'.
+SAID = {
+    ",": ("comma",),
+    ".": ("period", "full stop"),
+    "?": ("question mark",),
+    "!": ("exclamation point", "exclamation mark"),
+    ";": ("semicolon",),
+    ":": ("colon",),
+    "'": ("apostrophe",),
+    "-": ("hyphen", "dash"),
+    "\u2014": ("em dash",),
+    "\u2026": ("dot dot dot", "ellipsis"),
+    "(": ("open parenthesis",), ")": ("close parenthesis",),
+    "[": ("open bracket",), "]": ("close bracket",),
+    "{": ("open brace",), "}": ("close brace",),
+    LINE_BREAK: ("new line", "newline", "return", "line break"),
+    LINE_BREAK * 2: ("new paragraph", "paragraph break"),
+    "\t": ("press tab",),
+    SOFT_BREAK: ("soft break", "soft line"),
 }
+_BREAKS = (LINE_BREAK, LINE_BREAK * 2, "\t", SOFT_BREAK)
+# How the engine also writes some: "fullstop" and "emdash" joined, and a
+# pause after "press" as a comma, which is still the command.
+_WRITTEN = {"full stop": r"full\s*stop", "em dash": r"em\s*dash", "press tab": r"press,?\s+tab"}
 
-# Restore mapping: each placeholder → its original spoken word ("press, tab"
-# comes back as "press tab", the one escape that takes a comma)
+
+def _pattern(name: str) -> str:
+    """The pattern for the mark word *name*, as the engine writes it."""
+    return _WRITTEN.get(name) or name.replace(" ", r"\s+")
+
+
+def _said(mark: str) -> str:
+    """The pattern for every way of saying *mark* (SAID)."""
+    return "(?:" + "|".join(map(_pattern, SAID[mark])) + ")"
+
+
+# --- _protect_command_words: "literal <word>" ---
+# What "literal" types instead of the mark, each held as a placeholder until
+# the rules have run: every mark word, and "quote".
+LITERAL_REPLACEMENTS = {name: "__LIT_" + name.upper().replace(" ", "_") + "__"
+                        for name in (*(n for names in SAID.values() for n in names), "quote")}
 LITERAL_RESTORE = {ph: word for word, ph in LITERAL_REPLACEMENTS.items()}
 
-# Precompile literal escape patterns: "literal <word>" types the word alone,
-# "the word <word>" the word with "the word" before it, as said ("I don't
-# like the word comma"). The engine writes a pause after "literal" as a
-# comma ("literal, comma"), which is still the command. "press, tab" too,
-# which the Tab rule below also accepts; a comma in the others is a real one
-# ("the word question, Mark").
+# "literal <word>" types the word alone, "the word <word>" the word with
+# "the word" before it, as said ("I don't like the word comma"). The engine
+# writes a pause after "literal" as a comma ("literal, comma"), which is
+# still the command; a comma in a mark's words is a real one ("the word
+# question, Mark"), but for "press, tab" (_WRITTEN).
 _LITERAL_PATTERNS = [
-    (re.compile(rf"\b(?:literal,?\s+|(the\s+words?\s+)){re.escape(word)}\b", re.IGNORECASE),
+    (re.compile(rf"\b(?:literal,?\s+|(the\s+words?\s+)){_pattern(word)}\b", re.IGNORECASE),
      r"\g<1>" + placeholder)
     for word, placeholder in LITERAL_REPLACEMENTS.items()
-] + [(re.compile(r"\b(?:literal,?\s+|(the\s+words?\s+))press,\s+tab\b", re.IGNORECASE),
-      r"\g<1>" + LITERAL_REPLACEMENTS["press tab"])]
+]
 
 # An article before a mark word makes it a thing talked about. A capital A
 # counts only where a sentence, a line (a dictated line break, LINE_BREAK, ends
@@ -147,9 +161,9 @@ _CONTEXT_PROTECT_PATTERNS = [
         r"certain|trial|grace|menstrual|test|same|full|half|specific|"
         r"particular|entire|whole|two-week|three-month|24-hour)\s+period\b",
         re.IGNORECASE,
-    ), r"\1 __LIT_PERIOD__"),
+    ), r"\1 " + LITERAL_REPLACEMENTS["period"]),
     # "period of [word]" — fixed noun phrase: "period of time", "period of mourning"
-    (re.compile(r"\bperiod(\s+of\b)", re.IGNORECASE), r"__LIT_PERIOD__\1"),
+    (re.compile(r"\bperiod(\s+of\b)", re.IGNORECASE), LITERAL_REPLACEMENTS["period"] + r"\1"),
 
     # "[prep/article/possessive/adj/modal] return" — noun/verb usage.
     # Modals ("will/can return") and infinitive "to return" are always the
@@ -163,13 +177,13 @@ _CONTEXT_PROTECT_PATTERNS = [
         r"to|will|would|can|could|shall|should|may|might|must|never|not|"
         r"ll|just|please)\s+return\b",
         re.IGNORECASE,
-    ), r"\1 __LIT_RETURN__"),
+    ), r"\1 " + LITERAL_REPLACEMENTS["return"]),
     # "return [to/of/from/home/...]" — verb or noun-of-X usage
     (re.compile(
         r"\breturn(\s+(?:to|of|from|home|the|on|by|policy|address|trip|"
         r"flight|ticket|date|window|policy|customer|item))\b",
         re.IGNORECASE,
-    ), r"__LIT_RETURN__\1"),
+    ), LITERAL_REPLACEMENTS["return"] + r"\1"),
     # "return it/this/that TO/FOR/..." — pronoun object plus a second signal
     # word. Bare "return this ..." is NOT protected: "this/it/a" are the most
     # common sentence starters after a line-break command.
@@ -178,44 +192,40 @@ _CONTEXT_PROTECT_PATTERNS = [
         r"(?:to|from|for|by|at|in|on|before|after|tomorrow|today|soon|"
         r"later|now|please|immediately))\b",
         re.IGNORECASE,
-    ), r"__LIT_RETURN__\1"),
+    ), LITERAL_REPLACEMENTS["return"] + r"\1"),
 
     # "[article/adj] dash"
     (re.compile(
         r"\b(a|an|the|this|that|my|his|her|every|each|any|some|"
         r"quick|sudden|mad|small|tiny|little|big|huge)\s+dash\b",
         re.IGNORECASE,
-    ), r"\1 __LIT_DASH__"),
+    ), r"\1 " + LITERAL_REPLACEMENTS["dash"]),
     # "dash of [word]"
-    (re.compile(r"\bdash(\s+of\b)", re.IGNORECASE), r"__LIT_DASH__\1"),
+    (re.compile(r"\bdash(\s+of\b)", re.IGNORECASE), LITERAL_REPLACEMENTS["dash"] + r"\1"),
 
-    # "ended with a question mark", "add a semicolon", "came to a full stop":
-    # with an article the mark is being talked about, not dictated. Nobody
-    # dictates "a question mark" to end a sentence (without this, "ended with
-    # a question mark" typed "ended with a?").
-    *((re.compile(rf"({_ARTICLE})\s+(?i:{spoken})\b|({_POINTER})\s+(?i:{spoken})\b"
-                  + _TALKED_ABOUT),
+    # "ended with a question mark", "add a semicolon", "came to a full stop",
+    # "we need a new line": with an article the mark or break is being talked
+    # about, not dictated. Nobody dictates "a question mark" to end a sentence
+    # (without this, "ended with a question mark" typed "ended with a?"). A
+    # break after "this" or "that" is said for itself, as one ends a whole
+    # thought ("I love that new line next").
+    *((re.compile(rf"({_ARTICLE})\s+(?i:{_pattern(word)})\b"
+                  + (rf"|({_POINTER})\s+(?i:{_pattern(word)})\b" + _TALKED_ABOUT
+                     if mark not in _BREAKS else "")),
        lambda m, word=word: f"{m.group(1) or m.group(2)} {LITERAL_REPLACEMENTS[word]}")
-      for spoken, word in (
-          (r"question\s+mark", "question mark"), (r"exclamation\s+point", "exclamation point"),
-          (r"exclamation\s+mark", "exclamation mark"), ("comma", "comma"),
-          (r"full\s+stop", "full stop"), ("semicolon", "semicolon"), ("colon", "colon"),
-          ("apostrophe", "apostrophe"), ("hyphen", "hyphen"), ("ellipsis", "ellipsis"))),
-    # A line break is a thing too ("we need a new line of products").
-    (re.compile(rf"({_ARTICLE})\s+(?i:new\s+line)\b"), r"\1 __LIT_NEW_LINE__"),
-    (re.compile(rf"({_ARTICLE})\s+(?i:new\s+paragraph)\b"), r"\1 __LIT_NEWPARA__"),
-    (re.compile(r"\bnew\s+line(\s+of\b)", re.IGNORECASE), r"__LIT_NEW_LINE__\1"),
+      for mark, names in SAID.items() for word in names),
+    (re.compile(r"\bnew\s+line(\s+of\b)", re.IGNORECASE), LITERAL_REPLACEMENTS["new line"] + r"\1"),
     # The body part: "colon cancer", "colon surgery".
     (re.compile(r"\bcolon(\s+(?:cancer|surgery|polyps?|health|cleanse|screening|"
-                r"exam|biopsy))\b", re.IGNORECASE), r"__LIT_COLON__\1"),
+                r"exam|biopsy))\b", re.IGNORECASE), LITERAL_REPLACEMENTS["colon"] + r"\1"),
 
     # "comma operator/splice/key", "comma separated values": programming
     # and writing terminology
     (re.compile(r"\bcomma\s+(operator|splice|key|separated|delimited)\b", re.IGNORECASE),
-     r"__LIT_COMMA__ \1"),
+     LITERAL_REPLACEMENTS["comma"] + r" \1"),
     # "Oxford/serial comma" — writing style
     (re.compile(r"\b(oxford|serial)\s+comma\b", re.IGNORECASE),
-     r"\1 __LIT_COMMA__"),
+     r"\1 " + LITERAL_REPLACEMENTS["comma"]),
 ]
 
 # A period the engine put after a word, just before a spoken mark, and the
@@ -223,8 +233,8 @@ _CONTEXT_PROTECT_PATTERNS = [
 _ENGINE_PERIOD = r"(?:(?<=[^\W\d_])(?<!\.[^\W\d_])\.\s+)?"
 
 # --- _spoken_marks_to_symbols: phrases, first ---
-_EN_NEW_LINE = r"(?:new\s*line|return|line\s+break)"
-_EN_NEW_PARAGRAPH = r"(?:new\s+paragraph|paragraph\s+break)"
+_EN_NEW_LINE = _said(LINE_BREAK)
+_EN_NEW_PARAGRAPH = _said(LINE_BREAK * 2)
 def _said_mark(mark: str):
     """The replacement for a said *mark* matched with _ENGINE_MARK_THEN_WORD
     or _PAUSE_AFTER_OPEN: the engine's period it took leaves _RESTORED, so
@@ -250,33 +260,30 @@ _MULTI_WORD_REPLACEMENTS = [
     # the command is the engine's pause and goes, as it does for paragraphs.
     (re.compile(rf"[,\s]*\b{_EN_NEW_LINE}\b[,.:;\s]*", re.IGNORECASE),
      LINE_BREAK),
-    (re.compile(r"[,.\s]*\bnew\s+paragraph\b[,.:;\s]*|\bparagraph\s+break\b[,.:;\s]*",
-                re.IGNORECASE), LINE_BREAK * 2),
-    (re.compile(r"[,.\s]*\bsoft\s+(?:break|line)\b[,.\s]*", re.IGNORECASE), _SOFT_BREAK),
+    (re.compile(rf"[,.\s]*\b{_EN_NEW_PARAGRAPH}\b[,.:;\s]*", re.IGNORECASE), LINE_BREAK * 2),
+    (re.compile(rf"[,.\s]*\b{_said(SOFT_BREAK)}\b[,.\s]*", re.IGNORECASE), SOFT_BREAK),
     # Only "press tab" is a Tab: a bare "tab" is far more often the word ("every
     # tab shows"). Like "new line", it takes the spaces and punctuation the
     # engine wrote around it, so the next field doesn't start with a space.
     # "press tab key" and "press the tab key" are someone talking about the key.
     # A comma after "press" is a short pause there, not a second sentence. A
     # dot joined to the word after it is that word's (".net", said "dot net").
-    (re.compile(r"[, ]*\bpress,?\s+tab\b(?!\s+key\b)(?:[,:; ]|\.(?!\w))*", re.IGNORECASE),
-     "\t"),
+    (re.compile(r"[, ]*\b" + _said("\t") + r"\b(?!\s+key\b)(?:[,:; ]|\.(?!\w))*",
+                re.IGNORECASE), "\t"),
     # The engine often ends the sentence itself before a spoken mark ("Send
     # it. Question mark."): the spoken mark replaces that period, or the text
     # came out as "Send it. ?". Only a period right after a word and before a
     # space, so "U.S." and an ellipsis keep theirs.
-    (re.compile(_ENGINE_PERIOD + r"\bexclamation\s+(?:point|mark)\b", re.IGNORECASE), "!"),
-    (re.compile(_ENGINE_PERIOD + r"\bquestion\s+mark\b", re.IGNORECASE), "?"),
+    (re.compile(_ENGINE_PERIOD + rf"\b{_said('!')}\b", re.IGNORECASE), "!"),
+    (re.compile(_ENGINE_PERIOD + rf"\b{_said('?')}\b", re.IGNORECASE), "?"),
     # With the engine's own mark after it taken too: "done full stop, it is"
     # typed "done. , it is".
-    (re.compile(r"\bfull\s*stop\b[.,]?", re.IGNORECASE), "."),
-    (re.compile(r"\bdot\s+dot\s+dot\b|\bellipsis\b", re.IGNORECASE), "…"),
-    (re.compile(r"\bopen\s+parenthesis\b" + _PAUSE_AFTER_OPEN, re.IGNORECASE), _said_mark("(")),
-    (re.compile(_PAUSE_BEFORE_CLOSE + r"\bclose\s+parenthesis\b", re.IGNORECASE), ")"),
-    (re.compile(r"\bopen\s+bracket\b" + _PAUSE_AFTER_OPEN, re.IGNORECASE), _said_mark("[")),
-    (re.compile(_PAUSE_BEFORE_CLOSE + r"\bclose\s+bracket\b", re.IGNORECASE), "]"),
-    (re.compile(r"\bopen\s+brace\b" + _PAUSE_AFTER_OPEN, re.IGNORECASE), _said_mark("{")),
-    (re.compile(_PAUSE_BEFORE_CLOSE + r"\bclose\s+brace\b", re.IGNORECASE), "}"),
+    (re.compile(rf"\b{_said('.')}\b[.,]?", re.IGNORECASE), "."),
+    (re.compile(rf"\b{_said('…')}\b", re.IGNORECASE), "…"),
+    *((re.compile(rf"\b{_said(opening)}\b" + _PAUSE_AFTER_OPEN, re.IGNORECASE),
+       _said_mark(opening)) for opening in "([{"),
+    *((re.compile(_PAUSE_BEFORE_CLOSE + rf"\b{_said(closing)}\b", re.IGNORECASE), closing)
+      for closing in ")]}"),
 ]
 
 # A pause after a spoken mark is often written as the engine's own mark
@@ -301,20 +308,17 @@ _RESTORED = "\ue000"       # a private-use character: never in dictated text
 
 # --- _spoken_marks_to_symbols: single words ---
 _SINGLE_WORD_REPLACEMENTS = [
-    (re.compile(r"\bcomma\b" + _ENGINE_MARK_THEN_WORD.format(own=","), re.IGNORECASE),
-     _said_mark(",")),
-    (re.compile(r"\bsemicolon\b" + _ENGINE_MARK_THEN_WORD.format(own=";"), re.IGNORECASE),
-     _said_mark(";")),
-    (re.compile(r"\bcolon\b" + _ENGINE_MARK_AFTER.format(own=":"), re.IGNORECASE), ":"),
-    (re.compile(r"\bperiod\b[.,]?", re.IGNORECASE), "."),
-    (re.compile(r"\bapostrophe\b", re.IGNORECASE), "'"),
+    *((re.compile(rf"\b{_said(mark)}\b" + _ENGINE_MARK_THEN_WORD.format(own=mark),
+                  re.IGNORECASE), _said_mark(mark)) for mark in ",;"),
+    (re.compile(rf"\b{_said(':')}\b" + _ENGINE_MARK_AFTER.format(own=":"), re.IGNORECASE), ":"),
+    (re.compile(r"\b" + _said("'") + r"\b", re.IGNORECASE), "'"),
     # "em dash" MUST run before the bare hyphen/dash rule — otherwise
     # "em dash" is rewritten to "em -" first and this pattern never matches.
-    (re.compile(r"\bem\s*dash\b", re.IGNORECASE), "—"),
+    (re.compile(rf"\b{_said('—')}\b", re.IGNORECASE), "—"),
     # A spoken hyphen joins the words beside it right away ("well dash
     # known" -> "well-known"). Only spaces are taken, so a tab stays, and a
     # " - " the engine wrote for a pause is never mistaken for one.
-    (re.compile(r" *\b(?:hyphen|dash)\b *", re.IGNORECASE), "-"),
+    (re.compile(rf" *\b{_said('-')}\b *", re.IGNORECASE), "-"),
 ]
 
 # --- German, when voice commands are said in German (lang "de"): the
@@ -913,8 +917,7 @@ def _protect_command_words(text: str, lang: str) -> str:
 # would take for its pause comma and drop. The greeting starts its line: the
 # dictation, a sentence or a line break before it; a few words of name follow.
 # The English mark words, as a greeting's name can't hold them.
-_EN_MARK_WORDS = (r"comma|semicolon|colon|period|full\s+stop|question\s+mark|"
-                  r"exclamation\s+(?:point|mark)|dash|hyphen|ellipsis")
+_EN_MARK_WORDS = "|".join(map(_said, SAID))
 _GREETINGS = {
     "en": (r"dear|hi|hello|hey|good\s+(?:morning|afternoon|evening)",
            rf"{_EN_NEW_LINE}|{_EN_NEW_PARAGRAPH}"),
@@ -1014,7 +1017,7 @@ def _tidy_line(line: str) -> str:
     line = _RE_LEADING_PUNCT.sub("", line)
     leading_tabs = len(line) - len(line.lstrip("\t"))
     core = _RE_MULTI_SPACE.sub(" ", line.lstrip("\t").lstrip(" "))
-    return ("\t" * leading_tabs + core).rstrip().removesuffix(_SOFT_BREAK).rstrip()
+    return ("\t" * leading_tabs + core).rstrip().removesuffix(SOFT_BREAK).rstrip()
 
 
 def _tidy_line_spaces(text: str) -> str:
@@ -1095,7 +1098,7 @@ def _give_back(m: re.Match) -> str:
 
 def _restore_protected_words(text: str) -> str:
     """The words _protect_command_words held, and a soft break's three spaces."""
-    return _RE_HELD.sub(_give_back, text).replace(_SOFT_BREAK, "   ")
+    return _RE_HELD.sub(_give_back, text).replace(SOFT_BREAK, "   ")
 
 
 def _finish_addresses(text: str) -> str:

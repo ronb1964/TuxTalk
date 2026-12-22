@@ -331,7 +331,7 @@ def test_time_formatting_still_works():
 
 def test_em_dash_command_works():
     """'em dash' is handled before the 'dash' rule, which would leave 'em-'."""
-    assert normalize_text("please use an em dash here") == "Please use an — here."
+    assert normalize_text("wait em dash then go") == "Wait — then go."
 
 
 def test_dash_command_still_works():
@@ -402,6 +402,17 @@ def test_a_literal_word_starting_a_sentence_gets_its_capital(said, lang, typed):
 def test_literal_press_tab_types_the_words():
     assert normalize_text("literal press tab to continue") == "Press tab to continue."
     assert normalize_text("literal press, tab to continue") == "Press tab to continue."
+
+
+@pytest.mark.parametrize("said, typed", [
+    ("type literal open parenthesis", "Type open parenthesis."),
+    ("the word em dash", "The word em dash."),
+    ("literal soft break please", "Soft break please."),
+])
+def test_literal_types_the_words_of_every_mark(said, typed):
+    """Brackets, the em dash and the soft break were left out of "literal":
+    it typed the mark."""
+    assert normalize_text(said) == typed
 
 
 # --- append_auto_punct: auto-period/space placement around line-break markers ---
@@ -848,6 +859,8 @@ def test_an_abbreviation_keeps_its_period_before_a_spoken_mark():
     ("one comma two commas", "One comma two commas."),
     ("That comma is there for a reason", "That comma is there for a reason."),
     ("This full stop was there yesterday", "This full stop was there yesterday."),
+    ("use an em dash there", "Use an em dash there."),
+    ("close the open bracket first", "Close the open bracket first."),
 ])
 def test_a_mark_talked_about_stays_words(said, typed):
     assert normalize_text(said) == typed

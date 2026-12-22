@@ -66,6 +66,11 @@ before 0.15.0, so older entries use that name.
 - On the setup screen, a screen reader names the language each Remove
   button takes away, instead of "Remove this language" for every one.
 
+- "literal" works before every punctuation and line-break word, brackets,
+  "em dash" and "soft break" included, and a mark or break talked about
+  stays words: "close the open bracket first", "use an em dash there" and
+  "add a line break" no longer type the mark.
+
 ## [0.29.0] - 2026-12-21
 
 - TuxTalk's windows come in French, German and Spanish, following the

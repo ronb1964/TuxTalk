@@ -44,9 +44,8 @@ def test_alternate_wordings_are_listed_and_work(text):
 
 
 def test_literal_names_words_it_really_covers(text):
-    """Not "any punctuation or formatting word": brackets and em dash are
-    not covered ("literal open parenthesis" types "("). The words it
-    names as examples must all work with "literal"."""
+    """Not "any punctuation or formatting word": the words it names as
+    examples must all work with "literal"."""
     assert "any punctuation" not in text
     assert "the word" in text
     for word in ("period", "comma", "quote", "dash", "new line"):

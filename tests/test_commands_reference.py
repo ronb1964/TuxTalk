@@ -393,7 +393,7 @@ def test_both_screens_show_the_one_literal_words_list(help_pages, window_text):
     differently."""
     for page in (help_pages["Commands"], window_text):
         assert page.count("Literal Words") == 1
-        assert "It works with: period, comma, press tab" in page
+        assert "It works with: comma, period, full stop" in page
 
 
 def test_help_shows_commands_right_after_start_here_and_problems_last(help_pages):
