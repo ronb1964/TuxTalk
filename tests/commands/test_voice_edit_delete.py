@@ -38,7 +38,8 @@ def test_a_delete_stopped_after_its_press_is_forgotten_through_the_real_sender(m
     def send(events, delay_ms, before_press, claim):
         raise virtual_keyboard.StoppedPartway("delete")
     monkeypatch.setattr(virtual_keyboard, "send", send)
-    monkeypatch.setattr("tuxtalk.modifier_hotkeys.wait_while_held", lambda destination: None)
+    monkeypatch.setattr("tuxtalk.modifier_hotkeys.wait_while_held",
+                        lambda destination: None)
     monkeypatch.setattr(rs.state, "last_inserted_text", " We finished early.")
     assert voice_edit._press_delete("org.kde.kwrite", None) == "partway"
     assert rs.state.last_inserted_text == ""

@@ -180,7 +180,8 @@ def test_an_old_helpers_notice_goes_once_a_key_was_heard_only_where_it_may_not_a
     after F8 reached the helper said two things at once. A read-only
     keyboard's keys certainly don't reach it, whatever another keyboard's do."""
     import threading
-    monkeypatch.setattr(f"tuxtalk.helper_keyboard_access.{kind}", lambda: ["/dev/input/event5"])
+    monkeypatch.setattr(f"tuxtalk.helper_keyboard_access.{kind}",
+                        lambda: ["/dev/input/event5"])
     helper = SimpleNamespace(helper_keyboards=4, helper_version=version)
     dialog = SimpleNamespace(_stop=threading.Event(), keyboard_notice=_Notice(),
                              _heard_by_reader=set(), keys=dict(TEST_KEYS))

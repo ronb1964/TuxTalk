@@ -638,7 +638,8 @@ def test_a_stuck_right_ctrl_logs_a_click_as_a_click(pointer, stuck_right_ctrl, c
     from tuxtalk.pointer import virtual_pointer
     from tuxtalk.output.virtual_keyboard import GaveUp
     stuck_right_ctrl()
-    with caplog.at_level("WARNING", logger="tuxtalk.modifier_hotkeys"), pytest.raises(GaveUp):
+    with (caplog.at_level("WARNING", logger="tuxtalk.modifier_hotkeys"),
+          pytest.raises(GaveUp)):
         virtual_pointer.click()
     assert pointer.events == []
     assert "Right Ctrl has been down for 30 s, so the click wasn't made" in caplog.text
