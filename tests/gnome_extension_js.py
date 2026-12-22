@@ -9,16 +9,16 @@ value and what the extension logged."""
 import functools
 import json
 import os
-import pathlib
 import re
 import shutil
 import subprocess
 import textwrap
 
 import pytest
+from places import TESTS
 
-STAND_INS = pathlib.Path(__file__).resolve().parent / "gnome_shell"
-KWIN_STAND_INS = pathlib.Path(__file__).resolve().parent / "kwin" / "workspace.js"
+STAND_INS = TESTS / "gnome_shell"
+KWIN_STAND_INS = TESTS / "kwin" / "workspace.js"
 
 
 @functools.cache

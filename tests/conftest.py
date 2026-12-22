@@ -19,6 +19,7 @@ import types
 import gi
 import numpy as np
 import pytest
+from places import TESTS
 
 # No program a test starts can reach the speakers, nor this one. Every
 # program inherits this, so a child Python's sounddevice, a player started
@@ -81,7 +82,7 @@ if os.environ.get("PYTEST_XDIST_WORKER") and "xvfb-run" in os.environ.get("XAUTH
     _start(["Xvfb", "-displayfd", "{fd}", "-nolisten", "tcp", "-screen", "0", "640x480x24"],
            "DISPLAY", ":{}")
     _start(["dbus-daemon", "--nofork", "--print-address={fd}",
-            f"--config-file={os.path.dirname(__file__)}/dbus-session.conf"],
+            f"--config-file={TESTS}/dbus-session.conf"],
            "DBUS_SESSION_BUS_ADDRESS", "{}")
 os.environ["GDK_BACKEND"] = "x11"
 gi.require_version("Gdk", "3.0")
@@ -1271,9 +1272,8 @@ def import_vm_tool(name):
     them by accident, and a module of the same name loaded before is neither
     used here nor replaced. The module returned keeps its neighbours."""
     import importlib
-    import pathlib
     import sys
-    folder = pathlib.Path(__file__).parent / "vm"
+    folder = TESTS / "vm"
     names = {path.stem for path in folder.glob("*.py")}
     before = {n: sys.modules.pop(n) for n in names if n in sys.modules}
     sys.path.insert(0, str(folder))

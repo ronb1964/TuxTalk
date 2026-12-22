@@ -7,12 +7,11 @@ process (ui_style.prepare_windows). These tests fail as soon as a screen
 uses an emoji the font doesn't have, so a new one can't slip into a release.
 """
 import importlib.util
-import pathlib
 
 import pytest
+from places import ROOT, SRC
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
-FONTS = ROOT / "src" / "tuxtalk" / "fonts"
+FONTS = SRC / "fonts"
 
 _spec = importlib.util.spec_from_file_location("build_emoji_font",
                                                ROOT / "packaging" / "build-emoji-font.py")

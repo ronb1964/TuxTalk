@@ -14,13 +14,12 @@ differently:
   system     /usr/share/applications/io.github.ronb1964.TuxTalk.desktop
   dev        ~/.local/share/applications/tuxtalk-dev.desktop
 """
-import pathlib
 
 import pytest
 
 from tuxtalk import desktop_identity
+from places import ROOT
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 
 @pytest.mark.parametrize("install_type,expected", [

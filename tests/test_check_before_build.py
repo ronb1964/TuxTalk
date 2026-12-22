@@ -4,11 +4,10 @@ version bump names the section [X.Y.Z], and a rebuild after the bump must
 still pass; no CODE_HEALTH row is left open for a release already out; the
 release's grade is recorded."""
 import importlib.util
-import pathlib
 
 import pytest
+from places import ROOT
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 
 @pytest.fixture

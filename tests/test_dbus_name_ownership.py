@@ -16,6 +16,7 @@ import sys
 import textwrap
 
 import pytest
+from places import TESTS
 
 pytestmark = pytest.mark.skipif(not shutil.which("dbus-run-session"),
                                 reason="needs dbus-run-session")
@@ -86,7 +87,7 @@ DRIVER = textwrap.dedent("""
 
 
 # The tests' own bus configuration: nothing starts on it when asked for.
-CONFIG = os.path.join(os.path.dirname(__file__), "dbus-session.conf")
+CONFIG = str(TESTS / "dbus-session.conf")
 
 
 def test_tray_owns_the_name_and_the_service_never_inherits_it(tmp_path):

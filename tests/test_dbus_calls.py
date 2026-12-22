@@ -7,16 +7,16 @@ service (SIGABRT). On KDE that happened when KWin answered the mouse grid's
 zoom late. Such calls go on dbus_calls' connection, which has no main loop.
 """
 import os
-import pathlib
 import subprocess
 import sys
 import textwrap
 
 import pytest
+from places import ROOT
 
 pytest.importorskip("dbus")
 
-SRC = pathlib.Path(__file__).resolve().parent.parent / "src"
+SRC = ROOT / "src"
 
 # A service that answers every call 50 ms late, and a client that calls it
 # from four threads, each call giving up after 20 ms, while GLib's loop runs

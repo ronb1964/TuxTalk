@@ -5,11 +5,11 @@ were left for a check before the build."""
 import importlib.util
 import os
 import sys
-from pathlib import Path
 
 import pytest
+from places import ROOT
 
-HOOKS = Path(__file__).resolve().parent.parent / ".githooks"
+HOOKS = ROOT / ".githooks"
 # It imports commit_size from its own folder, as the hook running it there does.
 sys.path.insert(0, str(HOOKS))
 _spec = importlib.util.spec_from_file_location("docs_in_commit", HOOKS / "docs_in_commit.py")

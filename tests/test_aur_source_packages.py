@@ -14,8 +14,8 @@ import sys
 import pytest
 
 from tuxtalk import config
+from places import ROOT
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
 ONNX_ASR = ROOT / "aur/python-onnx-asr"
 TUXTALK = ROOT / "aur/tuxtalk"
 

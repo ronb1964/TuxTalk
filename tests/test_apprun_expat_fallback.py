@@ -11,11 +11,10 @@ from container-build.sh, and check the build still proves the fallback
 with its own libexpat hidden.
 """
 import os
-import pathlib
 import re
 import subprocess
+from places import ROOT
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
 BUILD = (ROOT / "container-build.sh").read_text()
 
 # Behaves like a python3 linked without full binding (today's binds every

@@ -3,6 +3,7 @@ and the engine that runs it: "1.1 GB" alone left the 30 MB engine out), and
 CUDA's from cuda_download (typed out by hand in Preferences, Help and System
 check, so one change of size meant finding them all)."""
 from tuxtalk import ai_download, cuda_download, help_text, prefs_speech
+from places import ROOT
 
 
 AI_SIZE, CUDA_SIZE = "7.7 GB", "9.9 GB"      # sizes no text would have typed out
@@ -70,8 +71,7 @@ def test_reading_a_size_doesnt_load_gtk():
 
 def test_the_website_gives_the_cuda_size_the_app_shows():
     """The website said "1.4 GB" while Preferences said 585 MB."""
-    import pathlib
-    site = (pathlib.Path(__file__).resolve().parent.parent / "docs/index.html").read_text()
+    site = (ROOT / "docs/index.html").read_text()
     assert f"CUDA, a {cuda_download.DOWNLOAD_SIZE_TEXT} download" in site
 
 

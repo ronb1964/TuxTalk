@@ -4,12 +4,12 @@ gets a warning, unless it is marked Moves-only and holds only moves, which
 the check confirms."""
 import subprocess
 import sys
-from pathlib import Path
 
 import pytest
 from git_repo import ENV, edit, git, make_repo
+from places import ROOT
 
-HOOK = Path(__file__).resolve().parent.parent / ".githooks" / "docs_in_commit.py"
+HOOK = ROOT / ".githooks" / "docs_in_commit.py"
 MARKED = ("Move the garden's beds into garden/\n\n"
           "Docs: none, modules moved into folders\nMoves-only: yes\n")
 

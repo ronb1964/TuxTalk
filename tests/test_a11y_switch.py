@@ -7,6 +7,7 @@ import pytest
 from gi.repository import GLib
 
 from tuxtalk import a11y_switch, startup_notices
+from places import ROOT
 
 
 @pytest.fixture
@@ -321,8 +322,7 @@ def test_an_extension_not_made_for_this_gnome_isnt_sent_round_in_circles(gnome_n
 
 def test_the_gnome_version_the_notice_names_is_the_extensions_first(gnome_notices):
     import json
-    import pathlib
-    metadata = next(pathlib.Path(__file__).parent.parent.glob("gnome-extension/*/metadata.json"))
+    metadata = next(ROOT.glob("gnome-extension/*/metadata.json"))
     first = min(int(v) for v in json.loads(metadata.read_text())["shell-version"])
     assert gnome_notices.notices.EXTENSION_FIRST_GNOME == first
 

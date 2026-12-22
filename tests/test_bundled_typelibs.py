@@ -26,10 +26,9 @@ so a new optional dependency is classified correctly without editing this file.
 """
 
 import ast
-import pathlib
 import re
+from places import ROOT
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
 BUILD = ROOT / "container-build.sh"
 SRC = ROOT / "src/tuxtalk"
 

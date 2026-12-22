@@ -10,7 +10,6 @@ Nothing here touches a real bus, a real service or the user's runtime folder.
 
 import fcntl
 import os
-import pathlib
 import types
 
 import pytest
@@ -19,8 +18,8 @@ from tuxtalk import control
 from tuxtalk.control import WaitingStart, act_now, parse_action
 from tuxtalk import recording_state as rs
 from tuxtalk import service_signals
+from places import ROOT, SRC
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 
 # ---------- the command line ----------
@@ -488,7 +487,7 @@ def test_ready_is_said_after_stale_toggles_are_cleared(service_main):
 
 
 # Set as APPDIR: this code runs from inside the AppImage APPIMAGE names.
-CODE = str(ROOT / "src" / "tuxtalk")
+CODE = str(SRC)
 
 
 @pytest.mark.parametrize("appimage,appdir,expected", [

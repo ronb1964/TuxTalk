@@ -34,13 +34,11 @@ import io
 import itertools
 import json
 import os
-import pathlib
 import re
 import tokenize
+from places import ROOT, SRC, TESTS
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
-SRC = ROOT / "src" / "tuxtalk"
-BASELINE = pathlib.Path(__file__).with_name("code_health_baseline.json")
+BASELINE = TESTS / "code_health_baseline.json"
 
 FILE_LINES = 1500
 # Past this a file is split before new code goes in, never trimmed to fit.
