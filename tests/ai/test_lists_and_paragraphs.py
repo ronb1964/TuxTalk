@@ -218,16 +218,18 @@ def test_a_list_goes_on_only_in_the_window_the_desktop_named_once_it_could(deskt
 
 
 def test_a_list_goes_on_only_in_the_window_it_was_made_for_though_its_name_was_lost(
-        desktop, monkeypatch):
+        desktop, monkeypatch, keyboard):
     """Laid out for one browser window; as it went in the desktop told only
     the app for a moment, then named another window of it: the rest of the
-    list stays out of that one."""
+    list stays out of that one. The break while only the app was known went
+    into it, as nothing said it was another window."""
     window, then = [("tray", "{1}")], iter([None, ("tray", "{2}")])
     monkeypatch.setattr(focused_window, "look",
                         lambda timeout=None: (desktop["class"], window[0]))
     pasted(desktop, monkeypatch, lambda: window.__setitem__(0, next(then, window[0])))
     dictate(monkeypatch, SAID)
     assert desktop["typed"] == ["Things for tomorrow:"]
+    assert keyboard.typed_keys() == [ecodes.KEY_LEFTSHIFT, ENTER]
 
 
 def test_a_list_goes_on_only_in_the_window_it_was_made_for_named_by_another_source(

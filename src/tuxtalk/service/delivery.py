@@ -3,8 +3,9 @@ the window and the settings call for, with line breaks that don't send a
 chat message (Shift+Enter) and never into a password field. The outcome
 ("ok", "partial", "failed", "password_field") says how much arrived, or
 what stopped it before its first key ("moved", "key_held", "keys_down",
-"cancelled" for Esc, "layout" for line breaks the window doesn't take),
-and the undo buffer holds only what did. Then what goes in after it: more
+"cancelled" for Esc, "layout" for line breaks the window doesn't take or
+words fitted to another window's sentence), and the undo buffer holds
+only what did. Then what goes in after it: more
 typed onto it, a key pressed after it, and the automatic send's Enter, and
 the end of what was typed taken back (a correction across a pause, a mark
 said on its own)."""
