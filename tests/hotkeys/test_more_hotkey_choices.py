@@ -47,7 +47,7 @@ def named(wm_class):
     return wm_class, ("tray", f"{{{wm_class}}}")
 
 
-KWRITE = named("kwrite")
+KWRITE, CHAT = named("kwrite"), named("brave-browser")
 F8 = ecodes.KEY_F8
 
 
@@ -752,14 +752,15 @@ def test_a_stuck_key_types_nothing_another_way(keyboard, stuck_right_ctrl, monke
 def test_a_stuck_key_that_keeps_back_the_enter_says_so(keyboard, stuck_right_ctrl, monkeypatch,
                                                        enter):
     """"See you at noon, press enter" with Right Ctrl stuck, or "Send each
-    dictation automatically" right away: the text is in the box, and only
-    the log said the Enter wasn't pressed."""
+    dictation automatically" right away in a chat: the text is in the box,
+    and only the log said the Enter wasn't pressed."""
     from tuxtalk.output.backends import VirtualKeyboardOutputBackend
     stuck_right_ctrl()
+    window = KWRITE if enter == "said" else CHAT
     monkeypatch.setattr(output_backends, "output_backend", VirtualKeyboardOutputBackend)
     monkeypatch.setattr("time.sleep", lambda s: None)
     monkeypatch.setattr(focused_window, "destination",
-                        lambda: focused_window.Destination(*KWRITE, False))
+                        lambda: focused_window.Destination(*window, False))
     notes, notices = [], []
     monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda title, body: notes.append((title, body)))
     monkeypatch.setattr(send_countdown, "show_notice", notices.append)
@@ -769,7 +770,7 @@ def test_a_stuck_key_that_keeps_back_the_enter_says_so(keyboard, stuck_right_ctr
         assert notes[0][0] == "Enter not pressed: a dictation key stayed down"
     else:
         monkeypatch.setattr(live, "press_enter_delay", 0.0)
-        message = rs.Message(focused_window.Destination(*KWRITE))
+        message = rs.Message(focused_window.Destination(*CHAT))
         send_countdown.send_automatically("test", message, delivery.press_key_now, None)
         assert notices == [send_countdown.HELD_NOTICE]
     assert keyboard.events == []
