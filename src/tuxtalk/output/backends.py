@@ -142,8 +142,7 @@ class LibeiOutputBackend(OutputBackend):
         bus = pc.session_bus()
         # Own GMainContext: the handshake runs on a worker thread, and two
         # threads may not iterate the same (default) context. The portal's
-        # async callbacks are then delivered on this private one, made the
-        # thread's default only inside the try below, which undoes it.
+        # answers come on this one, the thread's default only inside the try.
         ctx = GLib.MainContext.new()
         loop = GLib.MainLoop.new(ctx, False)
         st = {"session": None, "fd": None}
