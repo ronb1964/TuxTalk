@@ -556,8 +556,8 @@ def test_a_clear_as_a_recordings_entry_begins_keeps_its_first_phrase_out(monkeyp
     and the next one starts the entry."""
     begin, cleared = last_dictation._begin_entry, []
 
-    def begin_then_clear(message):
-        begin(message)
+    def begin_then_clear(message, seen):
+        begin(message, seen)
         if not cleared:
             cleared.append(history.clear())
     monkeypatch.setattr(last_dictation, "_begin_entry", begin_then_clear)
@@ -578,3 +578,39 @@ def test_a_phrase_after_a_clear_doesnt_join_the_same_words_said_again_since():
     history.add_entry("Meet at noon.")
     last_dictation.remember_said("Bring the plans.", True, message)
     assert history.get_entries() == ["Bring the plans.", "Meet at noon."]
+
+
+def test_a_clear_as_a_later_phrase_is_saved_keeps_that_phrase_out(monkeypatch):
+    """Clear History came as a recording's second phrase was being saved:
+    said before the clear, the phrase stays out with the first, not saved
+    as an entry of its own."""
+    message = rs.Message()
+    last_dictation.remember_said("Meet at three. ", True, message)
+    replace = history.replace_entry
+
+    def clear_then_replace(*args, **kwargs):
+        history.clear()
+        return replace(*args, **kwargs)
+    monkeypatch.setattr(history, "replace_entry", clear_then_replace)
+    last_dictation.remember_said("Private.", True, message)
+    assert history.get_entries() == []
+
+
+def test_words_never_saved_while_the_clear_time_was_unreadable_stay_out(monkeypatch):
+    """The time of the last clear can't be read, a phrase's save failed,
+    then came a Clear History: whether that phrase was said before it
+    can't be told, so the next phrase goes in alone."""
+    real_open = open
+
+    def opened(path, *args, **kwargs):
+        if str(path) == history._cleared_path() and not args and "mode" not in kwargs:
+            raise PermissionError(13, "Permission denied")
+        return real_open(path, *args, **kwargs)
+    monkeypatch.setattr("builtins.open", opened)
+    message = rs.Message()
+    with monkeypatch.context() as m:
+        m.setattr(history, "_save", lambda entries: False)
+        last_dictation.remember_said("Private. ", True, message)
+    assert history.clear() is True
+    last_dictation.remember_said("Bring the plans.", True, message)
+    assert history.get_entries() == ["Bring the plans."]

@@ -15,22 +15,26 @@ def remember_said(text: str, chunked: bool, message, takes_back: str = "") -> st
     a recording typed at pauses (*chunked*) adds to its recording's entry,
     kept on its *message* (recording_state.Message.said), while that's
     listed: cleared since, the phrase starts an entry of its own, and the
-    cleared ones stay out, as does a first phrase cleared as it was saved.
-    *takes_back* is the end of that entry a correction across a pause
-    replaced ("Meet at three. " for "Meet at four"). Returns the entry as it
-    was before, for unsay."""
+    cleared ones stay out, as does a phrase cleared as it was saved, and
+    earlier ones never saved where it can't be told they weren't
+    (_unsure_of). *takes_back* is the end of that entry a correction across
+    a pause replaced ("Meet at three. " for "Meet at four"). Returns the
+    entry as it was before, for unsay."""
     text = text.replace(LINE_BREAK, "\n")
+    seen = history.cleared_at()     # a clear from here on keeps this phrase out too
     old = message.said if chunked else ""
     if not old:
-        _begin_entry(message)
+        _begin_entry(message, seen)
     base = old[:len(old) - len(takes_back)] if takes_back and old.endswith(takes_back) else old
     message.said = base + text
-    if not _keep_unless_cleared(message):
-        message.said = ""
-        if old:
-            message.said, old = text, ""
-            _begin_entry(message)
-            _keep_unless_cleared(message)
+    if not (old and _unsure_of(message)) and _keep_unless_cleared(message):
+        return old
+    message.said = ""
+    if old:
+        message.said, old = text, ""
+        _begin_entry(message, seen)
+        if not _keep_unless_cleared(message):
+            message.said = ""
     return old
 
 
@@ -42,7 +46,7 @@ def remember_boundary(tail: str, message) -> None:
     if not message.said:
         return
     message.said += tail.replace(LINE_BREAK, "\n")
-    if not _keep_unless_cleared(message):
+    if _unsure_of(message) or not _keep_unless_cleared(message):
         message.said = ""
 
 
@@ -64,10 +68,18 @@ def say_instead(text: str, message) -> None:
     _keep_unless_cleared(message)
 
 
-def _begin_entry(message) -> None:
+def _begin_entry(message, seen: int) -> None:
     """*message*'s words start an entry of their own, from a list as last
-    cleared now (history.cleared_at)."""
-    message.listed_as, message.clear_seen = None, history.cleared_at()
+    cleared at *seen* (history.cleared_at)."""
+    message.listed_as, message.clear_seen = None, seen
+
+
+def _unsure_of(message) -> bool:
+    """Whether *message*'s words, never saved yet, may have been said before
+    a Clear History: when the list was last cleared couldn't be read as its
+    entry began (history.UNKNOWN), and a clear can't be told from that
+    since. A listed entry tells: a clear takes it."""
+    return message.listed_as is None and message.clear_seen == history.UNKNOWN
 
 
 def _keep_unless_cleared(message) -> bool:
