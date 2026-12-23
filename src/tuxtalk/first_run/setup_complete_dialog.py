@@ -21,14 +21,6 @@ from tuxtalk.ui.web_links import follow_links
 logger = setup_logger(__name__)
 
 _WIDTH = 480
-# The marks to say in the tip, in each command language (German has its own tip).
-_SAY_EXAMPLES = {"en": ("period", "comma", "new line"),
-                 "fr": ("point", "virgule", "à la ligne"),
-                 "es": ("punto", "coma", "nueva línea"),
-                 "it": ("punto", "virgola", "a capo"),
-                 "pt": ("ponto", "vírgula", "nova linha"),
-                 "bg": ("точка", "запетая", "нов ред"),
-                 "ru": ("точка", "запятая", "новая строка")}
 
 
 def _open_preferences():
@@ -60,8 +52,9 @@ def _ready_tips(is_flatpak):
              '„neue Zeile“ oder „Enter drücken“. Alle Befehle stehen im TuxTalk-Menü unter '
              f'{menu_item}.</span>']
             if lang == "de"
+            # First run sets English or German commands (setup._save_choice).
             else ['💡 ' + tr('Say "{0}", "{1}" or "{2}" as you talk').format(
-                *_SAY_EXAMPLES.get(lang, _SAY_EXAMPLES["en"]))])
+                "period", "comma", "new line")])
     if not is_flatpak and getattr(cfg, "toggle_hotkey", ""):
         tips.append("⏯️ " + tr("Or tap <b>{key}</b> to start, and tap it again to stop").format(
             key=GLib.markup_escape_text(shown_name(cfg.toggle_hotkey))))

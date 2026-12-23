@@ -18,6 +18,7 @@ from tuxtalk import languages
 from tuxtalk.ui import style as ui_style, window_fit
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
+from tuxtalk.settings_schema import COMMAND_LANGUAGES
 from tuxtalk.ui.message_box import close_on_escape
 
 logger = setup_logger(__name__)
@@ -55,16 +56,16 @@ INTRO_FRENCH = tr("Hold your dictation key, say the command, let go. Voice comma
                   "rest are English only for now. If a word sounds wrong, say so in "
                   "Discussion #75 on TuxTalk's GitHub.")
 # The later first tries, all written the same way so far: one text, the
-# language named in it.
+# language named in it. A language added to the setting has it at once.
 INTRO_FIRST_TRY = tr("Hold your dictation key, say the command, let go. Voice commands are in "
                      "{language} and English: rows with words in {language} show them first, "
                      "and the English ones work just the same. {language} is a first try, "
                      "written without a speaker of it yet, and has most punctuation, line breaks, "
                      "Enter and Tab; the rest are English only for now. If a word sounds wrong, "
                      "say so in Discussions on TuxTalk's GitHub.")
-INTROS = {"de": INTRO_GERMAN, "es": INTRO_SPANISH, "fr": INTRO_FRENCH,
-          **{lang: INTRO_FIRST_TRY.format(language=languages.language_name(lang))
-             for lang in ("it", "pt", "bg", "ru")}}
+INTROS = {**{lang: INTRO_FIRST_TRY.format(language=languages.language_name(lang))
+             for lang in COMMAND_LANGUAGES if lang != "en"},
+          "de": INTRO_GERMAN, "es": INTRO_SPANISH, "fr": INTRO_FRENCH}
 SNIPPETS = tr("<b>Snippets</b>: say a short phrase, get the full text. Add your own in "
               "<b>Preferences → Words</b>; wrap the text in <b>\"quotes\"</b> to type it "
               "exactly as written.")
