@@ -132,13 +132,13 @@ def _through_input_group(path) -> bool:
     from .helper_keyboard_access import ACL_OTHER, READ, WRITE, UnknownAccess, acl_of, helper_may
     if os.geteuid() == 0:
         return True
+    if not session_in_input_group():
+        return False
     try:
         gid = grp.getgrnam("input").gr_gid
         st = os.stat(path)
         acl = acl_of(path)
     except (KeyError, OSError, UnknownAccess):
-        return False
-    if gid not in os.getgroups() and gid != os.getegid():
         return False
     group_only = None if acl is None else [e for e in acl if e[0] != ACL_OTHER]
     return helper_may(st.st_mode & ~0o007, st.st_gid, group_only, gid, READ | WRITE)
