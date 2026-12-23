@@ -545,8 +545,9 @@ menu item called that in the window you're in, as if you clicked it.
     an app opened before it was turned on needs opening again. Apps like Claude Desktop,
     VS Code and Discord show almost nothing: use the mouse grid there.
   • Dolphin in Plasma 5, as on Kubuntu 24.04, doesn't say where its folders are, so there
-    TuxTalk types the name, which selects the folder, then presses Enter. Its folder view
-    needs the keyboard for that (click in it first), and its side panel the mouse grid.
+    TuxTalk types the name, which selects the folder, then presses Enter (not with other
+    folders selected too: Enter would open them all). Its folder view needs the keyboard
+    for that (click in it first), and its side panel the mouse grid.
   • On GNOME it also needs TuxTalk's GNOME extension on, which tells TuxTalk which app
     you're in. Without it a note says so, and the mouse grid still works.
   • On Wayland desktops the numbers need X (XWayland), which most have. Without it
