@@ -29,6 +29,13 @@ _GERMAN_N = r"(?:(?P<n>\d+|" + "|".join(GERMAN_NUMBER_WORDS) + r")\s+)?"
 _COUNTS = {**NUMBER_WORDS, **GERMAN_NUMBER_WORDS}
 
 
+def spoken_count(said: str | None) -> int | None:
+    """The count said with a command, in digits or words ("3", "three",
+    "drei"; one when none was said), or None outside 1 to MAX_COUNT."""
+    count = 1 if said is None else int(said) if said.isdigit() else _COUNTS[said]
+    return count if 1 <= count <= MAX_COUNT else None
+
+
 @dataclass(frozen=True)
 class Command:
     name: str               # for the log: "go back 3 words"
@@ -180,8 +187,8 @@ def _match(said: str, rules):
             continue
         groups = m.groupdict()
         raw = groups.get("n")
-        count = 1 if raw is None else (int(raw) if raw.isdigit() else _COUNTS[raw])
-        if not 1 <= count <= MAX_COUNT:
+        count = spoken_count(raw)
+        if count is None:
             return None
         unit_said = groups.get("u")
         args = (count, GERMAN_UNITS.get(unit_said, unit_said)) if unit_said else (count,)

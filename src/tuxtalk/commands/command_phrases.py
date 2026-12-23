@@ -29,7 +29,7 @@ from tuxtalk.pointer.click_phrases import ClickRequest, NumbersRequest
 from tuxtalk.pointer.mouse_phrases import MouseRequest
 from tuxtalk.text.normalize import ADDRESS_ENDINGS
 from tuxtalk.text.undo import NUMBER_WORDS
-from .voice_navigation import MAX_COUNT, normalize
+from .voice_navigation import normalize, spoken_count
 
 
 @dataclass(frozen=True)
@@ -227,9 +227,8 @@ def _key(said: str) -> KeyRequest | None:
     m = _SCROLL.fullmatch(said)
     if not m:
         return None
-    raw = m.group(2)
-    count = 1 if raw is None else (int(raw) if raw.isdigit() else NUMBER_WORDS[raw])
-    return KeyRequest(f"scroll {m.group(1)}", count) if 1 <= count <= MAX_COUNT else None
+    count = spoken_count(m.group(2))
+    return KeyRequest(f"scroll {m.group(1)}", count) if count else None
 
 
 def _number(word: str) -> int:
@@ -239,8 +238,8 @@ def _number(word: str) -> int:
 
 
 def _volume(direction: str, raw: str | None) -> SoundRequest | None:
-    steps = 1 if raw is None else _number(raw)
-    return SoundRequest(f"volume {direction}", steps) if 1 <= steps <= MAX_COUNT else None
+    steps = spoken_count(raw)
+    return SoundRequest(f"volume {direction}", steps) if steps else None
 
 
 def _fixed(said: str) -> DesktopRequest | SoundRequest | MusicRequest | SystemRequest | None:
