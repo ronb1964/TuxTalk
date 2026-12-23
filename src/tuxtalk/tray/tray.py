@@ -22,7 +22,8 @@ from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
 from tuxtalk import MIGRATION_LOG, config
 from tuxtalk.ui import style as ui_style
-from tuxtalk.install import menu_cache, rename_migration, update_offers, update_ui
+from tuxtalk.install import (installation, menu_cache, rename_migration, update_offers,
+                             update_ui, upgrade_watch)
 from . import startup_notices, instance as tray_instance
 from tuxtalk.help import tours
 from tuxtalk.help import whats_new
@@ -146,6 +147,24 @@ class DictationTray(ServiceLifecycle, Presets):
         # After updating: the recommended setup, and the hotkey helper or
         # Parakeet Ultra this TuxTalk brings.
         update_offers.start(self.restart_if_on)
+        self._watch_for_upgrades()
+
+    def _watch_for_upgrades(self):
+        """Look for a package manager's upgrade under this TuxTalk, where
+        one can come (upgrade_watch.WATCHED): not in a checkout."""
+        if installation.get_install_type() in upgrade_watch.WATCHED:
+            self._upgrade_watch = upgrade_watch.UpgradeWatch()
+            GLib.timeout_add_seconds(upgrade_watch.CHECK_S, self._offer_restart_after_upgrade)
+
+    def _offer_restart_after_upgrade(self):
+        """Offer a restart once a package manager has put another version
+        under this one (upgrade_watch): the prompt and restart_app use only
+        what's loaded already. No more looks once Quit has begun."""
+        if self._quitting:
+            return False
+        if self._upgrade_watch.newly_installed():
+            update_ui.installed_restart_prompt(self.restart_app)
+        return True
 
     def _watch_extension(self):
         """On GNOME, hide or show the tray icon as the extension turns on or

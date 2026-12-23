@@ -228,8 +228,9 @@ class ServiceLifecycle:
         instance that waits for us to exit, then quit this one via quit_app
         (which stops the dictation service and releases the D-Bus name + lock),
         so the new instance starts on a clean slate with the new service.
-        Both update paths end here: the tray's own Download & Install, and
-        Preferences (a separate process) asking over D-Bus.
+        Every update path ends here: the tray's own Download & Install,
+        Preferences (a separate process) asking over D-Bus, and the tray's
+        offer after a package manager's upgrade (upgrade_watch).
         Returns False so it can be scheduled with GLib.idle_add."""
         if self._quitting:
             return False        # an update that went in after Quit: stay quit

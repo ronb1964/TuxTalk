@@ -832,7 +832,7 @@ def test_preferences_is_let_go_once_an_ordinary_package_install_ends(prefs_updat
     monkeypatch.setattr(update_install, "package_install_argv", lambda t: ["dpkg", "-i"])
     monkeypatch.setattr(update_install.subprocess, "Popen", lambda *a, **k: FastProc())
     monkeypatch.setattr(update_ui, "_error", results.append)
-    monkeypatch.setattr(update_ui, "_installed_restart_prompt",
+    monkeypatch.setattr(update_ui, "installed_restart_prompt",
                         lambda restart: results.append("installed"))
     win = prefs_update.win
     prefs_update._on_download_update_clicked(None)

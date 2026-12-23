@@ -328,7 +328,9 @@ def _update_block(is_flatpak):
         "     shows the command that installs the new version; installed with pip\n"
         "     outside a venv, update it the way you installed it.\n"
         "   – <b>Arch (AUR):</b> update with your AUR helper, e.g.\n"
-        "     <tt>yay -S tuxtalk-appimage</tt> or <tt>yay -S tuxtalk</tt>.")
+        "     <tt>yay -S tuxtalk-appimage</tt> or <tt>yay -S tuxtalk</tt>.") + "\n" + tr(
+        "   – <b>While TuxTalk runs:</b> when apt, dnf or pacman updates the .deb, .rpm or\n"
+        "     <tt>tuxtalk</tt> AUR package, TuxTalk offers to restart into the new version.")
 
 
 def _key_lines(hold, paste_key, prefs_key, is_flatpak):

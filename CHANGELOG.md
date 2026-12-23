@@ -83,10 +83,16 @@ before 0.15.0, so older entries use that name.
 
 - Under the hood, TuxTalk's code is sorted into folders by what it does,
   with its tests grouped the same way, and the build scripts are in
-  scripts/. Nothing changes in how TuxTalk works, but if you update the
-  .deb, .rpm or AUR package while TuxTalk is running, quit it and open it
-  again afterwards, as apt, dnf and pacman now say (Check for Updates
-  restarts it by itself).
+  scripts/. Nothing changes in how TuxTalk works, but a running 0.29 can't
+  follow the move: after updating the .deb, .rpm or tuxtalk AUR package,
+  quit TuxTalk and open it again right away, as apt, dnf and pacman now
+  say, or its next dictation can fail. Updating through Check for Updates,
+  choose Restart Now.
+
+- When apt, dnf or pacman updates the .deb, .rpm or tuxtalk AUR package
+  while TuxTalk runs, TuxTalk notices and offers to restart into the new
+  version, so it never runs half old and half new. This starts with 0.30,
+  so the update to 0.30 itself still needs the restart above.
 
 ## [0.29.0] - 2026-12-21
 

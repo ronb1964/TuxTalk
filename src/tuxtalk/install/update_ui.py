@@ -17,7 +17,8 @@ from tuxtalk.dbus_names import DBUS_INTERFACE, DBUS_NAME, DBUS_PATH  # noqa: E40
 from tuxtalk.i18n import tr  # noqa: E402
 from tuxtalk.ui.message_box import message_dialog, show_message  # noqa: E402
 
-from . import appimg, installation, source_install, update_checker, update_install  # noqa: E402
+from . import (appimg, installation, source_install, update_checker,  # noqa: E402
+               update_install, upgrade_watch)
 from tuxtalk.help import notes_text
 from tuxtalk.logger import setup_logger  # noqa: E402
 from tuxtalk.ui.progress_window import run_with_progress  # noqa: E402
@@ -432,6 +433,7 @@ def run_package_update(release, install_type, restart=None, *, quitting=lambda: 
                 return False, tr("TuxTalk quit before the update was installed.")
             progress(tr("Waiting for your password to install…"), said[1])
             installing.append(True)
+            upgrade_watch.updater_installs(release.get("tag_name", "").lstrip("v") or None)
             return update_install.install_package_update(downloaded, install_type,
                                                          installer_exited)
         except Exception as e:
@@ -442,13 +444,17 @@ def run_package_update(release, install_type, restart=None, *, quitting=lambda: 
                            + tr("Please try again or update from GitHub."))
 
     def finish(result):
+        """On GTK's thread: the result, unless TuxTalk is quitting; an
+        install that didn't go in is no longer the updater's to offer."""
+        success, message = result
         if not installing:
             done()
+        elif not success:
+            upgrade_watch.updater_installs(None)    # the tray offers one that went in after all
         if quitting():
             return
-        success, message = result
         if success:
-            _installed_restart_prompt(restart)
+            installed_restart_prompt(restart)
         elif holding and installing and not exited:
             _error(message + "\n\n"
                    + tr("{window} stays locked until it's done.").format(window=holding))
@@ -458,8 +464,10 @@ def run_package_update(release, install_type, restart=None, *, quitting=lambda: 
     run_with_progress(None, tr("Updating TuxTalk"), tr("Starting download…"), work, finish)
 
 
-def _installed_restart_prompt(restart=None):
-    """Say the update is installed and offer Restart Now or Later."""
+def installed_restart_prompt(restart=None):
+    """Say the update is installed and offer Restart Now or Later: after
+    Download & Install, and in the tray after a package manager's
+    upgrade (upgrade_watch)."""
     done = Gtk.Dialog(title=tr("Update Installed"))
     done.set_position(Gtk.WindowPosition.CENTER)
     dc = done.get_content_area()

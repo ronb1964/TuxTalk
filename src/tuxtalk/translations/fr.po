@@ -3050,6 +3050,15 @@ msgstr ""
 "     <tt>yay -S tuxtalk-appimage</tt> ou <tt>yay -S tuxtalk</tt>."
 
 #: help/text.py
+msgid ""
+"   – <b>While TuxTalk runs:</b> when apt, dnf or pacman updates the .deb, .rpm or\n"
+"     <tt>tuxtalk</tt> AUR package, TuxTalk offers to restart into the new version."
+msgstr ""
+"   – <b>Pendant que TuxTalk tourne :</b> quand apt, dnf ou pacman met à jour le paquet\n"
+"     .deb, .rpm ou le paquet AUR <tt>tuxtalk</tt>, TuxTalk propose de redémarrer sur la\n"
+"     nouvelle version."
+
+#: help/text.py
 #, python-brace-format
 msgid ""
 "### Changed your mind as you let go\n"
