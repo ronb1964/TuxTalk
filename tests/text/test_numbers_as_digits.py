@@ -308,6 +308,7 @@ def test_other_languages(text, lang, expected):
     assert to_digits(text, lang) == expected
 
 
+@pytest.mark.parametrize("small_as_words", [False, True])
 @pytest.mark.parametrize("text, lang, expected", [
     ("Ho venduto la PlayStation 5 per cento venti euro", "it",
      "Ho venduto la PlayStation 5 per 120 euro"),
@@ -315,7 +316,6 @@ def test_other_languages(text, lang, expected):
      "Je vends mon iPhone 12 pour 120 euros"),
     ("Vendo mi iPhone 12 por ciento veinte euros", "es", "Vendo mi iPhone 12 por 120 euros"),
     ("Vendo o iPhone 12 por cento e vinte euros", "pt", "Vendo o iPhone 12 por 120 euros"),
-    ("Achat d'un vélo neuf pour cent vingt euros", "fr", "Achat d'un vélo 9 pour 120 euros"),
     ("Je vends mon iPhone 12 pour cent quatre vingt dix neuf euros", "fr",
      "Je vends mon iPhone 12 pour 199 euros"),
     ("Je vends mon iPhone 12 pour cent vingt et un euros", "fr",
@@ -332,11 +332,29 @@ def test_other_languages(text, lang, expected):
     ("Vendo il mio iPhone 12 per cento venti pesos.", "it",
      "Vendo il mio iPhone 12 per 120 pesos."),
     ("Vendo o iPhone 12 por cento e vinte pesos.", "pt", "Vendo o iPhone 12 por 120 pesos."),
+    # Whatever the name looks like, and with Caps Lock on.
+    ("Je vends mon Pixel 7 pour cent vingt euros.", "fr", "Je vends mon Pixel 7 pour 120 euros."),
+    ("Vendo mi Pixel 7 por ciento veinte euros.", "es", "Vendo mi Pixel 7 por 120 euros."),
+    ("Vendo il mio Pixel 7 per cento venti euro.", "it", "Vendo il mio Pixel 7 per 120 euro."),
+    ("Vendo o Pixel 7 por cento e vinte reais.", "pt", "Vendo o Pixel 7 por 120 reais."),
+    ("JE VENDS MON IPHONE 12 POUR CENT VINGT EUROS.", "fr",
+     "JE VENDS MON IPHONE 12 POUR 120 EUROS."),
+    # A hundred right before the money is one, sold or not.
+    ("Je vends mon iPhone 12 pour cent euros.", "fr", "Je vends mon iPhone 12 pour 100 euros."),
+    ("Il mio Galaxy 7 per cento euro", "it", "Il mio Galaxy 7 per 100 euro"),
 ])
-def test_after_a_model_number_a_hundred_with_a_price_after_it_is_a_hundred(text, lang,
-                                                                           expected):
+def test_where_a_sale_is_said_a_hundred_with_a_price_after_it_is_a_hundred(text, lang,
+                                                                          expected,
+                                                                          small_as_words):
     """A model number said apart from its name came out "5 per cento 20 euro"."""
-    assert to_digits(text, lang) == expected
+    assert to_digits(text, lang, small_as_words) == expected
+
+
+def test_a_word_that_is_a_number_too_stays_one_before_a_price():
+    """"neuf" is new here: only with small numbers as words is it kept."""
+    said = "Achat d'un vélo neuf pour cent vingt euros"
+    assert to_digits(said, "fr") == "Achat d'un vélo 9 pour 120 euros"
+    assert to_digits(said, "fr", small_as_words=True) == "Achat d'un vélo neuf pour 120 euros"
 
 
 @pytest.mark.parametrize("small_as_words", [False, True])
@@ -352,14 +370,21 @@ def test_after_a_model_number_a_hundred_with_a_price_after_it_is_a_hundred(text,
     ("Cobro el cinco por ciento dos euros como mínimo.", "es"),
     ("Trattengo il cinque per cento due euro al massimo.", "it"),
     ("Cobro do Pedro cinco por cento e dois reais por entrega.", "pt"),
+    ("Je prélève neuf pour cent deux euros au minimum.", "fr"),
+    ("Je vends sur eBay, qui prélève neuf pour cent deux euros.", "fr"),
+    ("Cobro a McDonald 5 por ciento dos euros como mínimo.", "es"),
+    ("Trattengo da PayPal 5 per cento due euro al massimo.", "it"),
+    ("Cobro pelo PayPal 5 por cento e dois reais de taxa.", "pt"),
+    ("Il mio Galaxy 7 per cento venti euro", "it"),
 ])
 def test_a_per_cent_and_a_fee_stay_a_per_cent_and_a_fee(text, lang, small_as_words):
     """A commission of five per cent plus two euros came out "5 pour 102
-    euros": a hundred of a price follows a model number ("iPhone 12"), not
-    a person's name or a word."""
-    five = next(word for word in text.split() if word in ("cinq", "cinco", "cinque"))
-    assert to_digits(text, lang, small_as_words) == (text if small_as_words
-                                                     else text.replace(five, "5", 1))
+    euros": a hundred of a price is where a sale was said last, not a fee,
+    and with neither, the words stay apart as said."""
+    digit = {"cinq": "5", "cinco": "5", "cinque": "5", "neuf": "9"}
+    said = next((word for word in text.split() if word in digit), None)
+    expected = text if small_as_words or said is None else text.replace(said, digit[said], 1)
+    assert to_digits(text, lang, small_as_words) == expected.replace("venti", "20")
 
 
 @pytest.mark.parametrize("text, lang, expected", [

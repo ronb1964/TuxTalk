@@ -447,21 +447,32 @@ _RE_DECIMAL_WORD = {lang: re.compile(rf"\b(\w+) {word} (\d+)\b", re.IGNORECASE)
 # "cent" is hidden from text2num, which reads it as a hundred and joins it to
 # a number after it ("cinque per cento e due" was "5 per 102 e due", and
 # "per cento una volta" "per 101 volta"). After a word it is a hundred
-# ("pour cent euros", "PS5 per cento venti euro"), and so it is before more
-# of a number and a currency, a price (_RE_THEN_A_PRICE).
+# ("pour cent euros", "PS5 per cento venti euro"), and so it is right before
+# a currency, or where a sale was said, a price (_maybe_a_price).
 _RE_SAID_PER_CENT = {lang: re.compile(rf"(\S+)( +{per} +)({cent})\b", re.IGNORECASE)
                      for lang, per, cent in (("fr", "pour", "cent"), ("es", "por", "ciento"),
                                              ("it", "per", "cento"), ("pt", "por", "cento"))}
-# After "cent": more of a number (group 1), and a currency, a country's own
-# or not: "PlayStation 5 per cento venti euro", "iPhone 12 pour cent vingt
-# pesos".
+# After "cent": any more of a number (group 1), and a currency, a country's
+# own or not: "PlayStation 5 per cento venti euro", "iPhone 12 pour cent
+# vingt pesos".
 _RE_THEN_A_PRICE = re.compile(
-    r"((?: +\S+){1,4}?) +(?:euros?|dollars?|d[óo]lar(?:es)?|dollari|pesos?|francs?|francos?|"
+    r"((?: +\S+){0,4}?) +(?:euros?|dollars?|d[óo]lar(?:es)?|dollari|pesos?|francs?|francos?|"
     r"franchi|yens?|yenes|ienes|reais|reales|real|livres?|libras?|sterline)\b", re.IGNORECASE)
 _AND = {"fr": "et", "es": "y", "it": "e", "pt": "e"}
-# A number word that's an everyday word too, before a price: "un vélo neuf
-# pour cent vingt euros" is new, and 120 euros.
-_ALSO_A_WORD = {"fr": "neuf"}
+# Words for selling or buying (group "sale") and for a fee (group "fee"):
+# "Je vends mon Pixel 7 pour cent vingt euros" is 120 euros, "Je prélève
+# neuf pour cent deux euros" nine per cent and two euros.
+_RE_SOLD_OR_CHARGED = {lang: re.compile(rf"\b(?:(?P<sale>{sale})|(?P<fee>{fee}))\b",
+                                        re.IGNORECASE)
+                       for lang, sale, fee in (
+    ("fr", r"vend\w*|achat\w*|achet\w*|prix|co[uû]t\w*|pay[eé]\w*",
+     r"pr[eé]l[eè]v\w*|commissions?|frais|r[eé]ductions?|remises?|tax\w*|tva|marges?"),
+    ("es", r"vend\w*|compr\w*|precios?|cuest\w*|cost[oóa]\w*|pag[oóuéa]\w*",
+     r"cobr\w*|comisi[oó]n\w*|tarifas?|descuentos?|impuestos?|iva|recargos?|reten\w*"),
+    ("it", r"vend\w*|compr\w*|prezz\w*|cost[oaià]\w*|pag[oaàh]\w*",
+     r"tratten\w*|tratteng\w*|commission\w*|tariff\w*|scont\w*|tass\w*|iva"),
+    ("pt", r"vend\w*|compr\w*|pre[çc]os?|cust\w*|pag[oaue]\w*",
+     r"cobr\w*|comiss\w*|taxas?|descontos?|impostos?|tarifas?"))}
 _RE_NUMBER_WRITTEN = re.compile(r"[+−-]?\d+(?:[.,]\d+)?")
 _OPENING_MARKS = "([{«\"“‘'¿¡"
 
@@ -493,31 +504,31 @@ def _per_cent(said: re.Match, number, lang: str) -> bool:
 
 
 def _maybe_a_price(said: re.Match, number, lang: str) -> bool:
-    """Whether *said*'s "cent" may be a hundred of a price: after a model
-    number (_after_a_model_name) or _ALSO_A_WORD, more of a number and a
-    currency follow it (_RE_THEN_A_PRICE), and no "and", which only
-    Portuguese says in a hundred ("cento e vinte"). Anywhere else it's a
-    per cent and its amounts stay ("cinq pour cent deux euros au minimum")."""
+    """Whether *said*'s "cent" may be a hundred of a price: right before a
+    currency ("iPhone 12 pour cent euros"), or before more of a number and
+    one (_RE_THEN_A_PRICE) where a sale was the last said of the sentence
+    (_sold_last), with no "and" first, which only Portuguese says in a
+    hundred ("cento e vinte"). Anywhere else it stays a per cent, and the
+    amounts apart, as said ("Je prélève neuf pour cent deux euros")."""
     price = _RE_THEN_A_PRICE.match(said.string, said.end(3))
-    if price is None or not (_after_a_model_name(said)
-                             or said.group(1).casefold() == _ALSO_A_WORD.get(lang)):
+    if price is None:
         return False
     words = price.group(1).split()
-    if lang != "pt" and words[0].casefold() == _AND[lang]:
+    if not words:
+        return True
+    if not _sold_last(said, lang) or lang != "pt" and words[0].casefold() == _AND[lang]:
         return False
     return all(word.casefold() == _AND[lang] or _RE_NUMBER_WRITTEN.fullmatch(word)
                or number(word) for word in words)
 
 
-def _after_a_model_name(said: re.Match) -> bool:
-    """Whether *said*'s "cent" follows a model number: digits after a name
-    with small letters and a capital past its first ("iPhone 12",
-    "PlayStation 5"). A capital alone is a person's too ("Pedro 5 por
-    cento"), or a sentence's, or every word's with Caps Lock on."""
-    before = said.string[:said.start(1)].rstrip()
-    name = before.rsplit(None, 1)[-1] if before else ""
-    return (said.group(1).isdigit() and any(c.isupper() for c in name[1:])
-            and any(c.islower() for c in name))
+def _sold_last(said: re.Match, lang: str) -> bool:
+    """Whether a sale is what *said*'s sentence names last before it, not a
+    fee (_RE_SOLD_OR_CHARGED): "Je vends sur eBay, qui prélève neuf pour
+    cent" is a fee's."""
+    sentence = re.split(r"[.!?]", said.string[:said.start()])[-1]
+    named = list(_RE_SOLD_OR_CHARGED[lang].finditer(sentence))
+    return bool(named) and named[-1].lastgroup == "sale"
 
 
 def to_digits(text: str, language: str, small_as_words: bool = False) -> str:
