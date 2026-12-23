@@ -40,8 +40,9 @@ worktrees and notes that name it still work; don't delete the link.
 - `vulkan-engine-patches/`: patches `scripts/build-vulkan-engine.sh` applies
   to whisper.cpp
 - `docs/`: the tuxtalk.app website; `docs/superpowers/` holds specs and plans,
-  `docs/design/` design notes too long for a docstring, and
-  `docs/code-health-done.md` the CODE_HEALTH rows already done
+  `docs/design/` design notes too long for a docstring,
+  `docs/code-health-done.md` the CODE_HEALTH rows already closed, and
+  `docs/code-health-details.md` each open row's full words
 - `screenshots/`: the README's images
 - `CODE_HEALTH.md`, `CHANGELOG.md`, `ROADMAP.md`, `DEV_SETUP.md`
 - `CODE_HEALTH_GRADES.md`: each release's code-health grade
