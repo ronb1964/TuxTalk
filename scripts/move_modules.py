@@ -131,10 +131,7 @@ def _package(path: str):
 
 def _base(node, package) -> str:
     """The module an ImportFrom reads from, absolute."""
-    if not node.level:
-        return node.module
-    parts = package.split(".")[:len(package.split(".")) - node.level + 1]
-    return ".".join(parts + ([node.module] if node.module else []))
+    return commit_size.import_base(node, package.split(".") if package else [])
 
 
 def _regroup(base: str, aliases: list, moved: dict) -> list:

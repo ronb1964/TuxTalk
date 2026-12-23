@@ -147,6 +147,15 @@ def _package(path: str) -> list:
     return os.path.dirname(path).removeprefix("src/").split("/")
 
 
+def import_base(node, package: list) -> str:
+    """The module the ImportFrom *node* reads from, absolute: a relative one
+    counted from *package*'s folders (_package)."""
+    base = node.module or ""
+    if node.level:
+        base = ".".join(package[:len(package) - node.level + 1] + ([base] if base else []))
+    return base
+
+
 def _bindings(node, package: list) -> list:
     """(what it loads, the name it binds, how) for each name the import *node*
     binds, a relative one made absolute from *package*: "module" for a plain
@@ -155,9 +164,7 @@ def _bindings(node, package: list) -> list:
     if isinstance(node, ast.Import):
         return [(alias.name, alias.asname or alias.name.partition(".")[0],
                  "name" if alias.asname else "module") for alias in node.names]
-    base = node.module or ""
-    if node.level:
-        base = ".".join(package[:len(package) - node.level + 1] + ([base] if base else []))
+    base = import_base(node, package)
     return [(f"{base}.{alias.name}", alias.asname or alias.name, "name") for alias in node.names]
 
 
