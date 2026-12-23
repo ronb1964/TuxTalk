@@ -12,7 +12,6 @@ earlier in PATH can never be written into autostart in place of ours.
 """
 
 import pathlib
-import types
 from places import SRC
 
 # Set as APPDIR: this code runs from inside the AppImage APPIMAGE names.
@@ -31,8 +30,8 @@ def _make_prefs(
     """Return the tuxtalk.install.autostart module with a fake filesystem + which patched in.
 
     exists:    absolute paths that are present AND executable on this fake FS.
-    which_map: name -> path the `which` fallback should resolve (must also be in
-               `exists`, since the code re-checks isfile/access on the result).
+    which_map: name -> path the PATH lookup finds (shutil.which, which itself
+               checks the file is there and may run).
     """
     from tuxtalk.install import autostart as mod
     from tuxtalk import config as config_mod
@@ -50,14 +49,7 @@ def _make_prefs(
     exists = set(exists)
     which_map = which_map or {}
 
-    def fake_which(argv, **kwargs):
-        path = which_map.get(argv[1])
-        return types.SimpleNamespace(
-            returncode=0 if path else 1,
-            stdout=f"{path}\n" if path else "",
-        )
-
-    monkeypatch.setattr(mod.subprocess, "run", fake_which)
+    monkeypatch.setattr(mod.shutil, "which", which_map.get)
     monkeypatch.setattr(mod.os.path, "isfile", lambda p: p in exists)
     monkeypatch.setattr(mod.os, "access", lambda p, m: p in exists)
 

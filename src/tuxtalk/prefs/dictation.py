@@ -123,7 +123,7 @@ def _helper_update_line(unheard):
         text = tr("The hotkey helper on this computer is older than this TuxTalk and doesn't "
                   "report {keys}, so they do nothing yet. Update Helper updates it now: one "
                   "password prompt, no restart. Then try the keys in the test.")
-    return text.format(keys=listed(map(shown_name, unheard)))
+    return text.format(keys=listed([shown_name(key) for key in unheard]))
 
 
 def _test_offer_lines():
@@ -162,7 +162,7 @@ def _question_title(clashes, unheard, others=()):
     if unheard:
         return (tr("{keys} needs a newer hotkey helper") if len(unheard) == 1
                 else tr("{keys} need a newer hotkey helper")).format(
-                    keys=listed(map(shown_name, unheard)))
+                    keys=listed([shown_name(key) for key in unheard]))
     return tr("Try your new hotkey?")
 
 
@@ -657,8 +657,8 @@ class DictationTab(Tab):
         later = (tr("{keys} needs it. You can update it later: System tab, Show system "
                     "check, {button}.") if len(unheard) == 1
                  else tr("{keys} need it. You can update it later: System tab, Show system "
-                         "check, {button}.")).format(keys=listed(map(shown_name, unheard)),
-                                                    button=UPDATE_HELPER_LABEL)
+                         "check, {button}.")).format(
+            keys=listed([shown_name(key) for key in unheard]), button=UPDATE_HELPER_LABEL)
         if not finished:
             # Past pkexec's own time-out the script can still be running as root.
             gave_up.append(True)
