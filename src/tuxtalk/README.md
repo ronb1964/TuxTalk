@@ -25,7 +25,9 @@ each module's docstring what it is for.
   for this computer by `text.py`), its search, the Show me tours, What's
   New, About and Report a Problem.
 - `hotkeys/`: reading the dictation keys (`hotkeys.py`), the hotkey helper
-  that runs as root (`hotkey_helper.py`, installed by `secure_input.py`),
+  (`hotkey_helper.py`: a system service that reads every keyboard as a
+  throwaway user in the input group, installed with administrator rights by
+  `secure_input.py`),
   modifier keys, the Compose key and the key test.
 - `indicator/`: the recording indicator and its styles.
 - `install/`: install, update and uninstall: autostart, launchers, the

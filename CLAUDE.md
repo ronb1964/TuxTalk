@@ -207,7 +207,8 @@ Both reviewers get this, word for word, plus what to review and the files:
 > comments: missing where the code isn't obvious, restating the code, out of
 > date, telling history instead of the reason; (7) names that mislead; (8)
 > tests that can't fail or don't pin what a user would notice; (9) security
-> and privacy, wherever the code runs as root (the hotkey helper), runs a
+> and privacy, wherever the code runs with rights the user lacks (the
+> hotkey helper, which reads every keyboard), runs a
 > program, downloads or unpacks a file, checks an update, listens on D-Bus or
 > a socket, writes a file other users could read, or could log dictated text
 > or audio; (10) threads: GTK touched only from its main thread, shared state
