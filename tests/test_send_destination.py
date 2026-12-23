@@ -596,7 +596,7 @@ def tray(monkeypatch):
         service, wm_class, window_id, "")
 
 
-@pytest.mark.parametrize("dictated_into", ["org.kde.kwrite", "tuxtalk"])
+@pytest.mark.parametrize("dictated_into", ["brave-browser", "tuxtalk"])
 def test_no_enter_goes_into_a_tuxtalk_window(tray, keyboard, monkeypatch, dictated_into):
     """On KDE or GNOME: Preferences opened during the countdown, or the
     Parakeet offer came up by itself, and the Enter pressed its default
@@ -612,10 +612,10 @@ def test_no_enter_goes_into_a_tuxtalk_window(tray, keyboard, monkeypatch, dictat
 
 
 @pytest.mark.parametrize("told, before, after", [
-    ("tray", ("org.kde.kwrite", "{5c1d}"), ("tuxtalk", "")),              # 0.18's extension
-    ("compositor", ("foot", 42), ("tuxtalk", 57)),                         # Sway, niri, Hyprland
+    ("tray", ("brave-browser", "{5c1d}"), ("tuxtalk", "")),               # 0.18's extension
+    ("compositor", ("firefox", 42), ("tuxtalk", 57)),                      # Sway, niri, Hyprland
     ("compositor", ("cosmic-term", None), ("tuxtalk", None)),             # COSMIC
-    ("compositor", ("Kwrite", 0x3200007), ("Tuxtalk", 0x3400004)),        # X11
+    ("compositor", ("Brave-browser", 0x3200007), ("Tuxtalk", 0x3400004)),  # X11
 ])
 @pytest.mark.parametrize("key", ["auto", "enter", "tab"])
 def test_a_tuxtalk_window_however_the_desktop_names_it_gets_no_key(

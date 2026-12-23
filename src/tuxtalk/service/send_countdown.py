@@ -40,6 +40,7 @@ onto the dictation.
 import threading
 
 from tuxtalk.desktop import focused_window
+from tuxtalk.desktop.window_classes import why_no_automatic_enter
 from tuxtalk.hotkeys import modifier_hotkeys
 from tuxtalk.output import keyboard_output, virtual_keyboard
 from tuxtalk.text import sentence_fit
@@ -132,6 +133,22 @@ def _not_sent_by_itself(message: Message) -> str | None:
     missing. A key the user said ("... press enter") still goes: they chose
     it, after hearing themselves."""
     return _not_whole(message) or ("lost_audio" if message.lost_audio else None)
+
+
+def _no_enter_there(pending) -> bool:
+    """Whether the words of *pending* went into a terminal or a text editor
+    after all, where "Send each dictation automatically" presses no Enter:
+    the send was decided before they went in (after_words.key_to_press),
+    and the focus can move meanwhile, as the AI lays out a list. Then the
+    space left off goes in, as with sending off."""
+    to = pending["to"]
+    why = to is not None and why_no_automatic_enter(focused_window.acts_as(to.wm_class))
+    if not why:
+        return False
+    logger.info(f"No automatic Enter where the words went: {why}")
+    if pending["space"]:
+        pending["type"](pending["space"], pending["mode"], into=to)
+    return True
 
 
 def landed(before, after):
@@ -286,6 +303,8 @@ def send_automatically(why: str, message: Message, press, type_more, space: str 
     pending = {"to": message.to, "message": message, "why": why, "press": press,
                "type": type_more, "space": space, "mode": injection_mode,
                "timer": None, "ticks": []}
+    if _no_enter_there(pending):
+        return False
     # Nothing to count down to when no Enter could go: part of the message
     # is missing, the delivery saw the focus move, or the window can't be
     # told.

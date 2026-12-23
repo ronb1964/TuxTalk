@@ -869,6 +869,28 @@ def test_no_automatic_send_in_a_terminal(monkeypatch):
     assert events == [("typed", "testing 1 2 3")]
 
 
+@pytest.mark.parametrize("window", [("org.kde.konsole", ("tray", "{2b7e44c1}")),
+                                    ("org.kde.kwrite", ("tray", "{77a0c3d9}"))])
+def test_words_that_went_into_a_terminal_after_all_get_no_automatic_enter(
+        chat, keyboard, monkeypatch, window):
+    """The send was decided for the chat; while the words were readied (the
+    AI laying out a list), the focus went to a terminal or a text editor,
+    and they went in there. A terminal's Enter runs them as a command."""
+    focus, heard, typed, notices = chat
+    inject = delivery.inject_text
+
+    def switched(*a, **k):
+        focus[:] = window
+        return inject(*a, **k)
+    monkeypatch.setattr(delivery, "inject_text", switched)
+    heard.append("see you at noon")
+    frames = [(np.ones(engine.SAMPLE_RATE, dtype=np.int16) * 1000).tobytes()]
+    pipeline.transcribe_and_inject(frames, engine.SAMPLE_RATE, beeps_on=False,
+                                   smart_quotes=False, notify_on=False,
+                                   message=rs.state.current.message)
+    assert typed[0][1] == window[1] and keyboard.typed_keys() == [] and notices == []
+
+
 def test_a_cut_off_dictation_in_a_terminal_says_nothing_about_a_send(monkeypatch):
     """Nothing would have been sent in a terminal, so "Not sent: it ended on
     'and'" would be about a send that was never coming."""
