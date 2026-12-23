@@ -736,8 +736,10 @@ def _hand_to_wl_copy(proc, text, errors):
         return False
     if proc.returncode != 0:
         errors.seek(0)
-        # One line, cut short: a log line, whatever wl-copy printed.
-        err = " ".join(errors.read().decode(errors="replace").split())[:200]
+        # One line of what it printed, read no further and without control
+        # characters: a log line ("Failed to connect to a Wayland server").
+        err = " ".join("".join(c if c.isprintable() else " " for c in
+                               errors.read(200).decode(errors="replace")).split())
         logger.error(f"wl-copy failed (exit {proc.returncode}): {err} — "
                      "clipboard not set, skipping paste")
         return False
@@ -758,7 +760,7 @@ def _send_paste(text, keeping, through_shell):
     focus_away = not through_shell
     if focused_class is None and not this_thread.over_selection:
         if keeping:
-            _clipboard_keeper.before_primary()
+            _clipboard_keeper.before_primary(text)
         primary_holds_text = through_shell and clipboard.copy_in_shell(
             text, True, WL_COPY_READY_TIMEOUT_S)
         if not primary_holds_text:

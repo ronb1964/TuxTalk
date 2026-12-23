@@ -236,8 +236,9 @@ class WaylandBoard:
         be read, is left alone. True if it was put back."""
         try:
             current = _wl_paste(best_type(_wl_paste_types()) or "text/plain")
-        except (OSError, subprocess.SubprocessError):
-            current = None
+        except (OSError, subprocess.SubprocessError) as e:
+            logger.info(f"Clipboard not put back: it can't be read ({type(e).__name__})")
+            return False
         if current != over.encode("utf-8"):
             logger.info("Clipboard changed after the paste; leaving it as it is")
             return False
@@ -256,9 +257,11 @@ class ClipboardKeeper:
     copied, not the first dictation. Never raises: a clipboard that can't be
     read is simply not restored.
 
-    before_primary() does the same for the primary selection, for a paste
-    that puts the dictation there too, so a middle-click still pastes what
-    the user last highlighted."""
+    before_primary(text) does the same for the primary selection, for a
+    paste that puts the dictation there too, so a middle-click still pastes
+    what the user last highlighted. Each is put back only while it holds
+    the dictation last put on it: a later paste may leave the selection
+    alone."""
 
     def __init__(self, board=WaylandBoard, schedule=None, delay=RESTORE_DELAY_S):
         self._board, self._delay = board, delay
@@ -266,6 +269,7 @@ class ClipboardKeeper:
         self._lock = threading.Lock()
         self._saved = NOTHING
         self._primary = NOTHING     # the user's primary selection: text, or None if empty
+        self._primary_text = None   # the dictation last put on it
         self._last_text = None      # the dictation the pending restore waits on
         self._cancel = None
         self._generation = 0
@@ -287,14 +291,15 @@ class ClipboardKeeper:
                 return
             self._saved = self._board.read()
 
-    def before_primary(self):
-        """Save the primary selection before the dictation goes on it too.
-        With a restore still pending, the copy already saved is kept while
-        the selection still holds the last dictation (or can't be read);
-        something highlighted since is newer, and is kept instead."""
+    def before_primary(self, text):
+        """Save the primary selection before the dictation *text* goes on it
+        too. With a restore still pending, the copy already saved is kept
+        while the selection still holds the last dictation put on it (or
+        can't be read); something highlighted since is newer, and is kept
+        instead."""
         with self._lock:
             current = _primary_to_keep()
-            last = self._last_text
+            last, self._primary_text = self._primary_text, text
             pending = self._primary is not NOTHING
             if (pending and (current is UNREADABLE
                              or (last is not None and current in (last, last.rstrip("\n"))))):
@@ -354,7 +359,7 @@ class ClipboardKeeper:
             saved, self._saved, self._cancel = self._saved, NOTHING, None
             primary, self._primary = self._primary, NOTHING
             if primary not in (NOTHING, UNREADABLE):
-                _restore_primary(primary, text)
+                _restore_primary(primary, self._primary_text)
             if saved is not NOTHING and self._board.put_back(saved, text):
                 logger.info("Clipboard restored after paste")
 
@@ -470,7 +475,7 @@ def copy_to_primary(text: str, timeout: float) -> bool:
 
 def _restore_primary(saved, text):
     """Put the user's primary selection back (clear it if *saved* is None),
-    unless something other than the dictation *text* is on it now."""
+    unless something other than the dictation *text* put on it is there now."""
     if read_primary() not in (text, text.rstrip("\n")):
         logger.info("Primary selection changed after the paste; leaving it as it is")
         return

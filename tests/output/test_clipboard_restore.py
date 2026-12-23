@@ -186,7 +186,7 @@ def paste_with_primary(keeper, board, primary, text):
     """A paste into an unknown window, which puts the dictation on the
     primary selection as well."""
     keeper.before_paste()
-    keeper.before_primary()
+    keeper.before_primary(text)
     board.data, board.mime = text.encode(), "text/plain;charset=utf-8"
     primary["text"] = text
     keeper.after_paste(text)
@@ -222,6 +222,21 @@ def test_a_newer_highlight_is_left_alone(keeper, board, primary):
     primary["text"] = "highlighted right after"
     run_pending(keeper)
     assert primary["text"] == "highlighted right after" and primary["writes"] == []
+
+
+@pytest.mark.parametrize("timer", ["runs", "can't start"])
+def test_a_primary_selection_a_later_paste_left_alone_comes_back_too(board, primary, timer):
+    """The first dictation went on the primary selection too, the second
+    only on the clipboard (the window was known by then): the selection,
+    compared with the second, was left holding the first."""
+    def no_thread(delay, fn):
+        raise RuntimeError("can't start new thread")
+    keeper = cb.ClipboardKeeper(schedule=no_thread if timer == "can't start" else None,
+                                delay=0)
+    paste_with_primary(keeper, board, primary, "first")
+    paste(keeper, board, "second")
+    keeper.restore_now()
+    assert primary["text"] == "my highlighted words" and board.data == b"what I copied"
 
 
 def test_an_empty_primary_selection_is_cleared_again(keeper, board, primary):
@@ -270,7 +285,7 @@ def test_the_unknown_window_paste_saves_the_primary_before_setting_it(monkeypatc
         def before_paste(self):
             done.append("keeps the clipboard")
 
-        def before_primary(self):
+        def before_primary(self, text):
             done.append("keeps the primary")
 
         def after_paste(self, text):
@@ -894,3 +909,17 @@ def test_quitting_while_the_copy_is_going_back_waits_for_it(monkeypatch):
     threading.Timer(0.2, finish.set).start()
     cb.put_back_now()
     assert finished == [("the rewrite",)]
+
+
+def test_a_failing_wl_copy_is_logged_as_one_short_line(caplog):
+    """What wl-copy printed goes in the log read no further than a line's
+    worth, without control characters that would garble a terminal."""
+    import io
+    import types
+    errors = io.BytesIO(b"Failed to connect\n\x1b[31m to a Wayland server" + b"x" * 400)
+    proc = types.SimpleNamespace(communicate=lambda input, timeout: None, returncode=1)
+    with caplog.at_level("ERROR"):
+        assert keyboard_output._hand_to_wl_copy(proc, "dictated words", errors) is False
+    (line,) = [r.getMessage() for r in caplog.records if "wl-copy failed" in r.getMessage()]
+    assert "Failed to connect [31m to a Wayland server" in line
+    assert "\x1b" not in line and "\n" not in line and line.count("x") < 200
