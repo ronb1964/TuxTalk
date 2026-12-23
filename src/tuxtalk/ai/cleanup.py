@@ -176,9 +176,10 @@ def opens_with_correction(before: str, sentence: str) -> bool:
         before.strip(), sentence)
 
 
-# --- The engine, asked for both features ------------------------------------
+# --- The engine, asked for all three ----------------------------------------
 
 _WARM_UP = "Order two boxes, no wait, three boxes."
+_LAYOUT_WARM_UP = "Errands. First, the bank. Second, the post office."
 # Answers that mean the model had nothing to give.
 _NOT_AN_ANSWER = {"", "none", "null", "n/a", "nothing", "empty"}
 
@@ -198,10 +199,15 @@ def _line_count(text: str) -> int:
     return sum(1 for line in text.split("\n") if line.strip())
 
 
-def warm_up_messages():
-    """The chat a server is sent once before it counts as ready: a correction,
-    the request it gets most, so its prompt is then already in its cache."""
-    return _correction_messages(_WARM_UP)
+def warm_up_chats(lists: bool) -> list:
+    """The chats a server is sent once before it counts as ready, so their
+    prompts are already in its cache: a correction and, with Lists and
+    paragraphs on (*lists*), a layout, whose longer prompt took over 20 s the
+    first time on a processor, past the time a dictation waits for it."""
+    chats = [_correction_messages(_WARM_UP)]
+    if lists:
+        chats.append(layout.messages(layout.parts(_LAYOUT_WARM_UP)))
+    return chats
 
 
 class CorrectionEngine:
@@ -209,7 +215,7 @@ class CorrectionEngine:
     (voice editing) and where a dictation's lists and paragraphs are
     (ai/layout.py). One server answers all three: *server*, which has
     ask(messages, max_tokens, timeout, what), is_ready(), starting(), start()
-    and stop() (ai_server.AIServer, made with warm_up_messages)."""
+    and stop() (ai_server.AIServer, made with warm_up_chats)."""
 
     def __init__(self, server):
         self.server = server

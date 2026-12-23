@@ -223,7 +223,8 @@ def _apply_ai(model_setting, want_ai):
     from tuxtalk.ai import cleanup as ai_cleanup
     from tuxtalk.ai.server import AIServer
     ai_engine = ai_cleanup.CorrectionEngine(
-        AIServer(warm_up=ai_cleanup.warm_up_messages(), model_setting=model_setting,
+        AIServer(warm_up=ai_cleanup.warm_up_chats(lists_and_paragraphs),
+                 model_setting=model_setting,
                  on_busy=on_ai_busy))
     _ai_model_file = model_file
     ai_engine.start()

@@ -3,7 +3,7 @@ laid out, and which are typed as said whatever the AI would say."""
 import pytest
 from typing_rig import dictate, fake_desktop
 
-from tuxtalk.ai import cleanup as ai_cleanup, download as ai_download
+from tuxtalk.ai import cleanup as ai_cleanup, download as ai_download, layout
 from tuxtalk.ai.layout import ITEM, SAME
 from tuxtalk.config import Settings
 from tuxtalk.service import live_settings as live
@@ -90,10 +90,12 @@ def test_a_dictation_ending_in_a_tone_is_only_rewritten(desktop, monkeypatch):
     assert desktop["ai"].asked == ["tone"]
 
 
-def test_turned_on_alone_it_starts_the_ai(monkeypatch):
+def test_turned_on_alone_it_starts_the_ai_warmed_up_on_a_layout(monkeypatch):
+    """Without the warm-up, a processor took over 20 s for the first layout,
+    and a dictation or two were typed as said."""
     class Engine:
         def __init__(self, server):
-            self.started = False
+            self.server, self.started = server, False
 
         def start(self):
             self.started = True
@@ -104,6 +106,7 @@ def test_turned_on_alone_it_starts_the_ai(monkeypatch):
     monkeypatch.delenv("FLATPAK_ID", raising=False)
     live.apply(Settings(lists_and_paragraphs=True))
     assert live.lists_and_paragraphs and live.ai_engine.started
+    assert live.ai_engine.server._warm_up[-1][0]["content"] == layout.SYSTEM
 
 
 def test_the_labs_tab_turns_it_on(prefs_window, monkeypatch):

@@ -49,7 +49,7 @@ def _engine_libraries(binary):
 class AIServer:
     """A llama-server process and the requests sent to it.
 
-    *warm_up* is the chat sent once before it counts as ready: the first
+    *warm_up* is the chats sent once before it counts as ready: the first
     request pays one-time setup (GPU shader compilation, filling the prompt
     cache) of up to several seconds, which this keeps off the user's first
     real one.
@@ -132,12 +132,13 @@ class AIServer:
                 time.sleep(0.25)
                 continue
             started = time.time()
-            answered = self._post(self._warm_up, 200, timeout=60, what="AI warm-up")
+            answered = [self._post(chat, 200, timeout=60, what="AI warm-up")
+                        for chat in self._warm_up]
             with self._lock:
                 if self._proc is not proc:
                     return              # stopped during the warm-up: no answer was expected
                 self._ready.set()
-            if answered is None:
+            if None in answered:
                 logger.warning("AI engine warm-up got no answer; the first request "
                                "may be slow")
             logger.info(f"AI engine ready (warm-up took {time.time() - started:.1f}s)")

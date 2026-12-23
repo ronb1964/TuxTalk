@@ -115,7 +115,7 @@ class _Proc:
 @pytest.fixture
 def dead_engine(monkeypatch):
     """A ready engine whose server has since exited, with starting faked."""
-    e = ai_server.AIServer(warm_up=ASKED)
+    e = ai_server.AIServer(warm_up=[ASKED])
     e._proc, e._port, e._key = _Proc(code=-9), 1234, "k"
     e._ready.set()
     started = []
@@ -134,7 +134,7 @@ def test_turning_the_ai_off_while_it_starts_is_not_an_error(caplog):
     """stop() during the start-up wait: the engine went because it was told
     to, not "exited during startup", and it never counts as ready."""
     import logging
-    e = ai_server.AIServer(warm_up=ASKED)
+    e = ai_server.AIServer(warm_up=[ASKED])
     starting = _Proc()
     e._proc = None                      # stop() ran
     with caplog.at_level(logging.INFO, logger=ai_server.logger.name):
@@ -145,7 +145,7 @@ def test_turning_the_ai_off_while_it_starts_is_not_an_error(caplog):
 
 def test_an_engine_that_ends_while_starting_logs_what_it_printed(caplog):
     import logging
-    e = ai_server.AIServer(warm_up=ASKED)
+    e = ai_server.AIServer(warm_up=[ASKED])
     dead = _Proc(code=1, said=b"llama: error loading model\n")
     e._proc = dead
     with caplog.at_level(logging.INFO, logger=ai_server.logger.name):
@@ -157,7 +157,7 @@ def test_an_engine_that_ends_while_starting_logs_what_it_printed(caplog):
 def test_a_warm_up_without_an_answer_is_logged(monkeypatch, caplog):
     """Else a slow first correction has nothing in the log to explain it."""
     import logging
-    e = ai_server.AIServer(warm_up=ASKED)
+    e = ai_server.AIServer(warm_up=[ASKED])
     e._proc, e._port = _Proc(), 1234
     monkeypatch.setattr(engine_process, "answers", lambda port, pid: True)
     monkeypatch.setattr(e, "_post", lambda *a, **k: None)
@@ -171,7 +171,7 @@ def test_a_stop_during_the_warm_up_logs_no_warning(monkeypatch, caplog):
     """The warm-up gets no answer because the engine was stopped: nothing
     for the log to explain."""
     import logging
-    e = ai_server.AIServer(warm_up=ASKED)
+    e = ai_server.AIServer(warm_up=[ASKED])
     starting = _Proc()
     e._proc, e._port = starting, 1234
     monkeypatch.setattr(engine_process, "answers", lambda port, pid: True)
@@ -268,7 +268,7 @@ def test_turning_the_ai_off_ends_its_launcher_thread(dead_engine):
 
 def _ready_engine(monkeypatch, said):
     """A ready engine that reports to *said* when it's busy, its request faked."""
-    e = ai_server.AIServer(warm_up=ASKED, on_busy=said.append)
+    e = ai_server.AIServer(warm_up=[ASKED], on_busy=said.append)
     e._proc, e._port, e._key = _Proc(), 1234, "k"
     e._ready.set()
     return e
