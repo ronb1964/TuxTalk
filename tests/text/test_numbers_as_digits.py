@@ -332,7 +332,7 @@ def test_other_languages(text, lang, expected):
     ("Vendo il mio iPhone 12 per cento venti pesos.", "it",
      "Vendo il mio iPhone 12 per 120 pesos."),
     ("Vendo o iPhone 12 por cento e vinte pesos.", "pt", "Vendo o iPhone 12 por 120 pesos."),
-    # Whatever the name looks like, and with Caps Lock on.
+    # Whatever the name looks like, and in capitals.
     ("Je vends mon Pixel 7 pour cent vingt euros.", "fr", "Je vends mon Pixel 7 pour 120 euros."),
     ("Vendo mi Pixel 7 por ciento veinte euros.", "es", "Vendo mi Pixel 7 por 120 euros."),
     ("Vendo il mio Pixel 7 per cento venti euro.", "it", "Vendo il mio Pixel 7 per 120 euro."),
@@ -348,6 +348,17 @@ def test_other_languages(text, lang, expected):
     ("Me compran el Pixel 7 por ciento veinte euros.", "es", "Me compran el Pixel 7 por 120 euros."),
     ("Comprano il Pixel 7 per cento venti euro.", "it", "Comprano il Pixel 7 per 120 euro."),
     ("Eles compram o Pixel 7 por cento e vinte reais.", "pt", "Eles compram o Pixel 7 por 120 reais."),
+    # A fee said to be none is none, and one named after a comma no fee of it.
+    ("Sans frais, je vends mon Pixel 7 pour cent vingt euros.", "fr",
+     "Sans frais, je vends mon Pixel 7 pour 120 euros."),
+    ("Sin comisión, vendo mi Pixel 7 por ciento veinte euros.", "es",
+     "Sin comisión, vendo mi Pixel 7 por 120 euros."),
+    ("Senza commissioni, vendo il Pixel 7 per cento venti euro.", "it",
+     "Senza commissioni, vendo il Pixel 7 per 120 euro."),
+    ("Sem taxas, vendo o Pixel 7 por cento e vinte reais.", "pt",
+     "Sem taxas, vendo o Pixel 7 por 120 reais."),
+    ("Je vends mon Pixel 7 pour cent vingt euros, frais de port inclus.", "fr",
+     "Je vends mon Pixel 7 pour 120 euros, frais de port inclus."),
     # A hundred right before the money is one, sold or not.
     ("Je vends mon iPhone 12 pour cent euros.", "fr", "Je vends mon iPhone 12 pour 100 euros."),
     ("Il mio Galaxy 7 per cento euro", "it", "Il mio Galaxy 7 per 100 euro"),
@@ -398,11 +409,16 @@ def test_a_word_that_is_a_number_too_stays_one_before_a_price():
     ("La commissione sulle vendite è del cinque per cento due euro al minimo.", "it"),
     ("A taxa sobre as vendas é de cinco por cento e dois reais por transação.", "pt"),
     ("La commission du vendredi est de cinq pour cent deux euros.", "fr"),
+    # Buying named, and the fee after the amount.
+    ("Sur chaque article que j’achète je paie cinq pour cent deux euros de frais fixes.", "fr"),
+    ("Si me compran algo, pago cinco por ciento dos euros de comisión como mínimo.", "es"),
+    ("Se comprano sul sito pago il cinque per cento due euro di commissione al minimo.", "it"),
+    ("Quando compram pelo site, pago cinco por cento e dois reais de taxa fixa.", "pt"),
 ])
 def test_a_per_cent_and_a_fee_stay_a_per_cent_and_a_fee(text, lang, small_as_words):
     """A commission of five per cent plus two euros came out "5 pour 102
-    euros": a hundred of a price is where selling or buying was said last,
-    not a fee."""
+    euros": a hundred of a price is only where selling or buying was named
+    and no fee, before the per cent or right after the amount."""
     digit = {"cinq": "5", "cinco": "5", "cinque": "5", "neuf": "9"}
     said = next((word for word in text.split() if word in digit), None)
     expected = text if small_as_words or said is None else text.replace(said, digit[said], 1)

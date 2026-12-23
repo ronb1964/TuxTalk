@@ -459,24 +459,31 @@ _RE_THEN_A_PRICE = re.compile(
     r"((?: +\S+){0,4}?) +(?:euros?|dollars?|d[óo]lar(?:es)?|dollari|pesos?|francs?|francos?|"
     r"franchi|yens?|yenes|ienes|reais|reales|real|livres?|libras?|sterline)\b", re.IGNORECASE)
 _AND = {"fr": "et", "es": "y", "it": "e", "pt": "e"}
-# Words for selling or buying (group "sale") and for a fee (group "fee"):
-# "Je vends mon Pixel 7 pour cent vingt euros" is 120 euros, "Je prélève
-# neuf pour cent deux euros" nine per cent and two euros. Not "price" or
-# "pay", which a fee is said with too ("la commission sur le prix", "Pago
-# il cinque per cento"); the verbs by their forms, as "vendredi",
-# "comprendre" and "compreso" begin the same.
+# Words for selling or buying and for a fee: "Je vends mon Pixel 7 pour cent
+# vingt euros" is 120 euros, "Je prélève neuf pour cent deux euros" nine per
+# cent and two euros. Not "price" or "pay", which a fee is said with too ("la
+# commission sur le prix", "Pago il cinque per cento"); the verbs by their
+# forms, as "vendredi", "comprendre" and "compreso" begin the same.
+_SALE_AND_FEE = {
+    "fr": (r"vend(?:s|ue?s?|ons|ez|ent|ais|ait|ions|iez|aient|ant|eu(?:rs?|ses?)"
+           r"|r(?:e|ai[st]?|aient|as?|ons|ez|ont|ions|iez))?|ventes?|achats?|ach[eè]t\w*",
+           r"pr[eé]l[eè]v\w*|commissions?|frais|r[eé]ductions?|remises?|tax\w*|tva|marges?"),
+    "es": (r"vend\w*|ventas?|compr(?:[oaeéó][sn]?|ad[oa]s?|ar|aban?|aste|amos|aron|ando)",
+           r"cobr\w*|comisi[oó]n\w*|tarifas?|descuentos?|impuestos?|iva|recargos?|reten\w*"),
+    "it": (r"vend\w*|compr(?:[oaiò]|at[oaie]|are|avo|ava|ai|iamo|ando|ano|er\w*)|acquist\w*",
+           r"tratten\w*|tratteng\w*|commission\w*|tariff\w*|scont\w*|tass\w*|iva"),
+    "pt": (r"vend\w*|compr(?:[oa][sm]?|e[sm]?|ei|ou|ad[oa]s?|ar|avam?|amos|aram|ando)",
+           r"cobr\w*|comiss\w*|taxas?|descontos?|impostos?|tarifas?"),
+}
 _RE_SOLD_OR_CHARGED = {lang: re.compile(rf"\b(?:(?P<sale>{sale})|(?P<fee>{fee}))\b",
                                         re.IGNORECASE)
-                       for lang, sale, fee in (
-    ("fr", r"vend(?:s|ue?s?|ons|ez|ent|ais|ait|ions|iez|aient|ant|eu(?:rs?|ses?)"
-           r"|r(?:e|ai[st]?|aient|as?|ons|ez|ont|ions|iez))?|ventes?|achats?|ach[eè]t\w*",
-     r"pr[eé]l[eè]v\w*|commissions?|frais|r[eé]ductions?|remises?|tax\w*|tva|marges?"),
-    ("es", r"vend\w*|ventas?|compr(?:[oaeéó][sn]?|ad[oa]s?|ar|aban?|aste|amos|aron|ando)",
-     r"cobr\w*|comisi[oó]n\w*|tarifas?|descuentos?|impuestos?|iva|recargos?|reten\w*"),
-    ("it", r"vend\w*|compr(?:[oaiò]|at[oaie]|are|avo|ava|ai|iamo|ando|ano|er\w*)|acquist\w*",
-     r"tratten\w*|tratteng\w*|commission\w*|tariff\w*|scont\w*|tass\w*|iva"),
-    ("pt", r"vend\w*|compr(?:[oa][sm]?|e[sm]?|ei|ou|ad[oa]s?|ar|avam?|amos|aram|ando)",
-     r"cobr\w*|comiss\w*|taxas?|descontos?|impostos?|tarifas?"))}
+                       for lang, (sale, fee) in _SALE_AND_FEE.items()}
+# A fee named right after the amount: "deux euros de frais", "due euro di
+# commissione".
+_RE_FEE_AFTER = {lang: re.compile(rf" +(?:de|di|d['’]) *(?:{fee})\b", re.IGNORECASE)
+                 for lang, (_sale, fee) in _SALE_AND_FEE.items()}
+# A fee said to be none: "Sans frais, je vends ...".
+_WITHOUT = {"sans", "sin", "senza", "sem"}
 _RE_NUMBER_WRITTEN = re.compile(r"[+−-]?\d+(?:[.,]\d+)?")
 _OPENING_MARKS = "([{«\"“‘'¿¡"
 _SPAN = re.compile(r".*", re.DOTALL)
@@ -508,13 +515,12 @@ def _kept_as_said(said: re.Match, number, lang: str) -> int | None:
     (_RE_SAID_PER_CENT); None where it is a hundred, read with what follows:
     after a word ("PS5 per cento venti"), right before a currency ("iPhone 12
     pour cent euros"), or before more of a number and one (_price_after)
-    where selling or buying, and no fee, was said before it (_named: a clue,
-    not proof). After a number it is a per cent, kept to "cent" where a fee
-    was said ("Je prélève neuf pour cent deux euros") or an "and" follows,
-    which only Portuguese says in a hundred ("cento e vinte"). Said with
-    neither, a price or a per cent and an amount, the amount stays as said
-    too ("J'ai eu mon iPhone 12 pour cent vingt euros"): not a sum nobody
-    said, nor split into one."""
+    where selling or buying was named and no fee (_named: a clue, not
+    proof). After a number it is a per cent, kept to "cent" where a fee was
+    named and no sale ("Je prélève neuf pour cent deux euros") or an "and"
+    follows, which only Portuguese says in a hundred ("cento e vinte"). With
+    both named, or neither, the amount stays as said too ("J'ai eu mon
+    iPhone 12 pour cent vingt euros"): not a sum nobody said, nor split."""
     before = said.group(1).lstrip(_OPENING_MARKS)
     if not (_RE_NUMBER_WRITTEN.fullmatch(before) or number(before)):
         return None
@@ -524,10 +530,12 @@ def _kept_as_said(said: re.Match, number, lang: str) -> int | None:
     words = price.group(1).split()
     if not words:
         return None
-    sold, charged = _named(said, lang)
-    if charged or lang != "pt" and words[0].casefold() == _AND[lang]:
+    if lang != "pt" and words[0].casefold() == _AND[lang]:
         return said.end(3)
-    return None if sold else price.end(1)
+    sold, charged = _named(said, price, lang)
+    if sold != charged:
+        return None if sold else said.end(3)
+    return price.end(1)
 
 
 def _price_after(said: re.Match, number, lang: str) -> re.Match | None:
@@ -541,12 +549,16 @@ def _price_after(said: re.Match, number, lang: str) -> re.Match | None:
     return price
 
 
-def _named(said: re.Match, lang: str) -> tuple[bool, bool]:
+def _named(said: re.Match, price: re.Match, lang: str) -> tuple[bool, bool]:
     """(selling or buying, a fee): which *said*'s sentence names before it
-    (_RE_SOLD_OR_CHARGED). A fee wins: "La commission sur les ventes" and
-    "Je vends sur eBay, qui prélève neuf pour cent" are a fee's."""
+    (_RE_SOLD_OR_CHARGED), a fee said to be none ("Sans frais") not one, or
+    as a fee right after its *price* ("deux euros de frais", _RE_FEE_AFTER)."""
     sentence = re.split(r"[.!?]", said.string[:said.start()])[-1]
-    named = {m.lastgroup for m in _RE_SOLD_OR_CHARGED[lang].finditer(sentence)}
+    named = {m.lastgroup for m in _RE_SOLD_OR_CHARGED[lang].finditer(sentence)
+             if m.lastgroup == "sale" or not _WITHOUT & set(sentence[:m.start()].casefold()
+                                                            .split()[-2:])}
+    if _RE_FEE_AFTER[lang].match(said.string, price.end()):
+        named.add("fee")
     return "sale" in named, "fee" in named
 
 
