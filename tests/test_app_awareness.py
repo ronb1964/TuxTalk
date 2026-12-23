@@ -34,6 +34,8 @@ def test_plain_for_app(text, kind, expected):
     ("org.kde.konsole", "terminal"),
     ("kitty", "terminal"),
     ("code", "code"), ("Code", "code"), ("VSCodium", "code"), ("codium", "code"),
+    ("com.visualstudio.code", "code"), ("com.vscodium.codium", "code"),    # Flathub's
+    ("code-insiders", "code"), ("Cursor", "code"),
     ("dev.zed.Zed", "code"), ("jetbrains-pycharm", "code"), ("sublime_text", "code"),
     ("org.kde.kdevelop", "code"), ("kdevelop", "code"),     # its Wayland and X11 classes
     ("org.kde.kwrite", ""), ("libreoffice-writer", ""), ("Slack", ""), ("discord", ""),

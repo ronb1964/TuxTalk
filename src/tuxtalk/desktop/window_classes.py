@@ -53,8 +53,9 @@ _TERMINAL_WM_CLASSES_LOWER = frozenset(c.lower() for c in _TERMINAL_WM_CLASSES)
 # (jetbrains-idea, jetbrains-pycharm...). Kate is left out: it's used for
 # prose as much as code.
 _CODE_EDITOR_CLASSES_LOWER = frozenset({
-    "code", "code-oss", "code-url-handler", "codium", "vscodium",
-    "dev.zed.zed", "zed", "sublime_text", "geany", "org.gnome.builder",
+    "code", "code-oss", "code-url-handler", "code-insiders", "com.visualstudio.code",
+    "codium", "vscodium", "com.vscodium.codium", "cursor", "dev.zed.zed", "zed",
+    "sublime_text", "geany", "org.gnome.builder",
     "org.kde.kdevelop", "kdevelop", "neovide",
 })
 
