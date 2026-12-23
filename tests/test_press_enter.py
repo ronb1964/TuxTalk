@@ -856,8 +856,8 @@ DOLPHIN = ("org.kde.dolphin", ("tray", "{d01f}"))
 
 
 @pytest.mark.parametrize("panel, notice", [
-    (None, send_countdown.UNKNOWN_WINDOW_NOTICE),       # the bus can't tell
-    (True, send_countdown.SWITCHED_WINDOW_NOTICE),      # clicked into it meanwhile
+    (None, send_countdown.UNKNOWN_PANEL_NOTICE),        # the bus can't tell
+    (True, send_countdown.TERMINAL_PANEL_NOTICE),       # clicked into it meanwhile
 ])
 def test_no_automatic_enter_where_dolphins_terminal_panel_may_have_the_focus(
         countdown, monkeypatch, panel, notice):
@@ -865,12 +865,33 @@ def test_no_automatic_enter_where_dolphins_terminal_panel_may_have_the_focus(
     Dolphin's class: an Enter there runs the words as a command."""
     pressed, labels = countdown
     monkeypatch.setattr(focused_window, "look", lambda: DOLPHIN)
-    answers = iter([False, False])      # the send decided with the focus in the files
+    answer = [False]        # the send decided with the focus in the files
     monkeypatch.setattr("tuxtalk.desktop.atspi_helper.focused_is_terminal",
-                        lambda **k: next(answers, panel))
+                        lambda **k: answer[0])
     start_send("test")
+    answer[0] = panel
     sends()[0].fire()
     assert pressed == [] and labels[-1] == notice
+
+
+def test_no_automatic_enter_into_konsole_clicked_into_as_dolphins_panel_is_asked(
+        countdown, monkeypatch):
+    """The panel question takes a moment: a click into Konsole meanwhile, and
+    its "not the panel" is about Dolphin's file view, not the terminal."""
+    pressed, labels = countdown
+    window = [DOLPHIN]
+    monkeypatch.setattr(focused_window, "look", lambda: window[0])
+    clicked = [False]
+
+    def asked(**_):
+        if clicked[0]:
+            window[0] = ("org.kde.konsole", ("tray", "{c0de}"))
+        return False
+    monkeypatch.setattr("tuxtalk.desktop.atspi_helper.focused_is_terminal", asked)
+    start_send("test")
+    clicked[0] = True
+    sends()[0].fire()
+    assert pressed == [] and labels[-1] == send_countdown.SWITCHED_WINDOW_NOTICE
 
 
 def test_no_automatic_enter_into_a_window_the_desktop_names_without_its_app(countdown,

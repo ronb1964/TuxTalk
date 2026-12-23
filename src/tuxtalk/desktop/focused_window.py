@@ -136,11 +136,14 @@ def acts_as(wm_class):
 def in_terminal_panel(wm_class) -> bool | None:
     """Whether the focus is in the terminal panel of the focused window of
     class *wm_class*, as the accessibility bus says: None when that's Kate,
-    KDevelop or Dolphin and it can't tell, False for any other app."""
+    KDevelop or Dolphin and it can't tell, or another app has the focus by
+    the time it answers (a click into Konsole as it was asked, its answer
+    being about the window before); False for any other app."""
     if (wm_class or "").lower() not in TERMINAL_PANEL_HOSTS_LOWER:
         return False
     from tuxtalk.desktop import atspi_helper    # GLib, as in the questions below
-    return atspi_helper.focused_is_terminal(focused_app=focused_app)
+    answer = atspi_helper.focused_is_terminal(focused_app=focused_app)
+    return answer if (look()[0] or "").casefold() == wm_class.casefold() else None
 
 
 def focused_app():

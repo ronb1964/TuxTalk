@@ -8446,6 +8446,14 @@ msgid "Not sent: a TuxTalk window has the focus."
 msgstr "Pas envoyé : une fenêtre de TuxTalk a le focus."
 
 #: service/send_countdown.py
+msgid "Not sent: the focus is in a terminal panel."
+msgstr "Pas envoyé : le focus est dans un panneau de terminal."
+
+#: service/send_countdown.py
+msgid "Not sent: TuxTalk can't tell whether a terminal panel has the focus. Press Enter when you're ready."
+msgstr "Pas envoyé : TuxTalk ne sait pas si un panneau de terminal a le focus. Appuyez sur Entrée quand vous êtes prêt."
+
+#: service/send_countdown.py
 msgid "Not sent: part of the message didn't go in."
 msgstr "Pas envoyé : une partie du message ne s'est pas écrite."
 
@@ -8492,6 +8500,14 @@ msgstr "d'autres touches sont parties pendant la vérification"
 #: service/send_countdown.py
 msgid "which window has the focus isn't known"
 msgstr "on ne sait pas quelle fenêtre a le focus"
+
+#: service/send_countdown.py
+msgid "a terminal panel has the focus"
+msgstr "un panneau de terminal a le focus"
+
+#: service/send_countdown.py
+msgid "whether a terminal panel has the focus isn't known"
+msgstr "on ne sait pas si un panneau de terminal a le focus"
 
 #: service/send_countdown.py
 msgid "a dictation key stayed down, or the key couldn't be pressed"

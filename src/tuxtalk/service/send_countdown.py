@@ -20,7 +20,8 @@ of TuxTalk's own windows it presses the default button.
      Right Ctrl or Right Alt dictation key held, the keyboard taken back
      from other typing, the Flatpak's portal getting ready), one claim
      (_claim) makes every check again: the send wasn't held, the same
-     window has the focus before the password check and after it, the
+     window has the focus before the password check and after it (and,
+     in Kate, KDevelop or Dolphin, after the terminal panel question), the
      cursor isn't in a password field, and no other key went out on
      TuxTalk's keyboard while the checks were made. In the Flatpak, keys go
      through the desktop's portal (output_backends.LibeiOutputBackend),
@@ -64,6 +65,9 @@ PASSWORD_FIELD_NOT_SENT = tr("Not sent: the cursor is in a password field.")
 UNKNOWN_WINDOW_NOTICE = tr("Not sent: TuxTalk can't tell which window has the focus. "
                            "Press Enter when you're ready.")
 OWN_WINDOW_NOTICE = tr("Not sent: a TuxTalk window has the focus.")
+TERMINAL_PANEL_NOTICE = tr("Not sent: the focus is in a terminal panel.")
+UNKNOWN_PANEL_NOTICE = tr("Not sent: TuxTalk can't tell whether a terminal panel has the "
+                          "focus. Press Enter when you're ready.")
 INCOMPLETE_NOTICE = tr("Not sent: part of the message didn't go in.")
 CANCELLED_NOTICE = tr("Not sent: you pressed Esc.")
 LOST_AUDIO_NOTICE = tr("Not sent: some of the sound was lost, so a word may be missing.")
@@ -80,6 +84,9 @@ _NOT_SENT = {
     "lost_audio": (tr("some of the recording's audio was dropped"), LOST_AUDIO_NOTICE),
     "typed_meanwhile": (tr("other keys went out while it was checked"), HELD_NOTICE),
     "unknown_window": (tr("which window has the focus isn't known"), UNKNOWN_WINDOW_NOTICE),
+    "terminal_panel": (tr("a terminal panel has the focus"), TERMINAL_PANEL_NOTICE),
+    "unknown_panel": (tr("whether a terminal panel has the focus isn't known"),
+                      UNKNOWN_PANEL_NOTICE),
     "not_pressed": (tr("a dictation key stayed down, or the key couldn't be pressed"),
                     HELD_NOTICE),
 }
@@ -160,20 +167,15 @@ def landed(before, after):
 
 def _why_not(sent_to, now, spoken: bool = False) -> str | None:
     """Why an automatic Enter mustn't go into *now* (a destination) for
-    words delivered to *sent_to* (landed()'s answer), or None when it may.
-    A key of _NOT_SENT.
-
-    Where the desktop can't say which window has the focus (COSMIC tells
-    only the app, and so does GNOME's extension from 0.18 until the user
-    installs version 30 from Preferences → System, then logs out
-    and back in; GNOME on Wayland without the extension tells nothing, nor
-    does a tray too busy to answer), an automatic Enter doesn't go: a message sent
-    into the wrong chat can't be taken back, and the words stay for the
-    user to send. A key *spoken* after the words
-    ("... press enter") still goes: the user asked for it, looking at the
-    window. Either is stopped where another window, a password field or
-    TuxTalk's own window is known to have the focus; a spoken key goes into
-    TuxTalk's own window only when its words were dictated there too."""
+    words delivered to *sent_to* (landed()'s answer), a key of _NOT_SENT,
+    or None when it may. Where the desktop can't say which window has the
+    focus (COSMIC tells only the app, as GNOME's extension did before
+    version 30; GNOME on Wayland without it tells nothing, nor does a busy
+    tray), or the accessibility bus whether a terminal panel has it, none
+    goes: a message sent into the wrong chat can't be taken back. A key
+    *spoken* after the words ("... press enter") still goes, but not where
+    another window, a password field or TuxTalk's own window is known to
+    have the focus, nor into TuxTalk's own unless its words went there."""
     if sent_to is None:
         return "moved"
     if now.password:
@@ -191,10 +193,12 @@ def _why_not(sent_to, now, spoken: bool = False) -> str | None:
     # An automatic Enter goes only where the app is known, and not into a
     # terminal panel the focus moved to meanwhile (Kate's, Dolphin's), nor
     # where the accessibility bus can't tell whether it has the focus.
-    panel = focused_window.in_terminal_panel(now.wm_class)
-    if same is None or now.wm_class is None or panel is None:
+    if same is None or now.wm_class is None:
         return "unknown_window"
-    return "switched" if panel else None
+    panel = focused_window.in_terminal_panel(now.wm_class)
+    if panel is None and focused_window.same_window(sent_to, focused_window.look()) is False:
+        return "switched"       # a click into another window as the bus was asked
+    return None if panel is False else "terminal_panel" if panel else "unknown_panel"
 
 
 def _claim(pending, spoken: bool = False):
@@ -401,9 +405,10 @@ def _count_down(pending: dict, seconds_left: int) -> None:
         if _pending is not pending:
             return
     why = _why_not(pending["to"], focused_window.destination())
-    # A tick that can't tell (the tray busy for a moment) leaves it to the
-    # claim at the Enter, which refuses if it still can't.
-    if why and why != "unknown_window":
+    # A tick that can't tell (the tray or the accessibility bus busy for a
+    # moment) leaves it to the claim at the Enter, which refuses if it still
+    # can't.
+    if why not in (None, "unknown_window", "unknown_panel"):
         with _send_lock:
             if _pending is not pending:
                 return
