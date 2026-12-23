@@ -2,7 +2,7 @@
  "counts": {
   "broad_except": 345,
   "global": 146,
-  "import_inside": 786,
+  "import_inside": 784,
   "long_function_docstring": 46,
   "long_module_docstring": 11,
   "near_duplicate": 0

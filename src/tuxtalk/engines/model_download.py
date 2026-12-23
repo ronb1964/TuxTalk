@@ -6,6 +6,7 @@ with a pinned checksum (hub_pins) is checked as it arrives. Parakeet comes
 from TuxTalk's own release instead (parakeet_ultra). Loading a model, and
 the windows that download one, are model_helper's.
 """
+import io
 import os
 import re
 
@@ -229,27 +230,30 @@ def _fetch_unlisted(repo, model_name, progress_callback, cancel_event, force=Fal
                         progress_callback, cancel_event, force)
 
 
-def _fetch_files(repo, model_name, files, all_needed, progress_callback, cancel_event,
-                 force=False):
-    """Fetch *files* from *repo* into the cache, with byte progress. True
-    when everything needed is there: every file when *all_needed*, else the
-    ones faster-whisper loads (see _download_is_usable). *force* fetches
-    files the cache has already, for a model whose cached copy won't load."""
-    from huggingface_hub import hf_hub_download
-    from huggingface_hub.errors import RemoteEntryNotFoundError
-    import tqdm as tqdm_lib
-    total_bytes = sum(size for _, size in files)
-    downloaded_bytes = [0]  # across all files
+class _ByteProgress:
+    """A download's progress across its files, in bytes (*done* of
+    *total*): report() gives the bar its percent, held under 100 until
+    every file is in and checked."""
 
-    def report(text):
-        if total_bytes > 0:
-            progress_callback(text, min(99, int((downloaded_bytes[0] / total_bytes) * 99)))
+    def __init__(self, files, progress_callback):
+        self.total = sum(size for _, size in files)
+        self.done = 0
+        self._callback = progress_callback
+
+    def report(self, text):
+        if self.total > 0:
+            self._callback(text, min(99, int(self.done / self.total * 99)))
+
+
+def _progress_tqdm(progress, cancel_event):
+    """The tqdm class huggingface_hub feeds as a file arrives: it adds the
+    bytes to *progress*, and a cancel stops the file there."""
+    import tqdm as tqdm_lib     # loaded with huggingface_hub, only when a download runs
 
     class ProgressTqdm(tqdm_lib.tqdm):
-        """Tqdm subclass that updates the unified download dialog progress bar."""
+        """A tqdm that moves the download window's bar instead of a terminal's."""
 
         def __init__(self, *args, **kwargs):
-            import io
             self._current_file = kwargs.get('desc', 'file')
             # huggingface_hub passes 'name', which tqdm rejects.
             kwargs.pop('name', None)
@@ -263,29 +267,41 @@ def _fetch_files(repo, model_name, files, all_needed, progress_callback, cancel_
             if cancel_event.is_set():
                 raise InterruptedError("Download cancelled")
             super().update(n)
-            downloaded_bytes[0] += n
-            report(tr("Downloading {file}...").format(file=self._current_file))
+            progress.done += n
+            progress.report(tr("Downloading {file}...").format(file=self._current_file))
+    return ProgressTqdm
 
+
+def _fetch_files(repo, model_name, files, all_needed, progress_callback, cancel_event,
+                 force=False):
+    """Fetch *files* from *repo* into the cache, with byte progress. True
+    when everything needed is there: every file when *all_needed*, else the
+    ones faster-whisper loads (see _download_is_usable). *force* fetches
+    files the cache has already, for a model whose cached copy won't load."""
+    from huggingface_hub import hf_hub_download
+    from huggingface_hub.errors import RemoteEntryNotFoundError
+    progress = _ByteProgress(files, progress_callback)
+    tqdm_class = _progress_tqdm(progress, cancel_event)
     failed_files, absent, errors = [], [], {}
     for filename, file_size in files:
         if cancel_event.is_set():
             return False
-        bytes_before = downloaded_bytes[0]
+        bytes_before = progress.done
 
         def fetch(filename=filename, bytes_before=bytes_before):
             # A retried file counts its bytes once.
-            downloaded_bytes[0] = bytes_before
-            return hf_hub_download(repo_id=repo, filename=filename, tqdm_class=ProgressTqdm,
+            progress.done = bytes_before
+            return hf_hub_download(repo_id=repo, filename=filename, tqdm_class=tqdm_class,
                                    force_download=force, revision=_revision(repo))
 
         try:
-            _fetch_and_check(repo, filename, fetch, cancel_event, report,
-                             arrived=lambda before=bytes_before: downloaded_bytes[0] != before,
+            _fetch_and_check(repo, filename, fetch, cancel_event, progress.report,
+                             arrived=lambda before=bytes_before: progress.done != before,
                              force=force)
             # No progress means the file was already cached; count it anyway.
-            if downloaded_bytes[0] == bytes_before:
-                downloaded_bytes[0] += file_size
-                report(tr("Loaded from cache: {file}").format(file=filename))
+            if progress.done == bytes_before:
+                progress.done += file_size
+                progress.report(tr("Loaded from cache: {file}").format(file=filename))
         except InterruptedError:
             return False
         except Exception as e:
@@ -299,10 +315,15 @@ def _fetch_files(repo, model_name, files, all_needed, progress_callback, cancel_
             # downloaded (the service would stall loading it).
             failed_files.append(filename)
             errors[filename] = e
-            downloaded_bytes[0] = bytes_before + file_size     # the part that came counts once
+            progress.done = bytes_before + file_size     # the part that came counts once
+    return _fetched(model_name, [name for name, _ in files], all_needed, failed_files, absent,
+                    errors, progress_callback)
 
-    if failed_files and (all_needed or not _download_is_usable(
-            failed_files, [name for name, _ in files], absent)):
+
+def _fetched(model_name, names, all_needed, failed_files, absent, errors, progress_callback):
+    """_fetch_files' answer once every file was tried, said to the window:
+    the reason at 0 % when a file it needs failed, else 100 %."""
+    if failed_files and (all_needed or not _download_is_usable(failed_files, names, absent)):
         logger.error(f"Model {model_name} download incomplete: "
                      f"{len(failed_files)} file(s) failed: {failed_files[:3]}")
         # At 0 %, so the window shows the reason (download_utils.failure_reason).
