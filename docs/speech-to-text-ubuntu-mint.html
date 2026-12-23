@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Speech to text on Ubuntu and Mint | TuxTalk</title>
+<meta name="description" content="How to get free, offline speech to text on Ubuntu and Linux Mint with TuxTalk: install the .deb, hold F8 and talk, and your words are typed into any app.">
+<link rel="canonical" href="https://tuxtalk.app/speech-to-text-ubuntu-mint.html">
+<meta property="og:title" content="Speech to text on Ubuntu and Mint | TuxTalk">
+<meta property="og:description" content="How to get free, offline speech to text on Ubuntu and Linux Mint with TuxTalk: install the .deb, hold F8 and talk, and your words are typed into any app.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://tuxtalk.app/speech-to-text-ubuntu-mint.html">
+<meta property="og:image" content="https://tuxtalk.app/img/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#3aa8ff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f2c49" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="img/icon-64.png" type="image/png" sizes="64x64">
+<link rel="stylesheet" href="style.css">
+<script>
+  try { var t = localStorage.getItem("tuxtalk-theme"); if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); } catch (e) {}
+</script>
+<style>
+  .howto h2 { margin-top: 44px; }
+  .howto ol { margin: 14px 0 0; padding-left: 1.6em; }
+  .howto li + li { margin-top: 8px; }
+  .howto .wrap { display: block; }
+  .howto .prose { margin-block: 0; padding-block: 0; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="TuxTalk home">
+      <img src="img/icon-64.png" alt="" width="32" height="32">
+      TuxTalk
+    </a>
+    <nav aria-label="Main">
+      <a class="nav-hide" href="index.html#features">Features</a>
+      <a class="nav-hide" href="index.html#videos">Videos</a>
+      <a class="nav-hide" href="linux-dictation-apps.html">Compare</a>
+      <a class="nav-hide" href="about.html">About</a>
+      <a class="nav-hide" href="privacy.html">Privacy</a>
+      <a class="nav-hide" href="https://github.com/ronb1964/TuxTalk" target="_blank" rel="noopener">GitHub</a>
+      <a class="nav-dl" href="index.html#download">Download</a>
+      <button class="theme-btn" type="button" id="theme-btn" aria-label="Switch between light and dark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="page-head">
+    <div class="wrap">
+      <h1>Speech to text on Ubuntu and Mint</h1>
+      <p>Hold a key, talk, and your words get typed into whatever app you're in. It's free and it works offline.</p>
+    </div>
+  </div>
+
+  <div class="doc-page howto">
+    <div class="wrap">
+      <div class="prose">
+        <p>TuxTalk is the app I make for this. Voice typing, voice to text, dictation, whatever you call it, it's the same idea: you talk instead of type. It works in your browser, your email, LibreOffice, a terminal, pretty much anywhere you can put a cursor. Nothing you say leaves your computer.</p>
+        <p>It's built for Ubuntu 22.04 and Mint 21 or newer, on a regular 64-bit PC. I test every release on Ubuntu 26.04 and on Mint with Cinnamon before it goes out, and on Kubuntu and Ubuntu MATE too.</p>
+
+        <h2>Install it</h2>
+        <ol>
+          <li>Go to the <a href="https://github.com/ronb1964/TuxTalk/releases/latest" target="_blank" rel="noopener">newest release on GitHub</a> and download the file that ends in <strong>.deb</strong>. It's about 140 MB.</li>
+          <li>Open a terminal in the folder you downloaded it to, usually Downloads, and run this:</li>
+        </ol>
+      </div>
+      <div class="cmd" style="max-width:62ch;margin-top:14px"><code>sudo apt install ./tuxtalk_*_amd64.deb</code><button class="copy" type="button">Copy</button></div>
+      <div class="prose" style="margin-top:14px">
+        <ol start="3">
+          <li>Open TuxTalk from your apps menu. It looks at your computer and recommends a setup, then downloads the speech model. For English that's usually Parakeet, a one-time 670 MB download.</li>
+          <li>It asks for your admin password once, so it can see the F8 key and type into other apps. You don't have to restart.</li>
+        </ol>
+        <p>When there's a new version, TuxTalk can update itself with Check for Updates.</p>
+
+        <h2>Use it</h2>
+        <p>Click where you want the text. Hold <strong>F8</strong>, talk, and let go, and it types what you said.</p>
+        <p>If you've got a lot to say, tap <strong>F9</strong> to start and tap it again when you're done, so you're not holding a key the whole time. Say the punctuation as you go, like "comma", "question mark" or "new line". And if your F-keys need Fn, you can pick a different key in Preferences.</p>
+
+        <h2>On Ubuntu</h2>
+        <p>Ubuntu's desktop is GNOME, and TuxTalk has a GNOME extension that puts its menu in the top bar and keeps the recording indicator sharp on a scaled screen. The first setup screen has a box for it. After it's installed, log out and back in once so GNOME picks it up. TuxTalk works on Wayland, so there's nothing to switch.</p>
+        <p>Canonical has its own dictation app too, called Myna. I put the two <a href="tuxtalk-vs-myna.html">side by side</a>, including where Myna is better.</p>
+
+        <h2>On Linux Mint</h2>
+        <p>There's no extension to add on Cinnamon. You get a tray icon in the panel, and that's where Preferences and Help are.</p>
+
+        <h2>Do you need a graphics card?</h2>
+        <p>No. Parakeet is fast on a plain processor. If you do have an NVIDIA, AMD or Intel graphics chip, TuxTalk times it against your processor and only uses it if it's faster.</p>
+
+        <p>If something doesn't work on your setup, <a href="https://github.com/ronb1964/TuxTalk/discussions" target="_blank" rel="noopener">tell me in Discussions</a> and I'll look at it.</p>
+        <p><a class="btn btn-main" href="https://github.com/ronb1964/TuxTalk/releases/latest" target="_blank" rel="noopener">Download the .deb</a> &nbsp; <a href="index.html">See what it does</a> &nbsp; <a href="linux-dictation-apps.html">Every Linux dictation app compared</a></p>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="made">
+      <a class="brand" href="index.html"><img src="img/icon-64.png" alt="" width="32" height="32">TuxTalk</a>
+      <p>Made by Ron Brand. Free and open source under the MIT license.</p>
+    </div>
+    <ul class="links">
+      <li><a href="index.html#download">Download</a></li>
+      <li><a href="linux-dictation-apps.html">Compared with others</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="privacy.html">Privacy</a></li>
+      <li><a href="https://github.com/ronb1964/TuxTalk/discussions" target="_blank" rel="noopener">Discussions</a></li>
+      <li><a href="https://github.com/ronb1964/TuxTalk/issues" target="_blank" rel="noopener">Report a bug</a></li>
+      <li><a href="https://github.com/ronb1964/TuxTalk/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a></li>
+      <li><a href="https://aur.archlinux.org/packages/tuxtalk-appimage" target="_blank" rel="noopener">AUR</a></li>
+      <li><a href="https://github.com/ronb1964/TuxTalk" target="_blank" rel="noopener">GitHub</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script src="site.js"></script>
+</body>
+</html>
