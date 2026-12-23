@@ -162,7 +162,8 @@ def offer(cache, memory, monkeypatch, tmp_path):
     from tuxtalk.tray.startup_notices import Gtk
     cache.add(SMALL)
     asked, downloads, restarts = [], [], []
-    settings = SimpleNamespace(ai_corrections=True, voice_editing=False, ai_model="auto")
+    settings = SimpleNamespace(ai_corrections=True, voice_editing=False,
+                               lists_and_paragraphs=False, ai_model="auto")
     monkeypatch.setattr(config, "CONFIG_PATH", str(tmp_path / "config.toml"))
     monkeypatch.setattr(config, "load_config", lambda: settings)
     answer = {"button": Gtk.ResponseType.OK}

@@ -24,6 +24,7 @@ from tuxtalk.service import (
     send_countdown,
     type_at_pause,
 )
+from tuxtalk.ai import layout
 from tuxtalk.hotkeys import compose_key
 from tuxtalk.desktop import focused_window
 from tuxtalk.output import keyboard_output
@@ -55,7 +56,8 @@ from tuxtalk.i18n import tr
 from tuxtalk.commands.key_commands import ends_unfinished, split_key_command
 from tuxtalk.engines.language_limit import chosen_languages, heard_in, possible_languages
 from tuxtalk.logger import error_without_words, setup_logger
-from tuxtalk.text.normalize import LINE_BREAK, plain_for_app, without_french_spaces
+from tuxtalk.text.normalize import (LINE_BREAK, french_typography, plain_for_app,
+                                    without_french_spaces)
 from tuxtalk.desktop.window_classes import app_kind
 
 logger = setup_logger(__name__)
@@ -269,7 +271,8 @@ def _type_the_words(as_words: str, in_password: bool, audio_f32, job: Job) -> bo
     end ("..., make that formal") rewrites a whole dictation before it's
     typed; in Type at pause, whose earlier phrases are on screen already, it
     changes the recording there once this last phrase is in, as "edit that"
-    does, and only a key said after the tone sends it then, once it's changed."""
+    does, and only a key said after the tone sends it then, once it's changed.
+    Without a tone, a whole dictation's lists and paragraphs may be laid out."""
     raw, said = split_key_command(as_words, live.command_language)
     raw, tone = _tone_said(raw, job)
     on_screen = bool(tone) and job.chunk_role is not None
@@ -293,6 +296,8 @@ def _type_the_words(as_words: str, in_password: bool, audio_f32, job: Job) -> bo
         as_said = ""
         if tone and not on_screen:
             words, as_said = _restyled(words, tone, job)
+        elif not tone:
+            words = _laid_out(words, job)
         # Before _still_wanted: hearing the whole sentence takes a moment too.
         words = _end_of_sentence(words, audio_f32, job)
         # Last, once a question carried across a pause or a rewrite has the end.
@@ -707,6 +712,26 @@ def _restyled(words: Words, instruction: str, job: Job) -> tuple[Words, str]:
     result = plain_for_app(without_french_spaces(result, kind), kind)
     return (words._replace(text=words.text[:ends.start(2)] + result + words.text[ends.end(2):]),
             core.replace(LINE_BREAK, "\n"))
+
+
+def _laid_out(words: Words, job: Job) -> Words:
+    """A whole dictation's lists and paragraphs laid out (TuxTalk Labs,
+    ai/layout.py), the spaces _shape_text put around it kept. Not in Type at
+    pause, whose earlier phrases are on screen already, nor in a terminal or
+    code editor, whatever "Plain text" is set to: a line break is typed as
+    Shift+Enter, which a terminal may take for Enter."""
+    ai = live.ai_engine
+    if (not live.lists_and_paragraphs or job.chunk_role is not None or ai is None
+            or app_kind(focused_window.acts_as(focused_window.window_class()))):
+        return words
+    ends = _RE_END_BREAKS.fullmatch(words.text)
+    result = layout.laid_out(ends.group(2), ai)
+    if result is None:
+        return words
+    if live.command_language == "fr":
+        result = french_typography(result)  # the colon before a list
+    logger.info("Lists and paragraphs laid out")
+    return words._replace(text=words.text[:ends.start(2)] + result + words.text[ends.end(2):])
 
 
 def _plain_kind() -> str:

@@ -437,7 +437,7 @@ def _spanish_openers(text: str) -> str:
 _RE_FRENCH_HIGH_MARK = re.compile(r"(?<=\S)[ \u00a0]*([;:!?]+)(?=\s|$|\xa7|\))")
 
 
-def _french_typography(text: str) -> str:
+def french_typography(text: str) -> str:
     """*text* spaced and quoted as French writes it: "Il a dit : « oui » !"."""
     text = re.sub(r"[\u201c\u00ab]\s*", "\u00ab\u00a0", text)
     text = re.sub(r"\s*[\u201d\u00bb]", "\u00a0\u00bb", text)
@@ -1239,7 +1239,7 @@ def normalize_text(text: str, auto_period: bool = True, lang: str = "en",
     # does in French.
     text = _finish_addresses(text)
     if lang == "fr":
-        text = _french_typography(text)
+        text = french_typography(text)
     elif lang in _OWN_QUOTES:
         text = text.translate(_OWN_QUOTES[lang])
     else:

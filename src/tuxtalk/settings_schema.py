@@ -196,6 +196,8 @@ class Settings:
     ai_corrections: bool = False
     # Shift + dictation key rewrites the selected text with the same AI model
     voice_editing: bool = False
+    # TuxTalk Labs: lists and paragraphs laid out with the same AI (ai/layout.py)
+    lists_and_paragraphs: bool = False
     # the AI's model: "auto" (by this computer's memory), "large" or "small" (ai/download.py)
     ai_model: str = "auto"
     # offer to remember a word corrected by hand in the last dictation (service/correction_watch.py)
@@ -620,6 +622,7 @@ LIVE_APPLIED_KEYS = {
     "press_enter_delay",
     "ai_corrections",
     "voice_editing",
+    "lists_and_paragraphs",
     # The AI engine starts again on the model it picks (live_settings._apply_ai).
     "ai_model",
     # Read off live.settings when each recording starts (correction_watch).

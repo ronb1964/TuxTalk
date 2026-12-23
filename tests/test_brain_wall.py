@@ -28,6 +28,7 @@ BRAIN_FOLDERS = ("text", "audio")
 NAMED = frozenset({
     "tuxtalk.ai.cleanup",
     "tuxtalk.ai.correction_safety",
+    "tuxtalk.ai.layout",
     "tuxtalk.apps.app_commands",
     "tuxtalk.commands.command_phrases",
     "tuxtalk.config_folders",
