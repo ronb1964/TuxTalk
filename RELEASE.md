@@ -339,7 +339,9 @@ If ANY test fails: fix the issue, go back to Step 2, and repeat.
 
 Both `scripts/build-deb.sh` and `scripts/build-rpm.sh` take no arguments — they read the
 version from `pyproject.toml` and repackage the **already-built, already-tested**
-AppImage, so they must run AFTER Step 3 and after Ron approves in Step 8.
+AppImage, so they must run AFTER Step 3, and again here after Ron approves
+in Step 8: Step 4b's are test packages of the same AppImage, and these the
+ones that are released.
 They need `fpm` installed (`gem install --user-install fpm`); the .rpm also
 needs `rpmbuild` and `rpmsign` (`sudo dnf install rpm-build rpm-sign createrepo_c`).
 `scripts/build-rpm.sh` signs the .rpm with the package-signing key (GPG, in Ron's
