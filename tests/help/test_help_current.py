@@ -163,7 +163,7 @@ def test_help_says_auto_send_leaves_terminals_alone(monkeypatch):
     pages = dict(help_text.tabs())
     chatting = " ".join(pages["Chatting"].split())
     terminals = " ".join(pages["Terminals"].split())
-    assert "In a terminal it never presses Enter either" in chatting
+    assert "In a terminal TuxTalk knows (all the common ones) it never presses Enter" in chatting
     assert "presses Enter in a terminal too" not in terminals
     assert "doesn't press Enter in a terminal" in terminals
 

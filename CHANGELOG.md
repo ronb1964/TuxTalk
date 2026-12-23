@@ -115,7 +115,8 @@ before 0.15.0, so older entries use that name.
 
 - Help's list of words that hold back an automatic send has French's ("et",
   "que") too, and says they go by the language you spoke, not only your
-  voice commands'.
+  voice commands'. It promises no automatic Enter in the terminals TuxTalk
+  knows, all the common ones, where it said any terminal.
 
 - Software centers date 0.29.0 the day it came out, December 21, not the
   16th.

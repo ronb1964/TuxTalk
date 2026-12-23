@@ -19,8 +19,9 @@ presses Enter.
   • Switch windows during the wait, and nothing is sent.
   • In text editors, word processors and code editors it never presses Enter:
     there, Enter only starts a new line.
-  • In a terminal it never presses Enter either, so nothing runs before you've
-    read it. End with <b>press enter</b> to run what you said.
+  • In a terminal TuxTalk knows (all the common ones) it never presses Enter
+    either, so nothing runs before you've read it. End with <b>press enter</b> to
+    run what you said.
   • If what you said ends on a word like "and" or "the", it was probably cut
     off, so it isn't sent (in German, "und" or "weil" too; in French, "et" or
     "que"; in Spanish, "y" or "que"; in Italian or Portuguese, "e"; in
