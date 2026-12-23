@@ -266,7 +266,7 @@ On first run TuxTalk copies itself to `~/AppImages/TuxTalk.AppImage` and adds it
 
 ### From source (any distro)
 
-For a distro without a TuxTalk package, or if you'd just rather. You need Python 3.10 to 3.14 (`python3 --version` tells you). The first run sets up the menu entry and start at login, then offers Fix Typing, same as the other installs.
+For a distro without a TuxTalk package, or if you'd just rather. You need Python 3.10 to 3.14 (`python3 --version` tells you). On Python 3.15, Fedora 45's, use the .rpm or the AppImage for now: onnxruntime, which both speech engines need, has no 3.15 build on PyPI yet. The first run sets up the menu entry and start at login, then offers Fix Typing, same as the other installs.
 
 1. Install the system packages. GTK's Python bindings can't come from pip, so your distro supplies those.
 
