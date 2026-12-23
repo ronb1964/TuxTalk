@@ -184,11 +184,13 @@ def plan_line_breaks(text: str, one_paste: bool) -> list[str]:
 
 
 def inject_text(text: str, injection_mode: str, one_block: bool = False, into=None,
-                message=None, fitted_for=None, laid_out: bool = False) -> str:
+                message=None, fitted_for=None, laid_out: bool = False,
+                replacing: bool = False) -> str:
     """Insert *text* into the active app (deliver_text), then remember the
     window it landed in, for undo, "fix that word" and select and move.
     *into*, a look taken earlier, is the only window it may go into: "moved"
-    when another has the focus by the time it would. Words of *message*
+    when another has the focus by the time it would, or, *replacing* text
+    taken back there, unless it's confirmed to be that one. Words of *message*
     (recording_state.Message) are added to it, with where they went, for an
     automatic Enter or a key said after them (_note_where_it_went).
     *fitted_for*: the window (a look) whose cursor *text* was fitted to: its
@@ -207,10 +209,10 @@ def inject_text(text: str, injection_mode: str, one_block: bool = False, into=No
         # after the waits for the paste (wl-copy) or a dictation key held
         # (keyboard_output.send_keys), and so is the password field.
         kept = _KeptTo(fitted_for, laid_out, before[:2], text) if fitted_for else None
-        with (keyboard_output.delivering(into),
+        with (keyboard_output.delivering(into, replacing),
               keyboard_output.only_where(kept, still=kept and kept.still)):
             if into is not None:
-                focused_window.claim_into(into, before)
+                focused_window.claim_into(into, before, replacing)
             outcome = deliver_text(text, injection_mode, one_block, where=before)
     except (virtual_keyboard.StoppedPartway, virtual_keyboard.GaveUp) as stop:
         typed_some = keyboard_output.this_thread.sends != sends_before
@@ -343,11 +345,12 @@ def erase_typed(text: str, what: str = "Correction across a pause", read_in=None
     None when it can't be done safely, and then nothing more is erased.
     *what* names the change in the log and the notification. *read_in*: the
     look *text* was read from the app in; then the focus must still be
-    there, else in the window the last dictation went to."""
+    there, else in the window the last dictation went to, by its id where
+    that was known (focused_window.confirmed)."""
     where = focused_window.look()
-    elsewhere = (focused_window.changed(read_in, where) if read_in is not None
-                 else keyboard_output.not_where_typed(where[0], where))
-    if elsewhere:
+    known = read_in if read_in is not None else rs.state.last_inserted_where
+    if (read_in is None and keyboard_output.not_where_typed(where[0], where)
+            or known is not None and not focused_window.confirmed(known, where)):
         logger.info(f"{what} skipped: the text is in another window")
         return None
     # Time enough since the text was read (the AI that found a correction,

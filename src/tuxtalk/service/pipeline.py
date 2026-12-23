@@ -929,12 +929,13 @@ def _type_as_said(as_said: AsSaid, job: Job, into, refused: str) -> tuple[str, s
     if refused == "layout" and focused_window.same_window(as_said.made_for,
                                                           focused_window.look()):
         outcome = delivery.inject_text(as_said.fitted, job.injection_mode, into=into,
-                                       message=job.message, fitted_for=as_said.made_for)
+                                       message=job.message, fitted_for=as_said.made_for,
+                                       replacing=True)
         if outcome not in ("layout", "elsewhere"):
             return as_said.fitted, outcome
     job.message.edges = None
     return as_said.text, delivery.inject_text(as_said.text, job.injection_mode, into=into,
-                                              message=job.message)
+                                              message=job.message, replacing=True)
 
 
 def _keep_what_landed(outcome: str, text: str, tried: str, instead, said_before, job: Job):
@@ -968,13 +969,15 @@ def _deliver(words: Words, audio_f32, job: Job) -> str:
         # window. Not a correction that took the phrase before back
         # (_still_wanted).
         with keyboard_output.until_cancelled(None if words.taken_back else job.message):
-            # What was taken back for them went from one window: they go only there.
+            # What was taken back for them went from one window: they go only
+            # there, while it's known to be that one by its id (replacing).
             into = words.erased_in or _join_said_mark(text, job)
             as_said = words.as_said
             outcome = delivery.inject_text(text, job.injection_mode, into=into,
                                            message=job.message,
                                            fitted_for=as_said and as_said.made_for,
-                                           laid_out=bool(as_said) and text != as_said.fitted)
+                                           laid_out=bool(as_said) and text != as_said.fitted,
+                                           replacing=True)
             if outcome in ("layout", "elsewhere"):
                 # The window that has the keys by now isn't the one the words
                 # were fitted to, or doesn't take their line breaks: they go

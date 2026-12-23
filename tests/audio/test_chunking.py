@@ -687,6 +687,30 @@ def test_a_correction_goes_only_into_the_document_its_phrase_was_taken_back_from
     assert erased == [len("Meet at three. ")] and typed == ["Meet at three", ". "]
 
 
+def test_a_correction_goes_in_only_where_its_document_is_still_named(
+        corrected_in_another_document, monkeypatch):
+    """Once the phrase before was backspaced, the desktop told only the app:
+    another KWrite document may have the focus, and the correction isn't
+    typed there."""
+    focus, typed, _, _, _ = corrected_in_another_document
+    erased = _erase_then(monkeypatch, lambda: focus.__setitem__(0, (FIRST_DOC[0], None)))
+    type_chunk(frames_of(speech(1.0)), "middle")
+    assert erased == [len("Meet at three. ")] and typed == ["Meet at three", ". "]
+
+
+def test_a_correction_backspaces_nothing_where_its_document_isnt_named(
+        corrected_in_another_document):
+    """The phrase before went into a document the desktop named; as the
+    correction came, it named only the app: nothing is erased, and the
+    correction is typed as said."""
+    focus, typed, erased, trimmed, _ = corrected_in_another_document
+    rs.state.last_inserted_where = FIRST_DOC        # where the real delivery noted it went
+    focus[0] = (FIRST_DOC[0], None)
+    type_chunk(frames_of(speech(1.0)), "middle")
+    assert erased == [] and trimmed == []
+    _typed_as_said(typed)
+
+
 def _typed_as_said(typed):
     """A refused correction: the phrase before stays, the new one is typed
     as said after it, once, and Recent Dictations keeps both."""

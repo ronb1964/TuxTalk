@@ -377,7 +377,7 @@ def space_to_give_back(monkeypatch, keyboard, keys_held):
     space back, with *meanwhile* done during the window check made right
     before its key (focused_window.claim_into, which asks the desktop)."""
     chat_window = focused_window.Destination("brave-browser", ("tray", "{1}"))
-    monkeypatch.setattr(focused_window, "look", lambda: chat_window[:2])
+    monkeypatch.setattr(focused_window, "look", lambda timeout=None: chat_window[:2])
     monkeypatch.setattr(focused_window, "is_password", lambda **k: False)
     monkeypatch.setattr("time.sleep", lambda s: None)
     claim_into = focused_window.claim_into
@@ -385,10 +385,10 @@ def space_to_give_back(monkeypatch, keyboard, keys_held):
                                "type": delivery.type_onto_dictation})
 
     def run(meanwhile):
-        def slow_claim(window, now=None):
+        def slow_claim(window, now=None, replacing=False):
             if now is None:                     # send_keys' claim, not inject_text's own look
                 meanwhile()
-            return claim_into(window, now)
+            return claim_into(window, now, replacing)
         monkeypatch.setattr(focused_window, "claim_into", slow_claim)
         send_countdown.give_back_space()
     return run
@@ -422,7 +422,7 @@ def test_alt_going_down_as_the_space_goes_out_keeps_it_owed(keyboard, monkeypatc
             return [ecodes.KEY_LEFTALT] if len(looks) > 1 else []
     monkeypatch.setattr(noted_keys, "_noted", ([AltFromTheSecondLook()], frozenset()))
     chat_window = focused_window.Destination("brave-browser", ("tray", "{1}"))
-    monkeypatch.setattr(focused_window, "look", lambda: chat_window[:2])
+    monkeypatch.setattr(focused_window, "look", lambda timeout=None: chat_window[:2])
     monkeypatch.setattr(focused_window, "is_password", lambda **k: False)
     monkeypatch.setattr("time.sleep", lambda s: None)
     send_countdown._owe_space({"space": " ", "to": chat_window, "mode": "type",

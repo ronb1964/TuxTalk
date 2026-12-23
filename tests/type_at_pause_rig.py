@@ -84,8 +84,11 @@ def fake_pipeline(monkeypatch):
     texts, typed, beeps = [], [], []
     monkeypatch.setattr(engine, "transcribe", lambda audio, lang: texts.pop(0))
 
-    def fake_inject(text, mode, one_block=False, into=None, message=None, **_):
-        if into is not None and focused_window.changed(into, focused_window.look()):
+    def fake_inject(text, mode, one_block=False, into=None, message=None, replacing=False,
+                    **_):
+        now = into and focused_window.look()
+        if into is not None and (not focused_window.confirmed(into, now) if replacing
+                                 else focused_window.changed(into, now)):
             return "moved"      # as the real one refuses another window
         typed.append(text)
         rs.state.last_inserted_text = text

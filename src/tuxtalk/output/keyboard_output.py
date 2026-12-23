@@ -161,17 +161,19 @@ def _delivery_claim(claim):
     key of a dictation. Last, right before the first key, whether Esc has
     cancelled it."""
     into = this_thread.into if claim is None else None
+    into_claim = into and functools.partial(focused_window.claim_into, into,
+                                            replacing=this_thread.replacing)
     password = this_thread.no_password_field
     still = this_thread.only_where_still
     if still is None and into is not None:
-        still = _into_still(into) if password else None
-        claim = None if password else functools.partial(focused_window.claim_into, into)
+        still = _into_still(into_claim) if password else None
+        claim = None if password else into_claim
     if still is not None:
         claim = _first(_still(still, password), claim)
     if password:
         claim = _first(refuse_password_field, claim)
     if into is not None and password:
-        claim = _first(functools.partial(focused_window.claim_into, into), claim)
+        claim = _first(into_claim, claim)
     if this_thread.only_where is not None:
         claim = _first(this_thread.only_where, claim)
     if this_thread.cancel_with is not None:
@@ -198,13 +200,14 @@ def _still(still, password: bool):
     return check
 
 
-def _into_still(window):
+def _into_still(claim_into):
     """The look after the password field question for keys that may only
-    go into *window* (only_into): GaveUp("moved") where another window has
-    the focus; True where the look was slow, so the field is asked again."""
+    go into one window (only_into), checked by *claim_into*(now):
+    GaveUp("moved") where another has the focus; True where the look was
+    slow, so the field is asked again."""
     def still() -> bool:
         now, slow = focused_window.quick_look()
-        focused_window.claim_into(window, now)
+        claim_into(now)
         return slow
     return still
 
@@ -272,7 +275,8 @@ class _ThisThread(threading.local):
     """What send_keys knows of the delivery on this thread (delivery.inject_text):
     how many sends went out whole, so a wait that gives up after earlier
     lines were typed stopped it partway, not before it began; the only
-    window it may go into, else None; a check of the focused window its
+    window it may go into, else None, and whether its keys replace text
+    taken back there (only_into); a check of the focused window its
     keys must pass (only_where), and its look again after the password
     field question, else None; whether it's a dictation, which
     never goes into a password field; the dictation Esc may cancel (a
@@ -285,6 +289,7 @@ class _ThisThread(threading.local):
     into (key_delay_for), else None for the setting's."""
     sends = 0
     into = None
+    replacing = False
     only_where = None
     only_where_still = None
     no_password_field = False
@@ -332,11 +337,12 @@ def only_where(check, still=None):
     return _on_this_thread(only_where=check, only_where_still=still)
 
 
-def delivering(into):
+def delivering(into, replacing: bool = False):
     """A dictation's delivery on this thread: none of its keys go into a
     password field (refuse_password_field), and with *into*, a look, only
-    into that window (only_into)."""
-    return _on_this_thread(into=into, no_password_field=True)
+    into that window (only_into); *replacing* text taken back there, only
+    where it's confirmed by its id (focused_window.confirmed)."""
+    return _on_this_thread(into=into, replacing=replacing, no_password_field=True)
 
 
 def until_cancelled(message):

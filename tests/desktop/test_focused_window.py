@@ -297,3 +297,19 @@ def test_once_the_keys_began_a_new_source_isnt_taken_on_the_old_ones_word(monkey
     held = focused_window.Held(tray)
     held.settle()
     assert held.matches(("firefox", ("compositor", 202))) is False
+
+
+@pytest.mark.parametrize("now", [("org.kde.kwrite", None), (None, None),
+                                 ("org.kde.kwrite", ("compositor", 7))],
+                         ids=["the app alone", "nothing", "another source's number"])
+def test_text_replacing_what_was_taken_back_goes_only_where_its_window_is_named(now):
+    """A correction across a pause takes the place of the phrase it just
+    backspaced: where the window that had it was named by its id, a look
+    that can't name it so may be another document, whose text it would
+    join. Other keys bound to a window stop only for one known to differ."""
+    from tuxtalk.output import virtual_keyboard
+    document = ("org.kde.kwrite", ("tray", "{a}"))
+    focused_window.claim_into(document, now)
+    with pytest.raises(virtual_keyboard.GaveUp):
+        focused_window.claim_into(document, now, replacing=True)
+    focused_window.claim_into(("org.kde.kwrite", None), ("org.kde.kwrite", None), replacing=True)

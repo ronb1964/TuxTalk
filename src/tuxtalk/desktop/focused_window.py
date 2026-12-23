@@ -353,13 +353,27 @@ def changed(before, after) -> bool:
         a != b for a, b in zip(before[2:], after[2:], strict=False))
 
 
-def claim_into(window, now=None):
+def confirmed(window, now) -> bool:
+    """Whether *now*, a look, may be taken for the window of the look
+    *window*, for keys that replace text or go only there: where *window*
+    has its id, only a look naming it by that id from the same source, as
+    one that doesn't (an unknown window, another source's number) may be
+    another; where it has none, as the desktop never gave one, unless
+    another is known to have the focus (changed)."""
+    if told_apart(window):
+        return same_window(window, now) is True
+    return not changed(window, now)
+
+
+def claim_into(window, now=None, replacing: bool = False):
     """virtual_keyboard.send's claim for keys that may only go into
     *window*, a look taken earlier: GaveUp("moved") when another window is
     known to have the focus *now* (a look, else one taken here), right
-    before they go out."""
+    before they go out; *replacing* text taken back there, unless it's
+    confirmed to be that window."""
     from tuxtalk.output import virtual_keyboard
-    if changed(window, look() if now is None else now):
+    now = look() if now is None else now
+    if not confirmed(window, now) if replacing else changed(window, now):
         logger.info("Not typed: another window has the focus now")
         raise virtual_keyboard.GaveUp("moved")
     return lambda: None
