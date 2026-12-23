@@ -8,7 +8,16 @@ deux points d'avance", "une nouvelle ligne de produits".
 """
 import re
 
-from tuxtalk.text.said_marks import MarkWords, address_joiner, not_after, phrases
+from tuxtalk.text.said_marks import (
+    MarkWords,
+    address_joiner,
+    after,
+    decimal_in_words,
+    decimal_with_digits,
+    not_a_decimal,
+    not_after,
+    phrases,
+)
 
 _APOSTROPHE = r"['’]\s*"
 # "tiret bas" (or "tiret du 8") is the underscore, in an address; "sans
@@ -44,19 +53,14 @@ _RE_FRENCH_LITERAL = re.compile(
     rf"(?:\b(?:literal|littéral),?\s+|{MOT_ALONE}\s+|(\ble\s+mot\s+))"
     rf"({_FR_LITERAL_MARK})\b", re.IGNORECASE)
 _FRENCH_HOLD = tuple(re.compile(pattern, re.IGNORECASE) for pattern in (
-    # "un virgule deux" is a number, left to the decimal rule below.
     # With "l'" elided before an adjective's vowel too: "l'autre point".
-    rf"(\b(?!un\s+virgule\s+(?:{_FR_NUMBER}|\d+)\b)(?:(?:{_FR_DETERMINER})\s+"
+    rf"(\b{not_a_decimal('un', r'virgule', _FR_NUMBER)}(?:(?:{_FR_DETERMINER})\s+"
     rf"(?:(?:{_FR_ADJECTIVE})\s+)?|l['’](?:{_FR_ADJECTIVE})\s+))({_FR_MARK})\b",
     # "Il a la ligne directe", "à la ligne d'arrivée", "à la ligne trois"
     # name a line; "à la ligne" before anything else is the line break.
     rf"()(?<!retour )(?<!point )([àa]\s+la\s+ligne)(?=\s+(?:(?:de|du|des|{_FR_NUMBER})\b|"
     rf"\d|d{_APOSTROPHE}))",
-    # A decimal said in words: "trois virgule cinq"; a whole number word
-    # after it ("deux", not "deuxième"), and not in a chain ("un virgule deux
-    # virgule trois"), which is a list.
-    rf"(?<!\bvirgule\s)(\b(?:{_FR_NUMBER})\s+)(virgule)"
-    rf"(?=\s+(?:{_FR_NUMBER}|\d+)\b(?!\s+virgule\s+(?:{_FR_NUMBER}|\d+)\b))",
+    decimal_in_words(r"virgule", _FR_NUMBER),
     r"(\b(?:à|au|aux|en)\s+)(point)\b",
     rf"()(point(?:\s+final)?)(?=\s+(?:(?:de|du|des|commun|fort|faible|par)\b|"
     rf"d{_APOSTROPHE}(?!interrogation|exclamation)))",
@@ -71,8 +75,7 @@ FRENCH = MarkWords(
     quotes=phrases(((r"ouvr(?:ez|ir|e)\s+(?:les\s+)?guillemets", "open quote"),
                     (r"ferm(?:ez|er|e)\s+(?:les\s+)?guillemets", "close quote"))),
     to_english=phrases((
-        # A decimal said with digits: "3 virgule 5" is 3,5.
-        (r"(?<=\d)\s+virgule\s+(?=\d)", ","),
+        decimal_with_digits(r"virgule"),
         (r"point\s+[àa]\s+la\s+ligne", "full stop new line"),
         (r"point[\s-]+virgule", "semicolon"),
         (rf"point\s+d{_APOSTROPHE}interrogation", "question mark"),
@@ -89,10 +92,12 @@ FRENCH = MarkWords(
     )),
     # "jean arobase gmail point fr": an address, not a full stop. "ca" can be
     # "ça" written without its cedilla, so it ends an address only at the end.
-    # An adjective starts no name: "un petit tiret pierre arobase ..." keeps
-    # "un petit tiret" as words.
+    # An adjective after a determiner starts no name: "un petit tiret pierre
+    # arobase ..." keeps "un petit tiret" as words, while "petit tiret bas
+    # pierre" is the name Petit_Pierre.
     join_addresses=address_joiner(
         "arr?obase", "point", {"-": _FR_HYPHEN, "_": _FR_UNDERSCORE},
-        rf"{_FR_DETERMINER}|{_FR_ADJECTIVE}|sans|avec|literal|littéral|mot",
+        rf"{_FR_DETERMINER}|{after(_FR_DETERMINER)}(?:{_FR_ADJECTIVE})|sans|avec|literal|littéral|"
+        "mot",
         r"com|fr|org|net|be|ch|ca|eu|io|edu|info|dev", "ca"),
 )

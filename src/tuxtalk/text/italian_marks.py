@@ -8,7 +8,14 @@ progetto", "abbiamo vinto per due punti".
 """
 import re
 
-from tuxtalk.text.said_marks import MarkWords, address_joiner, phrases
+from tuxtalk.text.said_marks import (
+    MarkWords,
+    address_joiner,
+    decimal_in_words,
+    decimal_with_digits,
+    not_a_decimal,
+    phrases,
+)
 
 # "trattino basso" is the underscore, in an address.
 _IT_UNDERSCORE = r"trattino\s+basso"
@@ -35,13 +42,9 @@ _IT_LITERAL_MARK = (_IT_MARK + rf"|{_IT_UNDERSCORE}|(?:apri|chiudi)\s+(?:la\s+pa
 _RE_ITALIAN_LITERAL = re.compile(rf"(?:\b(?:literal|letterale),?\s+|(\bla\s+parola\s+))"
                                  rf"({_IT_LITERAL_MARK})\b", re.IGNORECASE)
 _ITALIAN_HOLD = tuple(re.compile(pattern, re.IGNORECASE) for pattern in (
-    # "uno virgola due" is a number, left to the decimal rule below.
-    rf"(\b(?!(?:un|uno|una)\s+virgola\s+(?:{_IT_NUMBER}|\d+)\b)(?:(?:{_IT_DETERMINER})\s+"
+    rf"(\b{not_a_decimal('un|uno|una', r'virgola', _IT_NUMBER)}(?:(?:{_IT_DETERMINER})\s+"
     rf"(?:(?:{_IT_ADJECTIVE})\s+)?|{_IT_ELIDED}(?:{_IT_ADJECTIVE})\s+))({_IT_MARK})\b",
-    # A decimal said in words: "tre virgola cinque"; a whole number word
-    # after it, and not in a chain ("uno virgola due virgola tre"), a list.
-    rf"(?<!\bvirgola\s)(\b(?:{_IT_NUMBER})\s+)(virgola)"
-    rf"(?=\s+(?:{_IT_NUMBER}|\d+)\b(?!\s+virgola\s+(?:{_IT_NUMBER}|\d+)\b))",
+    decimal_in_words(r"virgola", _IT_NUMBER),
     r"(\b(?:a|in|di)\s+)(punto)\b",
     r"()(punto)(?=\s+(?:di(?!\s+domanda\b)|del|della|dello|dei|degli|delle|per|in\s+comune)\b)",
     r"(\b(?:per|di|con|da|e|o|ha|hanno|abbiamo|ho|hai|segnato|vinto|perso|che)\s+)"
@@ -59,8 +62,7 @@ ITALIAN = MarkWords(
     quotes=phrases(((r"apri\s+(?:le\s+)?virgolette", "open quote"),
                     (r"chiudi\s+(?:le\s+)?virgolette", "close quote"))),
     to_english=phrases((
-        # A decimal said with digits: "3 virgola 5" is 3,5.
-        (r"(?<=\d)\s+virgola\s+(?=\d)", ","),
+        decimal_with_digits(r"virgola"),
         (r"punto\s+(?:e\s+)?a\s+capo", "full stop new line"),
         (r"punto\s+e\s+virgola", "semicolon"),
         (r"punto\s+interrogativo|punto\s+di\s+domanda", "question mark"),

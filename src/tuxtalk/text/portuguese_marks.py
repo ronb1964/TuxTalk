@@ -8,7 +8,14 @@ sair", "ganhamos por dois pontos", "uma nova linha de produtos".
 """
 import re
 
-from tuxtalk.text.said_marks import MarkWords, address_joiner, phrases
+from tuxtalk.text.said_marks import (
+    MarkWords,
+    address_joiner,
+    decimal_in_words,
+    decimal_with_digits,
+    not_a_decimal,
+    phrases,
+)
 
 _PT_UNDERSCORE = r"underline|sublinhado"
 _PT_HYPHEN = r"h[ií]fen"
@@ -32,13 +39,9 @@ _PT_LITERAL_MARK = (_PT_MARK + rf"|{_PT_UNDERSCORE}|(?:abre|fecha)\s+(?:aspas|pa
 _RE_PORTUGUESE_LITERAL = re.compile(rf"(?:\bliteral,?\s+|(\ba\s+palavra\s+))"
                                     rf"({_PT_LITERAL_MARK})\b", re.IGNORECASE)
 _PORTUGUESE_HOLD = tuple(re.compile(pattern, re.IGNORECASE) for pattern in (
-    # "um vírgula dois" is a number, left to the decimal rule below.
-    rf"(\b(?!(?:um|uma)\s+v[ií]rgula\s+(?:{_PT_NUMBER}|\d+)\b)(?:{_PT_DETERMINER})\s+"
+    rf"(\b{not_a_decimal('um|uma', r'v[ií]rgula', _PT_NUMBER)}(?:{_PT_DETERMINER})\s+"
     rf"(?:(?:{_PT_ADJECTIVE})\s+)?)({_PT_MARK})\b",
-    # A decimal said in words: "três vírgula cinco"; a whole number word
-    # after it, and not in a chain ("um vírgula dois vírgula três"), a list.
-    rf"(?<!\bv[ií]rgula\s)(\b(?:{_PT_NUMBER})\s+)(v[ií]rgula)"
-    rf"(?=\s+(?:{_PT_NUMBER}|\d+)\b(?!\s+v[ií]rgula\s+(?:{_PT_NUMBER}|\d+)\b))",
+    decimal_in_words(r"v[ií]rgula", _PT_NUMBER),
     r"(\b(?:em|de)\s+)(ponto)\b",
     rf"()(ponto(?:\s+final)?)(?=\s+(?:de(?!\s+(?:{_PT_QUESTION}|{_PT_EXCLAIM})\b)|do|da|dos|das|"
     r"por|em\s+comum)\b)",
@@ -61,8 +64,7 @@ PORTUGUESE = MarkWords(
     hold=_PORTUGUESE_HOLD,
     quotes=phrases(((r"abre\s+aspas", "open quote"), (r"fecha\s+aspas", "close quote"))),
     to_english=phrases((
-        # A decimal said with digits: "3 vírgula 5" is 3,5.
-        (r"(?<=\d)\s+v[ií]rgula\s+(?=\d)", ","),
+        decimal_with_digits(r"v[ií]rgula"),
         (r"ponto\s+par[áa]grafo", "full stop new paragraph"),
         (r"ponto\s+e\s+v[ií]rgula", "semicolon"),
         (rf"ponto\s+de\s+{_PT_QUESTION}", "question mark"),

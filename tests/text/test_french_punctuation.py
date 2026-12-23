@@ -135,6 +135,8 @@ def test_literal_types_the_word_itself_and_le_mot_keeps_its_words():
     ("Mettez un tiret entre les deux", "Mettez un tiret entre les deux."),
     ("Écris un petit tiret pierre arobase gmail point fr",
      "Écris un petit tiret pierre@gmail.fr."),
+    # Without a determiner, Petit is the name.
+    ("petit tiret bas pierre arobase gmail point fr", "petit_pierre@gmail.fr."),
     # Whisper's pieces meet with two spaces between them.
     ("Il manque un  mot virgule puis la suite", "Il manque un mot, puis la suite."),
     ("Écris sans  tiret ici", "Écris sans tiret ici."),

@@ -9,7 +9,13 @@ cases where the word is just a word are held as said: "una coma",
 """
 import re
 
-from tuxtalk.text.said_marks import MarkWords, address_joiner, phrases
+from tuxtalk.text.said_marks import (
+    MarkWords,
+    address_joiner,
+    decimal_in_words,
+    decimal_with_digits,
+    phrases,
+)
 
 # "guion bajo" is the underscore, in an address.
 _ES_UNDERSCORE = r"gui[oó]n\s+bajo"
@@ -35,11 +41,7 @@ _RE_SPANISH_LITERAL = re.compile(rf"(?:\bliteral,?\s+|(\bla\s+palabra\s+))"
                                  rf"({_ES_LITERAL_MARK})\b", re.IGNORECASE)
 _SPANISH_HOLD = tuple(re.compile(pattern, re.IGNORECASE) for pattern in (
     rf"(\b(?:{_ES_DETERMINER})\s+(?:(?:{_ES_ADJECTIVE})\s+)?)({_ES_MARK})\b",
-    # A decimal said in words: "tres coma cinco"; a whole number word after
-    # it ("dos", not "dosis"), and not in a chain ("uno coma dos coma
-    # tres"), which is a list.
-    rf"(?<!\bcoma\s)(\b(?:{_ES_NUMBER})\s+)(coma)"
-    rf"(?=\s+(?:{_ES_NUMBER}|\d+)\b(?!\s+coma\s+(?:{_ES_NUMBER}|\d+)\b))",
+    decimal_in_words(r"coma", _ES_NUMBER),
     # "coma" the verb ("que coma", "no se lo coma") and the medical word.
     r"(\b(?:que|no|se|lo|le|les|me|te|nos|en|de)\s+)(coma)\b",
     r"(\b(?:en|a|hasta)\s+)(punto)\b",
@@ -53,8 +55,7 @@ SPANISH = MarkWords(
     hold=_SPANISH_HOLD,
     quotes=phrases(((r"abre\s+comillas", "open quote"), (r"cierra\s+comillas", "close quote"))),
     to_english=phrases((
-        # A decimal said with digits: "3 coma 5" is 3,5.
-        (r"(?<=\d)\s+coma\s+(?=\d)", ","),
+        decimal_with_digits(r"coma"),
         (r"punto\s+y\s+aparte", "full stop new paragraph"), (r"punto\s+y\s+seguido", "full stop"),
         (r"punto\s+y\s+coma", "semicolon"), (r"punto\s+final", "full stop"),
         (r"puntos\s+suspensivos", "ellipsis"), (r"dos\s+puntos", "colon"),

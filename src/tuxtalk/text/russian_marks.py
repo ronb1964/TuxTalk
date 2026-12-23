@@ -11,7 +11,14 @@ the holds don't know ("торговая точка").
 """
 import re
 
-from tuxtalk.text.said_marks import MarkWords, address_joiner, not_after, phrases
+from tuxtalk.text.said_marks import (
+    MarkWords,
+    address_joiner,
+    decimal_in_words,
+    decimal_with_digits,
+    not_after,
+    phrases,
+)
 
 _RU_UNDERSCORE = r"(?:нижнее\s+)?подч[её]ркивание"
 _RU_HYPHEN = r"дефис"
@@ -39,10 +46,7 @@ _RE_RUSSIAN_LITERAL = re.compile(rf"(?:\b(?:literal|литерал),?\s+|({SLOVO
                                  rf"({_RU_LITERAL_MARK})\b", re.IGNORECASE)
 _RUSSIAN_HOLD = tuple(re.compile(pattern, re.IGNORECASE) for pattern in (
     rf"(\b(?:{_RU_DETERMINER})\s+(?:(?:{_RU_ADJECTIVE})\s+)?)({_RU_MARK})\b",
-    # A decimal said in words: "три запятая пять"; a whole number word
-    # after it, and not in a chain ("один запятая два запятая три"), a list.
-    rf"(?<!\bзапятая\s)(\b(?:{_RU_NUMBER})\s+)(запятая)"
-    rf"(?=\s+(?:{_RU_NUMBER}|\d+)\b(?!\s+запятая\s+(?:{_RU_NUMBER}|\d+)\b))",
+    decimal_in_words(r"запятая", _RU_NUMBER),
     # A point of something: "точка зрения", "точка доступа"; "точка в точку".
     r"()(точка)(?=\s+(?:зрения|доступа|отсч[её]та|опоры|кипения|замерзания|плавления|росы|"
     r"продаж|невозврата|роста|входа|выхода|сборки|восстановления|пересечения|равновесия|"
@@ -58,8 +62,7 @@ RUSSIAN = MarkWords(
     quotes=phrases(((rf"{_RU_OPEN}\s+кавычки", "open quote"),
                     (rf"{_RU_CLOSE}\s+кавычки", "close quote"))),
     to_english=phrases((
-        # A decimal said with digits: "3 запятая 5" is 3,5.
-        (r"(?<=\d)\s+запятая\s+(?=\d)", ","),
+        decimal_with_digits(r"запятая"),
         (r"точка\s+с\s+запятой", "semicolon"),
         (r"вопросительный\s+знак", "question mark"),
         (r"восклицательный\s+знак", "exclamation mark"),

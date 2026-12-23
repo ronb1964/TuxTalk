@@ -8,7 +8,14 @@ decimal), "гледна точка", "точка на кипене", "в точ�
 """
 import re
 
-from tuxtalk.text.said_marks import MarkWords, address_joiner, phrases
+from tuxtalk.text.said_marks import (
+    MarkWords,
+    address_joiner,
+    decimal_in_words,
+    decimal_with_digits,
+    not_a_decimal,
+    phrases,
+)
 
 _BG_UNDERSCORE = r"долна\s+черта"
 _BG_HYPHEN = r"дефис"
@@ -31,13 +38,9 @@ _BG_LITERAL_MARK = (_BG_MARK + rf"|{_BG_UNDERSCORE}|(?:{_BG_OPEN}|{_BG_CLOSE})\s
 _RE_BULGARIAN_LITERAL = re.compile(rf"(?:\b(?:literal|литерал),?\s+|(\bдумата\s+))"
                                    rf"({_BG_LITERAL_MARK})\b", re.IGNORECASE)
 _BULGARIAN_HOLD = tuple(re.compile(pattern, re.IGNORECASE) for pattern in (
-    # "едно запетая две" is a number, left to the decimal rule below.
-    rf"(\b(?!(?:едно|един|една)\s+запетая\s+(?:{_BG_NUMBER}|\d+)\b)(?:{_BG_DETERMINER})\s+"
+    rf"(\b{not_a_decimal('едно|един|една', r'запетая', _BG_NUMBER)}(?:{_BG_DETERMINER})\s+"
     rf"(?:(?:{_BG_ADJECTIVE})\s+)?)({_BG_MARK})\b",
-    # A decimal said in words: "три запетая пет"; a whole number word after
-    # it, and not in a chain ("едно запетая две запетая три"), a list.
-    rf"(?<!\bзапетая\s)(\b(?:{_BG_NUMBER})\s+)(запетая)"
-    rf"(?=\s+(?:{_BG_NUMBER}|\d+)\b(?!\s+запетая\s+(?:{_BG_NUMBER}|\d+)\b))",
+    decimal_in_words(r"запетая", _BG_NUMBER),
     # "гледна точка" is a point of view, "в точка" spot on.
     r"(\b(?:гледна|в)\s+)(точка)\b",
     # A point of something: "точка на кипене", "точка по точка". Not "на"
@@ -54,8 +57,7 @@ BULGARIAN = MarkWords(
     quotes=phrases(((rf"{_BG_OPEN}\s+кавички(?:те)?", "open quote"),
                     (rf"{_BG_CLOSE}\s+кавички(?:те)?", "close quote"))),
     to_english=phrases((
-        # A decimal said with digits: "3 запетая 5" is 3,5.
-        (r"(?<=\d)\s+запетая\s+(?=\d)", ","),
+        decimal_with_digits(r"запетая"),
         (r"точка\s+и\s+запетая", "semicolon"),
         (r"въпросителен\s+знак", "question mark"),
         (r"удивителен\s+знак", "exclamation mark"),

@@ -72,6 +72,33 @@ def not_after(words: str) -> str:
     return "".join(rf"(?<!\b{word} )" for word in words.split("|"))
 
 
+def after(words: str) -> str:
+    """A lookbehind that holds after any of *words* ("un|le"), each one on
+    its own, as not_after does."""
+    return "(?:" + "|".join(rf"(?<=\b{word} )" for word in words.split("|")) + ")"
+
+
+def decimal_in_words(comma: str, numbers: str) -> str:
+    """A hold for the *comma* of a decimal said in words ("tres coma
+    cinco"): a whole number word of *numbers* after it ("dos", not "dosis"),
+    and not in a chain ("uno coma dos coma tres"), which is a list."""
+    number = rf"(?:{numbers}|\d+)\b"
+    return (rf"(?<!\b{comma}\s)(\b(?:{numbers})\s+)({comma})"
+            rf"(?=\s+{number}(?!\s+{comma}\s+{number}))")
+
+
+def not_a_decimal(ones: str, comma: str, numbers: str) -> str:
+    """A lookahead that fails at one of *ones* before *comma* and a number
+    ("uno virgola due"): a decimal, left to decimal_in_words, though the
+    word for one is an article too."""
+    return rf"(?!(?:{ones})\s+{comma}\s+(?:{numbers}|\d+)\b)"
+
+
+def decimal_with_digits(comma: str) -> tuple[str, str]:
+    """The (pattern, English) pair for a decimal said with digits: "3 coma 5" is 3,5."""
+    return rf"(?<=\d)\s+{comma}\s+(?=\d)", ","
+
+
 def phrases(pairs) -> tuple:
     """(said, English) pairs as (pattern, English) pairs, each said phrase a
     whole word or words, any case."""
