@@ -6,7 +6,7 @@ import os
 import pytest
 
 from tuxtalk.engines import parakeet_ultra as pu
-from tuxtalk.engines.parakeet_engine import PARAKEET_MODEL
+from tuxtalk.engines.parakeet_name import PARAKEET_MODEL
 
 
 @pytest.fixture

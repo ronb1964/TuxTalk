@@ -7,7 +7,7 @@ import pytest
 
 from tuxtalk.engines import recommend as r
 from tuxtalk.engines import whisper_vulkan as wv
-from tuxtalk.engines.parakeet_engine import PARAKEET_MODEL
+from tuxtalk.engines.parakeet_name import PARAKEET_MODEL
 from tuxtalk.settings_schema import VALID_MODELS
 
 

@@ -21,7 +21,7 @@ from tuxtalk.audio.beeps import CANCEL_BEEP
 def test_parakeet_is_offered_valid_and_downloadable():
     from tuxtalk.settings_schema import VALID_MODELS
     from tuxtalk.engines.model_download import MODEL_DISPLAY_SIZES
-    from tuxtalk.engines.parakeet_engine import PARAKEET_MODEL
+    from tuxtalk.engines.parakeet_name import PARAKEET_MODEL
 
     assert PARAKEET_MODEL in VALID_MODELS
     assert PARAKEET_MODEL in MODEL_DISPLAY_SIZES

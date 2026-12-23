@@ -184,7 +184,7 @@ def test_parakeet_not_yet_downloaded_is_fetched_then_loaded(monkeypatch, window)
     """The start-up download of Parakeet goes through Parakeet Ultra's
     download, then loads the model as for Whisper."""
     from tuxtalk.engines import parakeet_ultra
-    from tuxtalk.engines.parakeet_engine import PARAKEET_MODEL
+    from tuxtalk.engines.parakeet_name import PARAKEET_MODEL
     asked = []
     monkeypatch.setattr(parakeet_ultra, "make_download_func", lambda device: asked.append(
         device) or (lambda report, cancel: report("Done", 100) or True))

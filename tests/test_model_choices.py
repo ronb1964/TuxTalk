@@ -10,7 +10,7 @@ build from, so a separate hardcoded list can't drift and hide a model.
 def test_offered_models_matches_what_can_actually_be_downloaded():
     from tuxtalk.settings_schema import VALID_MODELS
     from tuxtalk.engines.model_download import MODEL_REPOS
-    from tuxtalk.engines.parakeet_engine import PARAKEET_MODEL
+    from tuxtalk.engines.parakeet_name import PARAKEET_MODEL
 
     downloadable = set(MODEL_REPOS) | {PARAKEET_MODEL}
     assert set(VALID_MODELS) == downloadable, (

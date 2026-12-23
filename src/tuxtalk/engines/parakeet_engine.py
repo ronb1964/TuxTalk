@@ -15,8 +15,9 @@ accurate post-training of the same model (engines/parakeet_ultra.py).
 The models are published under CC-BY-4.0, which requires attribution; see
 PARAKEET_ATTRIBUTION, shown in the About dialog.
 
-The rest of TuxTalk treats "parakeet-v3" as just another model name, so the
-model pickers, config validation and download dialogs all work unchanged.
+The rest of TuxTalk treats "parakeet-v3" as just another model name
+(engines/parakeet_name.py), so the model pickers, config validation and
+download dialogs all work unchanged.
 
 With the device set to "Vulkan (any GPU)", Parakeet runs on the graphics chip
 instead, through whisper.cpp (engines/parakeet_gpu.py), and this processor version
@@ -29,9 +30,6 @@ from tuxtalk.logger import setup_logger
 from .processor_cores import physical_cores
 
 logger = setup_logger(__name__)
-
-# The name stored in config.toml and shown in the model pickers.
-PARAKEET_MODEL = "parakeet-v3"
 
 # The original v3 that TuxTalk downloaded before Parakeet Ultra: istupakov's
 # int8 export (the author of onnx-asr). Still used where it's on disk and Ultra
@@ -75,11 +73,6 @@ def _hand(model, setter, value, what):
             method(value)
         except Exception as e:
             logger.warning(f"Couldn't {what}: {e}")
-
-
-def is_parakeet(model_name) -> bool:
-    """True if *model_name* selects the Parakeet engine rather than Whisper."""
-    return model_name == PARAKEET_MODEL
 
 
 def cached_model_dir():

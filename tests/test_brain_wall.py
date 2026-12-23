@@ -42,6 +42,7 @@ NAMED = frozenset({
     "tuxtalk.logger",
     "tuxtalk.package_files",
     "tuxtalk.engines.parakeet_bias",
+    "tuxtalk.engines.parakeet_name",
     "tuxtalk.pointer.click_match",
     "tuxtalk.pointer.click_phrases",
     "tuxtalk.pointer.mouse_grid_model",
