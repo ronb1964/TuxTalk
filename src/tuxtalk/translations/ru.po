@@ -1492,12 +1492,16 @@ msgstr[1] "Right Ctrl или Right Alt считалась нажатой уже 
 msgstr[2] "Right Ctrl или Right Alt считалась нажатой уже {seconds} с, и текст ушёл бы как сочетания клавиш. Он сохранён в «Недавних диктовках» в меню TuxTalk: щёлкните, чтобы скопировать, затем вставьте с помощью Ctrl+V."
 
 #: service/delivery_notices.py
-msgid "Another window or a password field took the focus while TuxTalk waited for Right Ctrl or Right Alt to come up. The text is saved in Recent Dictations in the TuxTalk menu: click it to copy, then paste with Ctrl+V."
-msgstr "Другое окно или поле пароля получило фокус, пока TuxTalk ждал, когда отпустят Right Ctrl или Right Alt. Текст сохранён в «Недавних диктовках» в меню TuxTalk: щёлкните, чтобы скопировать, затем вставьте с помощью Ctrl+V."
+msgid "Another window or a password field took the focus before the text went in. It's saved in Recent Dictations in the TuxTalk menu: click it to copy, then paste with Ctrl+V."
+msgstr "Другое окно или поле пароля получило фокус до того, как текст был введён. Он сохранён в «Недавних диктовках» в меню TuxTalk: щёлкните, чтобы скопировать, затем вставьте с помощью Ctrl+V."
 
 #: service/delivery_notices.py
 msgid "There isn't a copy in Recent Dictations either: say it again."
 msgstr "В «Недавних диктовках» её копии тоже нет: скажите её ещё раз."
+
+#: service/delivery_notices.py
+msgid "TuxTalk couldn't check Recent Dictations for a copy: if there isn't one, say it again."
+msgstr "TuxTalk не смог проверить, есть ли копия в «Недавних диктовках»: если её нет, скажите это ещё раз."
 
 #: service/delivery_notices.py
 #, python-brace-format

@@ -127,8 +127,10 @@ def get_entries():
 def position(text) -> int | None:
     """Where *text*, as saved, is in Recent Dictations now: 0 for the
     newest, the one Paste Last types; None where it isn't listed (cleared
-    since) or the list can't be read."""
-    entries, text = get_entries(), _clean(text)
+    since), UNKNOWN where the list can't be read."""
+    entries, text = _read_entries(), _clean(text)
+    if entries is None:
+        return UNKNOWN
     return entries.index(text) if text in entries else None
 
 

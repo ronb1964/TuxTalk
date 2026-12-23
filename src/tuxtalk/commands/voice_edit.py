@@ -774,8 +774,9 @@ def _switched(kind, result) -> str:
     """The notice *kind* for a rewrite left untyped ("window_changed",
     "selection_changed"), which sends the user to Recent Dictations for it,
     while *result* is there: saved, or listed already, and not cleared
-    since. Else the one that says nothing changed."""
-    if history.position(result) is not None:
+    since. Else, or where the list can't be read, the one that says
+    nothing changed."""
+    if history.position(result) not in (None, history.UNKNOWN):
         return kind
     return "focus_moved" if kind == "window_changed" else "selection_changed_not_saved"
 

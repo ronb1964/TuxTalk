@@ -125,7 +125,8 @@ def report_undelivered(outcome: str, beeps_on: bool, saved_as: str | None):
     get it back from Recent Dictations while its words, *saved_as*, are
     listed there (history.position), with Paste Last while they're the
     newest; else, saved or not (a Clear History since), that there's no
-    copy and it's to be said again: Paste Last would type an older one.
+    copy and it's to be said again: Paste Last would type an older one,
+    or that the list couldn't be read to tell.
 
     Always shown, whatever the notifications setting, like a missing microphone:
     otherwise words that are transcribed but never arrive look like a computer
@@ -136,8 +137,10 @@ def report_undelivered(outcome: str, beeps_on: bool, saved_as: str | None):
         password_field_refused(beeps_on)
         return
     at = None if saved_as is None else history.position(saved_as)
-    saved = at is not None
-    message = delivery_notices.NOTICES[outcome] if saved else delivery_notices.NOT_SAVED
+    saved = at not in (None, history.UNKNOWN)
+    missing = (delivery_notices.NOT_CHECKED if at == history.UNKNOWN
+               else delivery_notices.NOT_SAVED)
+    message = delivery_notices.NOTICES[outcome] if saved else missing
     if outcome == "failed":
         # When the typing setup is the reason, say what fixes it.
         try:
@@ -145,7 +148,7 @@ def report_undelivered(outcome: str, beeps_on: bool, saved_as: str | None):
             if reason:
                 message = reason + " " + (tr(
                     "The dictation is saved in Recent Dictations in the TuxTalk menu: click "
-                    "it to copy, then paste with Ctrl+V.") if saved else delivery_notices.NOT_SAVED)
+                    "it to copy, then paste with Ctrl+V.") if saved else missing)
         except Exception as e:
             logger.info(f"Couldn't work out why typing failed: {e}")
     if at == 0 and live.paste_last_hotkey:

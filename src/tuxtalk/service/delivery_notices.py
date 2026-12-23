@@ -35,14 +35,17 @@ NOTICES = {
                     "text would have gone in as shortcuts. It's saved in Recent Dictations in "
                     "the TuxTalk menu: click it to copy, then paste with Ctrl+V.",
                     int(HELD_LIMIT_S)).format(seconds=f"{HELD_LIMIT_S:g}"),
-    "moved": tr("Another window or a password field took the focus while TuxTalk waited for "
-                "Right Ctrl or Right Alt to come up. The text is saved in Recent Dictations "
-                "in the TuxTalk menu: click it to copy, then paste with Ctrl+V."),
+    "moved": tr("Another window or a password field took the focus before the text went in. "
+                "It's saved in Recent Dictations in the TuxTalk menu: click it to copy, then "
+                "paste with Ctrl+V."),
 }
 # In place of a NOTICES sentence where the dictation couldn't be saved in
 # Recent Dictations either (a full runtime folder): the title says what
 # happened, and this that there's no copy to paste.
 NOT_SAVED = tr("There isn't a copy in Recent Dictations either: say it again.")
+# Where the list couldn't be read to tell: the copy may be there once it can.
+NOT_CHECKED = tr("TuxTalk couldn't check Recent Dictations for a copy: if there isn't one, "
+                 "say it again.")
 
 
 def key_not_pressed(key: str) -> tuple[str, str]:

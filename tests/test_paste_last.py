@@ -224,6 +224,22 @@ def test_a_dictation_not_typed_is_offered_back_only_where_it_was_saved(saved, to
     assert told == told_after
 
 
+def test_a_list_that_cant_be_read_isnt_said_to_have_no_copy(monkeypatch):
+    """It said "There isn't a copy" though the entry was there, and was
+    back once the list could be read again."""
+    import tuxtalk.hotkeys.uinput_helper as uh
+    told = []
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda title, msg: told.append(msg))
+    monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a: None)
+    monkeypatch.setattr(live, "paste_last_hotkey", "Ctrl+Alt+P")
+    monkeypatch.setattr(uh, "typing_blocked_reason", lambda: None)
+    history.add_entry("Meet at noon.")
+    monkeypatch.setattr(history, "_read_entries", lambda: None)     # can't be read for now
+    notices.report_undelivered("failed", False, "Meet at noon.")
+    assert told == ["TuxTalk couldn't check Recent Dictations for a copy: if there isn't one, "
+                    "say it again."]
+
+
 def test_the_hint_text():
     assert history.paste_last_hint("Ctrl+Super+P") == "Ctrl+Super+P types the newest one again"
     assert history.paste_last_hint("") is None

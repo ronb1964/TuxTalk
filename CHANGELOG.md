@@ -132,7 +132,8 @@ before 0.15.0, so older entries use that name.
   says there's no copy there and to say it again, or for an edit refused
   as the window or selection changed, that nothing was changed. Paste Last
   is offered only while it's the newest one. The notice sent you to Recent
-  Dictations, and to Paste Last, which typed the dictation before it.
+  Dictations, and to Paste Last, which typed the dictation before it. Where
+  the list can't be read for a moment, it says it couldn't check.
 
 - A dictation fitted into the sentence at your cursor (no capital in the
   middle of a sentence, no period before the words after it) goes only into
@@ -142,7 +143,7 @@ before 0.15.0, so older entries use that name.
 - A correction after a pause ("meet at three", "no wait, four") or a mark
   said on its own ("question mark") goes only into the window the text it
   replaces was taken back from. Click into another meanwhile, and it isn't
-  typed there; Recent Dictations has it.
+  typed there; the notice says where to find it.
 
 - Software centers date 0.29.0 the day it came out, December 21, not the
   16th.
