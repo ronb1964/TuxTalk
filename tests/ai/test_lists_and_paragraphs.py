@@ -97,24 +97,17 @@ def test_in_a_terminal_code_editor_or_spreadsheet_the_words_are_typed_as_said(de
     assert desktop["ai"].asked == []
 
 
-@pytest.mark.parametrize("terminal", [True, None])
-def test_where_the_desktop_cant_name_the_window_it_must_know_it_isnt_a_terminal(
-        desktop, monkeypatch, terminal):
+@pytest.mark.parametrize("terminal", [True, False, None])
+def test_where_the_desktop_cant_name_the_window_nothing_is_laid_out(desktop, monkeypatch,
+                                                                    terminal):
     """GNOME without the extension and COSMIC name no window. A terminal
-    the accessibility bus can't see may take the Shift+Enter of a line
-    break nobody said for Enter, and run the line."""
+    may take the Shift+Enter of a line break nobody said for Enter, and run
+    the line; the accessibility bus is sure only of a terminal it can see,
+    and with kitty in front another app's stale answer says "not one"."""
     desktop["class"] = None
     monkeypatch.setattr(focused_window, "unknown_is_terminal", lambda: terminal)
     dictate(monkeypatch, SAID)
     assert desktop["ai"].asked == []
-
-
-def test_where_the_desktop_cant_name_another_app_the_words_are_laid_out(desktop,
-                                                                         monkeypatch):
-    desktop["class"] = None
-    monkeypatch.setattr(focused_window, "unknown_is_terminal", lambda: False)
-    dictate(monkeypatch, SAID)
-    assert typed(desktop) == LAID_OUT
 
 
 def test_a_dictation_with_a_quoted_snippet_is_typed_as_written(desktop, monkeypatch):

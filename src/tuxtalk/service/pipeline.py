@@ -740,13 +740,12 @@ def _line_breaks_fit() -> bool:
     """Whether the focused app takes the layout's line breaks, typed as
     Shift+Enter, whatever "Plain text" is set to: not a terminal, which may
     take it for Enter, a code editor, with a terminal of its own, or a
-    spreadsheet, which ends the cell. Where the desktop can't name the
-    window, only when the accessibility bus answers that it isn't a
-    terminal: the layout's breaks weren't said, so not knowing types none."""
+    spreadsheet, which ends the cell. Never where the desktop can't name the
+    window: the accessibility bus is sure only of a terminal, and one it
+    can't see (kitty, Alacritty) leaves another app's stale "not one". The
+    layout's breaks weren't said, so not knowing types none."""
     acting = focused_window.acts_as(focused_window.window_class())
-    if acting is None:
-        return focused_window.unknown_is_terminal() is False
-    return not (app_kind(acting) or is_spreadsheet(acting))
+    return acting is not None and not (app_kind(acting) or is_spreadsheet(acting))
 
 
 def _plain_kind() -> str:
