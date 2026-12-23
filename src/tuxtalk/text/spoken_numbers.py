@@ -486,7 +486,6 @@ _RE_FEE_AFTER = {lang: re.compile(rf" +(?:de|di|d['’]) *(?:{fee})\b", re.IGNOR
 _WITHOUT = {"sans", "sin", "senza", "sem"}
 _RE_NUMBER_WRITTEN = re.compile(r"[+−-]?\d+(?:[.,]\d+)?")
 _OPENING_MARKS = "([{«\"“‘'¿¡"
-_SPAN = re.compile(r".*", re.DOTALL)
 
 
 def _held_as_words(text: str, lang: str, hide, number) -> str:
@@ -496,16 +495,17 @@ def _held_as_words(text: str, lang: str, hide, number) -> str:
     as one, a verb hidden first being none ("Tu sei per cento giorni"),
     and the amount after it where it may be a price (_kept_as_said)."""
     if lang == "en":
-        text = _RE_A_HUNDRED.sub(hide, _RE_FRACTION.sub(hide, text))
+        text = _RE_FRACTION.sub(lambda m: hide(m.group()), text)
+        text = _RE_A_HUNDRED.sub(lambda m: hide(m.group()), text)
     if lang in _RE_EVERYDAY_WORD:
-        text = _RE_EVERYDAY_WORD[lang].sub(lambda m: m.group(1) + hide(m, 2), text)
+        text = _RE_EVERYDAY_WORD[lang].sub(lambda m: m.group(1) + hide(m.group(2)), text)
     if lang not in _RE_SAID_PER_CENT:
         return text
     pieces, at = [], 0
     for said in _RE_SAID_PER_CENT[lang].finditer(text):
         end = None if said.start() < at else _kept_as_said(said, number, lang)
         if end is not None:
-            pieces += [text[at:said.start(3)], hide(_SPAN.match(text, said.start(3), end))]
+            pieces += [text[at:said.start(3)], hide(text[said.start(3):end])]
             at = end
     return "".join(pieces) + text[at:]
 
@@ -584,8 +584,8 @@ def to_digits(text: str, language: str, small_as_words: bool = False) -> str:
     # which text2num reads as ordinary non-number words.
     hidden: list[str] = []
 
-    def hide(m: re.Match, group=0) -> str:
-        hidden.append(m.group(group))
+    def hide(words: str) -> str:
+        hidden.append(words)
         return chr(0xE000 + len(hidden) - 1)
 
     def number(word: str) -> str | None:
