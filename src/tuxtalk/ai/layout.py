@@ -338,7 +338,7 @@ def _items(pieces) -> list[str]:
     for n, piece in enumerate(pieces, 1):
         text = piece.strip()
         opener = _opener(text)
-        if opener and _value(opener) in (None, n):
+        if numbered and opener and _value(opener) in (None, n):
             text = text[opener.end():]
         text = _capitalised(re.sub(r"[\s,;]+$", "", text))
         if ends and not re.search(r"[.!?:]$", text):

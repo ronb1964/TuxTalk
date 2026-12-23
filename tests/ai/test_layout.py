@@ -160,6 +160,9 @@ def test_three_long_parts_are_asked_about_for_a_paragraph():
     "What we need from the yard. Lumber. Second hand doors. Paint.",
     "Apps to remove. The game. The toolbar. Third party plugins.",
     "Rooms to clean. 3rd floor bedroom. The kitchen. The garage.",
+    # And before any other word, in a list that isn't counted.
+    "Gifts to buy. Gloves. Socks. Third generation iPad.",
+    "Who helped. First responders. The neighbors. The church.",
     # A decimal or a thousand isn't a counted point.
     "Sizes we sell. 1.5 liters. 2.5 liters. 5 liters.",
     "Order. 1,500 bolts. 2,000 nuts. 300 washers.",
@@ -237,10 +240,11 @@ def _words(text):
 
 def _lost(said, result):
     """The words of *said* missing from *result*, which adds none; only a
-    part's opening counting words may be among them."""
+    part's opening counting words may be among them, in a numbered list."""
     out, j, lost = _words(result), 0, []
+    numbered = re.search(r"(?m)^\d+\. ", result.replace(LINE_BREAK, "\n"))
     for part in layout.parts(said):
-        opener = layout._opener(part)
+        opener = layout._opener(part) if numbered else None
         counting = len(_words(opener.group(0))) if opener else 0
         for k, word in enumerate(_words(part)):
             if j < len(out) and out[j] == word:
