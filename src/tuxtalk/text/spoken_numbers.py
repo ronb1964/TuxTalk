@@ -8,7 +8,8 @@ works the same with every engine (GitHub Discussion #11).
 The conversion itself is text2num's alpha2digit, which knows eight languages
 and already leaves "no one", "one of them" and "the second one" alone. Around
 it sit a few fixes for what it gets wrong in dictation:
-- fractions stay words ("two thirds", not "two 3rds");
+- fractions stay words ("two thirds", not "two 3rds"), and so do number
+  words that are everyday words there ("tu sei", "quoi de neuf");
 - "a hundred people" stays as said (not "a 100 people");
 - digits read out one at a time join up ("08 6 2 0" -> "08620");
 - years join up ("19 84" -> "1984", "19 oh 5" -> "1905");
@@ -49,6 +50,20 @@ _RE_FRACTION = re.compile(
     rf"|\bone[\s-]+{_FRACTION_WORD}\b",                          # "one third" on its own
     re.IGNORECASE,
 )
+# Number words that are everyday words too, held where they are those (the
+# word itself is group 2): Italian "sei", you are ("tu sei", "non sei",
+# "Sei sicuro?"), French "quoi de neuf", Portuguese "sete", thirst ("tenho
+# sete", "estou com sete"), German "gib acht", take care.
+_RE_EVERYDAY_WORD = {
+    "it": re.compile(r"(^|[.!?]\s+|\b(?:tu|non|ci|dove|come|chi|cosa|che|se|quando|perché|ne|mi|"
+                     r"ti|gli|già|sempre|mai|davvero|proprio|forse|così)\s+)(sei)\b",
+                     re.IGNORECASE),
+    "fr": re.compile(r"(\b(?:quoi|rien)\s+de\s+)(neuf)\b", re.IGNORECASE),
+    "pt": re.compile(r"(\b(?:tenho|tem|tens|temos|têm|tinha|tinham|"
+                     r"(?:estou|está|estás|estamos|estão|estava)\s+com)\s+)(sete)\b(?!\s+\w)",
+                     re.IGNORECASE),
+    "de": re.compile(r"(\b(?:gib|gebt)\s+)(acht)\b", re.IGNORECASE),
+}
 # "a hundred people", unless more of the number follows ("a hundred and fifty").
 _RE_A_HUNDRED = re.compile(
     r"\ban?\s+(?:hundred|thousand|million|billion)\b"
@@ -440,6 +455,19 @@ def _decimal_and_per_cent(text: str, lang: str) -> str:
     return _RE_PER_CENT_MARK.sub(r"\1", pattern.sub(kept, text))
 
 
+def _held_as_words(text: str, lang: str, hide) -> str:
+    """*text* with what text2num must read as words hidden by *hide*: in
+    English fractions and "a hundred", elsewhere a said "per cent" marked,
+    and everyday words (_RE_EVERYDAY_WORD)."""
+    if lang == "en":
+        text = _RE_A_HUNDRED.sub(hide, _RE_FRACTION.sub(hide, text))
+    elif lang in _RE_SAID_PER_CENT:
+        text = _RE_SAID_PER_CENT[lang].sub("\\g<0>\u2060", text)
+    if lang in _RE_EVERYDAY_WORD:
+        text = _RE_EVERYDAY_WORD[lang].sub(lambda m: m.group(1) + hide(m, 2), text)
+    return text
+
+
 def to_digits(text: str, language: str, small_as_words: bool = False) -> str:
     """*text* with its spoken numbers written as digits.
 
@@ -462,15 +490,11 @@ def to_digits(text: str, language: str, small_as_words: bool = False) -> str:
     # which text2num reads as ordinary non-number words.
     hidden: list[str] = []
 
-    def hide(m: re.Match) -> str:
-        hidden.append(m.group())
+    def hide(m: re.Match, group=0) -> str:
+        hidden.append(m.group(group))
         return chr(0xE000 + len(hidden) - 1)
 
-    if english:
-        text = _RE_FRACTION.sub(hide, text)
-        text = _RE_A_HUNDRED.sub(hide, text)
-    elif lang in _RE_SAID_PER_CENT:
-        text = _RE_SAID_PER_CENT[lang].sub("\\g<0>\u2060", text)
+    text = _held_as_words(text, lang, hide)
 
     threshold = _SMALL_AS_WORDS_THRESHOLD if small_as_words else _ALL_THRESHOLD
     try:

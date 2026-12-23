@@ -119,6 +119,10 @@ before 0.15.0, so older entries use that name.
 - Software centers date 0.29.0 the day it came out, December 21, not the
   16th.
 
+- Write numbers as digits leaves everyday words alone: Italian "tu sei" (you
+  are) came out "tu 6", and Portuguese "tenho sete" (I'm thirsty), French
+  "quoi de neuf" and German "gib acht" turned into digits too.
+
 - "literal" works before every punctuation and line-break word, brackets,
   "em dash" and "soft break" included (in German, "wörtlich Klammer auf"
   too), and a mark or break talked about

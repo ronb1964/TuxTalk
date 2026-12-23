@@ -298,6 +298,21 @@ def test_other_languages(text, lang, expected):
     assert to_digits(text, lang) == expected
 
 
+@pytest.mark.parametrize("text, lang, expected", [
+    ("Tu sei bravo e hai sei gatti", "it", "Tu sei bravo e hai 6 gatti"),
+    ("Sei sicuro? Dove sei? Alle sei di sera", "it", "Sei sicuro? Dove sei? Alle 6 di sera"),
+    ("Non sei solo, ci sei", "it", "Non sei solo, ci sei"),
+    ("Quoi de neuf ? Il est neuf heures", "fr", "Quoi de neuf ? Il est 9 heures"),
+    ("Tenho sete. Tenho sete gatos", "pt", "Tenho sete. Tenho 7 gatos"),
+    ("Estou com sete", "pt", "Estou com sete"),
+    ("Gib acht, es ist acht Uhr", "de", "Gib acht, es ist 8 Uhr"),
+])
+def test_number_words_that_are_everyday_words_stay_words_there(text, lang, expected):
+    """"Tu sei bravo" (you are good) came out "Tu 6 bravo", and "tenho
+    sete" (I'm thirsty) "tenho 7": text2num reads every one as a number."""
+    assert to_digits(text, lang) == expected
+
+
 def test_per_cent_after_a_small_number_kept_as_a_word_stays_words():
     assert to_digits("cinq pour cent", "fr", small_as_words=True) == "cinq pour cent"
     assert to_digits("cinco por ciento", "es", small_as_words=True) == "cinco por ciento"
