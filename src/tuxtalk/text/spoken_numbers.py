@@ -448,7 +448,7 @@ _RE_DECIMAL_WORD = {lang: re.compile(rf"\b(\w+) {word} (\d+)\b", re.IGNORECASE)
 # a number after it ("cinque per cento e due" was "5 per 102 e due", and
 # "per cento una volta" "per 101 volta"). After a word it is a hundred
 # ("pour cent euros", "PS5 per cento venti euro"), and so it is right before
-# a currency, or where a sale was said, a price (_maybe_a_price).
+# a currency, or where a sale was said, a price (_kept_as_said).
 _RE_SAID_PER_CENT = {lang: re.compile(rf"(\S+)( +{per} +)({cent})\b", re.IGNORECASE)
                      for lang, per, cent in (("fr", "pour", "cent"), ("es", "por", "ciento"),
                                              ("it", "per", "cento"), ("pt", "por", "cento"))}
@@ -463,75 +463,91 @@ _AND = {"fr": "et", "es": "y", "it": "e", "pt": "e"}
 # "Je vends mon Pixel 7 pour cent vingt euros" is 120 euros, "Je prélève
 # neuf pour cent deux euros" nine per cent and two euros. Not "price" or
 # "pay", which a fee is said with too ("la commission sur le prix", "Pago
-# il cinque per cento").
+# il cinque per cento"); the verbs by their forms, as "vendredi",
+# "comprendre" and "compreso" begin the same.
 _RE_SOLD_OR_CHARGED = {lang: re.compile(rf"\b(?:(?P<sale>{sale})|(?P<fee>{fee}))\b",
                                         re.IGNORECASE)
                        for lang, sale, fee in (
-    ("fr", r"vend\w*|ventes?|achat\w*|achet\w*",
+    ("fr", r"vend(?:s|ue?s?|ons|ez|ent|ais|ait|ions|iez|aient|ant|eu(?:rs?|ses?)"
+           r"|r(?:e|ai[st]?|aient|as?|ons|ez|ont|ions|iez))?|ventes?|achats?|ach[eè]t\w*",
      r"pr[eé]l[eè]v\w*|commissions?|frais|r[eé]ductions?|remises?|tax\w*|tva|marges?"),
-    ("es", r"vend\w*|ventas?|compr(?:[oaeéó]s?|ad[oa]s?|ar|aba|aste|amos|aron|ando)",
+    ("es", r"vend\w*|ventas?|compr(?:[oaeéó][sn]?|ad[oa]s?|ar|aban?|aste|amos|aron|ando)",
      r"cobr\w*|comisi[oó]n\w*|tarifas?|descuentos?|impuestos?|iva|recargos?|reten\w*"),
-    ("it", r"vend\w*|compr(?:[oaiò]|at[oaie]|are|avo|ava|ai|iamo|ando)|acquist\w*",
+    ("it", r"vend\w*|compr(?:[oaiò]|at[oaie]|are|avo|ava|ai|iamo|ando|ano|er\w*)|acquist\w*",
      r"tratten\w*|tratteng\w*|commission\w*|tariff\w*|scont\w*|tass\w*|iva"),
-    ("pt", r"vend\w*|compr(?:[oa]s?|ei|ou|ad[oa]s?|ar|ava|amos|aram|ando)",
+    ("pt", r"vend\w*|compr(?:[oa][sm]?|e[sm]?|ei|ou|ad[oa]s?|ar|avam?|amos|aram|ando)",
      r"cobr\w*|comiss\w*|taxas?|descontos?|impostos?|tarifas?"))}
 _RE_NUMBER_WRITTEN = re.compile(r"[+−-]?\d+(?:[.,]\d+)?")
 _OPENING_MARKS = "([{«\"“‘'¿¡"
+_SPAN = re.compile(r".*", re.DOTALL)
 
 
 def _held_as_words(text: str, lang: str, hide, number) -> str:
     """*text* with what text2num must read as words hidden by *hide*: in
     English fractions and "a hundred", elsewhere everyday words
     (_RE_EVERYDAY_WORD), then a said "per cent" after what *number* reads
-    as one, a verb hidden first being none ("Tu sei per cento giorni")."""
+    as one, a verb hidden first being none ("Tu sei per cento giorni"),
+    and the amount after it where it may be a price (_kept_as_said)."""
     if lang == "en":
         text = _RE_A_HUNDRED.sub(hide, _RE_FRACTION.sub(hide, text))
     if lang in _RE_EVERYDAY_WORD:
         text = _RE_EVERYDAY_WORD[lang].sub(lambda m: m.group(1) + hide(m, 2), text)
-    if lang in _RE_SAID_PER_CENT:
-        text = _RE_SAID_PER_CENT[lang].sub(
-            lambda m: (m.group(1) + m.group(2) + hide(m, 3) if _per_cent(m, number, lang)
-                       else m.group()),
-            text)
-    return text
+    if lang not in _RE_SAID_PER_CENT:
+        return text
+    pieces, at = [], 0
+    for said in _RE_SAID_PER_CENT[lang].finditer(text):
+        end = None if said.start() < at else _kept_as_said(said, number, lang)
+        if end is not None:
+            pieces += [text[at:said.start(3)], hide(_SPAN.match(text, said.start(3), end))]
+            at = end
+    return "".join(pieces) + text[at:]
 
 
-def _per_cent(said: re.Match, number, lang: str) -> bool:
-    """Whether *said* (_RE_SAID_PER_CENT) is a per cent: a number before it,
-    written ("(5", "-5", not "PS5") or one *number* reads, and no price
-    after it."""
+def _kept_as_said(said: re.Match, number, lang: str) -> int | None:
+    """Where the words to keep as said from *said*'s "cent" on end
+    (_RE_SAID_PER_CENT); None where it is a hundred, read with what follows:
+    after a word ("PS5 per cento venti"), right before a currency ("iPhone 12
+    pour cent euros"), or before more of a number and one (_price_after)
+    where selling or buying, and no fee, was said before it (_named: a clue,
+    not proof). After a number it is a per cent, kept to "cent" where a fee
+    was said ("Je prélève neuf pour cent deux euros") or an "and" follows,
+    which only Portuguese says in a hundred ("cento e vinte"). Said with
+    neither, a price or a per cent and an amount, the amount stays as said
+    too ("J'ai eu mon iPhone 12 pour cent vingt euros"): not a sum nobody
+    said, nor split into one."""
     before = said.group(1).lstrip(_OPENING_MARKS)
-    return (bool(_RE_NUMBER_WRITTEN.fullmatch(before) or number(before))
-            and not _maybe_a_price(said, number, lang))
-
-
-def _maybe_a_price(said: re.Match, number, lang: str) -> bool:
-    """Whether *said*'s "cent" may be a hundred of a price: right before a
-    currency ("iPhone 12 pour cent euros"), or before more of a number and
-    one (_RE_THEN_A_PRICE) where selling or buying, not a fee, was the last
-    said of the sentence (_sold_last: a clue, not proof), with no "and"
-    first, which only Portuguese says in a hundred ("cento e vinte").
-    Anywhere else it stays a per cent, and the amounts apart, as said ("Je
-    prélève neuf pour cent deux euros")."""
-    price = _RE_THEN_A_PRICE.match(said.string, said.end(3))
+    if not (_RE_NUMBER_WRITTEN.fullmatch(before) or number(before)):
+        return None
+    price = _price_after(said, number, lang)
     if price is None:
-        return False
+        return said.end(3)
     words = price.group(1).split()
     if not words:
-        return True
-    if not _sold_last(said, lang) or lang != "pt" and words[0].casefold() == _AND[lang]:
-        return False
-    return all(word.casefold() == _AND[lang] or _RE_NUMBER_WRITTEN.fullmatch(word)
-               or number(word) for word in words)
+        return None
+    sold, charged = _named(said, lang)
+    if charged or lang != "pt" and words[0].casefold() == _AND[lang]:
+        return said.end(3)
+    return None if sold else price.end(1)
 
 
-def _sold_last(said: re.Match, lang: str) -> bool:
-    """Whether selling or buying is what *said*'s sentence names last before
-    it, not a fee (_RE_SOLD_OR_CHARGED): "Je vends sur eBay, qui prélève
-    neuf pour cent" is a fee's."""
+def _price_after(said: re.Match, number, lang: str) -> re.Match | None:
+    """_RE_THEN_A_PRICE's match after *said*'s "cent" where only a number
+    ("vingt", "e vinte") and a currency follow it; None elsewhere."""
+    price = _RE_THEN_A_PRICE.match(said.string, said.end(3))
+    if price is None or not all(word.casefold() == _AND[lang]
+                                or _RE_NUMBER_WRITTEN.fullmatch(word) or number(word)
+                                for word in price.group(1).split()):
+        return None
+    return price
+
+
+def _named(said: re.Match, lang: str) -> tuple[bool, bool]:
+    """(selling or buying, a fee): which *said*'s sentence names before it
+    (_RE_SOLD_OR_CHARGED). A fee wins: "La commission sur les ventes" and
+    "Je vends sur eBay, qui prélève neuf pour cent" are a fee's."""
     sentence = re.split(r"[.!?]", said.string[:said.start()])[-1]
-    named = list(_RE_SOLD_OR_CHARGED[lang].finditer(sentence))
-    return bool(named) and named[-1].lastgroup == "sale"
+    named = {m.lastgroup for m in _RE_SOLD_OR_CHARGED[lang].finditer(sentence)}
+    return "sale" in named, "fee" in named
 
 
 def to_digits(text: str, language: str, small_as_words: bool = False) -> str:
