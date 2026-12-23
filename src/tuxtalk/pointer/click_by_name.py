@@ -256,8 +256,8 @@ def _type_to(target, where, beeps_on: bool, said: str) -> bool:
             logger.info("Click by name not done: typing its name didn't select it")
             say("not_clicked", beeps_on, name=said)
             return False
-    elif atspi_helper.on_bus("Click", LOOK_S, lambda asker: click_targets.others_selected(
-            asker, target)) is not False:
+    if done is True and atspi_helper.on_bus("Click", LOOK_S, lambda asker: (
+            click_targets.others_selected(asker, target))) is not False:
         logger.info("Click by name not done: other entries are selected with it, or that "
                     "couldn't be told")
         say("not_clicked", beeps_on, name=said)

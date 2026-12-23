@@ -788,6 +788,24 @@ def test_a_folder_selected_with_others_is_left_alone(window, monkeypatch):
     assert window.seen["keys"] == [] and window.seen["said"] == ["not_clicked"]
 
 
+def test_a_folder_typed_to_with_another_still_selected_is_left_alone(window, monkeypatch):
+    recipes = _recipes_in_dolphin_in_plasma_5(window, monkeypatch)
+    photos = window.add(TABLE_CELL, "Photos", parent=window.nodes[recipes]["parent"])
+    window.nodes[photos]["states"] = SELECTED
+    assert click_by_name.act(ClickRequest(name="recipes"), beeps_on=True) is False
+    assert window.seen["keys"] == ["Recipes"] and window.seen["said"] == ["not_clicked"]
+
+
+def test_a_folder_in_a_list_too_long_to_ask_through_is_left_alone(window, monkeypatch):
+    """Whether another entry is selected too can't be told in time."""
+    recipes = _recipes_in_dolphin_in_plasma_5(window, monkeypatch)
+    window.nodes[recipes]["states"] = SELECTED
+    window.add(TABLE_CELL, "Photos", parent=window.nodes[recipes]["parent"])
+    monkeypatch.setattr(click_targets, "MAX_TARGETS", 1)
+    assert click_by_name.act(ClickRequest(name="recipes"), beeps_on=True) is False
+    assert window.seen["keys"] == [] and window.seen["said"] == ["not_clicked"]
+
+
 def test_no_enter_once_the_grid_lost_the_keyboard_while_its_name_was_typed(window,
                                                                             monkeypatch):
     """A click into the terminal panel meanwhile: Enter would run what's there."""
