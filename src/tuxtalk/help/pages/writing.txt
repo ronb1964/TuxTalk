@@ -260,6 +260,9 @@ Count your points and they're typed as a list; a long dictation gets paragraphs.
     and the counting words are left out.
   • Three or more short points said as sentences of their own after one that introduces
     them ("Things to pack. Sleeping bags. The camp stove. Bug spray."). They get a "- ".
+    The smaller AI model (on computers with less than {AI_SMALL_BELOW_GB} GB of memory)
+    doesn't find these yet: count them, or pick the larger one (Preferences → Text →
+    Fine-tuning → AI model).
   • A list inside one sentence ("eggs, milk and bread") stays a sentence, and so do
     three short sentences with nothing introducing them.
   • In a dictation of about 60 words or more, a new paragraph starts where you move on to

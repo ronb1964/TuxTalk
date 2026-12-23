@@ -12,7 +12,9 @@ before 0.15.0, so older entries use that name.
   your words are typed exactly as you said them, apart from a numbered
   list's counting words. It stays out of terminals, code editors and
   spreadsheets, and off on GNOME on Wayland without the TuxTalk extension,
-  as GNOME doesn't say there which window has the keys.
+  as GNOME doesn't say there which window has the keys. Help says the
+  smaller AI model, on computers with less than 12 GB of memory, doesn't
+  find lists you don't count yet.
 
 - In Dolphin on Plasma 5, as on Kubuntu 24.04, "click" and a folder's or
   file's name opens it: TuxTalk types the name, which selects it there,
