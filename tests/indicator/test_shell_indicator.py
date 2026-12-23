@@ -264,6 +264,27 @@ def test_extension_disabling_mid_recording_shows_the_x11_indicator(shell, caplog
     ind.hide_indicator()
 
 
+def test_each_dictation_without_the_shell_shows_its_bars_at_once(shell, monkeypatch):
+    """The X11 window, reused, still took itself for the end of the last
+    dictation: the sound gathered while the Shell's refusal was on its way
+    was dropped, and the bars stayed empty until the next block."""
+    monkeypatch.setenv("XDG_CURRENT_DESKTOP", "GNOME")
+    shell.disconnect()
+    existing = set(Gtk.Window.list_toplevels())
+    ind = si.create_recording_indicator(style="bars")
+    for _ in range(2):
+        ind.show_at_position()
+        ind.start_recording()
+        ind.set_spectrum([0.4, 0.7])
+        assert _wait_for(lambda: any(window.get_visible() for window in
+                                     set(Gtk.Window.list_toplevels()) - existing))
+        (fallback,) = set(Gtk.Window.list_toplevels()) - existing
+        assert _wait_for(lambda window=fallback: window.is_recording)
+        assert fallback.spectrum == [0.4, 0.7]
+        ind.hide_indicator()
+        assert _wait_for(lambda window=fallback: not window.get_visible())
+
+
 def test_extension_enabled_after_startup_takes_over_the_next_dictation(shell, monkeypatch):
     monkeypatch.setenv("XDG_CURRENT_DESKTOP", "GNOME")
     shell.disconnect()

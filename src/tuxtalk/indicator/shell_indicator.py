@@ -304,10 +304,12 @@ class ShellIndicator:
         # The level only: the gain has followed it, and the audio thread
         # may be following the next one until _fallback is set below.
         self._x11.audio_level = self._level
-        self._x11.set_spectrum(self._spectrum)
         self._x11.show_at_position()
         if self._recording:
             self._x11.start_recording()
+        # After the start: until then the window, reused, drops sound as
+        # the end of the dictation before.
+        self._x11.set_spectrum(self._spectrum)
 
     def _stop_updates(self):
         if self._geometry_id is not None:
