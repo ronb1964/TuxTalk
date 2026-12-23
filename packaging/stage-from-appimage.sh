@@ -110,12 +110,19 @@ finish_stage() {
     # Preferences, About and Check for Updates with it. Execute stays only
     # where it was set (the launchers, Python).
     chmod -R a+rX "$stage"
-    # Refreshes the icon and desktop caches; never fails the install.
+    # Refreshes the icon and desktop caches; never fails the install. An
+    # upgrade replaces the files under a TuxTalk that's running, which loads
+    # some of them only when first used, so it says to restart, as the AUR
+    # package's post_upgrade does: dpkg passes "configure" and the old
+    # version, rpm the number of copies installed, 2 during an upgrade.
     cat > "$postinst" <<'POST'
 #!/bin/sh
 set -e
 command -v gtk-update-icon-cache >/dev/null 2>&1 && gtk-update-icon-cache -q -f /usr/share/icons/hicolor 2>/dev/null || true
 command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database -q /usr/share/applications 2>/dev/null || true
+if { [ "$1" = configure ] && [ -n "$2" ]; } || [ "$1" = 2 ]; then
+    echo "Restart TuxTalk to run the new version: Quit it from its menu, then open it again."
+fi
 exit 0
 POST
 }

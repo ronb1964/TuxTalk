@@ -224,6 +224,18 @@ def test_the_after_install_script_never_fails_an_install(project, script):
     assert post.read_text().rstrip().endswith("exit 0")
 
 
+@pytest.mark.parametrize("args, says", [
+    (["configure", "0.29.0"], True), (["configure"], False),    # dpkg: upgrade, install
+    (["2"], True), (["1"], False)])                              # rpm: upgrade, install
+def test_an_upgrade_says_to_restart_tuxtalk(project, args, says):
+    """A running TuxTalk loads some files only when first used, so once its
+    package is upgraded under it the next of those fails until it restarts."""
+    assert _build(project, "scripts/build-deb.sh").returncode == 0
+    ran = subprocess.run(["/bin/sh", str(project[2] / "postinst.sh"), *args],
+                         env={"PATH": ""}, capture_output=True, text=True, check=False)
+    assert ran.returncode == 0 and ("Restart TuxTalk" in ran.stdout) is says
+
+
 @pytest.mark.parametrize("script", ["scripts/build-deb.sh", "scripts/build-rpm.sh"])
 def test_without_the_appimage_it_says_to_build_it_first(project, script):
     (project[0] / f"TuxTalk-v{VERSION}-x86_64.AppImage").unlink()

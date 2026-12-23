@@ -78,7 +78,10 @@ before 0.15.0, so older entries use that name.
 
 - Under the hood, TuxTalk's code is sorted into folders by what it does,
   with its tests grouped the same way, and the build scripts are in
-  scripts/. Nothing changes in how TuxTalk works.
+  scripts/. Nothing changes in how TuxTalk works, but if you update the
+  .deb, .rpm or AUR package while TuxTalk is running, quit it and open it
+  again afterwards, as the package manager now says (Check for Updates
+  restarts it by itself).
 
 ## [0.29.0] - 2026-12-21
 
