@@ -544,9 +544,9 @@ WORKING_STILL_S = 0.5
 _SPIN_TAIL = 2.0            # radians of fading tail behind the arc's head
 _SPIN_STEPS = 48
 _SPIN_RING = 0.22           # the opacity of the full ring the arc runs on
-# The bars sliding into the dots: as many as the recording's bars (the
-# spectrum's bands), so the look turns without a jump.
-_WORKING_BARS = 20
+# The bars style's bands, the spectrum's bins (app._make_indicator); the AI
+# working look slides as many into its dots, so the look turns without a jump.
+BARS = 20
 
 
 def working_color(recording_rgb):
@@ -631,7 +631,7 @@ def _draw_bars_working(cr, w, h, color, t):
     grown = _ease(t / MORPH_S)
     radius = h * 0.03
     if grown < 1.0:
-        n = _WORKING_BARS
+        n = BARS
         x0, bw, gap, baseline = _bar_layout(w, h, n)
         y = baseline + (h / 2 - baseline) * grown
         width = bw * (1 - 0.6 * grown)

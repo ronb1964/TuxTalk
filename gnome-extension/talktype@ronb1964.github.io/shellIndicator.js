@@ -61,6 +61,7 @@ const RADIAL_MAX_R = 0.42;
 const RADIAL_BASE = 0.42;
 const LOOKS = ['orb', 'waveform', 'bars', 'radial'];
 const ORB_RADIUS = 15;      // indicator_styles.ORB_RADIUS
+const BARS = 20;            // indicator_styles.BARS
 // The AI working (indicator_styles): its fade in, the radial arc's turn, the
 // orbs' dots going round, each of the three dots' turn, and the waveform or
 // bars becoming the dots, in seconds.
@@ -264,6 +265,22 @@ function pillPath(cr, x, y, width, height) {
     cr.arc(x + width - r, y + height - r, r, 0, Math.PI / 2);
     cr.arc(x + r, y + height - r, r, Math.PI / 2, Math.PI);
     cr.closePath();
+}
+
+// indicator_styles.draw_pill: the dark pill the orbs sit in, around the orb
+// at (orbX, orbY), edged in edge ([r, g, b, a]) if given.
+function drawPill(cr, orbX, orbY, scale, edge = null) {
+    const height = 55 * scale;
+    pillPath(cr, orbX - 32 * scale, orbY - height / 2, 130 * scale, height);
+    cr.setSourceRGBA(0.1, 0.1, 0.15, 0.85);
+    if (edge === null) {
+        cr.fill();
+        return;
+    }
+    cr.fillPreserve();
+    cr.setSourceRGBA(...edge);
+    cr.setLineWidth(2.5 * scale);
+    cr.stroke();
 }
 
 export class ShellIndicator {
@@ -546,17 +563,7 @@ export class ShellIndicator {
         const scale = this._settings.scale;
         const x = w * 0.3;
         const y = h * 0.5;
-        const pillHeight = 55 * scale;
-        pillPath(cr, x - 32 * scale, y - pillHeight / 2, 130 * scale, pillHeight);
-        cr.setSourceRGBA(0.1, 0.1, 0.15, 0.85);
-        if (this._recording) {
-            cr.fillPreserve();
-            cr.setSourceRGBA(1.0, 0.2, 0.2, 0.9);
-            cr.setLineWidth(2.5 * scale);
-            cr.stroke();
-        } else {
-            cr.fill();
-        }
+        drawPill(cr, x, y, scale, this._recording ? [1.0, 0.2, 0.2, 0.9] : null);
         if (this._settings.crisp) {
             this._drawCrispOrbCore(cr, x, y, ORB_RADIUS * scale);
             this._drawCrispParticles(cr, x, y, ORB_RADIUS * scale * 1.8);
@@ -618,7 +625,7 @@ export class ShellIndicator {
 
     // indicator_styles._draw_bars_working.
     _drawBarsWorking(cr, w, h, rgb, t) {
-        const n = 20;
+        const n = BARS;
         drawBacking(cr, w / 2, h / 2, w * 0.49, h * 0.46);
         const grown = ease(t / MORPH_S);
         const radius = h * 0.03;
@@ -643,13 +650,7 @@ export class ShellIndicator {
         const {scale, crisp} = this._settings;
         const x = w * 0.3;
         const y = h * 0.5;
-        const pillHeight = 55 * scale;
-        pillPath(cr, x - 32 * scale, y - pillHeight / 2, 130 * scale, pillHeight);
-        cr.setSourceRGBA(0.1, 0.1, 0.15, 0.85);
-        cr.fillPreserve();
-        cr.setSourceRGBA(...rgb, 0.75);
-        cr.setLineWidth(2.5 * scale);
-        cr.stroke();
+        drawPill(cr, x, y, scale, [...rgb, 0.75]);
         const size = ORB_RADIUS * scale * (1 + 0.08 * Math.sin(2 * Math.PI * t / 1.4));
         if (crisp)
             crispCore(cr, x, y, size, this._palette);

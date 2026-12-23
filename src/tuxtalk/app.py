@@ -16,6 +16,7 @@ import threading
 
 from tuxtalk.download_utils import DownloadError, fetch_file, with_retries
 from tuxtalk.indicator import ai_working
+from tuxtalk.indicator import styles as indicator_styles
 from tuxtalk.pointer import desktop_zoom
 from tuxtalk.service import engine, gtk_loop, recording, signals as service_signals, tray_link
 from tuxtalk import custom_words, single_instance
@@ -339,7 +340,7 @@ def _make_indicator(cfg) -> None:
         recording.indicator = create_recording_indicator(**settings_in(cfg))
         # Spectrum processor for the bars style; recording.feed_indicator uses it.
         from tuxtalk.audio.indicator_dsp import SpectrumProcessor
-        recording.spectrum_processor = SpectrumProcessor(bins=20)
+        recording.spectrum_processor = SpectrumProcessor(bins=indicator_styles.BARS)
         logger.info(f"Recording indicator initialized at position: {cfg.indicator_position}, "
                     f"size: {cfg.indicator_size}")
     except Exception as e:

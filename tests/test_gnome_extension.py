@@ -787,8 +787,9 @@ def test_shell_repaints_the_recording_style(style, command, expected):
     assert result == ["TuxTalk Recording", expected, ["$dispose"]]
 
 
-@pytest.mark.parametrize("look", ["orb", "bars", "waveform", "radial"])
-def test_shell_draws_the_ai_working_in_each_look(look):
+@pytest.mark.parametrize("look, crisp", [
+    ("orb", False), ("orb", True), ("bars", False), ("waveform", False), ("radial", False)])
+def test_shell_draws_the_ai_working_in_each_look(look, crisp):
     """The three dots in the look of the style the user chose, faded in:
     the drawing these Shows start had no test, and an error in it would
     leave the indicator blank while the AI works."""
@@ -796,7 +797,8 @@ def test_shell_draws_the_ai_working_in_each_look(look):
         await t.enable();
         const indicator = t.shell.exported.find(item =>
             item.path === '/io/github/ronb1964/TuxTalk/Indicator').object;
-        indicator.Show({{style: t.variant('working'), look: t.variant({json.dumps(look)})}});
+        indicator.Show({{style: t.variant('working'), look: t.variant({json.dumps(look)}),
+                         crisp: t.variant({json.dumps(crisp)})}});
         indicator.Update(0, []);
         t.shell.timeouts.at(-1).callback();
         const area = t.shell.uiGroup[0];
