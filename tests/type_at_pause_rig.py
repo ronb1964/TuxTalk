@@ -71,7 +71,7 @@ def fake_pipeline(monkeypatch):
     texts, typed, beeps = [], [], []
     monkeypatch.setattr(engine, "transcribe", lambda audio, lang: texts.pop(0))
 
-    def fake_inject(text, mode, one_block=False, into=None, message=None):
+    def fake_inject(text, mode, one_block=False, into=None, message=None, **_):
         typed.append(text)
         rs.state.last_inserted_text = text
         if message is not None:

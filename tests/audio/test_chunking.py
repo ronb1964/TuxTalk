@@ -983,7 +983,7 @@ def test_a_bare_cue_said_last_stays_in_its_window(ai_on, monkeypatch):
     monkeypatch.setattr(focused_window, "look", lambda: (focus["now"], None))
     typing = delivery.inject_text
 
-    def inject(text, mode, one_block=False, into=None, message=None):
+    def inject(text, mode, one_block=False, into=None, message=None, **_):
         if into is not None and focused_window.changed(into, focused_window.look()):
             return "moved"
         rs.state.last_inserted_where = focused_window.look()
@@ -1175,7 +1175,7 @@ def test_fix_that_word_after_a_window_change_gets_the_last_phrase(fix_word, monk
     texts, typed, opened = fix_word
     windows = iter(["kwrite", "kwrite", "konsole"])
 
-    def fake_inject(text, mode, one_block=False, into=None, message=None):
+    def fake_inject(text, mode, one_block=False, into=None, message=None, **_):
         typed.append(text)
         rs.state.last_inserted_text = text
         rs.state.last_inserted_window = next(windows)

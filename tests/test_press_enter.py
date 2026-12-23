@@ -128,7 +128,7 @@ def _dictate(monkeypatch, raw, prepared=None, outcome="ok", window="brave-browse
     monkeypatch.setattr(focused_window, "look", lambda: (window, ("tray", "{window}")))
     monkeypatch.setattr(notices, "report_undelivered", lambda *a, **k: events.append("not delivered"))
 
-    def inject(text, mode, message=None):
+    def inject(text, mode, message=None, **_):
         events.append(("typed", text))
         return outcome
     monkeypatch.setattr(delivery, "inject_text", inject)

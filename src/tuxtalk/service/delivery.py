@@ -30,7 +30,8 @@ from tuxtalk.service import recording_state as rs
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
 from tuxtalk.text.normalize import LINE_BREAK
-from tuxtalk.desktop.window_classes import KDE_EDITOR_CLASSES_LOWER, is_desktop_shell, tab_may_send
+from tuxtalk.desktop.window_classes import (
+    KDE_EDITOR_CLASSES_LOWER, app_kind, is_desktop_shell, is_spreadsheet, tab_may_send)
 
 logger = setup_logger(__name__)
 
@@ -54,6 +55,18 @@ def line_breaks_for(text: str, window_class) -> str:
         return text
     logger.info("Into a terminal: line breaks become spaces")
     return joined
+
+
+def layout_fits(acting) -> bool:
+    """Whether the app *acting* (focused_window.acts_as) takes the line breaks
+    Lists and paragraphs puts in, typed as Shift+Enter, whatever "Plain text"
+    is set to: not a terminal, which may take it for Enter, a code editor,
+    with a terminal of its own, or a spreadsheet, which ends the cell. Never
+    where the desktop can't name the window: the accessibility bus is sure
+    only of a terminal, and one it can't see (kitty, Alacritty) leaves
+    another app's stale "not one". Those breaks weren't said, so not knowing
+    types none."""
+    return acting is not None and not (app_kind(acting) or is_spreadsheet(acting))
 
 
 def determine_injection_method(injection_mode: str) -> tuple[str, str]:
@@ -100,15 +113,22 @@ def plan_line_breaks(text: str, one_paste: bool) -> list[str]:
 
 
 def inject_text(text: str, injection_mode: str, one_block: bool = False, into=None,
-                message=None) -> str:
+                message=None, unlaid: str = "") -> str:
     """Insert *text* into the active app (deliver_text), then remember the
     window it landed in, for undo, "fix that word" and select and move.
     *into*, a look taken earlier, is the only window it may go into: "moved"
     when another has the focus by the time it would. Words of *message*
     (recording_state.Message) are added to it, with where they went, for an
-    automatic Enter or a key said after them (_note_where_it_went).
+    automatic Enter or a key said after them (_note_where_it_went). *unlaid*,
+    the words before Lists and paragraphs laid them out, goes in instead
+    where the layout doesn't fit.
     """
     before = focused_window.destination()
+    if unlaid and not layout_fits(focused_window.acts_as(before.wm_class)):
+        # The window deliver_text takes changed since the layout was asked
+        # for, while the AI worked or as the words came here.
+        logger.info("Lists and paragraphs: not for this window, typed as said")
+        text = unlaid
     if message is not None and before.password:
         message.password_seen = True    # the full check found it, whatever comes of the words
     sends_before, landed = keyboard_output.this_thread.sends, None

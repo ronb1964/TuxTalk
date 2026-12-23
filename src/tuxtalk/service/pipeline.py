@@ -58,7 +58,7 @@ from tuxtalk.engines.language_limit import chosen_languages, heard_in, possible_
 from tuxtalk.logger import error_without_words, setup_logger, words_hidden_if
 from tuxtalk.text.normalize import (LINE_BREAK, french_typography, plain_for_app,
                                     without_french_spaces)
-from tuxtalk.desktop.window_classes import app_kind, is_spreadsheet
+from tuxtalk.desktop.window_classes import app_kind
 
 logger = setup_logger(__name__)
 
@@ -721,11 +721,13 @@ def _laid_out(words: Words, job: Job) -> Words:
     """A whole dictation's lists and paragraphs laid out (TuxTalk Labs,
     ai/layout.py). Not with Type at pause on, whose earlier phrases are on
     screen already, nor with a snippet in quotes, which goes in exactly as
-    written, nor where a line break doesn't fit (_line_breaks_fit)."""
+    written, nor where a line break doesn't fit (delivery.layout_fits): the
+    window is asked again as the words go in."""
     ai = live.ai_engine
     if (not live.lists_and_paragraphs or ai is None
             or job.chunk_role is not None or live.chunk_pause_seconds
-            or dictation_text.has_quoted_snippet(words.raw, live) or not _line_breaks_fit()):
+            or dictation_text.has_quoted_snippet(words.raw, live)
+            or not delivery.layout_fits(focused_window.acts_as(focused_window.window_class()))):
         return words
     result = layout.laid_out(words.text, ai)
     if result is None:
@@ -733,19 +735,7 @@ def _laid_out(words: Words, job: Job) -> Words:
     if dictation_text.marks_language(live, job.heard) == "fr":
         result = french_typography(result)  # the colon before a list
     logger.info("Lists and paragraphs laid out")
-    return words._replace(text=result, laid_out=True)
-
-
-def _line_breaks_fit() -> bool:
-    """Whether the focused app takes the layout's line breaks, typed as
-    Shift+Enter, whatever "Plain text" is set to: not a terminal, which may
-    take it for Enter, a code editor, with a terminal of its own, or a
-    spreadsheet, which ends the cell. Never where the desktop can't name the
-    window: the accessibility bus is sure only of a terminal, and one it
-    can't see (kitty, Alacritty) leaves another app's stale "not one". The
-    layout's breaks weren't said, so not knowing types none."""
-    acting = focused_window.acts_as(focused_window.window_class())
-    return acting is not None and not (app_kind(acting) or is_spreadsheet(acting))
+    return words._replace(text=result, unlaid=words.text)
 
 
 def _plain_kind() -> str:
@@ -864,11 +854,6 @@ def _deliver(words: Words, audio_f32, job: Job) -> str:
     lands in the wrong window or fails outright."""
     send_countdown.type_owed_space(before=words.text)
     text = words.text
-    if words.laid_out and not _line_breaks_fit():
-        # The window changed while the AI worked, to one a break nobody
-        # said may not go into.
-        logger.info("Lists and paragraphs: the window changed, typed without the layout")
-        text = delivery.without_line_breaks(text)
     chunked = job.chunk_role is not None
     said_before = last_dictation.remember_said(text, chunked, job.message, words.taken_back)
     try:
@@ -877,7 +862,8 @@ def _deliver(words: Words, audio_f32, job: Job) -> str:
         # (_still_wanted).
         with keyboard_output.until_cancelled(None if words.taken_back else job.message):
             _join_said_mark(text, job)
-            outcome = delivery.inject_text(text, job.injection_mode, message=job.message)
+            outcome = delivery.inject_text(text, job.injection_mode, message=job.message,
+                                           unlaid=words.unlaid)
     except Exception as e:
         # The transcription worked; only getting it into the window
         # didn't, so this is reported as undelivered, not as a

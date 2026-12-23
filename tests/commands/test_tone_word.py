@@ -133,7 +133,7 @@ def dictate(monkeypatch):
     monkeypatch.setattr(focused_window, "look", lambda: ("brave-browser", None))
     monkeypatch.setattr(notices, "edit_problem", lambda kind, beeps: events.append(kind))
     monkeypatch.setattr(delivery, "inject_text",
-                        lambda text, mode, message=None: events.append(("typed", text)) or "ok")
+                        lambda text, mode, message=None, **_: events.append(("typed", text)) or "ok")
     monkeypatch.setattr(delivery, "press_key_now",
                         lambda key, why, claim=None: events.append(("pressed", key)))
     monkeypatch.setattr(voice_edit, "edit_last_dictation",
@@ -392,7 +392,7 @@ def test_a_rewrite_refused_as_it_was_typed_takes_the_words_as_said_out_again(dic
                         lambda text, replaces=None: kept.append(text) or added.append(text))
     monkeypatch.setattr(history, "forget",
                         lambda text, put_back="": kept.remove(text) if text in kept else None)
-    monkeypatch.setattr(delivery, "inject_text", lambda text, mode, message=None: "password_field")
+    monkeypatch.setattr(delivery, "inject_text", lambda text, mode, message=None, **_: "password_field")
     dictate("tell him the van is ready, make that formal",
             _FakeAI("Please inform him the van is ready."))
     assert added[0] == "tell him the van is ready" and kept == []

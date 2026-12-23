@@ -10,7 +10,7 @@ from tuxtalk.ai import server as ai_server
 from tuxtalk.ai.layout import ITEM, SAME
 from tuxtalk.config import Settings
 from tuxtalk.desktop import focused_window
-from tuxtalk.service import live_settings as live
+from tuxtalk.service import delivery, live_settings as live
 from tuxtalk.text.normalize import LINE_BREAK
 
 SAID = "Things for tomorrow. First, call the inspector. Second, order the plywood."
@@ -100,7 +100,7 @@ def test_in_a_terminal_code_editor_or_spreadsheet_the_words_are_typed_as_said(de
 @pytest.mark.parametrize("terminal", [True, False, None])
 def test_where_the_desktop_cant_name_the_window_nothing_is_laid_out(desktop, monkeypatch,
                                                                     terminal):
-    """GNOME without the extension names no window. A terminal
+    """GNOME on Wayland without the extension names no window. A terminal
     may take the Shift+Enter of a line break nobody said for Enter, and run
     the line; the accessibility bus is sure only of a terminal it can see,
     and with kitty in front another app's stale answer says "not one"."""
@@ -111,21 +111,29 @@ def test_where_the_desktop_cant_name_the_window_nothing_is_laid_out(desktop, mon
 
 
 @pytest.mark.parametrize("app", [None, "code", "libreoffice-calc"])
-def test_a_window_changed_while_the_ai_works_gets_the_words_without_the_layout(
-        desktop, monkeypatch, app):
-    """The layout was made for a browser; by the time the AI answers, a
-    window that can't be named (a terminal the bus can't see, answering
-    "not one"), a code editor or a spreadsheet has the keys."""
+@pytest.mark.parametrize("when", ["while the AI works", "as the words go in"])
+def test_a_window_changed_after_the_layout_was_asked_for_gets_the_words_as_said(
+        desktop, monkeypatch, app, when):
+    """The layout was made for a browser; by the time it's typed, a window
+    that can't be named (a terminal the bus can't see, answering "not
+    one"), a code editor or a spreadsheet has the keys."""
     monkeypatch.setattr(focused_window, "unknown_is_terminal", lambda: False)
-    answer = desktop["ai"].layout_labels
+    if when == "while the AI works":
+        answer = desktop["ai"].layout_labels
 
-    def switch_while_working(pieces):
-        desktop["class"] = app
-        return answer(pieces)
+        def switch(pieces):
+            desktop["class"] = app
+            return answer(pieces)
+        monkeypatch.setattr(desktop["ai"], "layout_labels", switch)
+    else:
+        inject = delivery.inject_text
 
-    monkeypatch.setattr(desktop["ai"], "layout_labels", switch_while_working)
+        def switch(*args, **kwargs):
+            desktop["class"] = app
+            return inject(*args, **kwargs)
+        monkeypatch.setattr(delivery, "inject_text", switch)
     dictate(monkeypatch, SAID)
-    assert typed(desktop) == "Things for tomorrow: 1. Call the inspector. 2. Order the plywood. "
+    assert typed(desktop) == SAID + " "
 
 
 def test_a_dictation_with_a_quoted_snippet_is_typed_as_written(desktop, monkeypatch):
