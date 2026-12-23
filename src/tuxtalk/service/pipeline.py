@@ -741,9 +741,12 @@ def _line_breaks_fit() -> bool:
     Shift+Enter, whatever "Plain text" is set to: not a terminal, which may
     take it for Enter, a code editor, with a terminal of its own, or a
     spreadsheet, which ends the cell. Where the desktop can't name the
-    window, only a terminal the accessibility bus is sure of is told apart."""
+    window, only when the accessibility bus answers that it isn't a
+    terminal: the layout's breaks weren't said, so not knowing types none."""
     acting = focused_window.acts_as(focused_window.window_class())
-    return not (app_kind(acting) or is_spreadsheet(acting) or focused_window.is_terminal(acting))
+    if acting is None:
+        return focused_window.unknown_is_terminal() is False
+    return not (app_kind(acting) or is_spreadsheet(acting))
 
 
 def _plain_kind() -> str:

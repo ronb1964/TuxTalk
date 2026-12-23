@@ -97,16 +97,22 @@ def test_in_a_terminal_code_editor_or_spreadsheet_the_words_are_typed_as_said(de
     assert desktop["ai"].asked == []
 
 
-def test_where_the_desktop_cant_name_the_window_a_known_terminal_is_left_alone(desktop,
-                                                                               monkeypatch):
-    """GNOME without the extension and COSMIC name no window; the
-    accessibility bus may still know it's a terminal."""
+@pytest.mark.parametrize("terminal", [True, None])
+def test_where_the_desktop_cant_name_the_window_it_must_know_it_isnt_a_terminal(
+        desktop, monkeypatch, terminal):
+    """GNOME without the extension and COSMIC name no window. A terminal
+    the accessibility bus can't see may take the Shift+Enter of a line
+    break nobody said for Enter, and run the line."""
     desktop["class"] = None
-    monkeypatch.setattr(focused_window, "unknown_is_terminal", lambda: True)
+    monkeypatch.setattr(focused_window, "unknown_is_terminal", lambda: terminal)
     dictate(monkeypatch, SAID)
     assert desktop["ai"].asked == []
-    monkeypatch.setattr(focused_window, "unknown_is_terminal", lambda: None)
-    desktop["typed"].clear()
+
+
+def test_where_the_desktop_cant_name_another_app_the_words_are_laid_out(desktop,
+                                                                         monkeypatch):
+    desktop["class"] = None
+    monkeypatch.setattr(focused_window, "unknown_is_terminal", lambda: False)
     dictate(monkeypatch, SAID)
     assert typed(desktop) == LAID_OUT
 
