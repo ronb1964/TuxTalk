@@ -1096,8 +1096,8 @@ msgid "Clicking by Name"
 msgstr "Щелчок по названию"
 
 #: commands/reference.py
-msgid "presses the button, link, tab or menu item called that in the window you're in"
-msgstr "нажимает кнопку, ссылку, вкладку или пункт меню с этим названием в окне, где вы находитесь"
+msgid "presses the button, link, tab, menu item, list entry, file or folder called that in the window you're in"
+msgstr "нажимает кнопку, ссылку, вкладку, пункт меню, строку списка, файл или папку с этим названием в окне, где вы находитесь"
 
 #: commands/reference.py
 msgid "puts a number beside everything that can be clicked"

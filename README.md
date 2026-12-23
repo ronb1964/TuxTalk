@@ -380,7 +380,7 @@ your home folder:
 
 ```bash
 rm -f ~/AppImages/TuxTalk.AppImage ~/AppImages/TalkType.AppImage
-rm -f ~/.config/autostart/tuxtalk.desktop ~/.local/share/applications/tuxtalk.desktop
+rm -f "${XDG_CONFIG_HOME:-$HOME/.config}/autostart/tuxtalk.desktop" ~/.local/share/applications/tuxtalk.desktop
 rm -f ~/.local/share/icons/hicolor/*/apps/tuxtalk.png
 rm -rf ~/.local/share/TuxTalk ~/.config/tuxtalk
 rm -rf ~/.cache/huggingface/hub/models--Systran--faster-whisper-* ~/.cache/huggingface/hub/models--istupakov--parakeet-tdt-0.6b-v3-onnx ~/.cache/huggingface/hub/models--ggml-org--parakeet-GGUF ~/.cache/huggingface/hub/models--ggerganov--whisper.cpp ~/.cache/huggingface/hub/models--Qwen--Qwen2.5-1.5B-Instruct-GGUF ~/.cache/huggingface/hub/models--unsloth--Qwen3.5-4B-GGUF
@@ -448,8 +448,8 @@ Want your own shortcut, or a script? Run `tuxtalk --toggle` (or `--start`, `--st
 - **Voice commands in Spanish, a first try.** Set Voice commands in to Español (first try) and say "coma", "punto", "dos puntos", "abre interrogación" … "cierra interrogación", "nueva línea", "punto y aparte" or "pulsa intro". It covers most punctuation, line breaks, Enter and Tab only, and it was written without a Spanish speaker yet, so if a word sounds wrong, say so in [Discussion #60](https://github.com/ronb1964/TuxTalk/discussions/60).
 - **Voice commands in French, a first try.** Set Voice commands in to Français (first try) and say "virgule", "point d'interrogation", "à la ligne", "ouvrez les guillemets" … "fermez les guillemets" or "appuie sur entrée", with French spacing before ; : ! and ?. It's from a French speaker's list and covers punctuation, line breaks, Enter and Tab only; if a word sounds wrong, say so in [Discussion #75](https://github.com/ronb1964/TuxTalk/discussions/75).
 - **Voice commands in Italian, Portuguese, Bulgarian and Russian, first tries.** Set Voice commands in to your language, marked (first try), and say its words for most punctuation, line breaks, Enter and Tab: "virgola", "a capo" or "premi invio" in Italian, "vírgula", "nova linha" or "aperte enter" in Brazilian Portuguese, "запетая", "нов ред" or "натисни ентър" in Bulgarian, "запятая", "новая строка" or "нажми ввод" in Russian. They were written without a speaker of each yet, so if a word sounds wrong, say so in [Discussions](https://github.com/ronb1964/TuxTalk/discussions).
-- **Windows in seven languages.** TuxTalk follows your desktop's language: the menu, Preferences, every window and message, the Voice Commands list and Help, in French, German, Spanish, Italian, Portuguese, Bulgarian and Russian. A text with no translation yet shows in English, and the newest four are first tries that welcome corrections.
-- **Email and web addresses.** "john at gmail dot com" types john@gmail.com, and "github dot com" types github.com. Said on its own, an address gets no period after it. Only the word right before "at" is the name; say the marks in a longer one: "john dot doe at gmail dot com" types john.doe@gmail.com, and "underscore" and "no space" work the same way ("john no space doe" is johndoe).
+- **Windows in seven languages.** TuxTalk follows your desktop's language: the menu, Preferences, every window and message, the Voice Commands list and Help, in French, German, Spanish, Italian, Portuguese, Bulgarian and Russian. A text with no translation yet shows in English, and the newest four are first tries that welcome corrections. In German, keys go by the names German keyboards print, like Strg rechts and Umschalt.
+- **Email and web addresses.** "john at gmail dot com" types john@gmail.com, and "github dot com" types github.com. "slash" in an address types a slash ("github dot com slash ronb1964"), and "localhost colon 8080" types localhost:8080. Said on its own, an address gets no period after it. Only the word right before "at" is the name; say the marks in a longer one: "john dot doe at gmail dot com" types john.doe@gmail.com, and "underscore" and "no space" work the same way ("john no space doe" is johndoe).
 - **Numbers as digits, if you want them.** 25 instead of twenty-five, and 7:30 and 15th too. Works in English and seven other languages.
 - **Fits the sentence at the cursor.** Dictating into the middle of a sentence carries it on, with no capital (except a name's, or a German noun's) and the right spaces, where the app says what's around the cursor: GTK apps (on GNOME with the TuxTalk extension), KDE apps, Firefox, Chrome and apps built on Chrome once you let TuxTalk turn on the desktop's accessibility.
 - **Plain text in terminals.** No capital at the start and no period at the end when you dictate a command.
@@ -459,7 +459,7 @@ Want your own shortcut, or a script? Run `tuxtalk --toggle` (or `--start`, `--st
 - **Open apps by voice (Labs).** "open Firefox", "open the browser", "open email". If it's already open it comes to the front, except on COSMIC, and on GNOME without TuxTalk's extension, where it starts again. A script of your own opens too once it has a menu entry (Help → Writing says how).
 - **Windows, tabs and pages by voice (Labs).** "snap left", "switch to Firefox", "close window", "new tab", "go back a page", "scroll down 5", "go to youtube.com" or "web search cheap tires". On Hyprland and Sway there's no minimizing, snapping or show desktop, and "maximize window" is full screen on Sway; COSMIC can't do the window commands yet and says so.
 - **The rest of your desktop by voice (Labs).** "show desktop", "switch to desktop two", "volume down", "pause music", "lock screen", "take a screenshot". Forget one and "what can I say" brings up the list.
-- **Click what you see (Labs).** "click Save" presses the button, link, tab or menu item called that, in KDE and GNOME apps, Firefox and Chrome, once TuxTalk has turned on the desktop's accessibility (on GNOME, with TuxTalk's GNOME extension on too). "show numbers" numbers everything that can be clicked, and you say the number. In German, "klick auf Speichern" and "Nummern anzeigen".
+- **Click what you see (Labs).** "click Save" presses the button, link, tab, menu item, list entry, file or folder called that, in KDE and GNOME apps, Firefox and Chrome, once TuxTalk has turned on the desktop's accessibility (on GNOME, with TuxTalk's GNOME extension on too). "show numbers" numbers everything that can be clicked, and you say the number. In Dolphin on Plasma 5, as on Kubuntu 24.04, "click" and a folder's or file's name opens it. In German, "klick auf Speichern" and "Nummern anzeigen".
 - **Mouse by voice (Labs).** "mouse grid", a number or two, then "click". On KDE, GNOME and Cinnamon the desktop zooms in on the part you picked, and "left 3" or "up two" nudges the click a few pixels.
 - **Snippets.** Make a phrase type anything you want, like "my email" for your address.
 - **Your Words.** The names and terms you use, spelled your way.
@@ -719,6 +719,9 @@ windows, so TuxTalk needs a little help to notice F8.
 - On a system without systemd it puts you in the `input` group instead. Then
   restart the computer (logging out often isn't enough) and check with
   `groups`
+- System check also names a keyboard TuxTalk isn't allowed to open, like
+  the one Steam presses a Steam Deck's back buttons through, and offers the
+  hotkey helper where the helper may read it
 
 ### Why is there a hotkey helper service?
 Older versions put you in the `input` group. That works, but the group lets

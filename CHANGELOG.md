@@ -48,9 +48,10 @@ before 0.15.0, so older entries use that name.
   comma". "Mot" and "sans tiret" keep working where Whisper leaves two
   spaces, and Help says "tiret bas" types an underscore in an address.
 
-- With Transcribe a File open, a language changed in Preferences no longer
-  makes the next file wait while the speech model loads again: the model
-  already loaded follows the new language.
+- With Transcribe a File open, a language changed in Preferences is
+  followed from the next file, in its alphabet, and no longer makes that
+  file wait while the speech model loads again: the model already loaded
+  follows the new language.
 
 - Preferences and the README give Parakeet's download as 668 MB, the size of
   its files, and the question after a CUDA download names the Whisper models
@@ -101,10 +102,6 @@ before 0.15.0, so older entries use that name.
 - When a model download fails, its window gives the real reason, such as a
   dropped connection, instead of blaming a file that model doesn't have,
   and its bar no longer runs ahead after a file that failed partway.
-
-- Transcribe a File, left open while you change your usual language,
-  now follows the new one with the next file instead of the old one's
-  alphabet.
 
 - On the setup screen, a screen reader names the language each Remove
   button takes away, instead of "Remove this language" for every one.

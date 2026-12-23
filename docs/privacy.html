@@ -72,7 +72,7 @@
       <div class="prose">
         <h2>The AI is optional</h2>
         <p>TuxTalk can use an AI model to fix it when you change your mind mid-sentence, like "three, no wait, four". It's off until you turn it on in Preferences, Text. Turning it on downloads the model once (about 2.8 GB, or 1.1 GB for the smaller one TuxTalk picks on a computer with little memory), and after that it runs on your computer like everything else. It only looks at sentences that have a correction phrase in them, and if its answer changes anything besides the correction, TuxTalk throws the answer out and types your words exactly as you said them.</p>
-        <p>Voice editing in TuxTalk Labs, including "edit that" and a tone at the end like "make that formal", uses the same local model, and it's off until you turn it on too.</p>
+        <p>Voice editing in TuxTalk Labs, including "edit that" and a tone at the end like "make that formal", uses the same local model, and it's off until you turn it on too. So does Lists and paragraphs in TuxTalk Labs, and with that one on, any dictation that counts its points or runs to several sentences goes to the model, still on your computer, to find where a list or a new paragraph goes. A short one doesn't.</p>
       </div>
 
       <div class="prose">
@@ -92,7 +92,7 @@
         <h2>When it does go online</h2>
         <p>None of these send anything you said. They're just downloads, or a check for a newer version.</p>
         <ul>
-          <li><strong>Speech models</strong> are downloaded the first time you use one: Parakeet from TuxTalk's own GitHub releases, Whisper from Hugging Face. The optional AI model comes from Hugging Face too.</li>
+          <li><strong>Speech models</strong> are downloaded the first time you use one: Parakeet from TuxTalk's own GitHub releases, Whisper from Hugging Face. The optional AI model comes from Hugging Face too. Installed from source, TuxTalk also downloads the voice detector (1.3 MB) from Silero's GitHub the first time it starts; the packages carry it built in.</li>
           <li><strong>The graphics card engine</strong> and the GNOME extension come from TuxTalk's own GitHub releases.</li>
           <li><strong>The NVIDIA graphics card option</strong>, if you pick it, downloads NVIDIA's libraries from PyPI.</li>
           <li><strong>Update check.</strong> Once a day when it starts, TuxTalk asks GitHub if there's a newer version. You can turn that off in Preferences, System, under "Check automatically when TuxTalk starts". If there's an update and you say yes, it downloads from GitHub too.</li>

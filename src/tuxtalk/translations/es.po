@@ -1093,8 +1093,8 @@ msgid "Clicking by Name"
 msgstr "Hacer clic por el nombre"
 
 #: commands/reference.py
-msgid "presses the button, link, tab or menu item called that in the window you're in"
-msgstr "pulsa el botón, enlace, pestaña o elemento de menú con ese nombre en la ventana en la que estás"
+msgid "presses the button, link, tab, menu item, list entry, file or folder called that in the window you're in"
+msgstr "pulsa el botón, enlace, pestaña, elemento de menú, entrada de lista, archivo o carpeta con ese nombre en la ventana en la que estás"
 
 #: commands/reference.py
 msgid "puts a number beside everything that can be clicked"

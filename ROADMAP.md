@@ -8,11 +8,10 @@ Things I'd like to add or fix, roughly grouped. Nothing here has a date on it. W
 
 From 0.25 on, each release gets one bigger feature, plus fixes and a few small things. This is the order I'm planning, and it can still change:
 
-German voice commands came in 0.25, the AI styles (the tone word) in 0.26, learning from your corrections with Spanish voice commands in 0.27, and clicking what you see by its name ("click Save", in TuxTalk Labs) in 0.28. 0.29 went to the basics: faster speech on the processor, fewer lost endings, window commands on more desktops, TuxTalk's windows and Help in French, German and Spanish, and French voice commands as a first try. Next:
+German voice commands came in 0.25, the AI styles (the tone word) in 0.26, learning from your corrections with Spanish voice commands in 0.27, and clicking what you see by its name ("click Save", in TuxTalk Labs) in 0.28. 0.29 went to the basics: faster speech on the processor, fewer lost endings, window commands on more desktops, TuxTalk's windows and Help in French, German and Spanish, and French voice commands as a first try. 0.30 brought lists and paragraphs in TuxTalk Labs, so a counted list comes out as a list and a long dictation gets paragraphs ([#73](https://github.com/ronb1964/TuxTalk/discussions/73)), three dots on the indicator while the AI works, and TuxTalk in Italian, Portuguese, Bulgarian and Russian with their voice commands as a first try. Next:
 
 1. A history you can search, kept on disk, only if you turn it on.
-2. Formatting mode, in TuxTalk Labs: the AI turns a spoken list into a list, drops repeated words and splits a long dictation into paragraphs, never in a terminal ([#73](https://github.com/ronb1964/TuxTalk/discussions/73)).
-3. Live text out of TuxTalk Labs.
+2. Live text out of TuxTalk Labs.
 
 Later: wake words. Say "Hey TuxTalk" (or "Okay Tux") and dictation starts with no key, with TuxTalk's own sound and background noise kept out (see Dictation). It's mostly built and worked well in testing, but it waited so 0.29 could go to the basics first.
 
@@ -51,7 +50,7 @@ big ways. Roughly in order:
 - [ ] "Make this bold" and the other formatting commands in plain text boxes too, as Markdown (`**word**` in a GitHub comment or a text editor). Today they press the app's own Ctrl+B, which only word processors have ([#52](https://github.com/ronb1964/TuxTalk/discussions/52)).
 - [ ] Keep both AI models on disk and switch between them, so trying the bigger one doesn't mean deleting the smaller one first ([#52](https://github.com/ronb1964/TuxTalk/discussions/52)), and delete either one, or both, from Preferences to free the space, with each one's size shown. Today turning the AI off leaves it on disk, and only Uninstall removes it.
 
-- [~] Voice commands in other languages ([#45](https://github.com/ronb1964/TuxTalk/discussions/45), [#46](https://github.com/ronb1964/TuxTalk/discussions/46)). German came in 0.25, with the command language as its own setting. Spanish came in 0.27 as a first try, written without a Spanish speaker yet; Discussion #60 asks for one to check the words. French came in 0.29 as a first try, next to TuxTalk's windows in French ([#75](https://github.com/ronb1964/TuxTalk/discussions/75)).
+- [~] Voice commands in other languages ([#45](https://github.com/ronb1964/TuxTalk/discussions/45), [#46](https://github.com/ronb1964/TuxTalk/discussions/46)). German came in 0.25, with the command language as its own setting. Spanish came in 0.27 as a first try, written without a Spanish speaker yet; Discussion #60 asks for one to check the words. French came in 0.29 as a first try, next to TuxTalk's windows in French ([#75](https://github.com/ronb1964/TuxTalk/discussions/75)), and Italian, Brazilian Portuguese, Bulgarian and Russian in 0.30, the same way.
 - [ ] Start and stop dictation with spoken words ("wake up", "go to sleep"), for people who can't press a key ([#45](https://github.com/ronb1964/TuxTalk/discussions/45)). The microphone would stay on, all on your own computer, so it has to never wake up from a TV or other voices and never miss you in noise. Off unless you turn it on, in TuxTalk Labs first.
 
 ## Audio
@@ -64,8 +63,7 @@ big ways. Roughly in order:
 
 ## Look and feel
 
-- [ ] An "AI is working" indicator while an AI edit or cleanup runs, like the recording one, so a wait isn't mistaken for nothing happening (Andy's idea on [#71](https://github.com/ronb1964/TuxTalk/issues/71)), in the release after 0.29.
-- [ ] One spacing pass over every window, in the release after 0.29, so they all feel alike. Andy found Preferences roomy ([#71](https://github.com/ronb1964/TuxTalk/issues/71), the Dictation tab); the pass covers every window, not just that one.
+- [~] One spacing pass over every window, so they all feel alike. Andy found Preferences roomy ([#71](https://github.com/ronb1964/TuxTalk/issues/71), the Dictation tab). Preferences, Help and Voice Commands got it in 0.30; first run, Your Stats, Recent Dictations, Fix a Word and the smaller windows are still to do.
 - [ ] A custom symbolic icon for the tray and panel.
 - [ ] Native Wayland positioning for the recording indicator (gtk-layer-shell). Today it uses XWayland to place itself.
 - [~] Voice Commands reference (Ctrl+Alt+V) with a way to try a command and see what it types. The reference is done, the try-it part isn't.
