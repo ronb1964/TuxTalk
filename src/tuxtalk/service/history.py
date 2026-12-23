@@ -342,6 +342,8 @@ def clear():
     gone = [True]
 
     def make():
+        """Under the lock: the list gone, the clear's time written, and the
+        recordings kept to be heard again dropped."""
         _came_back.clear()      # in this process; the tray's clear is let go of later
         try:
             os.remove(history_path())

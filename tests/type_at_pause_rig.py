@@ -57,6 +57,18 @@ def speech(seconds, level=1800.0, noise_level=60.0, sr=SR):
     return np.clip(reading + rng.normal(0, noise_level, n), -32768, 32767).astype(np.int16)
 
 
+def run_pauses(audio, pause=0.8, sr=SR, block=BLOCK):
+    """Feed audio to a PauseDetector in blocks; return (times in s at which a
+    boundary fired, the detector)."""
+    from tuxtalk.audio.chunking import PauseDetector
+    det = PauseDetector(pause, sr)
+    fired = []
+    for i in range(0, len(audio), block):
+        if det.feed(audio[i:i + block].tobytes()):
+            fired.append((i + block) / sr)
+    return fired, det
+
+
 def blocks(audio, block=BLOCK):
     for i in range(0, len(audio), block):
         yield audio[i:i + block]
