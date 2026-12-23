@@ -127,7 +127,7 @@ class TextTab(Tab):
                 size=model.download_size_text))
         # Only for someone using the AI: turned off, it'd be a download for nothing.
         from tuxtalk.ai import download as ai_download
-        ai_on = self.config.get("ai_corrections") or self.config.get("voice_editing")
+        ai_on = any(self.config.get(feature) for feature in ai_download.FEATURES)
         if ai_on and ai_download.chosen_model_waiting(self.config.get("ai_model", "auto")):
             self._build_chosen_model_offer(grid, row)
 
@@ -389,7 +389,7 @@ class TextTab(Tab):
         AI again on it (live_settings._apply_ai)."""
         from tuxtalk.ai import download as ai_download
         self.update_config("ai_model", combo.get_active_id())
-        ai_on = self.config.get("ai_corrections") or self.config.get("voice_editing")
+        ai_on = any(self.config.get(feature) for feature in ai_download.FEATURES)
         if not ai_on or not ai_download.chosen_model_waiting(self.config["ai_model"]):
             return
         model = ai_model(self.config)

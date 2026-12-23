@@ -383,7 +383,7 @@ def _offer_chosen_ai_model_once(restart_service):
     cfg = config.load_config()
     choice = ai_download.chosen(cfg.ai_model)
     marker = os.path.join(os.path.dirname(config.CONFIG_PATH), ai_download.OFFERED_FILES[choice])
-    if (os.path.exists(marker) or not (cfg.ai_corrections or cfg.voice_editing)
+    if (os.path.exists(marker) or not any(getattr(cfg, f) for f in ai_download.FEATURES)
             or not ai_download.chosen_model_waiting(cfg.ai_model)):
         return
     model = ai_download.MODELS[choice]

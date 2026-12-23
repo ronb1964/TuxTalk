@@ -53,6 +53,10 @@ class AiModel:
         return _size_text(self.size_mb + LLAMA_SIZE_MB)
 
 
+# The settings of the features that run on the AI: while any is on, the AI
+# is wanted, downloaded and running.
+FEATURES = ("ai_corrections", "voice_editing")
+
 LARGE, SMALL = "large", "small"
 # Asked to change a sentence's tone, the small model changed what about 8 in
 # 100 meant ("I was under a van" became "under the influence"); the large one
