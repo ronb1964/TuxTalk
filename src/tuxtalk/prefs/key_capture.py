@@ -149,14 +149,15 @@ def ask(parent, role: str, other: str, config) -> str | None:
             picked[0], about_combos()["held_back"])) or ""
         note.set_text(said)
         use.set_sensitive(why is None)
-        if why is None:
-            use.grab_focus()            # Enter takes the key, as it looks it should
         # GTK3 has no live region: the key and the answer go on both buttons'
         # descriptions, read with whichever has the focus (Use This Key is
-        # greyed out after a refusal, so Cancel may be the one).
+        # greyed out after a refusal, so Cancel may be the one). Set before
+        # the focus moves, so the new description is the one read.
         for button in (use, cancel):
             button.get_accessible().set_description(
                 f"{dictation_keys.picked_name(picked[0])}. {said}".strip())
+        if why is None:
+            use.grab_focus()            # Enter takes the key, as it looks it should
         return True                     # the key is only being picked
     dialog.connect("key-press-event", on_key)
     dialog.show_all()
