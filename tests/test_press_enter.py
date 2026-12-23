@@ -852,6 +852,38 @@ def test_switching_in_the_last_second_says_not_sent(countdown, monkeypatch):
     assert pressed == [] and labels[-1] == send_countdown.SWITCHED_WINDOW_NOTICE
 
 
+DOLPHIN = ("org.kde.dolphin", ("tray", "{d01f}"))
+
+
+@pytest.mark.parametrize("panel, notice", [
+    (None, send_countdown.UNKNOWN_WINDOW_NOTICE),       # the bus can't tell
+    (True, send_countdown.SWITCHED_WINDOW_NOTICE),      # clicked into it meanwhile
+])
+def test_no_automatic_enter_where_dolphins_terminal_panel_may_have_the_focus(
+        countdown, monkeypatch, panel, notice):
+    """Dolphin's terminal panel is Konsole inside Dolphin's window, with
+    Dolphin's class: an Enter there runs the words as a command."""
+    pressed, labels = countdown
+    monkeypatch.setattr(focused_window, "look", lambda: DOLPHIN)
+    answers = iter([False, False])      # the send decided with the focus in the files
+    monkeypatch.setattr("tuxtalk.desktop.atspi_helper.focused_is_terminal",
+                        lambda **k: next(answers, panel))
+    start_send("test")
+    sends()[0].fire()
+    assert pressed == [] and labels[-1] == notice
+
+
+def test_no_automatic_enter_into_a_window_the_desktop_names_without_its_app(countdown,
+                                                                           monkeypatch):
+    """An X11 window with no class, say: its id says it's the same window,
+    but not whether it's a terminal."""
+    pressed, labels = countdown
+    monkeypatch.setattr(focused_window, "look", lambda: (None, ("compositor", 7)))
+    monkeypatch.setattr(focused_window, "unknown_is_terminal", lambda: True)
+    start_send("test")
+    assert pressed == [] and labels[-1] == send_countdown.UNKNOWN_WINDOW_NOTICE
+
+
 def test_no_automatic_send_in_a_text_editor(monkeypatch):
     """Without this, in KWrite every dictation ended with a new line."""
     monkeypatch.setattr(live, "press_enter_after", True)

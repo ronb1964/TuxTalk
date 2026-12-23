@@ -186,7 +186,15 @@ def _why_not(sent_to, now, spoken: bool = False) -> str | None:
     same = focused_window.same_window(sent_to, now)
     if same is False:
         return "switched"
-    return "unknown_window" if same is None and not spoken else None
+    if spoken:
+        return None
+    # An automatic Enter goes only where the app is known, and not into a
+    # terminal panel the focus moved to meanwhile (Kate's, Dolphin's), nor
+    # where the accessibility bus can't tell whether it has the focus.
+    panel = focused_window.in_terminal_panel(now.wm_class)
+    if same is None or now.wm_class is None or panel is None:
+        return "unknown_window"
+    return "switched" if panel else None
 
 
 def _claim(pending, spoken: bool = False):
