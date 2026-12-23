@@ -101,7 +101,6 @@ def dictation(monkeypatch):
     monkeypatch.setattr(dictation_text, "prepare_text", lambda raw, *a, **k: "Hello there. ")
     monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda title, body: notes.append(f"{title}\n{body}"))
     monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda enabled, *tone, **k: enabled and beeps.append(tone))
-    monkeypatch.setattr("tuxtalk.service.history.add_entry", lambda text, since=None: True)
     monkeypatch.setattr(live, "usage_stats", False, raising=False)
 
     def run(outcome, beeps_on=True, notify_on=False):
