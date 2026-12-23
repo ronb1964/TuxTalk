@@ -33,7 +33,8 @@ from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
 from tuxtalk.text.normalize import LINE_BREAK
 from tuxtalk.desktop.window_classes import (
-    KDE_EDITOR_CLASSES_LOWER, app_kind, is_desktop_shell, is_spreadsheet, tab_may_send)
+    KDE_EDITOR_CLASSES_LOWER, app_kind, has_terminal_panel, is_desktop_shell, is_spreadsheet,
+    tab_may_send)
 
 logger = setup_logger(__name__)
 
@@ -91,34 +92,46 @@ class _KeptTo:
     where another window may have the focus (focused_window.Held), or, for
     line breaks Lists and paragraphs put in (*breaks*), where the window
     doesn't take them (layout_fits); GaveUp("moved") for another window once
-    a check passed. The window is looked at once more after the password
-    field question (still). A check is asked again before a key held back
-    (a dictation key still down), and the focus may move meanwhile: keys
-    stop there too, as "moved", never typed again from the start."""
+    a check passed. *seen*: a look at the window as the delivery began,
+    held too where it tells the window (focused_window.Held.matches). The
+    window is looked at once more after the password field question
+    (still). A check is asked again before a key held back (a dictation key
+    still down), and the focus may move meanwhile: keys stop there too, as
+    "moved", never typed again from the start."""
 
-    def __init__(self, made_for, breaks: bool):
+    def __init__(self, made_for, breaks: bool, seen=None):
         self._held, self._breaks, self._passed = focused_window.Held(made_for), breaks, False
+        if seen is not None and focused_window.told_apart(seen):
+            self._held.matches(seen)
 
     def __call__(self) -> None:
-        now = self._look()
-        if self._held.matches(now) is False:
-            self._refuse("Fitted or laid out for another window than has the focus now")
+        now = focused_window.look(_LAYOUT_LOOK_S)
+        self._check(focused_window.look() if now[0] is None else now,
+                    "Fitted or laid out for another window than has the focus now")
+
+    def still(self) -> bool:
+        """After the password field question: the window must still be the
+        one held, and take the line breaks: a click into another window, or
+        into Kate's or Dolphin's terminal panel, while it was asked. One
+        quick look, with no second one to confirm a new source by: waiting
+        here would leave the password answer stale. True where the answer
+        took longer (a busy tray, the terminal panel asked again), so the
+        password field is asked once more (keyboard_output)."""
+        now = focused_window.look(_LAYOUT_LOOK_S)
+        waited = now[0] is None
+        if waited:
+            now = focused_window.look()
+        self._check(now, "The focus moved while the password field was asked about",
+                    confirm=False)
+        self._passed = True
+        return waited or self._breaks and has_terminal_panel(now[0])
+
+    def _check(self, now, why: str, confirm: bool = True) -> None:
+        if self._held.matches(now, confirm) is False:
+            self._refuse(why)
         if self._breaks and not layout_fits(now, self._held):
             logger.info("Laid out for a window that doesn't take its line breaks now")
             raise virtual_keyboard.GaveUp("layout")
-
-    def still(self) -> None:
-        """After the password field question, which can wait for the
-        accessibility bus: the window held must still have the focus. Then
-        the check has passed."""
-        if self._held.matches(self._look()) is False:
-            self._refuse("The focus moved while the password field was asked about")
-        self._passed = True
-
-    def _look(self):
-        """The focused window, asked of a busy tray for as long as it may take."""
-        now = focused_window.look(_LAYOUT_LOOK_S)
-        return focused_window.look() if now[0] is None else now
 
     def _refuse(self, why: str):
         logger.info(why)
@@ -191,7 +204,7 @@ def inject_text(text: str, injection_mode: str, one_block: bool = False, into=No
         # Checked again right before each line, line break and paste key,
         # after the waits for the paste (wl-copy) or a dictation key held
         # (keyboard_output.send_keys), and so is the password field.
-        kept = _KeptTo(fitted_for, laid_out) if fitted_for else None
+        kept = _KeptTo(fitted_for, laid_out, before[:2]) if fitted_for else None
         with (keyboard_output.delivering(into),
               keyboard_output.only_where(kept, still=kept and kept.still)):
             if into is not None:

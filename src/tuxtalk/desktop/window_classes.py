@@ -216,3 +216,8 @@ KDE_EDITOR_CLASSES_LOWER = frozenset({
 TERMINAL_PANEL_HOSTS_LOWER = frozenset({
     "org.kde.kate", "kate", "org.kde.kdevelop", "kdevelop", "org.kde.dolphin", "dolphin",
 })
+
+
+def has_terminal_panel(wm_class: str | None) -> bool:
+    """Whether *wm_class* is an app that may hold a terminal panel."""
+    return (wm_class or "").lower() in TERMINAL_PANEL_HOSTS_LOWER

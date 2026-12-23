@@ -41,7 +41,7 @@ from typing import NamedTuple
 from tuxtalk.desktop import compositor_focus
 from tuxtalk.dbus_names import DBUS_INTERFACE, DBUS_NAME, DBUS_PATH
 from tuxtalk.logger import setup_logger
-from tuxtalk.desktop.window_classes import TERMINAL_PANEL_HOSTS_LOWER, is_terminal_class
+from tuxtalk.desktop.window_classes import has_terminal_panel, is_terminal_class
 
 logger = setup_logger(__name__)
 
@@ -149,7 +149,7 @@ def in_terminal_panel(where, held=None) -> bool | None:
     asked, and a click into Konsole or another Dolphin meanwhile isn't it.
     With *held* (Held), the look after must be of that window where its ids
     tell: *where* may have lost its id for a moment."""
-    if (where[0] or "").lower() not in TERMINAL_PANEL_HOSTS_LOWER:
+    if not has_terminal_panel(where[0]):
         return False
     from tuxtalk.desktop import atspi_helper    # GLib, as in the questions below
     answer = atspi_helper.focused_is_terminal(focused_app=focused_app)
@@ -176,18 +176,21 @@ class Held:
     def __init__(self, where):
         self._looks = [where]
 
-    def matches(self, now) -> bool | None:
+    def matches(self, now, confirm: bool = True) -> bool | None:
         """Whether *now*, a look, is of the window held: False where a look
-        held tells another window, True where one tells this one, None where
+        held tells another window, or the window was held by its id and
+        *now* names only an app; True where one tells this one, None where
         none can (the app's name alone). A look naming it by a source not
-        held yet is held once a full look confirms it: one telling this
-        window by a held source's id (a tray that answered late), or, while
-        only the app is held, the same as *now*. Unconfirmed, or another
-        window by the second look, it's False: a list stops rather than go
-        on in a window that may be another. The first id from each source
-        counts."""
+        held yet is held once a full look confirms it (*confirm*): one
+        telling this window by a held source's id (a tray that answered
+        late), or, while only the app is held, the same as *now*.
+        Unconfirmed, or another window by the second look, it's False: a
+        list stops rather than go on in a window that may be another. The
+        first id from each source counts."""
         same = self._same(now)
-        if same is not None or not told_apart(now):
+        if same is None and not told_apart(now) and any(map(told_apart, self._looks)):
+            return False
+        if same is not None or not told_apart(now) or not confirm:
             return same
         confirming = look()
         same = self._same(confirming)

@@ -213,16 +213,16 @@ def test_a_list_goes_on_only_in_the_window_the_desktop_named_once_it_could(deskt
     assert keyboard.typed_keys() == [ecodes.KEY_LEFTSHIFT, ENTER] * 2
 
 
-def test_a_list_goes_on_only_in_the_window_it_was_made_for_though_its_name_was_lost(
-        desktop, monkeypatch, keyboard):
-    """Laid out for one browser window; as it went in the desktop told only
-    the app for a moment, then named another window of it: the rest of the
-    list stays out of that one. The break while only the app was known went
-    into it, as nothing said it was another window."""
+def test_a_list_stops_where_the_window_it_was_made_for_loses_its_name(desktop, monkeypatch,
+                                                                       keyboard):
+    """Laid out for one browser window; once its first line and break were
+    in, the desktop told only the app, as it may of another window of it,
+    then named another: the rest of the list stays out of both."""
     window, then = [("tray", "{1}")], iter([None, ("tray", "{2}")])
     monkeypatch.setattr(focused_window, "look",
                         lambda timeout=None: (desktop["class"], window[0]))
-    pasted(desktop, monkeypatch, lambda: window.__setitem__(0, next(then, window[0])))
+    pasted(desktop, monkeypatch,
+           lambda: desktop["typed"] and window.__setitem__(0, next(then, window[0])))
     dictate(monkeypatch, SAID)
     assert desktop["typed"] == ["Things for tomorrow:"]
     assert keyboard.typed_keys() == [ecodes.KEY_LEFTSHIFT, ENTER]
@@ -279,6 +279,70 @@ def test_a_click_into_another_window_during_the_password_question_stops_a_list(
     dictate(monkeypatch, SAID)
     assert desktop["typed"] == ["Things for tomorrow:"]
     assert keyboard.typed_keys() == []
+
+
+def test_a_click_into_a_password_field_while_a_busy_tray_is_waited_for_stops_a_list(
+        desktop, monkeypatch, keyboard):
+    """After the password field question the window is looked at once
+    more. Where the tray is too busy for the quick look, the full one is
+    waited for, and a click into a password field of the same window
+    meanwhile is caught: the field is asked about again."""
+    state = {"busy": False, "field": False}
+
+    def look(timeout=focused_window.TRAY_TIMEOUT_S):
+        if state["busy"] and timeout < focused_window.TRAY_TIMEOUT_S:
+            return None, None
+        state["field"] = state["busy"]      # clicked into while the tray was waited for
+        return desktop["class"], ("tray", "{1}")
+
+    def is_password(*_, **__):
+        state["busy"] = bool(desktop["typed"])
+        return state["field"]
+    monkeypatch.setattr(focused_window, "look", look)
+    monkeypatch.setattr(atspi_helper, "focused_is_password", is_password)
+    pasted(desktop, monkeypatch, readied=lambda: None)
+    dictate(monkeypatch, SAID)
+    assert desktop["typed"] == ["Things for tomorrow:"] and keyboard.typed_keys() == []
+
+
+def test_a_click_into_dolphins_terminal_panel_during_the_password_question_stops_a_list(
+        desktop, monkeypatch, keyboard):
+    """The terminal panel is asked about again after the password field
+    question: a click into it meanwhile, in the same Dolphin window, gets
+    no line break, which would run what's typed there."""
+    desktop["class"] = "org.kde.dolphin"
+    panel = []
+    monkeypatch.setattr(focused_window, "look",
+                        lambda timeout=None: (desktop["class"], ("tray", "{1}")))
+    monkeypatch.setattr(atspi_helper, "focused_is_terminal", lambda **_: bool(panel))
+
+    def is_password(*_, **__):
+        if desktop["typed"]:
+            panel.append(True)
+        return False
+    monkeypatch.setattr(atspi_helper, "focused_is_password", is_password)
+    pasted(desktop, monkeypatch, readied=lambda: None)
+    dictate(monkeypatch, SAID)
+    assert desktop["typed"] == ["Things for tomorrow:"] and keyboard.typed_keys() == []
+
+
+def test_a_list_goes_only_into_the_window_its_delivery_first_saw(desktop, monkeypatch,
+                                                                keyboard):
+    """The cursor was read where the desktop named only the browser; as the
+    delivery began it named the window, and as the clipboard was readied the
+    user clicked into another window of it: that one gets the words as
+    said, with no line breaks."""
+    window, inject = [None], delivery.inject_text
+
+    def begin(*args, **kwargs):
+        window[0] = ("tray", "{1}")
+        return inject(*args, **kwargs)
+    monkeypatch.setattr(delivery, "inject_text", begin)
+    monkeypatch.setattr(focused_window, "look",
+                        lambda timeout=None: (desktop["class"], window[0]))
+    pasted(desktop, monkeypatch, readied=lambda: window.__setitem__(0, ("tray", "{2}")))
+    dictate(monkeypatch, SAID)
+    assert typed(desktop) == SAID + " " and keyboard.typed_keys() == []
 
 
 def test_a_list_break_waits_for_the_panel_answer_about_its_own_window(desktop, monkeypatch,

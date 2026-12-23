@@ -162,7 +162,7 @@ def _delivery_claim(claim):
     if claim is None and this_thread.into is not None:
         claim = functools.partial(focused_window.claim_into, this_thread.into)
     if this_thread.only_where_still is not None:
-        claim = _first(this_thread.only_where_still, claim)
+        claim = _first(_still(this_thread.only_where_still, this_thread.no_password_field), claim)
     if this_thread.no_password_field:
         claim = _first(refuse_password_field, claim)
     if this_thread.only_where is not None:
@@ -179,6 +179,16 @@ def _first(check, claim):
         check()
         return claim() if claim is not None else lambda: None
     return claimed
+
+
+def _still(still, password: bool):
+    """*still*, the delivery's look after the password field question, as
+    a check; where it had to wait (*still*() says so), the password field
+    is asked again, as a click into one may have come meanwhile."""
+    def check():
+        if still() and password:
+            refuse_password_field()
+    return check
 
 
 def refuse_password_field() -> None:
@@ -299,7 +309,8 @@ def only_where(check, still=None):
     window, a layout's line breaks: delivery._KeptTo). None: no check.
     *still*(), where given, is asked after the password field question
     (refuse_password_field), which can wait for the accessibility bus: the
-    window *check* passed for must still have the focus."""
+    window *check* passed for must still have the focus. It returns True
+    where it waited itself, and the password field is asked once more."""
     return _on_this_thread(only_where=check, only_where_still=still)
 
 
