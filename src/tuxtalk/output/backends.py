@@ -139,12 +139,12 @@ class LibeiOutputBackend(OutputBackend):
         from gi.repository import Gio, GLib
         from . import portal_common as pc
 
+        bus = pc.session_bus()
         # Own GMainContext: the handshake runs on a worker thread, and two
         # threads may not iterate the same (default) context. The portal's
-        # async callbacks are then delivered on this private one.
+        # async callbacks are then delivered on this private one, made the
+        # thread's default only inside the try below, which undoes it.
         ctx = GLib.MainContext.new()
-        ctx.push_thread_default()
-        bus = pc.session_bus()
         loop = GLib.MainLoop.new(ctx, False)
         st = {"session": None, "fd": None}
         unsubscribes = []
@@ -223,6 +223,7 @@ class LibeiOutputBackend(OutputBackend):
         timeout = GLib.timeout_source_new_seconds(seconds)
         timeout.set_callback(lambda *_: (fail(-1), False)[1])
         timeout.attach(ctx)
+        ctx.push_thread_default()
         try:
             create_session()
             loop.run()

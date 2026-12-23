@@ -309,6 +309,23 @@ def test_an_error_inside_a_portal_answer_ends_the_handshake(monkeypatch):
     assert bus.subs == {}
 
 
+def test_no_session_bus_leaves_the_thread_as_it_was(monkeypatch):
+    """The handshake's private context is the thread's default only while it
+    runs: left behind, the next portal call on that thread would wait on a
+    context nothing runs."""
+    from gi.repository import GLib
+    from tuxtalk.output import portal_common as pc
+    from tuxtalk.output.backends import LibeiOutputBackend
+
+    def no_bus():
+        raise GLib.Error("Cannot autolaunch D-Bus without X11 $DISPLAY")
+    monkeypatch.setattr(pc, "session_bus", no_bus)
+    default_before = GLib.MainContext.get_thread_default()
+    with pytest.raises(GLib.Error):
+        LibeiOutputBackend()._run_handshake()
+    assert GLib.MainContext.get_thread_default() is default_before
+
+
 def test_a_portal_that_never_answers_times_out(monkeypatch):
     from gi.repository import GLib
     from tuxtalk.output import portal_common as pc
