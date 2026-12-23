@@ -79,6 +79,31 @@ def test_an_older_entry_moves_to_where_the_desktop_looks(moved_config):
     assert not old.exists()
 
 
+def test_an_older_entry_that_is_a_relative_link_moves_as_its_words(moved_config, tmp_path):
+    """A link's relative target names another file from the new folder:
+    the entry it points to is written there instead."""
+    old, looked_at = moved_config
+    target = tmp_path / "home/.config/launchers/tuxtalk.desktop"
+    target.parent.mkdir(parents=True)
+    old.rename(target)
+    old.symlink_to("../launchers/tuxtalk.desktop")
+    assert autostart.move_entry_to_config_home() is True
+    assert not looked_at.is_symlink()
+    assert looked_at.read_text() == "[Desktop Entry]\nExec=/usr/bin/tuxtalk\n"
+
+
+def test_a_move_cut_short_leaves_the_older_entry_to_try_again(moved_config, monkeypatch):
+    """A full disk, say: nothing half-written where the desktop looks, which
+    would stop the next start from moving the entry."""
+    old, looked_at = moved_config
+
+    def disk_full(*args, **kwargs):
+        raise OSError(28, "No space left on device")
+    monkeypatch.setattr(autostart.config, "write_text_atomic", disk_full)
+    assert autostart.move_entry_to_config_home() is False
+    assert not looked_at.exists() and old.exists()
+
+
 def test_an_entry_already_where_the_desktop_looks_is_kept(moved_config):
     old, looked_at = moved_config
     looked_at.parent.mkdir(parents=True)

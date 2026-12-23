@@ -16,7 +16,8 @@ import os
 import sys
 import glob
 import shutil
-import subprocess
+
+from tuxtalk import config
 
 from . import appimg, installation, source_install
 from tuxtalk.desktop import detect as desktop_detect
@@ -54,7 +55,6 @@ def get_launch_command(prefer_installed_appimage: bool = False) -> str | None:
     A path comes back quoted for the Exec line (desktop_exec_program): a
     home folder with a space would otherwise start nothing at login.
     """
-    from tuxtalk import config
     if config.DEV_MODE:
         root = checkout_root()
         run_dev = os.path.join(root, 'run-dev.sh')
@@ -80,15 +80,9 @@ def get_launch_command(prefer_installed_appimage: bool = False) -> str | None:
 
     # Non-standard packaged layout: PATH lookup, still preferring the wrapper.
     for cmd in ("tuxtalk", "talktype", "dictate-tray"):
-        try:
-            result = subprocess.run(['which', cmd], capture_output=True, text=True,
-                                    errors="replace", timeout=5)
-            if result.returncode == 0:
-                path = result.stdout.strip()
-                if os.path.isfile(path) and os.access(path, os.X_OK):
-                    return desktop_exec_program(path)
-        except (subprocess.TimeoutExpired, FileNotFoundError):
-            pass
+        path = shutil.which(cmd)
+        if path:
+            return desktop_exec_program(path)
 
     # Last resort — may lack the bundled environment.
     return f'{sys.executable} -m tuxtalk.tray'
@@ -157,7 +151,6 @@ def _autostart_desktop_path() -> str:
     """The autostart .desktop file for this build (dev or installed), in the
     folder the desktop starts programs from at login: ~/.config/autostart,
     unless XDG_CONFIG_HOME moves the config folder."""
-    from tuxtalk import config
     filename = "tuxtalk-dev.desktop" if config.DEV_MODE else "tuxtalk.desktop"
     return os.path.join(desktop_detect.config_home(), "autostart", filename)
 
@@ -192,8 +185,12 @@ def move_entry_to_config_home() -> bool:
     if os.path.lexists(new) or not os.path.isfile(old):
         return False
     try:
-        os.makedirs(os.path.dirname(new), exist_ok=True)
-        shutil.move(old, new)
+        # Its words rather than the file: a link's relative target means
+        # something else in the new folder, and a copy cut short must never
+        # stand there, where it would stop the next start from trying again.
+        with open(old, "rb") as f:
+            config.write_text_atomic(new, f.read(), keep_backup=False, mode=0o644)
+        os.remove(old)
     except OSError as e:
         logger.warning(f"Could not move the login entry to {new}: {e}")
         return False
@@ -280,7 +277,6 @@ def set_autostart(enable: bool, prefer_installed_appimage: bool = False,
     if os.environ.get("FLATPAK_ID"):
         return _set_autostart_flatpak(enable)
 
-    from tuxtalk import config
     desktop_file = _autostart_desktop_path()
     autostart_dir = os.path.dirname(desktop_file)
 
@@ -347,7 +343,6 @@ def refresh_autostart_comment() -> bool:
     """
     if os.environ.get("FLATPAK_ID"):
         return False
-    from tuxtalk import config
     path = _autostart_desktop_path()
     try:
         with open(path, encoding="utf-8") as f:
@@ -413,7 +408,6 @@ def repair_stale_appimage_autostart() -> bool:
     that isn't there (a deleted source venv), as
     desktop_launcher.repair_stale_launcher does for the menu. True if the
     entry was rewritten."""
-    from tuxtalk import config
     if installation.get_install_type() != "appimage":
         return False
     installed = appimg.installed_appimage_path()
@@ -440,7 +434,6 @@ def repair_source_autostart() -> bool:
     a venv since moved. An entry turned off, or one starting a program
     that's there (another install the user keeps), stays as it is. True if
     the entry was rewritten."""
-    from tuxtalk import config
     if config.DEV_MODE or installation.get_install_type(pkg_query=lambda: "package") != "source":
         return False
     lines = _enabled_entry()
