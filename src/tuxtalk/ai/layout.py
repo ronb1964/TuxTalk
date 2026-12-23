@@ -56,9 +56,10 @@ _EN_ORDINAL = "|".join(_EN_ORDINALS) + "|(?:first|second|third|fourth|fifth)ly"
 _DIGIT_ORDINAL = r"(?:10|[1-9])(?:st|nd|rd|th)"
 # Nouns an ordinal said without a comma describes rather than counts: "First
 # aid kit", "Second hand books", "Third party plugins", "3rd floor bedroom";
-# any plural ("First responders", "Second chances"), as a point's verb isn't
-# one, but for a few adverbs ("First always check"); and "is" and the like
-# ("First is the kitchen"), whose point would start with it.
+# a word ending in s as a plural does ("First responders", "Second chances"),
+# as a point's verb doesn't, but for a few adverbs ("First always check"),
+# which leaves a name ("First James speaks") uncounted too; and "is" and the
+# like ("First is the kitchen"), whose point would start with it.
 _ORDINAL_NOUNS = (r"aid|hand|party|class|floor|place|time|half|name|person|world|rate|base|"
                   r"round|grade|gear|degree|cousin|lady|mate|string|team|line|choice|draft|"
                   r"edition|quarter|season|year|month|week|day|hour|baby|wife|husband|nature|"
