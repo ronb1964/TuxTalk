@@ -89,7 +89,7 @@ def nothing_left_open(version):
             continue
         status = line.rstrip(" |").rsplit("|", 1)[-1]
         due = [_release(name) for name in
-               re.findall(r"(?:open|in progress),? \(?(\d+\.\d+(?:\.\d+)?)\b", status)]
+               re.findall(r"(?:open|in progress),? \(?(\d+\.\d+(?:\.\d+)?)\b", status, re.I)]
         if due and min(due) <= _release(version):
             late.append(f"{line.split('|')[1].strip()} ({'.'.join(map(str, min(due)))})")
     if not late:

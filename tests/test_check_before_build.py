@@ -91,9 +91,10 @@ def _rows(*statuses):
 
 def test_a_row_open_for_a_release_already_out_stops_the_build(module):
     module.files["CODE_HEALTH.md"] = _rows("done 0.28", "open, 0.25", "partly done; the rest open, 0.22",
-                                           "open, 0.30", "in progress, 0.29")
+                                           "open, 0.30", "in progress, 0.29",
+                                           "partly done. Open, 0.27: the rest")
     ok, said = module.nothing_left_open("0.29")
-    assert not ok and "2 (0.25), 3 (0.22), 5 (0.29)" in said and "ask Ron" in said
+    assert not ok and "2 (0.25), 3 (0.22), 5 (0.29), 6 (0.27)" in said and "ask Ron" in said
 
 
 def test_rows_for_later_releases_dont_stop_the_build(module):
