@@ -201,6 +201,7 @@ def test_moving_between_kates_editor_and_its_panel_is_seen_at_once(monkeypatch):
     ask goes by where the focus is now, not by an earlier answer."""
     in_panel = iter([False, True])
     monkeypatch.setattr(atspi_helper, "focused_is_terminal", lambda **_: next(in_panel))
+    monkeypatch.setattr(focused_window, "look", lambda timeout=None: ("org.kde.kate", None))
     assert focused_window.acts_as("org.kde.kate") == "org.kde.kate"
     assert focused_window.acts_as("org.kde.kate") == "org.kde.konsole"
 

@@ -143,7 +143,8 @@ def in_terminal_panel(wm_class) -> bool | None:
         return False
     from tuxtalk.desktop import atspi_helper    # GLib, as in the questions below
     answer = atspi_helper.focused_is_terminal(focused_app=focused_app)
-    return answer if (look()[0] or "").casefold() == wm_class.casefold() else None
+    now = look()[0]
+    return answer if now is not None and app_name(now) == app_name(wm_class) else None
 
 
 def focused_app():
