@@ -67,7 +67,8 @@ before 0.15.0, so older entries use that name.
   button takes away, instead of "Remove this language" for every one.
 
 - "literal" works before every punctuation and line-break word, brackets,
-  "em dash" and "soft break" included, and a mark or break talked about
+  "em dash" and "soft break" included (in German, "wörtlich Klammer auf"
+  too), and a mark or break talked about
   stays words: "close the open bracket first", "use an em dash there" and
   "add a line break" no longer type the mark.
 

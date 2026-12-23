@@ -38,6 +38,9 @@ PUNCTUATION_WORDS = (rf"komma|beistrich|punkt|{QUESTION}|{EXCLAIM}|"
                      rf"hochstrich|{HYPHEN}|gedankenstrich|{EM_DASH}|"
                      rf"{NEW_LINE}|{NEW_PARAGRAPH}|{QUOTES}|{ELLIPSIS}")
 _MARK_WORDS = rf"{PUNCTUATION_WORDS}|{_TAB}"
+# Brackets are held only after "wörtlich" and "das Wort": said after an
+# article they are still the bracket ("die Klammer auf, neu, Klammer zu").
+_BRACKETS = r"(?:eckige\s+|geschweifte\s+)?klammer\s+(?:auf|zu)"
 # "wörtlich" as the literal command: only where nobody says the everyday
 # "literally", at the start of the dictation or after a pause (the engine's
 # comma or full stop, a double space), a spoken line break or dash, or a
@@ -94,9 +97,9 @@ def _hold(m: re.Match) -> str:
 
 
 # The words of a held phrase that German writes small: the adjectives of
-# "neue Zeile", "neuen Absatz" and "weicher Zeilenumbruch", and the verb of
-# "Tab drücken".
-_SMALL = ("neue", "weiche", "drücken")
+# "neue Zeile", "neuen Absatz", "weicher Zeilenumbruch" and "eckige Klammer
+# auf", the verb of "Tab drücken", and a bracket's "auf" and "zu".
+_SMALL = ("neue", "weiche", "drücken", "eckige", "geschweifte", "auf", "zu")
 
 
 def give_back(held: str) -> str:
@@ -132,8 +135,8 @@ _PROTECT_PATTERNS = [
     # "wörtlich Komma": the word itself, without "wörtlich"; "das Wort Punkt"
     # keeps "das Wort", which is part of what was said. The engine writes a
     # pause after "wörtlich" as a comma, which is still the command.
-    re.compile(rf"{_LITERAL},?\s+()({_MARK_WORDS})\b", re.IGNORECASE),
-    re.compile(rf"(\b(?i:das\s+wort)\s+)({_MARK_WORDS})\b", re.IGNORECASE),
+    re.compile(rf"{_LITERAL},?\s+()({_MARK_WORDS}|{_BRACKETS})\b", re.IGNORECASE),
+    re.compile(rf"(\b(?i:das\s+wort)\s+)({_MARK_WORDS}|{_BRACKETS})\b", re.IGNORECASE),
     # "Komma-Fehler": a mark word starting a compound.
     re.compile(rf"(\b)({_MARK_WORDS})(?=-\w)", re.IGNORECASE),
     re.compile(rf"({_ARTICLE}|{_STRONG})({_MARK_WORDS})\b", re.IGNORECASE),

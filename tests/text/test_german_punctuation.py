@@ -383,6 +383,10 @@ def test_woertlich_mid_sentence_is_the_everyday_word(said, typed):
     # The engine's comma for a pause after it, as English "literal, comma".
     ("Schreib, wörtlich, Komma bitte", "Schreib, Komma bitte."),
     ("Schreib literal, Komma bitte", "Schreib Komma bitte."),
+    # Brackets too, as the Voice Commands list says.
+    ("Gut, wörtlich Klammer auf bitte", "Gut, Klammer auf bitte."),
+    ("wörtlich eckige Klammer zu", "Eckige Klammer zu."),
+    ("Das Wort geschweifte Klammer auf ist lang", "Das Wort geschweifte Klammer auf ist lang."),
 ])
 def test_woertlich_starting_or_after_a_pause_types_the_word(said, typed):
     assert normalize_text(said, lang="de") == typed
