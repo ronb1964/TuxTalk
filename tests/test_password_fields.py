@@ -329,9 +329,9 @@ def test_a_password_field_found_at_one_phrase_counts_for_the_next(desktop):
     into, then the focus moved on, and the next phrase was typed there."""
     message = rs.state.current.message
     desktop["password"] = True
-    assert pipeline._in_password(message)
+    assert message.in_password_field()
     desktop["password"] = False
-    assert pipeline._in_password(message)
+    assert message.in_password_field()
 
 
 def test_a_field_found_just_before_typing_counts_for_the_next_phrase(desktop, monkeypatch):

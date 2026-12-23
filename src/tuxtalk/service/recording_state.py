@@ -89,7 +89,7 @@ class Message:
     # in memory only.
     edges: tuple | None = field(default=None, repr=False)
     # It was said into a password field, as a full check found (the looks,
-    # live text's, the check before typing, pipeline._in_password; never a
+    # live text's, the check before typing, in_password_field; never a
     # quick one): a field left before its words are typed still gets
     # nothing, nor Recent Dictations its words. Never set back for the
     # recording's later phrases.
@@ -100,7 +100,7 @@ class Message:
         """Ask, beside the caller, whether the cursor is in a password field
         now: as the recording starts and as the engine starts on a phrase,
         so a field left while the user talks or the engine hears still
-        counts (pipeline._in_password)."""
+        counts (in_password_field)."""
         def look():
             if focused_window.is_password():
                 self.password_seen = True
@@ -113,6 +113,15 @@ class Message:
         looks still running have answered; those answered are let go."""
         while self.password_looks:
             self.password_looks.pop().join()
+        return self.password_seen
+
+    def in_password_field(self) -> bool:
+        """Whether a phrase of it is said into a password field: the one with
+        the focus as the recording or the engine started (look_for_password),
+        one live text found, or the one now, which then counts for its later
+        phrases too."""
+        if not self.password_known() and focused_window.is_password():
+            self.password_seen = True
         return self.password_seen
 
     def add(self, outcome: str, landed) -> None:

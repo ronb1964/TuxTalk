@@ -179,23 +179,13 @@ def _failed(error: Exception, job: Job, unheard) -> None:
         failed_dictations.ready_to_retry.clear()
 
 
-def _in_password(message: rs.Message) -> bool:
-    """Whether the phrase was said into a password field: the one with the
-    focus as the recording or the engine started (Message.look_for_password),
-    one live text found, or the one now, which then counts for its later
-    phrases too."""
-    if not message.password_known() and focused_window.is_password():
-        message.password_seen = True
-    return message.password_seen
-
-
 def _keep_failed(audio_f32, job: Job) -> bool:
     """Keep the audio the engine failed on to hear again (failed_dictations);
     whether it was. Not a cancelled recording's, nor one said into a password
     field the accessibility bus recognises: Recent Dictations keeps no words
-    said there, then or now (_in_password). Esc later on the recording
+    said there, then or now (Message.in_password_field). Esc later on the recording
     deletes it (Message.kept)."""
-    in_password = not job.message.cancelled and _in_password(job.message)
+    in_password = not job.message.cancelled and job.message.in_password_field()
     # Esc may come while the password check waits on the accessibility bus.
     if in_password or job.message.cancelled:
         return False
@@ -591,7 +581,7 @@ def _before_the_words(raw: str, audio_f32, job: Job):
     # people type the password by hand, then say it to log in, or move
     # between the boxes. A command that types nothing (a click, "open
     # Firefox") goes ahead: it may be how a voice user leaves the box.
-    in_password = _in_password(job.message)
+    in_password = job.message.in_password_field()
     if in_password and _refused_for_password(raw, key_only, job):
         return None, True
 
