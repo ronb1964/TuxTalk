@@ -73,3 +73,4 @@ class Words(NamedTuple):
     held_back: str          # the word ("and") the automatic Enter was held back on, or ""
     cut_off: str            # the word ("and") they were cut off on: what's said next carries on
     as_said: AsSaid | None = None   # the words before fitting or Lists and paragraphs changed them
+    erased_in: tuple | None = None  # the window taken_back went from: the only one they may go into

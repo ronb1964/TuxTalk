@@ -138,6 +138,11 @@ before 0.15.0, so older entries use that name.
   that window. Click into another as you let go, and it gets your words as
   you said them, capital and period included.
 
+- A correction after a pause ("meet at three", "no wait, four") or a mark
+  said on its own ("question mark") goes only into the window the text it
+  replaces was taken back from. Click into another meanwhile, and it isn't
+  typed there; Recent Dictations has it.
+
 - Software centers date 0.29.0 the day it came out, December 21, not the
   16th.
 

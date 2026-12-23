@@ -503,31 +503,33 @@ def _shows_last_dictation(around, where, cancelled):
     return around
 
 
-def _join_said_mark(text: str, job: Job) -> None:
+def _join_said_mark(text: str, job: Job):
     """A whole dictation that starts with a mark said on its own ("question
     mark", "comma and then he left") goes in place of the space and full
     stop that end the text before it: "Is it ready?", not "Is it ready. ?";
-    a full stop said, of a question or exclamation mark there too.
-    Only that text as the app reports it now, read again right before the
-    keys, so what was typed or clicked since counts; where the app doesn't
-    say (a terminal, an app without accessibility) or text is selected,
-    nothing is taken back. Inside the recording's Esc (_deliver): nothing
-    is erased once it's cancelled."""
+    a full stop said, of a question or exclamation mark there too. The
+    window they were taken back in (a look), the only one the mark may go
+    into; None where nothing was. Only that text as the app reports it
+    now, read again right before the keys, so what was typed or clicked
+    since counts; where the app doesn't say (a terminal, an app without
+    accessibility) or text is selected, nothing is taken back. Inside the
+    recording's Esc (_deliver): nothing is erased once it's cancelled."""
     if job.chunk_role is not None or not sentence_fit.starts_with_said_mark(text) \
             or job.message.cancelled:
-        return
+        return None
     where = focused_window.look()
     if app_kind(focused_window.acts_as(where[0])) == "terminal":
-        return      # its "text" is the prompt and what scrolled by
+        return None     # its "text" is the prompt and what scrolled by
     around = _shows_last_dictation(keyboard_output.text_around_cursor(
         lambda: job.message.cancelled), where, lambda: job.message.cancelled)
     if around is None or job.message.cancelled:
-        return
+        return None
     tail = sentence_fit.taken_by_mark(around[0], text[0])
     # With text selected, the first Backspace would delete the selection
     # instead: the mark replaces it as typing does.
     if tail and focused_window.has_selection() is False:
-        delivery.erase_typed(tail, "Fitting the mark", read_in=where)
+        return delivery.erase_typed(tail, "Fitting the mark", read_in=where)
+    return None
 
 
 def _still_wanted(words, job: Job) -> bool:
@@ -844,12 +846,12 @@ def _shape_text(raw: str, said: str, key, job: Job):
     if cut_off:
         # The engine may have put its own period after the "and".
         text = re.sub(r"\.(\s*)$", r"\1", text)
-    taken_back = ""
+    taken_back, erased_in = "", None
     if across:
         corrected = _correction_or_held_cue(text, job)
         if corrected is None:
             return None
-        text, taken_back = corrected
+        text, taken_back, erased_in = corrected
     if job.message.question_open and job.chunk_role is not None:
         job.message.question_open = False
         text = carry_question(text)
@@ -864,7 +866,7 @@ def _shape_text(raw: str, said: str, key, job: Job):
         core = text.rstrip(" ")
         space_left_off, text = text[len(core):], core
     return Words(text, raw, said, press, space_left_off, taken_back, held_mark, held_back,
-                 cut_off)
+                 cut_off, erased_in=erased_in)
 
 
 def _end_of_sentence(words: Words, audio_f32, job: Job) -> Words:
@@ -887,9 +889,10 @@ def _tell_done(text: str, job: Job) -> None:
 
 
 def _correction_or_held_cue(text: str, job: Job):
-    """(text, the phrase taken back) for a phrase that corrects the one
-    before the pause; None when it's only the cue ("No wait."), held for
-    the next phrase, which has the corrected value."""
+    """(text, the phrase taken back, the window it went from) for a phrase
+    that corrects the one before the pause (correct_across_pause); None
+    when it's only the cue ("No wait."), held for the next phrase, which
+    has the corrected value."""
     from tuxtalk.ai import cleanup as ai_cleanup
     if job.chunk_role == "middle" and ai_cleanup.is_bare_cue(text):
         job.message.held_cue = text.strip()
@@ -900,19 +903,19 @@ def _correction_or_held_cue(text: str, job: Job):
                                               um_is_a_word(job.languages))
 
 
-def _type_as_said(as_said: AsSaid, job: Job) -> tuple[str, str]:
+def _type_as_said(as_said: AsSaid, job: Job, into) -> tuple[str, str]:
     """Words refused where they were fitted or laid out (_deliver), typed as
     said, and how that went: fitted to the cursor while the window it was
     read in has the keys, up to their first (delivery.inject_text's
     *fitted_for*); as they are anywhere else, where the text read around
-    the cursor isn't the dictation's."""
+    the cursor isn't the dictation's. *into*: inject_text's."""
     if focused_window.same_window(as_said.made_for, focused_window.look()):
-        outcome = delivery.inject_text(as_said.fitted, job.injection_mode,
+        outcome = delivery.inject_text(as_said.fitted, job.injection_mode, into=into,
                                        message=job.message, fitted_for=as_said.made_for)
         if outcome != "layout":
             return as_said.fitted, outcome
     job.message.edges = None
-    return as_said.text, delivery.inject_text(as_said.text, job.injection_mode,
+    return as_said.text, delivery.inject_text(as_said.text, job.injection_mode, into=into,
                                               message=job.message)
 
 
@@ -931,9 +934,11 @@ def _deliver(words: Words, audio_f32, job: Job) -> str:
         # window. Not a correction that took the phrase before back
         # (_still_wanted).
         with keyboard_output.until_cancelled(None if words.taken_back else job.message):
-            _join_said_mark(text, job)
+            # What was taken back for them went from one window: they go only there.
+            into = words.erased_in or _join_said_mark(text, job)
             as_said = words.as_said
-            outcome = delivery.inject_text(text, job.injection_mode, message=job.message,
+            outcome = delivery.inject_text(text, job.injection_mode, into=into,
+                                           message=job.message,
                                            fitted_for=as_said and as_said.made_for,
                                            laid_out=bool(as_said) and text != as_said.fitted)
             if outcome == "layout":
@@ -943,7 +948,7 @@ def _deliver(words: Words, audio_f32, job: Job) -> str:
                 # tried (as said, should typing raise), or neither for a
                 # password field.
                 instead = as_said.text
-                text, outcome = _type_as_said(as_said, job)
+                text, outcome = _type_as_said(as_said, job, into)
                 instead = text
     except Exception as e:
         # The transcription worked; only getting it into the window

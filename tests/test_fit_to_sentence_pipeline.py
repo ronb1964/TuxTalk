@@ -9,7 +9,7 @@ from typing_rig import dictate, fake_desktop
 
 from tuxtalk.service import delivery, pipeline
 from tuxtalk.desktop import focused_window
-from tuxtalk.output import keyboard_output
+from tuxtalk.output import keyboard_output, backends as output_backends
 from tuxtalk.service import live_settings as live
 from tuxtalk.service import recording_state as rs
 from tuxtalk.text import cursor_language, word_cases
@@ -100,10 +100,10 @@ def test_a_correction_takes_the_fitted_start_of_the_phrase_it_replaces(monkeypat
     from tuxtalk.service import type_at_pause
     monkeypatch.setattr(rs.state, "last_inserted_text", " meet at three. ")
     monkeypatch.setattr(ai_cleanup, "fix_self_corrections", lambda text, engine, keep_um: "Meet at four.")
-    monkeypatch.setattr(delivery, "erase_typed", lambda text, what="": True)
+    monkeypatch.setattr(delivery, "erase_typed", lambda text, what="": ("gedit", None))
     message = types.SimpleNamespace(held_cue="", cancelled=False)
-    fixed, taken_back = type_at_pause.correct_across_pause("no wait, four.", message,
-                                                           word_cases.lowercased)
+    fixed, taken_back, _ = type_at_pause.correct_across_pause("no wait, four.", message,
+                                                              word_cases.lowercased)
     assert (fixed, taken_back) == (" meet at four.", " meet at three. ")
 
 
@@ -112,9 +112,9 @@ def test_a_corrected_german_noun_keeps_its_capital(monkeypatch):
     from tuxtalk.service import type_at_pause
     monkeypatch.setattr(rs.state, "last_inserted_text", " drei Katzen ")
     monkeypatch.setattr(ai_cleanup, "fix_self_corrections", lambda text, engine, keep_um: "Hunde")
-    monkeypatch.setattr(delivery, "erase_typed", lambda text, what="": True)
+    monkeypatch.setattr(delivery, "erase_typed", lambda text, what="": ("gedit", None))
     message = types.SimpleNamespace(held_cue="", cancelled=False)
-    fixed, _ = type_at_pause.correct_across_pause("nein, Hunde", message, None)
+    fixed, _, _ = type_at_pause.correct_across_pause("nein, Hunde", message, None)
     assert fixed == " Hunde"
 
 
@@ -133,7 +133,7 @@ def test_a_held_german_cue_doesnt_make_the_noun_after_it_small(monkeypatch):
     monkeypatch.setattr(rs.state, "last_inserted_text", " drei Katzen ")
     monkeypatch.setattr(ai_cleanup, "fix_self_corrections", lambda text, engine, keep_um: text)
     message = types.SimpleNamespace(held_cue="nein", cancelled=False)
-    said, taken_back = type_at_pause.correct_across_pause("Hunde", message, None)
+    said, taken_back, _ = type_at_pause.correct_across_pause("Hunde", message, None)
     assert (said, taken_back) == ("nein, Hunde", "")
 
 
@@ -210,6 +210,26 @@ def test_where_the_app_doesnt_say_a_mark_takes_nothing_back(desktop, monkeypatch
     monkeypatch.setattr(rs.state, "last_inserted_text", "Is it ready. ")
     dictate(monkeypatch, "Comma.")
     assert desktop["typed"] == [", "]
+
+
+def test_a_mark_goes_only_into_the_window_its_text_was_taken_back_in(desktop, monkeypatch):
+    """The full stop and space were backspaced in one window, then the user
+    clicked into another: the mark isn't typed there, away from the text
+    it ends."""
+    desktop["around"], desktop["class"] = ("Is it ready. ", ""), "org.gnome.TextEditor"
+    window = [("tray", "{1}")]
+    monkeypatch.setattr(focused_window, "look",
+                        lambda timeout=None: (desktop["class"], window[0]))
+    keyboard = output_backends.output_backend()
+    erase = keyboard.backspaces
+
+    def backspaces(count):
+        window[0] = ("tray", "{2}")     # the click, once they're out
+        return erase(count)
+    keyboard.backspaces = backspaces
+    monkeypatch.setattr(output_backends, "output_backend", lambda: keyboard)
+    dictate(monkeypatch, "Question mark.")
+    assert desktop["typed"] == [("backspace", 2)]
 
 
 def test_a_mark_takes_nothing_back_once_the_focus_moved(desktop, monkeypatch):

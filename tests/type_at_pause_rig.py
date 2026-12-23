@@ -15,6 +15,7 @@ import pytest
 
 from conftest import audio_rng, next_recording
 from tuxtalk.service import delivery, engine, tick as service_tick, tray_link
+from tuxtalk.desktop import focused_window
 from tuxtalk.audio import resampling, voice_detector
 from tuxtalk.service import live_settings as live
 from tuxtalk.service import pipeline as dictation_pipeline
@@ -84,6 +85,8 @@ def fake_pipeline(monkeypatch):
     monkeypatch.setattr(engine, "transcribe", lambda audio, lang: texts.pop(0))
 
     def fake_inject(text, mode, one_block=False, into=None, message=None, **_):
+        if into is not None and focused_window.changed(into, focused_window.look()):
+            return "moved"      # as the real one refuses another window
         typed.append(text)
         rs.state.last_inserted_text = text
         if message is not None:

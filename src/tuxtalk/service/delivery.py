@@ -333,25 +333,26 @@ _STOPPED_PARTWAY = {
 }
 
 
-def erase_typed(text: str, what: str = "Correction across a pause", read_in=None) -> bool:
+def erase_typed(text: str, what: str = "Correction across a pause", read_in=None):
     """Backspace over *text*, the end of the text before the cursor: the
     phrase before the pause, just typed, or what a mark said on its own goes
-    in place of (pipeline._join_said_mark). False when it can't be done
-    safely; then nothing more is erased. *what* names the change in the log
-    and the notification. *read_in*: the look *text* was read from the app
-    in; then the focus must still be there, else in the window the last
-    dictation went to."""
+    in place of (pipeline._join_said_mark). The window erased in (a look),
+    the only one what takes its place may go into (inject_text's *into*);
+    None when it can't be done safely, and then nothing more is erased.
+    *what* names the change in the log and the notification. *read_in*: the
+    look *text* was read from the app in; then the focus must still be
+    there, else in the window the last dictation went to."""
     where = focused_window.look()
     elsewhere = (focused_window.changed(read_in, where) if read_in is not None
                  else keyboard_output.not_where_typed(where[0], where))
     if elsewhere:
         logger.info(f"{what} skipped: the text is in another window")
-        return False
+        return None
     # Time enough since the text was read (the AI that found a correction,
     # the app's own answer) to click into a password field of the same window.
     if focused_window.is_password():
         logger.info(f"{what} skipped: a password field has the focus")
-        return False
+        return None
     # Only into the window checked here and never a password field, as a
     # dictation's keys: the Flatpak's portal can take a while to get its
     # keyboard ready, and a Right Ctrl dictation key held makes them wait,
@@ -361,19 +362,19 @@ def erase_typed(text: str, what: str = "Correction across a pause", read_in=None
             deleted = output_backends.output_backend().backspaces(len(text))
     except virtual_keyboard.GaveUp as stop:
         logger.info(f"{what} skipped before its backspaces: {stop.reason}")
-        return False
+        return None
     except virtual_keyboard.StoppedPartway:
         logger.error(f"{what} stopped partway; typing as said")
         forget_typed()
         notify_module.notify(_STOPPED_PARTWAY[what], tr("Check the text before it."))
-        return False
+        return None
     if deleted:
         last_dictation.trim_shown(text, len(text))
         # A voice move's place in the text (nav_context) was in what's gone.
         # Not forget_typed(): the rest on screen is known (trim_shown), and
         # the text typed next continues the sentence as before.
         rs.state.last_inserted_text, rs.state.nav_context = "", None
-    return bool(deleted)
+    return where if deleted else None
 
 
 def press_key_now(key: str, why: str, claim=None) -> bool:

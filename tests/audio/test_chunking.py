@@ -676,6 +676,17 @@ def corrected_in_another_document(ai_on, monkeypatch):
     return focus, typed, erased, trimmed, ai
 
 
+def test_a_correction_goes_only_into_the_document_its_phrase_was_taken_back_from(
+        corrected_in_another_document, monkeypatch):
+    """The phrase before was backspaced in one document, then the user
+    clicked into another as the correction was readied: it isn't typed
+    there, away from the text it corrects."""
+    focus, typed, _, _, _ = corrected_in_another_document
+    erased = _erase_then(monkeypatch, lambda: focus.__setitem__(0, SECOND_DOC))
+    type_chunk(frames_of(speech(1.0)), "middle")
+    assert erased == [len("Meet at three. ")] and typed == ["Meet at three", ". "]
+
+
 def _typed_as_said(typed):
     """A refused correction: the phrase before stays, the new one is typed
     as said after it, once, and Recent Dictations keeps both."""

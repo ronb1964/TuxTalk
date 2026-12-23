@@ -161,14 +161,14 @@ def corrects_across_pause(raw: str, chunk_role, message) -> bool:
 
 
 def correct_across_pause(text: str, message, uncapitalise=None, keep_um=False):
-    """(text to type, text taken back) for a phrase of *message*'s recording
-    that corrects the one before the pause.
+    """(text to type, text taken back, the window it was taken back in) for
+    a phrase of *message*'s recording that corrects the one before the pause.
 
     The AI hears both phrases as one ("Meet at three. No wait, four."). When
     it fixes the correction, the earlier phrase is backspaced and the fixed
-    whole is typed in its place ("Meet at four."); otherwise the phrase is
-    typed as said, a cue held back from the phrase before included, and
-    nothing is taken back. *uncapitalise*: whether a sentence start's capital
+    whole is typed in its place ("Meet at four."), in that window only;
+    otherwise the phrase is typed as said, a cue held back from the phrase
+    before included, and nothing is taken back. *uncapitalise*: whether a sentence start's capital
     may go (word_cases.lowercased; where nouns have capitals, only the capital of a word
     that is seldom or never a noun; None keeps every capital).
     *keep_um*: a plain "um" is a word (cleanup.um_is_a_word)."""
@@ -183,15 +183,16 @@ def correct_across_pause(text: str, message, uncapitalise=None, keep_um=False):
     joined = prev + ("" if prev[-1:].isspace() else " ") + said
     fixed = ai_cleanup.fix_self_corrections(joined, live.ai_engine, keep_um)
     if fixed == joined or not fixed.strip():
-        return said, ""
+        return said, "", None
     if message.cancelled:
         # Esc while the AI worked: the phrase before stays as it is.
         logger.info("Correction across a pause skipped: the recording was cancelled")
-        return said, ""
-    if not delivery.erase_typed(prev):
-        return said, ""
+        return said, "", None
+    erased_in = delivery.erase_typed(prev)
+    if erased_in is None:
+        return said, "", None
     logger.info("AI cleanup fixed a self-correction across a pause")
-    return _started_like(prev, fixed, uncapitalise), prev
+    return _started_like(prev, fixed, uncapitalise), prev, erased_in
 
 
 def _started_like(prev: str, fixed: str, uncapitalise) -> str:
