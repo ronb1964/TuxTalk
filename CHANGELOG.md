@@ -11,8 +11,8 @@ before 0.15.0, so older entries use that name.
   AndrewPro). The AI only says where they go and TuxTalk lays them out, so
   your words are typed exactly as you said them, apart from a numbered
   list's counting words. It stays out of terminals, code editors and
-  spreadsheets, and off on GNOME without the TuxTalk extension and on
-  COSMIC, which don't say which window has the keys.
+  spreadsheets, and off on GNOME without the TuxTalk extension, as GNOME
+  alone doesn't say which window has the keys.
 
 - In Dolphin on Plasma 5, as on Kubuntu 24.04, "click" and a folder's or
   file's name opens it: TuxTalk types the name, which selects it there,

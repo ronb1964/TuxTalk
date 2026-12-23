@@ -269,11 +269,11 @@ Count your points and they're typed as a list; a long dictation gets paragraphs.
   • The AI only says where the list points and paragraphs are. It never rewrites anything,
     so every word is typed as you said it, apart from the counting words of a numbered list.
   • Not in terminals, code editors and spreadsheets (LibreOffice Calc, Gnumeric; one in a
-    web browser can't be told apart). Nor on GNOME without the TuxTalk extension, or on
-    COSMIC, which don't say which window has the keys. Nor with Type at pause on, whose
-    words are on screen before you finish, nor with a snippet in quotes, which goes in
-    exactly as written. Say a line break yourself ("new line") and the layout is yours: then
-    nothing else changes. Nor when you end with a tone ("make that formal").
+    web browser can't be told apart). Nor on GNOME without the TuxTalk extension: GNOME
+    alone doesn't say which window has the keys. Nor with Type at pause on, whose words are
+    on screen before you finish, nor with a snippet in quotes, which goes in exactly as
+    written. Say a line break yourself ("new line") and the layout is yours: then nothing
+    else changes. Nor when you end with a tone ("make that formal").
   • The lines are typed the way "new line" types them, so a chat app doesn't send early.
   • Counting words are understood in English, German, French, Spanish, Italian,
     Portuguese, Russian and Bulgarian; outside English with a comma after them

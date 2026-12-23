@@ -736,7 +736,7 @@ msgstr "des guillemets autour de ce qui est entre, en anglais seulement : en al
 
 #: commands/reference.py
 msgid "« and » around what's between, with a no-break space inside, as French writes it: quote hi quote → « hi »"
-msgstr "« et » autour de ce qui est entre, avec une espace insécable à l'intérieur, comme on l'écrit en français : quote hi quote → « hi »"
+msgstr "« et » autour de ce qui est entre, avec une espace insécable à l'intérieur, comme on l'écrit en français : quote hi quote → « hi »"
 
 #: commands/reference.py
 msgid "„ and “ around what's between, as Bulgarian writes them: quote hi quote → „hi“"
@@ -780,7 +780,7 @@ msgstr "“mot suivant”, en anglais seulement : l'allemand dit „in Anführu
 
 #: commands/reference.py
 msgid "« next word », as French writes it"
-msgstr "« mot suivant », comme on l'écrit en français"
+msgstr "« mot suivant », comme on l'écrit en français"
 
 #: commands/reference.py
 msgid "„next word“, as Bulgarian writes it"
@@ -1311,7 +1311,7 @@ msgstr "Paramètres, Clavier, Afficher et personnaliser les raccourcis"
 #: shortcuts/ctrl_space_clashes.py
 #, python-brace-format
 msgid "for the shortcut “{name}”"
-msgstr "pour le raccourci « {name} »"
+msgstr "pour le raccourci « {name} »"
 
 #: shortcuts/ctrl_space_clashes.py
 msgid "unnamed"
@@ -5180,14 +5180,14 @@ msgid ""
 "Your words are typed as you said them, only laid out, apart from a numbered\n"
 "list's counting words: the AI never rewrites them. Not in terminals, code\n"
 "editors, spreadsheets or Type at pause.\n"
-"Nor on GNOME without TuxTalk's extension, or on COSMIC.\n"
+"Nor on GNOME without TuxTalk's extension.\n"
 "\n"
 "Uses the same AI as self-corrections (one shared {size} download),\n"
 "on this computer."
 msgstr ""
 "Comptez vos points et ils sont écrits en liste numérotée :\n"
-"« Pour demain. Premièrement, appeler l'inspecteur.\n"
-"Deuxièmement, commander le contreplaqué. »\n"
+"« Pour demain. Premièrement, appeler l'inspecteur.\n"
+"Deuxièmement, commander le contreplaqué. »\n"
 "Trois points courts ou plus après une phrase qui les annonce deviennent une\n"
 "liste à puces, et une longue dictée reçoit un nouveau paragraphe là où vous\n"
 "passez à un autre sujet.\n"
@@ -5196,14 +5196,14 @@ msgstr ""
 "mots qui servent à compter dans une liste numérotée : l'IA ne les réécrit\n"
 "jamais. Pas dans les terminaux, les éditeurs de code, les tableurs ni avec Écrire\n"
 "à chaque pause.\n"
-"Pas non plus sous GNOME sans l'extension TuxTalk, ni sous COSMIC.\n"
+"Pas non plus sous GNOME sans l'extension TuxTalk.\n"
 "\n"
 "Utilise la même IA que les reprises (un seul téléchargement partagé de {size}),\n"
 "sur cet ordinateur."
 
 #: prefs/labs.py
 msgid "Count your points (“first, … second, …”) and they're typed as a list; long dictations get paragraphs."
-msgstr "Comptez vos points (« premièrement, … deuxièmement, … ») et ils sont écrits en liste ; les longues dictées reçoivent des paragraphes."
+msgstr "Comptez vos points (« premièrement, … deuxièmement, … ») et ils sont écrits en liste ; les longues dictées reçoivent des paragraphes."
 
 #: prefs/labs.py
 #, python-brace-format
@@ -10261,7 +10261,7 @@ msgstr "Déjà retenu"
 
 #: help/voice_commands_dialog.py
 msgid "Hold your dictation key, say the command, let go. The commands are English words, whatever language you dictate in, or another language's as well with Voice commands in set to it in Preferences → Dictation → Language: German, or a first try in Spanish, French, Italian, Portuguese, Bulgarian or Russian."
-msgstr "Maintenez votre touche de dictée, dites la commande, relâchez. Les commandes sont des mots anglais, quelle que soit la langue de dictée, ou aussi ceux d'une autre langue si « Commandes vocales en » est réglé sur elle dans Préférences → Dictée → Langue : l'allemand, ou en premier essai l'espagnol, le français, l'italien, le portugais, le bulgare ou le russe."
+msgstr "Maintenez votre touche de dictée, dites la commande, relâchez. Les commandes sont des mots anglais, quelle que soit la langue de dictée, ou aussi ceux d'une autre langue si « Commandes vocales en » est réglé sur elle dans Préférences → Dictée → Langue : l'allemand, ou en premier essai l'espagnol, le français, l'italien, le portugais, le bulgare ou le russe."
 
 #: help/voice_commands_dialog.py
 msgid "Hold your dictation key, say the command, let go. Voice commands are in German and English: each row shows the German words first, and the English ones after them work just the same. A few rows are English only, and say so."
