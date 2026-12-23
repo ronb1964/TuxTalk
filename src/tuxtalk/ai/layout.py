@@ -72,6 +72,7 @@ _DESCRIBED = (r"aid|hand|party|class|floor|place|time|half|name|person|world|rat
 _ORDINAL_NOUNS = (_DESCRIBED
                   + r"|(?!(?:always|sometimes|perhaps|afterwards|besides)\b)\w*[^\Wsuia]s")
 _NUMBER = "|".join(_EN_CARDINALS) + r"|10|[1-9]"
+_RE_NUMBER = re.compile(rf"(?i){_NUMBER}")
 # An English ordinal where a part starts, whether it counts or describes.
 _RE_ORDINAL_START = re.compile(rf"(?i)(?:and\s+)?(?:{_EN_ORDINAL}|{_DIGIT_ORDINAL})\b")
 # Counting words that are only an ordinal, with nothing after it that says
@@ -98,6 +99,11 @@ _PLACES = {"on", "in", "at", "by", "near", "under", "over", "behind", "beside", 
 # describes the step. An instruction said so ("First step, call Pat, then
 # ...") gets bullets with every word kept, which loses nothing.
 _ASIDE_THEN_MORE = re.compile(r"[^,.;:]+,\s*\w")
+# After a number, words between commas and then more that isn't a next step
+# ("Three, maybe four, need new hinges", "Number three, the one on the
+# right, broke"): the number is what the point says, not its count. "One,
+# take the doors off, and sand them" counts.
+_ASIDE_THEN_SAYING = re.compile(r"[^,.;:]+,\s*(?!(?:and|then|so|but)\b)\w", re.IGNORECASE)
 # A point's first word after its number that says the number is part of
 # what it says: "Three, not two, need new hinges".
 _CONTRASTS = {"not", "or", "nor"}
@@ -453,20 +459,26 @@ def _may_describe(point: str, opener) -> bool:
     left, is damaged") nor words about it between commas ("First step, the
     top one, broke", _ASIDE_THEN_MORE); "number one" only without a mark
     ("Number one is Pat"), as with one it counts whatever follows ("Number
-    two, next week")."""
+    two, next week"), and with a number, neither where words about it
+    follow between commas (_ASIDE_THEN_SAYING)."""
     noun = (opener.group("noun") or opener.group("label") or "").casefold()
     marked = opener.group(0).rstrip()[-1:] in ",.:;"
-    if noun in ("", "number"):
-        return noun == "number" and not marked
     rest = point[opener.end():]
+    if noun in ("", "number"):
+        if noun == "number" and not marked:
+            return True
+        number = noun == "number" or _RE_NUMBER.fullmatch(opener.group("valued") or "")
+        return bool(number) and bool(_ASIDE_THEN_SAYING.match(rest))
     words = _first_words(rest)
     return not (marked and _counts(words) and words[0] not in _PLACES
                 and not _ASIDE_THEN_MORE.match(rest))
 
 
 def _set_against(rest: str) -> bool:
-    """Whether *rest*, a point after its counting words, sets them against
-    another number ("not two, need new hinges"): they're part of it."""
+    """Whether *rest*, a point after its counting words, starts with a word
+    that may set them against another number ("not two, need new hinges"):
+    they may be part of it, and "First, not everyone can come" keeps its
+    "First" too."""
     words = _first_words(rest)
     return bool(words) and words[0] in _CONTRASTS
 

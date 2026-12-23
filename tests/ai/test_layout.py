@@ -136,6 +136,26 @@ def test_a_number_set_against_another_keeps_it_though_the_ai_called_it_a_point()
     assert _words(typed(said, [SAME, ITEM, ITEM, ITEM])) == _words(said)
 
 
+@pytest.mark.parametrize("point", [
+    "Three, maybe four, need new hinges.",
+    "Three, including mine, need new hinges.",
+    "Three, at least, need new hinges.",
+    "Three, and possibly four, need new hinges.",
+    "Number three, the one on the right, broke.",
+])
+def test_a_number_with_words_about_it_between_commas_keeps_it(point):
+    """"Three, maybe four, need new hinges" came out "3. Maybe four, need
+    new hinges": how many went with the counting words."""
+    said = "Doors. First, sand the doors. Second, prime them. " + point
+    assert _words(typed(said, [SAME, ITEM, ITEM, ITEM])) == _words(said)
+
+
+def test_a_number_then_an_instruction_with_more_after_a_comma_still_counts():
+    said = "Doors. One, take them off, and sand them. Two, prime them. Three, paint them."
+    assert typed(said, [SAME, ITEM, ITEM, ITEM]) == (
+        "Doors:\n1. Take them off, and sand them.\n2. Prime them.\n3. Paint them.")
+
+
 def test_a_part_before_a_list_starting_at_two_joins_it_only_where_it_plainly_counts():
     """"One, not two" is how many, and the AI started a paragraph there:
     it isn't made the list's first point, nor loses its "One"."""
