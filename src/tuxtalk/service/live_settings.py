@@ -214,7 +214,11 @@ def _apply_ai(model_setting, want_ai):
         # stop() can wait up to 5 s for the server to exit. This runs on the
         # input thread, which must keep reading the hotkeys meanwhile.
         threading.Thread(target=stopping.stop, daemon=True, name="tt-ai-stop").start()
-    if not want_ai or ai_engine is not None:
+    if not want_ai:
+        return
+    if ai_engine is not None:
+        if lists_and_paragraphs:
+            ai_engine.warm_up_layout()
         return
     if not ai_download.is_installed(model_setting):
         logger.warning("The AI is on but not downloaded; turn the option off and on in "

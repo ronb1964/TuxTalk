@@ -62,7 +62,7 @@ class AIServer:
         as each request goes out and False once it's answered or failed, for
         the indicator's AI working look (ai_working)."""
         self._model_setting = model_setting
-        self._warm_up = warm_up
+        self._warm_up = list(warm_up)
         self._on_busy = on_busy or (lambda busy: None)
         self._proc = None
         self._port = None
@@ -132,18 +132,37 @@ class AIServer:
                 time.sleep(0.25)
                 continue
             started = time.time()
-            answered = [self._post(chat, 200, timeout=60, what="AI warm-up")
-                        for chat in self._warm_up]
-            with self._lock:
-                if self._proc is not proc:
-                    return              # stopped during the warm-up: no answer was expected
-                self._ready.set()
+            answered = []
+            while True:
+                # One chat at a time, the list read again for each: one added
+                # meanwhile (warm_up_too) is sent too, and a stop sends no more.
+                with self._lock:
+                    if self._proc is not proc:
+                        return          # stopped during the warm-up: no answer was expected
+                    if len(answered) == len(self._warm_up):
+                        self._ready.set()
+                        break
+                    chat = self._warm_up[len(answered)]
+                answered.append(self._post(chat, 200, timeout=60, what="AI warm-up"))
             if None in answered:
                 logger.warning("AI engine warm-up got no answer; the first request "
                                "may be slow")
             logger.info(f"AI engine ready (warm-up took {time.time() - started:.1f}s)")
             return
         self._start_failed(proc, f"AI engine did not become ready within {limit} s")
+
+    def warm_up_too(self, chat):
+        """Warm up *chat* as well, for a feature turned on with the server up
+        or starting: sent now, in the background, if it's ready; otherwise
+        with its own warm-up, which counts as ready only after it."""
+        with self._lock:
+            if chat in self._warm_up:
+                return
+            self._warm_up.append(chat)
+            ready = self._ready.is_set()
+        if ready:
+            threading.Thread(target=self._post, args=(chat, 200, 60, "AI warm-up"),
+                             daemon=True, name="tt-ai-warm-up").start()
 
     def _start_failed(self, proc, why):
         """Let go of *proc*, a server that didn't come up, unless it was

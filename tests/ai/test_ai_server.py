@@ -186,6 +186,41 @@ def test_a_stop_during_the_warm_up_logs_no_warning(monkeypatch, caplog):
     assert not e._ready.is_set()
 
 
+def test_a_stop_during_the_warm_up_sends_no_more_of_it(monkeypatch):
+    """The second warm-up went to a stopped engine and waited out its minute."""
+    e = ai_server.AIServer(warm_up=[ASKED, "the layout's chat"])
+    starting = _Proc()
+    e._proc, e._port = starting, 1234
+    monkeypatch.setattr(engine_process, "answers", lambda port, pid: True)
+    sent = []
+
+    def stopped_meanwhile(chat, *a, **k):
+        sent.append(chat)
+        e._proc = None
+        return None
+    monkeypatch.setattr(e, "_post", stopped_meanwhile)
+    e._wait_until_ready(starting, _no_output(), limit=1)
+    assert sent == [ASKED]
+
+
+def test_a_warm_up_added_while_starting_is_sent_before_it_counts_as_ready(monkeypatch):
+    """Lists and paragraphs turned on as the AI starts for corrections."""
+    e = ai_server.AIServer(warm_up=[ASKED])
+    e._proc, e._port = _Proc(), 1234
+    monkeypatch.setattr(engine_process, "answers", lambda port, pid: True)
+    sent = []
+
+    def answer(chat, *a, **k):
+        if not sent:
+            e.warm_up_too("the layout's chat")
+        sent.append((chat, e._ready.is_set()))
+        return "ok"
+    monkeypatch.setattr(e, "_post", answer)
+    e._wait_until_ready(e._proc, _no_output(), limit=1)
+    assert sent == [(ASKED, False), ("the layout's chat", False)]
+    assert e._ready.is_set()
+
+
 def test_a_server_that_died_is_started_again(dead_engine):
     """is_ready() notices the dead server, so corrections and edits don't fail all session."""
     assert dead_engine.ask(ASKED, 200, 6.0, "test") is None

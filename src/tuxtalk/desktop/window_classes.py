@@ -72,6 +72,18 @@ _WORD_PROCESSOR_CLASSES_LOWER = _LIBREOFFICE_CLASSES_LOWER | frozenset({
 })
 
 
+# Spreadsheets, where Shift+Enter ends the cell and moves up a row: no line
+# break to type into one. A spreadsheet in a web browser can't be told apart.
+_SPREADSHEET_CLASSES_LOWER = frozenset({
+    "libreoffice-calc", "gnumeric", "org.gnumeric.gnumeric",
+})
+
+
+def is_spreadsheet(wm_class: str | None) -> bool:
+    """Whether the focused app is a spreadsheet (_SPREADSHEET_CLASSES_LOWER)."""
+    return bool(wm_class) and wm_class.lower() in _SPREADSHEET_CLASSES_LOWER
+
+
 def is_libreoffice(wm_class: str | None) -> bool:
     """Whether the focused app is LibreOffice, which reorders typed keys that
     arrive faster than it handles them (keyboard_output.LIBREOFFICE_KEY_DELAY_MS)."""

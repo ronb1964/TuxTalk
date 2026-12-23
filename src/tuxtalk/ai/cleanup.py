@@ -1,6 +1,7 @@
 """
 Optional AI fix for self-corrections: "meet at 3, no wait, make that 4"
-becomes "meet at 4". Also what voice editing asks the same AI.
+becomes "meet at 4". Also what voice editing asks the same AI, and the
+engine that asks it all three, Lists and paragraphs too (ai/layout.py).
 
 Filler words and stutters are handled by plain rules (text/cleanup.py). Only a
 correction needs something that understands the sentence, so this module
@@ -180,6 +181,10 @@ def opens_with_correction(before: str, sentence: str) -> bool:
 
 _WARM_UP = "Order two boxes, no wait, three boxes."
 _LAYOUT_WARM_UP = "Errands. First, the bank. Second, the post office."
+# How long a dictation waits for its layout before it's typed as said: a
+# graphics card answers in about half a second, a processor alone in about
+# three.
+_LAYOUT_TIMEOUT_S = 10.0
 # Answers that mean the model had nothing to give.
 _NOT_AN_ANSWER = {"", "none", "null", "n/a", "nothing", "empty"}
 
@@ -206,8 +211,13 @@ def warm_up_chats(lists: bool) -> list:
     first time on a processor, past the time a dictation waits for it."""
     chats = [_correction_messages(_WARM_UP)]
     if lists:
-        chats.append(layout.messages(layout.parts(_LAYOUT_WARM_UP)))
+        chats.append(layout_warm_up())
     return chats
+
+
+def layout_warm_up() -> list:
+    """The layout chat warm_up_chats sends: Lists and paragraphs' prompt."""
+    return layout.messages(layout.parts(_LAYOUT_WARM_UP))
 
 
 class CorrectionEngine:
@@ -239,13 +249,23 @@ class CorrectionEngine:
         return self.server.ask(_correction_messages(sentence), 200, timeout,
                                what="AI cleanup")
 
-    def layout_labels(self, pieces: list[str], timeout: float = 10.0):
+    def layout_labels(self, pieces: list[str]):
         """A label for each of a dictation's *pieces* (layout.labels_from), or
         None on any problem. The answer is a few part numbers, held to its
-        shape (layout.schema), so even a long dictation is answered quickly."""
-        answer = self.server.ask(layout.messages(pieces), 20 + 6 * len(pieces), timeout,
-                                 what="AI layout", schema=layout.schema(len(pieces)))
-        return layout.labels_from(answer, len(pieces))
+        shape (layout.schema), so even a long dictation is answered quickly:
+        room for each part's number and comma, and the brackets around them."""
+        answer = self.server.ask(layout.messages(pieces), 20 + 6 * len(pieces),
+                                 _LAYOUT_TIMEOUT_S, what="AI layout",
+                                 schema=layout.schema(len(pieces)))
+        labels = layout.labels_from(answer, len(pieces))
+        if labels is None and answer is not None:
+            logger.info("AI layout: the answer wasn't the shape asked for; typed as said")
+        return labels
+
+    def warm_up_layout(self):
+        """Lists and paragraphs turned on with the engine already running:
+        its prompt warmed up too, as at a start with it on."""
+        self.server.warm_up_too(layout_warm_up())
 
     def edit(self, text: str, instruction: str, *, keep_lines: bool):
         """*text* rewritten as *instruction* says (voice editing), or None on

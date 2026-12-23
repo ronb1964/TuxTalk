@@ -1,11 +1,15 @@
 """Lists and paragraphs in a dictation (TuxTalk Labs): which dictations are
 laid out, and which are typed as said whatever the AI would say."""
+import threading
+
 import pytest
 from typing_rig import dictate, fake_desktop
 
 from tuxtalk.ai import cleanup as ai_cleanup, download as ai_download, layout
+from tuxtalk.ai import server as ai_server
 from tuxtalk.ai.layout import ITEM, SAME
 from tuxtalk.config import Settings
+from tuxtalk.desktop import focused_window
 from tuxtalk.service import live_settings as live
 from tuxtalk.text.normalize import LINE_BREAK
 
@@ -76,12 +80,44 @@ def test_a_type_at_pause_phrase_is_typed_as_said(desktop, monkeypatch):
     assert desktop["ai"].asked == []
 
 
-@pytest.mark.parametrize("app", ["konsole", "code"])
-def test_in_a_terminal_or_code_editor_the_words_are_typed_as_said(desktop, monkeypatch, app):
-    """A line break is typed as Shift+Enter, which a terminal may take for Enter."""
+def test_with_type_at_pause_on_a_whole_dictation_is_typed_as_said_too(desktop, monkeypatch):
+    """Whether it pauses or not isn't known until it ends: none is laid out."""
+    monkeypatch.setattr(live, "chunk_pause_seconds", 1.5)
+    dictate(monkeypatch, SAID)
+    assert desktop["ai"].asked == []
+
+
+@pytest.mark.parametrize("app", ["konsole", "code", "libreoffice-calc", "gnumeric"])
+def test_in_a_terminal_code_editor_or_spreadsheet_the_words_are_typed_as_said(desktop,
+                                                                             monkeypatch, app):
+    """A line break is typed as Shift+Enter, which a terminal may take for
+    Enter and a spreadsheet takes for the end of the cell."""
     desktop["class"] = app
     dictate(monkeypatch, SAID)
     assert desktop["ai"].asked == []
+
+
+def test_where_the_desktop_cant_name_the_window_a_known_terminal_is_left_alone(desktop,
+                                                                               monkeypatch):
+    """GNOME without the extension and COSMIC name no window; the
+    accessibility bus may still know it's a terminal."""
+    desktop["class"] = None
+    monkeypatch.setattr(focused_window, "unknown_is_terminal", lambda: True)
+    dictate(monkeypatch, SAID)
+    assert desktop["ai"].asked == []
+    monkeypatch.setattr(focused_window, "unknown_is_terminal", lambda: None)
+    desktop["typed"].clear()
+    dictate(monkeypatch, SAID)
+    assert typed(desktop) == LAID_OUT
+
+
+def test_a_dictation_with_a_quoted_snippet_is_typed_as_written(desktop, monkeypatch):
+    """A snippet in quotes goes in exactly as written, so its sentences
+    aren't made list points."""
+    monkeypatch.setattr(live, "commands", {"my jobs": '"Jobs. First, call. Second, order."'})
+    dictate(monkeypatch, "Jobs for today. My jobs. Then sweep up. Then lock the shop.")
+    assert desktop["ai"].asked == []
+    assert typed(desktop).startswith("Jobs for today. Jobs. First, call. Second, order. Then")
 
 
 def test_a_dictation_ending_in_a_tone_is_only_rewritten(desktop, monkeypatch):
@@ -107,6 +143,37 @@ def test_turned_on_alone_it_starts_the_ai_warmed_up_on_a_layout(monkeypatch):
     live.apply(Settings(lists_and_paragraphs=True))
     assert live.lists_and_paragraphs and live.ai_engine.started
     assert live.ai_engine.server._warm_up[-1][0]["content"] == layout.SYSTEM
+
+
+def test_turned_on_with_the_ai_running_its_layout_is_warmed_up_then(monkeypatch):
+    """With AI corrections already on, the engine kept running without the
+    layout's warm-up, and the first list or two came out as said."""
+    sent = []
+    server = ai_server.AIServer.__new__(ai_server.AIServer)
+    server._lock, server._ready = threading.Lock(), threading.Event()
+    server._warm_up = ai_cleanup.warm_up_chats(lists=False)
+    server._ready.set()
+    monkeypatch.setattr(server, "_post", lambda chat, *a, **k: sent.append(chat))
+    monkeypatch.setattr(threading, "Thread", _RunAtOnce)
+    engine = ai_cleanup.CorrectionEngine(server)
+    monkeypatch.setattr(ai_download, "is_installed", lambda setting=None: True)
+    monkeypatch.setattr(live, "ai_engine", engine)
+    monkeypatch.setattr(live, "_ai_model_file", ai_download.model_path(Settings().ai_model))
+    monkeypatch.delenv("FLATPAK_ID", raising=False)
+    live.apply(Settings(ai_corrections=True, lists_and_paragraphs=True))
+    live.apply(Settings(ai_corrections=True, lists_and_paragraphs=True))
+    assert live.ai_engine is engine
+    assert [chat[0]["content"] for chat in sent] == [layout.SYSTEM]
+
+
+class _RunAtOnce:
+    """A thread that runs its target when started, for a test to wait on nothing."""
+
+    def __init__(self, target, args=(), **kwargs):
+        self.target, self.args = target, args
+
+    def start(self):
+        self.target(*self.args)
 
 
 def test_the_labs_tab_turns_it_on(prefs_window, monkeypatch):

@@ -137,10 +137,65 @@ def test_other_languages_counting_words_go_only_with_a_comma_after_them():
     assert engine.asked is None
 
 
-def test_a_short_dictation_without_counting_never_reaches_the_ai():
-    engine = FakeEngine([SAME, SAME])
-    assert layout.laid_out("Thanks for the help. See you Monday.", engine) is None
+@pytest.mark.parametrize("said", [
+    "Thanks for the help. See you Monday.",
+    # Three short parts with no counting: a list needs one introducing it too.
+    "Thanks for the help. The van looks great. See you Monday.",
+])
+def test_a_short_dictation_without_counting_never_reaches_the_ai(said):
+    engine = FakeEngine([SAME, SAME, SAME])
+    assert layout.laid_out(said, engine) is None
     assert engine.asked is None
+
+
+def test_three_long_parts_are_asked_about_for_a_paragraph():
+    three = LONG.replace("paint. She", "paint, and she")
+    assert len(layout.parts(three)) == 3
+    assert layout.worth_asking(layout.parts(three))
+
+
+@pytest.mark.parametrize("said", [
+    # An ordinal said without a comma before these nouns describes, not counts.
+    "Things to pack for the trip. First aid kit. Sleeping bags. Bug spray.",
+    "What we need from the yard. Lumber. Second hand doors. Paint.",
+    "Apps to remove. The game. The toolbar. Third party plugins.",
+    "Rooms to clean. 3rd floor bedroom. The kitchen. The garage.",
+    # A decimal or a thousand isn't a counted point.
+    "Sizes we sell. 1.5 liters. 2.5 liters. 5 liters.",
+    "Order. 1,500 bolts. 2,000 nuts. 300 washers.",
+])
+def test_a_point_that_only_starts_like_a_counting_word_keeps_every_word(said):
+    result = typed(said, [SAME, ITEM, ITEM, ITEM])
+    assert result.count("- ") == 3
+    assert _words(result) == _words(said)
+
+
+def test_a_counted_list_keeps_a_point_that_only_starts_like_a_counting_word():
+    said = "First, call him. Second, order wood. Third party insurance."
+    assert typed(said, [ITEM, ITEM, ITEM]) == (
+        "1. Call him.\n2. Order wood.\n3. Third party insurance.")
+
+
+@pytest.mark.parametrize("said, labels", [
+    ("One, two, three, four.", [ITEM, ITEM, ITEM, ITEM]),
+    ("Ready? One, two, three, go.", [SAME, ITEM, ITEM, ITEM]),
+])
+def test_counting_said_for_itself_stays_as_said(said, labels):
+    """A point that's nothing but its number would leave "1. ." on the line."""
+    assert typed(said, labels) == said
+
+
+def test_a_list_counted_only_from_two_stays_as_said():
+    said = "Then we left the yard. Second, the van broke down."
+    assert typed(said, [ITEM, ITEM]) == said
+
+
+def test_a_line_break_said_at_the_start_leaves_it_as_laid_out_and_the_spaces_stay():
+    engine = FakeEngine([SAME, ITEM, ITEM, ITEM])
+    said = f"{LINE_BREAK}Things for tomorrow. First, call. Second, order. Third, pick up."
+    assert layout.laid_out(said, engine) is None
+    assert layout.laid_out(" Jobs. First, call. Second, order. Third, sweep. ", engine) == (
+        f" Jobs:{LINE_BREAK}1. Call.{LINE_BREAK}2. Order.{LINE_BREAK}3. Sweep. ")
 
 
 def test_a_dictation_with_a_line_break_said_in_it_is_left_as_laid_out():
@@ -155,32 +210,46 @@ def test_no_answer_from_the_ai_types_the_words_as_said():
     assert typed(said, None) == said
 
 
-@pytest.mark.parametrize("answer", [
-    '{"list_items": [2, 3], "new_paragraphs": []}',
-    '{"list_items": [], "new_paragraphs": [3]}',
+@pytest.mark.parametrize("answer, labels", [
+    ('{"list_items": [2, 3], "new_paragraphs": []}', [SAME, ITEM, ITEM]),
+    ('{"list_items": [], "new_paragraphs": [3]}', [SAME, SAME, NEW]),
 ])
-def test_the_ais_part_numbers_become_labels(answer):
-    labels = layout.labels_from(answer, 3)
-    assert labels in ([SAME, ITEM, ITEM], [SAME, SAME, NEW])
+def test_the_ais_part_numbers_become_labels(answer, labels):
+    assert layout.labels_from(answer, 3) == labels
 
 
 @pytest.mark.parametrize("answer", [
     None, "", "not json", '{"list_items": [4], "new_paragraphs": []}', '{"list_items": [1]}',
     '["list item"]', '{"list_items": ["2"], "new_paragraphs": []}',
+    # Not lists, and JSON's true, which Python would count as part 1.
+    '{"list_items": null, "new_paragraphs": []}', '{"list_items": 3, "new_paragraphs": []}',
+    '{"list_items": [true], "new_paragraphs": []}',
 ])
 def test_an_answer_of_another_shape_is_not_used(answer):
     assert layout.labels_from(answer, 3) is None
 
 
-_COUNTING = {"first", "second", "third", "number", "one", "two", "three", "then", "finally",
-             "and"}
-
-
 def _words(text):
-    """*text*'s words but the counting words, without list markers and marks."""
+    """*text*'s words, without list markers and marks."""
     lines = re.sub(r"(?m)^(?:\d+\. |- )", "", text.replace(LINE_BREAK, "\n"))
-    words = (w.strip(".,:;").casefold() for w in lines.split())
-    return [w for w in words if w not in _COUNTING]
+    return [w.strip(".,:;").casefold() for w in lines.split()]
+
+
+def _lost(said, result):
+    """The words of *said* missing from *result*, which adds none; only a
+    part's opening counting words may be among them."""
+    out, j, lost = _words(result), 0, []
+    for part in layout.parts(said):
+        opener = layout._opener(part)
+        counting = len(_words(opener.group(0))) if opener else 0
+        for k, word in enumerate(_words(part)):
+            if j < len(out) and out[j] == word:
+                j += 1
+            else:
+                assert k < counting, (word, result)
+                lost.append(word)
+    assert j == len(out), result
+    return lost
 
 
 @pytest.mark.parametrize("said", [
@@ -194,7 +263,7 @@ def test_whatever_the_ai_answers_no_word_but_a_counting_word_is_lost(said):
     count = len(layout.parts(said))
     for labels in itertools.product([ITEM, SAME, NEW], repeat=count):
         result = layout.laid_out(said, FakeEngine(list(labels))) or said
-        assert _words(result) == _words(said), labels
+        _lost(said, result)
 
 
 def test_the_engine_holds_the_ai_to_part_numbers_and_reads_its_labels():

@@ -58,7 +58,7 @@ from tuxtalk.engines.language_limit import chosen_languages, heard_in, possible_
 from tuxtalk.logger import error_without_words, setup_logger
 from tuxtalk.text.normalize import (LINE_BREAK, french_typography, plain_for_app,
                                     without_french_spaces)
-from tuxtalk.desktop.window_classes import app_kind
+from tuxtalk.desktop.window_classes import app_kind, is_spreadsheet
 
 logger = setup_logger(__name__)
 
@@ -716,22 +716,31 @@ def _restyled(words: Words, instruction: str, job: Job) -> tuple[Words, str]:
 
 def _laid_out(words: Words, job: Job) -> Words:
     """A whole dictation's lists and paragraphs laid out (TuxTalk Labs,
-    ai/layout.py), the spaces _shape_text put around it kept. Not in Type at
-    pause, whose earlier phrases are on screen already, nor in a terminal or
-    code editor, whatever "Plain text" is set to: a line break is typed as
-    Shift+Enter, which a terminal may take for Enter."""
+    ai/layout.py). Not with Type at pause on, whose earlier phrases are on
+    screen already, nor with a snippet in quotes, which goes in exactly as
+    written, nor where a line break doesn't fit (_line_breaks_fit)."""
     ai = live.ai_engine
-    if (not live.lists_and_paragraphs or job.chunk_role is not None or ai is None
-            or app_kind(focused_window.acts_as(focused_window.window_class()))):
+    if (not live.lists_and_paragraphs or ai is None
+            or job.chunk_role is not None or live.chunk_pause_seconds
+            or dictation_text.has_quoted_snippet(words.raw, live) or not _line_breaks_fit()):
         return words
-    ends = _RE_END_BREAKS.fullmatch(words.text)
-    result = layout.laid_out(ends.group(2), ai)
+    result = layout.laid_out(words.text, ai)
     if result is None:
         return words
-    if live.command_language == "fr":
+    if dictation_text.marks_language(live, job.heard) == "fr":
         result = french_typography(result)  # the colon before a list
     logger.info("Lists and paragraphs laid out")
-    return words._replace(text=words.text[:ends.start(2)] + result + words.text[ends.end(2):])
+    return words._replace(text=result)
+
+
+def _line_breaks_fit() -> bool:
+    """Whether the focused app takes the layout's line breaks, typed as
+    Shift+Enter, whatever "Plain text" is set to: not a terminal, which may
+    take it for Enter, a code editor, with a terminal of its own, or a
+    spreadsheet, which ends the cell. Where the desktop can't name the
+    window, only a terminal the accessibility bus is sure of is told apart."""
+    acting = focused_window.acts_as(focused_window.window_class())
+    return not (app_kind(acting) or is_spreadsheet(acting) or focused_window.is_terminal(acting))
 
 
 def _plain_kind() -> str:
@@ -826,7 +835,7 @@ def _tell_done(text: str, job: Job) -> None:
         return
     beeps.beep(job.beeps_on, *READY_BEEP)
     if job.notify_on:
-        notify_module.notify(tr("Transcribed"), _shortened(text, 80))
+        notify_module.notify(tr("Transcribed"), _shortened(text.replace(LINE_BREAK, "\n"), 80))
 
 
 def _correction_or_held_cue(text: str, job: Job):

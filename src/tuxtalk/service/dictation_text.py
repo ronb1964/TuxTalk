@@ -31,6 +31,12 @@ from tuxtalk.text.sentence_fit import MARKS, is_abbreviation_stop
 logger = setup_logger(__name__)
 
 
+def has_quoted_snippet(text: str, settings) -> bool:
+    """Whether *text* says a custom command whose snippet is in quotes, typed
+    exactly as written (custom_commands.apply)."""
+    return bool(custom_commands.apply(text, settings.commands, settings.words)[1])
+
+
 def apply_custom_commands(text: str, settings) -> tuple[str, dict[str, str]]:
     """The user's custom voice commands applied to the transcribed *text*
     (custom_commands.apply), with Your Words."""
@@ -186,7 +192,7 @@ def _carry_on_sentence(text, uncapitalise, continues):
     return carried
 
 
-def _marks_language(settings, heard) -> str:
+def marks_language(settings, heard) -> str:
     """The language whose spoken commands this dictation's words are read
     with: Voice commands' own, or English where Whisper heard (*heard*) it
     in another: with French commands, an English "the point of this"
@@ -257,7 +263,7 @@ def prepare_text(raw: str, smart_quotes: bool, auto_period: bool, auto_space: bo
     so Remove "um" keeps a plain "um" where it's a word ("um 14 Uhr").
     *heard*: the language Whisper said it heard the dictation in, empty
     where it doesn't say; one other than Voice commands' reads the spoken
-    commands in English (_marks_language).
+    commands in English (marks_language).
     *quote_open*: an earlier phrase of the recording left a quotation open.
 
     Returns the final text string ready for injection.
@@ -272,7 +278,7 @@ def prepare_text(raw: str, smart_quotes: bool, auto_period: bool, auto_space: bo
     if settings.words:
         from tuxtalk.text.word_spelling import fix_spelling
         processed = fix_spelling(processed, settings.words)
-    lang = _marks_language(settings, heard)
+    lang = marks_language(settings, heard)
     alone = whole and _said_alone(processed, protected, settings, lang)
     if alone:
         return alone + (" " if auto_space else "")

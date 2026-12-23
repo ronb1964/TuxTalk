@@ -54,6 +54,11 @@ _EN_NEXT = r"(?:then|after that|finally|lastly|last but not least)\b|(?:next|las
 
 _EN_ORDINAL = "|".join(_EN_ORDINALS) + "|(?:first|second|third|fourth|fifth)ly"
 _DIGIT_ORDINAL = r"(?:10|[1-9])(?:st|nd|rd|th)"
+# Nouns an ordinal said without a comma describes rather than counts: "First
+# aid kit", "Second hand books", "Third party plugins", "3rd floor bedroom".
+_ORDINAL_NOUNS = (r"aid|hand|party|class|floor|place|time|half|name|person|world|rate|base|"
+                  r"round|grade|gear|degree|cousin|lady|mate|string|team|line|choice|draft|"
+                  r"edition|quarter|season|year|month|week|day|hour|baby|wife|husband|nature")
 _NUMBER = "|".join(_EN_CARDINALS) + r"|10|[1-9]"
 _OTHER = "|".join(sorted(_VALUES, key=len, reverse=True))
 # A point's counting words where a part starts: "And third,", "Second thing",
@@ -61,13 +66,14 @@ _OTHER = "|".join(sorted(_VALUES, key=len, reverse=True))
 # number in it.
 _OPENER = re.compile(
     r"(?i)(?:and\s+)?(?:"
-    rf"(?P<valued>(?:{_EN_ORDINAL}|{_DIGIT_ORDINAL})(?:\s+(?:of\s+all|thing|point|step))?"
-    rf"(?=[\s,.:;])|(?:number|step)\s+(?:{_NUMBER})\b|(?:{_NUMBER})(?=[,.:])"
-    rf"|(?:{_OTHER})(?=[,.:]))"
+    rf"(?P<valued>(?:{_EN_ORDINAL}|{_DIGIT_ORDINAL})(?!\s+(?:{_ORDINAL_NOUNS})\b)"
+    rf"(?:\s+(?:of\s+all|thing|point|step))?(?=[\s,.:;])|(?:number|step)\s+(?:{_NUMBER})\b"
+    # A number with its mark and a space after it: "1.5 liters" counts nothing.
+    rf"|(?:{_NUMBER})(?=[,.:](?:\s|$))|(?:{_OTHER})(?=[,.:]))"
     rf"|(?P<next>{_EN_NEXT}))"
     r"[,.:;]?\s*")
 # Where a counted point starts inside a sentence: after a comma or semicolon.
-_POINT_IN_SENTENCE = re.compile(r"(?<=[,;])\s+(?=(?:and\s+)?\S)", re.IGNORECASE)
+_POINT_IN_SENTENCE = re.compile(r"(?<=[,;])\s+(?=\S)")
 
 
 def _value(opener) -> int | None:
@@ -93,7 +99,7 @@ def parts(text: str) -> list[str]:
     counted dictation's sentences cut again where a counted point starts
     after a comma ("..., second order the plywood, and third ...")."""
     pieces = [p for p in sentences(text) if p.strip()]
-    if not _counts(pieces):
+    if not _is_counted(pieces):
         return pieces
     out = []
     for piece in pieces:
@@ -106,7 +112,7 @@ def parts(text: str) -> list[str]:
     return out
 
 
-def _counts(pieces: list[str]) -> bool:
+def _is_counted(pieces: list[str]) -> bool:
     """Whether the dictation counts its points: a part, or a point after a
     comma, opens with the number one, and another with two or with "then"."""
     values = set()
@@ -120,11 +126,18 @@ def _counts(pieces: list[str]) -> bool:
 
 
 def worth_asking(pieces: list[str]) -> bool:
-    """Whether the AI is asked at all: a counted dictation, or one of three
-    or more parts. A shorter one is typed with no wait."""
-    text = "".join(pieces)
-    return len(text) <= MAX_CHARS and (len(pieces) >= MIN_UNCOUNTED_ITEMS
-                                        or _counts(pieces))
+    """Whether the AI is asked at all: a counted dictation, one with room
+    for a sentence introducing MIN_UNCOUNTED_ITEMS points, or a long one of
+    that many parts, which may change subject. Any other is typed with no wait."""
+    if len("".join(pieces)) > MAX_CHARS:
+        return False
+    return (len(pieces) > MIN_UNCOUNTED_ITEMS or _is_counted(pieces)
+            or (len(pieces) == MIN_UNCOUNTED_ITEMS and _is_long(pieces)))
+
+
+def _is_long(pieces) -> bool:
+    """Whether a dictation is long enough to be split into paragraphs."""
+    return sum(len(p.split()) for p in pieces) >= PARAGRAPH_WORDS
 
 
 # --- Asking the AI ---------------------------------------------------------------
@@ -144,8 +157,8 @@ SYSTEM = (
     "Most dictations have neither; then both lists are empty.")
 
 # Each example's parts and their labels, which messages() turns into the
-# answer's part numbers. Measured on 64 test dictations, none like these:
-# 63 laid out as expected, and no dictation that should stay as said changed.
+# answer's part numbers. None is like the dictations they were measured on,
+# so they show the kinds without teaching any one wording.
 EXAMPLES = [
     (["Jobs for Monday.", "First, replace the water pump.", "Second, check the brakes.",
       "Third, wash the van."], [SAME, ITEM, ITEM, ITEM]),
@@ -196,8 +209,10 @@ def labels_from(answer: str | None, count: int) -> list[str] | None:
         items, news = found["list_items"], found["new_paragraphs"]
     except (json.JSONDecodeError, TypeError, KeyError):
         return None
-    numbers = [*items, *news]
-    if not all(isinstance(n, int) and 1 <= n <= count for n in numbers):
+    if not (isinstance(items, list) and isinstance(news, list)):
+        return None
+    # type(), not isinstance: JSON's true is a bool, which Python counts as 1.
+    if not all(type(n) is int and 1 <= n <= count for n in [*items, *news]):
         return None
     return [ITEM if n in items else NEW if n in news else SAME for n in range(1, count + 1)]
 
@@ -206,19 +221,23 @@ def labels_from(answer: str | None, count: int) -> list[str] | None:
 
 def laid_out(text: str, engine) -> str | None:
     """*text*, a whole dictation, laid out as the AI *engine*
-    (cleanup.CorrectionEngine) finds its lists and paragraphs; None to type
-    it as it is: nothing worth asking about, a line break or key said in it
-    already (the user laid it out), or no answer."""
-    if MARKER.search(text):
+    (cleanup.CorrectionEngine) finds its lists and paragraphs, the spaces
+    around it kept; None to type it as it is: nothing worth asking about, a
+    line break or key said anywhere in it (the user laid it out), or no answer."""
+    core = text.strip()
+    if MARKER.search(text) or not core:
         return None
-    pieces = parts(text)
+    pieces = parts(core)
     if not worth_asking(pieces):
         return None
     labels = engine.layout_labels(pieces)
     if labels is None:
         return None
     result = lay_out(pieces, labels)
-    return None if result == text else result
+    if result == core:
+        return None
+    start = text.index(core)
+    return text[:start] + result + text[start + len(core):]
 
 
 def lay_out(pieces: list[str], labels: list[str]) -> str:
@@ -226,7 +245,7 @@ def lay_out(pieces: list[str], labels: list[str]) -> str:
     numbered where it was counted, and a long dictation's subjects in
     paragraphs. Line breaks are LINE_BREAK, as "new line" types them."""
     labels = _lists_kept(pieces, labels)
-    long = sum(len(p.split()) for p in pieces) >= PARAGRAPH_WORDS
+    long = _is_long(pieces)
     blocks = []                          # [kind, pieces]: "list" or "text"
     for piece, label in zip(pieces, labels, strict=True):
         kind = "list" if label == ITEM else "text"
@@ -247,11 +266,8 @@ def lay_out(pieces: list[str], labels: list[str]) -> str:
 
 
 def _lists_kept(pieces, labels) -> list[str]:
-    """*labels* with each run of items that isn't a clear list made text:
-    points whose numbers don't run 1, 2, 3, or, not counted to two, fewer
-    than MIN_UNCOUNTED_ITEMS of them or nothing said before them.
-    Items before the one are text, and a part counted one just before a
-    run that starts at two is its first item."""
+    """*labels* with each run of items that isn't a clear list (_clear_list)
+    made text, and each run's start found (_run_start)."""
     labels = list(labels)
     i = 0
     while i < len(labels):
@@ -261,36 +277,62 @@ def _lists_kept(pieces, labels) -> list[str]:
         end = i
         while end < len(labels) and labels[end] == ITEM:
             end += 1
-        values = [_count(p) for p in pieces[i:end]]
-        if 1 in values:
-            first = values.index(1)
-            labels[i:i + first] = [SAME] * first
-            i, values = i + first, values[first:]
-        elif values[0] == 2 and i > 0 and _count(pieces[i - 1]) == 1:
-            i, values = i - 1, [1, *values]
-            labels[i] = ITEM
-        in_order = all(v in (None, n) for n, v in enumerate(values, 1))
-        # Points not counted by number ("first ... then ...", or nothing) need
-        # a sentence before them that introduces them: three short sentences
-        # alone are a message, and "First we drove ... Then ..." a story.
-        too_few = (len(values) < 2 if 2 in values
-                   else len(values) < MIN_UNCOUNTED_ITEMS or i == 0)
-        if not in_order or too_few:
+        i = _run_start(pieces, labels, i, end)
+        if not _clear_list(pieces[i:end], introduced=i > 0):
             labels[i:end] = [SAME] * (end - i)
         i = end
     return labels
 
 
-def _count(piece: str) -> int | None:
+def _run_start(pieces, labels, i, end) -> int:
+    """Where the run of items *i* to *end* starts as a list, with *labels*
+    set to match: items before its one are text, and a part counted one just
+    before a run that starts at two is its first item."""
+    values = [_number_of(p) for p in pieces[i:end]]
+    if 1 in values:
+        first = values.index(1)
+        labels[i:i + first] = [SAME] * first
+        return i + first
+    if values[0] == 2 and i > 0 and _number_of(pieces[i - 1]) == 1:
+        labels[i - 1] = ITEM
+        return i - 1
+    return i
+
+
+def _clear_list(run, introduced: bool) -> bool:
+    """Whether *run*, parts the AI called items, is a clear list: its points'
+    numbers run 1, 2, 3, none is only its counting word ("One, two, three,
+    go."), and it's counted from one to two, or has MIN_UNCOUNTED_ITEMS
+    points after a sentence introducing them (*introduced*)."""
+    values = [_number_of(p) for p in run]
+    if (not all(v in (None, n) for n, v in enumerate(values, 1))
+            or any(_only_counting(p) for p in run)):
+        return False
+    if 2 in values and (values[0] == 1 or len(values) > 2):
+        return True
+    # Points not counted by number ("first ... then ...", or nothing) need a
+    # sentence before them that introduces them: three short sentences alone
+    # are a message, and "First we drove ... Then ..." a story.
+    return len(values) >= MIN_UNCOUNTED_ITEMS and introduced
+
+
+def _number_of(piece: str) -> int | None:
     """The number *piece* opens with ("Second," is 2), None for none."""
     opener = _opener(piece)
     return _value(opener) if opener else None
 
 
+def _only_counting(piece: str) -> bool:
+    """Whether *piece* is nothing but its counting words ("two, ")."""
+    opener = _opener(piece)
+    return bool(opener) and not piece.strip()[opener.end():].strip(" ,.;:")
+
+
 def _items(pieces) -> list[str]:
-    """The lines of one list: numbered when any point was counted or said
-    with "then" (the counting words dropped), otherwise bulleted."""
-    numbered = any(_opener(p) for p in pieces)
+    """The lines of one list: numbered when two or more points were counted
+    or said with "then" (the counting words dropped), otherwise bulleted
+    with every word kept: one "First" may be "First aid kit"."""
+    numbered = sum(bool(_opener(p)) for p in pieces) >= 2
     ends = re.search(r"[.!?]$", pieces[-1].strip())
     lines = []
     for n, piece in enumerate(pieces, 1):
