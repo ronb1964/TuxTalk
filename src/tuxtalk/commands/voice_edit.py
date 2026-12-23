@@ -17,6 +17,7 @@ from tuxtalk.service import (
     delivery_notices,
     dictation_text,
     engine,
+    history,
     last_dictation,
     notices,
     type_at_pause,
@@ -149,7 +150,7 @@ def _delete_selection(selected, focused_class, window, beeps_on, message) -> boo
         notices.edit_problem("focus_moved", beeps_on)
         return False
     if not _selection_unchanged(selected, (focused_class, window), beeps_on,
-                                "keys_selection_changed"):
+                                lambda: "keys_selection_changed"):
         return False
     pressed = _press_delete(focused_class, window)
     if pressed == "partway":
@@ -197,7 +198,7 @@ def _format_selection(fmt, selected, focused_class, window, beeps_on, message) -
         notices.edit_problem("focus_moved", beeps_on)
         return False
     if not _selection_unchanged(selected, (focused_class, window), beeps_on,
-                                "keys_selection_changed"):
+                                lambda: "keys_selection_changed"):
         return False
     claim = _only_into(focused_class, window)
     if not all(keyboard_output.send_format_shortcut(kind, claim) for kind in fmt):
@@ -326,9 +327,10 @@ def _selection_now(where):
     return selected
 
 
-def _selection_unchanged(selected, where, beeps_on, changed="selection_changed") -> bool:
+def _selection_unchanged(selected, where, beeps_on, changed) -> bool:
     """Whether *selected* is exactly what's selected in *where* now, the
-    user told when it isn't (with notice *changed*: a rewrite's, or
+    user told when it isn't, with the notice *changed*() gives then (a
+    rewrite's, by whether Recent Dictations still has it: _switched; or
     "keys_selection_changed" for Delete and formatting, which have no
     rewrite to keep). Hearing the instruction and the AI's rewrite take
     seconds, in which other text can be selected: a key or a rewrite would
@@ -339,7 +341,7 @@ def _selection_unchanged(selected, where, beeps_on, changed="selection_changed")
         return True
     logger.info("Voice edit: the selection changed meanwhile, or couldn't be read again; "
                 "left alone")
-    notices.edit_problem("no_clipboard" if now is None else changed, beeps_on)
+    notices.edit_problem("no_clipboard" if now is None else changed(), beeps_on)
     return False
 
 
@@ -497,9 +499,8 @@ def _type_rewrite(result, injection_mode, message, beeps_on, into, saved):
     """Type or paste *result* over the selection, which is still active, in
     one block (see delivery.inject_text), as part of *message*, and only
     into *into* (a look, or None when the window isn't known); its outcome,
-    "ok" when it all went in. *saved*: whether Recent Dictations has it,
-    for the notice where it didn't go in."""
-    from tuxtalk.service import history
+    "ok" when it all went in. *saved*: whether it went into Recent
+    Dictations, for the notice where it didn't go in (_switched)."""
     try:
         # Esc while the rewrite gets ready to go in stops it at the first key,
         # and its paste replaces the selection (keyboard_output.over_selection).
@@ -518,9 +519,9 @@ def _type_rewrite(result, injection_mode, message, beeps_on, into, saved):
     if outcome == "moved":
         # The window changed between the last look and the keys: the
         # dictation's notice would blame a Right Ctrl the user may not use.
-        notices.edit_problem("window_changed", beeps_on)
+        notices.edit_problem(_switched("window_changed", result, saved), beeps_on)
     elif outcome in delivery_notices.NOTICES:
-        notices.report_undelivered(outcome, beeps_on, saved)
+        notices.report_undelivered(outcome, beeps_on, result if saved else None)
     else:
         beeps.beep(beeps_on, *READY_BEEP)
     return outcome
@@ -770,13 +771,22 @@ def _right_to_left(text):
     return False
 
 
+def _switched(kind, result, saved) -> str:
+    """The notice *kind* for a rewrite left untyped ("window_changed",
+    "selection_changed"), which sends the user to Recent Dictations for it,
+    while *result* is there: *saved*, and not cleared since. Else the one
+    that says nothing changed."""
+    if saved and history.position(result) is not None:
+        return kind
+    return "focus_moved" if kind == "window_changed" else "selection_changed_not_saved"
+
+
 def _rewrite_over_selection(result, selected, injection_mode, message, beeps_on, where,
                             went_in):
     """Type *result* over the selection in *where*, the window the edit
     started in, as _change_selection's last step, and answer as it does:
     only while *selected*, the text it rewrites, is still what's selected.
     *went_in* gets *result* once some or all of it went in."""
-    from tuxtalk.service import history
     saved = history.add_entry(result)
     focused_class, window = where
     into = where
@@ -787,9 +797,10 @@ def _rewrite_over_selection(result, selected, injection_mode, message, beeps_on,
         into = None
     elif focus_moved(focused_class, window):
         # Typing now would put the rewrite into whatever window has focus.
-        notices.edit_problem("window_changed", beeps_on)
+        notices.edit_problem(_switched("window_changed", result, saved), beeps_on)
         return _UNCHANGED
-    if not _selection_unchanged(selected, where, beeps_on):
+    if not _selection_unchanged(selected, where, beeps_on,
+                                functools.partial(_switched, "selection_changed", result, saved)):
         return _UNCHANGED
     outcome = _type_rewrite(result, injection_mode, message, beeps_on, into, saved)
     if outcome in delivery.GAVE_UP_UNTYPED:

@@ -127,10 +127,11 @@ before 0.15.0, so older entries use that name.
   sentence is English, as the text at the cursor does for a whole
   dictation. Thanks to sxe (#83).
 
-- A dictation that couldn't be typed and couldn't be saved in Recent
-  Dictations either (a full runtime folder) says to say it again. The
-  notice sent you to Recent Dictations, and to Paste Last, which typed the
-  dictation before it.
+- A dictation or voice edit that couldn't be typed and isn't in Recent
+  Dictations either (a full runtime folder, or Clear History meanwhile)
+  says to say it again, and Paste Last is offered only while it's the
+  newest one. The notice sent you to Recent Dictations, and to Paste Last,
+  which typed the dictation before it.
 
 - A dictation fitted into the sentence at your cursor (no capital in the
   middle of a sentence, no period before the words after it) goes only into

@@ -1856,6 +1856,10 @@ msgid "The selection changed while TuxTalk was working on the edit, so the rewri
 msgstr "Выделение изменилось, пока TuxTalk работал над правкой, поэтому переписанный текст не напечатан. Он в «Недавних диктовках» в меню TuxTalk."
 
 #: commands/edit_notices.py
+msgid "The selection changed while TuxTalk was working on the edit, so the rewrite wasn't typed."
+msgstr "Выделение изменилось, пока TuxTalk работал над правкой, поэтому переписанный текст не напечатан."
+
+#: commands/edit_notices.py
 msgid "The selection changed before TuxTalk pressed the key, so nothing was changed."
 msgstr "Выделение изменилось до того, как TuxTalk нажал клавишу, поэтому ничего не изменено."
 

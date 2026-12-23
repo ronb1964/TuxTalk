@@ -124,6 +124,14 @@ def get_entries():
     return _read_entries() or []
 
 
+def position(text) -> int | None:
+    """Where *text*, as saved, is in Recent Dictations now: 0 for the
+    newest, the one Paste Last types; None where it isn't listed (cleared
+    since) or the list can't be read."""
+    entries, text = get_entries(), _clean(text)
+    return entries.index(text) if text in entries else None
+
+
 def _read_entries():
     """The list as saved, or None when the file is there but can't be read
     (logged): a change then mustn't write over it as if it were empty. A

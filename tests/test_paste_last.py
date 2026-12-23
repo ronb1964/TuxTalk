@@ -177,7 +177,8 @@ def test_the_undelivered_notice_offers_the_hotkey(outcome, monkeypatch):
     monkeypatch.setattr(live, "paste_last_hotkey", "Ctrl+Alt+P")
     import tuxtalk.hotkeys.uinput_helper as uh
     monkeypatch.setattr(uh, "typing_blocked_reason", lambda: None)
-    notices.report_undelivered(outcome, False, saved=True)
+    history.add_entry("Meet at noon.")
+    notices.report_undelivered(outcome, False, "Meet at noon.")
     assert "Or press Ctrl+Alt+P to type it again where your cursor is." in told[0]
 
 
@@ -188,7 +189,8 @@ def test_no_hint_when_the_hotkey_is_off(monkeypatch):
     monkeypatch.setattr(live, "paste_last_hotkey", "")
     import tuxtalk.hotkeys.uinput_helper as uh
     monkeypatch.setattr(uh, "typing_blocked_reason", lambda: None)
-    notices.report_undelivered("failed", False, saved=True)
+    history.add_entry("Meet at noon.")
+    notices.report_undelivered("failed", False, "Meet at noon.")
     assert "Ctrl+Alt+P" not in told[0]
 
 
@@ -208,7 +210,8 @@ def test_a_dictation_not_typed_is_offered_back_only_where_it_was_saved(saved, to
     monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a: None)
     monkeypatch.setattr(live, "paste_last_hotkey", "Ctrl+Alt+P")
     monkeypatch.setattr(uh, "typing_blocked_reason", lambda: None)
-    monkeypatch.setattr(history, "add_entry", lambda text, since=None: saved)
+    if not saved:
+        monkeypatch.setattr(history, "add_entry", lambda text, since=None: False)
     message = rs.Message()
     last_dictation.remember_said("Meet at noon. ", False, message)
     after_words.after_delivery("failed", "", "", "", None, False, "type", message)
@@ -300,3 +303,29 @@ def test_a_right_ctrl_hold_key_let_go_while_the_combo_is_pending_still_stops(key
         hotkeys._handle_key_event(KeyEvent(rctrl, value), rctrl, None, None, held, [], Cfg(),
                                   0, paste_last_combo=COMBO)
     assert stopped, "the Right Ctrl hold key's release was swallowed"
+
+
+@pytest.mark.parametrize("since, told_after", [
+    # Cleared from the tray while it was typed: there's nothing to get back.
+    ("cleared", "It couldn't be saved in Recent Dictations either: say it again."),
+    # Another dictation saved since: Paste Last would type that one.
+    ("another", "It's saved in Recent Dictations in the TuxTalk menu: click it to copy, "
+                "then paste with Ctrl+V."),
+])
+def test_a_dictation_not_typed_is_offered_back_as_recent_dictations_stand_now(
+        monkeypatch, since, told_after):
+    from tuxtalk.service import after_words, last_dictation
+    import tuxtalk.hotkeys.uinput_helper as uh
+    told = []
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda title, msg: told.append(msg))
+    monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a: None)
+    monkeypatch.setattr(live, "paste_last_hotkey", "Ctrl+Alt+P")
+    monkeypatch.setattr(uh, "typing_blocked_reason", lambda: None)
+    message = rs.Message()
+    last_dictation.remember_said("Meet at noon. ", False, message)
+    if since == "cleared":
+        history.clear()
+    else:
+        history.add_entry("Bring the plans.")
+    after_words.after_delivery("failed", "", "", "", None, False, "type", message)
+    assert told == [told_after]

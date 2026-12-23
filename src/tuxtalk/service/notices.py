@@ -15,6 +15,7 @@ from tuxtalk.audio import beeps
 from tuxtalk.service import (
     delivery_notices,
     gtk_loop,
+    history,
 )
 from tuxtalk.desktop import focused_window
 from tuxtalk.hotkeys import uinput_helper
@@ -119,10 +120,12 @@ def warn_mic_switched(old_idx, new_idx):
     notify_module.notify(tr("Recording from another microphone"), notice)
 
 
-def report_undelivered(outcome: str, beeps_on: bool, saved: bool):
+def report_undelivered(outcome: str, beeps_on: bool, saved_as: str | None):
     """Tell the user a dictation didn't (fully) reach the window, and how to
-    get it back from Recent Dictations, or, where it couldn't be *saved*
-    there, that it's to be said again: Paste Last would type an older one.
+    get it back from Recent Dictations while it's listed as it was saved
+    there (*saved_as*), with Paste Last while it's the newest; else, saved
+    or not (a Clear History since), that it's to be said again: Paste Last
+    would type an older one.
 
     Always shown, whatever the notifications setting, like a missing microphone:
     otherwise words that are transcribed but never arrive look like a computer
@@ -132,6 +135,8 @@ def report_undelivered(outcome: str, beeps_on: bool, saved: bool):
     if outcome == "password_field":
         password_field_refused(beeps_on)
         return
+    at = None if saved_as is None else history.position(saved_as)
+    saved = at is not None
     message = delivery_notices.NOTICES[outcome] if saved else delivery_notices.NOT_SAVED
     if outcome == "failed":
         # When the typing setup is the reason, say what fixes it.
@@ -143,7 +148,7 @@ def report_undelivered(outcome: str, beeps_on: bool, saved: bool):
                     "it to copy, then paste with Ctrl+V.") if saved else delivery_notices.NOT_SAVED)
         except Exception as e:
             logger.info(f"Couldn't work out why typing failed: {e}")
-    if saved and live.paste_last_hotkey:
+    if at == 0 and live.paste_last_hotkey:
         message += " " + tr("Or press {key} to type it again where your cursor is.").format(
             key=shown_name(live.paste_last_hotkey))
     logger.warning(f"Dictation not delivered ({outcome}); told the user")

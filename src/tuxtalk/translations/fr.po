@@ -1850,6 +1850,10 @@ msgid "The selection changed while TuxTalk was working on the edit, so the rewri
 msgstr "La sélection a changé pendant que TuxTalk travaillait sur la modification, la réécriture n'a donc pas été tapée. Elle est dans Dictées récentes, dans le menu de TuxTalk."
 
 #: commands/edit_notices.py
+msgid "The selection changed while TuxTalk was working on the edit, so the rewrite wasn't typed."
+msgstr "La sélection a changé pendant que TuxTalk travaillait sur la modification, la réécriture n'a donc pas été tapée."
+
+#: commands/edit_notices.py
 msgid "The selection changed before TuxTalk pressed the key, so nothing was changed."
 msgstr "La sélection a changé avant que TuxTalk appuie sur la touche, rien n'a donc été changé."
 

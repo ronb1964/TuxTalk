@@ -464,6 +464,28 @@ def test_a_selection_changed_while_the_ai_worked_is_left_alone(edit_env, monkeyp
     assert edit_env["notices"] == [edit_notices.NOTICES["selection_changed"]]
 
 
+@pytest.mark.parametrize("left_untyped, notice", [
+    ("window", "focus_moved"), ("selection", "selection_changed_not_saved"),
+    ("moved", "focus_moved")])
+def test_a_rewrite_left_untyped_and_cleared_from_recent_dictations_isnt_sent_there(
+        edit_env, monkeypatch, left_untyped, notice):
+    """Saved, then cleared from the tray as the window or selection was
+    checked, the rewrite left untyped: the notice says nothing changed, not
+    that it's in Recent Dictations."""
+    from tuxtalk.commands import edit_notices
+
+    def cleared(then):
+        return lambda *_, **__: edit_env["history"].clear() or then
+    if left_untyped == "window":
+        monkeypatch.setattr(voice_edit, "focus_moved", cleared(True))
+    elif left_untyped == "selection":
+        monkeypatch.setattr(voice_edit, "_selection_now", cleared("Paragraph B, selected next."))
+    else:
+        monkeypatch.setattr(delivery, "inject_text", cleared("moved"))
+    run_edit()
+    assert edit_env["notices"] == [edit_notices.NOTICES[notice]]
+
+
 def test_a_selection_changed_during_an_edit_done_in_code_doesnt_blame_the_ai(
         edit_env, monkeypatch):
     """"remove the commas" needs no AI, yet the notice for a selection

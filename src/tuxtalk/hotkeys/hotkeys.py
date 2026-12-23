@@ -270,7 +270,7 @@ def _paste_last_dictation(cfg) -> None:
     logger.info("Paste last dictation")
     outcome = delivery.inject_text(text, cfg.injection_mode)
     if outcome in delivery_notices.NOTICES:
-        notices.report_undelivered(outcome, cfg.beeps, saved=True)     # it's the newest entry
+        notices.report_undelivered(outcome, cfg.beeps, entries[0])
 
 
 def _report_test_press(code, hold_key, toggle_key) -> None:

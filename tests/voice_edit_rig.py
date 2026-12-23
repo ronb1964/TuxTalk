@@ -9,7 +9,8 @@ from tuxtalk.service import live_settings as live
 def fake_edit_world(monkeypatch):
     """voice_edit.transcribe_and_edit and edit_selection with every outside
     part faked: the AI (seen["engine"]), the selection (seen["selection"]),
-    typing, notices, beeps and Recent Dictations. Returns what they saw."""
+    typing, notices, beeps and Recent Dictations (seen["history"], oldest
+    first). Returns what they saw."""
     seen = {"notices": [], "typed": [], "history": [], "put_back": 0, "beeps": []}
 
     class Engine:
@@ -44,6 +45,8 @@ def fake_edit_world(monkeypatch):
     monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda on, *a: seen["beeps"].append(a))
     monkeypatch.setattr(history, "add_entry",
                         lambda text, since=None: seen["history"].append(text) or True)
+    monkeypatch.setattr(history, "position", lambda text: seen["history"][::-1].index(text)
+                        if text in seen["history"] else None)
     monkeypatch.setattr(cb, "put_back_later", put_back_at_once)
     monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: "org.kde.kwrite")
     seen["engine"], seen["selection"] = engine, selection

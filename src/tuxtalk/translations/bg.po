@@ -1850,6 +1850,10 @@ msgid "The selection changed while TuxTalk was working on the edit, so the rewri
 msgstr "Изборът се промени, докато TuxTalk работеше по редакцията, затова пренаписаното не беше въведено. То е в Скорошни диктовки в менюто на TuxTalk."
 
 #: commands/edit_notices.py
+msgid "The selection changed while TuxTalk was working on the edit, so the rewrite wasn't typed."
+msgstr "Изборът се промени, докато TuxTalk работеше по редакцията, затова пренаписаното не беше въведено."
+
+#: commands/edit_notices.py
 msgid "The selection changed before TuxTalk pressed the key, so nothing was changed."
 msgstr "Изборът се промени, преди TuxTalk да натисне клавиша, затова нищо не е променено."
 

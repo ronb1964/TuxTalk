@@ -13,7 +13,7 @@ import pytest
 
 from tuxtalk.hotkeys import uinput_helper as U
 from tuxtalk.service import live_settings as live
-from tuxtalk.service import notices
+from tuxtalk.service import history, notices
 
 @pytest.fixture
 def host(monkeypatch):
@@ -86,8 +86,9 @@ def test_failed_notice_names_the_cause(monkeypatch):
     monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda title, body: shown.append(body))
     monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a, **k: None)
     monkeypatch.setattr(U, "typing_blocked_reason", lambda: U.TYPING_NO_PERMISSION)
+    history.add_entry("Meet at noon.")
 
-    notices.report_undelivered("failed", beeps_on=False, saved=True)
+    notices.report_undelivered("failed", beeps_on=False, saved_as="Meet at noon.")
 
     assert shown and shown[0].startswith(U.TYPING_NO_PERMISSION)
     assert "Recent Dictations" in shown[0]
@@ -100,8 +101,9 @@ def test_failed_notice_without_a_known_cause_is_unchanged(monkeypatch):
     monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda title, body: shown.append(body))
     monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a, **k: None)
     monkeypatch.setattr(U, "typing_blocked_reason", lambda: None)
+    history.add_entry("Meet at noon.")
 
-    notices.report_undelivered("failed", beeps_on=False, saved=True)
+    notices.report_undelivered("failed", beeps_on=False, saved_as="Meet at noon.")
     assert shown == [delivery_notices.NOTICES["failed"]]
 
 

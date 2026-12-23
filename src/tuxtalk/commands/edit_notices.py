@@ -26,6 +26,8 @@ NOTICES = {
     "selection_changed": tr("The selection changed while TuxTalk was working on the edit, so "
                             "the rewrite wasn't typed. It's in Recent Dictations in the TuxTalk "
                             "menu."),
+    "selection_changed_not_saved": tr("The selection changed while TuxTalk was working on "
+                                      "the edit, so the rewrite wasn't typed."),
     "keys_selection_changed": tr("The selection changed before TuxTalk pressed the key, so "
                                  "nothing was changed."),
     "focus_moved": tr("You switched windows before the edit was done, so nothing was changed."),
@@ -77,6 +79,7 @@ LABELS = {
     "clipboard_busy": tr("Clipboard busy, try again"),
     "window_changed": tr("Window changed, see Recent Dictations"),
     "selection_changed": tr("Selection changed, see Recent Dictations"),
+    "selection_changed_not_saved": tr("Selection changed, nothing done"),
     "keys_selection_changed": tr("Selection changed, nothing done"),
     "focus_moved": tr("Window changed, nothing done"),
     "cant_check_window": tr("Couldn't check the window, nothing deleted"),
