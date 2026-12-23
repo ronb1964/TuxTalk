@@ -54,25 +54,29 @@ _EN_NEXT = r"(?:then|after that|finally|lastly|last but not least)\b|(?:next|las
 
 _EN_ORDINAL = "|".join(_EN_ORDINALS) + "|(?:first|second|third|fourth|fifth)ly"
 _DIGIT_ORDINAL = r"(?:10|[1-9])(?:st|nd|rd|th)"
-# Nouns an ordinal said without a comma describes rather than counts: "First
-# aid kit", "Second hand books", "Third party plugins", "3rd floor bedroom";
-# and "is" and the like ("First is the kitchen"), whose point would start
-# with it.
+# Words an ordinal said without a comma describes rather than counts: "First
+# aid kit", "Second hand books", "Third party plugins", "3rd floor bedroom",
+# "First officer Smith", "Second oldest daughter"; and "is" and the like
+# ("First is the kitchen"), whose point would start with it.
 _DESCRIBED = (r"aid|hand|party|class|floor|place|time|half|name|person|world|rate|base|"
               r"round|grade|gear|degree|cousin|lady|mate|string|team|line|choice|draft|"
               r"edition|quarter|season|year|month|week|day|hour|baby|wife|husband|nature|"
               r"generation|violin|chair|act|period|term|semester|course|sight|impression|"
-              r"row|printing|is|was|are|were|will|would|has|had")
+              r"row|printing|officer|engineer|lieutenant|sergeant|avenue|street|road|"
+              r"boulevard|born|son|daughter|child|oldest|youngest|eldest|best|largest|"
+              r"biggest|is|was|are|were|will|would|has|had")
 # Likely so too: a word ending in s as a plural does ("First responders",
 # "Second chances"), as a point's verb doesn't, but for a few adverbs ("First
 # always check"), which leaves a name ("First James speaks") uncounted too.
 _ORDINAL_NOUNS = (_DESCRIBED
                   + r"|(?!(?:always|sometimes|perhaps|afterwards|besides)\b)\w*[^\Wsuia]s")
 _NUMBER = "|".join(_EN_CARDINALS) + r"|10|[1-9]"
-# An English ordinal where a part starts, whether it counts or describes,
-# and one before a noun it surely describes.
+# An English ordinal where a part starts, whether it counts or describes;
+# and counting words that are only an ordinal, with nothing after it that
+# says it counts (a comma, "-ly", "of all", "step"): "First call Pat" may
+# count or describe.
 _RE_ORDINAL_START = re.compile(rf"(?i)(?:and\s+)?(?:{_EN_ORDINAL}|{_DIGIT_ORDINAL})\b")
-_RE_DESCRIBING = re.compile(_RE_ORDINAL_START.pattern + rf"\s+(?:{_DESCRIBED})\b")
+_RE_BARE = re.compile(rf"(?i)(?:and\s+)?(?:{'|'.join(_EN_ORDINALS)}|{_DIGIT_ORDINAL})\s*")
 _OTHER = "|".join(sorted(_VALUES, key=len, reverse=True))
 # A point's counting words where a part starts: "And third,", "Second thing",
 # "Number two", "Step 3", "One:", "Then". Group "valued" holds a word with a
@@ -364,18 +368,23 @@ def _items(pieces) -> list[str]:
 
 def _drops_safely(points, openers) -> bool:
     """Whether a list's counting words can go, *openers* being what each of
-    its *points* opens with. With a comma after them they count; an ordinal
-    without one may describe, as where two start on the same word ("First
-    prize a trophy. Second prize a medal.") or another point's ordinal
-    likely describes ("First sales figures. Second hiring plans.")."""
-    bare = [point[opener.end():].split(" ", 1)[0].strip(",.:;").casefold()
+    its *points* opens with. With a comma after them, or a word that says
+    so ("Firstly", "First step"), they count; a bare ordinal (_RE_BARE) may
+    describe, as where two start on the same word ("First prize a trophy.
+    Second prize a medal."), a name follows ("First Avenue"), or another
+    point's ordinal describes ("Third mate Brown", "First sales figures"):
+    then every word is kept, under bullets. "First I call" says neither."""
+    bare = [point[opener.end():].split(" ", 1)[0].strip(",.:;")
             for point, opener in zip(points, openers, strict=True)
-            if opener and _RE_ORDINAL_START.match(opener.group(0))
-            and not re.search(r"[,.:;]", opener.group(0))]
+            if opener and _RE_BARE.fullmatch(opener.group(0))]
+    if not bare:
+        return True
     describing = any(_RE_ORDINAL_START.match(point) and not opener
-                     and not _RE_DESCRIBING.match(point)
                      for point, opener in zip(points, openers, strict=True))
-    return len(set(bare)) == len(bare) and not (bare and describing)
+    next_words = [word for word in bare if word != "I"]
+    named = any(word[:1].isupper() for word in next_words)
+    return (len({word.casefold() for word in next_words}) == len(next_words)
+            and not (describing or named))
 
 
 def _introducing(text: str) -> str:

@@ -172,8 +172,14 @@ def test_three_long_parts_are_asked_about_for_a_paragraph():
     "Books. First printing signed. Second printing unsigned. A bookmark.",
     # Without commas, two that start on the same word may describe it.
     "Awards. First prize a trophy. Second prize a medal. A certificate.",
-    # One likely describes, so the next one's "Second" may too: none is dropped.
+    # One describes, so the next one's "Second" may too: none is dropped.
     "Agenda. First sales figures. Second hiring plans. Third budget review.",
+    "Crew. First officer Smith. Second engineer Jones. Third mate Brown.",
+    "Itinerary. First Avenue. Second Street. Third floor lobby.",
+    "Family. First born son. Second oldest daughter. Third child.",
+    "Jobs. First call him. Second order wood. Third party insurance.",
+    # A name after it: a street, not a step.
+    "Stops. First Pine. Second Maple. The park.",
     # A decimal or a thousand isn't a counted point.
     "Sizes we sell. 1.5 liters. 2.5 liters. 5 liters.",
     "Order. 1,500 bolts. 2,000 nuts. 300 washers.",
@@ -184,9 +190,8 @@ def test_a_point_that_only_starts_like_a_counting_word_keeps_every_word(said):
     assert _words(result) == _words(said)
 
 
-@pytest.mark.parametrize("comma", [",", ""])
-def test_a_counted_list_keeps_a_point_that_only_starts_like_a_counting_word(comma):
-    said = f"First{comma} call him. Second{comma} order wood. Third party insurance."
+def test_a_counted_list_keeps_a_point_that_only_starts_like_a_counting_word():
+    said = "First, call him. Second, order wood. Third party insurance."
     assert typed(said, [ITEM, ITEM, ITEM]) == (
         "1. Call him.\n2. Order wood.\n3. Third party insurance.")
 
@@ -196,9 +201,16 @@ def test_a_counted_list_keeps_a_point_that_only_starts_like_a_counting_word(comm
      "Workout:\n1. Jump.\n2. Rest.\n3. Jump."),
     ("Workshop. First, install C++. Second, install C#. Third, test.",
      "Workshop:\n1. Install C++.\n2. Install C#.\n3. Test."),
+    ("Plan. Firstly call Pat. Secondly call Sue. Thirdly email Lee.",
+     "Plan:\n1. Call Pat.\n2. Call Sue.\n3. Email Lee."),
+    ("Setup. First step install Python. Second step install pip. Third step test.",
+     "Setup:\n1. Install Python.\n2. Install pip.\n3. Test."),
+    ("Jobs. First I call Pat. Second I order wood. Third I sweep.",
+     "Jobs:\n1. I call Pat.\n2. I order wood.\n3. I sweep."),
 ])
-def test_counting_words_with_a_comma_go_even_where_points_are_alike(said, expected):
-    """A comma after them says they count: a step said twice is two steps."""
+def test_counting_words_that_say_they_count_go_even_where_points_are_alike(said, expected):
+    """A comma after them, "-ly" or "step" says they count: a step said
+    twice is two steps."""
     assert typed(said, [SAME, ITEM, ITEM, ITEM]) == expected
 
 
