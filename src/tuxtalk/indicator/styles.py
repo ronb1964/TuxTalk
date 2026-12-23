@@ -538,6 +538,9 @@ ARC_PERIOD_S = 2.0          # one turn of the radial's arc
 WHEEL_PERIOD_S = 1.15       # the orbs' dots lighting up once round
 DOTS_PERIOD_S = 1.1         # each of the three dots has its turn
 MORPH_S = 0.3               # the waveform or bars becoming the dots
+# Where the look is held still with the desktop's animations off: grown, and
+# faded in (recording_indicator.WORKING_FADE_S).
+WORKING_STILL_S = 0.5
 _SPIN_TAIL = 2.0            # radians of fading tail behind the arc's head
 _SPIN_STEPS = 48
 _SPIN_RING = 0.22           # the opacity of the full ring the arc runs on

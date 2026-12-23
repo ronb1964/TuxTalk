@@ -535,6 +535,8 @@ class RecordingIndicator(Gtk.Window):
 
         if self.working and not self._recording_shown:
             since = time.monotonic() - self._working_since
+            if not ui_style.animations_on():
+                since = indicator_styles.WORKING_STILL_S    # reduced motion: shown still
             cr.push_group()
             indicator_styles.draw_working(cr, width, height, self.style,
                                           self._resolved_color(), since, self.scale)

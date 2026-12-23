@@ -2,6 +2,11 @@
 its own while the AI answers, kept behind a recording that is showing, and
 the window left up for it once that recording ends."""
 import threading
+import time
+
+import cairo
+import numpy as np
+import pytest
 
 from tuxtalk.indicator import recording_indicator as ri
 
@@ -110,3 +115,32 @@ def test_no_ai_working_where_a_popup_would_end_show_desktop(monkeypatch):
     ind.show_working()
     loop.run()
     assert not ind.visible
+
+
+class _Area:
+    def get_allocated_width(self):
+        return 200
+
+    def get_allocated_height(self):
+        return 180
+
+
+def _working_frame(ind):
+    surface = cairo.ImageSurface(cairo.FORMAT_ARGB32, 200, 180)
+    ri.RecordingIndicator.on_draw(ind, _Area(), cairo.Context(surface))
+    return np.ndarray((180, 200, 4), np.uint8, surface.get_data()).copy()
+
+
+@pytest.mark.parametrize("animations", [True, False])
+def test_with_animations_off_the_ai_working_is_shown_still(monkeypatch, animations):
+    """GNOME's and KDE's reduced motion: the dots, the arc and the fade held
+    at rest, fully shown, for people whom moving things bother."""
+    monkeypatch.setattr(ri.ui_style, "animations_on", lambda: animations)
+    ind = _Ind()
+    ind.working, ind.scale = True, 1.0
+    ind._resolved_color = lambda: (0.3, 0.7, 1.0)
+    ind._working_since = time.monotonic() - 0.6
+    first = _working_frame(ind)
+    ind._working_since -= 0.4
+    assert bool((first == _working_frame(ind)).all()) is not animations
+    assert first[..., 3].max() == 255       # faded in, not half there

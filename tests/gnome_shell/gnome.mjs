@@ -18,6 +18,7 @@ export const shell = {
     statusArea: {},
     clipboard: null,
     primary: null,          // the primary selection's text
+    animations: true,       // St.Settings enable_animations: off for reduced motion
     exported: [],           // {xml, object, path, bus} per object put on D-Bus;
                             // path is null once it's taken off again
     apps: new Map(),        // menu entry id -> its windows, the most recently used first
@@ -157,6 +158,7 @@ class DrawingArea extends Actor {
 
 export const St = {
     DrawingArea,
+    Settings: {get: () => ({enable_animations: shell.animations})},
     Icon: Actor,
     ClipboardType: {PRIMARY: 0, CLIPBOARD: 1},     // as St numbers them
     Clipboard: {

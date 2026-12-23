@@ -806,6 +806,27 @@ def test_shell_draws_the_ai_working_in_each_look(look):
     assert commands[-1] == "$dispose" and not logs
 
 
+@pytest.mark.parametrize("animations", [True, False])
+def test_shell_holds_the_ai_working_still_with_animations_off(animations):
+    """GNOME's reduced motion: the arc and the dots held at rest."""
+    same, _logs = run(f"""
+        await t.enable();
+        t.shell.animations = {json.dumps(animations)};
+        const indicator = t.shell.exported.find(item =>
+            item.path === '/io/github/ronb1964/TuxTalk/Indicator').object;
+        indicator.Show({{style: t.variant('working'), look: t.variant('radial')}});
+        const frame = () => {{
+            indicator.Update(0, []);
+            t.shell.timeouts.at(-1).callback();
+            return JSON.stringify(t.shell.uiGroup[0].commands);
+        }};
+        const first = frame();
+        await new Promise(resolve => setTimeout(resolve, 150));
+        t.report(first === frame());
+    """)
+    assert same is not animations
+
+
 @pytest.mark.parametrize("crisp", [True, False])
 def test_shell_draws_the_crisp_orb_with_no_gradient(crisp):
     """The crisp orb is solid shapes, sharp on a scaled screen: a gradient

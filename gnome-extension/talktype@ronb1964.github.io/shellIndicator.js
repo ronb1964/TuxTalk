@@ -69,6 +69,7 @@ const ARC_PERIOD_S = 2.0;
 const WHEEL_PERIOD_S = 1.15;
 const DOTS_PERIOD_S = 1.1;
 const MORPH_S = 0.3;
+const WORKING_STILL_S = 0.5;    // indicator_styles.WORKING_STILL_S
 
 function clamp(value, low, high) {
     return Math.max(low, Math.min(value, high));
@@ -574,7 +575,9 @@ export class ShellIndicator {
 
     // indicator_styles.draw_working, faded in as recording_indicator's.
     _drawWorking(cr, w, h, rgb) {
-        const t = (GLib.get_monotonic_time() - this._startTime) / 1e6;
+        // Held still with the desktop's animations off (reduced motion).
+        const t = St.Settings.get().enable_animations
+            ? (GLib.get_monotonic_time() - this._startTime) / 1e6 : WORKING_STILL_S;
         cr.pushGroup();
         const look = this._settings.look;
         if (look === 'orb')
