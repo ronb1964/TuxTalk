@@ -268,3 +268,32 @@ def test_a_window_held_by_its_app_alone_is_then_held_by_its_id(monkeypatch):
     assert held.matches(("org.kde.dolphin", ("tray", "{a}"))) is None
     assert held.matches(("dolphin", ("tray", "{a}"))) is True
     assert held.matches(("dolphin", ("tray", "{b}"))) is False
+
+
+def test_an_app_of_another_domain_and_a_short_name_from_two_sources_stop_a_list(monkeypatch):
+    """Only KDE's apps are named with and without their domain by the tray
+    and X11: "notes" isn't "org.example.notes" from another source."""
+    tray = ("org.example.notes", ("tray", "{a}"))
+    monkeypatch.setattr(focused_window, "look", lambda timeout=None: tray)
+    held = focused_window.Held(tray)
+    assert held.matches(("notes", ("compositor", 7))) is False
+
+
+def test_a_new_source_without_a_second_look_to_confirm_it_stops_a_list(monkeypatch):
+    """The look after the password field question has no second one: X11
+    naming a window the tray named another way may be another window."""
+    tray = ("firefox", ("tray", "{a}"))
+    monkeypatch.setattr(focused_window, "look", lambda timeout=None: tray)
+    held = focused_window.Held(tray)
+    assert held.matches(("firefox", ("compositor", 202)), confirm=False) is False
+
+
+def test_once_the_keys_began_a_new_source_isnt_taken_on_the_old_ones_word(monkeypatch):
+    """The user switched windows mid-list, and X11 named the new one by its
+    own number while the tray, behind, still named the old one: it isn't
+    taken for the window held."""
+    tray = ("firefox", ("tray", "{a}"))
+    monkeypatch.setattr(focused_window, "look", lambda timeout=None: tray)
+    held = focused_window.Held(tray)
+    held.settle()
+    assert held.matches(("firefox", ("compositor", 202))) is False

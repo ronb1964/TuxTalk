@@ -2,6 +2,8 @@
 laid out, and which are typed as said whatever the AI would say."""
 import threading
 
+import time
+
 import pytest
 from evdev import ecodes
 from typing_rig import dictate, fake_desktop
@@ -303,6 +305,48 @@ def test_a_click_into_a_password_field_while_a_busy_tray_is_waited_for_stops_a_l
     pasted(desktop, monkeypatch, readied=lambda: None)
     dictate(monkeypatch, SAID)
     assert desktop["typed"] == ["Things for tomorrow:"] and keyboard.typed_keys() == []
+
+
+def test_a_click_into_a_password_field_during_a_slow_look_after_its_question_stops_a_list(
+        desktop, monkeypatch, keyboard):
+    """The look after the password field question answered, but took longer
+    than the question may: a click into a password field meanwhile is
+    caught, as the field is asked about again."""
+    state = {"asked": False, "field": False}
+
+    def look(timeout=None):
+        if state["asked"] and not state["field"]:
+            time.sleep(0.06)
+            state["field"] = True   # clicked into while the look was answered
+        return desktop["class"], ("tray", "{1}")
+
+    def is_password(*_, **__):
+        state["asked"] = bool(desktop["typed"])
+        return state["field"]
+    monkeypatch.setattr(focused_window, "look", look)
+    monkeypatch.setattr(atspi_helper, "focused_is_password", is_password)
+    pasted(desktop, monkeypatch, readied=lambda: None)
+    dictate(monkeypatch, SAID)
+    assert desktop["typed"] == ["Things for tomorrow:"] and keyboard.typed_keys() == []
+
+
+def test_a_list_stops_where_the_window_its_delivery_first_saw_was_another(desktop, monkeypatch,
+                                                                         keyboard):
+    """The cursor was read where the desktop named only the browser; as the
+    delivery began it named one window, and the look to confirm it another:
+    the list isn't laid out in the second, whose words go in as said."""
+    windows, inject = iter([None]), delivery.inject_text
+
+    def begin(*args, **kwargs):
+        nonlocal windows
+        windows = iter([("tray", "{1}")])
+        return inject(*args, **kwargs)
+    monkeypatch.setattr(delivery, "inject_text", begin)
+    monkeypatch.setattr(focused_window, "look",
+                        lambda timeout=None: (desktop["class"], next(windows, ("tray", "{2}"))))
+    pasted(desktop, monkeypatch, readied=lambda: None)
+    dictate(monkeypatch, SAID)
+    assert typed(desktop) == SAID + " " and keyboard.typed_keys() == []
 
 
 def test_a_click_into_dolphins_terminal_panel_during_the_password_question_stops_a_list(

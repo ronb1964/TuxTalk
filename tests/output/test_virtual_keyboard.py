@@ -5,10 +5,11 @@ would type into whatever window has the focus on the computer running them.
 """
 import itertools
 import sys
+import time
 
 import pytest
 
-from tuxtalk.desktop import focused_window
+from tuxtalk.desktop import atspi_helper, focused_window
 from tuxtalk.output import virtual_keyboard
 from tuxtalk.service import delivery
 from tuxtalk.commands import voice_commands
@@ -284,6 +285,27 @@ def test_a_scroll_goes_only_into_the_window_it_was_meant_for(keyboard, monkeypat
     got = keyboard_output.send_only_into(("firefox", ("tray", "1")),
                                          lambda: keyboard_output.send_scroll(5))
     assert got == "moved" and keyboard.wheel == []
+
+
+def test_a_replacement_stops_for_a_password_field_clicked_into_during_a_slow_look(
+        keyboard, monkeypatch):
+    """A correction across a pause goes only into the window its phrase was
+    taken back from. That full look comes before the password field
+    question, and a quick one after it; where that took long, a click into
+    a password field meanwhile is caught, as the field is asked again."""
+    window, asked, field = ("kwrite", ("tray", "1")), [], []
+
+    def look(*_):
+        if asked and not field:
+            time.sleep(0.06)
+            field.append(True)
+        return window
+    monkeypatch.setattr(focused_window, "look", look)
+    monkeypatch.setattr(atspi_helper, "focused_is_password",
+                        lambda *_, **__: asked.append(True) or bool(field))
+    with keyboard_output.delivering(window), pytest.raises(virtual_keyboard.GaveUp) as stop:
+        keyboard_output.send_keys(keyboard_output.ctrl_keys("v"), raise_if_partial=True)
+    assert stop.value.reason == "password_field" and keyboard.events == []
 
 
 def test_esc_stops_a_scroll(keyboard):

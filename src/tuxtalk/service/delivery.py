@@ -78,11 +78,6 @@ def layout_fits(where, held=None) -> bool:
             and focused_window.in_terminal_panel(where, held) is False)
 
 
-# How long the tray may take to answer the check before each part of a
-# laid-out dictation (_KeptTo) before it's asked once more: it answers
-# from a cache in a millisecond, and a long list has a check a line and a break.
-_LAYOUT_LOOK_S = 0.15
-
 
 class _KeptTo:
     """The check right before each line, line break and paste key of text
@@ -93,20 +88,20 @@ class _KeptTo:
     line breaks Lists and paragraphs put in (*breaks*), where the window
     doesn't take them (layout_fits); GaveUp("moved") for another window once
     a check passed. *seen*: a look at the window as the delivery began,
-    held too where it tells the window (focused_window.Held.matches). The
-    window is looked at once more after the password field question
-    (still). A check is asked again before a key held back (a dictation key
-    still down), and the focus may move meanwhile: keys stop there too, as
-    "moved", never typed again from the start."""
+    held too where it tells the window (focused_window.Held.matches), and
+    where it tells another, the first check refuses. The window is looked
+    at once more after the password field question (still). A check is
+    asked again before a key held back (a dictation key still down), and
+    the focus may move meanwhile: keys stop there too, as "moved", never
+    typed again from the start."""
 
     def __init__(self, made_for, breaks: bool, seen=None):
         self._held, self._breaks, self._passed = focused_window.Held(made_for), breaks, False
-        if seen is not None and focused_window.told_apart(seen):
-            self._held.matches(seen)
+        self._moved = (seen is not None and focused_window.told_apart(seen)
+                       and self._held.matches(seen) is False)
 
     def __call__(self) -> None:
-        now = focused_window.look(_LAYOUT_LOOK_S)
-        self._check(focused_window.look() if now[0] is None else now,
+        self._check(focused_window.quick_look()[0],
                     "Fitted or laid out for another window than has the focus now")
 
     def still(self) -> bool:
@@ -114,20 +109,19 @@ class _KeptTo:
         one held, and take the line breaks: a click into another window, or
         into Kate's or Dolphin's terminal panel, while it was asked. One
         quick look, with no second one to confirm a new source by: waiting
-        here would leave the password answer stale. True where the answer
-        took longer (a busy tray, the terminal panel asked again), so the
-        password field is asked once more (keyboard_output)."""
-        now = focused_window.look(_LAYOUT_LOOK_S)
-        waited = now[0] is None
-        if waited:
-            now = focused_window.look()
+        here would leave the password answer stale. True where the look
+        took longer than the question may (a busy tray, the terminal panel
+        asked again), so the password field is asked once more
+        (keyboard_output). From here the window's sources are settled."""
+        now, slow = focused_window.quick_look()
         self._check(now, "The focus moved while the password field was asked about",
                     confirm=False)
         self._passed = True
-        return waited or self._breaks and has_terminal_panel(now[0])
+        self._held.settle()
+        return slow or self._breaks and has_terminal_panel(now[0])
 
     def _check(self, now, why: str, confirm: bool = True) -> None:
-        if self._held.matches(now, confirm) is False:
+        if self._moved or self._held.matches(now, confirm) is False:
             self._refuse(why)
         if self._breaks and not layout_fits(now, self._held):
             logger.info("Laid out for a window that doesn't take its line breaks now")

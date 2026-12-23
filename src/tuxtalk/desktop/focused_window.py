@@ -36,6 +36,7 @@ panel inside Kate, KDevelop or Dolphin, which is a terminal.
 import os
 import re
 import threading
+import time
 from typing import NamedTuple
 
 from tuxtalk.desktop import compositor_focus
@@ -54,6 +55,14 @@ logger = setup_logger(__name__)
 # every keyboard grabbed while recording: a wedged tray or session bus would
 # freeze the keyboard that long. The bus daemon gets the same limit.
 TRAY_TIMEOUT_S = 1.5
+# How long the tray may take for the look before each part of a delivery
+# (quick_look) before it's asked once more: it answers from a cache in a
+# millisecond, and a long list has a look a line and a break.
+QUICK_LOOK_S = 0.15
+# A look after a password field question that took longer than the
+# question itself may (atspi_helper.RECHECK_BUDGET_S) leaves its answer
+# stale: a click into a password field meanwhile.
+_STALE_AFTER_S = 0.05
 
 
 class Destination(NamedTuple):
@@ -121,6 +130,19 @@ def look(timeout: float = TRAY_TIMEOUT_S):
     return wm_class, asked
 
 
+def quick_look():
+    """(a look, whether it was slow): with QUICK_LOOK_S for the tray, and
+    the full look where that named nothing, not even an id. Slow where it
+    took the full one, or long enough to leave a password field answer
+    asked before it stale."""
+    started = time.monotonic()
+    now = look(QUICK_LOOK_S)
+    slow = now[0] is None and now[1] is None
+    if slow:
+        now = look()
+    return now, slow or time.monotonic() - started > _STALE_AFTER_S
+
+
 def _line_risk(wm_class) -> int:
     """What a line break may run in a window of *wm_class*: 2 in a terminal,
     1 in an app with one of its own (Kate, Dolphin, VS Code), else 0."""
@@ -179,31 +201,39 @@ class Held:
     source's id for it, as on Plasma's X11 session the tray and X11 number
     one window differently, and may spell its app differently too
     (_same_across), and a look can come from either; by its app until a
-    look names it."""
+    look names it. Once its keys have begun (settle), no new source's id is
+    taken: a look by another source then may be a window switched to, which
+    the old source, behind, still calls the held one."""
 
     def __init__(self, where):
-        self._looks = [where]
+        self._looks, self._settled = [where], False
+
+    def settle(self) -> None:
+        """The delivery's keys have begun: hold no source not held yet."""
+        self._settled = True
 
     def matches(self, now, confirm: bool = True) -> bool | None:
         """Whether *now*, a look, is of the window held: False where a look
         held tells another window, or the window was held by its id and
         *now* names only an app; True where one tells this one, None where
         none can (the app's name alone). A look naming it by a source not
-        held yet is held once a full look confirms it (*confirm*): one
-        telling this window by a held source's id (a tray that answered
-        late), or, while only the app is held, the same as *now*.
-        Unconfirmed, or another window by the second look, it's False: a
-        list stops rather than go on in a window that may be another. The
-        first id from each source counts."""
+        held yet is held, before the keys begin, once a full look confirms
+        it (*confirm*): one telling this window by a held source's id (a
+        tray that answered late), or, while only the app is held, the same
+        as *now*. Else, where an id is held, it's False: a list stops rather
+        than go on in a window that may be another. The first id from each
+        source counts."""
         same = self._same(now)
-        if same is None and not told_apart(now) and any(map(told_apart, self._looks)):
+        ids_held = any(map(told_apart, self._looks))
+        if same is None and not told_apart(now) and ids_held:
             return False
-        if same is not None or not told_apart(now) or not confirm:
+        if same is not None or not told_apart(now):
             return same
+        if not confirm or self._settled and ids_held:
+            return False if ids_held else None
         confirming = look()
         same = self._same(confirming)
-        if (_same_across(now, confirming) is False or same is False
-                or same is None and any(map(told_apart, self._looks))):
+        if _same_across(now, confirming) is False or same is False or same is None and ids_held:
             return False
         self._hold(confirming)
         self._hold(now)
@@ -223,14 +253,15 @@ class Held:
 
 
 def _same_across(before, after) -> bool | None:
-    """same_window, but where two sources name one app with and without its
-    domain (the tray "org.kde.dolphin", X11 "dolphin"), its classes don't
-    tell another window, nor can its ids. Only for holding a delivery's
-    window, which a look by its held id then confirms: an undo or a mark's
-    backspaces still take those for two windows."""
+    """same_window, but where the tray and X11 name one KDE app with and
+    without its domain ("org.kde.dolphin", "dolphin"), its classes don't
+    tell another window, nor can its ids: Plasma's X11 session does. Only
+    for holding a delivery's window, which a look by its held id then
+    confirms: an undo or a mark's backspaces still take those for two."""
     short, long = sorted((before[0] or "", after[0] or ""), key=len)
     if (told_apart(before) and told_apart(after) and _source(before) != _source(after)
-            and short and "." not in short and "." in long and short.casefold() == app_name(long)):
+            and short and "." not in short and long.casefold().startswith("org.kde.")
+            and short.casefold() == app_name(long)):
         return None
     return same_window(before, after)
 

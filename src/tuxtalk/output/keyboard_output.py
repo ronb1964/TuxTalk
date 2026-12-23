@@ -149,23 +149,29 @@ def send_keys(events, what: str = "keystroke", delay_ms: float = SHORTCUT_DELAY_
 
 def _delivery_claim(claim):
     """*claim*, else (None) the claim of the delivery on this thread
-    (_ThisThread): only where its own check passes (only_where), never into
-    a password field, and only into its window, in that order. The password
-    field is asked after the delivery's own check, which can wait for the
-    tray twice and for the accessibility bus (the terminal panel), and
-    before the window, as focused_window.destination does: the click into a
-    password field meanwhile, in the same window, is caught; the window that
-    check passed for is looked at again after it. All are asked in the
-    claim, with the keyboard free, after the clipboard and the keyboard
+    (_ThisThread): only where its own check passes (only_where), only into
+    its window, never into a password field, in that order. The checks
+    that can wait (for the tray twice, the accessibility bus for the
+    terminal panel) come before the password field question; after it, a
+    quick look that the window is still the one they passed for (still,
+    _into_still): a click into another window, or into a password field of
+    this one where that look was slow, which asks again. All are asked in
+    the claim, with the keyboard free, after the clipboard and the keyboard
     layout are ready, and for every send: each line, line break and paste
     key of a dictation. Last, right before the first key, whether Esc has
     cancelled it."""
-    if claim is None and this_thread.into is not None:
-        claim = functools.partial(focused_window.claim_into, this_thread.into)
-    if this_thread.only_where_still is not None:
-        claim = _first(_still(this_thread.only_where_still, this_thread.no_password_field), claim)
-    if this_thread.no_password_field:
+    into = this_thread.into if claim is None else None
+    password = this_thread.no_password_field
+    still = this_thread.only_where_still
+    if still is None and into is not None:
+        still = _into_still(into) if password else None
+        claim = None if password else functools.partial(focused_window.claim_into, into)
+    if still is not None:
+        claim = _first(_still(still, password), claim)
+    if password:
         claim = _first(refuse_password_field, claim)
+    if into is not None and password:
+        claim = _first(functools.partial(focused_window.claim_into, into), claim)
     if this_thread.only_where is not None:
         claim = _first(this_thread.only_where, claim)
     if this_thread.cancel_with is not None:
@@ -190,6 +196,17 @@ def _still(still, password: bool):
         if still() and password:
             refuse_password_field()
     return check
+
+
+def _into_still(window):
+    """The look after the password field question for keys that may only
+    go into *window* (only_into): GaveUp("moved") where another window has
+    the focus; True where the look was slow, so the field is asked again."""
+    def still() -> bool:
+        now, slow = focused_window.quick_look()
+        focused_window.claim_into(window, now)
+        return slow
+    return still
 
 
 def refuse_password_field() -> None:
