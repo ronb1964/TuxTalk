@@ -305,7 +305,8 @@ class ClipboardKeeper:
         """Schedule the restore, once the app has had time to read *text*.
         A timer that can't start (no thread to be had) leaves the clipboard
         as the paste left it: the paste itself went in, and raising here,
-        after it, would have it typed again."""
+        after it, would have it typed again. The restore is still owed: the
+        next paste keeps the copy saved, and quitting puts it back."""
         with self._lock:
             if self._saved is NOTHING and self._primary is NOTHING:
                 return
@@ -316,6 +317,7 @@ class ClipboardKeeper:
                                               lambda: self._restore(text, generation))
             except RuntimeError as e:
                 logger.warning(f"Couldn't schedule putting the clipboard back: {e}")
+                self._cancel = lambda: None     # no timer to call off
 
     def paste_failed(self):
         """The dictation never reached the clipboard: an earlier one may

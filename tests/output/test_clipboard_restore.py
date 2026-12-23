@@ -121,6 +121,18 @@ def test_quitting_with_a_restore_pending_puts_the_clipboard_back_first(keeper, b
     assert time.monotonic() - started >= cb.RESTORE_DELAY_S - 0.05
 
 
+def test_a_restore_whose_timer_cant_start_still_brings_the_clipboard_back(board):
+    """No thread for the restore's timer: the next dictation's paste took
+    the first one for what the user had copied, and quitting left it."""
+    def no_thread(delay, fn):
+        raise RuntimeError("can't start new thread")
+    keeper = cb.ClipboardKeeper(schedule=no_thread, delay=0)
+    paste(keeper, board, "first")
+    paste(keeper, board, "second")
+    keeper.restore_now()
+    assert board.data == b"what I copied"
+
+
 def test_an_empty_clipboard_stays_empty(keeper, board):
     board.data = None
     paste(keeper, board, "dictated words")
