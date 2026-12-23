@@ -11,7 +11,16 @@
 
 set -e
 
-DEV_AUTOSTART=(~/.config/autostart/tuxtalk-dev.desktop ~/.config/autostart/talktype-dev.desktop)
+# Where the desktop reads start-at-login entries, and ~/.config/autostart,
+# where versions before 0.30 wrote them whatever XDG_CONFIG_HOME said.
+AUTOSTART_DIRS=("${XDG_CONFIG_HOME:-$HOME/.config}/autostart")
+if [ "${AUTOSTART_DIRS[0]}" != "$HOME/.config/autostart" ]; then
+    AUTOSTART_DIRS+=("$HOME/.config/autostart")
+fi
+DEV_AUTOSTART=()
+for d in "${AUTOSTART_DIRS[@]}"; do
+    DEV_AUTOSTART+=("$d/tuxtalk-dev.desktop" "$d/talktype-dev.desktop")
+done
 
 if [ "$1" = "--restore-dev" ]; then
     restored=no
@@ -29,6 +38,15 @@ if [ "$1" = "--restore-dev" ]; then
     exit 0
 fi
 
+# The README's install from source lives inside the data folder step 3 deletes.
+SOURCE_INSTALL="$HOME/.local/share/TuxTalk/venv"
+if [ -d "$SOURCE_INSTALL" ]; then
+    echo "❌ TuxTalk is installed from source in $SOURCE_INSTALL."
+    echo "   This cleanup deletes ~/.local/share/TuxTalk, and that install with it."
+    echo "   Uninstall it or move it elsewhere first, then run this again."
+    exit 1
+fi
+
 echo "🧹 TuxTalk AppImage Fresh Start Cleanup"
 echo "========================================"
 echo ""
@@ -38,11 +56,13 @@ echo ""
 
 # 1. Kill all TuxTalk (and old TalkType) processes
 echo "1. Stopping all TuxTalk processes..."
-# Only the app's own programs: its Python modules (dev, AppImage, .deb/.rpm),
-# a running AppImage and anything inside its mount, and the speech and AI
-# engine servers it downloaded. A looser match on "tuxtalk" would also kill
-# an editor, a `tail -f` of the log or a shell whose command names the folder.
-APP_PAT='-m (tuxtalk|talktype)\.|/tmp/\.mount_(TuxTal|TalkTy)|(TuxTalk|TalkType)[^ /]*\.AppImage|/\.local/share/(TuxTalk|TalkType)[^ ]*/(whisper|llama)-server'
+# Only the app's own programs, by the program each runs: Python running its
+# modules (dev, AppImage, .deb/.rpm) or the source install's command, a
+# running AppImage and anything inside its mount, and the speech and AI engine
+# servers it downloaded. Matched anywhere in the command line, these would
+# also kill an editor with TuxTalk-v0.30.AppImage.sha256 open, a `less -m` of
+# the log or a shell whose command names them.
+APP_PAT='^[^ ]*python[0-9.]* (-[^ ]+ )*-m (tuxtalk|talktype)\.|^[^ ]*python[0-9.]* [^ ]*/bin/(tuxtalk|talktype)( |$)|^([^ ]+ )?/tmp/\.mount_(TuxTal|TalkTy)|^[^ ]*(TuxTalk|TalkType)[^ /]*\.AppImage( |$)|^[^ ]*/\.local/share/(TuxTalk|TalkType)[^ ]*/(whisper|llama)-server( |$)'
 pkill -f -- "$APP_PAT" 2>/dev/null || true
 sleep 2
 survivors=$(pgrep -f -- "$APP_PAT" || true)
@@ -110,7 +130,9 @@ fi
 
 # 6. Remove the AppImage's menu launcher, icon and autostart; pause dev autostart
 echo "6. Removing the AppImage's launcher, icon and autostart..."
-rm -f ~/.config/autostart/talktype.desktop ~/.config/autostart/tuxtalk.desktop
+for d in "${AUTOSTART_DIRS[@]}"; do
+    rm -f "$d/talktype.desktop" "$d/tuxtalk.desktop"
+done
 echo "   ✓ AppImage autostart removed"
 # First run creates the menu launcher and installs the icon only when the
 # launcher is missing, so both go, or that step is never tested. The dev
