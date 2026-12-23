@@ -32,8 +32,8 @@ def test_a_screen_reader_hears_the_dropdown_s_name(prefs_window):
 
 
 def test_the_last_setup_screen_tells_a_german_setup_in_german(setup_complete, monkeypatch):
-    """The rest of TuxTalk is English: this line is how a German speaker
-    learns the commands are German too."""
+    """The setup's last screen is where a German speaker learns, in
+    German, that the commands are German too."""
     from tuxtalk import config
     monkeypatch.setattr(config, "load_config", lambda: config.Settings(command_language="de"))
     shown = " ".join(setup_complete())

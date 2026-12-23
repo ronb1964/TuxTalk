@@ -112,6 +112,10 @@ before 0.15.0, so older entries use that name.
   only TuxTalk's keys and shortcuts. It said it read the dictation keys and
   nothing else.
 
+- Help's list of words that hold back an automatic send has French's ("et",
+  "que") too, and says they go by the language you spoke, not only your
+  voice commands'.
+
 - "literal" works before every punctuation and line-break word, brackets,
   "em dash" and "soft break" included (in German, "wörtlich Klammer auf"
   too), and a mark or break talked about

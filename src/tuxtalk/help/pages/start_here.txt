@@ -25,7 +25,7 @@ The Hands-free section has a way to make it stop by itself when you stop talking
 • If the microphone heard nothing but silence, TuxTalk says so and types nothing.
 • When the AI takes a moment (fixing a self-correction, a tone word, an edit
   by voice), the indicator stays up as three dots taking turns, in a color of
-  their own, until your words are typed. The radial and the orbs keep turning
+  their own, while it works. The radial and the orbs keep turning
   around them. With your desktop's animations turned off, they hold still.
 • On GNOME, the TuxTalk extension (version 32 or newer) draws the indicator
   itself: it's sharp on a scaled screen and sits where Preferences puts it.
