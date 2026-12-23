@@ -867,6 +867,18 @@ def test_a_mark_talked_about_stays_words(said, typed):
 
 
 @pytest.mark.parametrize("said, typed", [
+    ("the open parenthesis new close parenthesis design", "The (new) design."),
+    ("a open bracket draft close bracket plan", "A [draft] plan."),
+    ("that open parenthesis or this close parenthesis works", "That (or this) works."),
+    ("add a close parenthesis after it", "Add a close parenthesis after it."),
+])
+def test_a_bracket_after_the_or_this_is_typed_when_its_partner_is_said_too(said, typed):
+    """"The (new) design" is said with "the" before the opening bracket; a
+    bracket alone after one is talked about."""
+    assert normalize_text(said) == typed
+
+
+@pytest.mark.parametrize("said, typed", [
     ("is that right question mark", "Is that right?"),
     ("that was great exclamation point", "That was great!"),
     ("hello comma world", "Hello, world."),

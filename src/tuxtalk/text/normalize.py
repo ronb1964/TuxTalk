@@ -106,6 +106,22 @@ def _said(mark: str) -> str:
     return "(?:" + "|".join(map(_pattern, SAID[mark])) + ")"
 
 
+_PARTNER = {"(": ")", "[": "]", "{": "}"}
+_PARTNER.update({close: opening for opening, close in _PARTNER.items()})
+
+
+def _talked_about(m, mark: str, word: str) -> str:
+    """The mark *word* after an article or a pointer held as words, unless it
+    is a bracket whose partner is said too: "the open parenthesis new close
+    parenthesis design" is "the (new) design", "close the open bracket" words."""
+    partner = _PARTNER.get(mark)
+    if partner:
+        rest = m.string[m.end():] if mark in "([{" else m.string[:m.start()]
+        if re.search(rf"\b{_said(partner)}\b", rest, re.IGNORECASE):
+            return m.group(0)
+    return f"{m.group(1) or m.group(2)} {LITERAL_REPLACEMENTS[word]}"
+
+
 # --- _protect_command_words: "literal <word>" ---
 # What "literal" types instead of the mark, each held as a placeholder until
 # the rules have run: every mark word, and "quote".
@@ -212,7 +228,7 @@ _CONTEXT_PROTECT_PATTERNS = [
     *((re.compile(rf"({_ARTICLE})\s+(?i:{_pattern(word)})\b"
                   + (rf"|({_POINTER})\s+(?i:{_pattern(word)})\b" + _TALKED_ABOUT
                      if mark not in _BREAKS else "")),
-       lambda m, word=word: f"{m.group(1) or m.group(2)} {LITERAL_REPLACEMENTS[word]}")
+       lambda m, mark=mark, word=word: _talked_about(m, mark, word))
       for mark, names in SAID.items() for word in names),
     (re.compile(r"\bnew\s+line(\s+of\b)", re.IGNORECASE), LITERAL_REPLACEMENTS["new line"] + r"\1"),
     # The body part: "colon cancer", "colon surgery".
