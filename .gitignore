@@ -71,6 +71,9 @@ SHA256SUMS.txt
 appimagetool-*.AppImage.part.*
 type2-runtime-*
 wayland-protocols-*.tar.xz*
+silero_vad_16k_op15.onnx*
+# The voice detector's model: downloaded, never committed (audio/voice_detector.py).
+src/tuxtalk/models/silero_vad.onnx
 AppDir/
 squashfs-root/
 

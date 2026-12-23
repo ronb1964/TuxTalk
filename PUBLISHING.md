@@ -34,7 +34,7 @@ they expect of it. A sentence or two, worded fresh each release.
    until then).
    After the tag, before pushing `tuxtalk`: its real `sha256sums` from the
    tagged archive (`makepkg -g` in the CachyOS VM from snapshot
-   tuxtalk-aur-deps, its line over the SKIP: makepkg with SKIP computes none;
+   tuxtalk-aur-deps, the archive's over its SKIP: makepkg with SKIP computes none;
    then one `makepkg` and `makepkg --printsrcinfo > .SRCINFO`), committed.
 3. **Mastodon** (@ronb1964 on mastodon.social, in the debug Chrome): one
    post, under 500 characters: what changed for the user, a link, the ask

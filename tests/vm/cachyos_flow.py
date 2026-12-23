@@ -113,7 +113,7 @@ def prepare():
     pkgbuild = AUR / "tuxtalk/PKGBUILD"
     digest = subprocess.run(["sha256sum", str(archive)], capture_output=True, text=True,
                             check=True).stdout.split()[0]
-    pkgbuild.write_text(re.sub(r"^sha256sums=\(.*\)$", f"sha256sums=('{digest}')",
+    pkgbuild.write_text(re.sub(r"^sha256sums=\('[^']*'", f"sha256sums=('{digest}'",
                                pkgbuild.read_text(), flags=re.M))
     listed = subprocess.run(["git", "-C", str(REPO), "ls-files", "src/tuxtalk"],
                             capture_output=True, text=True, check=True).stdout.split()

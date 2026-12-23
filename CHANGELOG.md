@@ -20,6 +20,10 @@ before 0.15.0, so older entries use that name.
   click, type or scroll, instead of fading after a few seconds, so it's
   still easy to spot after you look away.
 
+- Installed from source, TuxTalk downloads its voice detector (1.3 MB) on
+  its first start, since the source archive no longer carries it. The
+  AppImage, .deb, .rpm and AUR packages still have it built in.
+
 - With Parakeet, a sentence in Russian, Ukrainian or Bulgarian said from a
   setup for English comes out in its own letters, not as a few stray Latin
   letters and digits ("12, 10, 70,."). Ticking the language is still best

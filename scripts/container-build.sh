@@ -392,6 +392,10 @@ cp -L /usr/lib/x86_64-linux-gnu/libexpat.so.1 "$EXPAT_DIR/"
 echo "   Copying TuxTalk source..."
 # Without __pycache__: a checkout's compiled files, old modules' names included.
 rsync -a --exclude='__pycache__' src/tuxtalk AppDir/usr/src/
+# The voice detector's model isn't kept in git; kept beside the build tools.
+echo "   Getting the voice detector..."
+bash packaging/fetch-voice-detector.sh AppDir/usr/src/tuxtalk/models/silero_vad.onnx \
+    silero_vad_16k_op15.onnx
 # Normalize source permissions so no owner-only file (e.g. a 0600 .py) rides into the
 # bundle unreadable. The AppImage's FUSE mount hides this, but a .deb/.rpm built from the
 # same tree installs real files and a 0600 module then fails to import for the user.

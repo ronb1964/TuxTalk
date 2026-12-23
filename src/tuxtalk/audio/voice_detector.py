@@ -9,12 +9,17 @@ instead: Silero VAD v6.2.3 (MIT, models/LICENSE; snakers4/silero-vad at commit
 run through the onnxruntime TuxTalk already ships for Parakeet. It judges 32 ms
 frames of 16 kHz audio and costs under 0.1 ms of one core per frame.
 
+The model isn't kept in git: the packages' builds download it into models/
+(packaging/fetch-voice-detector.sh), and an install without it (from source,
+the dev version) downloads it there on its first start (app.py).
+
 Measured on 125 recorded readers in twelve noises, six of them recorded rooms,
 from 40 to 10 dB under the voice: it hears 97 to 99% of speech at any voice
 level and takes under 0.3% of machine and room noise for speech down to
 20 dB, 1 to 3% at 10 dB. Other people talking is
 speech to it too; no detector of speech can tell the speaker from a TV.
 """
+import os
 import threading
 
 import numpy as np
@@ -43,6 +48,9 @@ SPEECH_ENDS = SPEECH - 0.15
 MAYBE = 0.1
 
 MODEL = package_file("models", "silero_vad.onnx")
+MODEL_URL = ("https://github.com/snakers4/silero-vad/raw/5cd7945676eb32225748052e2e6a0580e4686a08/"
+             "src/silero_vad/data/silero_vad_16k_op15.onnx")
+MODEL_SHA256 = "7ed98ddbad84ccac4cd0aeb3099049280713df825c610a8ed34543318f1b2c49"
 
 _session = None
 _load_failed = False
@@ -50,8 +58,8 @@ _session_lock = threading.Lock()
 
 
 class Unavailable(RuntimeError):
-    """The model couldn't be loaded (onnxruntime or the model file missing
-    or broken). Said in the log once, when it was tried."""
+    """The model couldn't be loaded: not downloaded yet, or onnxruntime
+    missing or the file broken, which the log says once, when it was tried."""
 
 
 def _model():
@@ -60,9 +68,11 @@ def _model():
     own state. One thread each, as the audio is judged as it arrives.
 
     Loaded on first use and tried once: a model that failed to load raises
-    Unavailable from then on."""
+    Unavailable from then on. One not downloaded yet is tried again."""
     global _session, _load_failed
     with _session_lock:
+        if _session is None and not os.path.isfile(MODEL):
+            raise Unavailable("the voice detector isn't downloaded yet")
         if _session is None and not _load_failed:
             try:
                 import onnxruntime

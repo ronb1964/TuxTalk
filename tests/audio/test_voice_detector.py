@@ -1,13 +1,14 @@
 """The voice detector: real speech is heard, steady and bumpy noise isn't,
-at any microphone rate and block size, and the bundled model is the one
-the measurements were made with. The model loads before the audio thread
-needs it, and a detector that fails, or a model that won't load, never
-costs the rest of a recording.
+at any microphone rate and block size, and the model every build and
+install downloads is the one the measurements were made with. The model
+loads before the audio thread needs it, and a detector that fails, or a
+model that won't load, never costs the rest of a recording.
 
 Speech is a LibriSpeech sentence (CC BY 4.0, tests/data/README.md).
 """
 import hashlib
 import logging
+import shutil
 import types
 import wave
 from pathlib import Path
@@ -21,7 +22,8 @@ from tuxtalk.audio import resampling, silence, voice_detector
 from tuxtalk.service import recording_state as rs
 from tuxtalk.audio.chunk_meter import PauseTest
 from tuxtalk.audio.voice_detector import FRAME_S, VoiceDetector, speech_seconds
-from places import DATA
+from tuxtalk import app, download_utils
+from places import DATA, ROOT
 
 SR = 16000
 MODEL_SHA256 = "7ed98ddbad84ccac4cd0aeb3099049280713df825c610a8ed34543318f1b2c49"
@@ -61,10 +63,21 @@ def _dryer(seconds, rng):
     return (x / np.sqrt(np.mean(x ** 2))).astype(np.float32)
 
 
-def test_the_bundled_model_is_the_one_measured():
+def test_the_model_is_the_one_measured():
     data = Path(voice_detector.MODEL).read_bytes()
-    assert hashlib.sha256(data).hexdigest() == MODEL_SHA256
+    assert hashlib.sha256(data).hexdigest() == MODEL_SHA256 == voice_detector.MODEL_SHA256
     assert "MIT License" in (Path(voice_detector.MODEL).parent / "LICENSE").read_text()
+
+
+@pytest.mark.parametrize("build", [
+    "packaging/flatpak/io.github.ronb1964.TuxTalk.yml", "aur/tuxtalk/PKGBUILD",
+    "aur/tuxtalk/.SRCINFO",
+])
+def test_every_build_downloads_the_model_measured(build):
+    """It isn't kept in git: the Flatpak and the AUR package fetch it
+    themselves (the AppImage, .deb and .rpm through the code's own pin)."""
+    text = (ROOT / build).read_text()
+    assert voice_detector.MODEL_URL in text and voice_detector.MODEL_SHA256 in text
 
 
 def test_hears_most_of_a_sentence():
@@ -224,6 +237,9 @@ def test_the_audio_thread_never_loads_the_model(monkeypatch):
     rec.chunker.feed(np.zeros(1600, np.int16).tobytes())
 
 
+REAL_MODEL = voice_detector.MODEL
+
+
 @pytest.fixture
 def no_model(monkeypatch, tmp_path):
     """A model file that isn't there, never loaded yet in this process."""
@@ -233,10 +249,40 @@ def no_model(monkeypatch, tmp_path):
 
 
 def test_a_model_that_wont_load_is_said_once(no_model, caplog):
+    Path(voice_detector.MODEL).write_bytes(b"not a model")
     with caplog.at_level(logging.ERROR):
         assert not voice_detector.load()
         assert not voice_detector.load()
     assert len([r for r in caplog.records if "didn't load" in r.message]) == 1
+
+
+def test_a_model_not_downloaded_yet_loads_once_it_is(no_model, caplog):
+    with caplog.at_level(logging.ERROR):
+        assert not voice_detector.load()
+    assert caplog.records == []
+    shutil.copy(REAL_MODEL, voice_detector.MODEL)
+    assert voice_detector.load()
+
+
+def test_an_install_without_the_model_downloads_it_on_first_start(no_model, monkeypatch):
+    """A source install and the dev version: git doesn't keep it."""
+    def fetch(url, dest, timeout, expected_sha256):
+        assert (url, expected_sha256) == (voice_detector.MODEL_URL, voice_detector.MODEL_SHA256)
+        shutil.copy(REAL_MODEL, dest)
+    monkeypatch.setattr(app, "fetch_file", fetch)
+    app._download_voice_detector()
+    assert voice_detector._session is not None
+
+
+def test_offline_on_first_start_the_log_says_what_goes_without(no_model, monkeypatch, caplog):
+    def fetch(*args, **kwargs):
+        raise download_utils.DownloadError("no network")
+    monkeypatch.setattr(app, "fetch_file", fetch)
+    monkeypatch.setattr(download_utils, "RETRY_WAITS", ())
+    with caplog.at_level(logging.ERROR):
+        app._download_voice_detector()
+    assert any("hands-free doesn't stop by itself" in r.message for r in caplog.records)
+    assert not voice_detector.load()
 
 
 def test_without_the_model_nothing_is_dropped_as_silent(no_model):

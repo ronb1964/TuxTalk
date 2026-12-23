@@ -29,9 +29,12 @@ python3 -m venv ~/.local/share/poetry-2.5.1
 python3 -m venv .venv
 VIRTUAL_ENV="$PWD/.venv" POETRY_VIRTUALENVS_CREATE=false \
     ~/.local/share/poetry-2.5.1/bin/poetry install --no-root
+bash packaging/fetch-voice-detector.sh src/tuxtalk/models/silero_vad.onnx
 ```
 
 This is what CI does: the Poetry version it pins, in a venv of its own so Poetry's own packages stay out of the one TuxTalk runs and is tested in, and `poetry install` puts in `.venv` exactly the versions in `poetry.lock`, the dev group's included (pytest, ruff, fontTools for the emoji font and Pillow for the VM tests).
+
+The last line downloads the voice detector's model (1.3 MB), which isn't kept in git; the tests need it, and TuxTalk downloads it on its first start if it isn't there.
 
 Use your system's `python3` for the venv. The PyGObject your distro ships only works with that same Python version.
 

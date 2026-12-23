@@ -185,8 +185,8 @@ If Ron asks to build before the gate is READY, say what's missing first.
 - There may be other fixes needed. Don't assume the work is done.
 - The version bump (`pyproject.toml`, `src/tuxtalk/__init__.py`) moves, in
   the same commit, the README's install-from-source command and
-  `aur/tuxtalk`'s pkgver with its `.SRCINFO` (`sha256sums` stays SKIP until
-  the tag): tests pin all three to pyproject, so the suite passes at the bump.
+  `aur/tuxtalk`'s pkgver with its `.SRCINFO` (the archive's `sha256sums`
+  entry stays SKIP until the tag; the voice detector's keeps its pin): tests pin all three to pyproject, so the suite passes at the bump.
 
 ## Step 3: Build the AppImage
 ```bash

@@ -60,6 +60,10 @@ jobs:
           python3 -m venv --system-site-packages venv
           VIRTUAL_ENV="$PWD/venv" poetry-venv/bin/poetry install --no-root --no-interaction
 
+      # The voice detector's model isn't kept in git; its tests need it.
+      - name: Voice detector model
+        run: bash packaging/fetch-voice-detector.sh src/tuxtalk/models/silero_vad.onnx
+
       # A virtual screen for the GTK windows the tests build, and a private
       # D-Bus session bus so no test reaches anything real. Plugins aren't
       # found by themselves, only pytest-xdist is named: the venv also sees the

@@ -309,6 +309,8 @@ For a distro without a TuxTalk package, or if you'd just rather. You need Python
    ~/.local/share/TuxTalk/venv/bin/tuxtalk
    ```
 
+   The first start also downloads the voice detector (1.3 MB), which the packages carry built in.
+
    Arch and CachyOS don't have `~/.local/bin` on the PATH by default. The menu entry and start at login use the full path, so they work either way.
 
 To update, quit TuxTalk and run step 3 again with the new version. Check for Updates shows you the exact command. Uninstalling is the same as for every other install: Preferences, System, Uninstall TuxTalk…

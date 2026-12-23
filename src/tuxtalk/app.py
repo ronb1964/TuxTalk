@@ -9,10 +9,12 @@ import os
 from tuxtalk.engines.cuda_preload import preload_cuda_libraries
 preload_cuda_libraries()
 
+import functools
 import signal
 import sys
 import threading
 
+from tuxtalk.download_utils import DownloadError, fetch_file, with_retries
 from tuxtalk.indicator import ai_working
 from tuxtalk.pointer import desktop_zoom
 from tuxtalk.service import engine, gtk_loop, recording, signals as service_signals, tray_link
@@ -188,7 +190,11 @@ def main():
     # The voice detector hears every recording (audio/silence.py), and Type at
     # pause and hands-free judge it as it arrives: loaded now, the first
     # recording doesn't wait for it.
-    voice_detector.load()
+    if os.path.isfile(voice_detector.MODEL):
+        voice_detector.load()
+    else:
+        threading.Thread(target=_download_voice_detector, name="voice-detector-download",
+                         daemon=True).start()
     # A toggle sent while the model was loading would otherwise start a
     # recording seconds later, out of the blue, when the input loop starts.
     # One asked for on the command line waits in the tray instead (tray/control.py).
@@ -334,6 +340,24 @@ def _make_indicator(cfg) -> None:
                     f"size: {cfg.indicator_size}")
     except Exception as e:
         logger.error(f"Recording indicator initialization failed: {e}", exc_info=True)
+
+
+def _download_voice_detector() -> None:
+    """Download the voice detector where the packages carry it, then load it:
+    an install from source and the dev version don't have it, as it isn't
+    kept in git. Until it's in, recordings go on without it, as when it
+    fails to load."""
+    try:
+        with_retries(functools.partial(
+            fetch_file, voice_detector.MODEL_URL, voice_detector.MODEL, timeout=60,
+            expected_sha256=voice_detector.MODEL_SHA256), "the voice detector")
+    except (DownloadError, OSError) as e:
+        logger.error("The voice detector wasn't downloaded, so Type at pause doesn't type "
+                     "at pauses, hands-free doesn't stop by itself, and no recording is "
+                     f"dropped as silent, until the service starts again online: {e}")
+        return
+    logger.info("Voice detector downloaded")
+    voice_detector.load()
 
 
 def _load_model(cfg, gtk_ok: bool) -> None:

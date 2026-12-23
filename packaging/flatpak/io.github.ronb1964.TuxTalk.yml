@@ -100,6 +100,13 @@ modules:
       - type: dir
         path: ../../src
         dest: .
+      # The voice detector's model, which isn't kept in git: the address and
+      # SHA256 in audio/voice_detector.py.
+      - type: file
+        url: https://github.com/snakers4/silero-vad/raw/5cd7945676eb32225748052e2e6a0580e4686a08/src/silero_vad/data/silero_vad_16k_op15.onnx
+        sha256: 7ed98ddbad84ccac4cd0aeb3099049280713df825c610a8ed34543318f1b2c49
+        dest: tuxtalk/models
+        dest-filename: silero_vad.onnx
       - type: file
         path: ../../io.github.ronb1964.TuxTalk.appdata.xml
       - type: file

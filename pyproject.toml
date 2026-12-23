@@ -6,6 +6,9 @@ authors = ["Ron"]
 license = "MIT"
 readme = "README.md"
 packages = [{ include = "tuxtalk", from = "src" }]
+# Git ignores the voice detector's model, and Poetry leaves out what git
+# ignores; a build that downloaded it (the AUR's) still ships it.
+include = [{ path = "src/tuxtalk/models/silero_vad.onnx", format = "wheel" }]
 
 [tool.poetry.dependencies]
 python = ">=3.10,<3.15"  # Dev: 3.14 (Nobara 42), AppImage: 3.10 (Ubuntu 22.04)
