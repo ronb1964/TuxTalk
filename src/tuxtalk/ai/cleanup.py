@@ -6,10 +6,11 @@ engine that asks it all three, Lists and paragraphs too (ai/layout.py).
 Filler words and stutters are handled by plain rules (text/cleanup.py). Only a
 correction needs something that understands the sentence, so this module
 sends the local AI (ai_server, downloaded by ai_download) just the sentences
-of a dictation that contain a correction phrase, and none of the rest. Its
-answer replaces a sentence only when correction_safety says it is safe;
-otherwise the sentence is typed exactly as spoken. Voice editing sends the
-AI the selected text and the instruction (CorrectionEngine.edit).
+of a dictation that contain a correction phrase. Its answer replaces a
+sentence only when correction_safety says it is safe; otherwise the sentence
+is typed exactly as spoken. Voice editing sends the AI the selected text and
+the instruction (CorrectionEngine.edit), and Lists and paragraphs a whole
+dictation's parts, to be labelled, not rewritten (layout_labels).
 Everything runs on this machine. What runs the model is the caller's to
 give (ai_server on Linux), so this stays inside the portable brain.
 """
@@ -224,7 +225,7 @@ class CorrectionEngine:
     """The local AI, asked to fix self-corrections, to rewrite selected text
     (voice editing) and where a dictation's lists and paragraphs are
     (ai/layout.py). One server answers all three: *server*, which has
-    ask(messages, max_tokens, timeout, what), is_ready(), starting(), start()
+    ask(messages, max_tokens, timeout, what, schema=None), is_ready(), starting(), start()
     and stop() (ai_server.AIServer, made with warm_up_chats)."""
 
     def __init__(self, server):
