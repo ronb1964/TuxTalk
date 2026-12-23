@@ -26,7 +26,7 @@ WATCHED = frozenset({"deb", "rpm", "package", "system"})
 # Seconds between looks. A new version is offered once two looks in a row
 # read it, so not while the package manager may still be writing the rest.
 CHECK_S = 15
-INSTALLED_INIT = os.path.join(os.path.dirname(os.path.abspath(tuxtalk.__file__)), "__init__.py")
+INSTALLED_INIT = os.path.abspath(tuxtalk.__file__)
 # In runtime_dir(): the version Check for Updates is installing. Preferences
 # runs it in a process of its own, so the word goes through a file.
 UPDATER_FILE = "update-installing"

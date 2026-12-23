@@ -12,10 +12,9 @@ as from the keyboard. Tried in the VMs on Dolphin's Places and GNOME Files'
 folders. Dolphin in Plasma 5 tells neither of those for its folders and
 files, but selects one whose name is typed while its grid has the
 keyboard: there the caller types it (_TYPED_TO). Nothing here moves the
-pointer. Where
-each one is, in the window's own coordinates, is read to put a number
-beside it, and for click_by_name to click an entry on the middle of its
-own row (_without_headings).
+pointer. Where each one is, in the window's own coordinates, is read to
+put a number beside it, and for click_by_name to click an entry on the
+middle of its own row (_without_headings).
 
 Apps say what they hold only with the desktop's accessibility switch on when
 they started (a11y_switch); Chromium and Electron build their tree only once
