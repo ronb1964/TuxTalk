@@ -148,19 +148,22 @@ def send_keys(events, what: str = "keystroke", delay_ms: float = SHORTCUT_DELAY_
 
 def _delivery_claim(claim):
     """*claim*, else (None) the claim of the delivery on this thread
-    (_ThisThread): only into its window, only where its own check passes
-    (only_where), and never into a password field, asked first, as
-    focused_window.destination does. All are asked in the claim, with the
-    keyboard free (the accessibility bus has a quarter of a second to
-    answer), after the clipboard and the keyboard layout are ready, and for
-    every send: each line, line break and paste key of a dictation.
-    Last, right before the first key, whether Esc has cancelled it."""
+    (_ThisThread): only where its own check passes (only_where), never into
+    a password field, and only into its window, in that order. The password
+    field is asked after the delivery's own check, which can wait for the
+    tray twice and for the accessibility bus (the terminal panel), and
+    before the window, as focused_window.destination does: the click into a
+    password field meanwhile, in the same window, is caught. All are asked
+    in the claim, with the keyboard free, after the clipboard and the
+    keyboard layout are ready, and for every send: each line, line break
+    and paste key of a dictation. Last, right before the first key, whether
+    Esc has cancelled it."""
     if claim is None and this_thread.into is not None:
         claim = functools.partial(focused_window.claim_into, this_thread.into)
-    if this_thread.only_where is not None:
-        claim = _first(this_thread.only_where, claim)
     if this_thread.no_password_field:
         claim = _first(refuse_password_field, claim)
+    if this_thread.only_where is not None:
+        claim = _first(this_thread.only_where, claim)
     if this_thread.cancel_with is not None:
         claim = _then(claim, functools.partial(refuse_cancelled, this_thread.cancel_with))
     return claim

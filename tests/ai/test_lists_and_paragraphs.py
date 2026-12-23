@@ -290,6 +290,27 @@ def test_one_dolphin_window_named_by_the_tray_and_by_x11_gets_the_whole_list(des
                                 "2. Order the plywood. "]
 
 
+def test_a_password_field_clicked_while_the_window_is_checked_gets_none_of_it(desktop,
+                                                                             monkeypatch):
+    """The tray missed its quick answer before the paste, and while it was
+    asked again the user clicked into the page's password field: the paste
+    is checked for it after, and nothing goes in."""
+    full, password = focused_window.TRAY_TIMEOUT_S, []
+
+    def look(timeout=full):
+        if timeout < full:
+            password.append(False)
+            return None, None
+        if password:
+            password[0] = True
+        return desktop["class"], ("tray", "{1}")
+    monkeypatch.setattr(focused_window, "look", look)
+    monkeypatch.setattr(atspi_helper, "focused_is_password", lambda *a, **k: any(password))
+    pasted(desktop, monkeypatch, readied=lambda: None)
+    dictate(monkeypatch, SAID)
+    assert desktop["typed"] == []
+
+
 def test_a_tray_slow_to_answer_once_doesnt_cut_a_list_short(desktop, monkeypatch):
     """Before each line the tray gets a quick question; busy for a moment,
     it misses one: it's asked again, given all the time it may take, and
