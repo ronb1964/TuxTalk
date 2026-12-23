@@ -205,6 +205,11 @@ def _line_count(text: str) -> int:
     return sum(1 for line in text.split("\n") if line.strip())
 
 
+def _on_one_line(text: str) -> str:
+    """*text*'s lines joined with a space each."""
+    return re.sub(r"\s*\n\s*", " ", text.strip())
+
+
 def warm_up_chats(lists: bool) -> list:
     """The chats a server is sent once before it counts as ready, so their
     prompts are already in its cache: a correction and, with Lists and
@@ -273,17 +278,20 @@ class CorrectionEngine:
         any problem or before the engine is ready. With *keep_lines*, for an
         edit that shouldn't change the lines (voice_edit_rules.keeps_lines),
         an answer that merged, split or dropped lines is redone one line at a
-        time: a tone's rewrite with a line break nobody said would be Enter
-        in a terminal or a chat box."""
+        time, each answer on one line (a single line's is joined at once):
+        a tone's rewrite with a line break nobody said would be Enter in a
+        terminal or a chat box."""
         if not self.is_ready():
             return None
         result = self._edit_once(text, instruction)
-        if (keep_lines and result is not None and _line_count(result)
+        if not (keep_lines and result is not None and _line_count(result)
                 and _line_count(result) != _line_count(text)):
-            # One line at a time, the model can't change the lines.
-            logger.info("Voice edit: the AI changed the lines; editing line by line")
-            return self._edit_by_line(text, instruction)
-        return result
+            return result
+        if "\n" not in text:
+            logger.info("Voice edit: the AI split the line; joined")
+            return _on_one_line(result)
+        logger.info("Voice edit: the AI changed the lines; editing line by line")
+        return self._edit_by_line(text, instruction)
 
     def _edit_by_line(self, text: str, instruction: str):
         """Each line edited on its own; blank lines and indentation kept. None
@@ -297,7 +305,7 @@ class CorrectionEngine:
             edited = self._edit_once(body, instruction)
             if edited is None:
                 return None
-            out.append(line[:len(line) - len(line.lstrip())] + " ".join(edited.split("\n")))
+            out.append(line[:len(line) - len(line.lstrip())] + _on_one_line(edited))
         return "\n".join(out)
 
     def _edit_once(self, text: str, instruction: str):

@@ -70,11 +70,17 @@ def test_edit_sends_the_text_and_instruction_with_examples(engine):
 
 
 def test_a_tone_that_splits_one_line_in_two_comes_back_on_one_line(engine, monkeypatch):
-    """A line break nobody said is Enter in a terminal or a chat box."""
-    monkeypatch.setattr(engine_process, "open_local", lambda request, timeout: Reply(
-        "Kindly call the inspector.\nOrder the plywood."))
+    """A line break nobody said is Enter in a terminal or a chat box. The AI
+    isn't asked again: the one line is the same question."""
+    asked = []
+
+    def answer(request, timeout):
+        asked.append(request)
+        return Reply("Kindly call the inspector.\n\nOrder the plywood.")
+    monkeypatch.setattr(engine_process, "open_local", answer)
     assert engine.edit("Call the inspector. Order the plywood.", "make this more polite",
                        keep_lines=True) == "Kindly call the inspector. Order the plywood."
+    assert len(asked) == 1
 
 
 def test_edit_allows_room_for_a_longer_answer(engine):
