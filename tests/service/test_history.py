@@ -614,3 +614,36 @@ def test_words_never_saved_while_the_clear_time_was_unreadable_stay_out(monkeypa
     assert history.clear() is True
     last_dictation.remember_said("Bring the plans.", True, message)
     assert history.get_entries() == ["Bring the plans."]
+
+
+def test_words_typed_as_said_after_all_dont_bring_back_a_failed_save_cleared_since(
+        monkeypatch):
+    """A layout's words went in as said after its save failed with the
+    clear time unreadable and a Clear History meanwhile: they were saved
+    then, back in the list just cleared."""
+    monkeypatch.setattr(history, "cleared_at", lambda: history.UNKNOWN)
+    message = rs.Message()
+    with monkeypatch.context() as m:
+        m.setattr(history, "_save", lambda entries: False)
+        last_dictation.remember_said("- Private.", False, message)
+    assert history.clear() is True
+    last_dictation.say_instead("Private.", "- Private.", message)
+    assert history.get_entries() == []
+
+
+def test_a_clear_as_a_later_phrase_is_saved_keeps_it_out_with_the_clear_time_unreadable(
+        monkeypatch):
+    """The time of the last clear couldn't be read, and Clear History came
+    as the second phrase was saved: the entry it would have joined was
+    gone, and it went in alone, though said before the clear."""
+    message = rs.Message()
+    last_dictation.remember_said("Meet at three. ", True, message)
+    monkeypatch.setattr(history, "cleared_at", lambda: history.UNKNOWN)
+    replace = history.replace_entry
+
+    def clear_then_replace(*args, **kwargs):
+        history.clear()
+        return replace(*args, **kwargs)
+    monkeypatch.setattr(history, "replace_entry", clear_then_replace)
+    last_dictation.remember_said("Private.", True, message)
+    assert history.get_entries() == []

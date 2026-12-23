@@ -15,11 +15,11 @@ def remember_said(text: str, chunked: bool, message, takes_back: str = "") -> st
     a recording typed at pauses (*chunked*) adds to its recording's entry,
     kept on its *message* (recording_state.Message.said), while that's
     listed: cleared since, the phrase starts an entry of its own, and the
-    cleared ones stay out, as does a phrase cleared as it was saved, and
-    earlier ones never saved where it can't be told they weren't
-    (_unsure_of). *takes_back* is the end of that entry a correction across
-    a pause replaced ("Meet at three. " for "Meet at four"). Returns the
-    entry as it was before, for unsay."""
+    cleared ones stay out, as does a phrase cleared as it was saved (or
+    where when it began can't be read), and earlier ones never saved where
+    it can't be told they weren't (_unsure_of). *takes_back* is the end of
+    that entry a correction across a pause replaced ("Meet at three. " for
+    "Meet at four"). Returns the entry as it was before, for unsay."""
     text = text.replace(LINE_BREAK, "\n")
     seen = history.cleared_at()     # a clear from here on keeps this phrase out too
     old = message.said if chunked else ""
@@ -27,10 +27,13 @@ def remember_said(text: str, chunked: bool, message, takes_back: str = "") -> st
         _begin_entry(message, seen)
     base = old[:len(old) - len(takes_back)] if takes_back and old.endswith(takes_back) else old
     message.said = base + text
-    if not (old and _unsure_of(message)) and _keep_unless_cleared(message):
+    unsure = bool(old) and _unsure_of(message)
+    if not unsure and _keep_unless_cleared(message):
         return old
     message.said = ""
-    if old:
+    # Cleared since the entry began: the phrase alone, unless the clear may
+    # have come after it began, which can't be told without its time.
+    if old and (unsure or seen != history.UNKNOWN):
         message.said, old = text, ""
         _begin_entry(message, seen)
         if not _keep_unless_cleared(message):
@@ -64,8 +67,10 @@ def say_instead(text: str, tried: str, message) -> None:
     """*text* was typed, or tried, instead of *tried*, which *message*'s last
     remember_said added to its Recent Dictations entry: a layout's words as
     said (pipeline._deliver). They take its place, after the recording's
-    earlier phrases (_keep_unless_cleared); nowhere where that kept them out."""
-    if not message.said:
+    earlier phrases (_keep_unless_cleared); nowhere where that kept them
+    out, or where they were never saved and may have been cleared since
+    (_unsure_of)."""
+    if not message.said or _unsure_of(message):
         return
     tried = tried.replace(LINE_BREAK, "\n")
     message.said = message.said.removesuffix(tried) + text.replace(LINE_BREAK, "\n")
