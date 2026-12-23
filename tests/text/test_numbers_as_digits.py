@@ -309,13 +309,12 @@ def test_other_languages(text, lang, expected):
     ("Non sei solo, ci sei", "it", "Non sei solo, ci sei"),
     ("Sei virgola cinque. Sei per cento", "it", "6,5. 6 per cento"),
     ("Quoi de neuf ? Il est neuf heures", "fr", "Quoi de neuf ? Il est 9 heures"),
-    ("Tenho sete. Tenho sete gatos", "pt", "Tenho sete. Tenho 7 gatos"),
-    ("Estou com sete", "pt", "Estou com sete"),
+    ("Quantos filhos? Tenho sete", "pt", "Quantos filhos? Tenho 7"),     # thirst is "sede"
     ("Gib acht, es ist acht Uhr", "de", "Gib acht, es ist 8 Uhr"),
 ])
 def test_number_words_that_are_everyday_words_stay_words_there(text, lang, expected):
-    """"Tu sei bravo" (you are good) came out "Tu 6 bravo", and "tenho
-    sete" (I'm thirsty) "tenho 7": text2num reads every one as a number."""
+    """"Tu sei bravo" (you are good) came out "Tu 6 bravo": text2num reads
+    every one as a number."""
     assert to_digits(text, lang) == expected
 
 

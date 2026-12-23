@@ -53,17 +53,13 @@ _RE_FRACTION = re.compile(
 # Number words that are everyday words too, held where they are those (the
 # word itself is group 2): Italian "sei", you are ("tu sei", "non sei",
 # "Sei sicuro?"), unless a decimal or per cent follows ("Sei virgola
-# cinque"), French "quoi de neuf", Portuguese "sete", thirst ("tenho
-# sete", "estou com sete"), German "gib acht", take care.
+# cinque"), French "quoi de neuf", German "gib acht", take care.
 _RE_EVERYDAY_WORD = {
     "it": re.compile(r"(^|[.!?]\s+|\b(?:tu|non|ci|dove|come|chi|cosa|che|se|quando|perché|ne|mi|"
                      r"ti|gli|già|sempre|mai|davvero|proprio|forse|così)\s+)(sei)\b"
                      r"(?!\s+(?:virgola|per\u2060?\s*cento)\b)",
                      re.IGNORECASE),
     "fr": re.compile(r"(\b(?:quoi|rien)\s+de\s+)(neuf)\b", re.IGNORECASE),
-    "pt": re.compile(r"(\b(?:tenho|tem|tens|temos|têm|tinha|tinham|"
-                     r"(?:estou|está|estás|estamos|estão|estava)\s+com)\s+)(sete)\b(?!\s+\w)",
-                     re.IGNORECASE),
     "de": re.compile(r"(\b(?:gib|gebt)\s+)(acht)\b", re.IGNORECASE),
 }
 # "a hundred people", unless more of the number follows ("a hundred and fifty").

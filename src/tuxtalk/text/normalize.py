@@ -127,9 +127,12 @@ def _talked_about(m, mark: str, word: str) -> str:
 
 # --- _protect_command_words: "literal <word>" ---
 # What "literal" types instead of the mark, each held as a placeholder until
-# the rules have run: every mark word, and "quote".
+# the rules have run: every mark word, "quote" and the quote commands.
+_QUOTE_COMMANDS = ("quote", "open quote", "open quotes", "begin quote", "close quote",
+                   "close quotes", "end quote", "unquote")
 LITERAL_REPLACEMENTS = {name: "__LIT_" + name.upper().replace(" ", "_") + "__"
-                        for name in (*(n for names in SAID.values() for n in names), "quote")}
+                        for name in (*(n for names in SAID.values() for n in names),
+                                     *_QUOTE_COMMANDS)}
 LITERAL_RESTORE = {ph: word for word, ph in LITERAL_REPLACEMENTS.items()}
 
 # "literal <word>" types the word alone, "the word <word>" the word with

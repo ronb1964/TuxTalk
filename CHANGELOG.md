@@ -121,20 +121,20 @@ before 0.15.0, so older entries use that name.
   16th.
 
 - Write numbers as digits leaves everyday words alone: Italian "tu sei" (you
-  are) came out "tu 6", and Portuguese "tenho sete" (I'm thirsty), French
-  "quoi de neuf" and German "gib acht" turned into digits too. In Italian and
-  Portuguese, "tre virgola 25" comes out "3,25" and "cinque per cento" keeps
-  its "per cento" (it was "5 per 100"), as in French and Spanish.
+  are) came out "tu 6", and French "quoi de neuf" and German "gib acht"
+  turned into digits too. In Italian and Portuguese, "tre virgola 25" comes
+  out "3,25" and "cinque per cento" keeps its "per cento" (it was "5 per
+  100"), as in French and Spanish.
 
 - With "Log transcribed text" on, words said into a password field stay out
   of the log too. The speech engine's line for each dictation still wrote
   them before TuxTalk knew it was a password field.
 
 - "literal" works before every punctuation and line-break word, brackets,
-  "em dash" and "soft break" included (in German, "wörtlich Klammer auf"
-  too), and a mark or break talked about
-  stays words: "close the open bracket first", "use an em dash there" and
-  "add a line break" no longer type the mark.
+  "em dash", "soft break" and the quote commands included (in German,
+  "wörtlich Klammer auf" too), and a mark or break talked about stays words:
+  "close the open bracket first", "use an em dash there" and "add a line
+  break" no longer type the mark.
 
 - Start at login works when your config folder is moved with
   XDG_CONFIG_HOME: TuxTalk puts its entry in that folder's autostart,

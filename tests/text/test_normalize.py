@@ -408,10 +408,12 @@ def test_literal_press_tab_types_the_words():
     ("type literal open parenthesis", "Type open parenthesis."),
     ("the word em dash", "The word em dash."),
     ("literal soft break please", "Soft break please."),
+    ("literal close quote", "Close quote."),
+    ("he said literal open quote now", "He said open quote now."),
 ])
 def test_literal_types_the_words_of_every_mark(said, typed):
-    """Brackets, the em dash and the soft break were left out of "literal":
-    it typed the mark."""
+    """Brackets, the em dash, the soft break and the quote commands were
+    left out of "literal": it typed the mark."""
     assert normalize_text(said) == typed
 
 
