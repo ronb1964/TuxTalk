@@ -461,13 +461,33 @@ def test_speech_with_nothing_in_the_held_alphabets_is_run_again_without():
     def hold(pieces):
         calls.append(("hold", tuple(pieces)))
         state[:] = pieces
-    assert worker.transcribe_held(run, hold, [7, 8], b"") == "Привет"
+    assert worker.transcribe_held(run, hold, [7, 8], {"CYRILLIC"}, b"") == "Привет"
     assert calls == [("run", (7, 8)), ("hold", ()), ("run", ()), ("hold", (7, 8))]
+
+
+def test_russian_held_to_a_few_stray_letters_is_run_again_without():
+    """Three seconds held back to " w": too few letters for that much speech."""
+    state = [7, 8]
+
+    def hold(pieces):
+        state[:] = pieces
+    raw = bytes(3 * worker.SAMPLE_RATE * 4)
+    text = worker.transcribe_held(lambda raw: " w" if state else "Да, это так.", hold, [7, 8],
+                                  {"CYRILLIC"}, raw)
+    assert text == "Да, это так." and state == [7, 8]
+
+
+def test_english_held_back_is_run_once():
+    calls = []
+    raw = bytes(2 * worker.SAMPLE_RATE * 4)
+    assert worker.transcribe_held(lambda raw: calls.append(raw) or "Hello there.", None, [7, 8],
+                                  {"CYRILLIC"}, raw) == "Hello there."
+    assert len(calls) == 1
 
 
 def test_silence_with_nothing_held_is_run_once():
     calls = []
-    assert worker.transcribe_held(lambda raw: calls.append(raw) or "", None, [], b"") == ""
+    assert worker.transcribe_held(lambda raw: calls.append(raw) or "", None, [], set(), b"") == ""
     assert len(calls) == 1
 
 

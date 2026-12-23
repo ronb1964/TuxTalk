@@ -137,17 +137,20 @@ class ParakeetModel:
         if held is None or not held.held:
             return text
         pieces = held.held
-        if text:
-            logger.info("Parakeet started writing in an alphabet your languages don't use; "
-                        "kept to theirs")
-            vocab = self._model.asr._vocab
-            self.held_back_text = "".join(vocab.get(pid, "") for pid in pieces)
+        text, own = parakeet_alphabets.held_or_own(
+            self._held, text, len(audio_f32) / 16000, lambda: self._unheld(audio_f32, held))
+        if own:
+            logger.info("Parakeet heard a language whose alphabet isn't your languages'; "
+                        "kept its own letters")
             return text
-        # Nothing at all in the user's alphabets: that is speech in another
-        # language (Russian from someone set up for English), and its own
-        # letters beat an empty dictation.
-        logger.info("Parakeet heard a language whose alphabet isn't your languages'; "
-                    "kept its own letters")
+        logger.info("Parakeet started writing in an alphabet your languages don't use; "
+                    "kept to theirs")
+        vocab = self._model.asr._vocab
+        self.held_back_text = "".join(vocab.get(pid, "") for pid in pieces)
+        return text
+
+    def _unheld(self, audio_f32, held) -> str:
+        """*audio_f32* transcribed again with nothing held back."""
         asr = self._model.asr
         asr._decode = held.plain
         try:

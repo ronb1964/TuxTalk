@@ -15,7 +15,13 @@ Three of Parakeet's languages are written in Cyrillic and one in Greek; the
 rest in Latin letters, which always stay. When a language outside Parakeet's
 25 is among the user's, its alphabet isn't known here and nothing is held.
 Those 25 are listed here (PARAKEET_LANGUAGES), for the model choice too.
+
+Speech that really is in a held-back alphabet's language (Russian from
+someone set up for English) comes out held as a few stray letters and
+digits, "12, 10, 70,." for a 14 s sentence; held_or_own then runs it again
+with nothing held and keeps that when it reads as one of those languages.
 """
+import re
 import unicodedata
 
 import numpy as np
@@ -32,6 +38,32 @@ PARAKEET_LANGUAGES = frozenset({
 ALPHABETS = {"CYRILLIC": frozenset({"bg", "ru", "uk"}), "GREEK": frozenset({"el"})}
 
 
+# Fewer letters a second than this, written held back (a second of the
+# recording left out, for the silence around a word), and the speech may be
+# in a held-back alphabet's language: all 356 Russian recordings of Google's
+# FLEURS (dev), held to English's alphabets, came out under 4.5 a second,
+# while 7 of 670 English ones were under 6, mostly digits and single words.
+FEW_LETTERS_PER_S = 6.0
+
+# The commonest words of the languages each held-back alphabet writes
+# (Russian, Ukrainian and Bulgarian; Greek): one is in every one of those
+# 356 recordings, and none in English sounded out in Cyrillic ("Дабдаблюдот").
+_CYRILLIC_WORDS = """
+    и в с к у о а я не на что он как это по но они мы из за от так же все она бы вы да
+    нет ты был было была были его ее её для то только или когда уже если там тут где кто
+    их при до после со чем хотя спасибо привет хорошо пожалуйста здравствуйте сегодня
+    можно надо очень есть будет может который которая которое которые которых котором
+    і з й що він це та від але ми ви вони вона бо коли вже ще де хто був була було буде
+    дякую привіт добре який яка які щоб тому також лише
+    е се че са той тя те аз ние вие като ако това този тази има няма беше ще които
+    благодаря здравей много още вече къде кой"""
+_GREEK_WORDS = """
+    και το η ο να του της την τον σε με για που από δεν είναι θα τα οι στο στη στην ένα
+    μια αλλά ή ναι όχι ευχαριστώ γεια καλά πολύ αυτό εγώ εσύ εμείς"""
+COMMON_WORDS = {"CYRILLIC": frozenset(_CYRILLIC_WORDS.split()),
+                "GREEK": frozenset(_GREEK_WORDS.split())}
+
+
 def held_back(languages) -> frozenset[str]:
     """The alphabets ("CYRILLIC", "GREEK") none of *languages* is written in:
     nothing for no languages, or when one isn't Parakeet's."""
@@ -46,6 +78,24 @@ def alphabet_of(char):
     """The held-back alphabet *char* is a letter of, or None."""
     name = unicodedata.name(char, "")
     return next((alphabet for alphabet in ALPHABETS if name.startswith(alphabet)), None)
+
+
+def held_or_own(alphabets, held_text, seconds, own_letters) -> tuple[str, bool]:
+    """What *seconds* of speech said, from *held_text*, written with
+    *alphabets* held back, and when that is empty or has few letters
+    (FEW_LETTERS_PER_S) the text *own_letters*() writes with nothing held:
+    that one when the held text is empty or it reads as speech in one of
+    *alphabets*' languages (most of its letters theirs, one of their
+    COMMON_WORDS among its words). Whether it was the second, too."""
+    if held_text and sum(c.isalpha() for c in held_text) >= FEW_LETTERS_PER_S * (seconds - 1):
+        return held_text, False
+    text = own_letters()
+    letters = [c for c in text if c.isalpha()]
+    theirs = sum(alphabet_of(c) in alphabets for c in letters)
+    words = set(re.findall(r"\w+", text.lower()))
+    own = not held_text or (bool(letters) and theirs * 5 >= len(letters) * 4
+                            and any(words & COMMON_WORDS[name] for name in alphabets))
+    return (text, True) if own else (held_text, False)
 
 
 def blocked_pieces(vocab, alphabets) -> np.ndarray:

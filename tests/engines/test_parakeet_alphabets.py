@@ -51,6 +51,8 @@ class FakeAsr:
 
 # Speech Parakeet hears as Cyrillic first, with the English pieces close behind.
 HEARD_AS_RUSSIAN = {0: {2: 6.0, 0: 5.0}, 1: {3: 6.0, 1: 5.0}}
+# A second of it: the fake decoder writes the same whatever the audio.
+AUDIO = np.zeros(16000, dtype=np.float32)
 
 
 def _model(script=HEARD_AS_RUSSIAN):
@@ -87,9 +89,9 @@ def test_held_pieces_are_those_with_a_letter_of_the_alphabet():
 
 def test_english_speech_heard_as_russian_comes_out_in_latin_letters():
     model = _model()
-    assert model.recognize(None) == "Дабдаб"
+    assert model.recognize(AUDIO) == "Дабдаб"
     model.set_languages({"en"})
-    assert model.recognize(None) == "www"
+    assert model.recognize(AUDIO) == "www"
 
 
 def test_what_it_held_back_is_kept_for_the_languages_question(monkeypatch):
@@ -98,9 +100,9 @@ def test_what_it_held_back_is_kept_for_the_languages_question(monkeypatch):
     model = _model()
     model.set_languages({"en"})
     monkeypatch.setattr(engine, "model", model)
-    assert model.recognize(None) == "www" and engine.letters_held_back() == " Дабдаб"
+    assert model.recognize(AUDIO) == "www" and engine.letters_held_back() == " Дабдаб"
     model._model.asr.script = {0: {0: 6.0, 2: 1.0}, 1: {1: 6.0}}      # English heard as such
-    assert model.recognize(None) == "www" and engine.letters_held_back() == ""
+    assert model.recognize(AUDIO) == "www" and engine.letters_held_back() == ""
 
 
 def test_a_failed_dictation_leaves_nothing_held_for_the_next():
@@ -111,9 +113,9 @@ def test_a_failed_dictation_leaves_nothing_held_for_the_next():
     decoder = model._held_decoder
     model._model.recognize = lambda audio, sample_rate: decoder([], None, 0) and 1 / 0
     with pytest.raises(ZeroDivisionError):
-        model.recognize(None)
+        model.recognize(AUDIO)
     model._model.recognize = FakeAsr({0: {0: 6.0}, 1: {1: 6.0}}).recognize
-    assert model.recognize(None) == "www" and model.held_back_text == ""
+    assert model.recognize(AUDIO) == "www" and model.held_back_text == ""
 
 
 def test_after_falling_back_to_the_processor_what_it_held_back_still_counts(monkeypatch):
@@ -130,13 +132,13 @@ def test_someone_who_dictates_russian_too_keeps_cyrillic():
     model = _model()
     model.set_languages({"en"})
     model.set_languages({"en", "ru"})
-    assert model.recognize(None) == "Дабдаб"
+    assert model.recognize(AUDIO) == "Дабдаб"
 
 
 def test_speech_already_in_latin_letters_is_unchanged():
     model = _model({0: {0: 6.0, 2: 1.0}, 1: {1: 6.0}})
     model.set_languages({"en"})
-    assert model.recognize(None) == "www"
+    assert model.recognize(AUDIO) == "www"
 
 
 def test_speech_with_nothing_in_the_users_alphabets_keeps_its_own_letters():
@@ -145,17 +147,56 @@ def test_speech_with_nothing_in_the_users_alphabets_keeps_its_own_letters():
     empty dictation."""
     model = _model({0: {2: 6.0}, 1: {3: 6.0}})
     model.set_languages({"en"})
-    assert model.recognize(None) == "Дабдаб"
+    assert model.recognize(AUDIO) == "Дабдаб"
     model._model.asr.script = HEARD_AS_RUSSIAN      # and the next one is held again
-    assert model.recognize(None) == "www"
+    assert model.recognize(AUDIO) == "www"
+
+
+# Issue #156: Russian from someone set up for English came out held back
+# as stray Latin letters and digits, as in Google's FLEURS recordings.
+RUSSIAN = "Сегодня хорошая погода, и мы пойдем гулять в парк."
+
+
+@pytest.mark.parametrize("held_text, seconds", [
+    ("12, 10, 70,.", 14.0), ("On, so Wi-Fi.", 5.0), ("", 3.0),
+])
+def test_russian_held_to_a_few_stray_letters_is_written_in_its_own(held_text, seconds):
+    assert pa.held_or_own({"CYRILLIC", "GREEK"}, held_text, seconds, lambda: RUSSIAN) == (
+        RUSSIAN, True)
+
+
+@pytest.mark.parametrize("held_text, seconds, unheld", [
+    ("www", 3.0, "Дабдаб"),                                         # sounded out, no Russian word
+    ("Hello there, how are you doing today?", 3.0, RUSSIAN),         # English at its own pace
+    ("Okay.", 1.3, "Окей."),                                         # a word and its silence
+    ("3 30.", 1.6, "3 30."),                                         # no letters of theirs
+])
+def test_english_held_back_keeps_its_latin_letters(held_text, seconds, unheld):
+    assert pa.held_or_own({"CYRILLIC"}, held_text, seconds, lambda: unheld) == (held_text, False)
+
+
+def test_english_at_its_own_pace_isnt_transcribed_twice():
+    def unheld():
+        raise AssertionError("run again")
+    assert pa.held_or_own({"CYRILLIC"}, "Hello there, how are you?", 3.0, unheld)[1] is False
+
+
+def test_the_processor_writes_russian_held_to_a_stray_letter_in_cyrillic(monkeypatch):
+    """Held back, the one Latin piece close behind is all that's left of
+    three seconds of speech; run again without, it reads as Russian."""
+    monkeypatch.setitem(pa.COMMON_WORDS, "CYRILLIC", frozenset({"дабдаб"}))
+    model = _model({0: {2: 6.0}, 1: {3: 6.0}, 2: {2: 6.0, 0: 1.0}})
+    model.set_languages({"en"})
+    assert model.recognize(np.zeros(3 * 16000, dtype=np.float32)) == "Дабдаб Даб"
+    assert model.held_back_text == ""
 
 
 def test_the_log_says_when_an_alphabet_was_held_back_without_the_words(caplog):
     model = _model()
     model.set_languages({"en"})
     with caplog.at_level("INFO", logger="tuxtalk.engines.parakeet_engine"):
-        model.recognize(None)
-        model.recognize(None)
+        model.recognize(AUDIO)
+        model.recognize(AUDIO)
     said = [r.getMessage() for r in caplog.records if "alphabet your languages" in r.getMessage()]
     assert len(said) == 2
     assert not any("www" in r.getMessage() or "Даб" in r.getMessage() for r in caplog.records)
@@ -232,4 +273,4 @@ def test_a_file_is_held_to_the_languages_as_dictation_is():
     from tuxtalk.engines.file_transcribe import FileEngine
     model = _model()
     model.set_words = lambda words: None
-    assert FileEngine(model, "parakeet", "Parakeet", languages=("en",)).text(None) == "www"
+    assert FileEngine(model, "parakeet", "Parakeet", languages=("en",)).text(AUDIO) == "www"

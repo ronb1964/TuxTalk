@@ -20,6 +20,11 @@ before 0.15.0, so older entries use that name.
   click, type or scroll, instead of fading after a few seconds, so it's
   still easy to spot after you look away.
 
+- With Parakeet, a sentence in Russian, Ukrainian or Bulgarian said from a
+  setup for English comes out in its own letters, not as a few stray Latin
+  letters and digits ("12, 10, 70,."). Ticking the language is still best
+  for a word said on its own.
+
 - With voice commands in French or Italian, a mark said after "a" or "an"
   is the mark: "il y a un an virgule" typed the English word, "il y a un an
   comma". "Mot" and "sans tiret" keep working where Whisper leaves two
