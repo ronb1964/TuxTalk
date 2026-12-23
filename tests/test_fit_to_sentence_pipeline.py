@@ -518,3 +518,30 @@ def test_an_english_word_in_a_short_sentence_goes_by_the_english_one_before_it(d
                          "I am sure that it works for them. So ", " today.")
     dictate(monkeypatch, "Happy.")
     assert desktop["typed"] == ["happy"]
+
+
+@pytest.mark.parametrize("phrases", [
+    ["The bigger models are better in quality, but they take", "Up to ten seconds on my system."],
+    ["It would be great to have the fluent", "Voice input."],
+    ["It would be nice to have that for the text model", "As well."],
+])
+def test_english_carried_across_a_pause_goes_small_with_german_ticked(
+        english_or_german, monkeypatch, phrases):
+    """Type at pause with English and German ticked (Discussion #83): a
+    phrase after a pause isn't fitted to the text at the cursor, so the
+    rule for a German noun kept "take Up to 10 seconds". The recording's
+    own English says it's English."""
+    cursor_reads(monkeypatch, ("", ""))
+    for phrase in phrases:
+        dictate(monkeypatch, phrase, chunk_role="middle")
+    first, second = phrases
+    assert "".join(english_or_german["typed"]) == (
+        first + " " + second[0].lower() + second[1:].rstrip("."))
+
+
+def test_a_german_noun_carried_across_a_pause_keeps_its_capital_with_english_ticked(
+        english_or_german, monkeypatch):
+    cursor_reads(monkeypatch, ("", ""))
+    dictate(monkeypatch, "Ich habe mir gestern die", chunk_role="middle")
+    dictate(monkeypatch, "Hand verletzt.", chunk_role="middle")
+    assert "".join(english_or_german["typed"]) == "Ich habe mir gestern die Hand verletzt"

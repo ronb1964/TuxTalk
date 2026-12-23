@@ -405,18 +405,33 @@ def _fit_to_cursor(words: Words, around: tuple[str, str] | None, read_in, job: J
 
 def _fitting_rule(around: tuple[str, str], job: Job):
     """The rule for the first word's capital of a dictation going between
-    *around*: that of the language the text is plainly in, English or
-    German (cursor_language), where it may be (_context_languages); else the
-    dictation's own (_capitals). A word or two said on their own can't tell
-    the engine their language ("ganz" heard as English, "very" as German),
-    and Parakeet never says, but the sentence they go into can."""
-    context = cursor_language.of(*around)
-    if context in job.context_languages:
-        logger.info(f"Capitals: {context}, the language of the text at the cursor")
-        # English words said into German text ("Really cool") still go by
-        # English's never-nouns when the dictation may be English.
-        return _capitals(frozenset({context}) | (job.languages & {"en"})).fitting
-    return job.capitals.fitting
+    *around*, the text at the cursor (_by_text)."""
+    return _by_text(*around, job).fitting
+
+
+def _carried_capitals(job: Job) -> Capitals:
+    """The capital rules for words carrying on a sentence where the cursor
+    wasn't read: a Type at pause phrase after the first (_read_cursor), by
+    its recording's text so far; else a dictation carrying on the last one
+    in an app that doesn't say, by what that one typed (_by_text)."""
+    before = job.message.said if _after_a_phrase(job) else rs.state.last_inserted_text
+    return _by_text(before, "", job)
+
+
+def _by_text(before: str, after: str, job: Job) -> Capitals:
+    """The capital rules of the language the text *before* and *after* the
+    words is plainly in, English or German (cursor_language), where the
+    dictation may be in it (_context_languages); else the dictation's own
+    (_capitals). A word or two said on their own can't tell the engine
+    their language ("ganz" heard as English, "very" as German), and
+    Parakeet never says, but the sentence they go into can."""
+    context = cursor_language.of(before, after)
+    if context not in job.context_languages:
+        return job.capitals
+    logger.info(f"Capitals: {context}, the language of the text the words go with")
+    # English words said into German text ("Really cool") still go by
+    # English's never-nouns when the dictation may be English.
+    return _capitals(frozenset({context}) | (job.languages & {"en"}))
 
 
 def _edges(around: tuple[str, str] | None) -> tuple[str, str] | None:
@@ -764,14 +779,16 @@ _RE_END_BREAKS = re.compile(f"({_BREAK_OR_SPACE})(.*?)({_BREAK_OR_SPACE})", re.D
 
 def _prepared(raw, job: Job, auto_period: bool, kind: str, ai: bool) -> str:
     """dictation_text.prepare_text for *raw*, with the live settings and
-    whether it carries on the last sentence. Text prepared ends that
-    sentence, whether or not it's typed then (Esc, a failed delivery), as
-    before; only no text at all leaves it open."""
+    whether it carries on the last sentence, and if so by which capitals
+    (_carried_capitals). Text prepared ends that sentence, whether or not
+    it's typed then (Esc, a failed delivery), as before; only no text at
+    all leaves it open."""
+    carried = _carried_capitals(job) if rs.state.continue_mid_sentence else job.capitals
     text = dictation_text.prepare_text(raw, job.smart_quotes, auto_period, job.auto_space,
                                        app_kind=kind, ai=ai, whole=job.chunk_role is None,
                                        settings=live, continues=after_words.continues_sentence,
                                        after_comma=job.capitals.after_comma,
-                                       carry_on=job.capitals.carrying_on,
+                                       carry_on=carried.carrying_on,
                                        languages=job.languages, heard=job.heard,
                                        quote_open=job.message.quote_open)
     if job.chunk_role is not None:
@@ -855,7 +872,7 @@ def _correction_or_held_cue(text: str, job: Job):
         logger.info("Chunk is only a correction cue; waiting for the next phrase")
         return None
     from tuxtalk.text.cleanup import um_is_a_word
-    return type_at_pause.correct_across_pause(text, job.message, job.capitals.fitting,
+    return type_at_pause.correct_across_pause(text, job.message, _carried_capitals(job).fitting,
                                               um_is_a_word(job.languages))
 
 

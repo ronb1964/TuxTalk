@@ -119,6 +119,12 @@ before 0.15.0, so older entries use that name.
   Enter in the terminals TuxTalk knows, all the common ones, where they said
   any terminal, and Help says to turn it off for one it doesn't know.
 
+- With Type at pause on and German ticked with English, a phrase after a
+  pause no longer keeps a capital in the middle of an English sentence
+  ("take Up to 10 seconds"): what the recording typed before it says the
+  sentence is English, as the text at the cursor does for a whole
+  dictation. Thanks to sxe (#83).
+
 - A dictation that couldn't be typed and couldn't be saved in Recent
   Dictations either (a full runtime folder) says to say it again. The
   notice sent you to Recent Dictations, and to Paste Last, which typed the
