@@ -26,6 +26,10 @@ def fake_desktop(monkeypatch):
             return text
 
         def type_text(self, text):
+            # The delivery's checks right before the keys, as the real keyboard makes.
+            check = keyboard_output.checks_before_keys()
+            if check is not None:
+                check()
             seen["typed"].append(text)
             return True
 

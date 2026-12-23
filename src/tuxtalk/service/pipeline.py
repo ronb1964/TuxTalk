@@ -722,12 +722,12 @@ def _laid_out(words: Words, job: Job) -> Words:
     ai/layout.py). Not with Type at pause on, whose earlier phrases are on
     screen already, nor with a snippet in quotes, which goes in exactly as
     written, nor where a line break doesn't fit (delivery.layout_fits): the
-    window is asked again as the words go in."""
+    window is asked again before each key (_deliver)."""
     ai = live.ai_engine
     if (not live.lists_and_paragraphs or ai is None
             or job.chunk_role is not None or live.chunk_pause_seconds
             or dictation_text.has_quoted_snippet(words.raw, live)
-            or not delivery.layout_fits(focused_window.acts_as(focused_window.window_class()))):
+            or not delivery.layout_fits(focused_window.window_class())):
         return words
     result = layout.laid_out(words.text, ai)
     if result is None:
@@ -863,7 +863,14 @@ def _deliver(words: Words, audio_f32, job: Job) -> str:
         with keyboard_output.until_cancelled(None if words.taken_back else job.message):
             _join_said_mark(text, job)
             outcome = delivery.inject_text(text, job.injection_mode, message=job.message,
-                                           unlaid=words.unlaid)
+                                           laid_out=bool(words.unlaid))
+            if outcome == "layout":
+                # The window that has the keys by now doesn't take the line
+                # breaks: the words go in as said, and Recent Dictations has those.
+                last_dictation.unsay(job.message, said_before)
+                text = words.unlaid
+                said_before = last_dictation.remember_said(text, chunked, job.message)
+                outcome = delivery.inject_text(text, job.injection_mode, message=job.message)
     except Exception as e:
         # The transcription worked; only getting it into the window
         # didn't, so this is reported as undelivered, not as a

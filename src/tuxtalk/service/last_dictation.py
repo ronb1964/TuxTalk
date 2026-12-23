@@ -32,7 +32,7 @@ def remember_said(text: str, chunked: bool, message, takes_back: str = "") -> st
 def unsay(message, before: str) -> None:
     """Undo the last remember_said of *message*, which returned *before*:
     the text went into Recent Dictations first and was then refused for a
-    password field."""
+    password field, or typed as said instead of laid out (pipeline._deliver)."""
     from tuxtalk.service import history
     said, message.said = message.said, before
     history.forget(said, put_back=before)

@@ -3,10 +3,11 @@ the window and the settings call for, with line breaks that don't send a
 chat message (Shift+Enter) and never into a password field. The outcome
 ("ok", "partial", "failed", "password_field") says how much arrived, or
 what stopped it before its first key ("moved", "key_held", "keys_down",
-"cancelled" for Esc), and the undo buffer holds only what did. Then what
-goes in after it: more typed onto it, a key pressed after it, and the
-automatic send's Enter, and the end of what was typed taken back (a
-correction across a pause, a mark said on its own)."""
+"cancelled" for Esc, "layout" for line breaks the window doesn't take),
+and the undo buffer holds only what did. Then what goes in after it: more
+typed onto it, a key pressed after it, and the automatic send's Enter, and
+the end of what was typed taken back (a correction across a pause, a mark
+said on its own)."""
 import os
 import re
 import time
@@ -57,16 +58,31 @@ def line_breaks_for(text: str, window_class) -> str:
     return joined
 
 
-def layout_fits(acting) -> bool:
-    """Whether the app *acting* (focused_window.acts_as) takes the line breaks
+def layout_fits(wm_class) -> bool:
+    """Whether the focused window, of class *wm_class*, takes the line breaks
     Lists and paragraphs puts in, typed as Shift+Enter, whatever "Plain text"
     is set to: not a terminal, which may take it for Enter, a code editor,
-    with a terminal of its own, or a spreadsheet, which ends the cell. Never
-    where the desktop can't name the window: the accessibility bus is sure
-    only of a terminal, and one it can't see (kitty, Alacritty) leaves
-    another app's stale "not one". Those breaks weren't said, so not knowing
-    types none."""
-    return acting is not None and not (app_kind(acting) or is_spreadsheet(acting))
+    with a terminal of its own, a spreadsheet, which ends the cell, or the
+    desktop, which hands the keys on to the last window (_note_where_it_went).
+    In Kate or Dolphin, only once the accessibility bus says the focus isn't
+    in the terminal panel. Never where the desktop can't name the window:
+    the bus is sure only of a terminal, and one it can't see (kitty,
+    Alacritty) leaves another app's stale "not one". Those breaks weren't
+    said, so not knowing types none."""
+    return (not (wm_class is None or app_kind(wm_class) or is_spreadsheet(wm_class)
+                 or is_desktop_shell(wm_class))
+            and focused_window.in_terminal_panel(wm_class) is False)
+
+
+def refuse_unfit_layout() -> None:
+    """GaveUp("layout") when the window that has the focus now doesn't take a
+    layout's line breaks (layout_fits): checked right before each line, line
+    break and paste key of one (keyboard_output.only_where), after the
+    clipboard is ready, as wl-copy can hand the focus from the desktop back
+    to a terminal."""
+    if not layout_fits(focused_window.window_class()):
+        logger.info("Lists and paragraphs: not for the window that has the focus now")
+        raise virtual_keyboard.GaveUp("layout")
 
 
 def determine_injection_method(injection_mode: str) -> tuple[str, str]:
@@ -113,22 +129,18 @@ def plan_line_breaks(text: str, one_paste: bool) -> list[str]:
 
 
 def inject_text(text: str, injection_mode: str, one_block: bool = False, into=None,
-                message=None, unlaid: str = "") -> str:
+                message=None, laid_out: bool = False) -> str:
     """Insert *text* into the active app (deliver_text), then remember the
     window it landed in, for undo, "fix that word" and select and move.
     *into*, a look taken earlier, is the only window it may go into: "moved"
     when another has the focus by the time it would. Words of *message*
     (recording_state.Message) are added to it, with where they went, for an
-    automatic Enter or a key said after them (_note_where_it_went). *unlaid*,
-    the words before Lists and paragraphs laid them out, goes in instead
-    where the layout doesn't fit.
+    automatic Enter or a key said after them (_note_where_it_went).
+    *laid_out*: Lists and paragraphs laid *text* out, so its keys go only
+    where its line breaks fit (refuse_unfit_layout); "layout" when they
+    don't by the first, and nothing went in.
     """
     before = focused_window.destination()
-    if unlaid and not layout_fits(focused_window.acts_as(before.wm_class)):
-        # The window deliver_text takes changed since the layout was asked
-        # for, while the AI worked or as the words came here.
-        logger.info("Lists and paragraphs: not for this window, typed as said")
-        text = unlaid
     if message is not None and before.password:
         message.password_seen = True    # the full check found it, whatever comes of the words
     sends_before, landed = keyboard_output.this_thread.sends, None
@@ -138,17 +150,20 @@ def inject_text(text: str, injection_mode: str, one_block: bool = False, into=No
         # Checked again right before each line, line break and paste key,
         # after the waits for the paste (wl-copy) or a dictation key held
         # (keyboard_output.send_keys), and so is the password field.
-        with keyboard_output.delivering(into):
+        with (keyboard_output.delivering(into),
+              keyboard_output.only_where(refuse_unfit_layout if laid_out else None)):
             if into is not None:
                 focused_window.claim_into(into, before)
             outcome = deliver_text(text, injection_mode, one_block, where=before)
     except (virtual_keyboard.StoppedPartway, virtual_keyboard.GaveUp) as stop:
         typed_some = keyboard_output.this_thread.sends != sends_before
         outcome = _delivery_stopped(stop, typed_some=typed_some)
-        if outcome == "cancelled":
+        if outcome in ("cancelled", "layout"):
             # Nothing typed: the text before is where it was, and undo of it
             # must not reach into the window this one would have gone to.
             rs.state.last_inserted_window, rs.state.last_inserted_where = kept_window
+        if outcome == "layout":
+            return outcome      # the caller types the words as said instead
     except Exception:
         # Any of it may be in the app: undo mustn't count on the dictation
         # before, nor a voice move on where the cursor was. The caller
@@ -364,7 +379,7 @@ def send_automatically(space: str, injection_mode: str, message) -> None:
 # inject_text's outcomes that are sure nothing was typed: it gave up before the
 # first key (_delivery_stopped). "failed" may follow some of it (wtype timing
 # out), and "password_field" earlier lines.
-GAVE_UP_UNTYPED = frozenset({"moved", "key_held", "keys_down", "cancelled"})
+GAVE_UP_UNTYPED = frozenset({"moved", "key_held", "keys_down", "cancelled", "layout"})
 
 
 def type_onto_dictation(text: str, injection_mode: str, into=None) -> str:
@@ -392,12 +407,14 @@ def _delivery_stopped(stop, typed_some: bool) -> str:
     in the app untracked); StoppedPartway, an unknown part of the text in
     the app, which typing again would double; or GaveUp: a Right Ctrl or
     Right Alt dictation key stayed down, the window changed while typing
-    waited (modifier_hotkeys, claim_into), or Esc (refuse_cancelled).
+    waited (modifier_hotkeys, claim_into), Esc (refuse_cancelled), or a
+    layout's line breaks don't fit the window (refuse_unfit_layout).
     Typing another way (wtype, the clipboard) would do what the wait
-    prevents. *typed_some*: earlier lines went in first. Esc before the
-    first key leaves the app, and what undo knows of it, as it was."""
-    if stop.reason == "cancelled" and not typed_some:
-        return "cancelled"          # logged where it gave up
+    prevents. *typed_some*: earlier lines went in first. Esc or a layout
+    before the first key leaves the app, and what undo knows of it, as it
+    was."""
+    if stop.reason in ("cancelled", "layout") and not typed_some:
+        return stop.reason          # logged where it gave up
     forget_typed()
     if stop.reason == "password_field":
         return "password_field"     # logged where it gave up

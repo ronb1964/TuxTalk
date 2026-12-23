@@ -60,5 +60,7 @@ class Words(NamedTuple):
     held_back: str          # the word ("and") the automatic Enter was held back on, or ""
     cut_off: str            # the word ("and") they were cut off on: what's said next carries on
     # The words before Lists and paragraphs laid them out (pipeline._laid_out),
-    # typed instead where the layout doesn't fit (delivery.layout_fits).
+    # typed instead when the window that has the keys by then doesn't take the
+    # layout (pipeline._deliver): another than the one the cursor was read in,
+    # so they aren't fitted to it.
     unlaid: str = ""

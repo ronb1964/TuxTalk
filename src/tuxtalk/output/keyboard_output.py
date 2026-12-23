@@ -148,14 +148,17 @@ def send_keys(events, what: str = "keystroke", delay_ms: float = SHORTCUT_DELAY_
 
 def _delivery_claim(claim):
     """*claim*, else (None) the claim of the delivery on this thread
-    (_ThisThread): only into its window, and never into a password field,
-    asked first, as focused_window.destination does. Both are asked in the
-    claim, with the keyboard free (the accessibility bus has a quarter of a
-    second to answer), after the clipboard and the layout are ready, and
-    for every send: each line, line break and paste key of a dictation.
+    (_ThisThread): only into its window, only where its own check passes
+    (only_where), and never into a password field, asked first, as
+    focused_window.destination does. All are asked in the claim, with the
+    keyboard free (the accessibility bus has a quarter of a second to
+    answer), after the clipboard and the keyboard layout are ready, and for
+    every send: each line, line break and paste key of a dictation.
     Last, right before the first key, whether Esc has cancelled it."""
     if claim is None and this_thread.into is not None:
         claim = functools.partial(focused_window.claim_into, this_thread.into)
+    if this_thread.only_where is not None:
+        claim = _first(this_thread.only_where, claim)
     if this_thread.no_password_field:
         claim = _first(refuse_password_field, claim)
     if this_thread.cancel_with is not None:
@@ -235,8 +238,9 @@ class _ThisThread(threading.local):
     """What send_keys knows of the delivery on this thread (delivery.inject_text):
     how many sends went out whole, so a wait that gives up after earlier
     lines were typed stopped it partway, not before it began; the only
-    window it may go into, else None; whether it's a dictation, which never
-    goes into a password field; the dictation Esc may cancel (a
+    window it may go into, else None; a check of the focused window its
+    keys must pass (only_where), else None; whether it's a dictation, which
+    never goes into a password field; the dictation Esc may cancel (a
     recording_state.Message), else None; whether its pastes keep the user's
     clipboard (_keeping); a last check its keys must pass right
     before the first goes down, else None (a held send's space on its own
@@ -246,6 +250,7 @@ class _ThisThread(threading.local):
     into (key_delay_for), else None for the setting's."""
     sends = 0
     into = None
+    only_where = None
     no_password_field = False
     cancel_with = None
     keep_clipboard = False
@@ -277,6 +282,14 @@ def only_into(window):
     through the Flatpak's portal alike, whose handshake can take minutes.
     Another window by then: virtual_keyboard.GaveUp("moved"), nothing sent."""
     return _on_this_thread(into=window)
+
+
+def only_where(check):
+    """Keys sent on this thread inside go only while *check*() passes: a
+    question about the focused window that raises virtual_keyboard.GaveUp,
+    asked with the keyboard free right before each send (a layout's line
+    breaks, delivery.refuse_unfit_layout). None: no check."""
+    return _on_this_thread(only_where=check)
 
 
 def delivering(into):

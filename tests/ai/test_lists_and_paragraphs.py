@@ -9,8 +9,10 @@ from tuxtalk.ai import cleanup as ai_cleanup, download as ai_download, layout
 from tuxtalk.ai import server as ai_server
 from tuxtalk.ai.layout import ITEM, SAME
 from tuxtalk.config import Settings
-from tuxtalk.desktop import focused_window
-from tuxtalk.service import delivery, live_settings as live
+from tuxtalk.desktop import atspi_helper, focused_window
+from tuxtalk.output import keyboard_output
+from tuxtalk.service import delivery, history, last_dictation, live_settings as live
+from tuxtalk.service import recording_state as rs
 from tuxtalk.text.normalize import LINE_BREAK
 
 SAID = "Things for tomorrow. First, call the inspector. Second, order the plywood."
@@ -55,6 +57,29 @@ def typed(desktop):
     return "".join(map(str, desktop["typed"]))
 
 
+def pasted(desktop, monkeypatch, readied):
+    """Pasting on: each paste readies the clipboard (*readied*), then makes
+    the delivery's checks right before its key, as the real one does."""
+    def paste(text, **_):
+        readied()
+        check = keyboard_output.checks_before_keys()
+        if check is not None:
+            check()
+        desktop["typed"].append(text)
+        return True
+    monkeypatch.setattr(delivery, "determine_injection_method", lambda mode: ("paste", "test"))
+    monkeypatch.setattr(keyboard_output, "paste_text", paste)
+
+
+def switched_as_the_words_go_in(desktop, monkeypatch, app):
+    inject = delivery.inject_text
+
+    def switch(*args, **kwargs):
+        desktop["class"] = app
+        return inject(*args, **kwargs)
+    monkeypatch.setattr(delivery, "inject_text", switch)
+
+
 def test_a_counted_dictation_is_typed_as_a_list(desktop, monkeypatch):
     dictate(monkeypatch, SAID)
     assert typed(desktop) == LAID_OUT
@@ -87,11 +112,13 @@ def test_with_type_at_pause_on_a_whole_dictation_is_typed_as_said_too(desktop, m
     assert desktop["ai"].asked == []
 
 
-@pytest.mark.parametrize("app", ["konsole", "code", "libreoffice-calc", "gnumeric"])
+@pytest.mark.parametrize("app", ["konsole", "code", "libreoffice-calc", "gnumeric",
+                                 "plasmashell"])
 def test_in_a_terminal_code_editor_or_spreadsheet_the_words_are_typed_as_said(desktop,
                                                                              monkeypatch, app):
     """A line break is typed as Shift+Enter, which a terminal may take for
-    Enter and a spreadsheet takes for the end of the cell."""
+    Enter and a spreadsheet takes for the end of the cell. KDE's desktop
+    hands the keys on to the last window, which may be a terminal."""
     desktop["class"] = app
     dictate(monkeypatch, SAID)
     assert desktop["ai"].asked == []
@@ -110,13 +137,16 @@ def test_where_the_desktop_cant_name_the_window_nothing_is_laid_out(desktop, mon
     assert desktop["ai"].asked == []
 
 
-@pytest.mark.parametrize("app", [None, "code", "libreoffice-calc"])
-@pytest.mark.parametrize("when", ["while the AI works", "as the words go in"])
+@pytest.mark.parametrize("app", [None, "code", "libreoffice-calc", "konsole"])
+@pytest.mark.parametrize("when", ["while the AI works", "as the words go in",
+                                  "as the clipboard is readied"])
 def test_a_window_changed_after_the_layout_was_asked_for_gets_the_words_as_said(
         desktop, monkeypatch, app, when):
-    """The layout was made for a browser; by the time it's typed, a window
-    that can't be named (a terminal the bus can't see, answering "not
-    one"), a code editor or a spreadsheet has the keys."""
+    """The layout was made for a browser; by the time a key of it goes in, a
+    window that can't be named (a terminal the bus can't see, answering "not
+    one"), a code editor, a spreadsheet or a terminal has the keys. On KDE,
+    wl-copy readying the clipboard can hand the focus from the desktop to
+    the last window."""
     monkeypatch.setattr(focused_window, "unknown_is_terminal", lambda: False)
     if when == "while the AI works":
         answer = desktop["ai"].layout_labels
@@ -125,15 +155,43 @@ def test_a_window_changed_after_the_layout_was_asked_for_gets_the_words_as_said(
             desktop["class"] = app
             return answer(pieces)
         monkeypatch.setattr(desktop["ai"], "layout_labels", switch)
+    elif when == "as the words go in":
+        switched_as_the_words_go_in(desktop, monkeypatch, app)
     else:
-        inject = delivery.inject_text
-
-        def switch(*args, **kwargs):
-            desktop["class"] = app
-            return inject(*args, **kwargs)
-        monkeypatch.setattr(delivery, "inject_text", switch)
+        pasted(desktop, monkeypatch, readied=lambda: desktop.update({"class": app}))
     dictate(monkeypatch, SAID)
     assert typed(desktop) == SAID + " "
+
+
+def test_typed_as_said_instead_recent_dictations_and_undo_have_what_went_in(desktop,
+                                                                             monkeypatch):
+    """Recovered from Recent Dictations, taken back with undo or edited by
+    voice, the dictation is what the window got: not the layout it didn't take."""
+    entries = []
+    monkeypatch.setattr(history, "add_entry", lambda text, replaces=None: entries.append(text))
+    monkeypatch.setattr(history, "forget", lambda text, put_back="": entries.remove(text))
+    switched_as_the_words_go_in(desktop, monkeypatch, "code")
+    dictate(monkeypatch, SAID)
+    assert entries == [SAID + " "]
+    assert rs.state.last_inserted_text == last_dictation.on_screen() == SAID + " "
+
+
+@pytest.mark.parametrize("panel", [True, None])
+def test_in_kate_the_layout_waits_for_the_bus_to_say_the_terminal_panel_isnt_focused(
+        desktop, monkeypatch, panel):
+    """Kate's terminal panel is Konsole with Kate's window class: only the
+    accessibility bus can tell it, and where it can't, no line break goes in."""
+    desktop["class"] = "org.kde.kate"
+    monkeypatch.setattr(atspi_helper, "focused_is_terminal", lambda **_: panel)
+    dictate(monkeypatch, SAID)
+    assert desktop["ai"].asked == [] and LINE_BREAK not in typed(desktop)
+
+
+def test_in_kate_with_the_focus_in_the_document_the_words_are_laid_out(desktop, monkeypatch):
+    desktop["class"] = "org.kde.kate"
+    monkeypatch.setattr(atspi_helper, "focused_is_terminal", lambda **_: False)
+    dictate(monkeypatch, SAID)
+    assert typed(desktop) == LAID_OUT
 
 
 def test_a_dictation_with_a_quoted_snippet_is_typed_as_written(desktop, monkeypatch):

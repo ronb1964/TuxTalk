@@ -130,11 +130,17 @@ def acts_as(wm_class):
     *wm_class*. Asked of the accessibility bus each time in those apps, since
     the focus moves between the panel and the rest of the window; with
     accessibility off, the app's own rules hold."""
-    from tuxtalk.desktop import atspi_helper
-    if ((wm_class or "").lower() in TERMINAL_PANEL_HOSTS_LOWER
-            and atspi_helper.focused_is_terminal(focused_app=focused_app) is True):
-        return _KONSOLE
-    return wm_class
+    return _KONSOLE if in_terminal_panel(wm_class) is True else wm_class
+
+
+def in_terminal_panel(wm_class) -> bool | None:
+    """Whether the focus is in the terminal panel of the focused window of
+    class *wm_class*, as the accessibility bus says: None when that's Kate,
+    KDevelop or Dolphin and it can't tell, False for any other app."""
+    if (wm_class or "").lower() not in TERMINAL_PANEL_HOSTS_LOWER:
+        return False
+    from tuxtalk.desktop import atspi_helper    # GLib, as in the questions below
+    return atspi_helper.focused_is_terminal(focused_app=focused_app)
 
 
 def focused_app():
