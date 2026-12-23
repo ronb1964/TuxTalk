@@ -8,6 +8,7 @@ Speech is a LibriSpeech sentence (CC BY 4.0, tests/data/README.md).
 """
 import hashlib
 import logging
+import re
 import shutil
 import types
 import wave
@@ -78,6 +79,16 @@ def test_every_build_downloads_the_model_measured(build):
     themselves (the AppImage, .deb and .rpm through the code's own pin)."""
     text = (ROOT / build).read_text()
     assert voice_detector.MODEL_URL in text and voice_detector.MODEL_SHA256 in text
+
+
+@pytest.mark.parametrize("build", [
+    "aur/tuxtalk/PKGBUILD", "aur/tuxtalk/.SRCINFO", "scripts/container-build.sh"])
+def test_a_copy_kept_between_builds_is_named_for_the_model_pinned(build):
+    """makepkg and the AppImage build keep the download under this name: a
+    pin moved on with the old name kept finds the old file there, and the
+    build fails its checksum."""
+    commit = re.search(r"/raw/([0-9a-f]{8})", voice_detector.MODEL_URL).group(1)
+    assert set(re.findall(r"silero_vad-(\w+)\.onnx", (ROOT / build).read_text())) == {commit}
 
 
 def test_hears_most_of_a_sentence():
