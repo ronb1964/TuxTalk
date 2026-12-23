@@ -132,8 +132,9 @@ before 0.15.0, so older entries use that name.
   terminal's command.
 
 - VS Code and VSCodium installed from Flathub, VS Code Insiders and Cursor
-  count as code editors now, as VS Code always has: no period at the end
-  with "Plain text in terminals and code editors" on, and no list laid out.
+  count as code editors now, as VS Code always has: no automatic Enter, no
+  list laid out, and no period at the end and straight quotes with "Plain
+  text in terminals and code editors" on.
 
 - With "Log transcribed text" on, words said into a password field stay out
   of the log too. The speech engine's line for each dictation still wrote
