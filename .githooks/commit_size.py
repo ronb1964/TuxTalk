@@ -315,8 +315,9 @@ def _defines_main(text: str) -> bool:
 def scaffold_problem(path: str, text: str, moved_in: set, new_text) -> str:
     """Why the new *path*, a folder's __init__.py or __main__.py, is more
     than it may be, or "": __init__.py a docstring; __main__.py also
-    `from .X import main` and `main()`, X one of *moved_in* (the modules the
-    commit moved into the folder) with a main of its own (*new_text(path)*)."""
+    `from <the folder>.X import main` and `main()`, X one of *moved_in* (the
+    modules the commit moved into the folder) with a main of its own
+    (*new_text(path)*)."""
     if not moved_in:
         return "is new in a folder nothing moved into"
     try:
@@ -331,13 +332,14 @@ def scaffold_problem(path: str, text: str, moved_in: set, new_text) -> str:
     folder = os.path.dirname(path)
     imports, call = (body + [None, None])[:2] if len(body) <= 2 else (None, None)
     value = getattr(call, "value", None)
-    if (isinstance(imports, ast.ImportFrom) and imports.level == 1
-            and imports.module in moved_in
+    package, _, module = (getattr(imports, "module", None) or "").rpartition(".")
+    if (isinstance(imports, ast.ImportFrom) and not imports.level
+            and package == module_name(folder) and module in moved_in
             and [(a.name, a.asname) for a in imports.names] == [("main", None)]
             and isinstance(call, ast.Expr) and isinstance(value, ast.Call)
             and isinstance(value.func, ast.Name) and value.func.id == "main"
             and not (value.args or value.keywords)
-            and _defines_main(new_text(f"{folder}/{imports.module}.py"))):
+            and _defines_main(new_text(f"{folder}/{module}.py"))):
         return ""
     return "is new and isn't a docstring, a moved module's main imported, and main()"
 

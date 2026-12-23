@@ -152,16 +152,11 @@ def _regroup(base: str, aliases: list, moved: dict) -> list:
     return list(groups.items())
 
 
-def _statement(module: str, names: list, package, indent: str, vertical: bool,
-               reserve: int = 0) -> str:
-    """`from module import names` as written from *package*: relative inside
-    the same folder, in full between folders. Wrapped at LINE, leaving
-    *reserve* columns on the first line for a comment, or a name a line when
-    the statement it replaces was written so."""
-    sibling = (package and module.rpartition(".")[0] == package
-               and not os.path.isdir(module.replace(".", "/").replace("tuxtalk", SRC, 1)))
-    head = ("from . import " if module == package else
-            f"from .{module.rpartition('.')[2]} import " if sibling else f"from {module} import ")
+def _statement(module: str, names: list, indent: str, vertical: bool, reserve: int = 0) -> str:
+    """`from module import names`, written in full as every import is. Wrapped
+    at LINE, leaving *reserve* columns on the first line for a comment, or a
+    name a line when the statement it replaces was written so."""
+    head = f"from {module} import "
     parts = [f"{name} as {asname}" if asname else name for name, asname in names]
     if vertical and len(parts) > 1:
         return head + "(\n" + "".join(f"{indent}    {part},\n" for part in parts) + indent + ")"
@@ -180,7 +175,7 @@ def _statement(module: str, names: list, package, indent: str, vertical: bool,
 def rewrite_imports(text: str, old_path: str, new_path: str, moved: dict) -> str:
     """*text* with each `from ... import` that reads a moved module, or that
     is relative in a file that moved, written for the file's new place."""
-    old_package, new_package = _package(old_path), _package(new_path)
+    old_package = _package(old_path)
     lines = text.split("\n")      # as ast counts lines: not at form feeds
     starts = [0]
     for line in lines:
@@ -208,7 +203,7 @@ def rewrite_imports(text: str, old_path: str, new_path: str, moved: dict) -> str
                          for line in lines[node.lineno - 1:node.end_lineno - 1] if "#" in line)
         inner = f"  # {inner}" if inner else ""
         written = f"{keep}\n{indent}".join(
-            _statement(module, names, new_package, indent, vertical, len(inner) if i == 0 else 0)
+            _statement(module, names, indent, vertical, len(inner) if i == 0 else 0)
             for i, (module, names) in enumerate(groups))
         first, _, rest = written.partition("\n")
         written = first + inner + (f"\n{rest}" if rest else "")
@@ -267,7 +262,7 @@ def move(moves: list, doc) -> list:
             # "x": plan() found no __main__.py there; never write over one.
             with open(Path(folder, "__main__.py"), "x", encoding="utf-8") as f:
                 f.write(f'"""python -m {package}: the {module} module\'s main()."""\n'
-                        f"from .{module} import main\n\nmain()\n")
+                        f"from {package}.{module} import main\n\nmain()\n")
             changed.append(f"{folder}/__main__.py")
     if changed:
         git("add", *changed)

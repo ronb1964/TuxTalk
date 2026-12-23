@@ -45,7 +45,7 @@ def _move(repo):
     git(repo, "mv", "src/tuxtalk/garden_beds.py", "src/tuxtalk/garden/beds.py")
     (repo / "src/tuxtalk/garden/__init__.py").write_text('"""The garden."""\n')
     (repo / "src/tuxtalk/garden/__main__.py").write_text(
-        '"""python -m tuxtalk.garden."""\nfrom .beds import main\n\nmain()\n')
+        '"""python -m tuxtalk.garden."""\nfrom tuxtalk.garden.beds import main\n\nmain()\n')
     edit(repo, "src/tuxtalk/garden/beds.py", "from . import config", "from .. import config")
     edit(repo, "src/tuxtalk/porch.py", "from . import config, garden_beds",
          "from . import config\nfrom .garden import beds")
@@ -93,9 +93,12 @@ def test_a_commit_that_only_moves_a_module_passes(repo):
      '"""The garden."""\nimport shutil\nshutil.rmtree("beds")\n', "more than a docstring"),
     ("src/tuxtalk/garden/__init__.py", '"""The garden."""\n',
      '"""The garden."""\nfrom unrelated import main\nmain()\n', "more than a docstring"),
-    ("src/tuxtalk/garden/__main__.py", "from .beds import main\n\n", "",
+    ("src/tuxtalk/garden/__main__.py", "from tuxtalk.garden.beds import main\n\n", "",
      "a moved module's main imported"),
     ("src/tuxtalk/garden/__main__.py", "main()\n", "main()\nmain()\n",
+     "a moved module's main imported"),
+    # A module of that name outside the folder isn't the one moved in.
+    ("src/tuxtalk/garden/__main__.py", "from tuxtalk.garden.beds", "from tuxtalk.beds",
      "a moved module's main imported"),
 ])
 def test_a_marked_commit_that_changes_more_is_refused(repo, path, old, new, why):

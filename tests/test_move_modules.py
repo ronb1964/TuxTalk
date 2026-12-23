@@ -98,18 +98,18 @@ def test_moved_modules_still_load_and_are_loaded(repo):
 
 
 def test_imports_are_written_for_each_file_s_new_place(repo):
-    """In full between folders, relative inside one; the code keeps the
+    """In full, inside a folder too, as every import is; the code keeps the
     names it used, and a lazy import keeps the comment saying why."""
     _run(repo, *GARDEN)
     beds = (repo / "src/tuxtalk/garden/beds.py").read_text()
-    assert ("from tuxtalk import config\nfrom . import paths as garden_paths\n"
-            "from .paths import card\n") in beds
+    assert ("from tuxtalk import config\nfrom tuxtalk.garden import paths as garden_paths\n"
+            "from tuxtalk.garden.paths import card\n") in beds
     assert "    from tuxtalk import porch  # a cycle: the porch builds the beds\n" in beds
     paths = (repo / "src/tuxtalk/garden/paths.py").read_text()
     assert "from tuxtalk.config import APP_ID\n" in paths
     porch = (repo / "src/tuxtalk/porch.py").read_text()
-    assert "from . import config\nfrom tuxtalk.garden import beds as garden_beds\n" in porch
-    assert ("    from . import config  # late: the paths light it\n"
+    assert "from tuxtalk import config\nfrom tuxtalk.garden import beds as garden_beds\n" in porch
+    assert ("    from tuxtalk import config  # late: the paths light it\n"
             "    from tuxtalk.garden import paths as garden_paths  # late: the paths light it\n"
             in porch)
 
@@ -157,7 +157,7 @@ def test_a_module_moved_into_its_namesake_folder_still_runs_by_its_old_name(tmp_
     assert '"tuxtalk.garden.garden.garden_paths.card"' in (repo / "tests/test_gate.py").read_text()
     assert (repo / "src/tuxtalk/garden/__main__.py").read_text() == (
         '"""python -m tuxtalk.garden: the garden module\'s main()."""\n'
-        "from .garden import main\n\nmain()\n")
+        "from tuxtalk.garden.garden import main\n\nmain()\n")
     assert _python(repo, "from tuxtalk import gate; print(gate.start()[0])") == "garden tt"
     hook = _hook(repo)
     assert hook.returncode == 0, hook.stderr
