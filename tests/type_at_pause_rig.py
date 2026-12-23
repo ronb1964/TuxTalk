@@ -6,6 +6,7 @@ Audio is quiet room noise and a person reading (tests/data/README.md), fed in
 20 ms blocks: what is speech is a voice detector's call, so it has to be a
 voice.
 """
+import os
 import wave
 from types import SimpleNamespace
 
@@ -14,7 +15,7 @@ import pytest
 
 from conftest import audio_rng, next_recording
 from tuxtalk.service import delivery, engine, tick as service_tick, tray_link
-from tuxtalk.audio import resampling
+from tuxtalk.audio import resampling, voice_detector
 from tuxtalk.service import live_settings as live
 from tuxtalk.service import pipeline as dictation_pipeline
 from tuxtalk.service import recording as capture
@@ -96,6 +97,10 @@ def fake_pipeline(monkeypatch):
 def start_chunked_recording(monkeypatch):
     """A recording in progress at 16 kHz with chunking on and no real stream.
     The caller sets rs.state.is_recording back to False afterwards."""
+    if not os.path.exists(voice_detector.MODEL):
+        # Not in git: without it every pause test failed as "assert 0 == 1".
+        pytest.fail("The voice detector isn't downloaded: "
+                    "bash packaging/fetch-voice-detector.sh src/tuxtalk/models/silero_vad.onnx")
     monkeypatch.setattr(live, "chunk_pause_seconds", 0.8)
     monkeypatch.setattr(live, "settings", SimpleNamespace(
         beeps=True, smart_quotes=True, notify=False, language=None,
