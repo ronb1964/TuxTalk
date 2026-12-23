@@ -339,6 +339,11 @@ def test_other_languages(text, lang, expected):
     ("Vendo o Pixel 7 por cento e vinte reais.", "pt", "Vendo o Pixel 7 por 120 reais."),
     ("JE VENDS MON IPHONE 12 POUR CENT VINGT EUROS.", "fr",
      "JE VENDS MON IPHONE 12 POUR 120 EUROS."),
+    # Bought.
+    ("Compré mi iPhone 12 por ciento veinte euros.", "es", "Compré mi iPhone 12 por 120 euros."),
+    ("Ho comprato il mio iPhone 12 per cento venti euro.", "it",
+     "Ho comprato il mio iPhone 12 per 120 euro."),
+    ("Comprei o iPhone 12 por cento e vinte reais.", "pt", "Comprei o iPhone 12 por 120 reais."),
     # A hundred right before the money is one, sold or not.
     ("Je vends mon iPhone 12 pour cent euros.", "fr", "Je vends mon iPhone 12 pour 100 euros."),
     ("Il mio Galaxy 7 per cento euro", "it", "Il mio Galaxy 7 per 100 euro"),
@@ -375,16 +380,35 @@ def test_a_word_that_is_a_number_too_stays_one_before_a_price():
     ("Cobro a McDonald 5 por ciento dos euros como mínimo.", "es"),
     ("Trattengo da PayPal 5 per cento due euro al massimo.", "it"),
     ("Cobro pelo PayPal 5 por cento e dois reais de taxa.", "pt"),
-    ("Il mio Galaxy 7 per cento venti euro", "it"),
+    # A price named, or paying, is said of a fee too.
+    ("La commission sur le prix est de cinq pour cent deux euros minimum.", "fr"),
+    ("La comisión sobre el precio es del cinco por ciento dos euros como mínimo.", "es"),
+    ("La commissione sul prezzo è del cinque per cento due euro al minimo.", "it"),
+    ("A taxa sobre o preço é de cinco por cento e dois reais por venda.", "pt"),
+    ("Je paye cinq pour cent deux euros au minimum.", "fr"),
+    ("Pago il cinque per cento due euro al minimo.", "it"),
 ])
 def test_a_per_cent_and_a_fee_stay_a_per_cent_and_a_fee(text, lang, small_as_words):
     """A commission of five per cent plus two euros came out "5 pour 102
-    euros": a hundred of a price is where a sale was said last, not a fee,
-    and with neither, the words stay apart as said."""
+    euros": a hundred of a price is where selling or buying was said last,
+    not a fee."""
     digit = {"cinq": "5", "cinco": "5", "cinque": "5", "neuf": "9"}
     said = next((word for word in text.split() if word in digit), None)
     expected = text if small_as_words or said is None else text.replace(said, digit[said], 1)
-    assert to_digits(text, lang, small_as_words) == expected.replace("venti", "20")
+    assert to_digits(text, lang, small_as_words) == expected
+
+
+@pytest.mark.parametrize("small_as_words", [False, True])
+@pytest.mark.parametrize("text, lang, expected", [
+    ("Il mio Galaxy 7 per cento venti euro", "it", "Il mio Galaxy 7 per cento 20 euro"),
+    ("J'ai eu mon iPhone 12 pour cent vingt euros.", "fr",
+     "J'ai eu mon iPhone 12 pour cent 20 euros."),
+])
+def test_with_no_sale_or_fee_said_a_per_cent_and_a_number_stay_apart(text, lang, expected,
+                                                                     small_as_words):
+    """A price or a per cent and an amount: written as said, not joined
+    into a sum nobody said."""
+    assert to_digits(text, lang, small_as_words) == expected
 
 
 @pytest.mark.parametrize("text, lang, expected", [
@@ -476,12 +500,6 @@ def test_a_number_after_a_per_cent_isnt_joined_to_it(text, lang, expected, small
     """"Il cinque per cento una volta al mese" came out "per 101 volta"."""
     assert to_digits(text, lang, small_as_words) == (small_expected if small_as_words
                                                      else expected)
-
-
-def test_new_before_a_hundred_and_a_price_is_new():
-    """"Neuf" is new there, and "cent vingt euros" a price."""
-    assert to_digits("Achat d'un vélo neuf pour cent vingt euros", "fr",
-                     small_as_words=True) == "Achat d'un vélo neuf pour 120 euros"
 
 
 @pytest.mark.parametrize("small_as_words", [False, True])

@@ -461,17 +461,19 @@ _RE_THEN_A_PRICE = re.compile(
 _AND = {"fr": "et", "es": "y", "it": "e", "pt": "e"}
 # Words for selling or buying (group "sale") and for a fee (group "fee"):
 # "Je vends mon Pixel 7 pour cent vingt euros" is 120 euros, "Je prélève
-# neuf pour cent deux euros" nine per cent and two euros.
+# neuf pour cent deux euros" nine per cent and two euros. Not "price" or
+# "pay", which a fee is said with too ("la commission sur le prix", "Pago
+# il cinque per cento").
 _RE_SOLD_OR_CHARGED = {lang: re.compile(rf"\b(?:(?P<sale>{sale})|(?P<fee>{fee}))\b",
                                         re.IGNORECASE)
                        for lang, sale, fee in (
-    ("fr", r"vend\w*|achat\w*|achet\w*|prix|co[uû]t\w*|pay[eé]\w*",
+    ("fr", r"vend\w*|ventes?|achat\w*|achet\w*",
      r"pr[eé]l[eè]v\w*|commissions?|frais|r[eé]ductions?|remises?|tax\w*|tva|marges?"),
-    ("es", r"vend\w*|compr\w*|precios?|cuest\w*|cost[oóa]\w*|pag[oóuéa]\w*",
+    ("es", r"vend\w*|ventas?|compr(?:[oaeéó]s?|ad[oa]s?|ar|aba|aste|amos|aron|ando)",
      r"cobr\w*|comisi[oó]n\w*|tarifas?|descuentos?|impuestos?|iva|recargos?|reten\w*"),
-    ("it", r"vend\w*|compr\w*|prezz\w*|cost[oaià]\w*|pag[oaàh]\w*",
+    ("it", r"vend\w*|compr(?:[oaiò]|at[oaie]|are|avo|ava|ai|iamo|ando)|acquist\w*",
      r"tratten\w*|tratteng\w*|commission\w*|tariff\w*|scont\w*|tass\w*|iva"),
-    ("pt", r"vend\w*|compr\w*|pre[çc]os?|cust\w*|pag[oaue]\w*",
+    ("pt", r"vend\w*|compr(?:[oa]s?|ei|ou|ad[oa]s?|ar|ava|amos|aram|ando)",
      r"cobr\w*|comiss\w*|taxas?|descontos?|impostos?|tarifas?"))}
 _RE_NUMBER_WRITTEN = re.compile(r"[+−-]?\d+(?:[.,]\d+)?")
 _OPENING_MARKS = "([{«\"“‘'¿¡"
@@ -506,10 +508,11 @@ def _per_cent(said: re.Match, number, lang: str) -> bool:
 def _maybe_a_price(said: re.Match, number, lang: str) -> bool:
     """Whether *said*'s "cent" may be a hundred of a price: right before a
     currency ("iPhone 12 pour cent euros"), or before more of a number and
-    one (_RE_THEN_A_PRICE) where a sale was the last said of the sentence
-    (_sold_last), with no "and" first, which only Portuguese says in a
-    hundred ("cento e vinte"). Anywhere else it stays a per cent, and the
-    amounts apart, as said ("Je prélève neuf pour cent deux euros")."""
+    one (_RE_THEN_A_PRICE) where selling or buying, not a fee, was the last
+    said of the sentence (_sold_last: a clue, not proof), with no "and"
+    first, which only Portuguese says in a hundred ("cento e vinte").
+    Anywhere else it stays a per cent, and the amounts apart, as said ("Je
+    prélève neuf pour cent deux euros")."""
     price = _RE_THEN_A_PRICE.match(said.string, said.end(3))
     if price is None:
         return False
@@ -523,9 +526,9 @@ def _maybe_a_price(said: re.Match, number, lang: str) -> bool:
 
 
 def _sold_last(said: re.Match, lang: str) -> bool:
-    """Whether a sale is what *said*'s sentence names last before it, not a
-    fee (_RE_SOLD_OR_CHARGED): "Je vends sur eBay, qui prélève neuf pour
-    cent" is a fee's."""
+    """Whether selling or buying is what *said*'s sentence names last before
+    it, not a fee (_RE_SOLD_OR_CHARGED): "Je vends sur eBay, qui prélève
+    neuf pour cent" is a fee's."""
     sentence = re.split(r"[.!?]", said.string[:said.start()])[-1]
     named = list(_RE_SOLD_OR_CHARGED[lang].finditer(sentence))
     return bool(named) and named[-1].lastgroup == "sale"
