@@ -84,11 +84,11 @@ class UpgradeWatch:
         version = installed_version(self._path)
         steady = version is not None and version == self._seen
         self._seen = version
-        if not steady or version == self._offered:
+        # Not taken as offered while Check for Updates names it: if its
+        # install fails, the package may still go in and be offered here.
+        if not steady or version == self._offered or version == _updater_version():
             return None
         self._offered = version
-        if version == _updater_version():
-            return None
         logger.info(f"TuxTalk {version} was installed under the running {self._running}; "
                     "offering a restart")
         return version

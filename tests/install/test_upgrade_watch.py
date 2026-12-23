@@ -42,8 +42,7 @@ def test_a_version_check_for_updates_installs_is_left_to_its_own_prompt(tmp_path
     assert [watch.newly_installed(), watch.newly_installed()] == [None, None]
     upgrade_watch.updater_installs(None)
     upgrade_watch.updater_installs(None)                    # nothing left to take away
-    watch = upgrade_watch.UpgradeWatch(str(init), running="0.30.0")
-    assert [watch.newly_installed(), watch.newly_installed()] == [None, "0.31.0"]
+    assert watch.newly_installed() == "0.31.0"              # the same watch, as in the tray
 
 
 def _package_update(monkeypatch, installed):
