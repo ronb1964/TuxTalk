@@ -79,8 +79,9 @@ before 0.15.0, so older entries use that name.
   name stands beside it, "Strg links (Left Ctrl)", for keyboards labelled Ctrl.
 
 - Web addresses come out better, above all with Parakeet: "slash" in an address
-  types a slash ("github dot com slash ronb1964"), "https colon slash slash" types
-  https://, and "localhost colon 8080" types localhost:8080. Addresses ending in .app,
+  types a slash ("github dot com slash ronb1964"), "https colon slash slash tuxtalk
+  dot app" types https://tuxtalk.app, and "localhost colon 8080" types
+  localhost:8080. Addresses ending in .app,
   .ai, .me and .tv stay whole, and "the news at bbc.co.uk" is no longer made an email
   (issue #61).
 

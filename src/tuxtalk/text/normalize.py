@@ -638,6 +638,13 @@ _HOST = r"(?<![\w.@-])" + _HOST_NAME
 _SLASH = r"\s+(?i:(?:forward\s+)?slash)\s+"
 _RE_SPOKEN_SCHEME = re.compile(r"(?<![\w'’])((?i:https?))\s+(?i:colon)" + _SLASH
                                + r"(?i:(?:forward\s+)?slash)\s+(?=" + _HOST_NAME + ")")
+# After a spoken scheme the host is an address whatever its ending, so a
+# spoken "dot" joins before one that is also a word: "https colon slash slash
+# tuxtalk dot app", where "tuxtalk dot app" alone stays words.
+_RE_SPOKEN_DOTS_AFTER_SCHEME = re.compile(
+    r"(?<![\w'’])((?i:https?)\s+(?i:colon)" + _SLASH + r"(?i:(?:forward\s+)?slash)\s+)"
+    r"((?i:[a-z0-9-]+(?:\s+dot\s+[a-z0-9-]+)*\s+dot\s+(?:" + _EMAIL_TLDS_ALL + r")))\b")
+_RE_SPOKEN_DOT = re.compile(r"(?i)\s+dot\s+")
 _RE_SPOKEN_PORT = re.compile("(" + _HOST + r")\s+(?i:colon)\s+(\d{1,5})\b")
 _RE_SPOKEN_PATH = re.compile("(" + _HOST + r")((?::\d+)?(?:/[\w.-]+)*)((?:" + _SLASH
                              + r"[\w-]+(?:\.[\w-]+)*)+)")
@@ -654,6 +661,8 @@ def _join_spoken_web(text: str) -> str:
     """Spoken dots in *text*'s addresses written as dots ("gmail dot com"),
     a half-joined "www" joined to the address after it, then a spoken
     scheme, port and path ("https://", ":8080", "/downloads")."""
+    text = _RE_SPOKEN_DOTS_AFTER_SCHEME.sub(
+        lambda m: m.group(1) + _RE_SPOKEN_DOT.sub(".", m.group(2)).lower(), text)
     text = _RE_SPOKEN_DOT_DOMAIN.sub(_join_spoken_dots, text)
     text = _RE_WWW_HALF_JOINED.sub(_join_www, text)
     text = _RE_SPOKEN_SCHEME.sub(lambda m: m.group(1).lower() + "://", text)

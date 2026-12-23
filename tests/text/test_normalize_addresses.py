@@ -349,7 +349,9 @@ def test_a_type_at_pause_phrase_may_be_part_of_a_sentence():
     ("Visit example.com slash comma today.", "Visit example.com/comma today."),
     ("Go to example.com slash docs comma then log in.", "Go to example.com/docs, then log in."),
     ("Open https colon slash slash GitHub.com slash ronb1964 please.",
-     "Open https://github.com/ronb1964 please."),
+     "Open https://github.com/ronb1964 please."),    # After a scheme, a spoken "dot" joins before an ending that is also a word.
+    ("The site is https colon slash slash tuxtalk dot app.", "The site is https://tuxtalk.app."),
+    ("Read https colon slash slash bbc dot co dot uk today.", "Read https://bbc.co.uk today."),
 ])
 def test_a_spoken_path_scheme_and_port_join_the_address(said, typed):
     assert _whole(said) == typed + " "
@@ -365,7 +367,10 @@ def test_a_spoken_path_scheme_and_port_join_the_address(said, typed):
     ("localhost colon 9", "localhost:9"),
     # The engine's capital at the start: the host in lower case, the path as said.
     ("Localhost colon 8080", "localhost:8080"),
-    ("GITHUB.COM slash Ron", "github.com/Ron"),
+    ("GITHUB.COM slash Ron", "github.com/Ron"),    ("https colon slash slash tuxtalk dot app", "https://tuxtalk.app"),
+    ("Https colon slash slash Claude dot ai slash New", "https://claude.ai/New"),
+    ("https colon forward slash forward slash www dot example dot me colon 8080",
+     "https://www.example.me:8080"),
 ])
 def test_an_address_with_a_path_or_port_said_alone_gets_no_period(said, typed):
     assert _whole(said) == typed + " "
@@ -387,6 +392,15 @@ def test_slash_and_colon_in_ordinary_words_are_typed_as_in_any_sentence(said, ty
 
 def test_a_scheme_with_no_host_after_it_makes_no_address():
     assert "://" not in _whole("I said https colon slash slash")
+
+
+@pytest.mark.parametrize("said, typed", [
+    # "App", "me" and "tv" are words too: with no scheme said, the words stay.
+    ("Go to tuxtalk dot app", "Go to tuxtalk dot app."),
+    ("I said https colon slash slash my dot thing", "I said https: slash slash my dot thing."),
+])
+def test_a_spoken_dot_with_no_address_ending_or_scheme_stays_a_word(said, typed):
+    assert _whole(said) == typed + " "
 
 
 @pytest.mark.parametrize("said", ["Read the news at bbc.co.uk", "Send it to the team at support.com",
