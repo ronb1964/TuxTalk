@@ -1,6 +1,7 @@
 """Models from Hugging Face come from one commit of each repository and are
 checked against their SHA256 as they arrive, and a model already downloaded
 at that commit is found without downloading it again."""
+import errno
 import hashlib
 import os
 import threading
@@ -250,6 +251,20 @@ def test_two_windows_fetching_one_file_take_turns(pinned, monkeypatch):
                 assert done == [False] and asked == []
         other.join(5)
     assert done == [True] and asked == [_COMMIT]
+
+
+def test_a_lock_the_home_refuses_doesnt_stop_the_download(monkeypatch):
+    """A home on a network share may refuse locks: the file is fetched
+    without one, as when the lock file can't be opened."""
+    from tuxtalk import download_utils, single_instance
+
+    def refused(lock, wait_s=0.0):
+        raise OSError(errno.ENOLCK, "No locks available")
+    monkeypatch.setattr(single_instance, "claim", refused)
+    fetched = []
+    with download_utils.fetch_turn(_REPO, "model.gguf", threading.Event()):
+        fetched.append(True)
+    assert fetched == [True]
 
 
 def test_a_damaged_file_in_a_cache_without_links_is_removed_without_a_warning(

@@ -305,12 +305,8 @@ def _fetch_files(repo, model_name, files, all_needed, progress_callback, cancel_
             failed_files, [name for name, _ in files], absent)):
         logger.error(f"Model {model_name} download incomplete: "
                      f"{len(failed_files)} file(s) failed: {failed_files[:3]}")
-        # At 0 %, so the window shows the reason (download_utils.failure_reason):
-        # a file the model lacks (the other vocabulary file) didn't cause it.
-        cause = next((f for f in failed_files if f not in absent), failed_files[0])
-        progress_callback(ntr("{error} ({count} file)", "{error} ({count} files)",
-                              len(failed_files)).format(
-            error=_failure_text(errors[cause]), count=len(failed_files)), 0)
+        # At 0 %, so the window shows the reason (download_utils.failure_reason).
+        progress_callback(_failure_message(failed_files, absent, errors), 0)
         return False
     if failed_files:
         # Only non-essential files (README, .gitattributes, alternative
@@ -320,6 +316,15 @@ def _fetch_files(repo, model_name, files, all_needed, progress_callback, cancel_
                        f"could not be downloaded, model is still usable: {failed_files[:3]}")
     progress_callback(tr("All files downloaded!"), 100)
     return True
+
+
+def _failure_message(failed_files: list, absent: list, errors: dict) -> str:
+    """Why a download failed and how many files did: a file the model lacks
+    (the other vocabulary file) didn't cause it and isn't counted, unless
+    nothing else failed."""
+    failed = [name for name in failed_files if name not in absent] or failed_files
+    return ntr("{error} ({count} file)", "{error} ({count} files)", len(failed)).format(
+        error=_failure_text(errors[failed[0]]), count=len(failed))
 
 
 def _fetch_and_check(repo, filename, fetch, cancel_event, report, arrived, force=False):
@@ -335,7 +340,8 @@ def _fetch_and_check(repo, filename, fetch, cancel_event, report, arrived, force
     (download_utils.fetch_turn). Raises what the fetch or the check raised."""
     from huggingface_hub.errors import RemoteEntryNotFoundError
     with download_utils.fetch_turn(repo, filename, cancel_event, waiting=lambda: report(
-            tr("Downloading {file}...").format(file=filename))):
+            tr("Waiting while another TuxTalk window downloads {file}...").format(
+                file=filename))):
         pinned = (repo, filename) in _HUB_SHA256
         snapshot = os.path.join(download_utils.repo_folder(repo), "snapshots", _revision(repo),
                                 filename)

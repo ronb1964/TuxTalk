@@ -365,15 +365,23 @@ def fetch_turn(repo: str, filename: str, cancel_event, waiting=lambda: None):
     (set_check_owed). The second waits, calling *waiting*() once, for as
     long as the other takes, then finds the file there and checked; a
     cancel meanwhile raises InterruptedError. A lock that can't be opened
-    doesn't stop the download."""
+    or taken (a home on a network share may refuse locks) doesn't stop the
+    download."""
     try:
         lock = single_instance.open_lock(f"fetch-{repo}-{filename}.lock".replace("/", "%"))
     except OSError as e:
         logger.warning(f"Fetching {filename} without its lock: {e}")
+        lock = None
+    if lock is None:
         yield
         return
     with lock:
-        if not single_instance.claim(lock):
+        try:
+            free = single_instance.claim(lock)
+        except OSError as e:
+            logger.warning(f"Fetching {filename} without its lock: {e}")
+            free = True
+        if not free:
             logger.info(f"Waiting for another download of {filename}")
             waiting()
             while not single_instance.claim(lock, wait_s=0.5):

@@ -68,7 +68,7 @@ def test_a_dropped_connection_on_the_preprocessor_file_fails_the_download(hub):
     assert tries.count("vocabulary.txt") == 1               # not there: no point trying again
     # The window gives the dropped connection as the reason, not the
     # vocabulary file large-v3 has no copy of.
-    assert shown[-1] == "Download failed: connection error, not cached (2 files)"
+    assert shown[-1] == "Download failed: connection error, not cached (1 file)"
 
 
 def test_a_model_file_the_hub_says_is_missing_still_fails_the_download(hub):

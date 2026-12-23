@@ -3636,6 +3636,11 @@ msgstr "Téléchargement de {file}..."
 
 #: engines/model_download.py
 #, python-brace-format
+msgid "Waiting while another TuxTalk window downloads {file}..."
+msgstr "En attente : une autre fenêtre de TuxTalk télécharge {file}..."
+
+#: engines/model_download.py
+#, python-brace-format
 msgid "Loaded from cache: {file}"
 msgstr "Chargé depuis le cache : {file}"
 
