@@ -360,7 +360,9 @@ def application_dirs(environ=None):
     XDG_DATA_DIRS, plus the Flatpak exports in case XDG_DATA_DIRS lacks them."""
     env = os.environ if environ is None else environ
     home = env.get("HOME") or os.path.expanduser("~")
-    data_home = env.get("XDG_DATA_HOME") or os.path.join(home, ".local", "share")
+    data_home = env.get("XDG_DATA_HOME", "")
+    if not os.path.isabs(data_home):        # a relative one is ignored, as the XDG spec says
+        data_home = os.path.join(home, ".local", "share")
     data_dirs = (env.get("XDG_DATA_DIRS") or "/usr/local/share:/usr/share").split(":")
     dirs = []
     for base in [data_home, *data_dirs,

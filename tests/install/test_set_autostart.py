@@ -5,7 +5,7 @@ launch command (the env-setting wrapper, not bare Python) and be marked as an
 enabled autostart entry; disabling must write a Hidden=true stub rather than
 leaving a live entry behind.
 """
-
+import os
 from pathlib import Path
 
 import pytest
@@ -53,6 +53,15 @@ def test_start_at_login_goes_where_the_desktop_looks_for_it(monkeypatch, tmp_pat
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "dotfiles"))
     path = autostart._autostart_desktop_path()
     assert path.startswith(str(tmp_path / "dotfiles" / "autostart") + "/")
+
+
+def test_a_relative_config_folder_is_ignored_as_the_xdg_rules_say(monkeypatch, tmp_path):
+    """XDG_CONFIG_HOME=dotfiles exported in a terminal, and TuxTalk started
+    from there, wrote the entry under that terminal's folder."""
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("XDG_CONFIG_HOME", "dotfiles")
+    path = autostart._autostart_desktop_path()
+    assert path.startswith(os.path.expanduser("~/.config/autostart/"))
 
 
 @pytest.fixture

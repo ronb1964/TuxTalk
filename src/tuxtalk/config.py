@@ -22,7 +22,7 @@ except ImportError:
 
 # The rest of the app reads which version this is, and its folder names, here.
 from .config_folders import CONFIG_DIR as CONFIG_DIR, DEV_MODE as DEV_MODE
-from .config_folders import DATA_DIR, data_home, settings_folder
+from .config_folders import DATA_DIR, app_data_home, settings_folder
 from .logger import setup_logger
 from .settings_schema import Settings, apply_toml, repaired, settings_text, toml_string
 
@@ -497,7 +497,7 @@ def record_update_check(timestamp: str) -> None:
 def get_data_dir():
     """The data folder: ~/.local/share/TuxTalk, TuxTalk-dev in the dev
     version; inside a Flatpak, the app's own XDG_DATA_HOME/<DATA_DIR>."""
-    return os.path.join(data_home(), DATA_DIR)
+    return os.path.join(app_data_home(), DATA_DIR)
 
 
 # Custom voice commands configuration

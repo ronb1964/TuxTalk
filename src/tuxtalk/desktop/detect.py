@@ -11,16 +11,24 @@ from tuxtalk.logger import setup_logger
 logger = setup_logger(__name__)
 
 
+def _xdg_folder(variable: str, fallback: str) -> str:
+    """$*variable*, or *fallback* when it is unset or not an absolute path,
+    which the XDG spec says to ignore (one exported relative in a terminal
+    would put files under whatever folder TuxTalk was started from)."""
+    value = os.environ.get(variable, "")
+    return value if os.path.isabs(value) else os.path.expanduser(fallback)
+
+
 def config_home() -> str:
     """The user's config folder, where the desktops keep their settings.
-    Not TuxTalk's own (config.py), which differs inside a Flatpak."""
-    return os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
+    Not TuxTalk's own (config_folders.app_config_home), which differs inside a Flatpak."""
+    return _xdg_folder("XDG_CONFIG_HOME", "~/.config")
 
 
 def data_home() -> str:
     """The user's data folder, where their menu entries and Flatpak's user
-    apps are. Not TuxTalk's own (config.py), which differs inside a Flatpak."""
-    return os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share")
+    apps are. Not TuxTalk's own (config_folders.app_data_home), which differs inside a Flatpak."""
+    return _xdg_folder("XDG_DATA_HOME", "~/.local/share")
 
 
 def data_dirs() -> list:

@@ -319,7 +319,8 @@ def _program_files(home, install_type, appimage, environ):
         candidates.append(command)
     # Where the desktop starts programs at login, and ~/.config's, where
     # older versions wrote it whatever XDG_CONFIG_HOME said.
-    config_home = Path(environ["XDG_CONFIG_HOME"]) if environ.get("XDG_CONFIG_HOME") else None
+    xdg = environ.get("XDG_CONFIG_HOME", "")
+    config_home = Path(xdg) if os.path.isabs(xdg) else None
     starts = dict.fromkeys(folder / "autostart" for folder in (config_home, home / ".config")
                            if folder)
     for name in ("tuxtalk.desktop", "talktype.desktop"):

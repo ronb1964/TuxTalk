@@ -24,4 +24,4 @@ def test_every_module_reads_the_settings_from_a_throwaway_folder(tmp_path_factor
 
 def test_the_data_folder_is_a_throwaway_one(tmp_path_factory):
     assert config.get_data_dir().startswith(str(tmp_path_factory.getbasetemp()))
-    assert not config.get_data_dir().startswith(config_folders.data_home())
+    assert not config.get_data_dir().startswith(config_folders.app_data_home())
