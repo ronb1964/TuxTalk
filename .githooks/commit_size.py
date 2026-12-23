@@ -6,11 +6,13 @@ a commit may pass 20 when its message has the line
 
     Moves-only: yes
 
-and it holds nothing else: files renamed, a new folder's __init__.py or
-__main__.py with only a docstring and a call to main, imports that load the same modules as before
-under their new names, and in every other changed line only the moved
-files' names. A marked commit that does more is refused; an unmarked one
-past 20 files gets a warning.
+and it holds nothing else: files renamed with their modes kept; a new
+folder's __init__.py with only a docstring, and __main__.py calling the
+main of a module moved into its folder; Python that is the same code as
+before but for the moved modules' new names (_Normal says how it is
+compared); and in every other changed line only those names. A marked
+commit that does more is refused; an unmarked one past 20 files gets a
+warning.
 
 docs_in_commit.py runs this check with its own: every copy of the hook
 runs that file, and a worktree runs the main checkout's copy.
@@ -37,8 +39,14 @@ def git(*args) -> str:
 
 def parent() -> str:
     """What the commit is measured against: HEAD, or for an --amend the
-    commit before it, since an amend's commit is everything since then."""
-    amending = os.environ.get("GIT_REFLOG_ACTION", "").startswith("commit (amend)")
+    commit before it, since an amend's commit is everything since then.
+    git tells a commit-msg hook nothing of an amend, so it is read from the
+    git command that runs the hook (commit-msg execs this program)."""
+    try:
+        with open(f"/proc/{os.getppid()}/cmdline", "rb") as f:
+            amending = b"--amend" in f.read().split(b"\0")
+    except OSError:
+        amending = False
     return "HEAD~1" if amending else "HEAD"
 
 
@@ -56,6 +64,20 @@ def changes(base: str) -> list:
         found.append((status, fields[i + 1], fields[i + paths]))
         i += 1 + paths
     return found
+
+
+def changed_modes(base: str) -> list:
+    """The files whose mode the commit changes (made executable, say):
+    --name-status, which changes() reads, doesn't show it."""
+    fields = git("diff", "--cached", "--find-renames=30%", "--raw", "-z", base).split("\0")
+    changed, i = [], 0
+    while i < len(fields) - 1:
+        old_mode, new_mode, *_, status = fields[i].lstrip(":").split()
+        paths = 2 if status[0] in "RC" else 1
+        if "000000" not in (old_mode, new_mode) and old_mode != new_mode:
+            changed.append(fields[i + paths])
+        i += 1 + paths
+    return changed
 
 
 def module_name(path: str) -> str:
@@ -119,23 +141,37 @@ def renamer(names: dict):
     return lambda text: pattern.sub(lambda found: names[found.group(0)], text)
 
 
+def _package(path: str) -> list:
+    """The folders a file's relative imports count from: src/tuxtalk/garden/beds.py
+    -> ["tuxtalk", "garden"]."""
+    return os.path.dirname(path).removeprefix("src/").split("/")
+
+
+def _bindings(node, package: list) -> list:
+    """(what it loads, the name it binds, how) for each name the import *node*
+    binds, a relative one made absolute from *package*: "module" for a plain
+    `import os.path`, which binds os to os, "name" otherwise (`from os import
+    path as os` binds os to os.path)."""
+    if isinstance(node, ast.Import):
+        return [(alias.name, alias.asname or alias.name.partition(".")[0],
+                 "name" if alias.asname else "module") for alias in node.names]
+    base = node.module or ""
+    if node.level:
+        base = ".".join(package[:len(package) - node.level + 1] + ([base] if base else []))
+    return [(f"{base}.{alias.name}", alias.asname or alias.name, "name") for alias in node.names]
+
+
 def _imports(tree, path: str) -> tuple:
     """What *tree*'s imports load, relative ones made absolute from *path*
     ("tuxtalk.config.APP_ID", "os"), the names they bind and the lines they
     take up."""
-    package = os.path.dirname(path).removeprefix("src/").split("/")
+    package = _package(path)
     loads, binds, lines, others = collections.Counter(), set(), set(), set()
     for node in ast.walk(tree):
-        if isinstance(node, ast.Import):
-            loads.update(alias.name for alias in node.names)
-            binds |= {alias.asname or alias.name.partition(".")[0] for alias in node.names}
-        elif isinstance(node, ast.ImportFrom):
-            base = node.module or ""
-            if node.level:
-                parts = package[:len(package) - node.level + 1] + ([base] if base else [])
-                base = ".".join(parts)
-            loads.update(f"{base}.{alias.name}" for alias in node.names)
-            binds |= {alias.asname or alias.name for alias in node.names}
+        if isinstance(node, (ast.Import, ast.ImportFrom)):
+            for loaded, bound, _ in _bindings(node, package):
+                loads[loaded] += 1
+                binds.add(bound)
         elif isinstance(node, ast.stmt):
             # A compound statement's own line only: its body's lines are its statements'.
             compound = hasattr(node, "body") or hasattr(node, "cases")
@@ -149,17 +185,89 @@ def _imports(tree, path: str) -> tuple:
     return loads, binds, lines - others
 
 
-def _changed_lines(old: list, new: list, skip_old: set, skip_new: set) -> tuple:
+def _dotted(node):
+    """"tuxtalk.garden.beds" for the attributes *node* reads off a name, or None."""
+    names = []
+    while isinstance(node, ast.Attribute):
+        names.append(node.attr)
+        node = node.value
+    return ".".join([node.id, *reversed(names)]) if isinstance(node, ast.Name) else None
+
+
+class _Normal(ast.NodeTransformer):
+    """A module's tree as the moves-only check compares it with the file
+    before: each run of imports one sorted set of what they bind (a move
+    may split or reorder them, never take one elsewhere), a dotted name
+    in code and every string with *text* applied, and names bound to a
+    moved module renamed by *plain*. *target* renames what an import loads."""
+
+    def __init__(self, package: list, target, text, plain: dict):
+        self.package, self.target, self.text, self.plain = package, target, text, plain
+
+    def generic_visit(self, node):
+        for field, value in ast.iter_fields(node):
+            if isinstance(value, list) and value and isinstance(value[0], ast.stmt):
+                setattr(node, field, self._block(value))
+        return super().generic_visit(node)
+
+    def _block(self, statements: list) -> list:
+        found, run = [], []
+        for statement in [*statements, None]:
+            if isinstance(statement, (ast.Import, ast.ImportFrom)):
+                run += [(self.target(loaded), self.plain.get(bound, bound), how)
+                        for loaded, bound, how in _bindings(statement, self.package)]
+                continue
+            if run:
+                found.append(ast.Expr(ast.Constant(tuple(sorted(run)))))
+                run = []
+            if statement is not None:
+                found.append(statement)
+        return found
+
+    def visit_Constant(self, node):
+        return ast.Constant(self.text(node.value)) if isinstance(node.value, str) else node
+
+    def visit_Name(self, node):
+        return ast.Name(self.plain.get(node.id, node.id), node.ctx)
+
+    def visit_Attribute(self, node):
+        dotted = _dotted(node)
+        if dotted is None:
+            return self.generic_visit(node)
+        root, _, rest = dotted.partition(".")
+        return ast.Name(self.text(f"{self.plain.get(root, root)}.{rest}"), node.ctx)
+
+
+def _same_code(old_tree, old_path: str, new_tree, new_path: str, renames) -> bool:
+    """Whether *new_tree* is *old_tree* with only the moved modules' new
+    names: in imports, dotted names and strings, and for a name an import
+    bound to a moved module, its new name where the new file binds that."""
+    every, dotted, loaded = renames
+    old_package, new_package = _package(old_path), _package(new_path)
+    old_bound = {(loaded(what), bound, how) for node in ast.walk(old_tree)
+                 if isinstance(node, (ast.Import, ast.ImportFrom))
+                 for what, bound, how in _bindings(node, old_package)}
+    new_bound = {binding for node in ast.walk(new_tree)
+                 if isinstance(node, (ast.Import, ast.ImportFrom))
+                 for binding in _bindings(node, new_package)}
+    plain = {bound: every(bound) for what, bound, how in old_bound
+             if (what, every(bound), how) in new_bound - {(what, bound, how)}}
+    same = _Normal(old_package, loaded, dotted, plain).visit(old_tree)
+    return ast.dump(same) == ast.dump(_Normal(new_package, str, str, {}).visit(new_tree))
+
+
+def _changed_lines(old: list, new: list, skip_old: set, skip_new: set, blank: bool) -> tuple:
     """The lines taken out of *old* and put into *new*, in order, leaving
-    out blank ones and those the skip sets name (imports, checked apart)."""
+    out those the skip sets name (imports, checked apart), and blank ones
+    unless *blank*: in Python only spacing, in a data file part of it."""
     taken, put = [], []
     for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, old, new,
                                                        autojunk=False).get_opcodes():
         if tag != "equal":
             taken += [line for i, line in enumerate(old[i1:i2], i1)
-                      if i not in skip_old and line.strip()]
+                      if i not in skip_old and (blank or line.strip())]
             put += [line for j, line in enumerate(new[j1:j2], j1)
-                    if j not in skip_new and line.strip()]
+                    if j not in skip_new and (blank or line.strip())]
     return taken, put
 
 
@@ -169,42 +277,69 @@ def renamed_only(old_path: str, old_text: str, new_path: str, new_text: str, ren
     every name, of the written ones only (written()), and of a loaded
     module's whole name."""
     every, dotted, loaded = renames
+    python = new_path.endswith(".py")
     skip_old = skip_new = set()
-    if new_path.endswith(".py"):
+    if python:
         try:
-            old_loads, old_binds, skip_old = _imports(ast.parse(old_text), old_path)
-            new_loads, new_binds, skip_new = _imports(ast.parse(new_text), new_path)
+            old_tree, new_tree = ast.parse(old_text), ast.parse(new_text)
         except SyntaxError as error:
             return f"isn't Python that parses ({error.msg}, line {error.lineno})"
+        old_loads, old_binds, skip_old = _imports(old_tree, old_path)
+        new_loads, new_binds, skip_new = _imports(new_tree, new_path)
         if collections.Counter(map(loaded, old_loads.elements())) != new_loads:
             return "its imports load other modules than before"
         if not new_binds <= old_binds | set(map(every, old_binds)):
             return "its imports bind new names"
-    taken, put = _changed_lines(old_text.splitlines(), new_text.splitlines(), skip_old, skip_new)
-    if len(taken) != len(put) or any(new not in (every(old), dotted(old))
+        if not _same_code(old_tree, old_path, new_tree, new_path, renames):
+            return "changes more than the moved files' names in its code"
+    taken, put = _changed_lines(old_text.splitlines(), new_text.splitlines(), skip_old, skip_new,
+                                blank=not python)
+    # A plain name may follow its module in Python's comments; in a data
+    # file only a written name or path ("tuxtalk.garden_beds", "garden_beds.py").
+    allowed = (every, dotted) if python else (dotted,)
+    if len(taken) != len(put) or any(new not in {rename(old) for rename in allowed}
                                      for old, new in zip(taken, put, strict=True)):
         return "changes more than the moved files' names"
     return ""
 
 
-def scaffold_problem(text: str) -> str:
-    """Why a new folder's __init__.py or __main__.py is more than a
-    docstring and, for python -m, main imported and called, or "" when it
-    isn't."""
+def _defines_main(text: str) -> bool:
+    """Whether the module *text* has a main() of its own."""
+    try:
+        body = ast.parse(text).body
+    except SyntaxError:
+        return False
+    return any(isinstance(node, ast.FunctionDef) and node.name == "main" for node in body)
+
+
+def scaffold_problem(path: str, text: str, moved_in: set, new_text) -> str:
+    """Why the new *path*, a folder's __init__.py or __main__.py, is more
+    than it may be, or "": __init__.py a docstring; __main__.py also
+    `from .X import main` and `main()`, X one of *moved_in* (the modules the
+    commit moved into the folder) with a main of its own (*new_text(path)*)."""
+    if not moved_in:
+        return "is new in a folder nothing moved into"
     try:
         body = ast.parse(text).body
     except SyntaxError as error:
         return f"isn't Python that parses ({error.msg}, line {error.lineno})"
-    for at, node in enumerate(body):
-        value = getattr(node, "value", None)
-        docstring = at == 0 and isinstance(value, ast.Constant) and isinstance(value.value, str)
-        imports_main = (isinstance(node, ast.ImportFrom)
-                        and [(a.name, a.asname) for a in node.names] == [("main", None)])
-        calls_main = (isinstance(value, ast.Call) and isinstance(value.func, ast.Name)
-                      and value.func.id == "main" and not (value.args or value.keywords))
-        if not (isinstance(node, ast.Expr) and (docstring or calls_main) or imports_main):
-            return f"is new and holds more than a docstring and a call to main (line {node.lineno})"
-    return ""
+    value = body and getattr(body[0], "value", None)
+    if isinstance(value, ast.Constant) and isinstance(value.value, str):
+        body = body[1:]
+    if path.endswith("__init__.py"):
+        return f"is new and holds more than a docstring (line {body[0].lineno})" if body else ""
+    folder = os.path.dirname(path)
+    imports, call = (body + [None, None])[:2] if len(body) <= 2 else (None, None)
+    value = getattr(call, "value", None)
+    if (isinstance(imports, ast.ImportFrom) and imports.level == 1
+            and imports.module in moved_in
+            and [(a.name, a.asname) for a in imports.names] == [("main", None)]
+            and isinstance(call, ast.Expr) and isinstance(value, ast.Call)
+            and isinstance(value.func, ast.Name) and value.func.id == "main"
+            and not (value.args or value.keywords)
+            and _defines_main(new_text(f"{folder}/{imports.module}.py"))):
+        return ""
+    return "is new and isn't a docstring, a moved module's main imported, and main()"
 
 
 def moves_problem(found: list, old_text, new_text) -> str:
@@ -225,7 +360,10 @@ def moves_problem(found: list, old_text, new_text) -> str:
         if status == "R100":
             why = ""
         elif status == "A" and os.path.basename(new) in _SCAFFOLD:
-            why = scaffold_problem(new_text(new))
+            folder = os.path.dirname(new)
+            moved_in = {os.path.basename(moved)[:-3] for _, moved in renames
+                        if os.path.dirname(moved) == folder and moved.endswith(".py")}
+            why = scaffold_problem(new, new_text(new), moved_in, new_text)
         elif status[0] in "RM":
             why = renamed_only(old, old_text(old), new, new_text(new), rename)
         else:
@@ -244,6 +382,10 @@ def check(message: str, base: str) -> tuple:
     each "" when there is none. *base* is what it is measured against."""
     found = changes(base)
     if _MARK.search(message):
+        modes = changed_modes(base)
+        if modes:
+            return (f"It is marked Moves-only, but {modes[0]} changes its file mode"
+                    + (f", and {len(modes) - 1} more" if len(modes) > 1 else "") + "."), ""
         return moves_problem(found, lambda path: git("show", f"{base}:{path}"),
                              lambda path: git("show", f":{path}")), ""
     if len(found) > LIMIT:
