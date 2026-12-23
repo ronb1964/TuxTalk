@@ -86,17 +86,19 @@ class _KeptTo:
     from the desktop back to a terminal: GaveUp("layout") before the first
     where another window may have the focus (focused_window.Held), or, for
     line breaks Lists and paragraphs put in (*breaks*), where the window
-    doesn't take them (layout_fits); GaveUp("moved") for another window once
-    a check passed. *seen*: a look at the window as the delivery began,
-    held too where it tells the window (focused_window.Held.matches), and
-    where it tells another, the first check refuses. The window is looked
-    at once more after the password field question (still). A check is
-    asked again before a key held back (a dictation key still down), and
-    the focus may move meanwhile: keys stop there too, as "moved", never
-    typed again from the start."""
+    doesn't take them (layout_fits), and for one spoken in *text*, where the
+    focus is in Kate's or Dolphin's terminal panel now; GaveUp("moved") for
+    another window once a check passed. *seen*: a look at the window as the
+    delivery began, held too where it tells the window (focused_window.
+    Held.matches), and where it tells another, the first check refuses. The
+    window is looked at once more after the password field question
+    (still). A check is asked again before a key held back (a dictation key
+    still down), and the focus may move meanwhile: keys stop there too, as
+    "moved", never typed again from the start."""
 
-    def __init__(self, made_for, breaks: bool, seen=None):
+    def __init__(self, made_for, breaks: bool, seen=None, text: str = ""):
         self._held, self._breaks, self._passed = focused_window.Held(made_for), breaks, False
+        self._lines = breaks or LINE_BREAK in text or "\n" in text
         self._moved = (seen is not None and focused_window.told_apart(seen)
                        and self._held.matches(seen) is False)
 
@@ -118,13 +120,17 @@ class _KeptTo:
                     confirm=False)
         self._passed = True
         self._held.settle()
-        return slow or self._breaks and has_terminal_panel(now[0])
+        return slow or self._lines and has_terminal_panel(now[0])
 
     def _check(self, now, why: str, confirm: bool = True) -> None:
         if self._moved or self._held.matches(now, confirm) is False:
             self._refuse(why)
         if self._breaks and not layout_fits(now, self._held):
             logger.info("Laid out for a window that doesn't take its line breaks now")
+            raise virtual_keyboard.GaveUp("layout")
+        if (self._lines and not self._breaks
+                and focused_window.in_terminal_panel(now, self._held) is True):
+            logger.info("A spoken line break would go into a terminal panel now")
             raise virtual_keyboard.GaveUp("layout")
 
     def _refuse(self, why: str):
@@ -198,7 +204,7 @@ def inject_text(text: str, injection_mode: str, one_block: bool = False, into=No
         # Checked again right before each line, line break and paste key,
         # after the waits for the paste (wl-copy) or a dictation key held
         # (keyboard_output.send_keys), and so is the password field.
-        kept = _KeptTo(fitted_for, laid_out, before[:2]) if fitted_for else None
+        kept = _KeptTo(fitted_for, laid_out, before[:2], text) if fitted_for else None
         with (keyboard_output.delivering(into),
               keyboard_output.only_where(kept, still=kept and kept.still)):
             if into is not None:

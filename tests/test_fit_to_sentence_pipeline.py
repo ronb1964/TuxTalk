@@ -8,7 +8,7 @@ import pytest
 from typing_rig import dictate, fake_desktop
 
 from tuxtalk.service import delivery, pipeline
-from tuxtalk.desktop import focused_window
+from tuxtalk.desktop import atspi_helper, focused_window
 from tuxtalk.output import keyboard_output, backends as output_backends
 from tuxtalk.service import live_settings as live
 from tuxtalk.service import recording_state as rs
@@ -716,3 +716,24 @@ def test_another_window_by_the_first_key_gets_the_words_unfitted(desktop, monkey
     monkeypatch.setattr(delivery, "inject_text", switch_then_inject)
     dictate(monkeypatch, "Very.")
     assert desktop["typed"] == ["Very. "]
+
+
+def test_a_spoken_line_break_stays_out_of_a_terminal_panel_clicked_into_meanwhile(
+        desktop, monkeypatch, keyboard):
+    """Fitted into Dolphin's text, "very" then a spoken line break went in
+    one at a time, and the user clicked into its terminal panel after the
+    first: the line break would run what's typed there."""
+    desktop["class"], desktop["around"] = "org.kde.dolphin", ("I wrote ", " yesterday.")
+    monkeypatch.setattr(focused_window, "look",
+                        lambda timeout=None: (desktop["class"], ("tray", "{1}")))
+    monkeypatch.setattr(atspi_helper, "focused_is_terminal", lambda **_: bool(desktop["typed"]))
+
+    def paste(text, **_):
+        keyboard_output.checks_before_keys()()
+        desktop["typed"].append(text)
+        keyboard_output.this_thread.sends += 1     # its paste keys, as the real paste counts
+        return True
+    monkeypatch.setattr(delivery, "determine_injection_method", lambda mode: ("paste", "test"))
+    monkeypatch.setattr(keyboard_output, "paste_text", paste)
+    dictate(monkeypatch, "Very new line old.")
+    assert desktop["typed"] == ["very."] and keyboard.typed_keys() == []
