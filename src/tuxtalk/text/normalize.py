@@ -12,7 +12,7 @@ from tuxtalk.text.marks_heard_as_names import marks_heard_as_names
 from tuxtalk.text.portuguese_marks import PORTUGUESE
 from tuxtalk.text.russian_marks import RUSSIAN
 from tuxtalk.text.spanish_marks import SPANISH
-from tuxtalk.text.spoken_quotes import CLOSING, OPENING, mark_spoken_quotes
+from tuxtalk.text.spoken_quotes import CLOSING, COMMANDS, OPENING, mark_spoken_quotes
 from tuxtalk.text.word_cases import WORD
 from tuxtalk.text.written_numbers import format_times, join_letter_numbers
 
@@ -127,12 +127,10 @@ def _talked_about(m, mark: str, word: str) -> str:
 
 # --- _protect_command_words: "literal <word>" ---
 # What "literal" types instead of the mark, each held as a placeholder until
-# the rules have run: every mark word, "quote" and the quote commands.
-_QUOTE_COMMANDS = ("quote", "open quote", "open quotes", "begin quote", "close quote",
-                   "close quotes", "end quote", "unquote")
+# the rules have run: every mark word and quote command.
 LITERAL_REPLACEMENTS = {name: "__LIT_" + name.upper().replace(" ", "_") + "__"
                         for name in (*(n for names in SAID.values() for n in names),
-                                     *_QUOTE_COMMANDS)}
+                                     *COMMANDS)}
 LITERAL_RESTORE = {ph: word for word, ph in LITERAL_REPLACEMENTS.items()}
 
 # "literal <word>" types the word alone, "the word <word>" the word with
@@ -145,6 +143,10 @@ _LITERAL_PATTERNS = [
      r"\g<1>" + placeholder)
     for word, placeholder in LITERAL_REPLACEMENTS.items()
 ]
+# The quote commands' ones run before _hold_quoted too, which would take a
+# literal one for the quotation's start or end.
+_LITERAL_QUOTE_PATTERNS = [(pat, placeholder) for (pat, placeholder), word
+                           in zip(_LITERAL_PATTERNS, LITERAL_REPLACEMENTS) if word in COMMANDS]
 
 # An article before a mark word makes it a thing talked about. A capital A
 # counts only where a sentence, a line (a dictated line break, LINE_BREAK, ends
@@ -1239,6 +1241,8 @@ def normalize_text(text: str, auto_period: bool = True, lang: str = "en",
         text = _said_as_english(text, SAID_MARKS[lang])
     text, web_addresses = _hold_web_addresses(_join_spoken_addresses(text))
     # Everything inside "open quote ... close quote" is kept as said.
+    for pat, placeholder in _LITERAL_QUOTE_PATTERNS:
+        text = pat.sub(placeholder, text)
     text, quoted_sections = _hold_quoted(text)
     text = _protect_command_words(text, lang)
     text = _spoken_marks_to_symbols(text, lang, uncapitalise, quote_open)

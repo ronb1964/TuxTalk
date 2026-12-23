@@ -26,9 +26,13 @@ from dataclasses import dataclass
 OPEN, CLOSE, PLAIN = "\u201c", "\u201d", '"'
 
 # The phrases that only open or only close, also what normalize keeps the
-# words between as said.
-OPENING = r"(?:open|begin)\s+quotes?"
-CLOSING = r"(?:(?:close|end)\s+quotes?|unquote)"
+# words between as said, and every quote command as words, which "literal"
+# before one types (normalize).
+_OPENERS, _CLOSERS = ("open", "begin"), ("close", "end")
+OPENING = rf"(?:{'|'.join(_OPENERS)})\s+quotes?"
+CLOSING = rf"(?:(?:{'|'.join(_CLOSERS)})\s+quotes?|unquote)"
+COMMANDS = ("quote", "unquote", *(f"{verb} {noun}" for verb in (*_OPENERS, *_CLOSERS)
+                                  for noun in ("quote", "quotes")))
 _RE_SPOKEN = re.compile(
     r"(?P<pair>\bquote[\s,.-]+unquote\b)"
     rf"|(?P<open>\b{OPENING}\b)"

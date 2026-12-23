@@ -410,6 +410,11 @@ def test_literal_press_tab_types_the_words():
     ("literal soft break please", "Soft break please."),
     ("literal close quote", "Close quote."),
     ("he said literal open quote now", "He said open quote now."),
+    ("literal open quote hello literal close quote", "Open quote hello close quote."),
+    ("literal begin quotes", "Begin quotes."),
+    ("say literal end quotes here", "Say end quotes here."),
+    ("he said open quote stop literal close quote now close quote",
+     "He said “stop close quote now.”"),
 ])
 def test_literal_types_the_words_of_every_mark(said, typed):
     """Brackets, the em dash, the soft break and the quote commands were
