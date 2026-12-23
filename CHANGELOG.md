@@ -5,13 +5,13 @@ before 0.15.0, so older entries use that name.
 
 ## [Unreleased]
 
-- New in TuxTalk Labs, Lists and paragraphs: count your points ("first,
-  ... second, ...") and they're typed as a numbered list, and a long
-  dictation gets a new paragraph where you change subject (Discussion #73,
-  thanks to AndrewPro). The AI only says where they go and TuxTalk lays
-  them out, so your words are typed exactly as you said them. It stays out
-  of terminals, code editors and spreadsheets, and of any window TuxTalk
-  can't be sure isn't a terminal.
+- New in TuxTalk Labs, Lists and paragraphs: count your points ("first, ...
+  second, ...") and they're typed as a numbered list, and a long dictation
+  gets a new paragraph where you change subject (Discussion #73, thanks to
+  AndrewPro). The AI only says where they go and TuxTalk lays them out, so
+  your words are typed exactly as you said them, apart from a numbered
+  list's counting words. It stays out of terminals, code editors and
+  spreadsheets, and of any window TuxTalk can't be sure isn't a terminal.
 
 - In Dolphin on Plasma 5, as on Kubuntu 24.04, "click" and a folder's or
   file's name opens it: TuxTalk types the name, which selects it there,

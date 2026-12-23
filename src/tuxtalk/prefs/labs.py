@@ -138,8 +138,9 @@ class LabsTab(Tab):
             "Three or more short points after a sentence that introduces them become\n"
             "a bulleted list, and a long dictation gets a new paragraph where you move\n"
             "on to another subject.\n\n"
-            "Your words are typed as you said them, only laid out: the AI never rewrites\n"
-            "them. Not in terminals, code editors or Type at pause.\n\n"
+            "Your words are typed as you said them, only laid out, apart from a numbered\n"
+            "list's counting words: the AI never rewrites them. Not in terminals, code\n"
+            "editors, spreadsheets or Type at pause.\n\n"
             "Uses the same AI as self-corrections (one shared {size} download),\n"
             "on this computer.").format(size=ai_model(self.config).download_size_text))
         setting(grid, 0, check, tr(

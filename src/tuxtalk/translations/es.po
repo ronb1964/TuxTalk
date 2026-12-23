@@ -5155,7 +5155,7 @@ msgstr "Palabra de activación"
 msgid "Download the AI for voice editing?"
 msgstr "¿Descargar la IA para editar con la voz?"
 
-#: prefs/labs.py
+#: prefs/labs.py help/whats_new.py
 msgid "Lists and paragraphs"
 msgstr "Listas y párrafos"
 
@@ -5173,8 +5173,9 @@ msgid ""
 "a bulleted list, and a long dictation gets a new paragraph where you move\n"
 "on to another subject.\n"
 "\n"
-"Your words are typed as you said them, only laid out: the AI never rewrites\n"
-"them. Not in terminals, code editors or Type at pause.\n"
+"Your words are typed as you said them, only laid out, apart from a numbered\n"
+"list's counting words: the AI never rewrites them. Not in terminals, code\n"
+"editors, spreadsheets or Type at pause.\n"
 "\n"
 "Uses the same AI as self-corrections (one shared {size} download),\n"
 "on this computer."
@@ -5186,8 +5187,9 @@ msgstr ""
 "una lista con viñetas, y un dictado largo recibe un párrafo nuevo donde pasas a\n"
 "otro tema.\n"
 "\n"
-"Tus palabras se escriben como las dijiste, solo ordenadas: la IA nunca las\n"
-"reescribe. No en terminales, editores de código ni con Escribir en cada pausa.\n"
+"Tus palabras se escriben como las dijiste, solo ordenadas, salvo las palabras con\n"
+"las que cuentas en una lista numerada: la IA nunca las reescribe. No en\n"
+"terminales, editores de código, hojas de cálculo ni con Escribir en cada pausa.\n"
 "\n"
 "Usa la misma IA que las autocorrecciones (una sola descarga compartida de {size}),\n"
 "en este ordenador."
@@ -11085,6 +11087,10 @@ msgstr "Ventanas, menús y ayuda en francés, alemán y español, según el idio
 #: help/whats_new.py
 msgid "Windows, menus and Help in Italian, Portuguese, Bulgarian and Russian too, and voice commands in each of them as a first try."
 msgstr "Ventanas, menús y Ayuda también en italiano, portugués, búlgaro y ruso, y comandos de voz en cada uno de ellos como primer intento."
+
+#: help/whats_new.py
+msgid "Count your points (“first, … second, …”) and they're typed as a numbered list; a long dictation gets paragraphs where you change subject. Turn it on in TuxTalk Labs."
+msgstr "Cuenta tus puntos («primero, … segundo, …») y se escriben como una lista numerada; un dictado largo recibe párrafos donde cambias de tema. Actívalo en TuxTalk Labs."
 
 #: help/whats_new.py
 msgid "What's new in TuxTalk"

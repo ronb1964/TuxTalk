@@ -5161,7 +5161,7 @@ msgstr "Aktivierungswort"
 msgid "Download the AI for voice editing?"
 msgstr "Die KI für das Bearbeiten per Stimme herunterladen?"
 
-#: prefs/labs.py
+#: prefs/labs.py help/whats_new.py
 msgid "Lists and paragraphs"
 msgstr "Listen und Absätze"
 
@@ -5179,8 +5179,9 @@ msgid ""
 "a bulleted list, and a long dictation gets a new paragraph where you move\n"
 "on to another subject.\n"
 "\n"
-"Your words are typed as you said them, only laid out: the AI never rewrites\n"
-"them. Not in terminals, code editors or Type at pause.\n"
+"Your words are typed as you said them, only laid out, apart from a numbered\n"
+"list's counting words: the AI never rewrites them. Not in terminals, code\n"
+"editors, spreadsheets or Type at pause.\n"
 "\n"
 "Uses the same AI as self-corrections (one shared {size} download),\n"
 "on this computer."
@@ -5192,8 +5193,9 @@ msgstr ""
 "Aufzählung, und ein langes Diktat bekommt einen neuen Absatz, wo Sie zu einem\n"
 "anderen Thema wechseln.\n"
 "\n"
-"Ihre Wörter werden geschrieben, wie Sie sie gesagt haben, nur gegliedert: Die KI\n"
-"schreibt sie nie um. Nicht in Terminals, Code-Editoren oder mit Bei Pause schreiben.\n"
+"Ihre Wörter werden geschrieben, wie Sie sie gesagt haben, nur gegliedert, bis auf\n"
+"die Zählwörter einer nummerierten Liste: Die KI schreibt sie nie um. Nicht in\n"
+"Terminals, Code-Editoren, Tabellenkalkulationen oder mit Bei Pause schreiben.\n"
 "\n"
 "Nutzt dieselbe KI wie die Selbstkorrekturen (ein gemeinsamer Download von {size}),\n"
 "auf diesem Computer."
@@ -11093,6 +11095,10 @@ msgstr "Fenster, Menüs und Hilfe auf Französisch, Deutsch und Spanisch, nach d
 #: help/whats_new.py
 msgid "Windows, menus and Help in Italian, Portuguese, Bulgarian and Russian too, and voice commands in each of them as a first try."
 msgstr "Fenster, Menüs und Hilfe jetzt auch auf Italienisch, Portugiesisch, Bulgarisch und Russisch, und Sprachbefehle in jeder dieser Sprachen als erster Versuch."
+
+#: help/whats_new.py
+msgid "Count your points (“first, … second, …”) and they're typed as a numbered list; a long dictation gets paragraphs where you change subject. Turn it on in TuxTalk Labs."
+msgstr "Zählen Sie Ihre Punkte („erstens, … zweitens, …“), und sie werden als nummerierte Liste geschrieben; ein langes Diktat bekommt Absätze, wo Sie das Thema wechseln. Einschalten in TuxTalk Labs."
 
 #: help/whats_new.py
 msgid "What's new in TuxTalk"

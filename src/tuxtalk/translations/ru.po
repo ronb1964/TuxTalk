@@ -5165,7 +5165,7 @@ msgstr "Слово активации"
 msgid "Download the AI for voice editing?"
 msgstr "Загрузить ИИ для правки голосом?"
 
-#: prefs/labs.py
+#: prefs/labs.py help/whats_new.py
 msgid "Lists and paragraphs"
 msgstr "Списки и абзацы"
 
@@ -5183,8 +5183,9 @@ msgid ""
 "a bulleted list, and a long dictation gets a new paragraph where you move\n"
 "on to another subject.\n"
 "\n"
-"Your words are typed as you said them, only laid out: the AI never rewrites\n"
-"them. Not in terminals, code editors or Type at pause.\n"
+"Your words are typed as you said them, only laid out, apart from a numbered\n"
+"list's counting words: the AI never rewrites them. Not in terminals, code\n"
+"editors, spreadsheets or Type at pause.\n"
 "\n"
 "Uses the same AI as self-corrections (one shared {size} download),\n"
 "on this computer."
@@ -5196,9 +5197,9 @@ msgstr ""
 "маркированным списком, а длинная диктовка получает новый абзац там, где вы\n"
 "переходите к другой теме.\n"
 "\n"
-"Ваши слова печатаются так, как вы их сказали, только разложены по строкам: ИИ\n"
-"никогда их не переписывает. Не в терминалах, редакторах кода и не с «Печатью на\n"
-"паузах».\n"
+"Ваши слова печатаются так, как вы их сказали, только разложены по строкам, кроме\n"
+"слов для счёта в нумерованном списке: ИИ никогда их не переписывает. Не в\n"
+"терминалах, редакторах кода, таблицах и не с «Печатью на паузах».\n"
 "\n"
 "Использует тот же ИИ, что и исправление оговорок (одна общая загрузка {size}),\n"
 "на этом компьютере."
@@ -11108,6 +11109,10 @@ msgstr "Окна, меню и справка на французском, нем
 #: help/whats_new.py
 msgid "Windows, menus and Help in Italian, Portuguese, Bulgarian and Russian too, and voice commands in each of them as a first try."
 msgstr "Окна, меню и справка теперь также на итальянском, португальском, болгарском и русском, а голосовые команды на каждом из них — в первой пробе."
+
+#: help/whats_new.py
+msgid "Count your points (“first, … second, …”) and they're typed as a numbered list; a long dictation gets paragraphs where you change subject. Turn it on in TuxTalk Labs."
+msgstr "Считайте пункты («во-первых, … во-вторых, …»), и они печатаются нумерованным списком; длинная диктовка получает абзацы там, где вы меняете тему. Включите в TuxTalk Labs."
 
 #: help/whats_new.py
 msgid "What's new in TuxTalk"
