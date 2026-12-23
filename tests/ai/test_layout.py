@@ -180,6 +180,12 @@ def test_three_long_parts_are_asked_about_for_a_paragraph():
     "Jobs. First call him. Second order wood. Third party insurance.",
     # A name after it: a street, not a step.
     "Stops. First Pine. Second Maple. The park.",
+    # Any other word: it may describe as well as count.
+    "Medical. First trimester screening. Second opinion appointment. Third molar extraction.",
+    # A step or point that is something, or goes on alike: a stair's steps.
+    "Stairs. First step is broken. Second step was fixed. Third step is missing.",
+    "Inspection. First point of contact Alice. Second point of contact Bob. The van.",
+    "Assembly. First step height ten inches. Second step height eight inches. The rail.",
     # A decimal or a thousand isn't a counted point.
     "Sizes we sell. 1.5 liters. 2.5 liters. 5 liters.",
     "Order. 1,500 bolts. 2,000 nuts. 300 washers.",
@@ -211,6 +217,20 @@ def test_a_counted_list_keeps_a_point_that_only_starts_like_a_counting_word():
 def test_counting_words_that_say_they_count_go_even_where_points_are_alike(said, expected):
     """A comma after them, "-ly" or "step" says they count: a step said
     twice is two steps."""
+    assert typed(said, [SAME, ITEM, ITEM, ITEM]) == expected
+
+
+@pytest.mark.parametrize("said, expected", [
+    ("Things for tomorrow. First call the inspector. Second order the plywood. Third pick "
+     "up the van.", "Things for tomorrow:\n1. Call the inspector.\n2. Order the plywood.\n"
+     "3. Pick up the van."),
+    ("Cleaning. First the kitchen. Second the bathroom. Third the garage.",
+     "Cleaning:\n1. The kitchen.\n2. The bathroom.\n3. The garage."),
+    ("Jobs. First call him. Second email her. Third text them.",
+     "Jobs:\n1. Call him.\n2. Email her.\n3. Text them."),
+])
+def test_an_ordinal_without_a_comma_counts_before_a_verb_and_what_it_acts_on(said, expected):
+    """Or before who or what the point is about: then it can't describe."""
     assert typed(said, [SAME, ITEM, ITEM, ITEM]) == expected
 
 

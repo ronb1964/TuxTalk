@@ -71,12 +71,24 @@ _DESCRIBED = (r"aid|hand|party|class|floor|place|time|half|name|person|world|rat
 _ORDINAL_NOUNS = (_DESCRIBED
                   + r"|(?!(?:always|sometimes|perhaps|afterwards|besides)\b)\w*[^\Wsuia]s")
 _NUMBER = "|".join(_EN_CARDINALS) + r"|10|[1-9]"
-# An English ordinal where a part starts, whether it counts or describes;
-# and counting words that are only an ordinal, with nothing after it that
-# says it counts (a comma, "-ly", "of all", "step"): "First call Pat" may
-# count or describe.
-_RE_ORDINAL_START = re.compile(rf"(?i)(?:and\s+)?(?:{_EN_ORDINAL}|{_DIGIT_ORDINAL})\b")
-_RE_BARE = re.compile(rf"(?i)(?:and\s+)?(?:{'|'.join(_EN_ORDINALS)}|{_DIGIT_ORDINAL})\s*")
+# Counting words that are only an ordinal, with nothing after it that says
+# it counts (a comma, "-ly", "of all"): "First call Pat" may count or
+# describe ("First trimester screening"). And an ordinal with "step", "point"
+# or "thing" and no comma, which may be the step of a stair (_drops_safely).
+_ORDINAL_WORD = rf"(?i)(?:and\s+)?(?:{'|'.join(_EN_ORDINALS)}|{_DIGIT_ORDINAL})"
+_RE_BARE = re.compile(rf"{_ORDINAL_WORD}\s*")
+_RE_STEP = re.compile(rf"{_ORDINAL_WORD}\s+(?:thing|point|step)\s*")
+# What a point a bare ordinal counts may start with ("First I call Pat",
+# "First the kitchen"), and what follows its verb ("first call the
+# inspector", "third pick up the van"): _counts.
+_LEADS = {"i", "we", "you", "they", "he", "she", "it", "the", "a", "an", "my", "your", "our",
+          "his", "her", "their", "this", "that", "these", "those", "some"}
+_OBJECTS = _LEADS - {"i", "we", "they", "he", "she"} | {"them", "him", "me", "us", "up", "out",
+                                                       "off", "down", "back", "away"}
+# After an ordinal's "step" or "point", words that say it's the subject or
+# described: "First step is broken", "First point of contact Alice".
+_GOES_ON = {"is", "was", "are", "were", "will", "would", "has", "had", "of", "in", "on", "at",
+            "for", "with", "from"}
 _OTHER = "|".join(sorted(_VALUES, key=len, reverse=True))
 # A point's counting words where a part starts: "And third,", "Second thing",
 # "Number two", "Step 3", "One:", "Then". Group "valued" holds a word with a
@@ -369,22 +381,34 @@ def _items(pieces) -> list[str]:
 def _drops_safely(points, openers) -> bool:
     """Whether a list's counting words can go, *openers* being what each of
     its *points* opens with. With a comma after them, or a word that says
-    so ("Firstly", "First step"), they count; a bare ordinal (_RE_BARE) may
-    describe, as where two start on the same word ("First prize a trophy.
-    Second prize a medal."), a name follows ("First Avenue"), or another
-    point's ordinal describes ("Third mate Brown", "First sales figures"):
-    then every word is kept, under bullets. "First I call" says neither."""
-    bare = [point[opener.end():].split(" ", 1)[0].strip(",.:;")
-            for point, opener in zip(points, openers, strict=True)
-            if opener and _RE_BARE.fullmatch(opener.group(0))]
-    if not bare:
-        return True
-    describing = any(_RE_ORDINAL_START.match(point) and not opener
-                     for point, opener in zip(points, openers, strict=True))
-    next_words = [word for word in bare if word != "I"]
-    named = any(word[:1].isupper() for word in next_words)
-    return (len({word.casefold() for word in next_words}) == len(next_words)
-            and not (describing or named))
+    so ("Firstly"), they count. A bare ordinal (_RE_BARE) counts where the
+    words after it say so (_counts) and no two of those start alike
+    ("First prize a trophy. Second prize a medal."); else it may describe
+    ("First trimester screening", "First Avenue"). So may "step" after one:
+    before "is" or "of", or the same word after each ("First step height
+    ten inches"). Then every word is kept, under bullets."""
+    bare, steps = [], []
+    for point, opener in zip(points, openers, strict=True):
+        words = _two_words(point[opener.end():]) if opener else []
+        if opener and _RE_BARE.fullmatch(opener.group(0)):
+            bare.append(words)
+        elif opener and _RE_STEP.fullmatch(opener.group(0)):
+            steps += words[:1]
+    starts = [words[0] for words in bare if words and words[0] not in _LEADS]
+    return (all(map(_counts, bare)) and len(set(starts)) == len(starts)
+            and not (_GOES_ON.intersection(steps) or len(steps) > 1 and len(set(steps)) == 1))
+
+
+def _two_words(text: str) -> list[str]:
+    """The first two words of *text*, in small letters."""
+    return re.findall(r"[\w']+", text.casefold())[:2]
+
+
+def _counts(words: list[str]) -> bool:
+    """Whether a point's first two *words* after a bare ordinal say it
+    counts: they start with who or what it's about, or a verb's object
+    follows the first word (_LEADS, _OBJECTS)."""
+    return bool(words) and (words[0] in _LEADS or len(words) > 1 and words[1] in _OBJECTS)
 
 
 def _introducing(text: str) -> str:
