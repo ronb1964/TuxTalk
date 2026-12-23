@@ -288,7 +288,7 @@ def _type_the_words(as_words: str, in_password: bool, audio_f32, job: Job) -> bo
     if _nothing_to_type(raw, said, in_password, job):
         return False
     carried = rs.state.continue_mid_sentence
-    around = _read_cursor(job)
+    around, read_in = _read_cursor(job)
     typed = False
     try:
         if not job.message.has_words:
@@ -300,7 +300,7 @@ def _type_the_words(as_words: str, in_password: bool, audio_f32, job: Job) -> bo
         if tone and not on_screen:
             words, as_said = _restyled(words, tone, job)
         elif not tone:
-            words = _laid_out(words, job)
+            words = _laid_out(words, job, read_in)
         # Before _still_wanted: hearing the whole sentence takes a moment too.
         words = _end_of_sentence(words, audio_f32, job)
         # Last, once a question carried across a pause or a rewrite has the end.
@@ -352,27 +352,28 @@ def _cancelled(job: Job) -> bool:
     return job.message.cancelled
 
 
-def _read_cursor(job: Job) -> tuple[str, str] | None:
-    """The text on either side of the cursor, for _fit_to_cursor; None in a
-    terminal (its "text" is the prompt and what scrolled by), for a Type at
-    pause phrase after one this recording typed, but for its last
-    (_after_a_phrase: only that one's end is fitted), or in an app that
-    doesn't say. A password field was refused before
-    this. Read before the words are shaped: when the app says, the screen
-    decides whether a sentence carries on, not the last dictation
-    (continue_mid_sentence), which the user may have typed after since. So
-    a dictation key still held after the stop holds the shaping back too,
-    not only the typing."""
-    if (_after_a_phrase(job) and job.chunk_role != "last") \
-            or app_kind(focused_window.acts_as(focused_window.window_class())) == "terminal":
-        return None
+def _read_cursor(job: Job):
+    """(the text on either side of the cursor, for _fit_to_cursor; the look
+    at the window it's read in). The text is None in a terminal (its "text"
+    is the prompt and what scrolled by), for a Type at pause phrase after
+    one this recording typed, but for its last (_after_a_phrase: only that
+    one's end is fitted), or in an app that doesn't say. Read before the
+    words are shaped: when the app says, the screen decides whether a
+    sentence carries on, not the last dictation (continue_mid_sentence),
+    which the user may have typed after since. So a dictation key still
+    held after the stop holds the shaping back too, not only the typing."""
+    if _after_a_phrase(job) and job.chunk_role != "last":
+        return None, None
+    where = focused_window.look()
+    if app_kind(focused_window.acts_as(where[0])) == "terminal":
+        return None, where
     around = keyboard_output.text_around_cursor(lambda: job.message.cancelled,
                                                 for_dictation=True)
     if around is None:
         logger.info("The app didn't say what's around the cursor: typed as heard")
     elif not _after_a_phrase(job):
         rs.state.continue_mid_sentence = False
-    return around
+    return around, where
 
 
 def _after_a_phrase(job: Job) -> bool:
@@ -721,18 +722,18 @@ def _restyled(words: Words, instruction: str, job: Job) -> tuple[Words, str]:
             core.replace(LINE_BREAK, "\n"))
 
 
-def _laid_out(words: Words, job: Job) -> Words:
+def _laid_out(words: Words, job: Job, where) -> Words:
     """A whole dictation's lists and paragraphs laid out (TuxTalk Labs,
-    ai/layout.py). Not with Type at pause on, whose earlier phrases are on
-    screen already, nor with a snippet in quotes, which goes in exactly as
-    written, nor where a line break doesn't fit (delivery.layout_fits): the
-    window is asked again before each line, break and paste key (_deliver)."""
+    ai/layout.py) for *where*, the window the cursor was read in. Not with
+    Type at pause on, whose earlier phrases are on screen already, nor with
+    a snippet in quotes, which goes in exactly as written, nor where a line
+    break doesn't fit (delivery.layout_fits): the window is asked again
+    before each line, break and paste key (_deliver)."""
     ai = live.ai_engine
     if (not live.lists_and_paragraphs or ai is None
             or job.chunk_role is not None or live.chunk_pause_seconds
             or dictation_text.has_quoted_snippet(words.raw, live)):
         return words
-    where = focused_window.look()
     if not delivery.layout_fits(where[0]):
         return words
     result = layout.laid_out(words.text, ai)
@@ -883,10 +884,12 @@ def _deliver(words: Words, audio_f32, job: Job) -> str:
                                            laid_out=words.unlaid is not None)
             if outcome == "layout":
                 # The window that has the keys by now doesn't take the line
-                # breaks: the words go in as said, and Recent Dictations has those.
+                # breaks: the words go in as said, and then Recent Dictations
+                # has those; refused for a password field, the layout goes.
                 text = _as_said(words.unlaid, job)
-                last_dictation.say_instead(text, job.message)
                 outcome = delivery.inject_text(text, job.injection_mode, message=job.message)
+                if outcome != "password_field":
+                    last_dictation.say_instead(text, job.message)
     except Exception as e:
         # The transcription worked; only getting it into the window
         # didn't, so this is reported as undelivered, not as a

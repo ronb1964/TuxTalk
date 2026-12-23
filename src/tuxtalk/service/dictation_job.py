@@ -52,7 +52,7 @@ class AsSaid(NamedTuple):
     """A laid-out dictation's words as said (pipeline._laid_out), typed
     instead when the window that has the keys by then doesn't take the
     layout (pipeline._deliver): *fitted* to the cursor as the layout was,
-    for the window the layout was made for (*made_for*, a look), and *text*
+    for the window the cursor was read in (*made_for*, a look), and *text*
     as they are, for any other, where the text read around the cursor
     isn't the dictation's."""
     text: str

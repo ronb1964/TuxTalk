@@ -70,6 +70,7 @@ def pasted(desktop, monkeypatch, readied):
         if check is not None:
             check()
         desktop["typed"].append(text)
+        keyboard_output.this_thread.sends += 1     # its Ctrl+V, as the real paste counts
         return True
     monkeypatch.setattr(delivery, "determine_injection_method", lambda mode: ("paste", "test"))
     monkeypatch.setattr(keyboard_output, "paste_text", paste)
@@ -179,7 +180,9 @@ def test_sent_automatically_the_enter_goes_only_where_the_words_as_said_may_be_s
                         lambda timeout=None: (desktop["class"], ("tray", desktop["class"])))
     pasted(desktop, monkeypatch, readied=lambda: desktop.update({"class": app}))
     dictate(monkeypatch, SAID)
-    assert keyboard.typed_keys()[-1:] == ([ENTER] if app == "brave-browser" else [])
+    # The list's two line breaks are Shift+Enter; the send is Enter alone.
+    breaks_then_send = [ecodes.KEY_LEFTSHIFT, ENTER] * 2 + [ENTER]
+    assert keyboard.typed_keys() == (breaks_then_send if app == "brave-browser" else [])
 
 
 def test_a_list_partway_in_goes_on_only_in_the_window_it_went_into(desktop, monkeypatch,
@@ -190,6 +193,7 @@ def test_a_list_partway_in_goes_on_only_in_the_window_it_went_into(desktop, monk
     def paste(text, **_):
         keyboard_output.checks_before_keys()()
         desktop["typed"].append(text)
+        keyboard_output.this_thread.sends += 1     # its Ctrl+V, as the real paste counts
         desktop["class"] = "firefox"
         return True
     monkeypatch.setattr(delivery, "determine_injection_method", lambda mode: ("paste", "test"))
@@ -198,24 +202,45 @@ def test_a_list_partway_in_goes_on_only_in_the_window_it_went_into(desktop, monk
     assert desktop["typed"] == ["Things for tomorrow:"] and keyboard.typed_keys() == []
 
 
+def test_a_list_goes_on_only_in_the_window_the_desktop_named_once_it_could(desktop,
+                                                                           monkeypatch):
+    """As the list began the desktop told only the app, then which window:
+    from then on, a click into another window of the same browser stops it."""
+    window, ids = [None], iter([("tray", "{1}"), ("tray", "{2}")])
+    monkeypatch.setattr(focused_window, "look",
+                        lambda timeout=None: (desktop["class"], window[0]))
+
+    def paste(text, **_):
+        keyboard_output.checks_before_keys()()
+        desktop["typed"].append(text)
+        keyboard_output.this_thread.sends += 1     # its Ctrl+V, as the real paste counts
+        window[0] = next(ids)
+        return True
+    monkeypatch.setattr(delivery, "determine_injection_method", lambda mode: ("paste", "test"))
+    monkeypatch.setattr(keyboard_output, "paste_text", paste)
+    dictate(monkeypatch, SAID)
+    assert desktop["typed"] == ["Things for tomorrow:", "1. Call the inspector."]
+
+
 def test_a_tray_slow_to_answer_once_doesnt_cut_a_list_short(desktop, monkeypatch):
-    """The tray, busy for a moment, misses the quick question before a line
-    of the list: it's asked again, and the whole list goes in."""
-    look, slow, readied = focused_window.look, [], []
+    """Before each line the tray gets a quick question; busy for a moment,
+    it misses one: it's asked again, given all the time it may take, and
+    the whole list goes in."""
+    look, readied, asked = focused_window.look, [], []
+    full = focused_window.TRAY_TIMEOUT_S
 
-    def busy(timeout=None):
-        return (None, None) if slow and not slow.pop() else look(timeout)
-
-    def ready():
-        readied.append(True)
-        if len(readied) == 2:
-            slow.append(False)
+    def busy(timeout=full):
+        missed = len(readied) == 2 and timeout < full and (timeout, None) not in asked
+        asked.append((timeout, None if missed else look(timeout)[0]))
+        return (None, None) if missed else look(timeout)
     monkeypatch.setattr(focused_window, "look", busy)
-    pasted(desktop, monkeypatch, readied=ready)
+    pasted(desktop, monkeypatch, readied=lambda: readied.append(True))
     dictate(monkeypatch, SAID)
     # Each line pasted; the breaks between them are keys.
     assert desktop["typed"] == ["Things for tomorrow:", "1. Call the inspector.",
                                 "2. Order the plywood. "]
+    missed = [n for n, (timeout, answer) in enumerate(asked) if timeout < full and answer is None]
+    assert missed and asked[missed[0] + 1] == (full, "brave-browser")
 
 
 def test_a_list_the_portal_stopped_partway_isnt_typed_again_as_said(desktop, monkeypatch):
@@ -260,6 +285,53 @@ def test_recent_dictations_that_cant_be_saved_keep_what_they_had(desktop, monkey
     switched_as_the_words_go_in(desktop, monkeypatch, "code")
     dictate(monkeypatch, SAID)
     assert history.get_entries()[1:] == ["An older dictation."]
+
+
+def test_a_layout_then_the_words_as_said_refused_leave_neither_in_recent_dictations(
+        desktop, monkeypatch):
+    """Refused for a password field after the layout was: either may hold the
+    password, and neither stays, even where saving the words as said in the
+    layout's place fails."""
+    monkeypatch.setattr(history, "add_entry", ADD_ENTRY)
+    history.add_entry("An older dictation.")
+    monkeypatch.setattr(history, "_save",
+                        lambda entries: not entries[0].startswith(SAID[:20]) and SAVE(entries))
+    inject, tries = delivery.inject_text, []
+
+    def switch(*args, **kwargs):
+        desktop["class"] = "code"
+        tries.append(args[0])
+        if len(tries) == 2:     # by the words as said, a login box has the focus
+            monkeypatch.setattr(atspi_helper, "focused_is_password", lambda *a, **k: True)
+        return inject(*args, **kwargs)
+    monkeypatch.setattr(delivery, "inject_text", switch)
+    dictate(monkeypatch, SAID)
+    assert typed(desktop) == "" and history.get_entries() == ["An older dictation."]
+
+
+def test_a_switch_right_after_the_cursor_was_read_gets_the_words_unfitted(desktop,
+                                                                          monkeypatch):
+    """Read in a browser ("I wrote| yesterday."), then Kate got the focus,
+    whose terminal panel the bus can't rule out as the words go in: the
+    words as said aren't fitted to the browser's sentence."""
+    desktop.update({"around": ("I wrote", " yesterday.")})
+    monkeypatch.setattr(focused_window, "look",
+                        lambda timeout=None: (desktop["class"], ("tray", desktop["class"])))
+    read, panel = keyboard_output.text_around_cursor, [False]
+
+    def read_then_switch(*args, **kwargs):
+        desktop["class"] = "org.kde.kate"
+        return read(*args, **kwargs)
+    monkeypatch.setattr(keyboard_output, "text_around_cursor", read_then_switch)
+    monkeypatch.setattr(atspi_helper, "focused_is_terminal", lambda **_: panel[0])
+    inject = delivery.inject_text
+
+    def unsure(*args, **kwargs):
+        panel[0] = None
+        return inject(*args, **kwargs)
+    monkeypatch.setattr(delivery, "inject_text", unsure)
+    dictate(monkeypatch, SAID)
+    assert typed(desktop) == SAID + " "
 
 
 def test_refused_in_the_window_it_was_made_for_the_words_are_fitted_to_the_cursor(

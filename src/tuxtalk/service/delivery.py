@@ -100,7 +100,8 @@ def _layout_check():
         if not layout_fits(now[0]):
             logger.info("Lists and paragraphs: not for the window that has the focus now")
             raise virtual_keyboard.GaveUp("layout")
-        first = first or now
+        if first is None or first[1] is None:   # a look that names the window holds it
+            first = now
     return check
 
 
