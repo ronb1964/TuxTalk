@@ -522,7 +522,8 @@ def type_text_raw(text: str) -> bool:
     except keyboard_layout.UntypableText as e:
         layout, blocker = e.args
         if live.no_clipboard:
-            # The failure notice points to Recent Dictations, which holds it.
+            # The failure notice points to Recent Dictations where it was
+            # saved there, else says to say it again (notices.report_undelivered).
             logger.info(f"The {layout} keyboard layout can't type {live.loggable(blocker)}, "
                         "and Keystroke Typing (No Clipboard) doesn't paste it")
             return False
@@ -545,7 +546,8 @@ def type_text_raw(text: str) -> bool:
         return _type_with_wtype(text)
     # Not put on the clipboard instead: that would replace what the user
     # copied, unmarked for clipboard managers to keep. The failure notice
-    # points to Recent Dictations, which holds it.
+    # points to Recent Dictations where it was saved there, else says to
+    # say it again (notices.report_undelivered).
     logger.error("Could not type text: no virtual keyboard, and wtype works only on Wayland")
     return False
 
@@ -723,7 +725,8 @@ def _hand_to_wl_copy(proc, text, errors):
         return False
     if proc.returncode != 0:
         errors.seek(0)
-        err = errors.read().decode(errors="replace").strip()
+        # One line, cut short: a log line, whatever wl-copy printed.
+        err = " ".join(errors.read().decode(errors="replace").split())[:200]
         logger.error(f"wl-copy failed (exit {proc.returncode}): {err} — "
                      "clipboard not set, skipping paste")
         return False

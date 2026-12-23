@@ -1,6 +1,6 @@
-"""Type at pause's pause detector (audio/chunking.py PauseDetector) on synthetic
-audio: where a pause ends a phrase, in rooms quiet and loud, with coughs,
-dropouts and tiny blocks (split from test_chunking.py).
+"""Type at pause's pause detector (audio/chunking.py PauseDetector) on a
+recorded reading in generated room noise (type_at_pause_rig): where a pause
+ends a phrase, in rooms quiet and loud, with coughs, dropouts and tiny blocks.
 """
 import numpy as np
 import pytest
