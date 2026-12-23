@@ -199,7 +199,11 @@ def test_no_hint_when_the_hotkey_is_off(monkeypatch):
             "with Ctrl+V. Or press Ctrl+Alt+P to type it again where your cursor is."]),
     # A full runtime folder: Recent Dictations was promised, and Paste Last
     # typed the dictation before it.
-    (False, ["It couldn't be saved in Recent Dictations either: say it again."]),
+    (False, ["There isn't a copy in Recent Dictations either: say it again."]),
+    # The same words said before are the newest: they're there to get back.
+    ("listed already", ["It's saved in Recent Dictations in the TuxTalk menu: click it to "
+                        "copy, then paste with Ctrl+V. Or press Ctrl+Alt+P to type it again "
+                        "where your cursor is."]),
 ])
 def test_a_dictation_not_typed_is_offered_back_only_where_it_was_saved(saved, told_after,
                                                                         monkeypatch):
@@ -210,7 +214,9 @@ def test_a_dictation_not_typed_is_offered_back_only_where_it_was_saved(saved, to
     monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a: None)
     monkeypatch.setattr(live, "paste_last_hotkey", "Ctrl+Alt+P")
     monkeypatch.setattr(uh, "typing_blocked_reason", lambda: None)
-    if not saved:
+    if saved == "listed already":
+        history.add_entry("Meet at noon.")
+    if saved is not True:
         monkeypatch.setattr(history, "add_entry", lambda text, since=None: False)
     message = rs.Message()
     last_dictation.remember_said("Meet at noon. ", False, message)
@@ -307,7 +313,7 @@ def test_a_right_ctrl_hold_key_let_go_while_the_combo_is_pending_still_stops(key
 
 @pytest.mark.parametrize("since, told_after", [
     # Cleared from the tray while it was typed: there's nothing to get back.
-    ("cleared", "It couldn't be saved in Recent Dictations either: say it again."),
+    ("cleared", "There isn't a copy in Recent Dictations either: say it again."),
     # Another dictation saved since: Paste Last would type that one.
     ("another", "It's saved in Recent Dictations in the TuxTalk menu: click it to copy, "
                 "then paste with Ctrl+V."),

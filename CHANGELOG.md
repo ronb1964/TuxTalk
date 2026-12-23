@@ -129,9 +129,9 @@ before 0.15.0, so older entries use that name.
 
 - A dictation or voice edit that couldn't be typed and isn't in Recent
   Dictations either (a full runtime folder, or Clear History meanwhile)
-  says to say it again, and Paste Last is offered only while it's the
-  newest one. The notice sent you to Recent Dictations, and to Paste Last,
-  which typed the dictation before it.
+  says there's no copy there and to say it again, and Paste Last is
+  offered only while it's the newest one. The notice sent you to Recent
+  Dictations, and to Paste Last, which typed the dictation before it.
 
 - A dictation fitted into the sentence at your cursor (no capital in the
   middle of a sentence, no period before the words after it) goes only into

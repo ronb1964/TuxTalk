@@ -122,10 +122,10 @@ def warn_mic_switched(old_idx, new_idx):
 
 def report_undelivered(outcome: str, beeps_on: bool, saved_as: str | None):
     """Tell the user a dictation didn't (fully) reach the window, and how to
-    get it back from Recent Dictations while it's listed as it was saved
-    there (*saved_as*), with Paste Last while it's the newest; else, saved
-    or not (a Clear History since), that it's to be said again: Paste Last
-    would type an older one.
+    get it back from Recent Dictations while its words, *saved_as*, are
+    listed there (history.position), with Paste Last while they're the
+    newest; else, saved or not (a Clear History since), that there's no
+    copy and it's to be said again: Paste Last would type an older one.
 
     Always shown, whatever the notifications setting, like a missing microphone:
     otherwise words that are transcribed but never arrive look like a computer

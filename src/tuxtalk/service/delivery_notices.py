@@ -42,7 +42,7 @@ NOTICES = {
 # In place of a NOTICES sentence where the dictation couldn't be saved in
 # Recent Dictations either (a full runtime folder): the title says what
 # happened, and this that there's no copy to paste.
-NOT_SAVED = tr("It couldn't be saved in Recent Dictations either: say it again.")
+NOT_SAVED = tr("There isn't a copy in Recent Dictations either: say it again.")
 
 
 def key_not_pressed(key: str) -> tuple[str, str]:

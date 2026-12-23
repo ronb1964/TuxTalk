@@ -495,12 +495,11 @@ def _apply_steps(selected, steps, beeps_on):
     return text
 
 
-def _type_rewrite(result, injection_mode, message, beeps_on, into, saved):
+def _type_rewrite(result, injection_mode, message, beeps_on, into):
     """Type or paste *result* over the selection, which is still active, in
     one block (see delivery.inject_text), as part of *message*, and only
     into *into* (a look, or None when the window isn't known); its outcome,
-    "ok" when it all went in. *saved*: whether it went into Recent
-    Dictations, for the notice where it didn't go in (_switched)."""
+    "ok" when it all went in."""
     try:
         # Esc while the rewrite gets ready to go in stops it at the first key,
         # and its paste replaces the selection (keyboard_output.over_selection).
@@ -519,9 +518,9 @@ def _type_rewrite(result, injection_mode, message, beeps_on, into, saved):
     if outcome == "moved":
         # The window changed between the last look and the keys: the
         # dictation's notice would blame a Right Ctrl the user may not use.
-        notices.edit_problem(_switched("window_changed", result, saved), beeps_on)
+        notices.edit_problem(_switched("window_changed", result), beeps_on)
     elif outcome in delivery_notices.NOTICES:
-        notices.report_undelivered(outcome, beeps_on, result if saved else None)
+        notices.report_undelivered(outcome, beeps_on, result)     # listed, saved now or not
     else:
         beeps.beep(beeps_on, *READY_BEEP)
     return outcome
@@ -771,12 +770,12 @@ def _right_to_left(text):
     return False
 
 
-def _switched(kind, result, saved) -> str:
+def _switched(kind, result) -> str:
     """The notice *kind* for a rewrite left untyped ("window_changed",
     "selection_changed"), which sends the user to Recent Dictations for it,
-    while *result* is there: *saved*, and not cleared since. Else the one
-    that says nothing changed."""
-    if saved and history.position(result) is not None:
+    while *result* is there: saved, or listed already, and not cleared
+    since. Else the one that says nothing changed."""
+    if history.position(result) is not None:
         return kind
     return "focus_moved" if kind == "window_changed" else "selection_changed_not_saved"
 
@@ -787,7 +786,7 @@ def _rewrite_over_selection(result, selected, injection_mode, message, beeps_on,
     started in, as _change_selection's last step, and answer as it does:
     only while *selected*, the text it rewrites, is still what's selected.
     *went_in* gets *result* once some or all of it went in."""
-    saved = history.add_entry(result)
+    history.add_entry(result)
     focused_class, window = where
     into = where
     if focused_class is None:
@@ -797,12 +796,12 @@ def _rewrite_over_selection(result, selected, injection_mode, message, beeps_on,
         into = None
     elif focus_moved(focused_class, window):
         # Typing now would put the rewrite into whatever window has focus.
-        notices.edit_problem(_switched("window_changed", result, saved), beeps_on)
+        notices.edit_problem(_switched("window_changed", result), beeps_on)
         return _UNCHANGED
     if not _selection_unchanged(selected, where, beeps_on,
-                                functools.partial(_switched, "selection_changed", result, saved)):
+                                functools.partial(_switched, "selection_changed", result)):
         return _UNCHANGED
-    outcome = _type_rewrite(result, injection_mode, message, beeps_on, into, saved)
+    outcome = _type_rewrite(result, injection_mode, message, beeps_on, into)
     if outcome in delivery.GAVE_UP_UNTYPED:
         return _UNCHANGED
     went_in.append(result)

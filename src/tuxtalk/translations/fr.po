@@ -1491,8 +1491,8 @@ msgid "Another window or a password field took the focus while TuxTalk waited fo
 msgstr "Une autre fenêtre ou un champ de mot de passe a pris le focus pendant que TuxTalk attendait que Ctrl droit ou Alt droit soit relâché. Le texte est enregistré dans Dictées récentes, dans le menu de TuxTalk : cliquez dessus pour le copier, puis collez avec Ctrl+V."
 
 #: service/delivery_notices.py
-msgid "It couldn't be saved in Recent Dictations either: say it again."
-msgstr "Elle n'a pas pu être enregistrée dans Dictées récentes non plus : redites-la."
+msgid "There isn't a copy in Recent Dictations either: say it again."
+msgstr "Il n'y en a pas non plus de copie dans Dictées récentes : redites-la."
 
 #: service/delivery_notices.py
 #, python-brace-format

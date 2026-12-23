@@ -1332,8 +1332,7 @@ def test_a_rewrite_goes_in_as_a_replacement_and_the_next_delivery_does_not(monke
     monkeypatch.setattr(delivery, "inject_text", inject)
     monkeypatch.setattr(voice_edit.beeps, "beep", lambda *args: None)
     monkeypatch.setattr(voice_edit.notices, "report_undelivered", lambda *args: None)
-    voice_edit._type_rewrite("The rewrite.", "auto", rs.state.current.message, False, None,
-                             True)
+    voice_edit._type_rewrite("The rewrite.", "auto", rs.state.current.message, False, None)
     assert seen == [True]
     assert keyboard_output.this_thread.over_selection is False
 
@@ -1350,7 +1349,7 @@ def test_a_rewrite_that_couldnt_be_typed_or_saved_says_to_say_it_again(edit_env,
                               "org.kde.kwrite", 0.0, rs.state.current.message,
                               expected="We finished  the\nelectrical today. ")
     assert edit_env["notices"] == [
-        "It couldn't be saved in Recent Dictations either: say it again."]
+        "There isn't a copy in Recent Dictations either: say it again."]
 
 
 @pytest.mark.parametrize("said, typed", [
