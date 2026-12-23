@@ -504,14 +504,8 @@ export class ShellIndicator {
         const bands = this._values;
         if (bands.length === 0)
             return;
-        const iw = w * 0.52;
-        const x0 = (w - iw) / 2;
-        // As indicator_styles.draw_bars: at most 4 pixels, and a share of
-        // the width below Medium's, so 20 bands keep a positive width at Small.
-        const gap = Math.min(4, w * 0.02);
-        const bw = (iw - gap * (bands.length - 1)) / bands.length;
+        const [x0, bw, gap, baseline] = barLayout(w, h, bands.length);
         const ch = h * 0.40;
-        const baseline = h / 2 + ch / 2;
         bands.forEach((mag, i) => {
             const bh = Math.max(2, mag * ch);
             cr.setSourceRGBA(...foreground(rgb, mag, 0.64 + 0.36 * mag));

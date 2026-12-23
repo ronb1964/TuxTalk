@@ -1,8 +1,14 @@
-"""The indicator window's AI working look (recording_indicator): shown on
-its own while the AI answers, kept behind a recording that is showing, and
-the window left up for it once that recording ends."""
+"""The indicator window's show and hide, timed as they reach GTK
+(recording_indicator): the AI working look shown on its own while the AI
+answers, kept behind a recording that is showing, and the window left up
+for it once that recording ends; and a quick re-press kept recording.
+
+start_recording runs on the recording thread, while show and hide wait for
+the GTK loop: a hide still queued from the last dictation must not clear
+is_recording afterwards, or the orb would pulse instead of following the voice."""
 import threading
 import time
+import types
 
 import cairo
 import numpy as np
@@ -35,6 +41,7 @@ class _Ind:
     hide_indicator = ri.RecordingIndicator.hide_indicator
     start_recording = ri.RecordingIndicator.start_recording
     stop_recording = ri.RecordingIndicator.stop_recording
+    elapsed_s = ri.RecordingIndicator.elapsed_s
     show_working = ri.RecordingIndicator.show_working
     _do_show_working = ri.RecordingIndicator._do_show_working
     hide_working = ri.RecordingIndicator.hide_working
@@ -67,6 +74,28 @@ def _indicator(monkeypatch):
     monkeypatch.setattr(ri, "GLib", loop)
     monkeypatch.setattr(ri.x11_desktop, "popup_ends_show_desktop", lambda: False)
     return _Ind(), loop
+
+
+def test_a_pending_hide_does_not_clear_the_next_recording(monkeypatch):
+    ind, loop = _indicator(monkeypatch)
+    ind.hide_indicator()        # end of the previous dictation, not yet run
+    ind.start_recording()       # the next one starts before the loop catches up
+    loop.run()
+    assert ind.is_recording is True
+
+
+def test_the_timer_counts_on_when_the_computers_clock_is_set(monkeypatch):
+    """An internet time update moving the clock back an hour mid-recording
+    made the indicator's timer jump with it."""
+    ind, loop = _indicator(monkeypatch)
+    clock = {"wall": 1_000_000.0, "steady": 500.0}
+    monkeypatch.setattr(ri, "time", types.SimpleNamespace(
+        time=lambda: clock["wall"], monotonic=lambda: clock["steady"]))
+    ind.start_recording()
+    loop.run()
+    clock["wall"] += 5 - 3600
+    clock["steady"] += 5
+    assert ind.elapsed_s() == 5
 
 
 def test_the_ai_working_shows_on_its_own_and_goes_when_it_answers(monkeypatch):
