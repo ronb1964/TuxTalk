@@ -12,7 +12,7 @@ from gi.repository import Gio, GLib
 
 from tuxtalk.desktop import atspi_helper, focused_window
 from tuxtalk.service import gtk_loop, notices
-from tuxtalk.output import keyboard_output
+from tuxtalk.output import keyboard_layout, keyboard_output
 from tuxtalk.commands import command_phrases, voice_actions
 from tuxtalk.pointer import click_by_name, click_match, click_numbers, click_targets
 from tuxtalk.output import backends as output_backends
@@ -420,8 +420,8 @@ def _dolphin_in_plasma_5(fake):
 
 
 def test_dolphins_folders_in_plasma_5_are_typed_to():
-    """It tells neither which folder is selected nor where it is, but a
-    folder whose name is typed is selected."""
+    """Its grid has no Selection interface and tells no folder's place, but
+    a folder whose name is typed says it's selected."""
     fake = FakeWindow()
     grid = _dolphin_in_plasma_5(fake)
     fake.add(TABLE_CELL, "Recipes", box=(553, 373, 125, 88), parent=grid)
@@ -764,6 +764,41 @@ def test_no_name_is_typed_while_another_part_of_the_window_has_the_keyboard(wind
     window.focused.add(recipes)
     window.nodes[recipes]["states"] = SELECTED
     assert click_by_name.act(ClickRequest(name="recipes"), beeps_on=True) is False
+    assert window.seen["keys"] == [] and window.seen["said"] == ["not_clicked"]
+
+
+def test_a_folder_selected_already_is_opened_without_typing_its_name(window, monkeypatch):
+    """A search typed in the grid starts at the entry after the current one:
+    "Photos" typed with Photos selected opened "Photos 2024"."""
+    recipes = _recipes_in_dolphin_in_plasma_5(window, monkeypatch)
+    window.nodes[recipes]["states"] = SELECTED
+    assert click_by_name.act(ClickRequest(name="recipes"), beeps_on=True) is True
+    assert window.seen["keys"] == [[((), "ENTER")]]
+
+
+def test_no_enter_once_the_grid_lost_the_keyboard_while_its_name_was_typed(window,
+                                                                            monkeypatch):
+    """A click into the terminal panel meanwhile: Enter would run what's there."""
+    recipes = _recipes_in_dolphin_in_plasma_5(window, monkeypatch)
+
+    def typed_then_clicked_away(text):
+        window.nodes[recipes].update(states=SELECTED)
+        window.focused.discard(window.window)
+    window.on_typed = typed_then_clicked_away
+    assert click_by_name.act(ClickRequest(name="recipes"), beeps_on=True) is False
+    assert window.seen["keys"] == ["Recipes"] and window.seen["said"] == ["not_clicked"]
+
+
+@pytest.mark.parametrize("name, said", [("Фото", "фото"), ("Recipes\nold", "recipes old")])
+def test_a_name_that_cant_go_in_as_its_own_keys_is_not_typed(window, monkeypatch, name, said):
+    """A character with no key on the layout would be pasted, and in the grid
+    a paste makes a file of what was copied; a line break in a file's name
+    would be Enter."""
+    monkeypatch.setattr(keyboard_layout, "active_layout", lambda: keyboard_layout.US)
+    monkeypatch.setattr(click_by_name, "SELECTED_WITHIN_S", 0)
+    window.add(TABLE_CELL, name, parent=_dolphin_in_plasma_5(window))
+    window.focused.add(window.window)
+    assert click_by_name.act(ClickRequest(name=said), beeps_on=True) is False
     assert window.seen["keys"] == [] and window.seen["said"] == ["not_clicked"]
 
 

@@ -216,6 +216,14 @@ def test_the_file_manager_is_quit_inside_the_desktop_session(said):
     assert run.vm.session_calls == [("nautilus", "-q")] and run.vm.windows == []
 
 
+def test_dolphin_selecting_a_folder_whose_name_was_typed_fails_the_check(said):
+    """Typed to, the folder is opened with Enter: selected alone, Enter
+    never reached it."""
+    said["click_recipes"] = f"INFO - {clicks.TYPED_TO}\n"
+    outcome = clicks.click_folder_by_name(FakeRun())
+    assert outcome.status == "fail" and "only selected" in outcome.detail
+
+
 def test_a_file_manager_that_stays_open_fails_the_check(said):
     said["click_recipes"] = CLICKED
     outcome = clicks.click_folder_by_name(FakeRun(quits=False, killable=False))

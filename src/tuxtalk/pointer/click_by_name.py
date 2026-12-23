@@ -11,12 +11,13 @@ the mouse grid is the way, and the notes say so.
 """
 import threading
 import time
+import unicodedata
 
 from gi.repository import GLib
 
 from tuxtalk.desktop import atspi_helper, focused_window
 from tuxtalk.service import delivery, gtk_loop, notices
-from tuxtalk.output import keyboard_output, backends as output_backends
+from tuxtalk.output import keyboard_layout, keyboard_output, backends as output_backends
 from tuxtalk.commands import window_actions
 from tuxtalk.audio import beeps
 from tuxtalk.pointer import click_match, click_numbers, click_targets, mouse_grid
@@ -232,23 +233,29 @@ def _press(target, window, where, box, beeps_on: bool, said: str) -> bool:
 def _type_to(target, where, beeps_on: bool, said: str) -> bool:
     """Open the entry *target* of Dolphin's Plasma 5 grid (click_targets._TYPED_TO)
     as from the keyboard: its name typed, which selects it, then Enter once
-    it says it's selected. Only while the grid has the keyboard: the name
-    would go into the location bar, Places or the terminal panel, and Enter
-    open or run what's there."""
+    it says it's selected; Enter alone when it's selected already, as a
+    search typed starts at the entry after the current one ("Photos 2024"
+    after "Photos"). Only while the grid has the keyboard, asked again
+    right before Enter: the name would go into the location bar, Places or
+    the terminal panel, and Enter open or run what's there."""
     if not window_actions.still_wanted("click by name", where, True, beeps_on):
         return False
-    if not atspi_helper.on_bus(
-            "Click", LOOK_S, lambda asker: click_targets.grid_has_keyboard(asker, target)):
-        logger.info("Click by name not done: the folder view doesn't have the keyboard, or "
-                    "that couldn't be told")
+    if not _typed_as_is(target.name):
+        logger.info("Click by name not done: its name can't be typed as keys alone")
         say("not_clicked", beeps_on, name=said)
+        return False
+    if not _grid_has_keyboard(target, beeps_on, said):
         return False
     delivery.forget_typed()
     backend = output_backends.output_backend()
-    done = keyboard_output.send_only_into(where, lambda: backend.type_text(target.name))
-    if done is True and not _selected_soon(target):
-        logger.info("Click by name not done: typing its name didn't select it")
-        say("not_clicked", beeps_on, name=said)
+    done = True
+    if not _is_selected(target, LOOK_S):
+        done = keyboard_output.send_only_into(where, lambda: backend.type_text(target.name))
+        if done is True and not _selected_soon(target):
+            logger.info("Click by name not done: typing its name didn't select it")
+            say("not_clicked", beeps_on, name=said)
+            return False
+    if done is True and not _grid_has_keyboard(target, beeps_on, said):
         return False
     if done is True:
         done = keyboard_output.send_only_into(
@@ -261,14 +268,48 @@ def _type_to(target, where, beeps_on: bool, said: str) -> bool:
     return True
 
 
+def _typed_as_is(name: str) -> bool:
+    """Whether *name* goes in as its own characters' keys: none that is a
+    key of its own (a line break, Tab, Esc), and none the keyboard layout
+    has no key for, which typing would paste: in Dolphin's grid a paste
+    makes a file of what was copied."""
+    if any(unicodedata.category(c) in ("Cc", "Zl", "Zp") for c in name):
+        return False
+    try:
+        keyboard_layout.layout_key_events(name)
+    except keyboard_layout.UntypableText:
+        return False
+    except OSError:
+        pass                            # no libxkbcommon: typed by wtype's keys
+    return True
+
+
+def _grid_has_keyboard(target, beeps_on: bool, said: str) -> bool:
+    """Whether *target*'s grid has the keyboard; says not clicked when not."""
+    if atspi_helper.on_bus(
+            "Click", LOOK_S, lambda asker: click_targets.grid_has_keyboard(asker, target)):
+        return True
+    logger.info("Click by name not done: the folder view doesn't have the keyboard, or "
+                "that couldn't be told")
+    say("not_clicked", beeps_on, name=said)
+    return False
+
+
+def _is_selected(target, budget: float) -> bool:
+    """Whether *target* says it's selected, asked within *budget* seconds."""
+    return bool(atspi_helper.on_bus("Click", budget,
+                                    lambda asker: click_targets.selected(asker, target)))
+
+
 def _selected_soon(target) -> bool:
-    """Whether *target* says it's selected within SELECTED_WITHIN_S."""
+    """Whether *target* says it's selected within SELECTED_WITHIN_S, a slow
+    answer included."""
     deadline = time.monotonic() + SELECTED_WITHIN_S
     while True:
-        if atspi_helper.on_bus("Click", LOOK_S,
-                               lambda asker: click_targets.selected(asker, target)):
+        # Each question gets what's left, but at least long enough for an answer.
+        if _is_selected(target, max(deadline - time.monotonic(), 0.2)):
             return True
-        if time.monotonic() > deadline:
+        if time.monotonic() >= deadline:
             return False
         time.sleep(0.1)
 

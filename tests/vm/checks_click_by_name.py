@@ -28,6 +28,8 @@ NAMED = "TT Named"
 NAMED_FILE = "named"
 # TuxTalk's log lines (click_by_name, click_numbers); a name pressed isn't logged.
 CLICKED = "Clicked by name: a"
+# Dolphin in Plasma 5: the folder's name typed and Enter pressed, which must open it.
+TYPED_TO = "Clicked by name: an entry, by typing its name"
 SHOWN = re.compile(r"Click numbers: (\d+) shown")
 # The window holds four buttons; anything else the desktop draws in it may be
 # numbered too.
@@ -241,7 +243,7 @@ def _click_in_file_manager(run, program, quit_it, names):
         if not _until(30, lambda: _file_manager_windows(run, before, names)):
             return Outcome("fail", f"{program} didn't open", screenshot=run.shot("no-files"))
         time.sleep(2)
-        _log, bad = _step(run, "click_recipes", CLICKED)
+        log, bad = _step(run, "click_recipes", CLICKED)
         done = None if bad else _until(5, lambda: _folder_shown(run, before, names))
         shot = run.shot("click-recipes")
     finally:
@@ -252,6 +254,9 @@ def _click_in_file_manager(run, program, quit_it, names):
     if not done:
         return Outcome("fail", f"TuxTalk clicked, but {program} neither opened nor selected "
                        f"{FOLDER}", screenshot=shot)
+    if done == "selected" and TYPED_TO in log:
+        return Outcome("fail", f"TuxTalk typed {FOLDER} and pressed Enter, but {program} only "
+                       "selected it", screenshot=shot)
     if left is None:
         return Outcome("fail", f"“click recipes” {done} the folder, but whether {program}'s "
                        "window closed after quitting it couldn't be read: the accessibility "
