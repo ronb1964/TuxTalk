@@ -83,7 +83,8 @@ ordinary sentence ("un point de vue", "mettre au point", "trois virgule cinq"), 
 <b>mot</b> before it: <b>mot virgule</b> types "virgule" (<b>literal</b> works too). <b>le mot</b>
 before it keeps "le mot" as well: <b>le mot virgule</b> types "le mot virgule". <b>tiret</b>
 or <b>trait d'union</b> types a hyphen: <b>jean tiret pierre arobase gmail point fr</b> types
-jean-pierre@gmail.fr. Every other command is English for now. If a word sounds wrong, say
+jean-pierre@gmail.fr, and in an address <b>tiret bas</b> types an underscore. Every other command
+is English for now. If a word sounds wrong, say
 so in Discussion #75 on TuxTalk's GitHub.
 
 ### Voice commands in Italian, Portuguese, Bulgarian and Russian (first tries)

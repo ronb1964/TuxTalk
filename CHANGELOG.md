@@ -20,6 +20,11 @@ before 0.15.0, so older entries use that name.
   click, type or scroll, instead of fading after a few seconds, so it's
   still easy to spot after you look away.
 
+- With voice commands in French or Italian, a mark said after "a" or "an"
+  is the mark: "il y a un an virgule" typed the English word, "il y a un an
+  comma". "Mot" and "sans tiret" keep working where Whisper leaves two
+  spaces, and Help says "tiret bas" types an underscore in an address.
+
 - With Transcribe a File open, a language changed in Preferences no longer
   makes the next file wait while the speech model loads again: the model
   already loaded follows the new language.

@@ -400,12 +400,17 @@ _OWN_QUOTES = {lang: str.maketrans("\u201c\u201d", quotes) for lang, quotes in
 _RE_SPANISH_OPENER = re.compile(r"([¿¡])[\s,]*([^\W\d_]?)")
 
 
+_RE_SPACES = re.compile(" {2,}")
+
+
 def _said_as_english(text: str, words: said_marks.MarkWords) -> str:
     """*text* with the marks and breaks of *words*' language said as English
     command words. What's between its open and close quote stays as said,
     as English keeps a quotation's words (_hold_quoted): "coma" in it
     isn't "comma"."""
-    text = words.held_and_quoted(text)
+    # Whisper's pieces each start with a space, so two can meet where they
+    # join; the languages' holds read one between words ("un  mot virgule").
+    text = words.held_and_quoted(_RE_SPACES.sub(" ", text))
     parts, last = [], 0
     for quoted in _RE_QUOTED_TEXT.finditer(text):
         parts += [words.english(text[last:quoted.start()]), quoted.group(0)]
@@ -961,15 +966,27 @@ def _join_spoken_addresses(text: str) -> str:
     return _RE_EMAIL_JOINED.sub(_join_email, text)
 
 
+# In the languages read as English (SAID_MARKS), "a", "an" and "no" are
+# their own words ("il y a un an", "lui a"), not the article or "no" that
+# makes the mark after it one talked about: "un an virgule" typed "un an
+# comma". Each language's own holds have already run. A character no rule
+# reads as a space keeps them from the English ones.
+_NOT_ENGLISH = "\ue001"
+_RE_OWN_WORD = re.compile(r"\b(an?|no)(?= )", re.IGNORECASE)
+
+
 def _protect_command_words(text: str, lang: str) -> str:
     """Placeholders for command words that are meant as words: "literal
     period", and nouns such as "period of time" or "a dash of salt"; with
     *lang* "de" the German ones too ("auf den Punkt")."""
     if lang == "de":
         text = german_marks.hold_words(text)
+    own_words = lang in SAID_MARKS
+    if own_words:
+        text = _RE_OWN_WORD.sub(r"\1" + _NOT_ENGLISH, text)
     for pat, placeholder in (*_LITERAL_PATTERNS, *_CONTEXT_PROTECT_PATTERNS):
         text = pat.sub(placeholder, text)
-    return text
+    return text.replace(_NOT_ENGLISH, "") if own_words else text
 
 
 # A greeting keeps its comma before a spoken line break ("Dear Anna, new

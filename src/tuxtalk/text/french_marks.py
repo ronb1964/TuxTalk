@@ -88,7 +88,10 @@ FRENCH = MarkWords(
     )),
     # "jean arobase gmail point fr": an address, not a full stop. "ca" can be
     # "ça" written without its cedilla, so it ends an address only at the end.
-    join_addresses=address_joiner("arr?obase", "point", {"-": _FR_HYPHEN, "_": _FR_UNDERSCORE},
-                                  rf"{_FR_DETERMINER}|sans|avec|literal|littéral|mot",
-                                  r"com|fr|org|net|be|ch|ca|eu|io|edu|info|dev", "ca"),
+    # An adjective starts no name: "un petit tiret pierre arobase ..." keeps
+    # "un petit tiret" as words.
+    join_addresses=address_joiner(
+        "arr?obase", "point", {"-": _FR_HYPHEN, "_": _FR_UNDERSCORE},
+        rf"{_FR_DETERMINER}|{_FR_ADJECTIVE}|sans|avec|literal|littéral|mot",
+        r"com|fr|org|net|be|ch|ca|eu|io|edu|info|dev", "ca"),
 )

@@ -132,10 +132,28 @@ def test_literal_types_the_word_itself_and_le_mot_keeps_its_words():
     ("Écris le deuxième mot point", "Écris le deuxième mot."),
     ("Mettez un tiret pierre arobase gmail point fr", "Mettez un tiret pierre@gmail.fr."),
     ("Mettez un tiret entre les deux", "Mettez un tiret entre les deux."),
+    ("Écris un petit tiret pierre arobase gmail point fr",
+     "Écris un petit tiret pierre@gmail.fr."),
+    # Whisper's pieces meet with two spaces between them.
+    ("Il manque un  mot virgule puis la suite", "Il manque un mot, puis la suite."),
+    ("Écris sans  tiret ici", "Écris sans tiret ici."),
 ])
 def test_mot_or_tiret_in_a_sentence_is_the_word(said, typed):
     """"un mot", "le dernier mot", "un tiret": words, not the commands."""
     assert normalize_text(said, lang="fr") == typed
+
+
+@pytest.mark.parametrize("said, lang, typed", [
+    ("Il y a un an virgule on est partis", "fr", "Il y a un an, on est partis."),
+    ("Il a virgule je crois", "fr", "Il a, je crois."),
+    ("Il a point d'interrogation", "fr", f"Il a{NBSP}?"),
+    ("A tiret B", "fr", "A-B."),
+    ("Lui a virgola dice", "it", "Lui a, dice."),
+])
+def test_a_and_an_are_the_languages_own_words_before_a_mark(said, lang, typed):
+    """Read as English's article, they made the mark one talked about, and
+    the English word came out: "Il y a un an comma on est partis"."""
+    assert normalize_text(said, lang=lang) == typed
 
 
 def test_french_words_are_words_with_english_commands():
