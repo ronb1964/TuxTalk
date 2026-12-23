@@ -22,6 +22,9 @@ LINE_BREAK = "\xa7SHIFT_ENTER\xa7"
 # "soft break": three spaces, held as this until the space tidy is over,
 # which would make them one.
 SOFT_BREAK = "\xa7SOFT_BREAK\xa7"
+# Any of these markers, and the literal commands' ("press tab"); its group
+# keeps them in a split.
+MARKER = re.compile(r"(\xa7[A-Z_0-9]+\xa7)")
 
 # Typographic marks and their plain look-alikes: TuxTalk's smart quotes and
 # ellipsis, and the ones an app's autocorrect puts in (LibreOffice Writer's).

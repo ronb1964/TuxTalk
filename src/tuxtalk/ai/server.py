@@ -204,23 +204,26 @@ class AIServer:
         self._restart_if_exited()
         return self._ready.is_set()
 
-    def ask(self, messages, max_tokens, timeout, what):
+    def ask(self, messages, max_tokens, timeout, what, schema=None):
         """The answer's text to the chat *messages*, or None before the
-        server is ready or on any problem. *what* names the request in the log."""
+        server is ready or on any problem. *what* names the request in the
+        log; *schema*, a JSON schema the answer is held to as it's written."""
         if not self.is_ready():
             return None
         self._on_busy(True)
         try:
-            return self._post(messages, max_tokens, timeout, what)
+            return self._post(messages, max_tokens, timeout, what, schema)
         finally:
             self._on_busy(False)
 
-    def _post(self, messages, max_tokens, timeout, what):
+    def _post(self, messages, max_tokens, timeout, what, schema=None):
         """Send a chat request; the answer's text, or None on any problem."""
         # Qwen3.5 thinks aloud before answering unless told not to: slower,
         # and the thinking would count against max_tokens.
         body = {"messages": messages, "temperature": 0, "max_tokens": max_tokens,
                 "cache_prompt": True, "chat_template_kwargs": {"enable_thinking": False}}
+        if schema is not None:
+            body["response_format"] = {"type": "json_schema", "json_schema": {"schema": schema}}
         request = urllib.request.Request(
             f"http://127.0.0.1:{self._port}/v1/chat/completions",
             data=json.dumps(body).encode(),

@@ -14,8 +14,10 @@ give (ai_server on Linux), so this stays inside the portable brain.
 """
 import re
 
+from tuxtalk.ai import layout
 from tuxtalk.ai.correction_safety import LINKING_WORDS, STAND_INS, edit_is_safe, words
 from tuxtalk.logger import setup_logger
+from tuxtalk.text.normalize import MARKER
 
 logger = setup_logger(__name__)
 
@@ -93,8 +95,7 @@ def _edit_request(text, instruction):
 
 # --- Which sentences are worth asking about --------------------------------
 
-# Line-break and literal-command markers (text/normalize.py): never sent to the AI.
-_MARKER = re.compile(r"(\xa7[A-Z_0-9]+\xa7)")
+# Line-break and literal-command markers (normalize.MARKER) are never sent to the AI.
 _SENTENCE_END = re.compile(r"(?<=[.!?])\s+")
 
 # A correction phrase as speech-to-text writes it. "actually" and "sorry" are
@@ -204,8 +205,9 @@ def warm_up_messages():
 
 
 class CorrectionEngine:
-    """The local AI, asked to fix self-corrections and to rewrite selected
-    text (voice editing). One server answers both: *server*, which has
+    """The local AI, asked to fix self-corrections, to rewrite selected text
+    (voice editing) and where a dictation's lists and paragraphs are
+    (ai/layout.py). One server answers all three: *server*, which has
     ask(messages, max_tokens, timeout, what), is_ready(), starting(), start()
     and stop() (ai_server.AIServer, made with warm_up_messages)."""
 
@@ -230,6 +232,14 @@ class CorrectionEngine:
         """The model's cleaned version of *sentence*, or None on any problem."""
         return self.server.ask(_correction_messages(sentence), 200, timeout,
                                what="AI cleanup")
+
+    def layout_labels(self, pieces: list[str], timeout: float = 10.0):
+        """A label for each of a dictation's *pieces* (layout.labels_from), or
+        None on any problem. The answer is a few part numbers, held to its
+        shape (layout.schema), so even a long dictation is answered quickly."""
+        answer = self.server.ask(layout.messages(pieces), 20 + 6 * len(pieces), timeout,
+                                 what="AI layout", schema=layout.schema(len(pieces)))
+        return layout.labels_from(answer, len(pieces))
 
     def edit(self, text: str, instruction: str, *, keep_lines: bool):
         """*text* rewritten as *instruction* says (voice editing), or None on
@@ -307,9 +317,9 @@ def fix_self_corrections(text: str, engine: CorrectionEngine, keep_um: bool = Fa
     """
     if not has_correction(text):
         return text
-    pieces = _MARKER.split(text)
+    pieces = MARKER.split(text)
     for i, piece in enumerate(pieces):
-        if _MARKER.fullmatch(piece) or not has_correction(piece):
+        if MARKER.fullmatch(piece) or not has_correction(piece):
             continue
         parts = _SENTENCE_END.split(piece)
         seps = _SENTENCE_END.findall(piece)

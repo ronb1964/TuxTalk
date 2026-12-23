@@ -107,6 +107,7 @@ test-*.sh
 test-*.py
 test_*.py
 !tests/test_*.py
+!tests/**/test_*.py
 list-atspi-apps.py
 mcp-screenshot-server.py
 launch-gtk-inspector.sh
