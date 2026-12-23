@@ -40,6 +40,17 @@ for the next release just to ship sooner. What keeps the full battery (Steps
    release, then let's put them in"). 0.28's two #68 points (row 175 b, c)
    were the first.
 
+**New features stop before the reviews.** A new feature is in a release only
+if Ron has used it in his daily version for at least three days before the
+freeze. The final reviews start after that. A feature that isn't ready waits
+for the next release, and Claude doesn't offer to add one once the reviews
+are close.
+
+**Slow down, and let users try it first.** Leave at least two weeks between
+releases, except for an urgent fix. About a week before a release, offer a
+test build to the users who have said they'll test, once Ron OKs the post.
+What they find is fixed before the release.
+
 ## Step 1: Code Changes
 - Make and test code changes in `/home/ron/Projects/TuxTalk/src/`
 - NEVER edit files in `.claude/worktrees/` — Ron's dev version runs from the main project
@@ -87,6 +98,12 @@ in a report while three releases went out. This procedure closes each gap.
    Then record the commit the reviews cover in CODE_HEALTH.md's "Release
    X.Y checked through: reviews <hash>, texts <hash>" line, which the
    pre-build gate (Step 2) reads; a change made after it is reviewed too.
+   **Two tries, then a simpler plan.** When a second check finds a new
+   problem in a part the last round just fixed, stop patching it. Make it
+   simpler, type the words exactly as said, or leave that part out of this
+   release. Ask Ron on a card if he would notice the difference. Any rule
+   that guesses what someone meant leaves the words as said when it isn't
+   sure.
 4. **What can't be fixed now goes in `CODE_HEALTH.md`** (the open list in the
    repository: finding, severity, the release it lands in, status, and the
    commit that closed it), and Ron hears about it. Never only a line in a
@@ -251,6 +268,15 @@ It counts as a flake only if it passes three times alone; say so in the report.
   on every VM, not the whole round: the same four lanes with `--sections
   mouse,desktop` (a section name's start), about 15 minutes a VM.
   "Misheard" is the computer voice, not TuxTalk.
+- **Break it on purpose.** Every release is also tested with things going
+  wrong: the microphone in use by another program, or unplugged while
+  talking; a keyboard TuxTalk may not read; the internet dropping during a
+  download; the graphics card full; a slow desktop; the window changing, or
+  a password box opening, while words are typed; a desktop that isn't in
+  English; TuxTalk installed by another app manager. It passes when no words
+  are lost, the user is told what's wrong, and it works again without a
+  restart. What a test computer can't do is tested on Ron's PC. Every bug a
+  user reports adds its situation to this list.
 - Then give Ron only what the VMs can't do (the report's last section: the
   graphics card, the real password, his own voice, real apps, the AI features,
   file dialogs, and how it feels), as a short list.

@@ -188,6 +188,16 @@ Ron's OK first, the shortfall goes in `CODE_HEALTH.md` with the release that
 fixes it, and the commit message says so. The same goes for raising a number
 in the gate's baseline or loosening a limit.
 
+## FIX THE WHOLE PROBLEM — EVERY REPORTED BUG
+
+Before fixing a reported bug, list every situation it could also happen in,
+and try each one: a whole dictation, a phrase after a pause, a second
+dictation, a correction, a voice edit; one language, several, or Detect
+automatically; an app that says what's around the cursor and one that
+doesn't; each desktop. Each situation gets a test, or Ron is told it isn't
+covered and why. If the same complaint comes back, start over from the list.
+Don't add another exception.
+
 ## THE REVIEW PROMPT
 
 Both reviewers get this, word for word, plus what to review and the files:
