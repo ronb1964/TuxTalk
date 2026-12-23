@@ -308,6 +308,7 @@ def test_other_languages(text, lang, expected):
     ("Sei sicuro? Dove sei? Alle sei di sera", "it", "Sei sicuro? Dove sei? Alle 6 di sera"),
     ("Non sei solo, ci sei", "it", "Non sei solo, ci sei"),
     ("Sei virgola cinque. Sei per cento", "it", "6,5. 6 per cento"),
+    ("Tu sei per cento giorni qui", "it", "Tu sei per 100 giorni qui"),
     ("Quoi de neuf ? Il est neuf heures", "fr", "Quoi de neuf ? Il est 9 heures"),
     ("Quantos filhos? Tenho sete", "pt", "Quantos filhos? Tenho 7"),     # thirst is "sede"
     ("Gib acht, es ist acht Uhr", "de", "Gib acht, es ist 8 Uhr"),
@@ -321,6 +322,35 @@ def test_number_words_that_are_everyday_words_stay_words_there(text, lang, expec
 def test_per_cent_after_a_small_number_kept_as_a_word_stays_words():
     assert to_digits("cinq pour cent", "fr", small_as_words=True) == "cinq pour cent"
     assert to_digits("cinco por ciento", "es", small_as_words=True) == "cinco por ciento"
+
+
+@pytest.mark.parametrize("small_as_words", [False, True])
+@pytest.mark.parametrize("text, lang, expected, small_expected", [
+    ("Sette per cento e nove per cento", "it", "7 per cento e 9 per cento",
+     "Sette per cento e nove per cento"),
+    ("Sete por cento e nove por cento", "pt", "7 por cento e 9 por cento",
+     "Sete por cento e nove por cento"),
+    ("cinque per cento e due per cento", "it", "5 per cento e due per cento",
+     "cinque per cento e due per cento"),
+])
+def test_two_per_cents_in_a_row_stay_two(text, lang, expected, small_expected, small_as_words):
+    """Text2num read the first "cento" as a hundred and joined the next
+    number to it: "5 per 102 per cento"."""
+    assert to_digits(text, lang, small_as_words) == (small_expected if small_as_words
+                                                     else expected)
+
+
+@pytest.mark.parametrize("small_as_words", [False, True])
+@pytest.mark.parametrize("text, lang, expected", [
+    ("Sei virgola 25", "it", "6,25"),
+    ("Tre virgola 25", "it", "3,25"),
+    ("Três vírgula 25", "pt", "3,25"),
+    ("Il fait trois virgule 25 degrés", "fr", "Il fait 3,25 degrés"),
+])
+def test_a_decimal_is_digits_whatever_its_whole_number(text, lang, expected, small_as_words):
+    """With small numbers as words, a whole number below 10 stayed a word
+    beside the digits the engine wrote: "Tre virgola 25"."""
+    assert to_digits(text, lang, small_as_words) == expected
 
 
 def test_an_unsupported_language_is_left_alone():

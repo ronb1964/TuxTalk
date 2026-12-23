@@ -52,12 +52,12 @@ _RE_FRACTION = re.compile(
 )
 # Number words that are everyday words too, held where they are those (the
 # word itself is group 2): Italian "sei", you are ("tu sei", "non sei",
-# "Sei sicuro?"), unless a decimal or per cent follows ("Sei virgola
+# "Sei sicuro?"), unless it starts a decimal or per cent ("Sei virgola
 # cinque"), French "quoi de neuf", German "gib acht", take care.
 _RE_EVERYDAY_WORD = {
-    "it": re.compile(r"(^|[.!?]\s+|\b(?:tu|non|ci|dove|come|chi|cosa|che|se|quando|perché|ne|mi|"
-                     r"ti|gli|già|sempre|mai|davvero|proprio|forse|così)\s+)(sei)\b"
-                     r"(?!\s+(?:virgola|per\u2060?\s*cento)\b)",
+    "it": re.compile(r"((?:^|[.!?]\s+)(?!sei\s+(?:virgola|per\s+cento)\b)"
+                     r"|\b(?:tu|non|ci|dove|come|chi|cosa|che|se|quando|perché|ne|mi|"
+                     r"ti|gli|già|sempre|mai|davvero|proprio|forse|così)\s+)(sei)\b",
                      re.IGNORECASE),
     "fr": re.compile(r"(\b(?:quoi|rien)\s+de\s+)(neuf)\b", re.IGNORECASE),
     "de": re.compile(r"(\b(?:gib|gebt)\s+)(acht)\b", re.IGNORECASE),
@@ -423,52 +423,36 @@ def _one_and_two(text: str) -> str:
     return "".join(out) + text[pos:]
 
 
-# A decimal the engine wrote partly in digits ("trois virgule 25"), which
-# text2num leaves split; the spoken marks (french_marks, spanish_marks,
-# italian_marks, portuguese_marks) kept the word only where it is one.
-_RE_DECIMAL_WORD = {lang: re.compile(rf"\b(\d+) {word} (\d+)\b", re.IGNORECASE)
+# A decimal text2num left split: the engine wrote part of it in digits
+# ("trois virgule 25"), or a whole number below 10 stayed a word ("Tre
+# virgola 25", small numbers as words). The spoken marks (french_marks,
+# spanish_marks, italian_marks, portuguese_marks) kept the word only where
+# it is one.
+_RE_DECIMAL_WORD = {lang: re.compile(rf"\b(\w+) {word} (\d+)\b", re.IGNORECASE)
                     for lang, word in (("fr", "virgule"), ("es", "coma"),
                                        ("it", "virgola"), ("pt", "vírgula"))}
-# "Per cent" said ("pour cent", "por ciento", "per cento"), its "pour" marked by a
-# word joiner (U+2060) that text2num reads as part of the word, before
-# text2num reads "cent" as a hundred: after a number, "5 pour 100" is put
-# back. After a word it is 100 ("pour cent euros"), unless the word is a
-# number text2num left as one (zero, or below 10 with small numbers as
-# words). A hundred the engine wrote ("5 pour 100,50", "por cien") was
-# never said so, and stays.
-_RE_SAID_PER_CENT = {lang: re.compile(rf"\b{per}(?= +{cent}\b)", re.IGNORECASE)
+# "Per cent" said after a number ("cinq pour cent", "5 por ciento"): its
+# "cent" is hidden from text2num, which reads it as a hundred and joins it to
+# a number after it ("cinque per cento e due" was "5 per 102 e due"). After
+# a word it is a hundred ("pour cent euros").
+_RE_SAID_PER_CENT = {lang: re.compile(rf"(\S+)( +{per} +)({cent})\b", re.IGNORECASE)
                      for lang, per, cent in (("fr", "pour", "cent"), ("es", "por", "ciento"),
                                              ("it", "per", "cento"), ("pt", "por", "cento"))}
-_RE_PER_CENT = {
-    "fr": (re.compile(r"((?:\d|\b(?:zéro|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf))"
-                      r" pour\u2060 +)100(?![\d]|[,.]\d)", re.IGNORECASE), r"\1cent"),
-    "es": (re.compile(r"((?:\d|\b(?:cero|uno|una|un|dos|tres|cuatro|cinco|seis|siete|ocho"
-                      r"|nueve)) por\u2060 +)100(?![\d]|[,.]\d)", re.IGNORECASE), r"\1ciento"),
-    "it": (re.compile(r"((?:\d|\b(?:zero|uno|una|un|due|tre|quattro|cinque|sei|sette|otto"
-                      r"|nove)) per\u2060 +)100(?![\d]|[,.]\d)", re.IGNORECASE), r"\1cento"),
-    "pt": (re.compile(r"((?:\d|\b(?:zero|um|uma|dois|duas|três|quatro|cinco|seis|sete|oito"
-                      r"|nove)) por\u2060 +)100(?![\d]|[,.]\d)", re.IGNORECASE), r"\1cento")}
-_RE_PER_CENT_MARK = re.compile(r"\b(pour|por|per)\u2060", re.IGNORECASE)
 
 
-def _decimal_and_per_cent(text: str, lang: str) -> str:
-    """French, Spanish, Italian or Portuguese *text* from text2num with a
-    decimal it left split joined, and "per cent" it made "pour 100" put back."""
-    text = _RE_DECIMAL_WORD[lang].sub(r"\1,\2", text)
-    pattern, kept = _RE_PER_CENT[lang]
-    return _RE_PER_CENT_MARK.sub(r"\1", pattern.sub(kept, text))
-
-
-def _held_as_words(text: str, lang: str, hide) -> str:
+def _held_as_words(text: str, lang: str, hide, number) -> str:
     """*text* with what text2num must read as words hidden by *hide*: in
-    English fractions and "a hundred", elsewhere a said "per cent" marked,
-    and everyday words (_RE_EVERYDAY_WORD)."""
+    English fractions and "a hundred", elsewhere everyday words
+    (_RE_EVERYDAY_WORD), then a said "per cent" after what *number* reads
+    as one, a verb hidden first being none ("Tu sei per cento giorni")."""
     if lang == "en":
         text = _RE_A_HUNDRED.sub(hide, _RE_FRACTION.sub(hide, text))
-    elif lang in _RE_SAID_PER_CENT:
-        text = _RE_SAID_PER_CENT[lang].sub("\\g<0>\u2060", text)
     if lang in _RE_EVERYDAY_WORD:
         text = _RE_EVERYDAY_WORD[lang].sub(lambda m: m.group(1) + hide(m, 2), text)
+    if lang in _RE_SAID_PER_CENT:
+        text = _RE_SAID_PER_CENT[lang].sub(
+            lambda m: m.group(1) + m.group(2) + hide(m, 3)
+            if re.search(r"\d", m.group(1)) or number(m.group(1)) else m.group(), text)
     return text
 
 
@@ -498,10 +482,14 @@ def to_digits(text: str, language: str, small_as_words: bool = False) -> str:
         hidden.append(m.group(group))
         return chr(0xE000 + len(hidden) - 1)
 
-    text = _held_as_words(text, lang, hide)
+    def number(word: str) -> str | None:
+        """*word* as digits when it's a number, said or written; else None."""
+        digits = alpha2digit(word, lang, threshold=0)
+        return digits if digits.isdigit() else None
 
     threshold = _SMALL_AS_WORDS_THRESHOLD if small_as_words else _ALL_THRESHOLD
     try:
+        text = _held_as_words(text, lang, hide, number)
         text = alpha2digit(text, lang, threshold=threshold)
     except Exception as e:  # a parser surprise must never cost the dictation
         # The error can quote a dictated word: its type and where it was raised only.
@@ -522,7 +510,9 @@ def to_digits(text: str, language: str, small_as_words: bool = False) -> str:
         text = _RE_TIME_AFTER_WORD_ELSEWHERE[lang].sub(
             lambda m: f"{m.group(1)} {m.group(2)}:{m.group(3)}", text)
     if lang in _RE_DECIMAL_WORD:
-        text = _decimal_and_per_cent(text, lang)
+        text = _RE_DECIMAL_WORD[lang].sub(
+            lambda m: f"{whole},{m.group(2)}" if (whole := number(m.group(1))) else m.group(),
+            text)
     text = _RE_DIGIT_RUN.sub(lambda m: m.group().replace(" ", ""), text)
     if english and small_as_words:
         text = _small_digits_as_words(text)
