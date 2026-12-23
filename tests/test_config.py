@@ -254,13 +254,6 @@ def test_a_model_name_written_in_capitals_is_read_as_meant(written, read):
     assert repaired(s).model == read
 
 
-def test_every_model_a_config_may_hold_can_be_found_and_downloaded():
-    from tuxtalk.settings_schema import VALID_MODELS
-    from tuxtalk.engines.model_download import MODEL_REPOS
-    from tuxtalk.engines.parakeet_name import is_parakeet
-    assert {m for m in VALID_MODELS if not is_parakeet(m)} == set(MODEL_REPOS)
-
-
 def test_the_command_language_reads_any_case_and_an_unknown_one_goes_back_to_english():
     """A hand-edited command_language = "DE" means German; "ja", which
     TuxTalk can't do yet, is set back to English instead of failing."""

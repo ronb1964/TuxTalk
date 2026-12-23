@@ -80,7 +80,7 @@ MODEL_DISPLAY_SIZES = {
     "small": "486 MB",
     "medium": "1.5 GB",
     "large-v3": "3.1 GB",
-    PARAKEET_MODEL: "670 MB",
+    PARAKEET_MODEL: f"{round(sum(size for size, _ in parakeet_ultra.CPU_FILES.values()) / 1e6)} MB",
 }
 
 

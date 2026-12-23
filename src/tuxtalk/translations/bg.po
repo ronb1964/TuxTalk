@@ -5485,25 +5485,9 @@ msgstr "Изтеглянето на модела не успя!"
 msgid "Failed to download the speech model. Please check your internet connection."
 msgstr "Моделът за реч не можа да се изтегли. Проверете интернет връзката си."
 
-#: prefs/speech.py
-msgid "fastest, least accurate"
-msgstr "най-бърз, най-неточен"
-
-#: prefs/speech.py engines/recommend.py
+#: engines/recommend.py
 msgid "fast"
 msgstr "бърз"
-
-#: prefs/speech.py
-msgid "a good balance"
-msgstr "добър баланс"
-
-#: prefs/speech.py
-msgid "more accurate"
-msgstr "по-точен"
-
-#: prefs/speech.py
-msgid "most accurate"
-msgstr "най-точен"
 
 #: prefs/speech.py
 msgid "CUDA is ready"
@@ -5559,7 +5543,7 @@ msgstr "Модел"
 msgid ""
 "Speech model - choose based on your needs:\n"
 "\n"
-"• Parakeet (670 MB): recommended. The most accurate for English\n"
+"• Parakeet (668 MB): recommended. The most accurate for English\n"
 "  and 24 European languages, and fast even on the processor.\n"
 "  On a graphics card, set Device to Vulkan.\n"
 "\n"
@@ -5579,7 +5563,7 @@ msgid ""
 msgstr ""
 "Модел за реч: изберете според нуждите си.\n"
 "\n"
-"• Parakeet (670 MB): препоръчан. Най-точният за английски\n"
+"• Parakeet (668 MB): препоръчан. Най-точният за английски\n"
 "  и 24 европейски езика и бърз дори на процесора.\n"
 "  На видеокарта задайте Устройство на Vulkan.\n"
 "\n"

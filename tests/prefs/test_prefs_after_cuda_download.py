@@ -314,9 +314,9 @@ def test_the_question_offers_every_whisper_model_with_large_v3_picked(prefs, mon
     from tuxtalk.prefs.speech import ask_whisper_model_for_cuda
     chosen = ask_whisper_model_for_cuda(None)
     assert chosen == "large-v3"
-    assert [label.split(",")[0] for label in shown["labels"]] == \
-        ["Tiny", "Base", "Small", "Medium", "Large-v3"]
-    assert shown["active"][0].startswith("Large-v3") and "3.1 GB" in shown["active"][0]
+    assert [label.split(" ")[0] for label in shown["labels"]] == \
+        ["tiny", "base", "small", "medium", "large-v3"]
+    assert shown["active"] == ["large-v3 — best accuracy (3.1 GB)"]
 
 
 # --- CUDA already downloaded, picked in Device with Parakeet -----------------

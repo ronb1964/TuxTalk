@@ -5484,25 +5484,9 @@ msgstr "¡Falló la descarga del modelo!"
 msgid "Failed to download the speech model. Please check your internet connection."
 msgstr "No se pudo descargar el modelo de voz. Comprueba tu conexión a internet."
 
-#: prefs/speech.py
-msgid "fastest, least accurate"
-msgstr "el más rápido, el menos preciso"
-
-#: prefs/speech.py engines/recommend.py
+#: engines/recommend.py
 msgid "fast"
 msgstr "rápido"
-
-#: prefs/speech.py
-msgid "a good balance"
-msgstr "un buen equilibrio"
-
-#: prefs/speech.py
-msgid "more accurate"
-msgstr "más preciso"
-
-#: prefs/speech.py
-msgid "most accurate"
-msgstr "el más preciso"
 
 #: prefs/speech.py
 msgid "CUDA is ready"
@@ -5558,7 +5542,7 @@ msgstr "Modelo"
 msgid ""
 "Speech model - choose based on your needs:\n"
 "\n"
-"• Parakeet (670 MB): recommended. The most accurate for English\n"
+"• Parakeet (668 MB): recommended. The most accurate for English\n"
 "  and 24 European languages, and fast even on the processor.\n"
 "  On a graphics card, set Device to Vulkan.\n"
 "\n"
@@ -5578,7 +5562,7 @@ msgid ""
 msgstr ""
 "Modelo de voz: elige según lo que necesites.\n"
 "\n"
-"• Parakeet (670 MB): recomendado. El más preciso para inglés\n"
+"• Parakeet (668 MB): recomendado. El más preciso para inglés\n"
 "  y 24 idiomas europeos, y rápido incluso en el procesador.\n"
 "  En una tarjeta gráfica, pon el dispositivo en Vulkan.\n"
 "\n"

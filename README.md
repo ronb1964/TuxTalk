@@ -625,7 +625,7 @@ Choose the right model for your needs in Preferences → Dictation:
 | **small** | 486 MB | Balanced | Very Good | Any of 99 languages |
 | **medium** | 1.5 GB | Slower | Excellent | Professional |
 | **large-v3** | 3.1 GB | Slowest | Best | Technical work |
-| **Parakeet** | 670 MB | Fast, even without a GPU | Best | **Recommended** for English + 24 European languages |
+| **Parakeet** | 668 MB | Fast, even without a GPU | Best | **Recommended** for English + 24 European languages |
 
 > **Tip:** First run recommends a setup for your computer and language. **Use Recommended** in Preferences → Dictation, or tray → Performance → **Recommended for this computer**, puts you back on it any time.
 > **Parakeet** is the default. It's a different engine that NVIDIA made, and it runs on your processor (or on your graphics card through Vulkan). It doesn't cover Chinese, Japanese, Korean, Arabic and other non-European languages. For those, first run picks Whisper: Small on the processor, or Large-v3 on a graphics card.

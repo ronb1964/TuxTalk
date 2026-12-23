@@ -20,6 +20,10 @@ before 0.15.0, so older entries use that name.
   click, type or scroll, instead of fading after a few seconds, so it's
   still easy to spot after you look away.
 
+- Preferences and the README give Parakeet's download as 668 MB, the size of
+  its files, and the question after a CUDA download names the Whisper models
+  as the Model dropdown does.
+
 - In Chrome and Electron apps like Claude Desktop, "question mark" said on its
   own right after a dictation joins it ("Is it ready?") instead of coming out
   as "Is it ready.?": those apps show new text a moment late, and TuxTalk now

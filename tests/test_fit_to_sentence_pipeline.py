@@ -325,7 +325,7 @@ def english_or_german(desktop, monkeypatch):
     """Auto-detect held to English and German, "um" taken out: by the
     settings alone, a dictation may be German, so "um" is a word and a
     capital may be a noun's."""
-    monkeypatch.setattr(pipeline, "_languages", lambda language: frozenset({"en", "de"}))
+    monkeypatch.setattr(live, "settings", types.SimpleNamespace(auto_languages="en,de"))
     monkeypatch.setattr(live, "remove_fillers", True)
     monkeypatch.setattr(live, "ai_engine", None)
     return desktop

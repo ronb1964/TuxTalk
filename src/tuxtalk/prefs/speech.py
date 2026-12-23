@@ -28,6 +28,7 @@ from .language import CommandLanguageRow, LanguageRow, language_summary
 from .tab import Tab, dropdown, fold, tip_label
 from tuxtalk.ui.style import WARNING_AMBER
 from tuxtalk.engines.cuda_download import DOWNLOAD_SIZE_TEXT as CUDA_SIZE_TEXT
+from tuxtalk.engines.model_download import MODEL_DISPLAY_SIZES
 from tuxtalk.engines.whisper_vulkan import ENGINE_SIZE_TEXT
 
 logger = setup_logger(__name__)
@@ -130,16 +131,11 @@ def fetch_model(parent, model):
 def ask_whisper_model_for_cuda(parent):
     """Which Whisper model to use CUDA with, or None to keep Parakeet.
 
-    Every Whisper model, with its download, so nobody downloads Small first
-    only to want another one. Large-v3 is preselected: getting CUDA for an
-    NVIDIA card is usually about the best accuracy.
+    Every Whisper model, named as the Model dropdown names it, with its
+    download, so nobody downloads Small first only to want another one.
+    Large-v3 is preselected: getting CUDA for an NVIDIA card is usually
+    about the best accuracy.
     """
-    from tuxtalk.engines.model_download import MODEL_DISPLAY_SIZES
-    names = [("tiny", "Tiny", tr("fastest, least accurate")),
-             ("base", "Base", tr("fast")),
-             ("small", "Small", tr("a good balance")),
-             ("medium", "Medium", tr("more accurate")),
-             ("large-v3", "Large-v3", tr("most accurate"))]
     box = message_dialog(transient_for=parent, modal=True,
                          message_type=Gtk.MessageType.QUESTION,
                          buttons=Gtk.ButtonsType.NONE, text=tr("CUDA is ready"))
@@ -149,9 +145,9 @@ def ask_whisper_model_for_cuda(parent):
     radios, group = {}, None
     column = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
     column.set_margin_start(24)
-    for model, name, what in names:
+    for model in (model for model in VALID_MODELS if not is_parakeet(model)):
         radio = Gtk.RadioButton.new_with_label_from_widget(
-            group, f"{name}, {what} ({MODEL_DISPLAY_SIZES[model]})")
+            group, f"{MODEL_TEXT[model]} ({MODEL_DISPLAY_SIZES[model]})")
         group = group or radio
         radios[model] = radio
         column.pack_start(radio, False, False, 0)
@@ -259,7 +255,7 @@ class SpeechSection(Tab):
         label = tip_label(
             tr("Model"),
             tr("Speech model - choose based on your needs:\n\n"
-               "• Parakeet (670 MB): recommended. The most accurate for English\n"
+               "• Parakeet (668 MB): recommended. The most accurate for English\n"
                "  and 24 European languages, and fast even on the processor.\n"
                "  On a graphics card, set Device to Vulkan.\n\n"
                "Whisper models, for the other 75 or so languages:\n"
