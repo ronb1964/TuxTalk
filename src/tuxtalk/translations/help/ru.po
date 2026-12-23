@@ -1294,6 +1294,16 @@ msgstr ""
 "Enter, как любое другое окно, поэтому выключите настройку, прежде чем им пользоваться."
 
 #: help/pages/terminals.txt
+msgid ""
+"<b>Lists and paragraphs</b> (TuxTalk Labs) leaves the terminals TuxTalk knows alone too. In\n"
+"one it doesn't know, its line breaks can run a command even with that setting off, so turn\n"
+"Lists and paragraphs off before you use one."
+msgstr ""
+"<b>Списки и абзацы</b> (TuxTalk Labs) тоже не трогает терминалы, которые TuxTalk знает. В\n"
+"терминале, которого он не знает, его переносы строк могут запустить команду даже при\n"
+"выключенной настройке, поэтому выключите «Списки и абзацы», прежде чем им пользоваться."
+
+#: help/pages/terminals.txt
 msgid "### Long commands"
 msgstr "### Длинные команды"
 

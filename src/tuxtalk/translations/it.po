@@ -1843,15 +1843,15 @@ msgstr "Gli appunti stanno ancora tornando com'erano dopo l'ultima modifica, qui
 
 #: commands/edit_notices.py
 msgid "You switched windows while TuxTalk was working on the edit, so the rewrite wasn't typed. It's in Recent Dictations in the TuxTalk menu."
-msgstr "Hai cambiato finestra mentre TuxTalk lavorava alla modifica, quindi la riscrittura non è stata scritta. È in Dettature recenti nel menu di TuxTalk."
+msgstr "Hai cambiato finestra mentre TuxTalk lavorava alla modifica, quindi il nuovo testo non è stato inserito. È in Dettature recenti nel menu di TuxTalk."
 
 #: commands/edit_notices.py
 msgid "The selection changed while TuxTalk was working on the edit, so the rewrite wasn't typed. It's in Recent Dictations in the TuxTalk menu."
-msgstr "La selezione è cambiata mentre TuxTalk lavorava alla modifica, quindi la riscrittura non è stata scritta. È in Dettature recenti nel menu di TuxTalk."
+msgstr "La selezione è cambiata mentre TuxTalk lavorava alla modifica, quindi il nuovo testo non è stato inserito. È in Dettature recenti nel menu di TuxTalk."
 
 #: commands/edit_notices.py
 msgid "The selection changed while TuxTalk was working on the edit, so the rewrite wasn't typed."
-msgstr "La selezione è cambiata mentre TuxTalk lavorava alla modifica, quindi la riscrittura non è stata scritta."
+msgstr "La selezione è cambiata mentre TuxTalk lavorava alla modifica, quindi il nuovo testo non è stato inserito."
 
 #: commands/edit_notices.py
 msgid "The selection changed before TuxTalk pressed the key, so nothing was changed."

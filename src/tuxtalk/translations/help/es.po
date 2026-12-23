@@ -1283,6 +1283,16 @@ msgstr ""
 "cualquier otra ventana, así que desactiva la opción antes de usarlo."
 
 #: help/pages/terminals.txt
+msgid ""
+"<b>Lists and paragraphs</b> (TuxTalk Labs) leaves the terminals TuxTalk knows alone too. In\n"
+"one it doesn't know, its line breaks can run a command even with that setting off, so turn\n"
+"Lists and paragraphs off before you use one."
+msgstr ""
+"<b>Listas y párrafos</b> (TuxTalk Labs) tampoco toca los terminales que TuxTalk conoce. En\n"
+"uno que no conoce, sus saltos de línea pueden ejecutar un comando aunque esa opción esté\n"
+"desactivada, así que desactiva Listas y párrafos antes de usarlo."
+
+#: help/pages/terminals.txt
 msgid "### Long commands"
 msgstr "### Comandos largos"
 

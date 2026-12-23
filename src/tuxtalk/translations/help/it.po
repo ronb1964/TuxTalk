@@ -1304,6 +1304,16 @@ msgstr ""
 "ogni altra finestra, quindi disattiva l'opzione prima di usarlo."
 
 #: help/pages/terminals.txt
+msgid ""
+"<b>Lists and paragraphs</b> (TuxTalk Labs) leaves the terminals TuxTalk knows alone too. In\n"
+"one it doesn't know, its line breaks can run a command even with that setting off, so turn\n"
+"Lists and paragraphs off before you use one."
+msgstr ""
+"<b>Elenchi e paragrafi</b> (TuxTalk Labs) lascia stare anche i terminali che TuxTalk conosce.\n"
+"In uno che non conosce, i suoi a capo possono eseguire un comando anche con quell'opzione\n"
+"disattivata, quindi disattiva Elenchi e paragrafi prima di usarlo."
+
+#: help/pages/terminals.txt
 msgid "### Long commands"
 msgstr "### Comandi lunghi"
 
@@ -2496,7 +2506,7 @@ msgstr ""
 "    aspetta qualche secondo.\n"
 "  • <i>Nessun cambiamento</i>: forse il testo è già così («make it formal» su una frase già\n"
 "    formale). Prova altre parole.\n"
-"  • <i>Hai cambiato finestra</i>: la riscrittura non è stata scritta; è in Dettature recenti."
+"  • <i>Hai cambiato finestra</i>: il nuovo testo non è stato inserito; è in Dettature recenti."
 
 #: help/pages/writing.txt
 msgid "## 🧪 Select and Move by Voice"

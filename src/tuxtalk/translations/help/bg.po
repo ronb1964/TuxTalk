@@ -1287,6 +1287,16 @@ msgstr ""
 "както всеки друг прозорец, затова изключете настройката, преди да го използвате."
 
 #: help/pages/terminals.txt
+msgid ""
+"<b>Lists and paragraphs</b> (TuxTalk Labs) leaves the terminals TuxTalk knows alone too. In\n"
+"one it doesn't know, its line breaks can run a command even with that setting off, so turn\n"
+"Lists and paragraphs off before you use one."
+msgstr ""
+"<b>Списъци и абзаци</b> (TuxTalk Labs) също не пипа терминалите, които TuxTalk познава. В\n"
+"терминал, който не познава, редовете му могат да изпълнят команда дори с изключена\n"
+"настройка, затова изключете Списъци и абзаци, преди да го използвате."
+
+#: help/pages/terminals.txt
 msgid "### Long commands"
 msgstr "### Дълги команди"
 

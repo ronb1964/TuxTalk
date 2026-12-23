@@ -1305,6 +1305,16 @@ msgstr ""
 "Fenster: Schalten Sie die Einstellung aus, bevor Sie es benutzen."
 
 #: help/pages/terminals.txt
+msgid ""
+"<b>Lists and paragraphs</b> (TuxTalk Labs) leaves the terminals TuxTalk knows alone too. In\n"
+"one it doesn't know, its line breaks can run a command even with that setting off, so turn\n"
+"Lists and paragraphs off before you use one."
+msgstr ""
+"<b>Listen und Absätze</b> (TuxTalk Labs) lässt die Terminals, die TuxTalk kennt, ebenfalls\n"
+"in Ruhe. In einem, das es nicht kennt, können seine Zeilenumbrüche auch bei ausgeschalteter\n"
+"Einstellung einen Befehl ausführen: Schalten Sie Listen und Absätze aus, bevor Sie es benutzen."
+
+#: help/pages/terminals.txt
 msgid "### Long commands"
 msgstr "### Lange Befehle"
 
