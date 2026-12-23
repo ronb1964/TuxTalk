@@ -166,10 +166,13 @@ def test_three_long_parts_are_asked_about_for_a_paragraph():
     # A plural after it is a noun, so two in a list don't count it either.
     "Guests. First responders. Second cousins. The neighbors.",
     "What matters. First impressions. Second chances. Good friends.",
-    # Counted, but the counting words would leave two points the same.
     "Devices. First generation iPad. Second generation iPad. The charger.",
     "Seats left. First row. Second row. The balcony.",
-    # One describes, so the next one's "Second" may too: none is dropped.
+    "Tickets. First row center. Second row left. The balcony.",
+    "Books. First printing signed. Second printing unsigned. A bookmark.",
+    # Without commas, two that start on the same word may describe it.
+    "Awards. First prize a trophy. Second prize a medal. A certificate.",
+    # One likely describes, so the next one's "Second" may too: none is dropped.
     "Agenda. First sales figures. Second hiring plans. Third budget review.",
     # A decimal or a thousand isn't a counted point.
     "Sizes we sell. 1.5 liters. 2.5 liters. 5 liters.",
@@ -181,10 +184,22 @@ def test_a_point_that_only_starts_like_a_counting_word_keeps_every_word(said):
     assert _words(result) == _words(said)
 
 
-def test_a_counted_list_keeps_a_point_that_only_starts_like_a_counting_word():
-    said = "First, call him. Second, order wood. Third party insurance."
+@pytest.mark.parametrize("comma", [",", ""])
+def test_a_counted_list_keeps_a_point_that_only_starts_like_a_counting_word(comma):
+    said = f"First{comma} call him. Second{comma} order wood. Third party insurance."
     assert typed(said, [ITEM, ITEM, ITEM]) == (
         "1. Call him.\n2. Order wood.\n3. Third party insurance.")
+
+
+@pytest.mark.parametrize("said, expected", [
+    ("Workout. First, jump. Second, rest. Third, jump.",
+     "Workout:\n1. Jump.\n2. Rest.\n3. Jump."),
+    ("Workshop. First, install C++. Second, install C#. Third, test.",
+     "Workshop:\n1. Install C++.\n2. Install C#.\n3. Test."),
+])
+def test_counting_words_with_a_comma_go_even_where_points_are_alike(said, expected):
+    """A comma after them says they count: a step said twice is two steps."""
+    assert typed(said, [SAME, ITEM, ITEM, ITEM]) == expected
 
 
 @pytest.mark.parametrize("said, labels", [
@@ -250,9 +265,10 @@ def _lost(said, result):
     """The words of *said* missing from *result*, which adds none; only a
     part's opening counting words may be among them, where the rest of that
     part starts a line of a numbered list."""
-    out = []    # each word of *result*, and whether it starts a numbered line
+    out = []    # each word of *result*, and the number of the line it starts
     for line in result.replace(LINE_BREAK, "\n").splitlines():
-        out += [(word, k == 0 and bool(re.match(r"\d+\. ", line)))
+        numbered = re.match(r"(\d+)\. ", line)
+        out += [(word, int(numbered.group(1)) if k == 0 and numbered else None)
                 for k, word in enumerate(_words(line))]
     j, lost = 0, []
     for part in layout.parts(said):
@@ -261,7 +277,11 @@ def _lost(said, result):
         missing = 0
         for k, word in enumerate(_words(part)):
             if j < len(out) and out[j][0] == word:
-                assert not missing or k > missing or out[j][1], (part, result)
+                # The rest of a part that lost its counting words starts a
+                # numbered line, and its number is theirs.
+                assert not missing or k > missing or (
+                    out[j][1] is not None and layout._value(opener) in (None, out[j][1])), (
+                    part, result)
                 j += 1
             else:
                 assert k == missing < counting, (word, result)
@@ -280,6 +300,12 @@ def test_a_word_lost_beside_another_points_number_is_caught():
                              "- Call home."])
     with pytest.raises(AssertionError):
         _lost(said, wrong)
+
+
+def test_a_counting_word_lost_before_another_number_is_caught():
+    said = "Jobs. First, call. Second, order."
+    with pytest.raises(AssertionError):
+        _lost(said, LINE_BREAK.join(["Jobs:", "9. Call.", "2. Order."]))
 
 
 @pytest.mark.parametrize("said", [
