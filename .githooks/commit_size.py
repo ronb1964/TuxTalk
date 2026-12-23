@@ -7,7 +7,7 @@ a commit may pass 20 when its message has the line
     Moves-only: yes
 
 and it holds nothing else: files renamed, a new folder's __init__.py or
-__main__.py of a few lines, imports that load the same modules as before
+__main__.py with only a docstring and a call to main, imports that load the same modules as before
 under their new names, and in every other changed line only the moved
 files' names. A marked commit that does more is refused; an unmarked one
 past 20 files gets a warning.
@@ -26,7 +26,6 @@ LIMIT = 20
 _MARK = re.compile(r"^moves-only:", re.IGNORECASE | re.MULTILINE)
 # A new folder's own files: a docstring, and for `python -m` a call to main.
 _SCAFFOLD = ("__init__.py", "__main__.py")
-_SCAFFOLD_LINES = 10
 
 
 def git(*args) -> str:
@@ -125,7 +124,7 @@ def _imports(tree, path: str) -> tuple:
     ("tuxtalk.config.APP_ID", "os"), the names they bind and the lines they
     take up."""
     package = os.path.dirname(path).removeprefix("src/").split("/")
-    loads, binds, lines = collections.Counter(), set(), set()
+    loads, binds, lines, others = collections.Counter(), set(), set(), set()
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
             loads.update(alias.name for alias in node.names)
@@ -137,10 +136,17 @@ def _imports(tree, path: str) -> tuple:
                 base = ".".join(parts)
             loads.update(f"{base}.{alias.name}" for alias in node.names)
             binds |= {alias.asname or alias.name for alias in node.names}
+        elif isinstance(node, ast.stmt):
+            # A compound statement's own line only: its body's lines are its statements'.
+            compound = hasattr(node, "body") or hasattr(node, "cases")
+            others |= set(range(node.lineno - 1, node.lineno if compound else node.end_lineno))
+            continue
         else:
             continue
         lines |= set(range(node.lineno - 1, node.end_lineno))
-    return loads, binds, lines
+    # A line an import shares with other code (import os; os.remove(path)) is
+    # compared as text, so that code can't pass as part of the import.
+    return loads, binds, lines - others
 
 
 def _changed_lines(old: list, new: list, skip_old: set, skip_new: set) -> tuple:
@@ -181,6 +187,26 @@ def renamed_only(old_path: str, old_text: str, new_path: str, new_text: str, ren
     return ""
 
 
+def scaffold_problem(text: str) -> str:
+    """Why a new folder's __init__.py or __main__.py is more than a
+    docstring and, for python -m, main imported and called, or "" when it
+    isn't."""
+    try:
+        body = ast.parse(text).body
+    except SyntaxError as error:
+        return f"isn't Python that parses ({error.msg}, line {error.lineno})"
+    for at, node in enumerate(body):
+        value = getattr(node, "value", None)
+        docstring = at == 0 and isinstance(value, ast.Constant) and isinstance(value.value, str)
+        imports_main = (isinstance(node, ast.ImportFrom)
+                        and [(a.name, a.asname) for a in node.names] == [("main", None)])
+        calls_main = (isinstance(value, ast.Call) and isinstance(value.func, ast.Name)
+                      and value.func.id == "main" and not (value.args or value.keywords))
+        if not (isinstance(node, ast.Expr) and (docstring or calls_main) or imports_main):
+            return f"is new and holds more than a docstring and a call to main (line {node.lineno})"
+    return ""
+
+
 def moves_problem(found: list, old_text, new_text) -> str:
     """Why the changes *found* (from changes()) are more than moves, or "".
     *old_text(path)* and *new_text(path)* give a file before and after."""
@@ -199,8 +225,7 @@ def moves_problem(found: list, old_text, new_text) -> str:
         if status == "R100":
             why = ""
         elif status == "A" and os.path.basename(new) in _SCAFFOLD:
-            why = ("" if len(new_text(new).splitlines()) <= _SCAFFOLD_LINES
-                   else f"is new and over {_SCAFFOLD_LINES} lines")
+            why = scaffold_problem(new_text(new))
         elif status[0] in "RM":
             why = renamed_only(old, old_text(old), new, new_text(new), rename)
         else:

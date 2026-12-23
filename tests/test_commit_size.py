@@ -41,6 +41,8 @@ def _move(repo):
     (repo / "src/tuxtalk/garden").mkdir()
     git(repo, "mv", "src/tuxtalk/garden_beds.py", "src/tuxtalk/garden/beds.py")
     (repo / "src/tuxtalk/garden/__init__.py").write_text('"""The garden."""\n')
+    (repo / "src/tuxtalk/garden/__main__.py").write_text(
+        '"""python -m tuxtalk.garden."""\nfrom .beds import main\n\nmain()\n')
     edit(repo, "src/tuxtalk/garden/beds.py", "from . import config", "from .. import config")
     edit(repo, "src/tuxtalk/porch.py", "from . import config, garden_beds",
          "from . import config\nfrom .garden import beds")
@@ -69,10 +71,15 @@ def test_a_commit_that_only_moves_a_module_passes(repo):
     ("src/tuxtalk/garden/beds.py", "from .. import config", "from .. import config as c",
      "bind new names"),
     ("tests/code_health_baseline.json", ": 1}", ": 2}", "more than the moved"),
+    ("src/tuxtalk/porch.py", "from .garden import beds",
+     "from .garden import beds; beds.build(9)", "more than the moved"),
+    ("src/tuxtalk/garden/__init__.py", '"""The garden."""\n',
+     '"""The garden."""\nimport shutil\nshutil.rmtree("beds")\n', "more than a docstring"),
 ])
 def test_a_marked_commit_that_changes_more_is_refused(repo, path, old, new, why):
-    """A number raised in a baseline, a new import or a changed call hides
-    among hundreds of renamed lines, so the mark has to be checked."""
+    """A number raised in a baseline, a new import, a changed call, code on
+    an import's line or in a new folder's __init__.py hides among hundreds
+    of renamed lines, so the mark has to be checked."""
     _move(repo)
     edit(repo, path, old, new)
     checked = _check(repo, MARKED)
