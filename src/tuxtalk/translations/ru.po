@@ -5166,6 +5166,48 @@ msgid "Download the AI for voice editing?"
 msgstr "Загрузить ИИ для правки голосом?"
 
 #: prefs/labs.py
+msgid "Lists and paragraphs"
+msgstr "Списки и абзацы"
+
+#: prefs/labs.py
+msgid "Download the AI for lists and paragraphs?"
+msgstr "Загрузить ИИ для списков и абзацев?"
+
+#: prefs/labs.py
+#, python-brace-format
+msgid ""
+"Count your points and they're typed as a numbered list:\n"
+"“Things for tomorrow. First, call the inspector.\n"
+"Second, order the plywood.”\n"
+"Three or more short points after a sentence that introduces them become\n"
+"a bulleted list, and a long dictation gets a new paragraph where you move\n"
+"on to another subject.\n"
+"\n"
+"Your words are typed as you said them, only laid out: the AI never rewrites\n"
+"them. Not in terminals, code editors or Type at pause.\n"
+"\n"
+"Uses the same AI as self-corrections (one shared {size} download),\n"
+"on this computer."
+msgstr ""
+"Считайте пункты вслух, и они напечатаются нумерованным списком:\n"
+"«На завтра. Во-первых, позвонить инспектору.\n"
+"Во-вторых, заказать фанеру.»\n"
+"Три и больше коротких пунктов после фразы, которая их вводит, становятся\n"
+"маркированным списком, а длинная диктовка получает новый абзац там, где вы\n"
+"переходите к другой теме.\n"
+"\n"
+"Ваши слова печатаются так, как вы их сказали, только разложены по строкам: ИИ\n"
+"никогда их не переписывает. Не в терминалах, редакторах кода и не с «Печатью на\n"
+"паузах».\n"
+"\n"
+"Использует тот же ИИ, что и исправление оговорок (одна общая загрузка {size}),\n"
+"на этом компьютере."
+
+#: prefs/labs.py
+msgid "Count your points (“first, … second, …”) and they're typed as a list; long dictations get paragraphs."
+msgstr "Считайте пункты вслух («во-первых, … во-вторых, …»), и они напечатаются списком; длинные диктовки делятся на абзацы."
+
+#: prefs/labs.py
 #, python-brace-format
 msgid ""
 "Select some text in any app, hold Shift+{key} (Shift first, then your hold key;\n"

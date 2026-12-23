@@ -1,6 +1,7 @@
 """Preferences, Labs tab: the experiments, each in a card of its own:
-editing by voice, apps and windows by voice, While you talk (Type at pause,
-prefs/type_at_pause.py) and the wake word (prefs/wake_words.py). Not built
+editing by voice, lists and paragraphs, apps and windows by voice, While
+you talk (Type at pause, prefs/type_at_pause.py) and the wake word
+(prefs/wake_words.py). Not built
 on the Flatpak: its portal input can't see Shift or send Ctrl+C, so none of
 them work there yet."""
 import gi
@@ -53,6 +54,7 @@ class LabsTab(Tab):
         note.set_margin_top(12)
         page.pack_start(note, False, False, 0)
         self._editing(page.card(tr("Editing by voice"), "✏️"))
+        self._lists(page.card(tr("Lists and paragraphs"), "📋"))
         self._open_apps(page.card(tr("Controlling your computer"), "🖱️"))
         self.type_at_pause.build(page.card(tr("Seeing your words as you talk"), "💬"), 0)
         if wake_words.offered():
@@ -123,6 +125,26 @@ class LabsTab(Tab):
         tips_again.connect("clicked", _tips_again)
         tips_again.set_halign(Gtk.Align.START)
         grid.attach(tips_again, 0, row, 2, 1)
+
+    def _lists(self, grid):
+        """Lists and paragraphs (ai/layout.py): the AI that fixes
+        self-corrections finds a dictation's lists and paragraphs."""
+        check = self.win.ai.add("lists_and_paragraphs", tr("Lists and paragraphs"),
+                                tr("Download the AI for lists and paragraphs?"))
+        check.set_tooltip_text(tr(
+            "Count your points and they're typed as a numbered list:\n"
+            "\u201cThings for tomorrow. First, call the inspector.\n"
+            "Second, order the plywood.\u201d\n"
+            "Three or more short points after a sentence that introduces them become\n"
+            "a bulleted list, and a long dictation gets a new paragraph where you move\n"
+            "on to another subject.\n\n"
+            "Your words are typed as you said them, only laid out: the AI never rewrites\n"
+            "them. Not in terminals, code editors or Type at pause.\n\n"
+            "Uses the same AI as self-corrections (one shared {size} download),\n"
+            "on this computer.").format(size=ai_model(self.config).download_size_text))
+        setting(grid, 0, check, tr(
+            "Count your points (\u201cfirst, \u2026 second, \u2026\u201d) and they're typed "
+            "as a list; long dictations get paragraphs."))
 
     def _open_apps(self, grid):
         """Voice commands for apps, windows and keys (commands/voice_actions.py).

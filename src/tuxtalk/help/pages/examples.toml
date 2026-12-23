@@ -10,7 +10,9 @@
 #            as the test turns it on (field names of settings_schema.Settings)
 #   lang     "de" for German voice commands; app "terminal" for a terminal
 #   ai       "correction" or "tone": the AI's answer varies, so Help says
-#            "something like" and the test checks only that it's recognised
+#            "something like" and the test checks only that it's recognised;
+#            "lists": laid out as the AI finds a list in every sentence but
+#            the first, which has to come out as written
 
 [[example]]
 group = "basics"
@@ -120,6 +122,12 @@ say = "meet at three, no wait, four"
 get = "Meet at four."
 when = "Fix self-corrections with AI on"
 ai = "correction"
+
+[[example]]
+group = "lists"
+say = "things for tomorrow. first, call the inspector. second, order the plywood"
+get = "Things for tomorrow:\n1. Call the inspector.\n2. Order the plywood."
+ai = "lists"
 
 [[example]]
 group = "tone"

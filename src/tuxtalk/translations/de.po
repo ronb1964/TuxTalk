@@ -5162,6 +5162,47 @@ msgid "Download the AI for voice editing?"
 msgstr "Die KI für das Bearbeiten per Stimme herunterladen?"
 
 #: prefs/labs.py
+msgid "Lists and paragraphs"
+msgstr "Listen und Absätze"
+
+#: prefs/labs.py
+msgid "Download the AI for lists and paragraphs?"
+msgstr "Die KI für Listen und Absätze herunterladen?"
+
+#: prefs/labs.py
+#, python-brace-format
+msgid ""
+"Count your points and they're typed as a numbered list:\n"
+"“Things for tomorrow. First, call the inspector.\n"
+"Second, order the plywood.”\n"
+"Three or more short points after a sentence that introduces them become\n"
+"a bulleted list, and a long dictation gets a new paragraph where you move\n"
+"on to another subject.\n"
+"\n"
+"Your words are typed as you said them, only laid out: the AI never rewrites\n"
+"them. Not in terminals, code editors or Type at pause.\n"
+"\n"
+"Uses the same AI as self-corrections (one shared {size} download),\n"
+"on this computer."
+msgstr ""
+"Zählen Sie Ihre Punkte auf, und sie werden als nummerierte Liste geschrieben:\n"
+"„Für morgen. Erstens, den Prüfer anrufen.\n"
+"Zweitens, das Sperrholz bestellen.“\n"
+"Drei oder mehr kurze Punkte nach einem Satz, der sie einleitet, werden zu einer\n"
+"Aufzählung, und ein langes Diktat bekommt einen neuen Absatz, wo Sie zu einem\n"
+"anderen Thema wechseln.\n"
+"\n"
+"Ihre Wörter werden geschrieben, wie Sie sie gesagt haben, nur gegliedert: Die KI\n"
+"schreibt sie nie um. Nicht in Terminals, Code-Editoren oder mit Bei Pause schreiben.\n"
+"\n"
+"Nutzt dieselbe KI wie die Selbstkorrekturen (ein gemeinsamer Download von {size}),\n"
+"auf diesem Computer."
+
+#: prefs/labs.py
+msgid "Count your points (“first, … second, …”) and they're typed as a list; long dictations get paragraphs."
+msgstr "Zählen Sie Ihre Punkte auf („erstens, … zweitens, …“), und sie werden als Liste geschrieben; lange Diktate bekommen Absätze."
+
+#: prefs/labs.py
 #, python-brace-format
 msgid ""
 "Select some text in any app, hold Shift+{key} (Shift first, then your hold key;\n"

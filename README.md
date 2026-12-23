@@ -145,7 +145,7 @@ You can copy the text or save it as a text file, or as subtitles for the video. 
 
 ### Try what's coming next
 
-TuxTalk Labs has its own tab in Preferences, Labs. It's for features that work but aren't finished, like Live text (a box that shows what you've said while you're still talking) or Type at pause (each phrase typed when you pause), one or the other, voice editing ("edit that, make it shorter") and running your apps, windows and mouse by voice. They're off until you turn them on, and there's a link right there to tell me how they're working for you.
+TuxTalk Labs has its own tab in Preferences, Labs. It's for features that work but aren't finished, like Live text (a box that shows what you've said while you're still talking) or Type at pause (each phrase typed when you pause), one or the other, voice editing ("edit that, make it shorter"), lists and paragraphs, and running your apps, windows and mouse by voice. They're off until you turn them on, and there's a link right there to tell me how they're working for you.
 
 </td>
 </tr>
@@ -334,7 +334,7 @@ enough interest and I'll make it happen.
 | **Permissions** | First run asks for your admin password once, to set up the hotkey helper and let TuxTalk type into other apps. No restart needed (without systemd it uses the `input` group, and then it does) |
 | **Audio** | Working microphone |
 | **GPU (optional)** | Any NVIDIA, AMD or Intel graphics chip (Vulkan), or CUDA on NVIDIA |
-| **Memory for the AI (optional)** | About 3 GB while it's on, for self-corrections and voice editing (1.5 GB with the smaller model TuxTalk picks on a computer with less than 12 GB) |
+| **Memory for the AI (optional)** | About 3 GB while it's on, for self-corrections, voice editing and lists and paragraphs (1.5 GB with the smaller model TuxTalk picks on a computer with less than 12 GB) |
 
 ### Uninstalling
 
@@ -454,6 +454,7 @@ Want your own shortcut, or a script? Run `tuxtalk --toggle` (or `--start`, `--st
 - **Fits the sentence at the cursor.** Dictating into the middle of a sentence carries it on, with no capital (except a name's, or a German noun's) and the right spaces, where the app says what's around the cursor: GTK apps (on GNOME with the TuxTalk extension), KDE apps, Firefox, Chrome and apps built on Chrome once you let TuxTalk turn on the desktop's accessibility.
 - **Plain text in terminals.** No capital at the start and no period at the end when you dictate a command.
 - **Voice editing (Labs).** Select text, hold Shift+F8 and say how to change it. Tone and rewrites go to the AI, while caps, lists, commas and removing a word are done exactly in code. Bold, italics and underline work in LibreOffice and other word processors. Or end a dictation with "make that formal" (or friendlier, casual, polite, professional) and it's typed already rewritten, never sent by itself.
+- **Lists and paragraphs (Labs).** Count your points ("first, ... second, ...") and they're typed as a numbered list. Three or more short points after a sentence that introduces them get bullets, and a long dictation gets paragraphs where you change subject. The AI only says where they go, so every word is typed the way you said it.
 - **Select and move by voice (Labs).** Say "select the last sentence" or "go to the end" on its own and TuxTalk does it instead of typing it.
 - **Open apps by voice (Labs).** "open Firefox", "open the browser", "open email". If it's already open it comes to the front, except on COSMIC, and on GNOME without TuxTalk's extension, where it starts again. A script of your own opens too once it has a menu entry (Help → Writing says how).
 - **Windows, tabs and pages by voice (Labs).** "snap left", "switch to Firefox", "close window", "new tab", "go back a page", "scroll down 5", "go to youtube.com" or "web search cheap tires". On Hyprland and Sway there's no minimizing, snapping or show desktop, and "maximize window" is full screen on Sway; COSMIC can't do the window commands yet and says so.

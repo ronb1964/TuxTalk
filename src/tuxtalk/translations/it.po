@@ -5156,6 +5156,47 @@ msgid "Download the AI for voice editing?"
 msgstr "Scaricare l'IA per la modifica a voce?"
 
 #: prefs/labs.py
+msgid "Lists and paragraphs"
+msgstr "Elenchi e paragrafi"
+
+#: prefs/labs.py
+msgid "Download the AI for lists and paragraphs?"
+msgstr "Scaricare l'IA per elenchi e paragrafi?"
+
+#: prefs/labs.py
+#, python-brace-format
+msgid ""
+"Count your points and they're typed as a numbered list:\n"
+"“Things for tomorrow. First, call the inspector.\n"
+"Second, order the plywood.”\n"
+"Three or more short points after a sentence that introduces them become\n"
+"a bulleted list, and a long dictation gets a new paragraph where you move\n"
+"on to another subject.\n"
+"\n"
+"Your words are typed as you said them, only laid out: the AI never rewrites\n"
+"them. Not in terminals, code editors or Type at pause.\n"
+"\n"
+"Uses the same AI as self-corrections (one shared {size} download),\n"
+"on this computer."
+msgstr ""
+"Conta i tuoi punti e vengono scritti come elenco numerato:\n"
+"«Per domani. Primo, chiamare l'ispettore.\n"
+"Secondo, ordinare il compensato.»\n"
+"Tre o più punti brevi dopo una frase che li introduce diventano un elenco\n"
+"puntato, e una dettatura lunga riceve un nuovo paragrafo dove passi a un altro\n"
+"argomento.\n"
+"\n"
+"Le tue parole vengono scritte come le hai dette, solo impaginate: l'IA non le\n"
+"riscrive mai. Non nei terminali, negli editor di codice né con Scrivi a ogni pausa.\n"
+"\n"
+"Usa la stessa IA dei ripensamenti (un unico download condiviso di {size}),\n"
+"su questo computer."
+
+#: prefs/labs.py
+msgid "Count your points (“first, … second, …”) and they're typed as a list; long dictations get paragraphs."
+msgstr "Conta i tuoi punti («primo, … secondo, …») e vengono scritti come elenco; le dettature lunghe vengono divise in paragrafi."
+
+#: prefs/labs.py
 #, python-brace-format
 msgid ""
 "Select some text in any app, hold Shift+{key} (Shift first, then your hold key;\n"

@@ -5160,6 +5160,48 @@ msgid "Download the AI for voice editing?"
 msgstr "Télécharger l'IA pour la modification à la voix ?"
 
 #: prefs/labs.py
+msgid "Lists and paragraphs"
+msgstr "Listes et paragraphes"
+
+#: prefs/labs.py
+msgid "Download the AI for lists and paragraphs?"
+msgstr "Télécharger l'IA pour les listes et paragraphes ?"
+
+#: prefs/labs.py
+#, python-brace-format
+msgid ""
+"Count your points and they're typed as a numbered list:\n"
+"“Things for tomorrow. First, call the inspector.\n"
+"Second, order the plywood.”\n"
+"Three or more short points after a sentence that introduces them become\n"
+"a bulleted list, and a long dictation gets a new paragraph where you move\n"
+"on to another subject.\n"
+"\n"
+"Your words are typed as you said them, only laid out: the AI never rewrites\n"
+"them. Not in terminals, code editors or Type at pause.\n"
+"\n"
+"Uses the same AI as self-corrections (one shared {size} download),\n"
+"on this computer."
+msgstr ""
+"Comptez vos points et ils sont écrits en liste numérotée :\n"
+"« Pour demain. Premièrement, appeler l'inspecteur.\n"
+"Deuxièmement, commander le contreplaqué. »\n"
+"Trois points courts ou plus après une phrase qui les annonce deviennent une\n"
+"liste à puces, et une longue dictée reçoit un nouveau paragraphe là où vous\n"
+"passez à un autre sujet.\n"
+"\n"
+"Vos mots sont écrits comme vous les avez dits, seulement mis en forme : l'IA ne\n"
+"les réécrit jamais. Pas dans les terminaux, les éditeurs de code ni avec Écrire à\n"
+"chaque pause.\n"
+"\n"
+"Utilise la même IA que les reprises (un seul téléchargement partagé de {size}),\n"
+"sur cet ordinateur."
+
+#: prefs/labs.py
+msgid "Count your points (“first, … second, …”) and they're typed as a list; long dictations get paragraphs."
+msgstr "Comptez vos points (« premièrement, … deuxièmement, … ») et ils sont écrits en liste ; les longues dictées reçoivent des paragraphes."
+
+#: prefs/labs.py
 #, python-brace-format
 msgid ""
 "Select some text in any app, hold Shift+{key} (Shift first, then your hold key;\n"

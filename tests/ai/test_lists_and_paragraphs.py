@@ -105,3 +105,12 @@ def test_turned_on_alone_it_starts_the_ai(monkeypatch):
     live.apply(Settings(lists_and_paragraphs=True))
     assert live.lists_and_paragraphs and live.ai_engine.started
 
+
+def test_the_labs_tab_turns_it_on(prefs_window, monkeypatch):
+    from gtk_text import on_tab
+    monkeypatch.setattr(ai_download, "is_installed", lambda setting=None: True)
+    window = prefs_window()
+    switch = window.ai.checks["lists_and_paragraphs"]
+    assert switch in on_tab(window, "Labs")
+    switch.set_active(True)
+    assert window.config["lists_and_paragraphs"] is True
