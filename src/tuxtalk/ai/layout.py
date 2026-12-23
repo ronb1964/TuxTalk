@@ -77,10 +77,11 @@ _RE_ORDINAL_START = re.compile(rf"(?i)(?:and\s+)?(?:{_EN_ORDINAL}|{_DIGIT_ORDINA
 # Counting words that are only an ordinal, with nothing after it that says
 # it counts (a comma, "-ly", "of all"): "First call Pat" may count or
 # describe ("First trimester screening"). And an ordinal with "step", "point"
-# or "thing" and no comma, which may be the step of a stair (_drops_safely).
+# or "thing", which may be a stair's step ("First step needs a railing") as
+# well as one to take (_may_describe).
 _ORDINAL_WORD = rf"(?i)(?:and\s+)?(?:{'|'.join(_EN_ORDINALS)}|{_DIGIT_ORDINAL})"
 _RE_BARE = re.compile(rf"{_ORDINAL_WORD}\s*")
-_RE_STEP = re.compile(rf"{_ORDINAL_WORD}\s+(?:thing|point|step)\s*")
+_RE_STEP = re.compile(rf"{_ORDINAL_WORD}\s+(?:thing|point|step)(?P<comma>\s*,)?\s*")
 # What a point a bare ordinal counts may start with ("First I call Pat",
 # "First the kitchen"), and what follows its verb ("first call the
 # inspector", "third pick up the van"): _counts.
@@ -88,10 +89,6 @@ _LEADS = {"i", "we", "you", "they", "he", "she", "it", "the", "a", "an", "my", "
           "his", "her", "their", "this", "that", "these", "those", "some"}
 _OBJECTS = _LEADS - {"i", "we", "they", "he", "she"} | {"them", "him", "me", "us", "up", "out",
                                                        "off", "down", "back", "away"}
-# After an ordinal's "step", "point" or "thing", words that say it's the
-# subject or described: "First step is broken", "First point of contact".
-_GOES_ON = {"is", "was", "are", "were", "will", "would", "has", "had", "of", "in", "on", "at",
-            "for", "with", "from"}
 _OTHER = "|".join(sorted(_VALUES, key=len, reverse=True))
 # A point's counting words where a part starts: "And third,", "Second thing",
 # "Number two", "Step 3", "One:", "Then". Group "valued" holds a word with a
@@ -386,19 +383,27 @@ def _drops_safely(points, openers) -> bool:
     its *points* opens with. With a comma after them, or a word that says
     so ("Firstly"), they count. A bare ordinal (_RE_BARE) counts where the
     words after it say so (_counts) and no two of those start alike
-    ("First call the inspector. Second call the plumber." may be calls), and
-    "step" or "thing" after one where a verb and its object follow
-    (_instructs). Else, or where another point's ordinal describes ("Third
-    place Bob"), it may too ("First trimester screening", "First step
-    cracked", "First thing I noticed"): every word is kept, under bullets."""
+    ("First call the inspector. Second call the plumber." may be calls).
+    Else, or where another point's ordinal describes ("Third place Bob"), it
+    may too ("First trimester screening"), and so may "step" and the like
+    after one (_may_describe): every word is kept, under bullets."""
     opened = [(point, opener) for point, opener in zip(points, openers, strict=True) if opener]
+    if any(_may_describe(point, opener) for point, opener in opened):
+        return False
     bare = [_two_words(p[o.end():]) for p, o in opened if _RE_BARE.fullmatch(o.group(0))]
-    steps = [_two_words(p[o.end():]) for p, o in opened if _RE_STEP.fullmatch(o.group(0))]
     starts = [words[0] for words in bare if words and words[0] not in _LEADS]
     # Said with commas, "First, ... Second, ... Third party insurance." counts.
-    return (all(map(_counts, bare)) and all(map(_instructs, steps))
-            and len(set(starts)) == len(starts)
-            and not ((bare or steps) and _one_describes(points, openers)))
+    return (all(map(_counts, bare)) and len(set(starts)) == len(starts)
+            and not (bare and _one_describes(points, openers)))
+
+
+def _may_describe(point: str, opener) -> bool:
+    """Whether *point*'s "First step", "Second thing" or the like (*opener*,
+    _RE_STEP) may be a stair's step or a thing noticed, not one to take:
+    said with no comma ("First step needs a railing", "First thing I
+    noticed"), or with one and a single word after ("First step, cracked")."""
+    step = _RE_STEP.fullmatch(opener.group(0))
+    return bool(step) and not (step.group("comma") and len(_two_words(point[opener.end():])) > 1)
 
 
 def _one_describes(points, openers) -> bool:
@@ -418,13 +423,6 @@ def _counts(words: list[str]) -> bool:
     counts: they start with who or what it's about, or a verb's object
     follows the first word (_LEADS, _OBJECTS)."""
     return bool(words) and (words[0] in _LEADS or len(words) > 1 and words[1] in _OBJECTS)
-
-
-def _instructs(words: list[str]) -> bool:
-    """Whether a point's first two *words* after "First step" or the like
-    are a verb and what it acts on ("open the settings"), not what the step
-    is or does ("is broken", "needs paint", "of contact", "I noticed")."""
-    return len(words) > 1 and words[1] in _OBJECTS and words[0] not in _GOES_ON
 
 
 def _introducing(text: str) -> str:
