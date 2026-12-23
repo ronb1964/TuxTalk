@@ -17,7 +17,8 @@ from tuxtalk.help.dialog import show_help_dialog
 from tuxtalk.i18n import ntr, tr
 from tuxtalk.prefs.tab import description
 
-# A setting gone to is lit a moment (prefs_style.css's .prefs-found).
+# A setting gone to is lit until the next click, key or scroll
+# (prefs_style.css's .prefs-found).
 _FOUND_CLASS = "prefs-found"
 # After the folds' slide-down (and their own scroll to show what they hold),
 # so the scroll to the setting is the last one. It goes near the top, the
@@ -126,16 +127,16 @@ def _results_page(found, query, on_pick):
     return scroll, buttons
 
 
-def _go_to(notebook, setting, box):
+def _go_to(notebook, setting, pane):
     """Show *setting*: its tab, its folds opened, scrolled into view once
     they've slid open, the keyboard on it (or on the tickbox that turns it
-    on, while it's greyed out, else in the search *box*) and it lit."""
+    on, while it's greyed out, else in the search *pane*'s box) and it lit."""
     notebook.set_current_page(setting.page)
     opening = [fold for fold in setting.folds if not fold.is_open()]
     for fold in opening:
         fold.set_open(True)
-    (_keyboard_target(setting.control) or box).grab_focus()
-    search_pane.keep_lit(setting.lit, _FOUND_CLASS)
+    (_keyboard_target(setting.control) or pane.box).grab_focus()
+    pane.light(setting.lit)
     page = notebook.get_nth_page(setting.page)
 
     def scroll():
@@ -158,6 +159,6 @@ def search_box(window, notebook):
     pane = search_pane.SearchPane(window, notebook,
                                   tr("Search settings, like “microphone” or “numbers”"),
                                   tr("Search Preferences"), find=find, results_page=_results_page,
-                                  count_line=count_line,
-                                  go_to=lambda setting: _go_to(notebook, setting, pane.box))
+                                  count_line=count_line, found_class=_FOUND_CLASS,
+                                  go_to=lambda setting: _go_to(notebook, setting, pane))
     return pane

@@ -493,7 +493,9 @@ class PreferencesWindow:
 
     def _on_capture_scroll(self, controller, dx, dy, scrolled):
         """Scroll the page by the wheel's movement, and keep it from the
-        widget under the pointer."""
+        widget under the pointer. Kept from the search pane's watch too, so
+        it's told here: a scroll takes a search's light off."""
+        self.search.unlight()
         vadj = scrolled.get_vadjustment()
         if vadj is not None:
             step = vadj.get_step_increment() or 40

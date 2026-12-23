@@ -22,30 +22,6 @@ NOTHING_FOUND_TIP = tr("Try a shorter word, or another name for it.")
 _TAKES_TYPING = (Gtk.Editable, Gtk.TextView, Gtk.TreeView)
 
 
-def keep_lit(widgets, css_class):
-    """Light *widgets* with *css_class* until the person next clicks, presses
-    a key or scrolls in their window, so a glance back after looking away
-    still finds what a search went to. Watching starts once the click or
-    Enter that went there is over."""
-    for widget in widgets:
-        widget.get_style_context().add_class(css_class)
-    window = widgets[0].get_toplevel()
-    handlers = []
-
-    def unlight(*_args):
-        for widget in widgets:
-            widget.get_style_context().remove_class(css_class)
-        for handler in handlers:
-            window.disconnect(handler)
-        return False    # the event goes on to where it was going
-
-    def watch():
-        handlers.extend(window.connect(signal, unlight) for signal in
-                        ("button-press-event", "key-press-event", "scroll-event"))
-        return False
-    GLib.idle_add(watch)
-
-
 def count_line(found, query, none, some):
     """The line over the results, which a screen reader hears with the box:
     "3 results for 'labs'", "1 setting for 'quotes'", or "No results for
@@ -72,14 +48,27 @@ class SearchPane:
     *count_line*(matches, query) what a screen reader hears with the box;
     *go_to*(match) shows one, called after the box is emptied.
     *on_empty_escape*(), if given, is what Esc does with the box already
-    empty (Help closes).
+    empty (Help closes). What a result went to is lit with *found_class*
+    (light).
     """
 
     def __init__(self, window, tabs, placeholder, name, *, find, results_page, count_line,
-                 go_to, on_empty_escape=None):
+                 go_to, found_class, on_empty_escape=None):
         """The box and the stack for *window*; *placeholder* is the box's
         dim hint, *name* what a screen reader calls it."""
         self.window = window
+        self._found_class = found_class
+        self._lit, self._watching, self._page_scrolls = [], False, []
+        # First of the window's key handlers, which may stop a key. A click
+        # on a button or a tab never reaches the window's button-press-event:
+        # in the capture phase, before them, a gesture sees it and claims
+        # nothing, so the click still goes where it was going.
+        window.connect("key-press-event", self._on_input)
+        window.connect("scroll-event", self._on_input)
+        self._clicks = Gtk.GestureMultiPress.new(window)
+        self._clicks.set_button(0)
+        self._clicks.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
+        self._clicks.connect("pressed", self._on_input)
         self._find, self._results_page, self._count_line = find, results_page, count_line
         self._go_to, self._on_empty_escape = go_to, on_empty_escape
         self.box = Gtk.SearchEntry(placeholder_text=placeholder)
@@ -125,6 +114,40 @@ class SearchPane:
         """Empty the box, back to the tabs, and show *match* there."""
         self.clear()
         self._go_to(match)
+
+    def light(self, widgets):
+        """Light *widgets*, what a result went to, until the person next
+        clicks, presses a key or scrolls in the window, so a glance back
+        after looking away still finds it. Watching starts once the click or
+        Enter that went there is over."""
+        self.unlight()
+        self._lit = list(widgets)
+        for widget in self._lit:
+            widget.get_style_context().add_class(self._found_class)
+        GLib.idle_add(self._watch, self._lit)
+
+    def _watch(self, lit):
+        """Watch for what takes the light off, *lit* still being lit: the
+        wheel over a page goes to the page, never to the window."""
+        if lit is self._lit:
+            for area in {area for widget in lit for area in _scrolled_around(widget)}:
+                self._page_scrolls.append((area, area.connect("scroll-event", self._on_input)))
+            self._watching = True
+        return False
+
+    def _on_input(self, *_args):
+        if self._watching:
+            self.unlight()
+        return False    # the event goes on to where it was going
+
+    def unlight(self):
+        """Take the light off what a result went to, if it's on."""
+        for widget in self._lit:
+            widget.get_style_context().remove_class(self._found_class)
+        for area, handler in self._page_scrolls:
+            if area.handler_is_connected(handler):      # not gone with a rebuilt page
+                area.disconnect(handler)
+        self._lit, self._watching, self._page_scrolls = [], False, []
 
     def _pick_first(self, _box):
         """Enter in the box goes to the first match, of what the box holds
@@ -182,3 +205,12 @@ class SearchPane:
         else:
             (buttons[at - 1] if at else self.box).grab_focus()
         return True
+
+
+def _scrolled_around(widget):
+    """The scrolled areas *widget* is in, innermost first."""
+    area = widget.get_ancestor(Gtk.ScrolledWindow)
+    while area is not None:
+        yield area
+        parent = area.get_parent()
+        area = parent.get_ancestor(Gtk.ScrolledWindow) if parent is not None else None

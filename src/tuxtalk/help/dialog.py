@@ -19,7 +19,7 @@ from tuxtalk.help import (cards, commands_cards, outline as help_outline, help_p
 from tuxtalk.help import text as help_text, tours
 from tuxtalk.ui import style as ui_style, web_links, window_fit
 from tuxtalk.i18n import tr
-from tuxtalk.help.search_pane import SearchPane, keep_lit
+from tuxtalk.help.search_pane import SearchPane
 from tuxtalk.help.text import (COMMANDS_TITLE, FEEDBACK_URL, PROBLEMS_TITLE, REPORT_BUTTON,
                                REPORT_LINK, REPORT_NOTE)
 
@@ -137,7 +137,7 @@ class _Help:
             tr("Search Help"),
             find=lambda query: help_search.search(self.entries, query),
             results_page=help_results.page, count_line=help_results.count_line,
-            go_to=self.jump, on_empty_escape=window.destroy)
+            go_to=self.jump, found_class="tt-found", on_empty_escape=window.destroy)
         self.write(sections)
 
     def write(self, sections):
@@ -162,7 +162,7 @@ class _Help:
         focus, card = self.found[(entry.tab, entry.part, entry.title)]
         number = _page_of(self.notebook, entry.tab)
         self.notebook.set_current_page(number)
-        keep_lit([card], "tt-found")
+        self.search.light([card])
         focus.grab_focus()
         # Focusing alone scrolls only as far as it must, the card at the bottom.
         cards.scroll_to(self.notebook.get_nth_page(number), card, _ABOVE_FOUND_PX, _SETTLE_MS)

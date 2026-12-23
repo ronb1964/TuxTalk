@@ -5,7 +5,7 @@ import time
 
 import pytest
 from gi.repository import Gdk, GLib, Gtk
-from gtk_keys import press, search_for, settle
+from gtk_keys import click, press, search_for, settle, wheel_down
 from gtk_text import widgets
 
 from tuxtalk import config
@@ -158,6 +158,36 @@ def test_the_card_jumped_to_is_near_the_top_and_outlined():
         _x, y = card.translate_coordinates(page, 0, 0)
         assert 0 <= y < 80
         assert card.get_style_context().has_class("tt-found")
+    finally:
+        window.destroy()
+
+
+def _jumped_to(window, text):
+    """Go to the first result for *text* on the shown Help: its card, outlined."""
+    parts = help_dialog._open_help
+    search_for(parts.search.box, text)
+    entry = parts.search.matches[0]
+    parts.search.go_to(entry)
+    settle()
+    return parts.found[(entry.tab, entry.part, entry.title)][1]
+
+
+@pytest.mark.parametrize("act", [
+    lambda parts, card: click(parts.search.box),
+    lambda parts, card: wheel_down(card),
+], ids=["a click in the search box", "the wheel over the page"])
+def test_the_outline_stays_until_a_click_or_the_wheel(act):
+    """A glance back still finds the card; a click on a control or the wheel
+    over the page, which never reach the window, take the outline off."""
+    window = help_dialog.show_help_dialog()
+    try:
+        settle()
+        card = _jumped_to(window, "live text")
+        time.sleep(0.2)
+        settle()
+        assert card.get_style_context().has_class("tt-found")
+        act(help_dialog._open_help, card)
+        assert not card.get_style_context().has_class("tt-found")
     finally:
         window.destroy()
 

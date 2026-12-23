@@ -1,6 +1,8 @@
 """Preferences' search box: a setting known by name is found whichever tab
 or fold it's in, and picking it opens its tab and folds, puts the keyboard
 on it and lights it, so it's plain what was found."""
+import time
+
 import cairo
 import gi
 import numpy as np
@@ -10,7 +12,7 @@ gi.require_version("Gdk", "3.0")
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gdk, Gtk  # noqa: E402
 
-from gtk_keys import search_for  # noqa: E402
+from gtk_keys import click, search_for, settle, wheel_down  # noqa: E402
 from gtk_text import is_shown, widgets  # noqa: E402
 from tuxtalk.prefs import search as prefs_search  # noqa: E402
 from tuxtalk.prefs.search_box import count_line  # noqa: E402
@@ -360,3 +362,22 @@ def test_the_box_and_each_result_have_a_name_a_screen_reader_says(prefs_window):
             == "Use smart quotes (“ ”), Text, Fine-tuning, Formatting")
     assert (window.search.box.get_accessible().get_description()
             == count_line(found, "smart quotes"))
+
+
+@pytest.mark.parametrize("act", [
+    lambda window, found: click(found.folds[0].button),
+    lambda window, found: wheel_down(found.control),
+], ids=["a click on a fold's button", "the wheel over the tab"])
+def test_a_setting_gone_to_stays_lit_until_a_click_or_the_wheel(prefs_window, act):
+    """A glance back still finds it. The tab's wheel goes to the page, never
+    to a dropdown under the pointer, nor to the window."""
+    window = prefs_window()
+    window.window.show_all()
+    settle()
+    found = _search(window, "smart quotes")[0]
+    window.search.buttons[0].clicked()
+    time.sleep(0.3)      # the folds slide open, and the scroll to it
+    settle()
+    assert found.control.get_style_context().has_class("prefs-found")
+    act(window, found)
+    assert not found.control.get_style_context().has_class("prefs-found")
