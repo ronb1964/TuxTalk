@@ -720,6 +720,10 @@ def _wl_copy_dictation(text) -> bool:
                 proc.wait()
 
 
+_WL_COPY_REASONS = ("failed to connect to a wayland server", "does not seem to support",
+                    "does not support", "no seat")
+
+
 def _hand_to_wl_copy(proc, text, errors):
     """Give *text* to the wl-copy process *proc*, whose stderr is the file
     *errors*, and wait until the clipboard holds it: False when it doesn't."""
@@ -736,11 +740,11 @@ def _hand_to_wl_copy(proc, text, errors):
         return False
     if proc.returncode != 0:
         errors.seek(0)
-        # One line of what it printed, read no further and without control
-        # characters: a log line ("Failed to connect to a Wayland server").
-        err = " ".join("".join(c if c.isprintable() else " " for c in
-                               errors.read(200).decode(errors="replace")).split())
-        logger.error(f"wl-copy failed (exit {proc.returncode}): {err} — "
+        # Only a reason known by its words is logged, as for wtype: the rest
+        # of what it printed may quote the dictation.
+        said = errors.read(400).decode(errors="replace").lower()
+        reason = next((known for known in _WL_COPY_REASONS if known in said), "reason unknown")
+        logger.error(f"wl-copy failed (exit {proc.returncode}): {reason} — "
                      "clipboard not set, skipping paste")
         return False
     return True
@@ -760,12 +764,14 @@ def _send_paste(text, keeping, through_shell):
     focus_away = not through_shell
     if focused_class is None and not this_thread.over_selection:
         if keeping:
-            _clipboard_keeper.before_primary(text)
+            _clipboard_keeper.before_primary()
         primary_holds_text = through_shell and clipboard.copy_in_shell(
             text, True, WL_COPY_READY_TIMEOUT_S)
         if not primary_holds_text:
             primary_holds_text = clipboard.copy_to_primary(text, WL_COPY_READY_TIMEOUT_S)
             focus_away = True
+        if keeping and primary_holds_text:
+            _clipboard_keeper.on_primary(text)
     if focus_away and desktop_detect.is_gnome():
         time.sleep(WL_COPY_FOCUS_BACK_S)
     keystroke_start = time.time()

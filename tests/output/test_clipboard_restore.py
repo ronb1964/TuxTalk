@@ -186,9 +186,10 @@ def paste_with_primary(keeper, board, primary, text):
     """A paste into an unknown window, which puts the dictation on the
     primary selection as well."""
     keeper.before_paste()
-    keeper.before_primary(text)
+    keeper.before_primary()
     board.data, board.mime = text.encode(), "text/plain;charset=utf-8"
     primary["text"] = text
+    keeper.on_primary(text)
     keeper.after_paste(text)
 
 
@@ -224,18 +225,45 @@ def test_a_newer_highlight_is_left_alone(keeper, board, primary):
     assert primary["text"] == "highlighted right after" and primary["writes"] == []
 
 
+def keeper_whose_timer(timer):
+    """A keeper whose restore runs when the test says (*timer* "runs"), or
+    whose timer can't start, so quitting runs it (restore_now)."""
+    if timer == "runs":
+        pending = []
+        k = cb.ClipboardKeeper(schedule=lambda delay, fn: pending.append(fn)
+                               or (lambda: pending.remove(fn)))
+        k.pending = pending
+        return k, lambda: run_pending(k)
+
+    def no_thread(delay, fn):
+        raise RuntimeError("can't start new thread")
+    k = cb.ClipboardKeeper(schedule=no_thread, delay=0)
+    return k, k.restore_now
+
+
 @pytest.mark.parametrize("timer", ["runs", "can't start"])
 def test_a_primary_selection_a_later_paste_left_alone_comes_back_too(board, primary, timer):
     """The first dictation went on the primary selection too, the second
     only on the clipboard (the window was known by then): the selection,
     compared with the second, was left holding the first."""
-    def no_thread(delay, fn):
-        raise RuntimeError("can't start new thread")
-    keeper = cb.ClipboardKeeper(schedule=no_thread if timer == "can't start" else None,
-                                delay=0)
+    keeper, restore = keeper_whose_timer(timer)
     paste_with_primary(keeper, board, primary, "first")
     paste(keeper, board, "second")
-    keeper.restore_now()
+    restore()
+    assert primary["text"] == "my highlighted words" and board.data == b"what I copied"
+
+
+@pytest.mark.parametrize("timer", ["runs", "can't start"])
+def test_a_primary_selection_a_later_paste_failed_to_set_comes_back_too(board, primary, timer):
+    """The second dictation's write to the primary selection failed: it
+    still held the first, which was taken for something highlighted since."""
+    keeper, restore = keeper_whose_timer(timer)
+    paste_with_primary(keeper, board, primary, "first")
+    keeper.before_paste()
+    keeper.before_primary()                 # and the write that follows fails
+    board.data, board.mime = b"second", "text/plain;charset=utf-8"
+    keeper.after_paste("second")
+    restore()
     assert primary["text"] == "my highlighted words" and board.data == b"what I copied"
 
 
@@ -285,8 +313,11 @@ def test_the_unknown_window_paste_saves_the_primary_before_setting_it(monkeypatc
         def before_paste(self):
             done.append("keeps the clipboard")
 
-        def before_primary(self, text):
+        def before_primary(self):
             done.append("keeps the primary")
+
+        def on_primary(self, text):
+            done.append("knows it's on the primary")
 
         def after_paste(self, text):
             done.append("puts them back")
@@ -303,8 +334,8 @@ def test_the_unknown_window_paste_saves_the_primary_before_setting_it(monkeypatc
     monkeypatch.setattr(cb, "copy_to_primary", lambda text, timeout: done.append("sets the primary") or True)
     monkeypatch.setattr(keyboard_output, "send_paste_keystroke", lambda cls, primary: done.append("pastes") or True)
     assert keyboard_output.paste_text("dictated words") is True
-    assert done == ["keeps the clipboard", "keeps the primary", "sets the primary", "pastes",
-                    "puts them back"]
+    assert done == ["keeps the clipboard", "keeps the primary", "sets the primary",
+                    "knows it's on the primary", "pastes", "puts them back"]
 
 
 def test_a_rewrite_pasted_over_a_selection_leaves_the_primary_selection_alone(monkeypatch):
@@ -911,15 +942,18 @@ def test_quitting_while_the_copy_is_going_back_waits_for_it(monkeypatch):
     assert finished == [("the rewrite",)]
 
 
-def test_a_failing_wl_copy_is_logged_as_one_short_line(caplog):
-    """What wl-copy printed goes in the log read no further than a line's
-    worth, without control characters that would garble a terminal."""
+@pytest.mark.parametrize("printed, logged", [
+    (b"Failed to connect to a Wayland server\n", "failed to connect to a wayland server"),
+    (b"\x1b[31mcan't write dictated words to the pipe" + b"x" * 400, "reason unknown"),
+], ids=["known", "unknown"])
+def test_a_failing_wl_copy_is_logged_by_its_reason_alone(caplog, printed, logged):
+    """What wl-copy printed went into the log, a dictated word with it
+    where it quoted one."""
     import io
     import types
-    errors = io.BytesIO(b"Failed to connect\n\x1b[31m to a Wayland server" + b"x" * 400)
     proc = types.SimpleNamespace(communicate=lambda input, timeout: None, returncode=1)
+    errors = io.BytesIO(printed)
     with caplog.at_level("ERROR"):
         assert keyboard_output._hand_to_wl_copy(proc, "dictated words", errors) is False
     (line,) = [r.getMessage() for r in caplog.records if "wl-copy failed" in r.getMessage()]
-    assert "Failed to connect [31m to a Wayland server" in line
-    assert "\x1b" not in line and "\n" not in line and line.count("x") < 200
+    assert logged in line and "dictated" not in line and "\x1b" not in line
