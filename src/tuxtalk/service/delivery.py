@@ -35,14 +35,19 @@ from tuxtalk.desktop.window_classes import KDE_EDITOR_CLASSES_LOWER, is_desktop_
 logger = setup_logger(__name__)
 
 
+def without_line_breaks(text: str) -> str:
+    """*text* with each run of line breaks a single space."""
+    # \r too: a snippet saved with Windows line endings, and a terminal
+    # without bracketed paste takes a pasted carriage return as Enter.
+    return re.sub(r"[ \t]*(?:" + re.escape(LINE_BREAK) + r"|\r\n|\r|\n)+[ \t]*", " ", text)
+
+
 def line_breaks_for(text: str, window_class) -> str:
     """*text* ready to go into *window_class*. In a terminal every line
     break becomes a space, typed or pasted: typed, Shift+Enter is Enter
     there, and pasted, a newline is text only to programs that ask for
     bracketed paste. Either way the half-dictated command would run."""
-    # \r too: a snippet saved with Windows line endings, and a terminal
-    # without bracketed paste takes a pasted carriage return as Enter.
-    joined = re.sub(r"[ \t]*(?:" + re.escape(LINE_BREAK) + r"|\r\n|\r|\n)+[ \t]*", " ", text)
+    joined = without_line_breaks(text)
     # Only with a line break to change is a window the desktop can't name
     # asked about: that goes over the accessibility bus.
     if joined == text or not focused_window.is_terminal(window_class):

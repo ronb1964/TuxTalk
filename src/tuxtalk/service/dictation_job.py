@@ -59,3 +59,4 @@ class Words(NamedTuple):
     held_mark: str | None   # the mark held back for the next phrase to decide
     held_back: str          # the word ("and") the automatic Enter was held back on, or ""
     cut_off: str            # the word ("and") they were cut off on: what's said next carries on
+    laid_out: bool = False  # line breaks put in by Lists and paragraphs (pipeline._laid_out)

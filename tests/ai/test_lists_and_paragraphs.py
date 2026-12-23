@@ -100,7 +100,7 @@ def test_in_a_terminal_code_editor_or_spreadsheet_the_words_are_typed_as_said(de
 @pytest.mark.parametrize("terminal", [True, False, None])
 def test_where_the_desktop_cant_name_the_window_nothing_is_laid_out(desktop, monkeypatch,
                                                                     terminal):
-    """GNOME without the extension and COSMIC name no window. A terminal
+    """GNOME without the extension names no window. A terminal
     may take the Shift+Enter of a line break nobody said for Enter, and run
     the line; the accessibility bus is sure only of a terminal it can see,
     and with kitty in front another app's stale answer says "not one"."""
@@ -108,6 +108,24 @@ def test_where_the_desktop_cant_name_the_window_nothing_is_laid_out(desktop, mon
     monkeypatch.setattr(focused_window, "unknown_is_terminal", lambda: terminal)
     dictate(monkeypatch, SAID)
     assert desktop["ai"].asked == []
+
+
+@pytest.mark.parametrize("app", [None, "code", "libreoffice-calc"])
+def test_a_window_changed_while_the_ai_works_gets_the_words_without_the_layout(
+        desktop, monkeypatch, app):
+    """The layout was made for a browser; by the time the AI answers, a
+    window that can't be named (a terminal the bus can't see, answering
+    "not one"), a code editor or a spreadsheet has the keys."""
+    monkeypatch.setattr(focused_window, "unknown_is_terminal", lambda: False)
+    answer = desktop["ai"].layout_labels
+
+    def switch_while_working(pieces):
+        desktop["class"] = app
+        return answer(pieces)
+
+    monkeypatch.setattr(desktop["ai"], "layout_labels", switch_while_working)
+    dictate(monkeypatch, SAID)
+    assert typed(desktop) == "Things for tomorrow: 1. Call the inspector. 2. Order the plywood. "
 
 
 def test_a_dictation_with_a_quoted_snippet_is_typed_as_written(desktop, monkeypatch):

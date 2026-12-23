@@ -733,7 +733,7 @@ def _laid_out(words: Words, job: Job) -> Words:
     if dictation_text.marks_language(live, job.heard) == "fr":
         result = french_typography(result)  # the colon before a list
     logger.info("Lists and paragraphs laid out")
-    return words._replace(text=result)
+    return words._replace(text=result, laid_out=True)
 
 
 def _line_breaks_fit() -> bool:
@@ -864,6 +864,11 @@ def _deliver(words: Words, audio_f32, job: Job) -> str:
     lands in the wrong window or fails outright."""
     send_countdown.type_owed_space(before=words.text)
     text = words.text
+    if words.laid_out and not _line_breaks_fit():
+        # The window changed while the AI worked, to one a break nobody
+        # said may not go into.
+        logger.info("Lists and paragraphs: the window changed, typed without the layout")
+        text = delivery.without_line_breaks(text)
     chunked = job.chunk_role is not None
     said_before = last_dictation.remember_said(text, chunked, job.message, words.taken_back)
     try:
