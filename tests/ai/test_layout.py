@@ -110,6 +110,9 @@ AGENDA = "Agenda. First, budget. Second, schedule. "
 @pytest.mark.parametrize("after, labels", [
     # A number may be how many, or a decimal.
     ("Three, not two, need new hinges.", [SAME]),
+    # A step may be described.
+    ("Third step, the one on the right, broke.", [SAME]),
+    ("Third step, worn down, needs replacing.", [SAME]),
     ("Number 3.5 is the room next door.", [SAME]),
     ("Three. That's how many days we have.", [SAME, SAME]),
     # A new paragraph the AI started stays one.
@@ -118,6 +121,18 @@ AGENDA = "Agenda. First, budget. Second, schedule. "
 def test_a_sentence_after_a_list_that_doesnt_count_on_stays_after_it(after, labels):
     assert typed(AGENDA + after, [SAME, ITEM, ITEM] + labels) == (
         f"Agenda:\n1. Budget.\n2. Schedule.\n\n{after}")
+
+
+def test_a_number_set_against_another_keeps_it_though_the_ai_called_it_a_point():
+    said = AGENDA + "Three, not two, need new hinges."
+    assert _words(typed(said, [SAME, ITEM, ITEM, ITEM])) == _words(said)
+
+
+def test_a_part_before_a_list_starting_at_two_joins_it_only_where_it_plainly_counts():
+    """"One, not two" is how many, and the AI started a paragraph there:
+    it isn't made the list's first point, nor loses its "One"."""
+    said = "Jobs. One, not two, needs sanding. Second, prime them. Third, paint them."
+    assert _words(typed(said, [SAME, NEW, ITEM, ITEM])) == _words(said)
 
 
 def test_text_after_a_list_starts_a_new_paragraph():
@@ -232,6 +247,8 @@ def test_three_long_parts_are_asked_about_for_a_paragraph():
     "the top, is new.",
     "Stairs. First step, against the wall, is loose. Second step, opposite the door, is bent. "
     "Third step, by the rail, is fine.",
+    "Stairs. First step, the top one, broke. Second step, the middle one, will hold. "
+    "Third step, the bottom one, cracked.",
     "Lineup. Number one is Pat. Number two is Sue. Number three is Lee.",
     "Symptoms. First thing I noticed was pain. Second thing I noticed was swelling. "
     "Third thing she mentioned was nausea.",

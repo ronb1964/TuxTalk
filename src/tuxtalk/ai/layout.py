@@ -93,9 +93,12 @@ _PARTICLES = {"up", "out", "off", "down", "back", "away"}
 _PLACES = {"on", "in", "at", "by", "near", "under", "over", "behind", "beside", "above",
            "below", "inside", "outside", "along", "across", "around", "between", "next",
            "from", "with", "without", "of", "to", "for"}
-# Words between commas and then what the point is: "First step, the one by
-# the door, is cracked" describes the step.
-_ASIDE_THEN_WHAT = re.compile(r"(?i)[^,.;:]+,\s*(?:is|are|was|were|has|had|looks|seems|needs)\b")
+# Words between commas and then more: "First step, the one by the door, is
+# cracked" (or "broke") describes the step.
+_ASIDE_THEN_MORE = re.compile(r"[^,.;:]+,\s*\w")
+# A point's first word after its number that says the number is part of
+# what it says: "Three, not two, need new hinges".
+_CONTRASTS = {"not", "or", "nor"}
 _OTHER = "|".join(sorted(_VALUES, key=len, reverse=True))
 # A point's counting words where a part starts: "And third,", "Second thing",
 # "Number two", "Step 3", "One:", "Then". Group "valued" holds a word with a
@@ -333,26 +336,36 @@ def _run_end(pieces, labels, i) -> int:
 
 
 def _counted_next(pieces, k) -> bool:
-    """Whether part *k* is counted one more than the part before it by an
-    ordinal with a mark and words after it ("Fourth, questions."), not a
-    number, which may be how many ("Three, not two, need hinges")."""
-    piece = pieces[k].lstrip()
-    opener, before = _opener(piece), _number_of(pieces[k - 1])
-    return (before is not None and opener is not None and bool(_RE_ORDINAL_START.match(piece))
-            and opener.group(0).rstrip()[-1:] in ",.:;" and not _only_counting(piece)
-            and _value(opener) == before + 1)
+    """Whether part *k* is counted one more than the part before it
+    (_counts_as)."""
+    before = _number_of(pieces[k - 1])
+    return before is not None and _counts_as(pieces[k], before + 1)
+
+
+def _counts_as(piece: str, value: int) -> bool:
+    """Whether *piece* is plainly point *value* of a list the AI left it out
+    of: an ordinal alone with a mark and words after it ("Fourth,
+    questions."), not a number, which may be how many ("Three, not two, need
+    hinges"), nor one with a noun, which may describe ("Third step, the one
+    on the right, broke")."""
+    piece = piece.lstrip()
+    opener = _opener(piece)
+    return (opener is not None and bool(_RE_ORDINAL_START.match(piece))
+            and not opener.group("noun") and opener.group(0).rstrip()[-1:] in ",.:;"
+            and not _only_counting(piece) and _value(opener) == value)
 
 
 def _run_start(pieces, labels, i, end) -> int:
     """Where the run of items *i* to *end* starts as a list, with *labels*
-    set to match: items before its one are text, and a part counted one just
-    before a run that starts at two is its first item."""
+    set to match: items before its one are text, and a part the AI left in
+    its paragraph just before a run that starts at two is its first item
+    where it plainly is (_counts_as)."""
     values = [_number_of(p) for p in pieces[i:end]]
     if 1 in values:
         first = values.index(1)
         labels[i:i + first] = [SAME] * first
         return i + first
-    if values[0] == 2 and i > 0 and _number_of(pieces[i - 1]) == 1:
+    if values[0] == 2 and i > 0 and labels[i - 1] == SAME and _counts_as(pieces[i - 1], 1):
         labels[i - 1] = ITEM
         return i - 1
     return i
@@ -416,9 +429,11 @@ def _drops_safely(points, openers) -> bool:
     ("First call the inspector. Second call the plumber." may be calls).
     Else, or where another point's ordinal describes ("Third place Bob"), it
     may too ("First trimester screening"), and so may "step" and the like
-    (_may_describe): every word is kept, under bullets."""
+    (_may_describe), and a number set against another ("Three, not two"):
+    every word is kept, under bullets."""
     opened = [(point, opener) for point, opener in zip(points, openers, strict=True) if opener]
-    if any(_may_describe(point, opener) for point, opener in opened):
+    if any(_may_describe(point, opener) or _set_against(point[opener.end():])
+           for point, opener in opened):
         return False
     bare = [_first_words(p[o.end():]) for p, o in opened if _RE_BARE.fullmatch(o.group(0))]
     starts = [words[0] for words in bare if words and words[0] not in _LEADS]
@@ -433,9 +448,10 @@ def _may_describe(point: str, opener) -> bool:
     one" ("First step is broken", "Step one is cracked", "First point,
     bent"), unless a mark follows it and then an instruction, a verb and its
     object or who it's about (_counts), not a place ("First point, on the
-    left, is damaged") nor an aside before what it is (_ASIDE_THEN_WHAT);
-    "number one" only without a mark ("Number one is Pat"), as with one it
-    counts whatever follows ("Number two, next week")."""
+    left, is damaged") nor words about it between commas ("First step, the
+    top one, broke": _ASIDE_THEN_MORE); "number one" only without a mark
+    ("Number one is Pat"), as with one it counts whatever follows ("Number
+    two, next week")."""
     noun = (opener.group("noun") or opener.group("label") or "").casefold()
     marked = opener.group(0).rstrip()[-1:] in ",.:;"
     if noun in ("", "number"):
@@ -443,7 +459,14 @@ def _may_describe(point: str, opener) -> bool:
     rest = point[opener.end():]
     words = _first_words(rest)
     return not (marked and _counts(words) and words[0] not in _PLACES
-                and not _ASIDE_THEN_WHAT.match(rest))
+                and not (words[0] in _LEADS and _ASIDE_THEN_MORE.match(rest)))
+
+
+def _set_against(rest: str) -> bool:
+    """Whether *rest*, a point after its counting words, sets them against
+    another number ("not two, need new hinges"): they're part of it."""
+    words = _first_words(rest)
+    return bool(words) and words[0] in _CONTRASTS
 
 
 def _one_describes(points, openers) -> bool:
