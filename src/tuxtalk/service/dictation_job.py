@@ -48,6 +48,18 @@ class Job(NamedTuple):
     heard: frozenset[str] = frozenset()
 
 
+class AsSaid(NamedTuple):
+    """A laid-out dictation's words as said (pipeline._laid_out), typed
+    instead when the window that has the keys by then doesn't take the
+    layout (pipeline._deliver): *fitted* to the cursor as the layout was,
+    for the window the layout was made for (*made_for*, a look), and *text*
+    as they are, for any other, where the text read around the cursor
+    isn't the dictation's."""
+    text: str
+    fitted: str
+    made_for: tuple
+
+
 class Words(NamedTuple):
     """A dictation's words shaped for typing, and what goes with them."""
     text: str
@@ -59,8 +71,4 @@ class Words(NamedTuple):
     held_mark: str | None   # the mark held back for the next phrase to decide
     held_back: str          # the word ("and") the automatic Enter was held back on, or ""
     cut_off: str            # the word ("and") they were cut off on: what's said next carries on
-    # The words before Lists and paragraphs laid them out (pipeline._laid_out),
-    # typed instead when the window that has the keys by then doesn't take the
-    # layout (pipeline._deliver): another than the one the cursor was read in,
-    # so they aren't fitted to it.
-    unlaid: str = ""
+    unlaid: AsSaid | None = None    # the words before Lists and paragraphs laid them out

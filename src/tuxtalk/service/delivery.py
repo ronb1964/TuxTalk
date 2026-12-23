@@ -74,15 +74,34 @@ def layout_fits(wm_class) -> bool:
             and focused_window.in_terminal_panel(wm_class) is False)
 
 
-def refuse_unfit_layout() -> None:
-    """GaveUp("layout") when the window that has the focus now doesn't take a
-    layout's line breaks (layout_fits): checked right before each line, line
-    break and paste key of one (keyboard_output.only_where), after the
-    clipboard is ready, as wl-copy can hand the focus from the desktop back
-    to a terminal."""
-    if not layout_fits(focused_window.window_class()):
-        logger.info("Lists and paragraphs: not for the window that has the focus now")
-        raise virtual_keyboard.GaveUp("layout")
+# How long the tray may take to answer the check before each part of a
+# laid-out dictation (_layout_check) before it's asked once more: it answers
+# from a cache in a millisecond, and a long list has a check a line and a break.
+_LAYOUT_LOOK_S = 0.15
+
+
+def _layout_check():
+    """The check right before each line, line break and paste key of a
+    laid-out dictation (keyboard_output.only_where), after the clipboard is
+    ready, as wl-copy can hand the focus from the desktop back to a
+    terminal: GaveUp("layout") where the window that has the keys doesn't
+    take its line breaks (layout_fits), and GaveUp("moved") once a part
+    went in and another window is known to have the focus, so the rest of a
+    list doesn't go into another app (focused_window.claim_into)."""
+    first = None
+
+    def check():
+        nonlocal first
+        now = focused_window.look(_LAYOUT_LOOK_S)
+        if now[0] is None:      # a busy tray, asked for as long as it may take
+            now = focused_window.look()
+        if first is not None:
+            focused_window.claim_into(first, now)
+        if not layout_fits(now[0]):
+            logger.info("Lists and paragraphs: not for the window that has the focus now")
+            raise virtual_keyboard.GaveUp("layout")
+        first = first or now
+    return check
 
 
 def determine_injection_method(injection_mode: str) -> tuple[str, str]:
@@ -137,8 +156,8 @@ def inject_text(text: str, injection_mode: str, one_block: bool = False, into=No
     (recording_state.Message) are added to it, with where they went, for an
     automatic Enter or a key said after them (_note_where_it_went).
     *laid_out*: Lists and paragraphs laid *text* out, so its keys go only
-    where its line breaks fit (refuse_unfit_layout); "layout" when they
-    don't by the first, and nothing went in.
+    where its line breaks fit, and all into one window (_layout_check);
+    "layout" when they don't by the first, and nothing went in.
     """
     before = focused_window.destination()
     if message is not None and before.password:
@@ -151,7 +170,7 @@ def inject_text(text: str, injection_mode: str, one_block: bool = False, into=No
         # after the waits for the paste (wl-copy) or a dictation key held
         # (keyboard_output.send_keys), and so is the password field.
         with (keyboard_output.delivering(into),
-              keyboard_output.only_where(refuse_unfit_layout if laid_out else None)):
+              keyboard_output.only_where(_layout_check() if laid_out else None)):
             if into is not None:
                 focused_window.claim_into(into, before)
             outcome = deliver_text(text, injection_mode, one_block, where=before)
@@ -408,17 +427,18 @@ def _delivery_stopped(stop, typed_some: bool) -> str:
     the app, which typing again would double; or GaveUp: a Right Ctrl or
     Right Alt dictation key stayed down, the window changed while typing
     waited (modifier_hotkeys, claim_into), Esc (refuse_cancelled), or a
-    layout's line breaks don't fit the window (refuse_unfit_layout).
-    Typing another way (wtype, the clipboard) would do what the wait
-    prevents. *typed_some*: earlier lines went in first. Esc or a layout
-    before the first key leaves the app, and what undo knows of it, as it
-    was."""
-    if stop.reason in ("cancelled", "layout") and not typed_some:
+    layout's line breaks don't fit the window (_layout_check). Typing
+    another way (wtype, the clipboard) would do what the wait prevents.
+    *typed_some*: the virtual keyboard sent earlier lines (the portal's
+    aren't counted: it raises StoppedPartway). Esc or a layout before the
+    first key leaves the app, and what undo knows of it, as it was."""
+    untyped = isinstance(stop, virtual_keyboard.GaveUp) and not typed_some
+    if stop.reason in ("cancelled", "layout") and untyped:
         return stop.reason          # logged where it gave up
     forget_typed()
     if stop.reason == "password_field":
         return "password_field"     # logged where it gave up
-    if isinstance(stop, virtual_keyboard.GaveUp) and not typed_some:
+    if untyped:
         return stop.reason          # logged where it gave up
     if stop.reason:
         logger.warning(f"Typing stopped partway through the dictation ({stop.reason})")

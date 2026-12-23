@@ -37,6 +37,10 @@ def fake_desktop(monkeypatch):
             seen["typed"].append(("backspace", count))
             return True
 
+        def press_keys(self, chords, claim=None):
+            # Enter and Tab on the recording virtual keyboard, as the real backend.
+            return keyboard_output.send_chords(chords, claim)
+
     def read(cancelled=lambda: False, for_dictation=False):
         """As much of seen["around"] as the real read asks for: a dictation's
         read takes enough to tell its language, others a few characters."""

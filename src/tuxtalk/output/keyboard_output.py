@@ -288,7 +288,7 @@ def only_where(check):
     """Keys sent on this thread inside go only while *check*() passes: a
     question about the focused window that raises virtual_keyboard.GaveUp,
     asked with the keyboard free right before each send (a layout's line
-    breaks, delivery.refuse_unfit_layout). None: no check."""
+    breaks, delivery._layout_check). None: no check."""
     return _on_this_thread(only_where=check)
 
 

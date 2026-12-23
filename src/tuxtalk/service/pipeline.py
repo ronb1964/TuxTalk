@@ -51,7 +51,7 @@ from tuxtalk.ui import notify as notify_module
 from tuxtalk.service import recording_state as rs
 from tuxtalk.audio.beeps import CANCEL_BEEP, READY_BEEP
 from tuxtalk.text.chunk_text import carry_question, hold_back_boundary
-from tuxtalk.service.dictation_job import Capitals, Job, Words
+from tuxtalk.service.dictation_job import AsSaid, Capitals, Job, Words
 from tuxtalk.i18n import tr
 from tuxtalk.commands.key_commands import ends_unfinished, split_key_command
 from tuxtalk.engines.language_limit import chosen_languages, heard_in, possible_languages
@@ -391,7 +391,11 @@ def _fit_to_cursor(words: Words, around: tuple[str, str] | None, job: Job) -> Wo
         return words
     if _after_a_phrase(job):
         return words._replace(text=sentence_fit.fit_end(words.text, around[1]))
-    return words._replace(text=sentence_fit.fit(words.text, *around, _fitting_rule(around, job)))
+    rule = _fitting_rule(around, job)
+    if words.unlaid is not None:
+        fitted = sentence_fit.fit(words.unlaid.text, *around, rule)
+        words = words._replace(unlaid=words.unlaid._replace(fitted=fitted))
+    return words._replace(text=sentence_fit.fit(words.text, *around, rule))
 
 
 def _fitting_rule(around: tuple[str, str], job: Job):
@@ -722,12 +726,14 @@ def _laid_out(words: Words, job: Job) -> Words:
     ai/layout.py). Not with Type at pause on, whose earlier phrases are on
     screen already, nor with a snippet in quotes, which goes in exactly as
     written, nor where a line break doesn't fit (delivery.layout_fits): the
-    window is asked again before each key (_deliver)."""
+    window is asked again before each line, break and paste key (_deliver)."""
     ai = live.ai_engine
     if (not live.lists_and_paragraphs or ai is None
             or job.chunk_role is not None or live.chunk_pause_seconds
-            or dictation_text.has_quoted_snippet(words.raw, live)
-            or not delivery.layout_fits(focused_window.window_class())):
+            or dictation_text.has_quoted_snippet(words.raw, live)):
+        return words
+    where = focused_window.look()
+    if not delivery.layout_fits(where[0]):
         return words
     result = layout.laid_out(words.text, ai)
     if result is None:
@@ -735,7 +741,8 @@ def _laid_out(words: Words, job: Job) -> Words:
     if dictation_text.marks_language(live, job.heard) == "fr":
         result = french_typography(result)  # the colon before a list
     logger.info("Lists and paragraphs laid out")
-    return words._replace(text=result, unlaid=words.text)
+    as_said = _final_period_as_set(words, job)
+    return words._replace(text=result, unlaid=AsSaid(as_said, as_said, where))
 
 
 def _plain_kind() -> str:
@@ -847,6 +854,16 @@ def _correction_or_held_cue(text: str, job: Job):
                                               um_is_a_word(job.languages))
 
 
+def _as_said(as_said: AsSaid, job: Job) -> str:
+    """The words of a layout the window didn't take, as said: fitted to the
+    cursor in the window the layout was made for; as they are in any other,
+    where the text read around the cursor isn't the dictation's any more."""
+    if focused_window.same_window(as_said.made_for, focused_window.look()):
+        return as_said.fitted
+    job.message.edges = None
+    return as_said.text
+
+
 def _deliver(words: Words, audio_f32, job: Job) -> str:
     """Type the words into the active application, then what follows them;
     how it went, delivery.inject_text's outcome ("ok"). They go into the
@@ -863,13 +880,12 @@ def _deliver(words: Words, audio_f32, job: Job) -> str:
         with keyboard_output.until_cancelled(None if words.taken_back else job.message):
             _join_said_mark(text, job)
             outcome = delivery.inject_text(text, job.injection_mode, message=job.message,
-                                           laid_out=bool(words.unlaid))
+                                           laid_out=words.unlaid is not None)
             if outcome == "layout":
                 # The window that has the keys by now doesn't take the line
                 # breaks: the words go in as said, and Recent Dictations has those.
-                last_dictation.unsay(job.message, said_before)
-                text = words.unlaid
-                said_before = last_dictation.remember_said(text, chunked, job.message)
+                text = _as_said(words.unlaid, job)
+                last_dictation.say_instead(text, job.message)
                 outcome = delivery.inject_text(text, job.injection_mode, message=job.message)
     except Exception as e:
         # The transcription worked; only getting it into the window

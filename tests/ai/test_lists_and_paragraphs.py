@@ -3,6 +3,7 @@ laid out, and which are typed as said whatever the AI would say."""
 import threading
 
 import pytest
+from evdev import ecodes
 from typing_rig import dictate, fake_desktop
 
 from tuxtalk.ai import cleanup as ai_cleanup, download as ai_download, layout
@@ -10,11 +11,14 @@ from tuxtalk.ai import server as ai_server
 from tuxtalk.ai.layout import ITEM, SAME
 from tuxtalk.config import Settings
 from tuxtalk.desktop import atspi_helper, focused_window
-from tuxtalk.output import keyboard_output
+from tuxtalk.output import keyboard_output, virtual_keyboard
 from tuxtalk.service import delivery, history, last_dictation, live_settings as live
 from tuxtalk.service import recording_state as rs
 from tuxtalk.text.normalize import LINE_BREAK
 
+ENTER = ecodes.KEY_ENTER
+# Taken before the typing rig keeps Recent Dictations out of the tests that don't look.
+ADD_ENTRY, SAVE = history.add_entry, history._save
 SAID = "Things for tomorrow. First, call the inspector. Second, order the plywood."
 LAID_OUT = (f"Things for tomorrow:{LINE_BREAK}1. Call the inspector.{LINE_BREAK}"
             "2. Order the plywood. ")
@@ -163,17 +167,123 @@ def test_a_window_changed_after_the_layout_was_asked_for_gets_the_words_as_said(
     assert typed(desktop) == SAID + " "
 
 
+@pytest.mark.parametrize("app", ["brave-browser", "konsole", "code"])
+def test_sent_automatically_the_enter_goes_only_where_the_words_as_said_may_be_sent(
+        desktop, monkeypatch, keyboard, app):
+    """"Send each dictation automatically" was decided for the browser; on
+    KDE readying the clipboard handed the keys to a terminal or a code
+    editor, and the words went in there as said. A terminal's Enter runs
+    them as a command, and nobody asked for an Enter in a code editor."""
+    monkeypatch.setattr(live, "press_enter_after", True)
+    monkeypatch.setattr(focused_window, "look",
+                        lambda timeout=None: (desktop["class"], ("tray", desktop["class"])))
+    pasted(desktop, monkeypatch, readied=lambda: desktop.update({"class": app}))
+    dictate(monkeypatch, SAID)
+    assert keyboard.typed_keys()[-1:] == ([ENTER] if app == "brave-browser" else [])
+
+
+def test_a_list_partway_in_goes_on_only_in_the_window_it_went_into(desktop, monkeypatch,
+                                                                   keyboard):
+    """Its first line went into one browser, then the user clicked into
+    another: the rest of the list stays out of the other window, where it
+    could land in someone else's chat."""
+    def paste(text, **_):
+        keyboard_output.checks_before_keys()()
+        desktop["typed"].append(text)
+        desktop["class"] = "firefox"
+        return True
+    monkeypatch.setattr(delivery, "determine_injection_method", lambda mode: ("paste", "test"))
+    monkeypatch.setattr(keyboard_output, "paste_text", paste)
+    dictate(monkeypatch, SAID)
+    assert desktop["typed"] == ["Things for tomorrow:"] and keyboard.typed_keys() == []
+
+
+def test_a_tray_slow_to_answer_once_doesnt_cut_a_list_short(desktop, monkeypatch):
+    """The tray, busy for a moment, misses the quick question before a line
+    of the list: it's asked again, and the whole list goes in."""
+    look, slow, readied = focused_window.look, [], []
+
+    def busy(timeout=None):
+        return (None, None) if slow and not slow.pop() else look(timeout)
+
+    def ready():
+        readied.append(True)
+        if len(readied) == 2:
+            slow.append(False)
+    monkeypatch.setattr(focused_window, "look", busy)
+    pasted(desktop, monkeypatch, readied=ready)
+    dictate(monkeypatch, SAID)
+    # Each line pasted; the breaks between them are keys.
+    assert desktop["typed"] == ["Things for tomorrow:", "1. Call the inspector.",
+                                "2. Order the plywood. "]
+
+
+def test_a_list_the_portal_stopped_partway_isnt_typed_again_as_said(desktop, monkeypatch):
+    """The Flatpak types through the desktop's portal, whose keys the
+    virtual keyboard doesn't count: stopped after its first line, the rest
+    isn't typed again from the start, doubling it."""
+    def first_line_then_stopped(text, mode, one_block=False, *, where):
+        desktop["typed"].append(text.split(LINE_BREAK)[0])
+        raise virtual_keyboard.StoppedPartway("type", "layout")
+    monkeypatch.setattr(delivery, "deliver_text", first_line_then_stopped)
+    dictate(monkeypatch, SAID)
+    assert desktop["typed"] == ["Things for tomorrow:"]
+
+
 def test_typed_as_said_instead_recent_dictations_and_undo_have_what_went_in(desktop,
                                                                              monkeypatch):
     """Recovered from Recent Dictations, taken back with undo or edited by
-    voice, the dictation is what the window got: not the layout it didn't take."""
-    entries = []
-    monkeypatch.setattr(history, "add_entry", lambda text, replaces=None: entries.append(text))
-    monkeypatch.setattr(history, "forget", lambda text, put_back="": entries.remove(text))
+    voice, the dictation is what the window got: not the layout it didn't
+    take. The text read around the cursor was another window's."""
+    monkeypatch.setattr(history, "add_entry", ADD_ENTRY)
+    history.add_entry("An older dictation.")
+    desktop["around"] = ("I wrote", " yesterday.")
     switched_as_the_words_go_in(desktop, monkeypatch, "code")
     dictate(monkeypatch, SAID)
-    assert entries == [SAID + " "]
+    assert typed(desktop) == SAID + " "
+    assert history.get_entries() == [SAID, "An older dictation."]
     assert rs.state.last_inserted_text == last_dictation.on_screen() == SAID + " "
+    assert rs.state.last_message.edges is None
+
+
+def test_recent_dictations_that_cant_be_saved_keep_what_they_had(desktop, monkeypatch):
+    """A full runtime folder as the words as said take the layout's place:
+    the list stays as it was, never cleared as a refused password is."""
+    monkeypatch.setattr(history, "add_entry", ADD_ENTRY)
+    history.add_entry("An older dictation.")
+    saves = []
+
+    def save(entries):
+        saves.append(entries)
+        return len(saves) != 2 and SAVE(entries)    # the second: the words as said
+    monkeypatch.setattr(history, "_save", save)
+    switched_as_the_words_go_in(desktop, monkeypatch, "code")
+    dictate(monkeypatch, SAID)
+    assert history.get_entries()[1:] == ["An older dictation."]
+
+
+def test_refused_in_the_window_it_was_made_for_the_words_are_fitted_to_the_cursor(
+        desktop, monkeypatch):
+    """Kate, whose terminal panel the accessibility bus was too slow to rule
+    out as the words went in: the words as said go into the sentence at the
+    cursor as they would have with the layout off."""
+    desktop.update({"class": "org.kde.kate", "around": ("I wrote", " yesterday.")})
+    monkeypatch.setattr(focused_window, "look",
+                        lambda timeout=None: (desktop["class"], ("tray", "{3e1f}")))
+    panel = [False]
+    monkeypatch.setattr(atspi_helper, "focused_is_terminal", lambda **_: panel[0])
+    monkeypatch.setattr(live, "lists_and_paragraphs", False)
+    dictate(monkeypatch, SAID)
+    as_said, desktop["typed"] = typed(desktop), []
+    monkeypatch.setattr(live, "lists_and_paragraphs", True)
+    inject = delivery.inject_text
+
+    def unsure(*args, **kwargs):
+        panel[0] = None
+        return inject(*args, **kwargs)
+    monkeypatch.setattr(delivery, "inject_text", unsure)
+    dictate(monkeypatch, SAID)
+    assert typed(desktop) == as_said and as_said.startswith(" things for tomorrow")
 
 
 @pytest.mark.parametrize("panel", [True, None])
