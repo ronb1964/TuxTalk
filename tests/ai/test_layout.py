@@ -123,6 +123,14 @@ def test_a_sentence_after_a_list_that_doesnt_count_on_stays_after_it(after, labe
         f"Agenda:\n1. Budget.\n2. Schedule.\n\n{after}")
 
 
+@pytest.mark.parametrize("said", [
+    "Stairs. First step, against the wall, is loose. Second step, opposite the door, is bent.",
+    "Stairs. First step, the top one, broke. Second step, the bottom one, cracked.",
+])
+def test_two_steps_described_between_commas_keep_every_word(said):
+    assert _words(typed(said, [SAME, ITEM, ITEM])) == _words(said)
+
+
 def test_a_number_set_against_another_keeps_it_though_the_ai_called_it_a_point():
     said = AGENDA + "Three, not two, need new hinges."
     assert _words(typed(said, [SAME, ITEM, ITEM, ITEM])) == _words(said)

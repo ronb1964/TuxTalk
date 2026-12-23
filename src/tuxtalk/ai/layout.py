@@ -94,7 +94,9 @@ _PLACES = {"on", "in", "at", "by", "near", "under", "over", "behind", "beside", 
            "below", "inside", "outside", "along", "across", "around", "between", "next",
            "from", "with", "without", "of", "to", "for"}
 # Words between commas and then more: "First step, the one by the door, is
-# cracked" (or "broke") describes the step.
+# cracked" (or "broke", or "First step, against the wall, is loose")
+# describes the step. An instruction said so ("First step, call Pat, then
+# ...") gets bullets with every word kept, which loses nothing.
 _ASIDE_THEN_MORE = re.compile(r"[^,.;:]+,\s*\w")
 # A point's first word after its number that says the number is part of
 # what it says: "Three, not two, need new hinges".
@@ -449,7 +451,7 @@ def _may_describe(point: str, opener) -> bool:
     bent"), unless a mark follows it and then an instruction, a verb and its
     object or who it's about (_counts), not a place ("First point, on the
     left, is damaged") nor words about it between commas ("First step, the
-    top one, broke": _ASIDE_THEN_MORE); "number one" only without a mark
+    top one, broke", _ASIDE_THEN_MORE); "number one" only without a mark
     ("Number one is Pat"), as with one it counts whatever follows ("Number
     two, next week")."""
     noun = (opener.group("noun") or opener.group("label") or "").casefold()
@@ -459,7 +461,7 @@ def _may_describe(point: str, opener) -> bool:
     rest = point[opener.end():]
     words = _first_words(rest)
     return not (marked and _counts(words) and words[0] not in _PLACES
-                and not (words[0] in _LEADS and _ASIDE_THEN_MORE.match(rest)))
+                and not _ASIDE_THEN_MORE.match(rest))
 
 
 def _set_against(rest: str) -> bool:
