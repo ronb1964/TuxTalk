@@ -15,6 +15,7 @@ keeps the previous settings and carries on.
 """
 
 import dis
+import os
 
 import pytest
 
@@ -215,7 +216,6 @@ class TestConfigChangeDetection:
         assert live.config_file_changed() is False, "unchanged file must not re-trigger"
 
         cfg_file.write_text("model = 'medium'\n")
-        import os
         os.utime(cfg_file, (0, 0))  # force a distinct mtime
 
         assert live.config_file_changed() is True
@@ -225,3 +225,27 @@ class TestConfigChangeDetection:
         monkeypatch.setattr(live._config_watch, "_stamp", None)
 
         assert live.config_file_changed() is False
+
+
+@pytest.mark.parametrize("watch, changed", [
+    ("_config_watch", live.config_file_changed),
+    ("_commands_watch", live.commands_file_changed),
+    ("_words_watch", live.words_file_changed),
+])
+def test_a_same_size_file_saved_over_in_the_same_tick_is_a_change(monkeypatch, tmp_path,
+                                                                    watch, changed):
+    """An editor's save writes a new file and renames it over the old: same
+    size, and on a coarse clock the same time, but a new inode."""
+    path = tmp_path / "settings"
+    monkeypatch.setattr(getattr(live, watch), "_path", lambda: str(path))
+    path.write_text("a = 1\n")
+    os.utime(path, ns=(0, 0))
+    assert changed() is True
+    new = tmp_path / "settings.new"
+    new.write_text("a = 2\n")
+    os.utime(new, ns=(0, 0))
+    keep = tmp_path / "keep"        # the old file kept, so its inode isn't reused at once
+    os.link(path, keep)
+    os.replace(new, path)
+    assert changed() is True
+    assert changed() is False
