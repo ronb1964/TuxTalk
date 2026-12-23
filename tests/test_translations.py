@@ -62,6 +62,17 @@ def test_each_translation_is_of_a_text_the_code_still_shows(lang):
     assert stale == set()
 
 
+@pytest.mark.parametrize("po", sorted(pathlib.Path(i18n.FOLDER).rglob("*.po")),
+                         ids=lambda po: po.relative_to(i18n.FOLDER).as_posix())
+def test_no_translation_waits_marked_fuzzy(po):
+    """A translation marked fuzzy (msgmerge's guess for a changed text) is
+    skipped, as gettext skips it: the window shows that text in English
+    until someone checks the translation and takes the mark off."""
+    fuzzy = [number for number, line in enumerate(po.read_text().splitlines(), 1)
+             if line.startswith("#,") and "fuzzy" in line]
+    assert fuzzy == []
+
+
 _FILLED = re.compile(r"\{[^{}]*\}")
 _TAGS = re.compile(r"</?\w+[^>]*>")
 

@@ -8594,7 +8594,7 @@ msgid "Your current settings couldn't be read, so nothing was changed ({error}).
 msgstr "Vos réglages actuels n'ont pas pu être lus, donc rien n'a changé ({error})."
 
 #: settings_backup.py
-#, fuzzy, python-brace-format
+#, python-brace-format
 msgid "The backup couldn't be loaded ({error}), and {count} of your settings files couldn't be put back either. The copy saved just before is under Earlier settings: restore it once there's room."
 msgid_plural "The backup couldn't be loaded ({error}), and {count} of your settings files couldn't be put back either. The copy saved just before is under Earlier settings: restore it once there's room."
 msgstr[0] "La sauvegarde n'a pas pu être chargée ({error}), et {count} de vos fichiers de réglages n'a pas pu être remis non plus. La copie faite juste avant est dans Réglages précédents : restaurez-la quand il y aura de la place."
