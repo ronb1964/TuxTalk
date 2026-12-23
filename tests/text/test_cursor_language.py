@@ -115,3 +115,14 @@ def test_a_sentence_that_mixes_both_goes_by_all_the_text(before, after, language
     """An English title in a German sentence, or the reverse: its neighbour
     alone, in the other language, doesn't decide."""
     assert cursor_language.of(before, after) == language
+
+
+@pytest.mark.parametrize("text, language", [
+    ("We are here for the meeting. Please speak", "en"),
+    ("We are here for the meeting. Meine", None),
+    ("We are here for the meeting. Mit der", None),
+])
+def test_a_sentence_carried_on_goes_by_its_own_words_where_it_has_any(text, language):
+    """"Mit der" after an English sentence went by the English: both words
+    are written in nearby languages too, but English seldom writes them."""
+    assert cursor_language.carried_on(text) == language

@@ -442,12 +442,12 @@ def _carried_by(before: str, job: Job) -> Capitals:
 
 def _carried_text(job: Job) -> str:
     """The text words carry on where the cursor wasn't read: what a Type at
-    pause phrase's recording typed so far (_read_cursor), by its Recent
-    Dictations entry, else by its screen copy where a Clear History emptied
-    the entry; else what the last dictation typed."""
+    pause phrase's recording typed so far (_read_cursor), by its screen copy
+    of the window it's typed into, else its Recent Dictations entry, which
+    starts afresh after a Clear History; else what the last dictation typed."""
     message = job.message
     after_one = _after_a_phrase(job)
-    return (after_one and (message.said or message.shown)) or rs.state.last_inserted_text
+    return (after_one and (message.shown or message.said)) or rs.state.last_inserted_text
 
 
 def _by_text(before: str, after: str, job: Job) -> Capitals:

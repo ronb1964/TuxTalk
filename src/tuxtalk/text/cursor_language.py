@@ -45,6 +45,10 @@ _GERMAN = frozenset((
     "zur", "im", "vom", "einem", "einer", "eines", "weil", "denn", "nichts", "etwas", "dieser",
     "mein", "meine", "meinen", "meinem", "meiner", "deine", "unsere",
 ))
+# German words left out of _GERMAN, as nearby languages write them too, but
+# that English seldom does: a sentence begun with them after an English one
+# ("Mit der") may be German begun, too short to tell (carried_on).
+_GERMAN_TOO = frozenset(("der", "den", "dem", "des", "mit"))
 # Hits that are enough to go by, of either language or both, and how far
 # ahead the winner must be.
 _ENOUGH = 2
@@ -70,15 +74,17 @@ def carried_on(text: str) -> str | None:
     for a sentence a recording carries on (pipeline._carried_by): that of
     the sentence *text* ends with, where its little words make it plain.
     Where it has none of either language's ("Please speak"), the text
-    before it decides, as `of` reads it; where it has only a German one
-    ("Meine", after an English sentence), it's German begun, too short to
-    tell: None."""
-    english, german = _count([_unquoted(last_sentence(text))])
+    before it decides, as `of` reads it, as much as a cursor's read would
+    be; where it has only German ones ("Meine", "Mit der", after an English
+    sentence), it's German begun, too short to tell: None."""
+    sentence = _unquoted(last_sentence(text))
+    english, german = _count([sentence])
     if english + german >= _ENOUGH:
         return _plain((english, german))
-    if german and not english:
+    if not english and (german or any(word.lower() in _GERMAN_TOO
+                                      for word in re.findall(WORD, sentence))):
         return None
-    return of(text)
+    return of(text[-CHARS:])
 
 
 def last_sentence(text: str) -> str:

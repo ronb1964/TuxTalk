@@ -654,6 +654,7 @@ def test_a_german_noun_carried_across_a_pause_keeps_its_capital_with_english_tic
     ["We are here for the meeting. Ich verletzte meine", "Hand beim Sport."],
     ["Meine", "Hand tut weh."],
     ["Mit der", "Hand."],
+    ["We are here for the meeting. Mit der", "Hand."],
 ])
 def test_a_german_noun_after_english_in_the_same_recording_keeps_its_capital(
         english_or_german, monkeypatch, phrases):
@@ -673,6 +674,18 @@ def test_english_carried_across_a_pause_goes_small_after_a_clear_history(english
     dictate(monkeypatch, "I would like to", chunk_role="middle")
     dictate(monkeypatch, "try the new", chunk_role="middle")
     rs.state.current.message.said = ""      # what a Clear History leaves (last_dictation)
+    dictate(monkeypatch, "Voice input.", chunk_role="middle")
+    assert "".join(english_or_german["typed"]) == "I would like to try the new voice input"
+
+
+def test_english_carried_across_a_pause_goes_small_after_a_clear_history_and_a_phrase(
+        english_or_german, monkeypatch):
+    """After the clear a phrase starts the entry afresh, "try the new", too
+    little to tell; the screen copy has the whole sentence."""
+    cursor_reads(monkeypatch, ("", ""))
+    dictate(monkeypatch, "I would like to", chunk_role="middle")
+    rs.state.current.message.said = ""      # what a Clear History leaves (last_dictation)
+    dictate(monkeypatch, "try the new", chunk_role="middle")
     dictate(monkeypatch, "Voice input.", chunk_role="middle")
     assert "".join(english_or_german["typed"]) == "I would like to try the new voice input"
 
