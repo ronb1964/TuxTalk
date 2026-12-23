@@ -244,8 +244,6 @@ def test_a_same_size_file_saved_over_in_the_same_tick_is_a_change(monkeypatch, t
     new = tmp_path / "settings.new"
     new.write_text("a = 2\n")
     os.utime(new, ns=(0, 0))
-    keep = tmp_path / "keep"        # the old file kept, so its inode isn't reused at once
-    os.link(path, keep)
     os.replace(new, path)
     assert changed() is True
     assert changed() is False

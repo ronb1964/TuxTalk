@@ -138,16 +138,16 @@ LITERAL_RESTORE = {ph: word for word, ph in LITERAL_REPLACEMENTS.items()}
 # writes a pause after "literal" as a comma ("literal, comma"), which is
 # still the command; a comma in a mark's words is a real one ("the word
 # question, Mark"), but for "press, tab" (_WRITTEN).
-_LITERAL_PATTERNS = [
-    (re.compile(rf"\b(?:literal,?\s+|(the\s+words?\s+)){_pattern(word)}\b", re.IGNORECASE),
-     r"\g<1>" + placeholder)
-    for word, placeholder in LITERAL_REPLACEMENTS.items()
-]
-# The quote commands' ones run before _hold_quoted too, which would take a
-# literal one for the quotation's start or end.
-_LITERAL_QUOTE_PATTERNS = [entry for entry, word
-                           in zip(_LITERAL_PATTERNS, LITERAL_REPLACEMENTS, strict=True)
-                           if word in COMMANDS]
+def _literal(word: str):
+    """The pattern of "literal *word*" and "the word *word*", and what it becomes."""
+    return (re.compile(rf"\b(?:literal,?\s+|(the\s+words?\s+)){_pattern(word)}\b",
+                       re.IGNORECASE), r"\g<1>" + LITERAL_REPLACEMENTS[word])
+
+
+# The quote commands' run before _hold_quoted, which would take a literal one
+# for the quotation's start or end; the rest with the other held words.
+_LITERAL_QUOTE_PATTERNS = [_literal(word) for word in COMMANDS]
+_LITERAL_PATTERNS = [_literal(word) for word in LITERAL_REPLACEMENTS if word not in COMMANDS]
 
 # An article before a mark word makes it a thing talked about. A capital A
 # counts only where a sentence, a line (a dictated line break, LINE_BREAK, ends
