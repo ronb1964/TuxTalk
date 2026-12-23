@@ -309,6 +309,20 @@ def test_other_languages(text, lang, expected):
 
 
 @pytest.mark.parametrize("text, lang, expected", [
+    ("Ho venduto la PlayStation 5 per cento venti euro", "it",
+     "Ho venduto la PlayStation 5 per 120 euro"),
+    ("Je vends mon iPhone 12 pour cent vingt euros", "fr",
+     "Je vends mon iPhone 12 pour 120 euros"),
+    ("Vendo mi iPhone 12 por ciento veinte euros", "es", "Vendo mi iPhone 12 por 120 euros"),
+    ("Vendo o iPhone 12 por cento e vinte euros", "pt", "Vendo o iPhone 12 por 120 euros"),
+    ("Achat d'un vélo neuf pour cent vingt euros", "fr", "Achat d'un vélo 9 pour 120 euros"),
+])
+def test_after_a_number_a_hundred_with_a_price_after_it_is_a_hundred(text, lang, expected):
+    """A model number said apart from its name came out "5 per cento 20 euro"."""
+    assert to_digits(text, lang) == expected
+
+
+@pytest.mark.parametrize("text, lang, expected", [
     ("Tu sei bravo e hai sei gatti", "it", "Tu sei bravo e hai 6 gatti"),
     ("Sei sicuro? Dove sei? Alle sei di sera", "it", "Sei sicuro? Dove sei? Alle 6 di sera"),
     ("Non sei solo, ci sei", "it", "Non sei solo, ci sei"),
@@ -322,7 +336,14 @@ def test_other_languages(text, lang, expected):
     ("Non sei virgola cinque ma sette", "it", "Non 6,5 ma 7"),
     # But not a per cent that counts something: for a hundred days.
     ("So che sei per cento giorni in Italia", "it", "So che sei per 100 giorni in Italia"),
+    ("So che sei per cento notti a Roma", "it", "So che sei per 100 notti a Roma"),
+    ("So che sei per cento venti giorni a Roma", "it", "So che sei per 120 giorni a Roma"),
+    ("Non sei per cento notti a Roma", "it", "Non sei per 100 notti a Roma"),
     ("Tu non sei sicuro", "it", "Tu non sei sicuro"),
+    # A hundred counts in the plural: "ora" is now, "anno su anno" year on year.
+    ("Sei per cento ora e sette per cento domani", "it",
+     "6 per cento ora e 7 per cento domani"),
+    ("Sei per cento anno su anno", "it", "6 per cento anno su anno"),
     ("Quoi de neuf ? Il est neuf heures", "fr", "Quoi de neuf ? Il est 9 heures"),
     ("Quantos filhos? Tenho sete", "pt", "Quantos filhos? Tenho 7"),     # thirst is "sede"
     ("Gib acht, es ist acht Uhr", "de", "Gib acht, es ist 8 Uhr"),
@@ -356,6 +377,14 @@ def test_per_cent_after_a_small_number_kept_as_a_word_stays_words():
      "(5 por ciento y dos por ciento)"),
     ("(5 por cento e dois por cento)", "pt", "(5 por cento e dois por cento)",
      "(5 por cento e dois por cento)"),
+    ("-5 per cento e due per cento", "it", "-5 per cento e due per cento",
+     "-5 per cento e due per cento"),
+    ("+5 pour cent et deux pour cent", "fr", "+5 pour cent et deux pour cent",
+     "+5 pour cent et deux pour cent"),
+    ("−5 por ciento y dos por ciento", "es", "−5 por ciento y dos por ciento",
+     "−5 por ciento y dos por ciento"),
+    ("vingt neuf pour cent deux fois", "fr", "29 pour cent deux fois",
+     "29 pour cent deux fois"),
 ])
 def test_two_per_cents_in_a_row_stay_two(text, lang, expected, small_expected, small_as_words):
     """Text2num read the first "cento" as a hundred and joined the next
@@ -384,8 +413,8 @@ def test_a_number_after_a_per_cent_isnt_joined_to_it(text, lang, expected, small
                                                      else expected)
 
 
-def test_new_before_a_hundred_and_more_of_a_number_is_a_price():
-    """"Neuf" is new there, and "cent vingt" 120."""
+def test_new_before_a_hundred_and_a_price_is_new():
+    """"Neuf" is new there, and "cent vingt euros" a price."""
     assert to_digits("Achat d'un vélo neuf pour cent vingt euros", "fr",
                      small_as_words=True) == "Achat d'un vélo neuf pour 120 euros"
 

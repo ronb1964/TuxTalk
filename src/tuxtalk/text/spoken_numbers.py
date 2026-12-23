@@ -50,9 +50,13 @@ _RE_FRACTION = re.compile(
     rf"|\bone[\s-]+{_FRACTION_WORD}\b",                          # "one third" on its own
     re.IGNORECASE,
 )
-# What "per cento" counts when it's "for a hundred" ("sei per cento giorni").
-_IT_COUNTED = (r"(?:giorn[oi]|ann[oi]|mes[ei]|settiman[ae]|or[ae]|minut[oi]|volte|euro"
-               r"|dollari|persone|metri|chilometri|chil[oi]|litri|pagine)")
+# What "per cento" counts when it's "for a hundred" ("sei per cento giorni"),
+# plural as after a hundred, and maybe after more of it ("cento venti giorni"):
+# "Sei per cento ora" is six per cent now.
+_IT_COUNTED = (r"(?:(?:(?:vent|trent|quarant|cinquant|sessant|settant|ottant|novant)\w*"
+               r"|dieci|undici|dodici|tredici|quattordici|quindici|sedici|dici\w+)\s+)?"
+               r"(?:giorni|anni|mesi|settimane|ore|minuti|secondi|notti|volte|euro|dollari"
+               r"|persone|metri|chilometri|chili|litri|pagine)")
 # Number words that are everyday words too, held where they are those (the
 # word itself is group 2): Italian "sei", you are, after a pronoun ("tu sei",
 # "ci sei"), and at a sentence's start or after a word that may go with
@@ -443,17 +447,18 @@ _RE_DECIMAL_WORD = {lang: re.compile(rf"\b(\w+) {word} (\d+)\b", re.IGNORECASE)
 # "cent" is hidden from text2num, which reads it as a hundred and joins it to
 # a number after it ("cinque per cento e due" was "5 per 102 e due", and
 # "per cento una volta" "per 101 volta"). After a word it is a hundred
-# ("pour cent euros", "PS5 per cento venti euro"). Group 4 is the word after
-# it (_EVERYDAY_BEFORE_A_HUNDRED).
-_RE_SAID_PER_CENT = {lang: re.compile(rf"(\S+)( +{per} +)({cent})\b(?= +(\w+))?",
-                                      re.IGNORECASE)
+# ("pour cent euros", "PS5 per cento venti euro"), and so it is before more
+# of a number and a currency, a price (_RE_THEN_A_PRICE).
+_RE_SAID_PER_CENT = {lang: re.compile(rf"(\S+)( +{per} +)({cent})\b", re.IGNORECASE)
                      for lang, per, cent in (("fr", "pour", "cent"), ("es", "por", "ciento"),
                                              ("it", "per", "cento"), ("pt", "por", "cento"))}
-_RE_NUMBER_WRITTEN = re.compile(r"\d+(?:[.,]\d+)?")
+# After "cent": more of a number (group 1), and its currency: "PlayStation 5
+# per cento venti euro", "iPhone 12 por cento e vinte reais".
+_RE_THEN_A_PRICE = re.compile(
+    r"((?: +\S+){1,3}?) +(?:euros?|dollari|dollars?|d[óo]lar(?:es)?|pesos?|reais|real"
+    r"|francs?|franchi|francos?|livres?|sterline|libras?|yen)\b", re.IGNORECASE)
+_RE_NUMBER_WRITTEN = re.compile(r"[+−-]?\d+(?:[.,]\d+)?")
 _OPENING_MARKS = "([{«\"“‘'¿¡"
-# Number words that are everyday words before a hundred and more of a number:
-# "un vélo neuf pour cent vingt euros" is new, for 120.
-_EVERYDAY_BEFORE_A_HUNDRED = {"neuf"}
 
 
 def _held_as_words(text: str, lang: str, hide, number) -> str:
@@ -474,12 +479,20 @@ def _held_as_words(text: str, lang: str, hide, number) -> str:
 
 def _per_cent(said: re.Match, number) -> bool:
     """Whether *said* (_RE_SAID_PER_CENT) is a per cent: a number before it,
-    written ("(5", not "PS5") or one *number* reads, unless that's an
-    everyday word too with more of a number after "cent"."""
-    before, after = said.group(1).lstrip(_OPENING_MARKS), said.group(4)
-    if before.casefold() in _EVERYDAY_BEFORE_A_HUNDRED and after and number(after):
-        return False
-    return bool(_RE_NUMBER_WRITTEN.fullmatch(before) or number(before))
+    written ("(5", "-5", not "PS5") or one *number* reads, and no price
+    after it."""
+    before = said.group(1).lstrip(_OPENING_MARKS)
+    return (bool(_RE_NUMBER_WRITTEN.fullmatch(before) or number(before))
+            and not _then_a_price(said, number))
+
+
+def _then_a_price(said: re.Match, number) -> bool:
+    """Whether more of a number and a currency follow *said*'s "cent"
+    (_RE_THEN_A_PRICE): the "and" of "cento e vinte" goes with the number."""
+    price = _RE_THEN_A_PRICE.match(said.string, said.end(3))
+    return price is not None and all(
+        word.casefold() in ("e", "y", "et") or _RE_NUMBER_WRITTEN.fullmatch(word) or number(word)
+        for word in price.group(1).split())
 
 
 def to_digits(text: str, language: str, small_as_words: bool = False) -> str:
