@@ -302,13 +302,20 @@ class ClipboardKeeper:
             self._primary = current
 
     def after_paste(self, text):
-        """Schedule the restore, once the app has had time to read *text*."""
+        """Schedule the restore, once the app has had time to read *text*.
+        A timer that can't start (no thread to be had) leaves the clipboard
+        as the paste left it: the paste itself went in, and raising here,
+        after it, would have it typed again."""
         with self._lock:
             if self._saved is NOTHING and self._primary is NOTHING:
                 return
             generation, self._last_text = self._generation, text
             self._pasted_at = time.monotonic()
-            self._cancel = self._schedule(self._delay, lambda: self._restore(text, generation))
+            try:
+                self._cancel = self._schedule(self._delay,
+                                              lambda: self._restore(text, generation))
+            except RuntimeError as e:
+                logger.warning(f"Couldn't schedule putting the clipboard back: {e}")
 
     def paste_failed(self):
         """The dictation never reached the clipboard: an earlier one may

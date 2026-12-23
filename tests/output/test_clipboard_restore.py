@@ -12,6 +12,7 @@ import time
 import types
 
 import pytest
+from evdev import ecodes
 
 from tuxtalk.output import clipboard as cb
 from tuxtalk.output import clipboard_common
@@ -467,6 +468,26 @@ def test_a_pasted_line_after_a_kwrite_line_break_gives_the_clipboard_back_too(
     while typing_into_kwrite:
         typing_into_kwrite.pop(0)()
     assert board.data == b"what I copied"
+
+
+def test_a_restore_that_cant_be_scheduled_leaves_a_paste_that_went_in_alone(monkeypatch,
+                                                                            board, keyboard):
+    """No thread to be had for the restore's timer: the paste had gone in,
+    and the error after it made it a failed paste, typed again."""
+    def no_thread(delay, fn):
+        raise RuntimeError("can't start new thread")
+    monkeypatch.setattr(keyboard_output, "_clipboard_keeper",
+                        cb.ClipboardKeeper(schedule=no_thread))
+    monkeypatch.setattr(live, "restore_clipboard", True)
+    monkeypatch.setenv("WAYLAND_DISPLAY", "wayland-0")
+    monkeypatch.setattr(keyboard_output, "which", lambda name: f"/usr/bin/{name}")
+    monkeypatch.setattr(cb, "wl_copy_command", lambda: ["wl-copy", "--sensitive"])
+    monkeypatch.setattr(keyboard_output.subprocess, "Popen", lambda cmd, **kw: _WlCopyInto(board))
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.look", lambda: ("org.kde.kwrite", None))
+    monkeypatch.setattr("time.sleep", lambda s: None)
+    assert keyboard_output.paste_text("Meet at noon.") is True
+    assert board.data == b"Meet at noon."
+    assert keyboard.typed_keys() == [ecodes.KEY_LEFTCTRL, ecodes.KEY_V]     # one Ctrl+V
 
 
 class _WlCopyFailing(_WlCopyInto):
