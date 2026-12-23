@@ -1,7 +1,7 @@
 #!/bin/bash
 # Shared by scripts/container-build.sh and scripts/vulkan-engine-container.sh, which download
 # build tools pinned by SHA256 (wayland-protocols, appimagetool, its runtime,
-# the Vulkan SDK) and keep them between builds.
+# the Vulkan SDK) and keep them between builds, and packaging/fetch-voice-detector.sh.
 
 # pinned_download URL SHA256 CACHE DEST
 # Leaves at DEST a file with the pinned SHA256: a copy of CACHE when that

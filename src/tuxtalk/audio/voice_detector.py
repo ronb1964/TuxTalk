@@ -58,8 +58,9 @@ _session_lock = threading.Lock()
 
 
 class Unavailable(RuntimeError):
-    """The model couldn't be loaded: not downloaded yet, or onnxruntime
-    missing or the file broken, which the log says once, when it was tried."""
+    """The model couldn't be loaded: not downloaded yet (the download logs
+    how that went), or onnxruntime missing or the file broken, which the log
+    says once, when it was tried."""
 
 
 def _model():

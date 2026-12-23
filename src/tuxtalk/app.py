@@ -351,10 +351,10 @@ def _download_voice_detector() -> None:
         with_retries(functools.partial(
             fetch_file, voice_detector.MODEL_URL, voice_detector.MODEL, timeout=60,
             expected_sha256=voice_detector.MODEL_SHA256), "the voice detector")
-    except (DownloadError, OSError) as e:
-        logger.error("The voice detector wasn't downloaded, so Type at pause doesn't type "
-                     "at pauses, hands-free doesn't stop by itself, and no recording is "
-                     f"dropped as silent, until the service starts again online: {e}")
+    except DownloadError as e:
+        logger.error(f"The voice detector couldn't be downloaded ({e}), so Type at pause "
+                     "doesn't type at pauses, hands-free doesn't stop by itself, and no "
+                     "recording is dropped as silent; the service tries again when it starts")
         return
     logger.info("Voice detector downloaded")
     voice_detector.load()

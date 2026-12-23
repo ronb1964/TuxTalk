@@ -394,8 +394,9 @@ echo "   Copying TuxTalk source..."
 rsync -a --exclude='__pycache__' src/tuxtalk AppDir/usr/src/
 # The voice detector's model isn't kept in git; kept beside the build tools.
 echo "   Getting the voice detector..."
+VOICE_DETECTOR_CACHE="silero_vad-5cd79456.onnx"
 bash packaging/fetch-voice-detector.sh AppDir/usr/src/tuxtalk/models/silero_vad.onnx \
-    silero_vad_16k_op15.onnx
+    "$VOICE_DETECTOR_CACHE"
 # Normalize source permissions so no owner-only file (e.g. a 0600 .py) rides into the
 # bundle unreadable. The AppImage's FUSE mount hides this, but a .deb/.rpm built from the
 # same tree installs real files and a 0600 module then fails to import for the user.
@@ -576,7 +577,8 @@ if [ -n "$BUILD_USER" ]; then
         || echo "   ⚠️  Warning: could not chown the AppImage to $BUILD_USER:$BUILD_GROUP (it stays root-owned)"
     # The downloads kept for the next build too; one pinned_download couldn't
     # keep isn't there.
-    for cache in "$WAYLAND_PROTOCOLS_CACHE" "$APPIMAGETOOL_CACHE" "$TYPE2_RUNTIME_CACHE"; do
+    for cache in "$WAYLAND_PROTOCOLS_CACHE" "$APPIMAGETOOL_CACHE" "$TYPE2_RUNTIME_CACHE" \
+                 "$VOICE_DETECTOR_CACHE"; do
         if [ -f "/build/$cache" ]; then
             chown "$BUILD_USER:$BUILD_GROUP" "/build/$cache" 2>/dev/null \
                 || echo "   ⚠️  Warning: could not chown $cache (it stays root-owned)"

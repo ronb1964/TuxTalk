@@ -38,7 +38,7 @@ pkgbase = tuxtalk
 	conflicts = talktype-appimage
 	conflicts = talktype
 	source = tuxtalk-0.29.0.tar.gz::https://github.com/ronb1964/TuxTalk/archive/refs/tags/v0.29.0.tar.gz
-	source = silero_vad_16k_op15.onnx::https://github.com/snakers4/silero-vad/raw/5cd7945676eb32225748052e2e6a0580e4686a08/src/silero_vad/data/silero_vad_16k_op15.onnx
+	source = silero_vad-5cd79456.onnx::https://github.com/snakers4/silero-vad/raw/5cd7945676eb32225748052e2e6a0580e4686a08/src/silero_vad/data/silero_vad_16k_op15.onnx
 	sha256sums = 78c655effa52ed07db23a4f32cd24c67597b399d6bdcb55609c76202ed30e867
 	sha256sums = 7ed98ddbad84ccac4cd0aeb3099049280713df825c610a8ed34543318f1b2c49
 

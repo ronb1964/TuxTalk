@@ -172,6 +172,11 @@ def started_ok(flow, kind):
     line = next((l for l in done.stdout.splitlines() if "starting;" in l), "no starting line")
     want = f"TuxTalk {VERSION} ({kind}) starting"
     flow.record(f"log: {want}", "pass" if want in line else "fail", line)
+    # Packaged, or downloaded on a source install's first start: either way
+    # it says so in the log only when it didn't load or download.
+    broken = [l for l in done.stdout.splitlines() if "voice detector" in l.lower()]
+    flow.record("the voice detector is there and loads", "fail" if broken else "pass",
+                "; ".join(broken) or "no error about it in the log")
 
 
 def dictate(flow, what):

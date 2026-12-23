@@ -85,7 +85,8 @@ def first_start(flow):
 
 def started(flow):
     """Started as a source install, with every file the repo ships beside
-    its Python (the emoji font, the CSS, the voice detector, the icon)."""
+    its Python (the emoji font, the CSS, the icon); the voice detector,
+    downloaded on the first start, is started_ok's."""
     started_ok(flow, "source")
     shipped = set(DATA_FILES.read_text().split())
     done = flow.vm.ssh(f"cd {VENV}/lib/python3*/site-packages/tuxtalk && find . -type f "
