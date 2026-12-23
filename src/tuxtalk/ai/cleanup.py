@@ -272,13 +272,15 @@ class CorrectionEngine:
         """*text* rewritten as *instruction* says (voice editing), or None on
         any problem or before the engine is ready. With *keep_lines*, for an
         edit that shouldn't change the lines (voice_edit_rules.keeps_lines),
-        an answer that merged or dropped lines is redone one line at a time."""
+        an answer that merged, split or dropped lines is redone one line at a
+        time: a tone's rewrite with a line break nobody said would be Enter
+        in a terminal or a chat box."""
         if not self.is_ready():
             return None
         result = self._edit_once(text, instruction)
         if (keep_lines and result is not None and _line_count(result)
-                and _line_count(text) > 1 and _line_count(result) != _line_count(text)):
-            # The model merged or dropped lines; one line at a time it can't.
+                and _line_count(result) != _line_count(text)):
+            # One line at a time, the model can't change the lines.
             logger.info("Voice edit: the AI changed the lines; editing line by line")
             return self._edit_by_line(text, instruction)
         return result

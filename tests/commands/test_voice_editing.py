@@ -69,6 +69,14 @@ def test_edit_sends_the_text_and_instruction_with_examples(engine):
     assert body["temperature"] == 0
 
 
+def test_a_tone_that_splits_one_line_in_two_comes_back_on_one_line(engine, monkeypatch):
+    """A line break nobody said is Enter in a terminal or a chat box."""
+    monkeypatch.setattr(engine_process, "open_local", lambda request, timeout: Reply(
+        "Kindly call the inspector.\nOrder the plywood."))
+    assert engine.edit("Call the inspector. Order the plywood.", "make this more polite",
+                       keep_lines=True) == "Kindly call the inspector. Order the plywood."
+
+
 def test_edit_allows_room_for_a_longer_answer(engine):
     engine.edit("x" * 2000, "turn this into a bullet list", keep_lines=False)
     body, timeout = engine.sent[0]

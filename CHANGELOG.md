@@ -126,6 +126,11 @@ before 0.15.0, so older entries use that name.
   out "3,25" and "cinque per cento" keeps its "per cento" (it was "5 per
   100"), as in French and Spanish.
 
+- A tone at the end of a dictation ("..., make that polite"), or "edit
+  that" with one, keeps a single line on one line. The AI sometimes split
+  it, and a line break nobody said could send a chat message or run a
+  terminal's command.
+
 - With "Log transcribed text" on, words said into a password field stay out
   of the log too. The speech engine's line for each dictation still wrote
   them before TuxTalk knew it was a password field.
