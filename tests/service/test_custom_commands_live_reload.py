@@ -9,6 +9,7 @@ A damaged commands file must never wipe the commands the service is already
 running with — the same rule the config reload follows.
 """
 
+import os
 import types
 
 import pytest
@@ -24,7 +25,7 @@ def commands_file(tmp_path, monkeypatch):
 
     path = tmp_path / "custom_commands.toml"
     monkeypatch.setattr(config_module, "CUSTOM_COMMANDS_PATH", str(path))
-    monkeypatch.setattr(live, "_last_commands_mtime", None)
+    monkeypatch.setattr(live._commands_watch, "_stamp", None)
     monkeypatch.setattr(live, "commands", {})
     return path
 
@@ -52,6 +53,15 @@ class TestDetectingTheEdit:
 
     def test_a_missing_file_is_not_a_change(self, commands_file):
         assert live.commands_file_changed() is False
+
+    def test_a_second_save_in_the_same_clock_tick_is_a_change(self, commands_file):
+        """The modification time alone missed it on a coarse clock."""
+        _write(commands_file, {"my email": "ron@example.com"})
+        os.utime(commands_file, ns=(0, 0))
+        live.commands_file_changed()
+        _write(commands_file, {"my email": "ron@example.com", "my phone": "555"})
+        os.utime(commands_file, ns=(0, 0))
+        assert live.commands_file_changed() is True
 
 
 class TestApplyingTheEdit:

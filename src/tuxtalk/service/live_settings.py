@@ -6,6 +6,7 @@ import os
 import threading
 
 from tuxtalk import config as config_module
+from tuxtalk import custom_words
 from tuxtalk.desktop import detect as desktop_detect
 from tuxtalk.hotkeys.dictation_keys import shown_name
 from tuxtalk import languages
@@ -242,52 +243,42 @@ commands: dict[str, str] = {}
 # Empty until main() loads them; reloaded when custom_words.txt changes.
 words: list[str] = []
 
-_last_words_mtime = None
 
-# config.file_stamp of the config file as of the last check. None means
-# "not yet seen".
-_last_config_stamp = None
+class _FileWatch:
+    """One settings file as last seen (config.file_stamp): changed() is True
+    once per new version, and on the first call once the file exists, so a
+    service that starts before the file is written still picks it up. A
+    missing or unreadable file is not a change: there is nothing to apply.
+    *path* is asked each time, as tests point the files elsewhere."""
 
-# Same, for custom_commands.toml. It is a separate file, so it needs its own
-# mtime — config.toml's says nothing about whether the commands changed.
-_last_commands_mtime = None
+    def __init__(self, path):
+        self._path = path
+        self._stamp = None
+
+    def changed(self) -> bool:
+        stamp = config_module.file_stamp(self._path())
+        if stamp is None or stamp == self._stamp:
+            return False
+        self._stamp = stamp
+        return True
+
+
+# Custom commands and Your Words live in files of their own, so config.toml
+# changing says nothing about them; each watch makes an edit in its tab
+# take effect.
+_config_watch = _FileWatch(lambda: config_module.CONFIG_PATH)
+_commands_watch = _FileWatch(lambda: config_module.CUSTOM_COMMANDS_PATH)
+_words_watch = _FileWatch(lambda: custom_words.path())
 
 
 def config_file_changed() -> bool:
-    """Whether config.toml has changed since the last check (config.file_stamp).
-
-    Returns True on the very first call once the file exists, so a service that
-    starts before the file is written still picks it up. A missing or unreadable
-    file is not a change — there is nothing new to apply.
-    """
-    global _last_config_stamp
-    stamp = config_module.file_stamp(config_module.CONFIG_PATH)
-    if stamp is None or stamp == _last_config_stamp:
-        return False
-    _last_config_stamp = stamp
-    return True
+    """Whether config.toml has changed since the last check."""
+    return _config_watch.changed()
 
 
 def commands_file_changed() -> bool:
-    """Whether custom_commands.toml's mtime has moved since the last check.
-
-    Custom commands live in their own file, so config.toml's mtime says nothing
-    about them; this is what makes an edit in the Commands tab take effect.
-
-    Same contract as config_file_changed(): True once per change, and a missing
-    or unreadable file is not a change.
-    """
-    global _last_commands_mtime
-    try:
-        mtime = os.path.getmtime(config_module.CUSTOM_COMMANDS_PATH)
-    except OSError:
-        return False
-
-    if mtime == _last_commands_mtime:
-        return False
-
-    _last_commands_mtime = mtime
-    return True
+    """Whether custom_commands.toml has changed since the last check."""
+    return _commands_watch.changed()
 
 
 def reload_commands() -> None:
@@ -311,25 +302,14 @@ def reload_commands() -> None:
 
 
 def words_file_changed() -> bool:
-    """Whether custom_words.txt's mtime has moved since the last check.
-    Same contract as commands_file_changed()."""
-    global _last_words_mtime
-    from tuxtalk import custom_words
-    try:
-        mtime = os.path.getmtime(custom_words.path())
-    except OSError:
-        return False
-    if mtime == _last_words_mtime:
-        return False
-    _last_words_mtime = mtime
-    return True
+    """Whether custom_words.txt has changed since the last check."""
+    return _words_watch.changed()
 
 
 def reload_words() -> None:
     """Re-read custom_words.txt into the running service. A file that can't
     be read keeps the words already in force, like reload_commands."""
     global words
-    from tuxtalk import custom_words
     try:
         fresh = custom_words.load(strict=True)
     except (OSError, UnicodeDecodeError) as e:
