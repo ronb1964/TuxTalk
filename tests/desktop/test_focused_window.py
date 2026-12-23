@@ -224,6 +224,23 @@ def test_a_terminal_the_compositor_names_goes_by_its_own_class(monkeypatch, app)
     assert focused_window.look() == (app, ("compositor", 202))
 
 
+def test_one_window_spelled_two_ways_by_the_tray_and_x11_is_held(monkeypatch):
+    """Plasma's X11 session: the tray names Dolphin with its domain, X11
+    without. A quick look from X11 stopped a list in the window it was
+    typed into, though the full look named it by the tray's id."""
+    tray = ("org.kde.dolphin", ("tray", "{a}"))
+    monkeypatch.setattr(focused_window, "look", lambda timeout=None: tray)
+    held = focused_window.Held(tray)
+    assert held.matches(("dolphin", ("compositor", 7))) is True
+
+
+def test_two_apps_of_one_name_from_two_sources_stop_a_list(monkeypatch):
+    tray = ("org.gnome.Terminal", ("tray", "{a}"))
+    monkeypatch.setattr(focused_window, "look", lambda timeout=None: tray)
+    held = focused_window.Held(tray)
+    assert held.matches(("com.example.Terminal", ("compositor", 7))) is False
+
+
 def test_a_window_held_by_its_app_alone_is_then_held_by_its_id(monkeypatch):
     """The first look named only Dolphin; the next named it with its id, and
     a later one the app without its domain: one window, by the id."""

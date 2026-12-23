@@ -170,8 +170,9 @@ class Held:
     """The window a delivery's keys may go only into, from a look at it,
     held across the looks before each of them (delivery._KeptTo): by each
     source's id for it, as on Plasma's X11 session the tray and X11 number
-    one window differently and a look can come from either; by its app
-    until a look names it."""
+    one window differently, and may spell its app differently too
+    (_same_across), and a look can come from either; by its app until a
+    look names it."""
 
     def __init__(self, where):
         self._looks = [where]
@@ -194,7 +195,7 @@ class Held:
             return same
         confirming = look()
         same = self._same(confirming)
-        if (same_window(now, confirming) is False or same is False
+        if (_same_across(now, confirming) is False or same is False
                 or same is None and any(map(told_apart, self._looks))):
             return False
         self._hold(confirming)
@@ -206,12 +207,25 @@ class Held:
         any has one: a look that named only the app gives way to them, as it
         may spell it another way ("org.kde.dolphin", "dolphin")."""
         held = [where for where in self._looks if told_apart(where)] or self._looks
-        answers = {same_window(where, now) for where in held}
+        answers = {_same_across(where, now) for where in held}
         return False if False in answers else True if True in answers else None
 
     def _hold(self, now) -> None:
         if told_apart(now) and all(_source(held) != _source(now) for held in self._looks):
             self._looks.append(now)
+
+
+def _same_across(before, after) -> bool | None:
+    """same_window, but where two sources name one app with and without its
+    domain (the tray "org.kde.dolphin", X11 "dolphin"), its classes don't
+    tell another window, nor can its ids. Only for holding a delivery's
+    window, which a look by its held id then confirms: an undo or a mark's
+    backspaces still take those for two windows."""
+    short, long = sorted((before[0] or "", after[0] or ""), key=len)
+    if (told_apart(before) and told_apart(after) and _source(before) != _source(after)
+            and short and "." not in short and "." in long and short.casefold() == app_name(long)):
+        return None
+    return same_window(before, after)
 
 
 def focused_app():
