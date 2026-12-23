@@ -52,11 +52,13 @@ class AIWorking:
                 self._timer = self._after(self._show_after, self._show)
             elif not self._asking and self._shown is not None:
                 self._timer = self._after(self._keep, self._hide)
+                if self._timer is None:     # no wait to be had: down now
+                    self._take_down()
 
     def _after(self, delay, then):
         """*then*(timer) in *delay* seconds, on a timer thread that never
-        holds up quitting; None, and no look, when no thread can be started:
-        the request itself goes on."""
+        holds up quitting; None when no thread can be started: the request
+        itself goes on."""
         timer = threading.Timer(delay, lambda: then(timer))
         timer.daemon = True
         try:
@@ -78,8 +80,11 @@ class AIWorking:
 
     def _hide(self, timer):
         with self._lock:
-            if self._timer is not timer:
-                return
-            self._timer = None
-            shown, self._shown = self._shown, None
-            shown.hide_working()
+            if self._timer is timer:
+                self._timer = None
+                self._take_down()
+
+    def _take_down(self):
+        """The look taken down; called under the lock."""
+        shown, self._shown = self._shown, None
+        shown.hide_working()

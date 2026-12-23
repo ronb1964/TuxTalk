@@ -90,6 +90,21 @@ def test_no_thread_for_the_look_still_lets_the_request_go(monkeypatch):
     assert indicator.calls == []
 
 
+def test_no_thread_for_the_wait_takes_the_look_down_at_once(monkeypatch):
+    """It stayed up for good when the short wait before the hide couldn't
+    be started."""
+    indicator = _Indicator()
+    working = _working(indicator)
+    working.busy(True)
+    assert _wait_for(lambda: indicator.calls == ["show"])
+
+    def refused(self):
+        raise RuntimeError("can't start new thread")
+    monkeypatch.setattr(ai_working.threading.Timer, "start", refused)
+    working.busy(False)
+    assert indicator.calls == ["show", "hide"]
+
+
 def test_with_the_indicator_off_nothing_is_shown(monkeypatch):
     """No error on a timer thread either: nothing was shown, so nothing is hidden."""
     errors = []
