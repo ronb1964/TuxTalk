@@ -319,6 +319,10 @@ def _start_dbus_stand_in(cfg):
 
         logger.info("D-Bus service started successfully (no tray running)")
         return service
+    except ImportError as e:
+        # No dbus-python, which _dbus_main_loop_first let go.
+        logger.error(f"D-Bus service initialization failed: {e}")
+        return None
     except Exception as e:
         from dbus.exceptions import NameExistsException     # dbus_service has loaded it
         if isinstance(e, NameExistsException):

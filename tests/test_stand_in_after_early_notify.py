@@ -68,3 +68,13 @@ def test_the_stand_in_answers_after_an_early_notification(tmp_path):
         ["dbus-run-session", f"--config-file={CONFIG}", "--", sys.executable, str(driver)],
         capture_output=True, text=True, timeout=60, env=os.environ.copy())
     assert out.stdout.splitlines() == ["answered"], out.stdout + out.stderr
+
+
+def test_without_dbus_python_the_service_starts_with_no_stand_in(monkeypatch, caplog):
+    """The stand-in's error handler imported dbus-python to tell a taken
+    name from a failure, and with none installed that import escaped it."""
+    from tuxtalk import app
+    for name in ("dbus", "dbus.exceptions", "tuxtalk.tray.dbus_service"):
+        monkeypatch.setitem(sys.modules, name, None)
+    assert app._start_dbus_stand_in(object()) is None
+    assert "D-Bus service initialization failed" in caplog.text
