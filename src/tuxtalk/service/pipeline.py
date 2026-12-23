@@ -934,6 +934,22 @@ def _type_as_said(as_said: AsSaid, job: Job, into) -> tuple[str, str]:
                                               message=job.message)
 
 
+def _keep_what_landed(outcome: str, text: str, tried: str, instead, said_before, job: Job):
+    """Recent Dictations after _deliver typed *text* (*outcome*): the entry
+    back as it was (*said_before*) for a password field, else the words
+    typed *instead* of those *tried*, if any, and the recording's screen
+    copy; and the space a fitted phrase left off is owed no more where what
+    landed has its own, or nothing did."""
+    if outcome != "ok" or text[-1:].isspace():
+        job.message.space_fitted_off = False
+    if outcome == "password_field":
+        last_dictation.unsay(job.message, said_before)
+    elif instead is not None:
+        last_dictation.say_instead(instead, tried, job.message)
+    last_dictation.remember_shown(rs.state.last_inserted_text, job.chunk_role is not None,
+                                  outcome == "ok", job.message)
+
+
 def _deliver(words: Words, audio_f32, job: Job) -> str:
     """Type the words into the active application, then what follows them;
     how it went, delivery.inject_text's outcome ("ok"). They go into the
@@ -972,14 +988,7 @@ def _deliver(words: Words, audio_f32, job: Job) -> str:
         logger.error(f"Injection error: {error_without_words(e)}")
         outcome = "failed"
         job.message.add(outcome, None)
-    if outcome != "ok" or text[-1:].isspace():
-        job.message.space_fitted_off = False    # what landed, if anything, has its space
-    if outcome == "password_field":
-        last_dictation.unsay(job.message, said_before)
-    elif instead is not None:
-        last_dictation.say_instead(instead, tried, job.message)
-    last_dictation.remember_shown(rs.state.last_inserted_text, chunked, outcome == "ok",
-                                  job.message)
+    _keep_what_landed(outcome, text, tried, instead, said_before, job)
     job.message.ends_on = ends_unfinished(words.raw, after_words.ending_language(job))
     if outcome == "ok":
         after_words.keep_for_the_sentence(words, text, audio_f32, job)
