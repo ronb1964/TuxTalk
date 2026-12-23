@@ -76,12 +76,10 @@ _NUMBER = "|".join(_EN_CARDINALS) + r"|10|[1-9]"
 _RE_ORDINAL_START = re.compile(rf"(?i)(?:and\s+)?(?:{_EN_ORDINAL}|{_DIGIT_ORDINAL})\b")
 # Counting words that are only an ordinal, with nothing after it that says
 # it counts (a comma, "-ly", "of all"): "First call Pat" may count or
-# describe ("First trimester screening"). And an ordinal with "step", "point"
-# or "thing", which may be a stair's step ("First step needs a railing") as
-# well as one to take (_may_describe).
+# describe ("First trimester screening"). An ordinal with "step", "point"
+# or "thing" may describe too (_may_describe).
 _ORDINAL_WORD = rf"(?i)(?:and\s+)?(?:{'|'.join(_EN_ORDINALS)}|{_DIGIT_ORDINAL})"
 _RE_BARE = re.compile(rf"{_ORDINAL_WORD}\s*")
-_RE_STEP = re.compile(rf"{_ORDINAL_WORD}\s+(?:thing|point|step)(?P<comma>\s*,)?\s*")
 # What a point a bare ordinal counts may start with ("First I call Pat",
 # "First the kitchen"), and what follows its verb ("first call the
 # inspector", "third pick up the van"): _counts.
@@ -96,7 +94,8 @@ _OTHER = "|".join(sorted(_VALUES, key=len, reverse=True))
 _OPENER = re.compile(
     r"(?i)(?:and\s+)?(?:"
     rf"(?P<valued>(?:{_EN_ORDINAL}|{_DIGIT_ORDINAL})(?!\s+(?:{_ORDINAL_NOUNS})\b)"
-    rf"(?:\s+(?:of\s+all|thing|point|step))?(?=[\s,.:;])|(?:number|step)\s+(?:{_NUMBER})\b"
+    rf"(?:\s+(?:of\s+all|(?P<noun>thing|point|step)))?(?=[\s,.:;])"
+    rf"|(?:number|step)\s+(?:{_NUMBER})\b"
     # A number with its mark and a space after it: "1.5 liters" counts nothing.
     rf"|(?:{_NUMBER})(?=[,.:](?:\s|$))|(?:{_OTHER})(?=[,.:]))"
     rf"|(?P<next>{_EN_NEXT}))"
@@ -388,7 +387,7 @@ def _drops_safely(points, openers) -> bool:
     may too ("First trimester screening"), and so may "step" and the like
     after one (_may_describe): every word is kept, under bullets."""
     opened = [(point, opener) for point, opener in zip(points, openers, strict=True) if opener]
-    if any(_may_describe(point, opener) for point, opener in opened):
+    if any(_may_describe(opener) for _, opener in opened):
         return False
     bare = [_two_words(p[o.end():]) for p, o in opened if _RE_BARE.fullmatch(o.group(0))]
     starts = [words[0] for words in bare if words and words[0] not in _LEADS]
@@ -397,13 +396,13 @@ def _drops_safely(points, openers) -> bool:
             and not (bare and _one_describes(points, openers)))
 
 
-def _may_describe(point: str, opener) -> bool:
-    """Whether *point*'s "First step", "Second thing" or the like (*opener*,
-    _RE_STEP) may be a stair's step or a thing noticed, not one to take:
-    said with no comma ("First step needs a railing", "First thing I
-    noticed"), or with one and a single word after ("First step, cracked")."""
-    step = _RE_STEP.fullmatch(opener.group(0))
-    return bool(step) and not (step.group("comma") and len(_two_words(point[opener.end():])) > 1)
+def _may_describe(opener) -> bool:
+    """Whether an ordinal with "step", "point" or "thing" (*opener*, an
+    _OPENER match) may describe as well as count: a step always, as it may
+    be a stair's, however it's said ("First step, badly cracked"); a point
+    or thing said without a comma ("First thing I noticed")."""
+    noun = opener.group("noun")
+    return bool(noun) and (noun.casefold() == "step" or not opener.group(0).rstrip().endswith(","))
 
 
 def _one_describes(points, openers) -> bool:

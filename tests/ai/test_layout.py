@@ -192,11 +192,17 @@ def test_three_long_parts_are_asked_about_for_a_paragraph():
     "Third step needs a coat of paint.",
     "Stairs. First step broke my ankle. Second step tore my shoe. Third step ripped my jeans.",
     "Inspection. First step, cracked. Second step, loose. Third step, missing.",
+    "Inspection. First step, badly cracked. Second step, slightly loose. "
+    "Third step, completely missing.",
+    "Stairs. First step: cracked. Second step: loose. Third step: missing.",
+    "Inspection. First point: roof. Second point: doors. Third point: floor.",
     "Symptoms. First thing I noticed was pain. Second thing I noticed was swelling. "
     "Third thing she mentioned was nausea.",
-    # And a step to take, said without a comma, may be either.
+    # And a step to take may be either, with a comma or without.
     "Setup. First step install Python. Second step install pip. Third step test.",
     "Setup. First step open the terminal. Second step install the app. Third step test it.",
+    "Setup. First step, open the terminal. Second step, install the app. Third step, test it.",
+    "Setup. First step, download. Second step, install. Third step, restart.",
     # One describes ("runner up"), and another's ordinal does ("Third place").
     "Awards. First runner up Alice. Second prize a watch. Third place Bob.",
     # A decimal or a thousand isn't a counted point.
@@ -222,14 +228,12 @@ def test_a_counted_list_keeps_a_point_that_only_starts_like_a_counting_word():
      "Workshop:\n1. Install C++.\n2. Install C#.\n3. Test."),
     ("Plan. Firstly call Pat. Secondly call Sue. Thirdly email Lee.",
      "Plan:\n1. Call Pat.\n2. Call Sue.\n3. Email Lee."),
-    ("Setup. First step, open the terminal. Second step, install the app. Third step, test it.",
-     "Setup:\n1. Open the terminal.\n2. Install the app.\n3. Test it."),
     ("Jobs. First I call Pat. Second I order wood. Third I sweep.",
      "Jobs:\n1. I call Pat.\n2. I order wood.\n3. I sweep."),
 ])
 def test_counting_words_that_say_they_count_go_even_where_points_are_alike(said, expected):
-    """A comma after them, "-ly", or one after "step" with more than a word
-    to follow says they count: a step said twice is two steps."""
+    """A comma after them or "-ly" says they count: a point said twice is
+    two points."""
     assert typed(said, [SAME, ITEM, ITEM, ITEM]) == expected
 
 
