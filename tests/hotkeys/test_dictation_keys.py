@@ -99,11 +99,28 @@ def test_german_windows_name_the_keys_as_german_keyboards_do():
         assert dictation_keys.shown_name("Ctrl+Shift+K") == "Strg+Umschalt+K"
         assert dictation_keys.shown_name("Scroll Lock") == "Rollen"
         assert dictation_keys.shown_name("F8") == "F8"
-        assert hotkey_label("Right Ctrl").startswith("Strg rechts (")
         assert "Alt rechts" in hands_free_label("Right Alt")
     finally:
         i18n.use("en")
     assert dictation_keys.shown_name("Left Ctrl+Space") == "Left Ctrl+Space"
+
+
+def test_where_a_key_is_picked_german_windows_give_its_english_name_too():
+    """A German window on a keyboard labelled Ctrl (a US or Swiss one): the
+    dropdowns and the press-a-key window say which key "Strg links" is."""
+    i18n.use("de")
+    try:
+        assert dictation_keys.picked_name("Left Ctrl+Space") == (
+            "Strg links+Leertaste (Left Ctrl+Space)")
+        assert dictation_keys.picked_name("F8") == "F8"
+        assert hotkey_label("Scroll Lock") == "Rollen (Scroll Lock)"
+        assert hotkey_label("Right Ctrl").startswith("Strg rechts (Right Ctrl; ")
+        assert hotkey_label("F8") == "F8"
+    finally:
+        i18n.use("en")
+    assert dictation_keys.picked_name("Left Ctrl") == "Left Ctrl"
+    assert hotkey_label("Scroll Lock") == "Scroll Lock"
+    assert hotkey_label("Right Ctrl") == "Right Ctrl (stops working as Ctrl)"
 
 
 def test_a_german_window_s_reasons_and_warnings_name_the_keys_in_german():

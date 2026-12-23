@@ -62,6 +62,16 @@ def shown_name(name: str) -> str:
     return "+".join(parts.get(part, part) for part in name.split("+"))
 
 
+def picked_name(name: str) -> str:
+    """shown_name of *name*, with the English name after it where the
+    windows' language names the key otherwise: "Strg links (Left Ctrl)".
+    For where a key is picked, as a German window on a keyboard labelled
+    in English (a US or Swiss one) would leave it unclear which key is
+    meant."""
+    shown = shown_name(name)
+    return shown if shown == name else f"{shown} ({name})"
+
+
 def canonical(name: str) -> str:
     """*name* spelled as Preferences shows it ("alt+d" -> "Alt+D"), or
     unchanged when it isn't a key TuxTalk knows."""

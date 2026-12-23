@@ -13,7 +13,7 @@ from tuxtalk import pkexec_runner
 from tuxtalk.install import update_offers
 from tuxtalk.help import tours
 from tuxtalk.wake import words as wake_words
-from tuxtalk.hotkeys.dictation_keys import HOTKEY_CHOICES, shown_name
+from tuxtalk.hotkeys.dictation_keys import HOTKEY_CHOICES, picked_name, shown_name
 from tuxtalk.hotkeys.hotkey_labels import dropdown_entries, hands_free_label
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
@@ -33,25 +33,25 @@ logger = setup_logger(__name__)
 CHEAT_SHEET_KEYS = [
     ("", tr("None (disabled)")),
     ("Ctrl+Alt+V", tr("Ctrl+Alt+V (recommended)")),
-    ("Ctrl+Alt+H", shown_name("Ctrl+Alt+H")),
-    ("Ctrl+Super+V", shown_name("Ctrl+Super+V")),
-    ("Ctrl+Super+H", shown_name("Ctrl+Super+H")),
+    ("Ctrl+Alt+H", picked_name("Ctrl+Alt+H")),
+    ("Ctrl+Super+V", picked_name("Ctrl+Super+V")),
+    ("Ctrl+Super+H", picked_name("Ctrl+Super+H")),
 ]
 PASTE_LAST_KEYS = [
     ("", tr("None (disabled)")),
     ("Ctrl+Alt+P", tr("Ctrl+Alt+P (recommended)")),
-    ("Ctrl+Super+P", shown_name("Ctrl+Super+P")),
+    ("Ctrl+Super+P", picked_name("Ctrl+Super+P")),
 ]
 # Not Ctrl+Alt+S: KDE Connect opens its SMS window with it.
 PREFERENCES_KEYS = [
     ("", tr("None (disabled)")),
     ("Ctrl+Alt+O", tr("Ctrl+Alt+O (recommended)")),
-    ("Ctrl+Super+O", shown_name("Ctrl+Super+O")),
+    ("Ctrl+Super+O", picked_name("Ctrl+Super+O")),
 ]
 WAKE_MUTE_KEYS = [
     ("", tr("None (disabled)")),
     ("Ctrl+Alt+W", tr("Ctrl+Alt+W (recommended)")),
-    ("Ctrl+Super+W", shown_name("Ctrl+Super+W")),
+    ("Ctrl+Super+W", picked_name("Ctrl+Super+W")),
 ]
 
 # What the hold and toggle dropdowns show for a blank key (_apply_hotkey_fallbacks).
@@ -462,7 +462,7 @@ class DictationTab(Tab):
         shown as None, picking None would change nothing."""
         current = self.config.get(setting, "")
         if current not in dict(entries):
-            entries = [*entries, (current, shown_name(current))]
+            entries = [*entries, (current, picked_name(current))]
         combo = self._hotkey_combo(label, entries)
         combo.set_active_id(current)
         combo.connect("changed", self._on_shortcut_picked, setting)
@@ -504,7 +504,7 @@ class DictationTab(Tab):
             saved = self.config.get(key) or ""
             if saved and saved not in hotkeys:
                 # before "Other…"
-                combo.insert(len(combo.get_model()) - 1, saved, shown_name(saved))
+                combo.insert(len(combo.get_model()) - 1, saved, picked_name(saved))
             combo.set_active_id(saved or default)
             if not saved and not os.environ.get("FLATPAK_ID"):
                 self.config[key] = default
@@ -560,7 +560,7 @@ class DictationTab(Tab):
         role = "hold" if setting == "hotkey" else "toggle"
         picked = ask(self.window, role, other.get_active_id() or "", self.config)
         if picked and not any(row[1] == picked for row in combo.get_model()):
-            combo.insert(len(combo.get_model()) - 1, picked, shown_name(picked))  # before "Other…"
+            combo.insert(len(combo.get_model()) - 1, picked, picked_name(picked))  # before "Other…"
         combo.set_active_id(picked or shown)
 
     def _update_shortcuts_summary(self):

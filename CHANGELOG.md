@@ -50,7 +50,8 @@ before 0.15.0, so older entries use that name.
 - In German, the key dropdowns, Preferences, Help and setup name keys the
   way German keyboards do: Strg rechts, Strg links+Leertaste, Umschalt and
   Rollen instead of Right Ctrl, Left Ctrl+Space, Shift and Scroll Lock
-  (Discussion #68, thanks to hmsgde).
+  (Discussion #68, thanks to hmsgde). Where a key is picked, the English
+  name stands beside it, "Strg links (Left Ctrl)", for keyboards labelled Ctrl.
 
 - Web addresses come out better, above all with Parakeet: "slash" in an address
   types a slash ("github dot com slash ronb1964"), "https colon slash slash" types

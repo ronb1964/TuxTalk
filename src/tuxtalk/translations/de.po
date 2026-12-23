@@ -4373,19 +4373,19 @@ msgstr "Keins (aus)"
 
 #: prefs/dictation.py
 msgid "Ctrl+Alt+V (recommended)"
-msgstr "Strg+Alt+V (empfohlen)"
+msgstr "Strg+Alt+V (Ctrl+Alt+V; empfohlen)"
 
 #: prefs/dictation.py
 msgid "Ctrl+Alt+P (recommended)"
-msgstr "Strg+Alt+P (empfohlen)"
+msgstr "Strg+Alt+P (Ctrl+Alt+P; empfohlen)"
 
 #: prefs/dictation.py
 msgid "Ctrl+Alt+O (recommended)"
-msgstr "Strg+Alt+O (empfohlen)"
+msgstr "Strg+Alt+O (Ctrl+Alt+O; empfohlen)"
 
 #: prefs/dictation.py
 msgid "Ctrl+Alt+W (recommended)"
-msgstr "Strg+Alt+W (empfohlen)"
+msgstr "Strg+Alt+W (Ctrl+Alt+W; empfohlen)"
 
 #: prefs/dictation.py
 #, python-brace-format

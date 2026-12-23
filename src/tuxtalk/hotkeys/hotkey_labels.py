@@ -31,7 +31,9 @@ def hands_free_label(toggle_key):
 
 
 def hotkey_label(key, altgr_types=None, compose=False, password=False):
-    """'F5 (reloads the page in browsers)', or just the key. *altgr_types*:
+    """'F5 (reloads the page in browsers)', or just the key, with its
+    English name too where the windows name it otherwise
+    (dictation_keys.picked_name): "Strg rechts (Right Ctrl; ...)". *altgr_types*:
     when the keyboard layout's Right Alt is AltGr, the characters it types
     that picking it takes away ("@", "€"; keyboard_layout.altgr_characters).
     *compose*: the keyboard options make *key* the Compose key. *password*:
@@ -46,7 +48,9 @@ def hotkey_label(key, altgr_types=None, compose=False, password=False):
         clash = tr("your Compose key: stops working as Compose")
     if clash and password:
         clash += tr("; asks for your password once")
-    return f"{shown_name(key)} ({clash})" if clash else shown_name(key)
+    shown = shown_name(key)
+    notes = "; ".join(note for note in (key if shown != key else "", clash) if note)
+    return f"{shown} ({notes})" if notes else shown
 
 
 def _needs_password(key):
