@@ -197,7 +197,8 @@ def _dotted(node):
 class _Normal(ast.NodeTransformer):
     """A module's tree as the moves-only check compares it with the file
     before: each run of imports one sorted set of what they bind (a move
-    may split or reorder them, never take one elsewhere), a dotted name
+    may split or reorder them, never take one elsewhere; in order where two
+    bind one name), a dotted name
     in code and every string with *text* applied, and names bound to a
     moved module renamed by *plain*. *target* renames what an import loads."""
 
@@ -218,7 +219,9 @@ class _Normal(ast.NodeTransformer):
                         for loaded, bound, how in _bindings(statement, self.package)]
                 continue
             if run:
-                found.append(ast.Expr(ast.Constant(tuple(sorted(run)))))
+                # Kept in order where two bind one name: the later one wins.
+                once = len({bound for _, bound, _ in run}) == len(run)
+                found.append(ast.Expr(ast.Constant(tuple(sorted(run) if once else run))))
                 run = []
             if statement is not None:
                 found.append(statement)

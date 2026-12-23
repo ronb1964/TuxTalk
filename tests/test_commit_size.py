@@ -111,6 +111,19 @@ def test_a_marked_commit_that_changes_more_is_refused(repo, path, old, new, why)
     assert checked.returncode == 1 and path in checked.stderr and why in checked.stderr
 
 
+def test_imports_binding_one_name_swapped_are_refused(tmp_path):
+    """Python binds in order, so the later of two imports of one name wins:
+    swapped, the code calls the other one, though the run's set is the same."""
+    imports = "import os as place, sys as args\n"
+    porch = FILES["src/tuxtalk/porch.py"].replace(imports, imports + "import shutil as place\n")
+    repo = make_repo(tmp_path, {**FILES, "src/tuxtalk/porch.py": porch})
+    _move(repo)
+    edit(repo, "src/tuxtalk/porch.py", "import os as place, sys as args\nimport shutil as place",
+         "import shutil as place\nimport os as place, sys as args")
+    checked = _check(repo, MARKED)
+    assert checked.returncode == 1 and "more than the moved" in checked.stderr
+
+
 def test_an_import_moved_into_a_function_is_refused(repo):
     _move(repo)
     edit(repo, "src/tuxtalk/porch.py", "import os as place, sys as args\n\n", "")
