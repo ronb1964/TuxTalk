@@ -13,7 +13,7 @@ from tuxtalk.desktop import focused_window
 from tuxtalk.ui import screen_message
 from tuxtalk import vocabulary
 from tuxtalk.output import keyboard_output, backends as output_backends, virtual_keyboard
-from . import voice_actions
+from tuxtalk.commands import voice_actions
 from tuxtalk.service import live_settings as live
 from tuxtalk.ui import notify as notify_module
 from tuxtalk.service import recording_state as rs
@@ -349,7 +349,7 @@ def navigate(raw: str, beeps_on: bool, where=None):
     or stopped by Esc, and nothing moved."""
     if not live.voice_navigation:
         return None
-    from . import voice_navigation as nav
+    from tuxtalk.commands import voice_navigation as nav
     command = nav.parse(raw, live.command_language)
     if command is None:
         return None

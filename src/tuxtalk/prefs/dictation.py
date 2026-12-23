@@ -19,11 +19,11 @@ from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
 from tuxtalk.ui.message_box import message_dialog, show_message
 from tuxtalk.plain_words import listed
-from .hotkey_test import run_hotkey_test
-from .key_capture import refusal_for
-from .speech import SpeechSection
-from .system_check import UPDATE_HELPER_LABEL
-from .tab import Page, Tab, dropdown, fold, scroll_into_view, setting, tip_label
+from tuxtalk.prefs.hotkey_test import run_hotkey_test
+from tuxtalk.prefs.key_capture import refusal_for
+from tuxtalk.prefs.speech import SpeechSection
+from tuxtalk.prefs.system_check import UPDATE_HELPER_LABEL
+from tuxtalk.prefs.tab import Page, Tab, dropdown, fold, scroll_into_view, setting, tip_label
 from tuxtalk.ui.style import WARNING_AMBER, one_column
 
 logger = setup_logger(__name__)
@@ -555,7 +555,7 @@ class DictationTab(Tab):
         """"Other key or combination…": ask for the key by pressing it
         (prefs_key_capture), and pick it in *combo*, added to its list when
         it isn't there; else *combo* goes back to *shown*."""
-        from .key_capture import ask
+        from tuxtalk.prefs.key_capture import ask
         combo.popdown()
         role = "hold" if setting == "hotkey" else "toggle"
         picked = ask(self.window, role, other.get_active_id() or "", self.config)

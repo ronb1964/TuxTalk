@@ -12,7 +12,7 @@ import re
 from typing import Dict, Optional
 
 from tuxtalk.desktop import detect as desktop_detect
-from . import installation
+from tuxtalk.install import installation
 from tuxtalk.install.exec_line import exec_program
 
 # The line that marks an entry as appimg's.

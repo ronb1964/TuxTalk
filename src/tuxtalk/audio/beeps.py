@@ -32,9 +32,9 @@ import time
 import numpy as np
 import sounddevice as sd
 
-from . import mic_stream
+from tuxtalk.audio import mic_stream
 from tuxtalk.logger import setup_logger
-from .resampling import resample
+from tuxtalk.audio.resampling import resample
 
 logger = setup_logger(__name__)
 

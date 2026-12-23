@@ -10,7 +10,7 @@ import threading
 import traceback
 from pathlib import Path
 
-from .config_folders import settings_folder
+from tuxtalk.config_folders import settings_folder
 
 # The log file in the config folder.
 LOG_FILE_NAME = "tuxtalk.log"

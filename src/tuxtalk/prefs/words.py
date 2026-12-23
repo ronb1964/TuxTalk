@@ -11,7 +11,7 @@ from tuxtalk.config import (ConfigNotLoadedError, load_custom_commands, merge_cu
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
 from tuxtalk.ui.message_box import show_message
-from .tab import Page, Tab
+from tuxtalk.prefs.tab import Page, Tab
 from tuxtalk.ui.style import WARNING_AMBER
 
 logger = setup_logger(__name__)

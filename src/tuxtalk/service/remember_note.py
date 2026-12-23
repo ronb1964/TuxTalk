@@ -9,7 +9,7 @@ newer note, it goes, to be offered again the next time it's corrected:
 someone who can't reach the buttons declines nothing. It floats low over
 the active window without taking the keyboard (floating_note).
 """
-from . import correction_watch
+from tuxtalk.service import correction_watch
 from tuxtalk.ui import screen_message
 from tuxtalk import vocabulary
 from tuxtalk.ui.floating_note import FloatingNote, gtk_if_it_floats
@@ -51,7 +51,7 @@ def question(corrections) -> str:
 
 def voice_answer() -> str:
     """The note's line on answering by voice, in the command language."""
-    from . import live_settings as live
+    from tuxtalk.service import live_settings as live
     return (tr("or say „merk dir das“") if live.command_language == "de"
             else tr("or say “remember that”"))
 
@@ -88,7 +88,7 @@ def answer_shown() -> bool | None:
     this. Safe from any thread. Looked at and answered on GTK's thread at
     once, so a note that times out meanwhile isn't taken as answered (the
     ready beep with nothing saved)."""
-    from . import gtk_loop
+    from tuxtalk.service import gtk_loop
     try:
         return gtk_loop.call(_answer_remember, timeout=ANSWER_WAIT_S)
     except TimeoutError:

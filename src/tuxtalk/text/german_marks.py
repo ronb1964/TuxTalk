@@ -7,7 +7,7 @@ the rest into marks, beside English's.
 """
 import re
 
-from .undo import GERMAN_NUMBER_PATTERN
+from tuxtalk.text.undo import GERMAN_NUMBER_PATTERN
 
 # The mark words. A German one said as a word is held as a placeholder that
 # keeps what was said, its noun capitalised as German writes it ("um punkt

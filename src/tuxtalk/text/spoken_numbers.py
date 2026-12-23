@@ -22,8 +22,8 @@ import re
 
 from tuxtalk.language_codes import locale_language
 from tuxtalk.logger import error_without_words, setup_logger
-from .normalize import LINE_BREAK
-from .written_numbers import format_times
+from tuxtalk.text.normalize import LINE_BREAK
+from tuxtalk.text.written_numbers import format_times
 
 logger = setup_logger(__name__)
 

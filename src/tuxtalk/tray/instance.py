@@ -56,7 +56,7 @@ def _give_way_or_exit(lockfile):
     else:
         # Opened again from the app list: the running TuxTalk's menu as a window.
         # Plain GNOME has no tray, so "look for the tray icon" was a dead end.
-        from . import control
+        from tuxtalk.tray import control
         try:
             if control.open_in_running("menu", tray_starting=lambda: True):
                 sys.exit(0)
@@ -80,7 +80,7 @@ def tray_starting():
 def run_command_line(action):
     """tuxtalk --toggle/--start/--stop with TuxTalk running: exits. Returns
     only when nothing runs and this process should start TuxTalk itself."""
-    from . import control
+    from tuxtalk.tray import control
     try:
         status = control.ask_running(action, tray_starting=tray_starting)
     except Exception as e:
@@ -98,7 +98,7 @@ def open_from_command_line(name):
     """tuxtalk --open NAME / --quit with TuxTalk running: asks it and exits.
     Returns only when nothing runs and this process should start TuxTalk
     (main() opens the window once it's up)."""
-    from . import control
+    from tuxtalk.tray import control
     try:
         status = control.open_in_running(name, tray_starting=tray_starting)
     except Exception as e:

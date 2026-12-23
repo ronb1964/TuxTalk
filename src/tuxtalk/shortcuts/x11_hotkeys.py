@@ -34,7 +34,7 @@ import os
 import threading
 
 from tuxtalk.desktop import detect as desktop_detect
-from .hotkey_claims import keys_to_claim
+from tuxtalk.shortcuts.hotkey_claims import keys_to_claim
 from tuxtalk.logger import setup_logger
 from tuxtalk.desktop.xcb_ctypes import free, x11_root, xcb_lib
 

@@ -14,7 +14,7 @@ tab" is a real tab character by then, so these rules only ever touch spaces.
 """
 import re
 
-from .undo import GERMAN_NUMBER_PATTERN
+from tuxtalk.text.undo import GERMAN_NUMBER_PATTERN
 
 # Hesitation sounds, English and German ("äh", "ähm", "öhm"). Deliberately
 # narrow: "hmm" is often meant ("Hmm, not sure"), "er" is too close to real

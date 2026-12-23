@@ -13,13 +13,13 @@ import functools
 import os
 from dataclasses import dataclass
 
-from . import whisper_vulkan
-from .cuda_download import DOWNLOAD_SIZE_TEXT as CUDA_SIZE_TEXT
+from tuxtalk.engines import whisper_vulkan
+from tuxtalk.engines.cuda_download import DOWNLOAD_SIZE_TEXT as CUDA_SIZE_TEXT
 from tuxtalk.i18n import tr
 from tuxtalk.languages import language_name
-from .parakeet_alphabets import PARAKEET_LANGUAGES
-from .parakeet_name import PARAKEET_MODEL, is_parakeet
-from .whisper_vulkan import ENGINE_SIZE_TEXT
+from tuxtalk.engines.parakeet_alphabets import PARAKEET_LANGUAGES
+from tuxtalk.engines.parakeet_name import PARAKEET_MODEL, is_parakeet
+from tuxtalk.engines.whisper_vulkan import ENGINE_SIZE_TEXT
 
 _TITLES = {PARAKEET_MODEL: "Parakeet", "small": "Whisper Small", "large-v3": "Whisper Large-v3",
            "medium": "Whisper Medium", "base": "Whisper Base", "tiny": "Whisper Tiny"}
@@ -56,7 +56,7 @@ class Hardware:
 @functools.lru_cache(maxsize=1)
 def _nvidia_name():
     """The NVIDIA card's name from nvidia-smi, once per process."""
-    from .cuda_helper import detect_nvidia_gpu
+    from tuxtalk.engines.cuda_helper import detect_nvidia_gpu
     found = detect_nvidia_gpu()
     if isinstance(found, str) and found.strip():
         return found.strip().splitlines()[0]
@@ -332,7 +332,7 @@ def this_computer(hw, slower=False):
     """The line under the table saying which columns apply here. *slower*:
     the speed check found the processor faster than the graphics chip, which
     detect_hardware reports as no chip at all."""
-    from .cuda_helper import ctranslate2_has_cuda
+    from tuxtalk.engines.cuda_helper import ctranslate2_has_cuda
     name = (hw.gpu_name if hw.gpu_name not in (None, tr("graphics card"))
             else tr("a graphics card"))
     # A distro's speech library may be built without CUDA: the card alone isn't enough.

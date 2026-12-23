@@ -17,16 +17,19 @@ gi.require_version('Gtk', '3.0')
 gi.require_version('Gdk', '3.0')
 from gi.repository import Gdk, GLib, Gtk
 
-from . import combo_keys, helper_keyboard_access, hotkey_keys, secure_input, uinput_helper
+from tuxtalk.hotkeys import (combo_keys, helper_keyboard_access, hotkey_keys, secure_input,
+                             uinput_helper)
 from tuxtalk import config, service_launcher
 from tuxtalk.shortcuts import gnome_keybindings
-from .dictation_keys import CTRL_SPACE, HOTKEY_CHOICES
-from .hotkey_labels import layout_label
+from tuxtalk.hotkeys.dictation_keys import CTRL_SPACE, HOTKEY_CHOICES
+from tuxtalk.hotkeys.hotkey_labels import layout_label
 from tuxtalk.i18n import tr
-from .hotkey_test_devices import flush_pending_events, hotkey_test_helper, read_ready
-from .hotkey_test_keys import (captured_key_problem, evdev_key_action, evdev_key_name,
-                               gtk_key_name, hotkeys_to_save, loggable_key, service_hears)
-from .keyboard_devices import RESCAN_SECONDS, close_devices, devices_with_events, open_new_keyboards
+from tuxtalk.hotkeys.hotkey_test_devices import flush_pending_events, hotkey_test_helper, read_ready
+from tuxtalk.hotkeys.hotkey_test_keys import (captured_key_problem, evdev_key_action,
+                                              evdev_key_name, gtk_key_name, hotkeys_to_save,
+                                              loggable_key, service_hears)
+from tuxtalk.hotkeys.keyboard_devices import (RESCAN_SECONDS, close_devices, devices_with_events,
+                                              open_new_keyboards)
 from tuxtalk.logger import setup_logger
 from tuxtalk.ui.style import framed_dialog
 

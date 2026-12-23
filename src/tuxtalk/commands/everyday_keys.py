@@ -2,10 +2,10 @@
 "scroll down 3", "copy". The keys differ in a terminal, where Ctrl+C stops the
 running program and Ctrl+Shift+C copies, so the focused window's class picks
 the set, and the keys go only into the window the command was checked against."""
-from . import command_notices
+from tuxtalk.commands import command_notices
 from tuxtalk.desktop import focused_window
 from tuxtalk.output import keyboard_output, backends as output_backends
-from .command_phrases import KeyRequest
+from tuxtalk.commands.command_phrases import KeyRequest
 from tuxtalk.desktop.window_classes import is_terminal_class
 
 SCROLL_CLICKS = 5        # wheel notches per "scroll"; "scroll down 3" turns 15

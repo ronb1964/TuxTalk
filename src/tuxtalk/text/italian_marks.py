@@ -8,7 +8,7 @@ progetto", "abbiamo vinto per due punti".
 """
 import re
 
-from .said_marks import MarkWords, address_joiner, phrases
+from tuxtalk.text.said_marks import MarkWords, address_joiner, phrases
 
 # "trattino basso" is the underscore, in an address.
 _IT_UNDERSCORE = r"trattino\s+basso"

@@ -36,9 +36,9 @@ def put_in_place():
     Returns whether TuxTalk is (or will be) in ~/AppImages and whether a
     launcher was made, for the Ready screen. A source install's launcher
     that starts a program no longer there is replaced."""
-    from . import appimg, installation
-    from .desktop_launcher import (create_desktop_launcher, desktop_launcher_exists,
-                                   launcher_starts_nothing)
+    from tuxtalk.install import appimg, installation
+    from tuxtalk.install.desktop_launcher import (create_desktop_launcher, desktop_launcher_exists,
+                                                  launcher_starts_nothing)
     installed = launcher_created = False
     copy_from = None
     try:
@@ -71,7 +71,7 @@ def _start_at_login(installed) -> None:
     *installed*, not at the file running (usually in Downloads). Recorded
     as on only if its file was written, or the Ready screen would promise
     a start that never happens."""
-    from . import autostart
+    from tuxtalk.install import autostart
     from tuxtalk.config import load_config, save_changes
     try:
         if not autostart.set_autostart(True, prefer_installed_appimage=installed):
@@ -90,9 +90,9 @@ def start(current_path) -> None:
     *current_path*, on the same thread, so a restart that waits for the copy
     (after) waits for that too."""
     global _thread
-    from .desktop_launcher import point_at_running_appimage
-    from .installation import APPIMAGE_PATH
-    from .update_install import copy_appimage_to_standard_location
+    from tuxtalk.install.desktop_launcher import point_at_running_appimage
+    from tuxtalk.install.installation import APPIMAGE_PATH
+    from tuxtalk.install.update_install import copy_appimage_to_standard_location
 
     def copy():
         try:

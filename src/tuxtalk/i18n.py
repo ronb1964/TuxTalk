@@ -19,9 +19,9 @@ import re
 # in every Python TuxTalk runs on.
 from gettext import c2py
 
-from .language_codes import display_locale, locale_language
-from .logger import setup_logger
-from .package_files import package_file
+from tuxtalk.language_codes import display_locale, locale_language
+from tuxtalk.logger import setup_logger
+from tuxtalk.package_files import package_file
 
 logger = setup_logger(__name__)
 

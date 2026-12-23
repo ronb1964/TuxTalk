@@ -25,9 +25,9 @@ is its fallback when it is downloaded too.
 """
 import os
 
-from . import parakeet_alphabets
+from tuxtalk.engines import parakeet_alphabets
 from tuxtalk.logger import setup_logger
-from .processor_cores import physical_cores
+from tuxtalk.engines.processor_cores import physical_cores
 
 logger = setup_logger(__name__)
 
@@ -83,7 +83,7 @@ def cached_model_dir():
     Both downloads put a file in place only once it has fully arrived, so a
     cancelled download reports None.
     """
-    from . import parakeet_ultra
+    from tuxtalk.engines import parakeet_ultra
     ultra = parakeet_ultra.cpu_dir()
     if ultra is not None:
         return ultra
@@ -209,7 +209,7 @@ class ParakeetModel:
             logger.info("Your Words for Parakeet: none")
             return
         try:
-            from . import parakeet_bias
+            from tuxtalk.engines import parakeet_bias
             booster = parakeet_bias.WordBooster(asr._vocab, words, asr._blank_idx)
             if booster:
                 asr._decoding = parakeet_bias.boosted_tdt_decoding(asr, booster, on_word=_log_word)

@@ -33,10 +33,10 @@ import time
 
 from evdev import InputDevice, ecodes
 
-from . import compose_key, noted_keys
-from . import ctrl_kept, keyboard_devices
+from tuxtalk.hotkeys import compose_key, noted_keys
+from tuxtalk.hotkeys import ctrl_kept, keyboard_devices
 from tuxtalk.service import recording_state as rs
-from .hotkey_keys import MODIFIER_CODES, keys_down
+from tuxtalk.hotkeys.hotkey_keys import MODIFIER_CODES, keys_down
 from tuxtalk.logger import is_quiet, setup_logger
 
 logger = setup_logger(__name__)

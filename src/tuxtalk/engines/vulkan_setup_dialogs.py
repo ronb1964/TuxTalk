@@ -13,13 +13,13 @@ gi.require_version('Gtk', '3.0')
 from gi.repository import Gtk, GLib
 from tuxtalk.ui.message_box import show_message
 
-from . import whisper_vulkan as wv
+from tuxtalk.engines import whisper_vulkan as wv
 from tuxtalk.download_utils import failure_reason
 from tuxtalk.i18n import number, tr
-from .cuda_download import DOWNLOAD_SIZE_TEXT as CUDA_SIZE_TEXT
+from tuxtalk.engines.cuda_download import DOWNLOAD_SIZE_TEXT as CUDA_SIZE_TEXT
 from tuxtalk.logger import setup_logger
 from tuxtalk.plain_words import listed
-from .recommend import model_title
+from tuxtalk.engines.recommend import model_title
 
 logger = setup_logger(__name__)
 

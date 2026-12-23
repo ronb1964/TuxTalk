@@ -40,7 +40,7 @@ import re
 import tempfile
 
 from tuxtalk.desktop import detect as desktop_detect
-from .hotkey_claims import keys_to_claim, keysym
+from tuxtalk.shortcuts.hotkey_claims import keys_to_claim, keysym
 from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)

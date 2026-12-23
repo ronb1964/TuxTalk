@@ -21,8 +21,8 @@ from dataclasses import dataclass
 import gi
 from gi.repository import Gio, GLib
 
-from . import launch_env, launch_match, xfce_helpers
-from .launch_match import install_kind, program_name
+from tuxtalk.apps import launch_env, launch_match, xfce_helpers
+from tuxtalk.apps.launch_match import install_kind, program_name
 from tuxtalk.logger import setup_logger
 from tuxtalk.text.word_spelling import MIN_SOUND_LETTERS, sound_key
 from tuxtalk.commands.voice_navigation import normalize

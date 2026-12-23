@@ -18,7 +18,7 @@ import functools
 import os
 from collections import namedtuple
 
-from . import compositor_focus, focused_window
+from tuxtalk.desktop import compositor_focus, focused_window
 from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
@@ -134,7 +134,7 @@ def _x11_active_frame():
     """(the active window's frame, its X11 window) in an X11 session, from
     the window manager, or None. Not under Wayland: XWayland knows only the
     X11 apps."""
-    from .detect import is_x11_session
+    from tuxtalk.desktop.detect import is_x11_session
     if not is_x11_session(os.environ):
         return None
     import gi

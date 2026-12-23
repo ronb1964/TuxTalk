@@ -4,7 +4,7 @@ typing with what follows them (Words)."""
 from collections.abc import Callable
 from typing import NamedTuple
 
-from . import recording_state as rs
+from tuxtalk.service import recording_state as rs
 
 
 class Capitals(NamedTuple):

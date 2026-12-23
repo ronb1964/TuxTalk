@@ -11,7 +11,7 @@ from tuxtalk.output import (
     keyboard_output,
     x11_clipboard,
 )
-from . import (
+from tuxtalk.service import (
     dictation_worker,
     engine,
     failed_dictations,
@@ -34,8 +34,8 @@ from tuxtalk.wake import (
     listener as wake_listener,
     words as wake_words,
 )
-from . import live_settings as live
-from . import recording_state as rs
+from tuxtalk.service import live_settings as live
+from tuxtalk.service import recording_state as rs
 from tuxtalk.config import load_config
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger

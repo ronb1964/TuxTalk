@@ -11,7 +11,7 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
 
-from . import cards
+from tuxtalk.help import cards
 from tuxtalk.commands import reference as ref
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger

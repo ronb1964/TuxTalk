@@ -19,8 +19,8 @@ from typing import NamedTuple
 
 import numpy as np
 
-from .level_windows import RoomLoudness
-from .voice_detector import FRAME_S, VoiceDetector
+from tuxtalk.audio.level_windows import RoomLoudness
+from tuxtalk.audio.voice_detector import FRAME_S, VoiceDetector
 
 # Talking needed before a pause can end a chunk: a cough or a click is shorter.
 MIN_SPEECH_S = 0.3

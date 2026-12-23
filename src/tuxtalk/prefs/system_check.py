@@ -12,7 +12,7 @@ from tuxtalk.desktop.detect import is_gnome, is_x11_session
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
 from tuxtalk.ui.message_box import show_message
-from .tab import Tab, fold, subheading
+from tuxtalk.prefs.tab import Tab, fold, subheading
 from tuxtalk.ui.progress_window import run_with_progress
 from tuxtalk.hotkeys.uinput_helper import FIX_TYPING_LABEL
 from tuxtalk.hotkeys.dictation_keys import shown_name

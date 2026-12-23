@@ -10,7 +10,7 @@ from tuxtalk.ai import download as ai_download
 from tuxtalk.ui.download_progress_dialog import DownloadTask, run_downloads
 from tuxtalk.i18n import tr
 from tuxtalk.ui.message_box import show_message
-from .tab import Tab
+from tuxtalk.prefs.tab import Tab
 
 
 def ai_model(config):

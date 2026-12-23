@@ -14,8 +14,8 @@ from tuxtalk import languages
 from tuxtalk.tray import startup_notices
 from tuxtalk.i18n import ntr, tr
 from tuxtalk.ui.message_box import show_message
-from .ai import ai_model
-from .tab import Page, Tab, dropdown, fold, setting, subheading, tip_label
+from tuxtalk.prefs.ai import ai_model
+from tuxtalk.prefs.tab import Page, Tab, dropdown, fold, setting, subheading, tip_label
 
 # Period at the end: one question over two settings, so old configs keep
 # their meaning (auto_period alone was the checkbox).

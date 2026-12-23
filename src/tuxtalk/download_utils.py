@@ -23,9 +23,9 @@ import time
 import urllib.error
 import urllib.request
 
-from . import single_instance
-from .i18n import tr
-from .logger import FailureNotes, setup_logger
+from tuxtalk import single_instance
+from tuxtalk.i18n import tr
+from tuxtalk.logger import FailureNotes, setup_logger
 
 logger = setup_logger(__name__)
 # Damaged downloads, logged once each: the presence checks run on every OK.

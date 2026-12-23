@@ -5,8 +5,8 @@ The welcome screen's and Preferences' pickers list LANGUAGES. The model
 choice (engines/recommend.py), the language limit (engines/language_limit.py) and the text
 rules ask effective_language which language a dictation is usually in.
 """
-from .i18n import N_, tr
-from .language_codes import display_locale, locale_language
+from tuxtalk.i18n import N_, tr
+from tuxtalk.language_codes import display_locale, locale_language
 
 # Each language with its English name: the windows show it translated
 # (language_name), and whisper.cpp names the language it heard by it

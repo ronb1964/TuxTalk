@@ -23,14 +23,14 @@ from tuxtalk.ui.message_box import show_message
 from tuxtalk.ui.style import WARNING_AMBER, add_screen_css, animations_on, more_below_bar
 
 from tuxtalk.hotkeys.dictation_keys import shown_name
-from .flatpak_welcome import (build_shortcut_setup_section, build_unsupported_desktop_section,
-                              shortcut_support)
+from tuxtalk.first_run.flatpak_welcome import (build_shortcut_setup_section,
+                                               build_unsupported_desktop_section, shortcut_support)
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
 from tuxtalk.sound.portaudio_setup import portaudio_installed
-from .splash_screen import SplashScreen, fade_in
+from tuxtalk.first_run.splash_screen import SplashScreen, fade_in
 from tuxtalk.hotkeys.uinput_helper import check_all_device_permissions
-from .welcome_setup_card import SetupCard
+from tuxtalk.first_run.welcome_setup_card import SetupCard
 
 logger = setup_logger(__name__)
 

@@ -15,7 +15,7 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk  # noqa: E402
 
-from . import text as help_text  # noqa: E402
+from tuxtalk.help import text as help_text  # noqa: E402
 from tuxtalk.ui import style as ui_style  # noqa: E402
 from tuxtalk.config import load_config  # noqa: E402
 from tuxtalk.i18n import tr  # noqa: E402

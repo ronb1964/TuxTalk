@@ -18,7 +18,7 @@ from tuxtalk.download_utils import DownloadError, fetch_file, with_retries
 from tuxtalk.indicator import ai_working
 from tuxtalk.pointer import desktop_zoom
 from tuxtalk.service import engine, gtk_loop, recording, signals as service_signals, tray_link
-from . import custom_words, single_instance
+from tuxtalk import custom_words, single_instance
 from tuxtalk.ui import style as ui_style
 from tuxtalk.desktop import identity as desktop_identity
 from tuxtalk.output import keyboard_output, virtual_keyboard
@@ -27,10 +27,10 @@ from tuxtalk.sound import microphones
 from tuxtalk.wake import listener as wake_listener
 from tuxtalk.service import live_settings as live
 from tuxtalk.service import recording_state as rs
-from .config import load_config, load_custom_commands
-from .logger import setup_logger
+from tuxtalk.config import load_config, load_custom_commands
+from tuxtalk.logger import setup_logger
 from tuxtalk.indicator.recording_indicator import settings_in
-from .service_launcher import QUIT_LIMIT_S, QUIT_WAIT_S
+from tuxtalk.service_launcher import QUIT_LIMIT_S, QUIT_WAIT_S
 from tuxtalk.indicator.shell_indicator import create_recording_indicator
 
 logger = setup_logger(__name__)
@@ -153,7 +153,7 @@ def _mark_service_ready():
     if start:
         logger.info("Starting the recording the command line asked for")
         service_signals.start_requested.set()
-    from .service_launcher import write_ready_pid
+    from tuxtalk.service_launcher import write_ready_pid
     write_ready_pid(os.getpid())
     tray_link.call("NotifyServiceReady", os.getpid(), signature="u",
                    what="tell the tray the service is ready")
@@ -256,7 +256,7 @@ def _log_what_runs(cfg) -> None:
     """The version, how it's installed and the hands-free setting, at the top
     of each start in the log: a log sent with a bug report then says what it
     came from."""
-    from . import __version__
+    from tuxtalk import __version__
     from tuxtalk.install.installation import get_install_type
     hands_free = (f"stops after {cfg.auto_stop_seconds:g} s of quiet" if cfg.auto_stop_silence
                   else "off")

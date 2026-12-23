@@ -14,7 +14,7 @@ import os
 import stat
 import time
 
-from .logger import setup_logger
+from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
 

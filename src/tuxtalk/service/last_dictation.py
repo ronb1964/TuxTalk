@@ -6,7 +6,7 @@ it can't be trusted."""
 import time
 
 from tuxtalk.desktop import focused_window
-from . import recording_state as rs
+from tuxtalk.service import recording_state as rs
 from tuxtalk.text.normalize import LINE_BREAK
 
 
@@ -17,7 +17,7 @@ def remember_said(text: str, chunked: bool, message, takes_back: str = "") -> st
     *takes_back* is the end of that entry a correction across a pause
     replaced ("Meet at three. " for "Meet at four"). Returns the entry as it
     was before, for unsay."""
-    from . import history
+    from tuxtalk.service import history
     text = text.replace(LINE_BREAK, "\n")
     old = message.said if chunked else ""
     base = old[:len(old) - len(takes_back)] if takes_back and old.endswith(takes_back) else old
@@ -33,7 +33,7 @@ def unsay(message, before: str) -> None:
     """Undo the last remember_said of *message*, which returned *before*:
     the text went into Recent Dictations first and was then refused for a
     password field."""
-    from . import history
+    from tuxtalk.service import history
     said, message.said = message.said, before
     history.forget(said, put_back=before)
 

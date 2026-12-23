@@ -10,7 +10,7 @@ import os
 import threading
 from typing import Optional, Tuple
 
-from . import appimg, installation, menu_cache, source_install
+from tuxtalk.install import appimg, installation, menu_cache, source_install
 from tuxtalk.ui.app_icon import user_icon_file
 from tuxtalk.install.exec_line import desktop_exec_program
 from tuxtalk.logger import setup_logger
@@ -90,7 +90,7 @@ def point_at_running_appimage(running: str) -> None:
     *running* when first-run setup's copy into ~/AppImages failed, so
     neither starts a file that isn't there. Files only, so any thread."""
     try:
-        from .autostart import enabled_entry_exists, set_autostart
+        from tuxtalk.install.autostart import enabled_entry_exists, set_autostart
         # The file, not the setting: written by first run with the setting
         # left unsaved (a read-only settings folder), it still points here.
         # One the user turned off (a Hidden=true stub) stays off.
@@ -217,7 +217,7 @@ def repair_stale_launcher() -> bool:
     and only one that starts another TuxTalk AppImage or a program that
     isn't there (a source install's venv since deleted). True if rewritten."""
     from tuxtalk import config
-    from .autostart import program_missing, stale_appimage_target
+    from tuxtalk.install.autostart import program_missing, stale_appimage_target
     if (config.DEV_MODE
             or installation.get_install_type(pkg_query=lambda: "package") != "appimage"
             or not os.path.isfile(appimg.installed_appimage_path())
@@ -253,7 +253,7 @@ def desktop_launcher_exists() -> bool:
 def launcher_starts_nothing() -> bool:
     """True when the menu launcher starts a program that isn't there: one
     left by an AppImage since deleted, or by a venv since moved."""
-    from .autostart import program_missing
+    from tuxtalk.install.autostart import program_missing
     try:
         with open(DESKTOP_FILE_PATH, encoding="utf-8") as f:
             lines = f.read().splitlines()

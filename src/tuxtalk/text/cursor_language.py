@@ -18,8 +18,8 @@ counts only with its capital, as Italian writes "i".
 """
 import re
 
-from . import sentence_fit
-from .word_cases import WORD
+from tuxtalk.text import sentence_fit
+from tuxtalk.text.word_cases import WORD
 
 LANGUAGES = frozenset(("en", "de"))
 # Characters read on either side of the cursor: the sentence the word joins

@@ -25,7 +25,7 @@ directory costs the paste hint; it must never cost the tray.
 
 import os
 
-from . import detect as desktop_detect
+from tuxtalk.desktop import detect as desktop_detect
 from tuxtalk.dbus_names import DBUS_INTERFACE, DBUS_NAME, DBUS_PATH
 from tuxtalk.logger import setup_logger
 

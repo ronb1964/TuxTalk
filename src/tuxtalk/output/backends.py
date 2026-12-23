@@ -10,7 +10,7 @@ recording core never knows which one is in use.
 import functools
 import os
 
-from . import keyboard_output
+from tuxtalk.output import keyboard_output
 from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
@@ -119,7 +119,7 @@ class LibeiOutputBackend(OutputBackend):
         import gi
         gi.require_version("Gio", "2.0")
         from gi.repository import Gio, GLib
-        from . import portal_common as pc
+        from tuxtalk.output import portal_common as pc
         try:
             pc.session_bus().call_sync(
                 pc.BUS_NAME, session_path, "org.freedesktop.portal.Session",
@@ -137,7 +137,7 @@ class LibeiOutputBackend(OutputBackend):
         import gi
         gi.require_version("Gio", "2.0")
         from gi.repository import Gio, GLib
-        from . import portal_common as pc
+        from tuxtalk.output import portal_common as pc
 
         bus = pc.session_bus()
         # Own GMainContext: the handshake runs on a worker thread, and two
@@ -252,7 +252,7 @@ class LibeiOutputBackend(OutputBackend):
         or, for a line of a dictation after earlier ones went in,
         virtual_keyboard.StoppedPartway (LibeiSession.type_string). The two
         exceptions this raises."""
-        from .virtual_keyboard import GaveUp, StoppedPartway
+        from tuxtalk.output.virtual_keyboard import GaveUp, StoppedPartway
         fd = None
         session_path = None
         try:
@@ -261,7 +261,7 @@ class LibeiOutputBackend(OutputBackend):
                 logger.warning("RemoteDesktop portal did not yield an EIS fd "
                                "(permission denied?)")
                 return False
-            from . import libei_ctypes
+            from tuxtalk.output import libei_ctypes
             # libei gets its own copy of the socket and closes it with the
             # session; this function keeps closing the portal's.
             with libei_ctypes.LibeiSession(os.dup(fd)) as session:
@@ -288,7 +288,7 @@ class LibeiOutputBackend(OutputBackend):
         return self._with_session(lambda s: s.type_string(text))
 
     def typeable(self, text: str) -> str:
-        from . import libei_ctypes
+        from tuxtalk.output import libei_ctypes
         return libei_ctypes.typeable_text(text)
 
     def select_all_delete(self) -> bool:
@@ -302,7 +302,7 @@ class LibeiOutputBackend(OutputBackend):
         count of keys sent meanwhile is the virtual keyboard's, and keys sent
         here go to the portal instead, so it never sees another typing
         action of the Flatpak's own between the checks and the keys."""
-        from .virtual_keyboard import GaveUp
+        from tuxtalk.output.virtual_keyboard import GaveUp
 
         def claimed():
             # The handshake can wait minutes for the approval dialog, and the

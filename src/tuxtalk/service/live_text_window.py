@@ -17,7 +17,7 @@ gi.require_version("Gtk", "3.0")
 import cairo
 from gi.repository import Gdk, GLib, Gtk, Pango
 
-from . import recording_state as rs
+from tuxtalk.service import recording_state as rs
 from tuxtalk.logger import setup_logger
 from tuxtalk.ui.style import LABEL_FILL, NEWS_EDGE, click_through, is_x11, paint_label, rounded_box
 from tuxtalk.desktop.window_geometry import main_monitor_rect, monitor_rect_at

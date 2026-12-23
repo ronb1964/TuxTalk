@@ -16,7 +16,7 @@ from gi.repository import Gtk  # noqa: E402
 
 from tuxtalk import __version__, config  # noqa: E402
 from tuxtalk.ui import style as ui_style  # noqa: E402
-from . import tours  # noqa: E402
+from tuxtalk.help import tours  # noqa: E402
 from tuxtalk.first_run import marker as first_run_marker  # noqa: E402
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger  # noqa: E402

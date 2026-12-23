@@ -21,7 +21,7 @@ from tuxtalk.audio import (
     resampling,
     silence,
 )
-from . import (
+from tuxtalk.service import (
     correction_watch,
     dictation_worker,
     engine,
@@ -36,10 +36,10 @@ from . import (
 from tuxtalk.desktop import focused_window
 from tuxtalk.hotkeys import keyboard_grab
 from tuxtalk.wake import listener as wake_listener
-from . import live_settings as live
+from tuxtalk.service import live_settings as live
 from tuxtalk.sound import microphones
 from tuxtalk.ui import notify as notify_module
-from . import recording_state as rs
+from tuxtalk.service import recording_state as rs
 from tuxtalk.audio.beeps import CANCEL_BEEP, HANDS_FREE_BEEP, START_BEEP
 from tuxtalk.config import load_config
 from tuxtalk.i18n import tr

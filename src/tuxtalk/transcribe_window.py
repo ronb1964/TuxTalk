@@ -35,9 +35,9 @@ from tuxtalk.service import transcript_history as history  # noqa: E402
 from tuxtalk.engines.language_limit import possible_languages  # noqa: E402
 from tuxtalk.desktop import identity as desktop_identity  # noqa: E402
 from tuxtalk.ui import style as ui_style  # noqa: E402
-from .i18n import ntr, tr  # noqa: E402
-from .logger import error_without_words, setup_logger  # noqa: E402
-from .plain_words import clock_said, date_said  # noqa: E402
+from tuxtalk.i18n import ntr, tr  # noqa: E402
+from tuxtalk.logger import error_without_words, setup_logger  # noqa: E402
+from tuxtalk.plain_words import clock_said, date_said  # noqa: E402
 
 logger = setup_logger(__name__)
 
@@ -54,7 +54,7 @@ def pidfile_path():
     """Where the open window keeps its pid: beside its lock, in the private
     runtime folder or its fallback (single_instance). Raises OSError when
     there's neither."""
-    from .single_instance import runtime_dir
+    from tuxtalk.single_instance import runtime_dir
     return os.path.join(runtime_dir(), "tuxtalk-transcribe.pid")
 
 
@@ -63,7 +63,7 @@ def _running_pid():
     must run the window (service_launcher.interpreter_target, as for
     Preferences): a pidfile left by a crash can name a pid another program
     has since, and FRONT would end it."""
-    from .service_launcher import interpreter_target, read_argv
+    from tuxtalk.service_launcher import interpreter_target, read_argv
     try:
         with open(pidfile_path()) as f:
             pid = int(f.read().strip())
@@ -78,7 +78,7 @@ def _running_pid():
 def _brought_forward(wait_s):
     """Whether an open window took the signal to come to the front, waiting
     up to *wait_s* seconds for one still starting (single_instance.wait_for_pid)."""
-    from .single_instance import wait_for_pid
+    from tuxtalk.single_instance import wait_for_pid
     other = wait_for_pid(_running_pid, wait_s)
     if other is None:
         return False
@@ -100,7 +100,7 @@ _CLEAN_TIP = (
 def _languages_now():
     """The languages a transcript may be in, by the settings now
     (language_limit.possible_languages): some keep "um" as a word."""
-    from .config import load_config
+    from tuxtalk.config import load_config
     cfg = load_config()
     return possible_languages(cfg, cfg.language)
 
@@ -406,7 +406,7 @@ class TranscribeWindow:
             # Settings are read for every file: a model changed in Preferences
             # since the last one loads afresh, a language is followed by the
             # one loaded.
-            from .config import load_config
+            from tuxtalk.config import load_config
             cfg = load_config()
             if self.engine is None or self.engine_key != ft.engine_settings(cfg):
                 if self.engine is not None:
@@ -599,7 +599,7 @@ class TranscribeWindow:
             return
         try:
             # A full disk mustn't cost the file being replaced.
-            from .config import write_text_atomic
+            from tuxtalk.config import write_text_atomic
             write_text_atomic(target, content, keep_backup=False, mode=_saved_file_mode(target))
             self.kept = True
             self.status.set_text(tr("Saved {file}.").format(file=os.path.basename(target)))
@@ -688,7 +688,7 @@ def main(argv=None):
     """Open the window, or bring the open one to the front. A file given on
     the command line starts at once."""
     argv = sys.argv[1:] if argv is None else argv
-    from .single_instance import claim_window
+    from tuxtalk.single_instance import claim_window
     go_on, lock = claim_window(WINDOW_LOCK, _brought_forward, TITLE)
     if not go_on:
         return 0

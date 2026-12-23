@@ -49,7 +49,8 @@ from tuxtalk.engines import model_download
 from tuxtalk.service import correction_watch, failed_dictations, transcript_history
 from tuxtalk.hotkeys import secure_input, ydotoold_leftovers
 from tuxtalk.engines import parakeet_engine, whisper_vulkan
-from . import installation, menu_cache, rename_migration, source_install, update_install
+from tuxtalk.install import (installation, menu_cache, rename_migration, source_install,
+                             update_install)
 from tuxtalk.tray import startup_notices
 from tuxtalk.help import whats_new
 from tuxtalk.shortcuts import cosmic_hotkeys, gnome_keybindings, kwin_hotkeys

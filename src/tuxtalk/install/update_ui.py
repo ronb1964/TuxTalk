@@ -17,8 +17,8 @@ from tuxtalk.dbus_names import DBUS_INTERFACE, DBUS_NAME, DBUS_PATH  # noqa: E40
 from tuxtalk.i18n import tr  # noqa: E402
 from tuxtalk.ui.message_box import message_dialog, show_message  # noqa: E402
 
-from . import (appimg, installation, source_install, update_checker,  # noqa: E402
-               update_install, upgrade_watch)
+from tuxtalk.install import (appimg, installation, source_install, update_checker,  # noqa: E402
+                             update_install, upgrade_watch)
 from tuxtalk.help import notes_text
 from tuxtalk.logger import setup_logger  # noqa: E402
 from tuxtalk.ui.progress_window import run_with_progress  # noqa: E402

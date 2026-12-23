@@ -8,7 +8,7 @@ from gi.repository import Gtk
 from tuxtalk import download_utils
 from tuxtalk.ui.download_progress_dialog import DownloadTask, run_downloads
 from tuxtalk.ui.message_box import show_message
-from .hub_pins import revision as _revision
+from tuxtalk.engines.hub_pins import revision as _revision
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
 from tuxtalk.engines.model_download import (
@@ -19,11 +19,12 @@ from tuxtalk.engines.model_download import (
     VOCABULARY_FILES,
     make_model_download_func,
 )
-from . import recommend
-from .recommend import model_title
-from .processor_cores import physical_cores
-from .parakeet_engine import cached_model_dir as _parakeet_cached_dir, load_parakeet_model
-from .parakeet_name import is_parakeet
+from tuxtalk.engines import recommend
+from tuxtalk.engines.recommend import model_title
+from tuxtalk.engines.processor_cores import physical_cores
+from tuxtalk.engines.parakeet_engine import (cached_model_dir as _parakeet_cached_dir,
+                                             load_parakeet_model)
+from tuxtalk.engines.parakeet_name import is_parakeet
 
 logger = setup_logger(__name__)
 
@@ -137,7 +138,7 @@ def parakeet_update_needed(cfg):
     """Where ("vulkan" or "cpu") *cfg* dictates with the original Parakeet v3
     an earlier TuxTalk downloaded, now that Parakeet Ultra is out; None when
     it doesn't use Parakeet or already has Ultra there."""
-    from . import parakeet_ultra, whisper_vulkan
+    from tuxtalk.engines import parakeet_ultra, whisper_vulkan
     if not is_parakeet(cfg.model):
         return None
     device = recommend.effective_device(cfg.model, cfg.device)
@@ -149,7 +150,7 @@ def parakeet_update_needed(cfg):
 
 def parakeet_update_size(device):
     """What updating *device* to Parakeet Ultra downloads, as "669 MB"."""
-    from . import parakeet_ultra
+    from tuxtalk.engines import parakeet_ultra
     return f"{sum(parakeet_ultra.FILES[n][0] for n in parakeet_ultra.missing(device)) / 1e6:.0f} MB"
 
 
@@ -157,7 +158,7 @@ def download_parakeet_update(device, parent=None):
     """Download Parakeet Ultra for *device* behind a progress window, for the
     tray's one-time offer and Preferences' Update Parakeet. True when it
     arrived, False when cancelled, None when the download failed."""
-    from . import parakeet_ultra
+    from tuxtalk.engines import parakeet_ultra
     return run_downloads(parent, tr("Updating Parakeet"),
                          tr("One-time download. Everything runs on this computer."),
                          [DownloadTask("Parakeet Ultra", parakeet_update_size(device),

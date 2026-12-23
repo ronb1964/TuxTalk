@@ -9,7 +9,7 @@ or that it failed, which is not the same as finding none.
 """
 import json
 
-from . import kwin_activate, kwin_focus
+from tuxtalk.desktop import kwin_activate, kwin_focus
 
 SCRIPT_PLUGIN_NAME = "tuxtalk-windows"
 

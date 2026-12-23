@@ -13,7 +13,7 @@ from tuxtalk.audio.chunk_meter import PauseTest, level_to_fraction
 from tuxtalk.i18n import tr
 from tuxtalk.sound.mic_test import MicReopen, SegmentedVUMeter
 from tuxtalk.logger import setup_logger
-from .tab import Tab, dropdown, fold, setting, show_all_of, tip_label
+from tuxtalk.prefs.tab import Tab, dropdown, fold, setting, show_all_of, tip_label
 from tuxtalk.audio.voice_detector import Unavailable
 
 logger = setup_logger(__name__)

@@ -9,7 +9,7 @@ from typing import NamedTuple
 
 from evdev import ecodes
 
-from .dictation_keys import CTRL_SPACE, HOTKEY_CHOICES, canonical
+from tuxtalk.hotkeys.dictation_keys import CTRL_SPACE, HOTKEY_CHOICES, canonical
 from tuxtalk.shortcuts.hotkey_claims import wake_mute_hotkey
 
 # The dictation keys by upper-case name ("RIGHT CTRL"), as evdev codes: the

@@ -23,7 +23,7 @@ import json
 from collections.abc import Callable
 
 from tuxtalk import dbus_calls
-from . import kwin_activate, kwin_focus
+from tuxtalk.desktop import kwin_activate, kwin_focus
 from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)

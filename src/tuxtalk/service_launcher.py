@@ -17,7 +17,7 @@ import threading
 import time
 
 from tuxtalk.apps.launch_env import USERS_GDK_BACKEND, with_users_gdk_backend
-from .logger import setup_logger
+from tuxtalk.logger import setup_logger
 from tuxtalk.apps.running_programs import own_pids
 
 logger = setup_logger(__name__)
@@ -52,7 +52,7 @@ def ready_file_path() -> str:
     """Where the service writes its PID once its model is loaded, so a tray
     started after it (one that missed NotifyServiceReady) knows it's ready.
     Raises OSError when there's no private folder for it (callers catch it)."""
-    from .single_instance import runtime_dir
+    from tuxtalk.single_instance import runtime_dir
     return os.path.join(runtime_dir(), "tuxtalk-service-ready")
 
 
@@ -80,7 +80,7 @@ def write_ready_pid(pid) -> None:
 
 def hotkey_test_flag_path() -> str:
     """Where Preferences keeps the hotkey test flag for the service to see."""
-    from .config import get_data_dir
+    from tuxtalk.config import get_data_dir
     return os.path.join(get_data_dir(), ".hotkey_test_mode")
 
 

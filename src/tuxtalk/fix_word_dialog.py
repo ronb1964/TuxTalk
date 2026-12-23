@@ -18,11 +18,11 @@ from gi.repository import Gtk, Gdk, GLib
 
 from tuxtalk.desktop import identity as desktop_identity
 from tuxtalk.ui import style as ui_style
-from . import vocabulary
-from .config import ConfigNotLoadedError
+from tuxtalk import vocabulary
+from tuxtalk.config import ConfigNotLoadedError
 from tuxtalk.service.history import get_entries, preview
-from .i18n import tr
-from .logger import setup_logger
+from tuxtalk.i18n import tr
+from tuxtalk.logger import setup_logger
 from tuxtalk.ui.message_box import close_on_escape, show_message
 from tuxtalk.ui.style import WARNING_AMBER
 
@@ -514,7 +514,7 @@ def main(argv=None):
     except Exception as e:
         logger.warning(f"Couldn't set up the window's icon, emoji or size: {e}")
     from tuxtalk.output.clipboard import copy_text
-    from .explain import place_over_active_window
+    from tuxtalk.explain import place_over_active_window
     typed = window = where = None
     if len(argv) == 2 and argv[0] == "--in-place":
         try:
@@ -542,7 +542,7 @@ def main(argv=None):
         # typing speed in its own main(); this process has to read it.
         from tuxtalk.output import keyboard_output, virtual_keyboard
         from tuxtalk.service import live_settings as live
-        from .config import load_config
+        from tuxtalk.config import load_config
         cfg = load_config()
         keyboard_output.key_delay_ms = cfg.key_delay
         # And Keystroke Typing (No Clipboard), which keyboard_output reads:

@@ -23,20 +23,20 @@ from gi.repository import Atk, Gtk, Gdk, GLib
 from tuxtalk import config, single_instance
 from tuxtalk.ui import style as ui_style
 from tuxtalk.install import update_ui
-from . import ipc as prefs_ipc
+from tuxtalk.prefs import ipc as prefs_ipc
 from tuxtalk.config import ConfigNotLoadedError, rewrite_config
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
 from tuxtalk.ui.message_box import show_message
-from .ai import AiSwitch
-from .audio import AudioTab
-from .dictation import DictationTab
-from .labs import LabsTab
-from .search_box import search_box
-from .stats import StatsTab
-from .system import SystemTab
-from .text import TextTab
-from .words import WordsTab
+from tuxtalk.prefs.ai import AiSwitch
+from tuxtalk.prefs.audio import AudioTab
+from tuxtalk.prefs.dictation import DictationTab
+from tuxtalk.prefs.labs import LabsTab
+from tuxtalk.prefs.search_box import search_box
+from tuxtalk.prefs.stats import StatsTab
+from tuxtalk.prefs.system import SystemTab
+from tuxtalk.prefs.text import TextTab
+from tuxtalk.prefs.words import WordsTab
 from tuxtalk.settings_schema import changed_keys, merge_changed_keys
 
 logger = setup_logger(__name__)

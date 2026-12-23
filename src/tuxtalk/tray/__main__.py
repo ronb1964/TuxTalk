@@ -1,4 +1,4 @@
 """python -m tuxtalk.tray: the tray module's main()."""
-from .tray import main
+from tuxtalk.tray.tray import main
 
 main()

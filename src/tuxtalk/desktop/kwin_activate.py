@@ -22,7 +22,7 @@ import os
 
 from gi.repository import Gio, GLib
 
-from . import kwin_focus
+from tuxtalk.desktop import kwin_focus
 from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)

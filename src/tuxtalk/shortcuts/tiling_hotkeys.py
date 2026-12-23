@@ -44,7 +44,7 @@ import threading
 from tuxtalk.desktop import sway_config
 from tuxtalk.desktop.compositor_ipc import (hyprland_events, hyprland_request, hyprland_text,
                                             i3_events, session_compositor, sway_command)
-from .hotkey_claims import keys_to_claim, keysym
+from tuxtalk.shortcuts.hotkey_claims import keys_to_claim, keysym
 from tuxtalk.logger import setup_logger
 from tuxtalk.single_instance import runtime_dir
 

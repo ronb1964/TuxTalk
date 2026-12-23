@@ -14,7 +14,7 @@ missing, and their tests stand in for both.
 import contextlib
 import select
 
-from .hotkey_helper import BTN_LEFT, LETTER_KEYS, REL_X, mask_to_keys
+from tuxtalk.hotkeys.hotkey_helper import BTN_LEFT, LETTER_KEYS, REL_X, mask_to_keys
 from tuxtalk.logger import setup_logger
 from tuxtalk.output.virtual_keyboard import NAME as VIRTUAL_KEYBOARD_NAME
 

@@ -33,9 +33,9 @@ import threading
 import time
 from collections import deque, namedtuple
 
-from . import compose_key
-from .hotkey_helper import KEY_SPACE, LEFT_CTRL, PROTOCOL, SOCKET_PATH
-from .hotkey_keys import KeyEvent
+from tuxtalk.hotkeys import compose_key
+from tuxtalk.hotkeys.hotkey_helper import KEY_SPACE, LEFT_CTRL, PROTOCOL, SOCKET_PATH
+from tuxtalk.hotkeys.hotkey_keys import KeyEvent
 from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
@@ -333,7 +333,7 @@ class HelperKeyboard:
 
     def capabilities(self, verbose=False):
         """Enough for keyboard_devices.is_keyboard_device: letter keys, no pointer."""
-        from .hotkey_helper import LETTER_KEYS
+        from tuxtalk.hotkeys.hotkey_helper import LETTER_KEYS
         return {EV_KEY: sorted(LETTER_KEYS)}
 
     def write(self, event_type, code, value):
@@ -410,7 +410,7 @@ def refused_shortcut(text):
     """True when a shortcut written like "Ctrl+Shift+H" won't be reported by
     the helper (refused_combo). One the service can't read either is left
     to the service to report."""
-    from .hotkey_keys import parse_hotkey_combo
+    from tuxtalk.hotkeys.hotkey_keys import parse_hotkey_combo
     combo = parse_hotkey_combo(text)
     return bool(combo and refused_combo(*combo))
 
@@ -418,7 +418,7 @@ def refused_shortcut(text):
 def refused_combo(mods, key):
     """Why the helper won't report this (modifier names, key) combo, or None.
     It reports a key only with Ctrl, Left Alt or Super held."""
-    from .hotkey_helper import parse_spec
+    from tuxtalk.hotkeys.hotkey_helper import parse_spec
     spec = watch_specs(None, None, None, [(mods, key)])
     if not spec:
         return None

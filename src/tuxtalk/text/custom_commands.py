@@ -8,7 +8,7 @@ back (restore_protected).
 """
 import re
 
-from .word_spelling import fix_spelling
+from tuxtalk.text.word_spelling import fix_spelling
 
 
 def _expand_escapes(replacement: str) -> str:

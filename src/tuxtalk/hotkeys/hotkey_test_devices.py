@@ -3,7 +3,7 @@ keyboard_devices, as the dictation service's are): drained of old presses
 and read, with the hotkey helper standing in for them when it runs. Nothing
 here opens a window.
 """
-from .keyboard_devices import close_devices
+from tuxtalk.hotkeys.keyboard_devices import close_devices
 from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
@@ -44,9 +44,9 @@ def hotkey_test_helper(ecodes, connect=None, combos=()):
     reports the rest, and one that's stopped now is sent the same list when
     it comes back, perhaps updated."""
     try:
-        from .hotkey_helper_client import watch_specs
+        from tuxtalk.hotkeys.hotkey_helper_client import watch_specs
         if connect is None:
-            from .uinput_helper import connect_helper as connect
+            from tuxtalk.hotkeys.uinput_helper import connect_helper as connect
         helper = connect()
         if helper is None:
             return None

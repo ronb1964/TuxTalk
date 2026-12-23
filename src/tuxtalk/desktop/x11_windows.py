@@ -9,7 +9,7 @@ WM_CHANGE_STATE, which every window manager knows; maximizing is EWMH's
 _NET_WM_STATE. The windows are found as x11_activate finds them.
 """
 
-from . import x11_activate
+from tuxtalk.desktop import x11_activate
 from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)

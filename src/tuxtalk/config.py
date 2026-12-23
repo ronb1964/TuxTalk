@@ -21,10 +21,10 @@ except ImportError:
     _USE_TOMLLIB = False  # toml library requires text mode ("r")
 
 # The rest of the app reads which version this is, and its folder names, here.
-from .config_folders import CONFIG_DIR as CONFIG_DIR, DEV_MODE as DEV_MODE
-from .config_folders import DATA_DIR, app_data_home, settings_folder
-from .logger import setup_logger
-from .settings_schema import Settings, apply_toml, repaired, settings_text, toml_string
+from tuxtalk.config_folders import CONFIG_DIR as CONFIG_DIR, DEV_MODE as DEV_MODE
+from tuxtalk.config_folders import DATA_DIR, app_data_home, settings_folder
+from tuxtalk.logger import setup_logger
+from tuxtalk.settings_schema import Settings, apply_toml, repaired, settings_text, toml_string
 
 # setup_logger, so every process that reads settings also has the log file
 # handler that "Damaged config…" goes to.

@@ -3,7 +3,7 @@ dictation service, Preferences and the command line can ask the running
 tray to do or tell it (tray/dbus_service.py has the D-Bus methods)."""
 from gi.repository import GLib
 
-from . import presets as tray_presets
+from tuxtalk.tray import presets as tray_presets
 from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)

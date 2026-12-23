@@ -11,8 +11,8 @@ import re
 
 from gi.repository import Gio, GLib
 
-from . import launch_env
-from .app_finder import AppEntry, DesktopAppInfo, default_for_scheme
+from tuxtalk.apps import launch_env
+from tuxtalk.apps.app_finder import AppEntry, DesktopAppInfo, default_for_scheme
 from tuxtalk.desktop.kwin_focus import DBUS_TIMEOUT_S
 from tuxtalk.logger import setup_logger
 

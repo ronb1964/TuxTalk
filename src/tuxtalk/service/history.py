@@ -23,7 +23,7 @@ import re
 import tempfile
 import threading
 
-from . import failed_dictations
+from tuxtalk.service import failed_dictations
 from tuxtalk.hotkeys.dictation_keys import shown_name
 from tuxtalk.i18n import tr
 from tuxtalk.logger import FailureNotes, setup_logger

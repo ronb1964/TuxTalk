@@ -36,7 +36,7 @@ import os
 import time
 
 from tuxtalk.desktop import detect as desktop_detect, kwin_focus
-from .hotkey_claims import keys_to_claim, qt_key_code
+from tuxtalk.shortcuts.hotkey_claims import keys_to_claim, qt_key_code
 from tuxtalk.desktop.kwin_focus import DBUS_TIMEOUT_S, load_and_start
 from tuxtalk.logger import setup_logger
 

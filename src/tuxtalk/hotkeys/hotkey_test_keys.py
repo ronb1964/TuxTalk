@@ -5,9 +5,9 @@ and through GTK for a keyboard evdev can't open, and both must come out with
 the names the settings use ("F8", "Right Ctrl"). Nothing here opens a
 window, so all of it can be tested without one.
 """
-from . import dictation_keys, secure_input
-from .hotkey_keys import LEFT_CTRL_SPACE
-from .dictation_keys import CTRL_SPACE, HOTKEY_CHOICES, shown_name
+from tuxtalk.hotkeys import dictation_keys, secure_input
+from tuxtalk.hotkeys.hotkey_keys import LEFT_CTRL_SPACE
+from tuxtalk.hotkeys.dictation_keys import CTRL_SPACE, HOTKEY_CHOICES, shown_name
 from tuxtalk.i18n import tr
 
 # The keys the test may write to the log. Without the hotkey helper it reads

@@ -14,7 +14,7 @@ from dataclasses import dataclass, field
 from evdev import ecodes
 
 from tuxtalk.desktop import focused_window
-from . import noted_keys
+from tuxtalk.hotkeys import noted_keys
 from tuxtalk.output import keyboard_layout, virtual_keyboard
 from tuxtalk.hotkeys.hotkey_keys import SHIFT_CODES
 from tuxtalk.logger import setup_logger

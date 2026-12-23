@@ -28,8 +28,8 @@ import os
 import subprocess
 
 from tuxtalk import pkexec_runner
-from .dictation_keys import CTRL_SPACE, SINGLE_KEYS, canonical
-from .hotkey_helper import DEFAULT_SOCKET_DIR, SOCKET_PATH
+from tuxtalk.hotkeys.dictation_keys import CTRL_SPACE, SINGLE_KEYS, canonical
+from tuxtalk.hotkeys.hotkey_helper import DEFAULT_SOCKET_DIR, SOCKET_PATH
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
 
@@ -115,7 +115,7 @@ WantedBy=multi-user.target
 
 def helper_source():
     """The helper as it's installed: this TuxTalk's own hotkeys/hotkey_helper.py."""
-    from . import hotkey_helper
+    from tuxtalk.hotkeys import hotkey_helper
     with open(hotkey_helper.__file__, encoding="utf-8") as f:
         return f.read()
 
@@ -310,7 +310,7 @@ def fix_uses_helper() -> bool:
 def helper_hello():
     """The running helper's hello as (version, keyboards it reads), each None
     when it doesn't say; None when no helper answers."""
-    from .hotkey_helper_client import HelperKeyboard
+    from tuxtalk.hotkeys.hotkey_helper_client import HelperKeyboard
     keyboard = HelperKeyboard(connect_timeout=0.5)
     try:
         if not os.path.exists(keyboard.socket_path) or not keyboard.connect():
@@ -345,7 +345,7 @@ def is_older(running):
     """Whether the running helper's version *running* is older than the one
     this TuxTalk brings: System check offers the update. Never for a newer
     one (an older TuxTalk run again): no password prompt to go back."""
-    from .hotkey_helper import VERSION
+    from tuxtalk.hotkeys.hotkey_helper import VERSION
     return running is not None and _version(running) < _version(VERSION)
 
 
@@ -380,7 +380,7 @@ def missed_keyboard_reason(running):
     it reads them all or none is running."""
     if running is None:
         return None
-    from . import helper_keyboard_access as access
+    from tuxtalk.hotkeys import helper_keyboard_access as access
     if (_version(running) < _version(READ_ONLY_KEYBOARDS_SINCE)
             and access.read_only_keyboards()):
         return tr("Your keyboard can only be read, and the hotkey helper on this computer "
@@ -580,7 +580,7 @@ def install_with_pkexec(leave_group=False):
     the one running now."""
     ok, message = run_as_root(install_script(leave_group), "installed")
     if ok and message == RAN_TOO_LONG:
-        from .hotkey_helper import VERSION
+        from tuxtalk.hotkeys.hotkey_helper import VERSION
         if not (is_installed() and running_version() == VERSION):
             logger.warning("Hotkey helper install ran too long, and isn't running")
             return False, NOT_CONFIRMED

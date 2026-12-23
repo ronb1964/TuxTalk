@@ -27,7 +27,7 @@ from tuxtalk.output import (
     backends as output_backends,
     virtual_keyboard,
 )
-from . import (
+from tuxtalk.commands import (
     voice_commands,
     voice_edit_rules,
 )
@@ -293,7 +293,7 @@ def _let_go_of_selection(expected, where) -> None:
     if not _still_selected(expected, where):
         logger.info("Voice edit: the dictation isn't selected any more; nothing let go of")
         return
-    from . import voice_navigation as nav
+    from tuxtalk.commands import voice_navigation as nav
     selected_with = nav.chords(nav.parse("select that"), expected) or []
     back = [(mods, "RIGHT") for mods, _key in reversed(selected_with)]
     if back and not output_backends.output_backend().press_keys(back, claim=_only_into(*where)):
@@ -839,7 +839,7 @@ def _edit_target(instruction, target, chunk_role, beeps_on, injection_mode, mess
     *instruction* says ("edit that, ..."); a notice when it can't be. Not
     changed as asked, the message is marked so no automatic Enter sends it.
     True when it was changed."""
-    from . import voice_navigation as nav
+    from tuxtalk.commands import voice_navigation as nav
     logger.info(f"Voice command: edit that ({len(target)} characters)")
     # Taken before selecting: the select keys, Delete or the rewrite go only
     # into this window, and it must be the one the text was typed into. A

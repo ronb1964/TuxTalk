@@ -9,7 +9,7 @@ apart already ("поставь точку"); the rest are held as said: "эта
 """
 import re
 
-from .said_marks import MarkWords, address_joiner, not_after, phrases
+from tuxtalk.text.said_marks import MarkWords, address_joiner, not_after, phrases
 
 _RU_UNDERSCORE = r"(?:нижнее\s+)?подч[её]ркивание"
 _RU_HYPHEN = r"дефис"

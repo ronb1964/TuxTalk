@@ -23,8 +23,9 @@ import json
 import os
 
 from tuxtalk.commands.command_phrases import DESKTOP_STEPS, numbered_desktop_after
-from .compositor_ipc import I3_GET_OUTPUTS, I3_GET_TREE, I3_GET_WORKSPACES, i3_request, sway_command
-from .tiling_windows import is_apps
+from tuxtalk.desktop.compositor_ipc import (I3_GET_OUTPUTS, I3_GET_TREE, I3_GET_WORKSPACES,
+                                            i3_request, sway_command)
+from tuxtalk.desktop.tiling_windows import is_apps
 
 _WINDOW_TYPES = ("con", "floating_con")
 

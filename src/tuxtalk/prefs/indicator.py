@@ -9,7 +9,7 @@ from gi.repository import Gdk, Gtk
 from tuxtalk.desktop import detect as desktop_detect
 from tuxtalk.ui import style as ui_style
 from tuxtalk.i18n import tr
-from .tab import Tab, dropdown, fold, tip_label
+from tuxtalk.prefs.tab import Tab, dropdown, fold, tip_label
 from tuxtalk.settings_schema import CLASSIC_CYAN_HEX
 
 _SIZES = (("small", tr("Small (60%)")), ("medium", tr("Medium (100%)")),

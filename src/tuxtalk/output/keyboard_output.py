@@ -19,7 +19,7 @@ from evdev import ecodes
 
 from tuxtalk.desktop import atspi_helper, detect as desktop_detect, focused_window
 from tuxtalk.hotkeys import modifier_hotkeys
-from . import virtual_keyboard
+from tuxtalk.output import virtual_keyboard
 from tuxtalk.text import cursor_language, sentence_fit
 from tuxtalk.service import live_settings as live
 from tuxtalk.service import recording_state as rs
@@ -375,7 +375,7 @@ def ctrl_keys(letter: str, shift: bool = False) -> list:
     """Ctrl+*letter* (Ctrl+Shift with *shift*), on the key that is that letter
     on the user's keyboard layout. On AZERTY the US A key is Q, so Ctrl+A
     sent by position quit the app; on Dvorak the US V key is K."""
-    from .keyboard_layout import shortcut_keycode
+    from tuxtalk.output.keyboard_layout import shortcut_keycode
     key = shortcut_keycode(letter)
     held = [42, 29] if shift else [29]          # KEY_LEFTSHIFT, KEY_LEFTCTRL
     return ([(k, 1) for k in held] + [(key, 1), (key, 0)]
@@ -491,7 +491,7 @@ def type_text_raw(text: str) -> bool:
     virtual_keyboard.GaveUp when typing stopped for a dictation key held
     down (send_keys). The wait after each key event is type_text's for the
     app (key_delay_for), else key_delay()."""
-    from . import keyboard_layout
+    from tuxtalk.output import keyboard_layout
     events = None
     try:
         events = keyboard_layout.layout_key_events(text)
@@ -615,7 +615,7 @@ def _keeping() -> bool:
 def _keeper(board):
     """The clipboard.ClipboardKeeper, made by the first paste that keeps the
     user's clipboard, on *board*: a session pastes on one kind for its life."""
-    from . import clipboard
+    from tuxtalk.output import clipboard
     global _clipboard_keeper
     if _clipboard_keeper is None:
         _clipboard_keeper = clipboard.ClipboardKeeper(board)
@@ -639,7 +639,7 @@ def paste_text_x11(text: str) -> bool:
     still typed. The user's clipboard comes back afterwards as in
     paste_text (_keeping). True only if the text reached the app.
     """
-    from . import x11_clipboard
+    from tuxtalk.output import x11_clipboard
     keeper = _keeper(x11_clipboard.X11Board) if _keeping() else None
     if keeper is not None:
         keeper.before_paste()
@@ -668,7 +668,7 @@ def _wl_copy_dictation(text) -> bool:
     Its stderr goes to a file, not a pipe: the copy wl-copy leaves serving
     the clipboard keeps stderr open, and reading a pipe to its end would
     wait for that copy to quit."""
-    from . import clipboard
+    from tuxtalk.output import clipboard
     with tempfile.TemporaryFile() as errors:
         proc = subprocess.Popen(clipboard.wl_copy_command(), stdin=subprocess.PIPE,
                                 stdout=subprocess.DEVNULL, stderr=errors)
@@ -714,7 +714,7 @@ def _send_paste(text, keeping, through_shell):
     *through_shell*: GNOME Shell set the clipboard (clipboard.copy_in_shell)
     and may set the primary selection too, so no wl-copy window has the
     focus to give back, unless wl-copy sets the primary selection after all."""
-    from . import clipboard
+    from tuxtalk.output import clipboard
     focused_class = focused_window.acts_as(focused_window.window_class())
     primary_holds_text = False
     focus_away = not through_shell
@@ -742,7 +742,7 @@ def _set_in_shell(text, keeping):
     *keeping*: it's read and put back with wl-paste and wl-copy, whose
     windows take the focus anyway, so the paste key must wait for it as it
     does after wl-copy."""
-    from . import clipboard
+    from tuxtalk.output import clipboard
     return (not keeping and clipboard.shell_may_set()
             and clipboard.copy_in_shell(text, False, WL_COPY_READY_TIMEOUT_S))
 
@@ -772,7 +772,7 @@ def paste_text(text: str) -> bool:
         # Optionally keep what the user had copied, to put back afterwards
         # (issue #7). Off by default: a dictation left on the clipboard can
         # be re-pasted if it landed in the wrong window.
-        from . import clipboard
+        from tuxtalk.output import clipboard
         keeping = _keeping()
         if keeping:
             _keeper(clipboard.WaylandBoard).before_paste()
@@ -828,7 +828,7 @@ def nav_keycode(name: str) -> int:
     looked up on the active layout, as Ctrl shortcuts are matched by letter."""
     if name in KEY_CODES:
         return KEY_CODES[name]
-    from .keyboard_layout import shortcut_keycode
+    from tuxtalk.output.keyboard_layout import shortcut_keycode
     return shortcut_keycode(name.lower())
 
 

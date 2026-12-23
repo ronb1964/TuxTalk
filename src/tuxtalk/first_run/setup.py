@@ -14,8 +14,8 @@ from tuxtalk.hotkeys.hotkey_test_dialog import show_hotkey_test_dialog
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
 from tuxtalk.ui.message_box import show_message
-from .setup_complete_dialog import show_setup_complete_dialog
-from .welcome_dialog import show_welcome_dialog
+from tuxtalk.first_run.setup_complete_dialog import show_setup_complete_dialog
+from tuxtalk.first_run.welcome_dialog import show_welcome_dialog
 
 logger = setup_logger(__name__)
 
@@ -301,7 +301,7 @@ def _offer_kde_notification_help():
         from tuxtalk.desktop.detect import get_desktop_environment
         if not (os.environ.get("FLATPAK_ID") and get_desktop_environment() == "kde"):
             return
-        from .notification_help import show_notification_help_window
+        from tuxtalk.first_run.notification_help import show_notification_help_window
 
         # One-shot, briefly delayed so the shortcut picker appears first
         # (it must return False to run once — returning the truthy window

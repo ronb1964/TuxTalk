@@ -25,8 +25,8 @@ import json
 import os
 
 from tuxtalk.commands.command_phrases import numbered_desktop_after
-from .compositor_ipc import Refused, hyprland_request, hyprland_text
-from .tiling_windows import is_apps
+from tuxtalk.desktop.compositor_ipc import Refused, hyprland_request, hyprland_text
+from tuxtalk.desktop.tiling_windows import is_apps
 
 # j/clients' "fullscreen", a set of bits: 1 maximized, 2 full screen, 3 both
 # (older Hyprlands), which shows full screen; each bit's mode in Lua and in

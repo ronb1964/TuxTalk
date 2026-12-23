@@ -8,7 +8,7 @@ deux points d'avance", "une nouvelle ligne de produits".
 """
 import re
 
-from .said_marks import MarkWords, address_joiner, not_after, phrases
+from tuxtalk.text.said_marks import MarkWords, address_joiner, not_after, phrases
 
 _APOSTROPHE = r"['’]\s*"
 # "tiret bas" (or "tiret du 8") is the underscore, in an address; "sans

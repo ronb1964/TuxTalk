@@ -228,7 +228,7 @@ def _rewrite_exec(line):
 def _rewrite_entry(text, dev):
     """A TalkType .desktop entry with TuxTalk's name, AppImage and description.
     Everything else (launch-at-login on or off above all) is kept as it was."""
-    from .autostart import AUTOSTART_COMMENT, AUTOSTART_COMMENT_DEV, _OLD_COMMENTS
+    from tuxtalk.install.autostart import AUTOSTART_COMMENT, AUTOSTART_COMMENT_DEV, _OLD_COMMENTS
     out = []
     for line in text.splitlines(keepends=True):
         if line.startswith("Name=TalkType"):
@@ -244,7 +244,7 @@ def _rewrite_entry(text, dev):
 def _install_tuxtalk_icon():
     """TuxTalk's icon installed for the menu ("tuxtalk"), or None if it
     couldn't be: then an entry keeps the old icon rather than a blank one."""
-    from .desktop_launcher import install_app_icon
+    from tuxtalk.install.desktop_launcher import install_app_icon
     return install_app_icon()
 
 

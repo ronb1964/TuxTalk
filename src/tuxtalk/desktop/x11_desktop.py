@@ -23,10 +23,10 @@ Answers are the strings desktop_actions turns into a spoken-style note:
 import threading
 import time
 
-from . import detect as desktop_detect, x11_activate
+from tuxtalk.desktop import detect as desktop_detect, x11_activate
 from tuxtalk.commands.command_phrases import DESKTOP_STEPS
 from tuxtalk.logger import setup_logger
-from .window_geometry import overlap
+from tuxtalk.desktop.window_geometry import overlap
 
 logger = setup_logger(__name__)
 

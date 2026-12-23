@@ -25,9 +25,9 @@ from tuxtalk.audio import beeps
 from tuxtalk.commands import command_notices
 from tuxtalk.service import delivery, gtk_loop
 from tuxtalk.output import keyboard_output
-from . import desktop_zoom, virtual_pointer
+from tuxtalk.pointer import desktop_zoom, virtual_pointer
 from tuxtalk.logger import setup_logger
-from .mouse_grid_model import Fit, Grid, close_enough
+from tuxtalk.pointer.mouse_grid_model import Fit, Grid, close_enough
 from tuxtalk.output.virtual_keyboard import GaveUp
 
 logger = setup_logger(__name__)
@@ -243,7 +243,7 @@ def _put_up(windows, beeps_on: bool, magnifier):
     step, so a real click on it, which comes on this thread, always finds
     it to close."""
     global _session
-    from . import mouse_grid_window
+    from tuxtalk.pointer import mouse_grid_window
     grid = Grid(mouse_grid_window.monitors())
     refused = windows.show(grid)
     if refused:
@@ -273,7 +273,7 @@ def _start(beeps_on: bool, magnifier, seen: bool):
     how the pointer lands on it: (its session, None); (None, the
     command_notices kind) when it can't be shown, nothing said; (None,
     None) when it closed, after its note if it has one."""
-    from . import mouse_grid_window
+    from tuxtalk.pointer import mouse_grid_window
     windows = mouse_grid_window.GridWindows(close, seen)
     session, refused = gtk_loop.call(_put_up, windows, beeps_on, magnifier)
     if refused:

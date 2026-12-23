@@ -25,7 +25,7 @@ from tuxtalk.ui import screen_message
 from tuxtalk.desktop import window_geometry
 from tuxtalk.engines import language_limit
 from tuxtalk.text import cursor_language
-from . import live_settings as live
+from tuxtalk.service import live_settings as live
 from tuxtalk.ui import notify as notify_module
 from tuxtalk.ui.floating_note import FloatingNote, gtk_if_it_floats
 from tuxtalk.i18n import tr

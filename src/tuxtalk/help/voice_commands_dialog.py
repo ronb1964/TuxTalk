@@ -12,7 +12,7 @@ import gi
 gi.require_version('Gtk', '3.0')
 from gi.repository import Gtk, GLib
 
-from . import cards, commands_cards
+from tuxtalk.help import cards, commands_cards
 from tuxtalk.commands import reference as commands_reference
 from tuxtalk import languages
 from tuxtalk.ui import style as ui_style, window_fit

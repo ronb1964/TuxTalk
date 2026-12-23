@@ -29,9 +29,9 @@ import pwd
 import stat
 import struct
 
-from .hotkey_helper import (DEFAULT_SEAT_FILE, SYS_CHAR_DIR, UDEV_DATA_DIR, made_through_uinput,
-                            read_active_uid, udev_seat)
-from .keyboard_devices import has_letter_keys, is_pointer
+from tuxtalk.hotkeys.hotkey_helper import (DEFAULT_SEAT_FILE, SYS_CHAR_DIR, UDEV_DATA_DIR,
+                                           made_through_uinput, read_active_uid, udev_seat)
+from tuxtalk.hotkeys.keyboard_devices import has_letter_keys, is_pointer
 from tuxtalk.logger import setup_logger
 from tuxtalk.output.virtual_keyboard import NAME as VIRTUAL_KEYBOARD_NAME
 

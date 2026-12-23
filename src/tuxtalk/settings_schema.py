@@ -9,9 +9,9 @@ from dataclasses import dataclass, field, fields
 
 from tuxtalk.engines.parakeet_name import PARAKEET_MODEL
 from tuxtalk.hotkeys.dictation_keys import same_last_key, problem as dictation_key_problem
-from .i18n import tr
-from .language_codes import swiss_german_locale
-from .logger import setup_logger
+from tuxtalk.i18n import tr
+from tuxtalk.language_codes import swiss_german_locale
+from tuxtalk.logger import setup_logger
 from tuxtalk.wake.words import DEFAULT_PHRASE, NORMAL, PHRASES, SENSITIVITIES
 
 logger = setup_logger(__name__)

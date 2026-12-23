@@ -31,8 +31,8 @@ from dataclasses import dataclass
 import numpy as np
 
 from tuxtalk import custom_words
-from . import language_limit, whisper_vulkan
-from .parakeet_name import is_parakeet
+from tuxtalk.engines import language_limit, whisper_vulkan
+from tuxtalk.engines.parakeet_name import is_parakeet
 from tuxtalk.text import word_spelling
 from tuxtalk.audio.pieces import cut_points
 from tuxtalk.i18n import tr
@@ -182,7 +182,7 @@ class FileEngine:
         Whisper, Heard (language_limit), with the language it heard."""
         heard = None
         if self.kind == "parakeet":
-            from .parakeet_engine import keep_to, steer
+            from tuxtalk.engines.parakeet_engine import keep_to, steer
             steer(self.model, self.words)       # as dictation does (engine._transcribe_parakeet)
             keep_to(self.model, self.languages)
             text = self.model.recognize(audio)
@@ -239,9 +239,9 @@ def load_engine(cfg):
     """The model *cfg* dictates with, loaded for files. Graphics first when
     that's the device, the processor when the graphics chip can't be used.
     Raises NotDownloaded when the model isn't on this computer."""
-    from .model_helper import is_model_cached_fast, whisper_model
-    from .parakeet_engine import load_parakeet_model
-    from .recommend import model_title
+    from tuxtalk.engines.model_helper import is_model_cached_fast, whisper_model
+    from tuxtalk.engines.parakeet_engine import load_parakeet_model
+    from tuxtalk.engines.recommend import model_title
 
     name, device = cfg.model, (cfg.device or "cpu").lower()
     parakeet = is_parakeet(name)
@@ -257,7 +257,7 @@ def load_engine(cfg):
             index = whisper_vulkan.find_device(cfg.graphics_card)
             if index is not None:
                 if parakeet:
-                    from .parakeet_gpu import ParakeetGpuModel
+                    from tuxtalk.engines.parakeet_gpu import ParakeetGpuModel
                     model = ParakeetGpuModel(index)
                     return FileEngine(model, "parakeet", on_card, **common)
                 model = whisper_vulkan.VulkanWhisperModel(name, index)
@@ -279,9 +279,9 @@ def load_engine(cfg):
         raise NotDownloaded(missing)
     if device == "cuda":
         try:
-            from .cuda_helper import has_cuda_libraries
+            from tuxtalk.engines.cuda_helper import has_cuda_libraries
             if has_cuda_libraries():
-                from .cuda_preload import cuda_index
+                from tuxtalk.engines.cuda_preload import cuda_index
                 model = whisper_model(name, device="cuda", compute_type="float16",
                                       device_index=cuda_index(cfg.graphics_card),
                                       local_files_only=True)
@@ -376,7 +376,7 @@ def cleaned(pieces, languages=frozenset()):
     "The"); in a piece that carries on a sentence from the one before, the
     word keeps the case it was heard with."""
     from tuxtalk.text.cleanup import clean_fillers_and_repeats
-    from .language_limit import heard_in
+    from tuxtalk.engines.language_limit import heard_in
     out, carries = [], False
     for piece in pieces:
         text = clean_fillers_and_repeats(piece.text, heard_in([piece.text]) or languages)

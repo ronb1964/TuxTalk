@@ -26,9 +26,9 @@ from tuxtalk.desktop import (
     x11_desktop,
 )
 from tuxtalk.ui import style as ui_style
-from . import styles as indicator_styles
+from tuxtalk.indicator import styles as indicator_styles
 from tuxtalk.desktop.window_geometry import main_monitor_rect, monitor_rect_at
-from .styles import LevelGain
+from tuxtalk.indicator.styles import LevelGain
 from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)

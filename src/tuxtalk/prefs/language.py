@@ -15,7 +15,7 @@ from gi.repository import Gtk
 from tuxtalk import languages
 from tuxtalk.i18n import tr
 from tuxtalk.engines.parakeet_name import is_parakeet
-from .tab import Tab, dropdown, setting, tip_label
+from tuxtalk.prefs.tab import Tab, dropdown, setting, tip_label
 from tuxtalk.settings_schema import COMMAND_LANGUAGES
 from tuxtalk.ui.style import WARNING_AMBER
 

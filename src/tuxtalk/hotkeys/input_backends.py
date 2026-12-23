@@ -39,7 +39,7 @@ class EvdevInputBackend(InputBackend):
         self.helper = helper        # hotkey_helper_client.HelperKeyboard, or None
 
     def start(self):
-        from . import hotkeys
+        from tuxtalk.hotkeys import hotkeys
         if self.helper is not None:
             hotkeys.run(self.cfg, self.input_device_idx, keyboards=[self.helper])
         else:
@@ -166,6 +166,6 @@ def get_input_backend(flatpak_id=None, cfg=None, input_device_idx=None) -> Input
         flatpak_id = os.environ.get("FLATPAK_ID", "")
     if flatpak_id:
         return PortalInputBackend(cfg, input_device_idx)
-    from .uinput_helper import connect_helper
+    from tuxtalk.hotkeys.uinput_helper import connect_helper
     helper = connect_helper()
     return EvdevInputBackend(cfg, input_device_idx, helper=helper)

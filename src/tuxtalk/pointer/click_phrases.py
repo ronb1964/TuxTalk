@@ -9,7 +9,7 @@ numbers show, as a mouse grid's do while a grid shows (mouse_phrases).
 import re
 from dataclasses import dataclass
 
-from .mouse_phrases import cell_number
+from tuxtalk.pointer.mouse_phrases import cell_number
 
 
 @dataclass(frozen=True)

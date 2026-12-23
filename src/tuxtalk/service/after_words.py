@@ -4,7 +4,7 @@ phrase or dictation carries on from them: a sentence cut off on "and", or
 a Type at pause phrase whose sentence goes on or whose mark waits for the
 next one."""
 from tuxtalk.audio import beeps
-from . import (
+from tuxtalk.service import (
     delivery,
     delivery_notices,
     notices,
@@ -13,12 +13,12 @@ from . import (
 )
 from tuxtalk.desktop import focused_window
 from tuxtalk.output import keyboard_output
-from . import live_settings as live
+from tuxtalk.service import live_settings as live
 from tuxtalk.ui import notify as notify_module
-from . import recording_state as rs
+from tuxtalk.service import recording_state as rs
 from tuxtalk.audio.beeps import READY_BEEP
 from tuxtalk.text.chunk_text import engine_period
-from .dictation_job import Job, Words
+from tuxtalk.service.dictation_job import Job, Words
 from tuxtalk.commands.key_commands import auto_send
 from tuxtalk.logger import setup_logger
 from tuxtalk.desktop.window_classes import tab_may_send, why_no_automatic_enter

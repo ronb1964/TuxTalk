@@ -23,10 +23,11 @@ import pwd
 import shlex
 import time
 
-from . import hotkey_helper_client, secure_input
+from tuxtalk.hotkeys import hotkey_helper_client, secure_input
 from tuxtalk import pkexec_runner
 from tuxtalk.i18n import tr
-from .keyboard_devices import close_devices, is_keyboard_and_mouse, open_new_keyboards
+from tuxtalk.hotkeys.keyboard_devices import (close_devices, is_keyboard_and_mouse,
+                                              open_new_keyboards)
 from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
@@ -129,7 +130,8 @@ def _through_input_group(path) -> bool:
     owning group's bits, or an ACL entry naming it) lets it read and
     write, as helper_may judges it. What everyone else may do doesn't
     count, nor does root's way in."""
-    from .helper_keyboard_access import ACL_OTHER, READ, WRITE, UnknownAccess, acl_of, helper_may
+    from tuxtalk.hotkeys.helper_keyboard_access import (ACL_OTHER, READ, WRITE, UnknownAccess,
+                                                        acl_of, helper_may)
     if os.geteuid() == 0:
         return True
     if not session_in_input_group():

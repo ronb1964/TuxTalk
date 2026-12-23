@@ -42,7 +42,7 @@ from pathlib import Path
 
 from tuxtalk.logger import setup_logger
 from tuxtalk.package_files import package_file
-from .word_spelling import starts_with_word
+from tuxtalk.text.word_spelling import starts_with_word
 
 logger = setup_logger(__name__)
 

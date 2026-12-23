@@ -23,13 +23,13 @@ import re
 from dataclasses import dataclass
 
 from tuxtalk.pointer import click_phrases, mouse_phrases
-from . import german_commands, voice_navigation
+from tuxtalk.commands import german_commands, voice_navigation
 from tuxtalk.apps.app_commands import OpenRequest, app_name, parse as parse_open
 from tuxtalk.pointer.click_phrases import ClickRequest, NumbersRequest
 from tuxtalk.pointer.mouse_phrases import MouseRequest
 from tuxtalk.text.normalize import ADDRESS_ENDINGS
 from tuxtalk.text.undo import NUMBER_WORDS
-from .voice_navigation import normalize, spoken_count
+from tuxtalk.commands.voice_navigation import normalize, spoken_count
 
 
 @dataclass(frozen=True)

@@ -29,8 +29,8 @@ presses (Presses).
 """
 from evdev import ecodes
 
-from . import ctrl_kept
-from .hotkey_keys import LEFT_CTRL_SPACE, ComboKey, KeyEvent
+from tuxtalk.hotkeys import ctrl_kept
+from tuxtalk.hotkeys.hotkey_keys import LEFT_CTRL_SPACE, ComboKey, KeyEvent
 
 def is_held(combo: ComboKey, held_modifiers) -> bool:
     """Whether every modifier *combo* names is among *held_modifiers*."""

@@ -14,7 +14,7 @@ Which keys may be claimed is decided once, in hotkey_claims, for every
 desktop.
 """
 
-from .hotkey_claims import keys_to_claim, keysym
+from tuxtalk.shortcuts.hotkey_claims import keys_to_claim, keysym
 
 # Qt modifier names (what keys_to_claim produces) -> GTK accelerator syntax.
 _GNOME_MODIFIERS = {"Ctrl": "<Control>", "Shift": "<Shift>", "Alt": "<Alt>", "Meta": "<Super>"}

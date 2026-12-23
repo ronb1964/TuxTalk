@@ -13,11 +13,11 @@ import time
 
 from evdev import ecodes
 
-from . import compose_key, noted_keys
+from tuxtalk.hotkeys import compose_key, noted_keys
 from tuxtalk.desktop import focused_window
-from . import ctrl_kept
+from tuxtalk.hotkeys import ctrl_kept
 from tuxtalk.output import virtual_keyboard
-from .hotkey_keys import MODIFIER_CODES, SHIFT_CODES, keys_down
+from tuxtalk.hotkeys.hotkey_keys import MODIFIER_CODES, SHIFT_CODES, keys_down
 from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)

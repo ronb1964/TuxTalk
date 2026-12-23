@@ -11,7 +11,7 @@ import threading
 import time
 import urllib.request
 
-from . import download as ai_download
+from tuxtalk.ai import download as ai_download
 from tuxtalk import engine_process
 from tuxtalk.logger import setup_logger
 

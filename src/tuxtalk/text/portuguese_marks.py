@@ -8,7 +8,7 @@ sair", "ganhamos por dois pontos", "uma nova linha de produtos".
 """
 import re
 
-from .said_marks import MarkWords, address_joiner, phrases
+from tuxtalk.text.said_marks import MarkWords, address_joiner, phrases
 
 _PT_UNDERSCORE = r"underline|sublinhado"
 _PT_HYPHEN = r"h[ií]fen"

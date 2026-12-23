@@ -31,7 +31,7 @@ _FORM_DISPLAYS = {"wayland": "Wayland", "x11": "X11"}
 def issue_url():
     """The bug form with what TuxTalk knows filled in; the report itself is
     too long for an address, so it's pasted into Log Output."""
-    from .problem_report import fact, os_name
+    from tuxtalk.help.problem_report import fact, os_name
     fields = {"template": "bug_report.yml", "version": __version__,
               "distro": fact(os_name)}
     desktop = _FORM_DESKTOPS.get(desktop_detect.get_desktop_environment())
@@ -56,7 +56,7 @@ class ReportWindow:
         asking the graphics card and the hotkey helper takes a moment, and
         the window shows meanwhile."""
         from tuxtalk.ui.message_box import close_on_escape
-        from .problem_report import fact, layout_text
+        from tuxtalk.help.problem_report import fact, layout_text
         self.window = Gtk.Window(title=tr("Report a Problem"))
         close_on_escape(self.window)
         # Not transient for Help: on KWin 6.7.5 closing this window as one
@@ -125,7 +125,7 @@ class ReportWindow:
                          daemon=True).start()
 
     def _gather(self, layout):
-        from . import problem_report
+        from tuxtalk.help import problem_report
         report = problem_report.build(layout)
         GLib.idle_add(self._show_report, report)
 

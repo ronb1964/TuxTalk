@@ -7,8 +7,8 @@ desktop switches it. PortAudio's own
 import re
 
 from tuxtalk.logger import setup_logger
-from .mic_volume import list_sources
-from .tools import run_sound_tool
+from tuxtalk.sound.mic_volume import list_sources
+from tuxtalk.sound.tools import run_sound_tool
 
 logger = setup_logger(__name__)
 

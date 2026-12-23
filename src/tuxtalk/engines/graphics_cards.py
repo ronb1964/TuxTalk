@@ -17,7 +17,7 @@ import subprocess
 from collections import Counter
 from dataclasses import dataclass
 
-from .cuda_helper import NVIDIA_SMI_TIMEOUT
+from tuxtalk.engines.cuda_helper import NVIDIA_SMI_TIMEOUT
 from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)

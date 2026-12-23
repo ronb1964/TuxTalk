@@ -8,7 +8,7 @@ decimal), "гледна точка", "точка на кипене", "в точ�
 """
 import re
 
-from .said_marks import MarkWords, address_joiner, phrases
+from tuxtalk.text.said_marks import MarkWords, address_joiner, phrases
 
 _BG_UNDERSCORE = r"долна\s+черта"
 _BG_HYPHEN = r"дефис"

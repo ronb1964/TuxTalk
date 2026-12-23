@@ -24,7 +24,7 @@ from dataclasses import dataclass
 from typing import NamedTuple
 
 from tuxtalk.desktop import atspi_helper, focused_window
-from . import last_dictation
+from tuxtalk.service import last_dictation
 from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
@@ -413,7 +413,7 @@ def check_last_dictation(offer) -> None:
 def _first_look(message) -> bool:
     """Whether *message* is to be looked at: not yet, with the setting on."""
     global _checked
-    from . import live_settings as live
+    from tuxtalk.service import live_settings as live
     with _checked_lock:
         if message is _checked or not getattr(live.settings, "offer_to_remember", False):
             return False
@@ -423,7 +423,7 @@ def _first_look(message) -> bool:
 
 def _check_last_dictation(offer):
     """check_last_dictation's work."""
-    from . import recording_state as rs
+    from tuxtalk.service import recording_state as rs
     message = rs.state.last_message
     if not _first_look(message):
         return
@@ -439,7 +439,7 @@ def dictating_in_english() -> bool:
     """Whether English is among the languages dictated in: the list that
     tells a name from an everyday word is English."""
     from tuxtalk.engines import language_limit
-    from . import live_settings as live
+    from tuxtalk.service import live_settings as live
     return "en" in language_limit.possible_languages(live.settings, live.settings.language)
 
 
@@ -448,7 +448,7 @@ def corrections_now(message) -> list[Correction] | None:
     last one typed), read from the focused window now; None when it can't
     be told: dictating in another language, the focus in another window,
     an app that doesn't answer, or another dictation typed meanwhile."""
-    from . import recording_state as rs
+    from tuxtalk.service import recording_state as rs
     if not dictating_in_english():
         return None
     typed, where = last_dictation.on_screen(), last_dictation.where_typed()

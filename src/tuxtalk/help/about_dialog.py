@@ -11,7 +11,7 @@ from gi.repository import GLib, Gtk  # noqa: E402
 from tuxtalk import __version__  # noqa: E402
 from tuxtalk.ui import app_icon  # noqa: E402
 from tuxtalk.install import update_checker  # noqa: E402
-from . import notes_text  # noqa: E402
+from tuxtalk.help import notes_text  # noqa: E402
 from tuxtalk.i18n import tr  # noqa: E402
 from tuxtalk.ui.web_links import follow_links  # noqa: E402
 from tuxtalk.logger import setup_logger  # noqa: E402

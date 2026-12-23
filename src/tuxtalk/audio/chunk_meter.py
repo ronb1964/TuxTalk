@@ -6,7 +6,7 @@ with synthetic audio, without a display or a microphone.
 """
 import math
 
-from .chunking import MIN_SPEECH_S, PauseDetector, PauseSnapshot
+from tuxtalk.audio.chunking import MIN_SPEECH_S, PauseDetector, PauseSnapshot
 from tuxtalk.i18n import ntr, tr
 from tuxtalk.logger import error_without_words, setup_logger
 

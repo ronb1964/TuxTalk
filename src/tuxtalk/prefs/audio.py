@@ -11,8 +11,8 @@ from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
 from tuxtalk.ui.message_box import show_message
 from tuxtalk.sound.mic_test import MicTest
-from .indicator import IndicatorSettings
-from .tab import Page, Tab, dropdown, setting, tip_label
+from tuxtalk.prefs.indicator import IndicatorSettings
+from tuxtalk.prefs.tab import Page, Tab, dropdown, setting, tip_label
 
 logger = setup_logger(__name__)
 

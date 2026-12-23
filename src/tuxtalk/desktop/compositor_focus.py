@@ -43,13 +43,13 @@ import socket
 import struct
 import threading
 
-from . import detect as desktop_detect
-from .compositor_ipc import (I3_GET_TREE, TIMEOUT, hyprland_request, i3_request, niri_request,
-                             session_compositor)
+from tuxtalk.desktop import detect as desktop_detect
+from tuxtalk.desktop.compositor_ipc import (I3_GET_TREE, TIMEOUT, hyprland_request, i3_request,
+                                            niri_request, session_compositor)
 from tuxtalk.logger import FailureNotes, setup_logger
 from tuxtalk.single_instance import session_runtime_dir
-from .xcb_ctypes import (XCB_ATOM_WM_CLASS, get_property, intern_atom, window_owner_pid, x11_root,
-                         xcb_lib)
+from tuxtalk.desktop.xcb_ctypes import (XCB_ATOM_WM_CLASS, get_property, intern_atom,
+                                        window_owner_pid, x11_root, xcb_lib)
 
 logger = setup_logger(__name__)
 _failures = FailureNotes()      # asked before every typed chunk: each failure logged once

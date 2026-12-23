@@ -12,7 +12,7 @@ import gi
 gi.require_version("Atk", "1.0")
 from gi.repository import Atk
 
-from . import cards, outline as help_outline, tours
+from tuxtalk.help import cards, outline as help_outline, tours
 from tuxtalk.ui import style as ui_style
 from tuxtalk.i18n import tr
 

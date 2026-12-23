@@ -26,8 +26,8 @@ import os
 import re
 import shlex
 
-from . import detect as desktop_detect
-from .compositor_ipc import I3_GET_CONFIG, I3_GET_VERSION, i3_request
+from tuxtalk.desktop import detect as desktop_detect
+from tuxtalk.desktop.compositor_ipc import I3_GET_CONFIG, I3_GET_VERSION, i3_request
 from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)

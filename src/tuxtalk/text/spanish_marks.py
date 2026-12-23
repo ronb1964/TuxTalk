@@ -9,7 +9,7 @@ cases where the word is just a word are held as said: "una coma",
 """
 import re
 
-from .said_marks import MarkWords, address_joiner, phrases
+from tuxtalk.text.said_marks import MarkWords, address_joiner, phrases
 
 # "guion bajo" is the underscore, in an address.
 _ES_UNDERSCORE = r"gui[oó]n\s+bajo"

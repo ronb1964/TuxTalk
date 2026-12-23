@@ -38,10 +38,10 @@ import re
 import threading
 from typing import NamedTuple
 
-from . import compositor_focus
+from tuxtalk.desktop import compositor_focus
 from tuxtalk.dbus_names import DBUS_INTERFACE, DBUS_NAME, DBUS_PATH
 from tuxtalk.logger import setup_logger
-from .window_classes import TERMINAL_PANEL_HOSTS_LOWER, is_terminal_class
+from tuxtalk.desktop.window_classes import TERMINAL_PANEL_HOSTS_LOWER, is_terminal_class
 
 logger = setup_logger(__name__)
 
@@ -98,7 +98,7 @@ def look(timeout: float = TRAY_TIMEOUT_S):
     TuxTalk's own is ("own", that or None when it has no id), with no
     class. *timeout* is how long each question to the tray may take. Safe
     from any thread."""
-    from .identity import is_clipboard_tool_class, is_own_window_class
+    from tuxtalk.desktop.identity import is_clipboard_tool_class, is_own_window_class
     wm_class, tray_id, _frame = reported(timeout) or ("", "", "")
     if is_own_window_class(wm_class):
         return None, ("own", ("tray", tray_id) if tray_id else None)
@@ -130,7 +130,7 @@ def acts_as(wm_class):
     *wm_class*. Asked of the accessibility bus each time in those apps, since
     the focus moves between the panel and the rest of the window; with
     accessibility off, the app's own rules hold."""
-    from . import atspi_helper
+    from tuxtalk.desktop import atspi_helper
     if ((wm_class or "").lower() in TERMINAL_PANEL_HOSTS_LOWER
             and atspi_helper.focused_is_terminal(focused_app=focused_app) is True):
         return _KONSOLE
@@ -246,7 +246,7 @@ def is_password(budget: float | None = None) -> bool:
     knows (atspi_helper), in the app that has the focus where that can be
     told, or the desktop's own password prompt. *budget* is how long the bus
     may take, atspi_helper.BUDGET_S unless given."""
-    from . import atspi_helper
+    from tuxtalk.desktop import atspi_helper
     return (atspi_helper.focused_is_password(budget or atspi_helper.BUDGET_S, focused_app)
             or _password_prompt_has_focus())
 
@@ -255,7 +255,7 @@ def wake_text_reading() -> None:
     """Start atspi_helper.wake for the app with the focus, on a thread of
     its own: called when a recording starts, so a Chromium or Electron app
     has its text box ready for the reads before typing."""
-    from . import atspi_helper
+    from tuxtalk.desktop import atspi_helper
     threading.Thread(target=atspi_helper.wake, args=(focused_app,), daemon=True,
                      name="a11y-wake").start()
 
@@ -263,7 +263,7 @@ def wake_text_reading() -> None:
 def has_selection() -> bool | None:
     """Whether text is selected in the app with the focus
     (atspi_helper.has_selection), or None when it can't be told."""
-    from . import atspi_helper
+    from tuxtalk.desktop import atspi_helper
     return atspi_helper.has_selection(focused_app=focused_app)
 
 
@@ -272,7 +272,7 @@ def unknown_is_terminal() -> bool | None:
     is None), whether it's a terminal (atspi_helper.lone_active_is_terminal):
     True is sure, False may be another app's stale answer; None when that
     can't be told either."""
-    from . import atspi_helper
+    from tuxtalk.desktop import atspi_helper
     return atspi_helper.lone_active_is_terminal()
 
 
@@ -297,7 +297,7 @@ def _password_prompt_has_focus() -> bool:
     waiting = _polkit_prompt_waiting()
     if waiting is False:
         return False
-    from .detect import get_desktop_environment
+    from tuxtalk.desktop.detect import get_desktop_environment
     if waiting and get_desktop_environment() in ("cinnamon", "cosmic"):
         # Said, so a refusal's log tells it from the accessibility bus's.
         logger.info("Password field check: a password prompt is waiting "

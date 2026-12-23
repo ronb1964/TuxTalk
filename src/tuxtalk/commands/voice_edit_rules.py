@@ -19,7 +19,7 @@ voice commands in German, the German wording of these edits counts too
 import collections
 import re
 
-from . import german_edits
+from tuxtalk.commands import german_edits
 from tuxtalk.ai.cleanup import ends_with_correction
 
 # --- "edit that, ..." said in a dictation ------------------------------------------------

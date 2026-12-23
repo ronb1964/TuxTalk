@@ -27,11 +27,11 @@ import zipfile
 import zlib
 from dataclasses import dataclass
 
-from . import config, custom_words, settings_schema
+from tuxtalk import config, custom_words, settings_schema
 from tuxtalk.service import stats
-from .i18n import ntr, tr
-from .logger import setup_logger
-from .plain_words import clock_said, date_said
+from tuxtalk.i18n import ntr, tr
+from tuxtalk.logger import setup_logger
+from tuxtalk.plain_words import clock_said, date_said
 
 logger = setup_logger(__name__)
 
@@ -169,7 +169,7 @@ def _write_zip(path, files):
     """Write the zip beside *path* and rename it into place, so a full disk
     never leaves half a backup. Readable by the user only: commands can hold
     an email address or a signature."""
-    from . import __version__
+    from tuxtalk import __version__
     folder = os.path.dirname(os.path.abspath(path))
     os.makedirs(folder, exist_ok=True)
     manifest = {"app": "TuxTalk", "version": __version__,

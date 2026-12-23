@@ -22,7 +22,7 @@ gi.require_version("Gdk", "3.0")
 gi.require_version("PangoCairo", "1.0")
 from gi.repository import GLib, Gtk, Gdk, GObject, PangoCairo
 
-from . import window_fit
+from tuxtalk.ui import window_fit
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
 from tuxtalk.package_files import package_file

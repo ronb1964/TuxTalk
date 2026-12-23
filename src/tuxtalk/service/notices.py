@@ -12,7 +12,7 @@ import os
 import sounddevice as sd
 
 from tuxtalk.audio import beeps
-from . import (
+from tuxtalk.service import (
     delivery_notices,
     gtk_loop,
 )
@@ -20,7 +20,7 @@ from tuxtalk.desktop import focused_window
 from tuxtalk.hotkeys import uinput_helper
 from tuxtalk.hotkeys.dictation_keys import shown_name
 from tuxtalk.commands import edit_notices
-from . import live_settings as live
+from tuxtalk.service import live_settings as live
 from tuxtalk.ui import notify as notify_module
 from tuxtalk.audio.beeps import CANCEL_BEEP
 from tuxtalk.i18n import ntr, tr

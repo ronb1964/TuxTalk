@@ -11,7 +11,7 @@ import os
 import re
 import time
 
-from . import (
+from tuxtalk.service import (
     delivery_notices,
     dictation_worker,
     last_dictation,
@@ -24,9 +24,9 @@ from tuxtalk.output import (
     backends as output_backends,
     virtual_keyboard,
 )
-from . import live_settings as live
+from tuxtalk.service import live_settings as live
 from tuxtalk.ui import notify as notify_module
-from . import recording_state as rs
+from tuxtalk.service import recording_state as rs
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
 from tuxtalk.text.normalize import LINE_BREAK

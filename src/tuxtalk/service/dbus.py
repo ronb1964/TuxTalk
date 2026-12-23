@@ -6,7 +6,7 @@ instead and this is never reached."""
 import os
 import signal
 
-from . import recording_state as rs
+from tuxtalk.service import recording_state as rs
 from tuxtalk.wake import listener as wake_listener
 from tuxtalk.logger import setup_logger
 

@@ -14,7 +14,7 @@ give (ai_server on Linux), so this stays inside the portable brain.
 """
 import re
 
-from .correction_safety import LINKING_WORDS, STAND_INS, edit_is_safe, words
+from tuxtalk.ai.correction_safety import LINKING_WORDS, STAND_INS, edit_is_safe, words
 from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)

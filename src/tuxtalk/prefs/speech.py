@@ -23,9 +23,9 @@ from tuxtalk.logger import setup_logger
 from tuxtalk.ui.message_box import message_dialog, show_message
 from tuxtalk.engines.parakeet_alphabets import PARAKEET_LANGUAGES
 from tuxtalk.engines.parakeet_name import PARAKEET_MODEL, is_parakeet
-from .graphics_card import GraphicsCardRow
-from .language import CommandLanguageRow, LanguageRow, language_summary
-from .tab import Tab, dropdown, fold, tip_label
+from tuxtalk.prefs.graphics_card import GraphicsCardRow
+from tuxtalk.prefs.language import CommandLanguageRow, LanguageRow, language_summary
+from tuxtalk.prefs.tab import Tab, dropdown, fold, tip_label
 from tuxtalk.ui.style import WARNING_AMBER
 from tuxtalk.engines.cuda_download import DOWNLOAD_SIZE_TEXT as CUDA_SIZE_TEXT
 from tuxtalk.engines.model_download import MODEL_DISPLAY_SIZES

@@ -10,8 +10,8 @@ import ast
 import os
 import subprocess
 
-from . import gsettings
-from .detect import data_dirs, data_home, is_gnome
+from tuxtalk.desktop import gsettings
+from tuxtalk.desktop.detect import data_dirs, data_home, is_gnome
 from tuxtalk.logger import FailureNotes, setup_logger
 
 logger = setup_logger(__name__)

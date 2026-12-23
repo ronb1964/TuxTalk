@@ -334,7 +334,7 @@ class LibeiSession:
         lines before it go in, and a line break there can press the form's
         button. Stopped after some went in, it raises
         virtual_keyboard.StoppedPartway, with the reason a check gave."""
-        from .virtual_keyboard import GaveUp, StoppedPartway
+        from tuxtalk.output.virtual_keyboard import GaveUp, StoppedPartway
         keys = plan_keys(text)
         if keys is None:
             logger.warning("[libei] text holds characters this keyboard path can't type; "

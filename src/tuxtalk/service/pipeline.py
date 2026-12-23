@@ -9,7 +9,7 @@ import time
 
 import numpy as np
 
-from . import (
+from tuxtalk.service import (
     after_words,
     delivery,
     dictation_text,
@@ -45,12 +45,12 @@ from tuxtalk.text import (
     word_cases,
 )
 from tuxtalk.pointer import mouse_grid
-from . import live_settings as live
+from tuxtalk.service import live_settings as live
 from tuxtalk.ui import notify as notify_module
-from . import recording_state as rs
+from tuxtalk.service import recording_state as rs
 from tuxtalk.audio.beeps import CANCEL_BEEP, READY_BEEP
 from tuxtalk.text.chunk_text import carry_question, hold_back_boundary
-from .dictation_job import Capitals, Job, Words
+from tuxtalk.service.dictation_job import Capitals, Job, Words
 from tuxtalk.i18n import tr
 from tuxtalk.commands.key_commands import ends_unfinished, split_key_command
 from tuxtalk.engines.language_limit import chosen_languages, heard_in, possible_languages
@@ -858,7 +858,7 @@ def _deliver(words: Words, audio_f32, job: Job) -> str:
         # After typing, so saving the counts never delays the text.
         # Counts only (words, seconds dictating); see service/stats.py. A correction
         # across a pause retypes the phrase before, counted when it went in.
-        from .stats import count_words, record
+        from tuxtalk.service.stats import count_words, record
         record(count_words(text), len(audio_f32) / engine.SAMPLE_RATE,
                taken_back=count_words(words.taken_back))
     return outcome

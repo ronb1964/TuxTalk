@@ -31,10 +31,10 @@ from tuxtalk import engine_process
 from tuxtalk.audio.pieces import cut_points
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
-from .parakeet_engine import keep_to, load_parakeet_model, steer
-from .parakeet_name import PARAKEET_MODEL
+from tuxtalk.engines.parakeet_engine import keep_to, load_parakeet_model, steer
+from tuxtalk.engines.parakeet_name import PARAKEET_MODEL
 from tuxtalk.parakeet_gpu_worker import WARM_UP_SECONDS, encode_hold, encode_request, encode_words
-from .processor_cores import physical_cores
+from tuxtalk.engines.processor_cores import physical_cores
 
 logger = setup_logger(__name__)
 
@@ -88,7 +88,7 @@ class ParakeetGpuModel:
         Worked out at every start: an engine update during the session
         (whisper_vulkan.update_in_background) puts a newer build in place,
         and the update after it removes the build the helper started from."""
-        from . import whisper_vulkan as wv
+        from tuxtalk.engines import whisper_vulkan as wv
         model = wv.model_path(PARAKEET_MODEL)
         logger.info(f"Parakeet on the graphics card from {os.path.basename(model)}")
         command = [sys.executable, "-m", "tuxtalk.parakeet_gpu_worker", wv.engine_dir(),
@@ -305,7 +305,7 @@ class ParakeetGpuModel:
         """Hold Parakeet to the alphabets of *languages*: sent to the helper
         before the next recording, and handed to the processor engine if this
         has fallen back to it."""
-        from .parakeet_alphabets import held_back
+        from tuxtalk.engines.parakeet_alphabets import held_back
         self._languages = tuple(languages or ())
         self._held = held_back(self._languages)
         if self._cpu is not None:

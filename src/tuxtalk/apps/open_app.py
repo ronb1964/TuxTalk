@@ -9,11 +9,11 @@ Run on the dictation worker, never GTK's thread: bringing a window forward
 and starting an app can each wait seconds for the desktop. Works in terminals
 too: unlike select and move, it sends no keys to the focused window.
 """
-from . import app_focus, app_launcher, app_match
+from tuxtalk.apps import app_focus, app_launcher, app_match
 from tuxtalk.audio import beeps
 from tuxtalk.output import keyboard_output
 from tuxtalk.service import notices
-from .app_commands import OpenRequest
+from tuxtalk.apps.app_commands import OpenRequest
 from tuxtalk.audio.beeps import READY_BEEP
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger

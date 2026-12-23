@@ -44,12 +44,12 @@ import wave
 import numpy as np
 
 from tuxtalk import engine_process
-from . import model_download
-from . import graphics_cards, parakeet_ultra
+from tuxtalk.engines import model_download
+from tuxtalk.engines import graphics_cards, parakeet_ultra
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
-from .parakeet_name import PARAKEET_MODEL, is_parakeet
-from .processor_cores import physical_cores
+from tuxtalk.engines.parakeet_name import PARAKEET_MODEL, is_parakeet
+from tuxtalk.engines.processor_cores import physical_cores
 
 logger = setup_logger(__name__)
 
@@ -598,7 +598,7 @@ def request_fields(language=None, prompt=None, scores=False):
 def heard_language(reply):
     """The code of the language whisper.cpp says it heard a reply in ("de";
     it names it in full, "german"), or None."""
-    from .language_limit import code_of_name
+    from tuxtalk.engines.language_limit import code_of_name
     return code_of_name(reply.get("language"))
 
 
@@ -709,7 +709,7 @@ class VulkanWhisperModel:
         limited = bool(limit_to) and not language
         reply = self._inference(request_fields(language, prompt, scores=limited), wav, timeout)
         if limited:
-            from . import language_limit
+            from tuxtalk.engines import language_limit
             scores = language_scores(reply)
             heard = max(scores, key=scores.get) if scores else None
             better = language_limit.redirect(heard, scores, limit_to) if scores else None
@@ -717,7 +717,7 @@ class VulkanWhisperModel:
                 logger.info(f"Language: Whisper heard {heard}, which isn't on your list; "
                             f"using {better}")
                 reply = self._inference(request_fields(better, prompt), wav, timeout)
-        from .language_limit import Heard
+        from tuxtalk.engines.language_limit import Heard
         return Heard(parse_result(reply), heard_language(reply))
 
     def _inference(self, fields, wav, timeout):

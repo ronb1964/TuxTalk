@@ -12,7 +12,7 @@ import dbus.service
 import dbus.mainloop.glib
 
 from tuxtalk.desktop import detect as desktop_detect
-from . import extension_words
+from tuxtalk.tray import extension_words
 from tuxtalk.dbus_names import DBUS_INTERFACE, DBUS_NAME, DBUS_PATH
 from tuxtalk.desktop.identity import is_clipboard_tool_class
 from tuxtalk.logger import setup_logger
@@ -292,7 +292,7 @@ class TuxTalkDBusService(dbus.service.Object):
         """tuxtalk --toggle, --start or --stop (tray/control.py): starts the service
         if needed and keeps the request until its model is loaded. Answered
         here rather than dispatched, as the command prints the status."""
-        from .control import ACTIONS
+        from tuxtalk.tray.control import ACTIONS
         control = getattr(self.app, "control", None)
         if str(action) not in ACTIONS or control is None:
             return "unknown"

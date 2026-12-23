@@ -11,7 +11,7 @@ import threading
 from typing import Callable, NamedTuple, Optional, Tuple
 
 from tuxtalk import config
-from . import installation
+from tuxtalk.install import installation
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
 from tuxtalk.package_files import package_file

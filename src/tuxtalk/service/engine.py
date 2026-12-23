@@ -10,10 +10,10 @@ import threading
 import time
 
 from tuxtalk.engines import cuda_helper, language_limit, whisper_vulkan
-from . import gtk_loop, tray_link
+from tuxtalk.service import gtk_loop, tray_link
 from tuxtalk.audio import silence
 from tuxtalk.text import hallucinations, word_spelling
-from . import live_settings as live
+from tuxtalk.service import live_settings as live
 from tuxtalk.ui import notify as notify_module
 from tuxtalk.config import Settings, load_config
 from tuxtalk.i18n import tr

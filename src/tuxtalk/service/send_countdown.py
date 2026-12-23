@@ -43,10 +43,10 @@ from tuxtalk.desktop import focused_window
 from tuxtalk.hotkeys import modifier_hotkeys
 from tuxtalk.output import keyboard_output, virtual_keyboard
 from tuxtalk.text import sentence_fit
-from . import live_settings as live
+from tuxtalk.service import live_settings as live
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
-from .recording_state import Message
+from tuxtalk.service.recording_state import Message
 
 logger = setup_logger(__name__)
 

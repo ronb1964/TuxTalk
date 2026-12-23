@@ -24,12 +24,12 @@ from tuxtalk import MIGRATION_LOG, config
 from tuxtalk.ui import style as ui_style
 from tuxtalk.install import (installation, menu_cache, rename_migration, update_offers,
                              update_ui, upgrade_watch)
-from . import startup_notices, instance as tray_instance
+from tuxtalk.tray import startup_notices, instance as tray_instance
 from tuxtalk.help import tours
 from tuxtalk.help import whats_new
-from .menu import TrayMenu, copy_dictation
-from .presets import Presets
-from .service import ServiceLifecycle
+from tuxtalk.tray.menu import TrayMenu, copy_dictation
+from tuxtalk.tray.presets import Presets
+from tuxtalk.tray.service import ServiceLifecycle
 
 # The tray menu's icons need Gtk.ImageMenuItem: AppIndicator sends only its
 # image to the desktop. It is deprecated but stays in GTK3, so its warnings
@@ -46,7 +46,7 @@ SCAN_EVERY_S = 5
 # TuxTalk opened again and Preferences. Without dbus-python the tray still
 # starts and dictates, with none of those.
 try:
-    from .dbus_service import TuxTalkDBusService
+    from tuxtalk.tray.dbus_service import TuxTalkDBusService
     DBUS_AVAILABLE = True
 except ImportError:
     DBUS_AVAILABLE = False
@@ -116,7 +116,7 @@ class DictationTray(ServiceLifecycle, Presets):
 
         # tuxtalk --toggle/--start/--stop (tray/control.py): the PID of the service
         # that said it's ready, and a recording asked for before then.
-        from .control import WaitingStart
+        from tuxtalk.tray.control import WaitingStart
         self._ready_pid = None
         self._waiting_start = WaitingStart()
         # Setup's first dictation (tours), shown once the service listens.
@@ -217,7 +217,7 @@ class DictationTray(ServiceLifecycle, Presets):
             return
 
         try:
-            from .dbus_app import TrayAppInstance
+            from tuxtalk.tray.dbus_app import TrayAppInstance
             app_instance = TrayAppInstance(self)
             self.dbus_service = TuxTalkDBusService(app_instance)
             logger.info("D-Bus service initialized")
@@ -398,7 +398,7 @@ class DictationTray(ServiceLifecycle, Presets):
         """Toggle, start or stop recording for the command line; a status
         (control.MESSAGES) for it to print. Before the service is ready the
         request waits for it, and the service is started if it isn't running."""
-        from . import control
+        from tuxtalk.tray import control
         if self.onboarding_in_progress:
             return "setup"
         if self._quitting:
@@ -545,7 +545,7 @@ class DictationTray(ServiceLifecycle, Presets):
                 self._menu_window.present()
                 return False
             from tuxtalk.desktop import detect as desktop_detect, extension_helper
-            from .menu_window import MenuWindow
+            from tuxtalk.tray.menu_window import MenuWindow
             extension_on = extension_helper.is_extension_enabled()
             no_tray = not extension_on and not desktop_detect.tray_host_available()
             self._menu_window = MenuWindow(
@@ -730,7 +730,7 @@ def _handle_command_line():
     running these ask it and exit; otherwise this process starts TuxTalk and
     they wait for it. (The recording asked for, the window to open), either
     None."""
-    from . import control
+    from tuxtalk.tray import control
     command = control.parse_action(sys.argv[1:])
     if command:
         tray_instance.run_command_line(command)
@@ -772,7 +772,7 @@ def _start_first_run(tray, command):
     the service only after them."""
     logger.info("First run detected - starting onboarding")
     if command:
-        from . import control
+        from tuxtalk.tray import control
         control.report("setup")     # the welcome screens come first
     # Set flag BEFORE scheduling to prevent any auto-start during onboarding
     tray.onboarding_in_progress = True
@@ -875,7 +875,7 @@ def _start_normally(tray, command, open_window):
     if command:
         # The auto-start below starts the service; the recording
         # waits until its model is loaded.
-        from . import control
+        from tuxtalk.tray import control
         status = tray._waiting_start.apply(command)
         logger.info(f"Started with --{command}: {status}")
         control.report(status)

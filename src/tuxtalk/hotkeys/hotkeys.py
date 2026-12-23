@@ -13,7 +13,7 @@ import time
 from evdev import InputDevice, ecodes, list_devices
 
 from tuxtalk.audio import beeps
-from . import (
+from tuxtalk.hotkeys import (
     combo_keys,
     ctrl_kept,
     dictation_keys,
@@ -24,7 +24,7 @@ from . import (
     modifier_hotkeys,
     uinput_helper,
 )
-from . import (
+from tuxtalk.hotkeys import (
     compose_key,
     noted_keys,
 )
@@ -48,8 +48,8 @@ from tuxtalk.service import live_settings as live
 from tuxtalk.service import recording_state as rs
 from tuxtalk.audio.beeps import CANCEL_BEEP
 from tuxtalk.config import Settings
-from .hotkey_keys import (MODIFIER_CODES, SHIFT_CODES, check_modifiers_held, dictation_keycode,
-                          keys_down, track_modifier)
+from tuxtalk.hotkeys.hotkey_keys import (MODIFIER_CODES, SHIFT_CODES, check_modifiers_held,
+                                         dictation_keycode, keys_down, track_modifier)
 from tuxtalk.i18n import tr
 from tuxtalk.logger import FailureNotes, quietly, setup_logger
 from tuxtalk.text.normalize import LINE_BREAK
@@ -660,7 +660,7 @@ def _helper_counts_it(spec: str) -> bool:
     """Whether the hotkey helper counts WATCH *spec* among its shortcuts: a
     combo it takes (an F-key under Ctrl is reported bare, a refused one not
     at all)."""
-    from .hotkey_helper import parse_spec
+    from tuxtalk.hotkeys.hotkey_helper import parse_spec
     try:
         return parse_spec(spec)[0] == "combo"
     except ValueError:
@@ -674,8 +674,8 @@ def _specs_within_limit(dictation_keys, letters, shortcuts) -> list[str]:
     at all: the last shortcuts listed are left out until it fits, and the
     user is told, once until what's left out changes (this runs on every
     settings reload)."""
-    from .hotkey_helper import MAX_COMBOS
-    from .hotkey_helper_client import watch_specs
+    from tuxtalk.hotkeys.hotkey_helper import MAX_COMBOS
+    from tuxtalk.hotkeys.hotkey_helper_client import watch_specs
     shortcuts, left_out = list(shortcuts), []
     while True:
         specs = watch_specs(*dictation_keys, ecodes.KEY_ESC,
@@ -698,7 +698,7 @@ def _helper_watch(devices, hold_key, toggle_key, voice_cmds_combo, paste_last_co
     to report: the dictation keys, Esc, and the More shortcuts' combos."""
     for dev in devices:
         if hasattr(dev, "watch"):
-            from .hotkey_helper_client import refused_combo
+            from tuxtalk.hotkeys.hotkey_helper_client import refused_combo
             shortcuts = [(what, combo) for what, combo in (
                 ("Voice Commands", voice_cmds_combo),
                 ("Paste Last Dictation", paste_last_combo),
@@ -851,7 +851,7 @@ def _why_no_hotkey_reaches_us(hold_key: str, devices):
     service reads no keyboard while one is plugged in. With none plugged
     in yet (a Bluetooth one connects after login) nothing is wrong: the
     rescan, or the helper, picks it up when it comes."""
-    from .hotkey_helper_client import HelperKeyboard
+    from tuxtalk.hotkeys.hotkey_helper_client import HelperKeyboard
     helper = next((dev for dev in devices if isinstance(dev, HelperKeyboard)), None)
     if helper is not None and helper.sock is None:
         if helper_keyboard_access.someone_else_at_the_screen():

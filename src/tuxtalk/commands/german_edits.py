@@ -16,8 +16,8 @@ rules don't know does.
 """
 import re
 
-from .german_commands import swiss_pattern, swiss_words
-from .voice_navigation import german_verb_last
+from tuxtalk.commands.german_commands import swiss_pattern, swiss_words
+from tuxtalk.commands.voice_navigation import german_verb_last
 
 # A verb said first, as the infinitive it is said last as.
 _VERBS_FIRST = {

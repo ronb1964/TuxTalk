@@ -8,7 +8,7 @@ from tuxtalk.service import stats as stats_module
 from tuxtalk.i18n import ntr, number, tr
 from tuxtalk.ui.message_box import show_message
 from tuxtalk.plain_words import date_said
-from .tab import Page, Tab, subheading
+from tuxtalk.prefs.tab import Page, Tab, subheading
 
 _PERIODS = [("today", tr("Today")), ("week", tr("Last 7 days")), ("all", tr("All time"))]
 _ROWS = [("words", tr("Words")), ("dictations", tr("Dictations")),

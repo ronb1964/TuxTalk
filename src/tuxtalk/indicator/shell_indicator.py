@@ -19,11 +19,11 @@ from dataclasses import asdict, dataclass, replace
 
 from gi.repository import Gio, GLib
 
-from . import styles as indicator_styles
+from tuxtalk.indicator import styles as indicator_styles
 from tuxtalk.desktop.detect import is_gnome
-from .styles import LevelGain
+from tuxtalk.indicator.styles import LevelGain
 from tuxtalk.logger import setup_logger
-from .recording_indicator import (
+from tuxtalk.indicator.recording_indicator import (
     BASE_HEIGHT,
     BASE_WIDTH,
     RecordingIndicator,

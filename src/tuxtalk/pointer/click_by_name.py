@@ -19,11 +19,11 @@ from tuxtalk.service import delivery, gtk_loop, notices
 from tuxtalk.output import keyboard_output, backends as output_backends
 from tuxtalk.commands import window_actions
 from tuxtalk.audio import beeps
-from . import click_match, click_numbers, click_targets, mouse_grid
-from .click_phrases import NumbersRequest
+from tuxtalk.pointer import click_match, click_numbers, click_targets, mouse_grid
+from tuxtalk.pointer.click_phrases import NumbersRequest
 from tuxtalk.commands.command_notices import say, say_focus_unknown
 from tuxtalk.logger import setup_logger
-from .mouse_phrases import MAX_NUMBER
+from tuxtalk.pointer.mouse_phrases import MAX_NUMBER
 
 logger = setup_logger(__name__)
 

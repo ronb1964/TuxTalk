@@ -16,7 +16,7 @@ import subprocess
 import warnings
 from pathlib import Path
 
-from . import graphics_cards
+from tuxtalk.engines import graphics_cards
 from tuxtalk.config import get_data_dir
 from tuxtalk.apps.launch_env import (CUDA_HIDDEN_BY_TUXTALK, CUDA_ORDER_SET_BY_TUXTALK,
                                      USERS_CUDA_DEVICES)

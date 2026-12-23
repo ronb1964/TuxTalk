@@ -42,7 +42,7 @@ import threading
 
 from tuxtalk.logger import setup_logger
 
-from .job_queue import JobQueue
+from tuxtalk.sound.job_queue import JobQueue
 
 logger = setup_logger(__name__)
 

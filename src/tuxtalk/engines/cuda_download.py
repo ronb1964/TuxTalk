@@ -13,7 +13,7 @@ import shutil
 import tempfile
 from typing import NamedTuple
 
-from . import cuda_helper
+from tuxtalk.engines import cuda_helper
 from tuxtalk import download_utils
 from tuxtalk.i18n import ntr, tr
 from tuxtalk.logger import setup_logger

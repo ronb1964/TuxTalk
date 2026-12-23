@@ -13,10 +13,10 @@ from tuxtalk.wake import words as wake_words
 from tuxtalk.commands.reference import LABS_ACTIONS, LABS_EDIT, LABS_SELECT
 from tuxtalk.hotkeys.dictation_keys import shown_name
 from tuxtalk.i18n import tr
-from .ai import ai_model
-from .tab import Page, Tab, setting
-from .type_at_pause import TypeAtPause
-from .wake_words import WakeWords
+from tuxtalk.prefs.ai import ai_model
+from tuxtalk.prefs.tab import Page, Tab, setting
+from tuxtalk.prefs.type_at_pause import TypeAtPause
+from tuxtalk.prefs.wake_words import WakeWords
 from tuxtalk.ui.web_links import follow_links
 
 

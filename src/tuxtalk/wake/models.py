@@ -18,7 +18,7 @@ from tuxtalk.download_utils import (DownloadError, fetch_file, file_sha256, spac
                                     with_retries)
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
-from .spotter import FILES
+from tuxtalk.wake.spotter import FILES
 
 logger = setup_logger(__name__)
 

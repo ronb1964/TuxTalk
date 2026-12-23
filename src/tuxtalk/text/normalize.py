@@ -4,17 +4,17 @@ line-break marker, and the result gets tidy punctuation, spacing and capitals.
 """
 import re
 
-from . import german_marks, said_marks
-from .bulgarian_marks import BULGARIAN
-from .french_marks import FRENCH
-from .italian_marks import ITALIAN
-from .marks_heard_as_names import marks_heard_as_names
-from .portuguese_marks import PORTUGUESE
-from .russian_marks import RUSSIAN
-from .spanish_marks import SPANISH
-from .spoken_quotes import CLOSING, OPENING, mark_spoken_quotes
-from .word_cases import WORD
-from .written_numbers import format_times, join_letter_numbers
+from tuxtalk.text import german_marks, said_marks
+from tuxtalk.text.bulgarian_marks import BULGARIAN
+from tuxtalk.text.french_marks import FRENCH
+from tuxtalk.text.italian_marks import ITALIAN
+from tuxtalk.text.marks_heard_as_names import marks_heard_as_names
+from tuxtalk.text.portuguese_marks import PORTUGUESE
+from tuxtalk.text.russian_marks import RUSSIAN
+from tuxtalk.text.spanish_marks import SPANISH
+from tuxtalk.text.spoken_quotes import CLOSING, OPENING, mark_spoken_quotes
+from tuxtalk.text.word_cases import WORD
+from tuxtalk.text.written_numbers import format_times, join_letter_numbers
 
 # A line break in a dictation ("new line"). Typed, it's a Shift+Enter: a plain
 # Enter would send a chat message or run a terminal's half-typed command.

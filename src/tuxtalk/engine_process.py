@@ -20,8 +20,8 @@ import threading
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
-from . import engine_launcher
-from .logger import FailureNotes, setup_logger
+from tuxtalk import engine_launcher
+from tuxtalk.logger import FailureNotes, setup_logger
 
 logger = setup_logger(__name__)
 

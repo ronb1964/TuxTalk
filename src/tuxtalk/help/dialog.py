@@ -14,14 +14,14 @@ import gi
 gi.require_version('Gtk', '3.0')
 from gi.repository import Gtk, Pango
 
-from . import (cards, commands_cards, outline as help_outline, help_pages, results as help_results,
-               search as help_search)
-from . import text as help_text, tours
+from tuxtalk.help import (cards, commands_cards, outline as help_outline, help_pages,
+                          results as help_results, search as help_search)
+from tuxtalk.help import text as help_text, tours
 from tuxtalk.ui import style as ui_style, web_links, window_fit
 from tuxtalk.i18n import tr
-from .search_pane import SearchPane, keep_lit
-from .text import (COMMANDS_TITLE, FEEDBACK_URL, PROBLEMS_TITLE, REPORT_BUTTON, REPORT_LINK,
-                   REPORT_NOTE)
+from tuxtalk.help.search_pane import SearchPane, keep_lit
+from tuxtalk.help.text import (COMMANDS_TITLE, FEEDBACK_URL, PROBLEMS_TITLE, REPORT_BUTTON,
+                               REPORT_LINK, REPORT_NOTE)
 
 # Help's text flows to the cards' width; a line about this many of the
 # font's characters long reads easily, so the window is that plus
@@ -41,7 +41,7 @@ _SETTLE_MS = 2500
 
 def _open_report(_widget):
     """Open Report a Problem (a window of its own; see problem_report_window)."""
-    from .problem_report_window import ReportWindow
+    from tuxtalk.help.problem_report_window import ReportWindow
     ReportWindow()
 
 

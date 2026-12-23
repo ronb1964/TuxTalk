@@ -7,7 +7,7 @@ import re
 import subprocess
 
 from tuxtalk.logger import setup_logger
-from .tools import read_percent, run_sound_tool, volume_value
+from tuxtalk.sound.tools import read_percent, run_sound_tool, volume_value
 
 logger = setup_logger(__name__)
 

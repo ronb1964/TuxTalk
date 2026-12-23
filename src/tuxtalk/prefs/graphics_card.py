@@ -10,7 +10,7 @@ from gi.repository import GLib, Gtk
 from tuxtalk.engines import graphics_cards, whisper_vulkan
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
-from .tab import Tab, dropdown, tip_label
+from tuxtalk.prefs.tab import Tab, dropdown, tip_label
 
 logger = setup_logger(__name__)
 

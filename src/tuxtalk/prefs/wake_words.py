@@ -9,7 +9,7 @@ from tuxtalk.wake import models as wake_models, spotter as wake_spotter
 from tuxtalk.ui.download_progress_dialog import DownloadTask, run_downloads
 from tuxtalk.i18n import tr
 from tuxtalk.ui.message_box import show_message
-from .tab import Tab, dropdown, fold, setting, show_all_of, tip_label
+from tuxtalk.prefs.tab import Tab, dropdown, fold, setting, show_all_of, tip_label
 from tuxtalk.wake.words import DEFAULT_PHRASE, NORMAL, PHRASES, STRICT
 
 # Under the phrase dropdown: what to expect of each.

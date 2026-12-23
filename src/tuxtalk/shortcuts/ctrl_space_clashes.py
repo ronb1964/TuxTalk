@@ -16,7 +16,7 @@ from dataclasses import dataclass
 from tuxtalk.desktop import detect as desktop_detect, gsettings
 from tuxtalk.output import keyboard_layout
 from tuxtalk.apps import running_programs
-from . import gnome_shortcuts
+from tuxtalk.shortcuts import gnome_shortcuts
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
 

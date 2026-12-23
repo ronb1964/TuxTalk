@@ -2,8 +2,8 @@
 the hotkey dropdowns' entries, each saying what else its key does, and the
 hands-free tickbox's words."""
 
-from . import secure_input
-from .dictation_keys import CTRL_SPACE, HOTKEY_CHOICES, shown_name
+from tuxtalk.hotkeys import secure_input
+from tuxtalk.hotkeys.dictation_keys import CTRL_SPACE, HOTKEY_CHOICES, shown_name
 from tuxtalk.i18n import tr
 from tuxtalk.plain_words import listed
 

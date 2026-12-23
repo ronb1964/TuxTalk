@@ -19,7 +19,7 @@ import shutil
 
 from tuxtalk import config
 
-from . import appimg, installation, source_install
+from tuxtalk.install import appimg, installation, source_install
 from tuxtalk.desktop import detect as desktop_detect
 from tuxtalk.install.exec_line import desktop_exec_program, exec_program
 from tuxtalk.i18n import tr

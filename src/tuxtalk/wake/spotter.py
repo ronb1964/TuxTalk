@@ -15,7 +15,7 @@ import tempfile
 import numpy as np
 
 from tuxtalk.logger import setup_logger
-from .words import PHRASES, SAMPLE_RATE, SPOTTER_SETTINGS
+from tuxtalk.wake.words import PHRASES, SAMPLE_RATE, SPOTTER_SETTINGS
 
 logger = setup_logger(__name__)
 

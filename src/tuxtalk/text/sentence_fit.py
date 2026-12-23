@@ -7,9 +7,9 @@ characters each side; when the app doesn't say, nothing here runs and the
 dictation is typed as it always was."""
 import re
 
-from . import chunk_text
+from tuxtalk.text import chunk_text
 from tuxtalk.language_codes import locale_language
-from .word_cases import first_lowercased
+from tuxtalk.text.word_cases import first_lowercased
 
 # How many characters on each side of the cursor are asked for: enough to
 # look past a few spaces to the nearest visible one.

@@ -12,7 +12,7 @@ gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
 from gi.repository import Gtk, Gdk
 
-from .web_links import follow_links
+from tuxtalk.ui.web_links import follow_links
 
 
 def message_dialog(closable=True, **kwargs):

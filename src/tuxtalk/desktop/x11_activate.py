@@ -19,8 +19,8 @@ import ctypes
 import struct
 
 from tuxtalk.logger import setup_logger
-from .xcb_ctypes import (XCB_ATOM_WM_CLASS, free, geometry, get_image, get_property, intern_atom,
-                         randr_monitors, x11_root, xcb_lib)
+from tuxtalk.desktop.xcb_ctypes import (XCB_ATOM_WM_CLASS, free, geometry, get_image, get_property,
+                                        intern_atom, randr_monitors, x11_root, xcb_lib)
 
 logger = setup_logger(__name__)
 

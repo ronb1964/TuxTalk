@@ -11,7 +11,7 @@ import subprocess
 import urllib.error
 from typing import Optional, Callable
 
-from . import detect as desktop_detect, gnome_extensions
+from tuxtalk.desktop import detect as desktop_detect, gnome_extensions
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
 from tuxtalk.package_files import checkout_root

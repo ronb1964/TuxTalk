@@ -15,7 +15,7 @@ from tuxtalk.audio import (
     beeps,
     chunking,
 )
-from . import (
+from tuxtalk.service import (
     delivery,
     dictation_text,
     dictation_worker,
@@ -33,8 +33,8 @@ from tuxtalk.text import (
     sentence_fit,
     word_cases,
 )
-from . import live_settings as live
-from . import recording_state as rs
+from tuxtalk.service import live_settings as live
+from tuxtalk.service import recording_state as rs
 from tuxtalk.audio.beeps import READY_BEEP
 from tuxtalk.text.chunk_text import boundary_mark, engine_period, word_count, words_in_context
 from tuxtalk.commands.key_commands import log_held_back, split_key_command

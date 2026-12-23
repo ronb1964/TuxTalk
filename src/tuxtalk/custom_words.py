@@ -15,8 +15,8 @@ them, before and after it listens:
 """
 import os
 
-from . import config
-from .logger import setup_logger
+from tuxtalk import config
+from tuxtalk.logger import setup_logger
 from tuxtalk.text.word_spelling import is_word_like
 
 logger = setup_logger(__name__)

@@ -28,7 +28,7 @@ from gi.repository import Gdk, Gtk, Pango  # noqa: E402
 
 from tuxtalk.ui import style as ui_style  # noqa: E402
 from tuxtalk.logger import setup_logger  # noqa: E402
-from .mouse_grid_model import Cell, Grid, Rect  # noqa: E402
+from tuxtalk.pointer.mouse_grid_model import Cell, Grid, Rect  # noqa: E402
 
 logger = setup_logger(__name__)
 
