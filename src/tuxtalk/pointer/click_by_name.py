@@ -235,8 +235,8 @@ def _type_to(target, where, beeps_on: bool, said: str) -> bool:
     as from the keyboard: its name typed, which selects it, then Enter once
     it says it's selected; Enter alone when it's selected already, as a
     search typed starts at the entry after the current one ("Photos 2024"
-    after "Photos"), and nothing with others selected beside it, which
-    Enter would open too. Only while the grid has the keyboard, asked again
+    after "Photos"), and nothing unless it's the one entry selected right
+    before Enter, which opens every entry selected. Only while the grid has the keyboard, asked again
     right before Enter: the name would go into the location bar, Places or
     the terminal panel, and Enter open or run what's there."""
     if not window_actions.still_wanted("click by name", where, True, beeps_on):
@@ -257,8 +257,8 @@ def _type_to(target, where, beeps_on: bool, said: str) -> bool:
             say("not_clicked", beeps_on, name=said)
             return False
     if done is True and atspi_helper.on_bus("Click", LOOK_S, lambda asker: (
-            click_targets.others_selected(asker, target))) is not False:
-        logger.info("Click by name not done: other entries are selected with it, or that "
+            click_targets.selected_alone(asker, target))) is not True:
+        logger.info("Click by name not done: it isn't the one entry selected, or that "
                     "couldn't be told")
         say("not_clicked", beeps_on, name=said)
         return False

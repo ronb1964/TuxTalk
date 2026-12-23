@@ -806,6 +806,15 @@ def test_a_folder_in_a_list_too_long_to_ask_through_is_left_alone(window, monkey
     assert window.seen["keys"] == [] and window.seen["said"] == ["not_clicked"]
 
 
+def test_no_enter_once_the_folder_typed_to_is_no_longer_selected(window, monkeypatch):
+    """A refresh of the folder, say, after it said it was selected: Enter
+    would open whatever else the grid has then."""
+    _recipes_in_dolphin_in_plasma_5(window, monkeypatch, selects=False)
+    monkeypatch.setattr(click_by_name, "_selected_soon", lambda target: True)
+    assert click_by_name.act(ClickRequest(name="recipes"), beeps_on=True) is False
+    assert window.seen["keys"] == ["Recipes"] and window.seen["said"] == ["not_clicked"]
+
+
 def test_no_enter_once_the_grid_lost_the_keyboard_while_its_name_was_typed(window,
                                                                             monkeypatch):
     """A click into the terminal panel meanwhile: Enter would run what's there."""

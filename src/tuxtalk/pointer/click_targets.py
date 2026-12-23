@@ -384,15 +384,15 @@ def selected(asker, target: Target) -> bool:
     return bool(asker.states(target.node) & 1 << _STATE_SELECTED)
 
 
-def others_selected(asker, target: Target) -> bool:
-    """Whether entries beside *target* in its list say they're selected too:
-    each entry is asked, as Dolphin's grid in Plasma 5 has no Selection
-    interface to count them. True for a list of more than MAX_TARGETS,
-    which would take too long to ask through."""
+def selected_alone(asker, target: Target) -> bool:
+    """Whether the entry *target* is still in its list and selected, and no
+    other entry there is: each is asked, as Dolphin's grid in Plasma 5 has
+    no Selection interface to count them. False for a list of more than
+    MAX_TARGETS, which would take too long to ask through."""
     children = asker.children(_parent(asker, target.node))
-    return len(children) > MAX_TARGETS or any(
-        child != target.node and asker.states(child) & 1 << _STATE_SELECTED
-        for child in children)
+    return (len(children) <= MAX_TARGETS and target.node in children
+            and all(bool(asker.states(child) & 1 << _STATE_SELECTED) == (child == target.node)
+                    for child in children))
 
 
 def press(asker, target: Target) -> bool:

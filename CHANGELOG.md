@@ -16,9 +16,9 @@ before 0.15.0, so older entries use that name.
 
 - In Dolphin on Plasma 5, as on Kubuntu 24.04, "click" and a folder's or
   file's name opens it: TuxTalk types the name, which selects it there,
-  and presses Enter, unless other folders are selected too. The folder
-  view needs the keyboard for that; the side panel still needs the mouse
-  grid.
+  and presses Enter, only once it's sure nothing else is selected. The
+  folder view needs the keyboard for that; the side panel still needs the
+  mouse grid.
 
 - While the AI works on what you said (a self-correction, a tone word, an
   edit by voice, a list laid out), the recording indicator stays up as three
