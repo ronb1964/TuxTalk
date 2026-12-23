@@ -123,6 +123,10 @@ before 0.15.0, so older entries use that name.
   are) came out "tu 6", and Portuguese "tenho sete" (I'm thirsty), French
   "quoi de neuf" and German "gib acht" turned into digits too.
 
+- With "Log transcribed text" on, words said into a password field stay out
+  of the log too. The speech engine's line for each dictation still wrote
+  them before TuxTalk knew it was a password field.
+
 - "literal" works before every punctuation and line-break word, brackets,
   "em dash" and "soft break" included (in German, "wörtlich Klammer auf"
   too), and a mark or break talked about

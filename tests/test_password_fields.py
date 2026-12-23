@@ -100,6 +100,30 @@ def test_a_dictation_in_a_password_field_is_not_typed_or_kept(desktop, monkeypat
     assert "password field" in caplog.text and "swordfish" not in caplog.text
 
 
+@pytest.mark.parametrize("password", [True, False])
+@pytest.mark.parametrize("chunk_role", [None, "middle"])
+def test_with_transcripts_logged_a_password_said_stays_out_of_the_log(
+        desktop, monkeypatch, caplog, password, chunk_role):
+    """With transcripts logged (Preferences, a choice with a warning), the
+    engine's raw text, and Type at pause's line for each phrase, went in
+    before the password check: the password itself, in the log."""
+    desktop["password"] = password
+    monkeypatch.setattr(live, "log_transcripts", True)
+    said = "my secret is swordfish"
+
+    def heard(audio, language):
+        engine.logger.info(f"Raw transcription: {live.loggable(said)}")
+        return said
+    monkeypatch.setattr(engine, "transcribe", heard)
+    frames = [(np.ones(engine.SAMPLE_RATE, dtype=np.int16) * 1000).tobytes()]
+    with caplog.at_level(logging.INFO):
+        pipeline.transcribe_and_inject(frames, engine.SAMPLE_RATE, beeps_on=False,
+                                       smart_quotes=False, notify_on=False,
+                                       chunk_role=chunk_role, message=rs.state.current.message)
+    assert "Raw transcription" in caplog.text
+    assert ("swordfish" in caplog.text) is not password
+
+
 def test_a_dictation_anywhere_else_is_typed_and_kept(desktop, monkeypatch):
     dictate(monkeypatch)
     assert len(desktop["typed"]) == 1 and "swordfish" in desktop["typed"][0]

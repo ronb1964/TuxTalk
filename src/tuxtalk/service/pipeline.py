@@ -55,7 +55,7 @@ from tuxtalk.service.dictation_job import Capitals, Job, Words
 from tuxtalk.i18n import tr
 from tuxtalk.commands.key_commands import ends_unfinished, split_key_command
 from tuxtalk.engines.language_limit import chosen_languages, heard_in, possible_languages
-from tuxtalk.logger import error_without_words, setup_logger
+from tuxtalk.logger import error_without_words, setup_logger, words_hidden_if
 from tuxtalk.text.normalize import (LINE_BREAK, french_typography, plain_for_app,
                                     without_french_spaces)
 from tuxtalk.desktop.window_classes import app_kind, is_spreadsheet
@@ -124,43 +124,46 @@ def transcribe_and_inject(frames, rec_sr, beeps_on, smart_quotes, notify_on,
     logger.info("Recording stopped, starting transcription")
     message.look_for_password()
     unheard = None      # the audio while the engine has it: kept if it fails there
-    try:
-        # Once before the engine hears it, once after: a phrase can be
-        # queued or transcribed when Esc cancels its recording.
-        audio_f32 = None if _cancelled(job) else _audio_to_hear(frames, rec_sr, job)
-        unheard = audio_f32
-        raw = heard = None if audio_f32 is None else _hear(audio_f32, job, t0)
-        held = engine.letters_held_back()
-        unheard = None
-        if raw is None or _cancelled(job):
-            return
-        job = _in_the_language_heard(job, raw)
-        raw, in_password = _before_the_words(raw, audio_f32, job)
-        # Again after the context pass, which can take seconds: no command
-        # runs and no key is pressed for a cancelled recording.
-        if raw is None or _cancelled(job):
-            return
-        # "literal open Firefox" types "open Firefox". Read before a command
-        # runs or the mouse grid closes: "literal five" types "five" while
-        # the grid shows.
-        as_words = voice_actions.typed_as_words(raw)
-        if _ran_as_command(raw, job):
-            # "undo that", "clear everything": the words kept for the
-            # sentence's final mark may be gone from the screen.
-            job.message.sentence_audio = []
-            return
-        if _type_the_words(as_words, in_password, audio_f32, job):
-            language_offer.notice(heard, job.message, held)
-    except Exception as e:
-        # The error's text can quote the words: the notice shows it to the
-        # user, and the log leaves it out.
-        logger.error(f"Transcription error: {error_without_words(e)}")
-        _failed(e, job, unheard)
-    finally:
-        if chunk_role != "middle":
-            # After the words, never before them: keyboard options changed
-            # since the start count from the next press of the key.
-            compose_key.read_compose_keys()
+    # Words said into a password field stay out of the log, transcripts
+    # logged or not: the engine's raw text is logged before that is known.
+    with words_hidden_if(message.password_known):
+        try:
+            # Once before the engine hears it, once after: a phrase can be
+            # queued or transcribed when Esc cancels its recording.
+            audio_f32 = None if _cancelled(job) else _audio_to_hear(frames, rec_sr, job)
+            unheard = audio_f32
+            raw = heard = None if audio_f32 is None else _hear(audio_f32, job, t0)
+            held = engine.letters_held_back()
+            unheard = None
+            if raw is None or _cancelled(job):
+                return
+            job = _in_the_language_heard(job, raw)
+            raw, in_password = _before_the_words(raw, audio_f32, job)
+            # Again after the context pass, which can take seconds: no command
+            # runs and no key is pressed for a cancelled recording.
+            if raw is None or _cancelled(job):
+                return
+            # "literal open Firefox" types "open Firefox". Read before a command
+            # runs or the mouse grid closes: "literal five" types "five" while
+            # the grid shows.
+            as_words = voice_actions.typed_as_words(raw)
+            if _ran_as_command(raw, job):
+                # "undo that", "clear everything": the words kept for the
+                # sentence's final mark may be gone from the screen.
+                job.message.sentence_audio = []
+                return
+            if _type_the_words(as_words, in_password, audio_f32, job):
+                language_offer.notice(heard, job.message, held)
+        except Exception as e:
+            # The error's text can quote the words: the notice shows it to the
+            # user, and the log leaves it out.
+            logger.error(f"Transcription error: {error_without_words(e)}")
+            _failed(e, job, unheard)
+        finally:
+            if chunk_role != "middle":
+                # After the words, never before them: keyboard options changed
+                # since the start count from the next press of the key.
+                compose_key.read_compose_keys()
 
 
 def _failed(error: Exception, job: Job, unheard) -> None:

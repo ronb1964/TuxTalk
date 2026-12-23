@@ -80,7 +80,7 @@ def redact_text(text, reveal: bool = False) -> str:
     text (as `repr`) when the user has
     explicitly opted in via the log_transcripts setting.
     """
-    if reveal:
+    if reveal and not _words_hidden():
         return repr(text)
     if isinstance(text, str):
         return f"[hidden, {len(text)} chars]"
@@ -149,6 +149,28 @@ def quietly():
         yield
     finally:
         _quiet.depth -= 1
+
+
+# The check words_hidden_if() set for this thread's block.
+_hidden = threading.local()
+
+
+@contextlib.contextmanager
+def words_hidden_if(check):
+    """Run the block with what was said left out of its log lines once
+    *check*() is true, log_transcripts or not: a dictation into a password
+    field, which its looks tell while the engine is still hearing it."""
+    _hidden.check = check
+    try:
+        yield
+    finally:
+        _hidden.check = None
+
+
+def _words_hidden() -> bool:
+    """Whether this thread's words_hidden_if() check is true."""
+    check = getattr(_hidden, "check", None)
+    return check is not None and check()
 
 
 def _private_open(path, flags):
