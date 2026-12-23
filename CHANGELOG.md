@@ -76,6 +76,10 @@ before 0.15.0, so older entries use that name.
   where the desktop looks, moves one an older version left in
   ~/.config/autostart, and Uninstall removes it from there too.
 
+- With Period at the end set to Never, a tone word ("..., make that
+  formal") whose rewrite only adds a full stop says the tone wasn't
+  changed, as when the AI has nothing to change.
+
 - Under the hood, TuxTalk's code is sorted into folders by what it does,
   with its tests grouped the same way, and the build scripts are in
   scripts/. Nothing changes in how TuxTalk works, but if you update the

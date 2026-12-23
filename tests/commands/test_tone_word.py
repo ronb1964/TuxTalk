@@ -219,6 +219,16 @@ def test_when_the_ai_cant_the_words_are_typed_as_spoken_and_the_user_told(dictat
     assert events == ["tone_not_changed", ("typed", "can we install it on the 20th ")]
 
 
+def test_with_no_full_stop_at_the_end_one_added_is_no_change(dictate, monkeypatch):
+    """With Period at the end: Never, the full stop an AI adds isn't typed,
+    so a rewrite that only adds one changes nothing, and the user is told."""
+    from tuxtalk.service import live_settings as live
+    monkeypatch.setattr(live, "no_final_period", True)
+    events = dictate("can we install it on the 20th, make that formal",
+                     _FakeAI("can we install it on the 20th."))
+    assert events == ["tone_not_changed", ("typed", "can we install it on the 20th ")]
+
+
 def test_with_voice_editing_off_the_phrase_is_words(dictate, monkeypatch):
     from tuxtalk.service import live_settings as live
     monkeypatch.setattr(live, "voice_editing", False)

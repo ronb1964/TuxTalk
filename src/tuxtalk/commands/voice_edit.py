@@ -417,6 +417,16 @@ def _ending_as_before(result: str, selected: str) -> str:
     return result
 
 
+def _same_words(plain: str, result: str) -> bool:
+    """Whether the AI's *result* says what *plain* did: only the spacing
+    changed or, with Period at the end: Never, only a full stop at the end,
+    which isn't typed."""
+    if live.no_final_period:
+        plain, result = (dictation_text.without_final_period(text, "", live.command_language)
+                         for text in (plain, result))
+    return result.split() == plain.split()
+
+
 def restyle(text: str, instruction: str, beeps_on: bool):
     """*text*, a dictation that ended in a tone ("..., make that formal"),
     rewritten as *instruction* says before it is typed; None to type it as
@@ -437,7 +447,7 @@ def restyle(text: str, instruction: str, beeps_on: bool):
                          keep_lines=voice_edit_rules.keeps_lines(instruction))
         if result is not None:
             result = _as_typed(result)
-        if result is None or result.split() == plain.split() or "SHIFT_ENTER" in result:
+        if result is None or _same_words(plain, result) or "SHIFT_ENTER" in result:
             why, result = "no change", None
         elif not voice_edit_rules.restyle_keeps_facts(plain, result):
             why, result = "the rewrite lost a number or a \"not\", or added too much", None
