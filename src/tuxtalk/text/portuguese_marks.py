@@ -45,6 +45,9 @@ _PORTUGUESE_HOLD = tuple(re.compile(pattern, re.IGNORECASE) for pattern in (
     r"(\b(?:por|de|com|sem|em|e|ou|tem|têm|fez|marcou|ganhou|perdeu|que)\s+)(dois\s+pontos)\b",
     r"()(dois\s+pontos)(?=\s+(?:de|a\s+mais|a\s+menos|na|no)\b)",
     r"()(nova\s+linha|novo\s+par[áa]grafo|h[ií]fen)(?=\s+(?:de|do|da)\b)",
+    # "Não vou e ponto final": the end of an argument, a sentence ending on
+    # "e" being no sentence.
+    r"(\be\s+)(ponto(?:\s+final)?)(?=[\s.!?,]*$)",
 ))
 # Brazil's addresses end ".com.br": "uol ponto com ponto br".
 _RE_COM_BR = re.compile(r"\bcom\s+ponto\s+br\b", re.IGNORECASE)
@@ -60,16 +63,16 @@ PORTUGUESE = MarkWords(
     to_english=phrases((
         # A decimal said with digits: "3 vírgula 5" is 3,5.
         (r"(?<=\d)\s+v[ií]rgula\s+(?=\d)", ","),
-        (r"ponto\s+par[áa]grafo", "period new paragraph"),
+        (r"ponto\s+par[áa]grafo", "full stop new paragraph"),
         (r"ponto\s+e\s+v[ií]rgula", "semicolon"),
         (rf"ponto\s+de\s+{_PT_QUESTION}", "question mark"),
         (rf"ponto\s+de\s+{_PT_EXCLAIM}", "exclamation mark"),
         (r"retic[êe]ncias", "ellipsis"), (r"dois\s+pontos", "colon"),
-        (r"ponto\s+final", "period"),
+        (r"ponto\s+final", "full stop"),
         (r"abre\s+par[êe]nteses?", "open parenthesis"),
         (r"fecha\s+par[êe]nteses?", "close parenthesis"),
         (r"nova\s+linha", "new line"), (r"novo\s+par[áa]grafo", "new paragraph"),
-        (_PT_HYPHEN, "hyphen"), (r"v[ií]rgula", "comma"), (r"ponto", "period"),
+        (_PT_HYPHEN, "hyphen"), (r"v[ií]rgula", "comma"), (r"ponto", "full stop"),
     )),
     join_addresses=lambda text: _join(_RE_COM_BR.sub("com.br", text)),
 )

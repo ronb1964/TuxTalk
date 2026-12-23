@@ -65,8 +65,8 @@ swiss_spelling = False     # ß -> ss in the finished text (Swiss Standard Germa
 numbers_mode = None
 numbers_language = "en"
 
-# The language voice commands are said in ("en", "de"); English is always
-# understood too. See settings_schema.COMMAND_LANGUAGES.
+# The language voice commands are said in ("en", "de", "fr", ...); English
+# is always understood too. See settings_schema.COMMAND_LANGUAGES.
 command_language = "en"
 
 # Select and move by voice (TuxTalk Labs, commands/voice_navigation.py).

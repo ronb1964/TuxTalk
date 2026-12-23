@@ -55,9 +55,9 @@ _GIVEN_BACK = str.maketrans({"ǀ": "'", "ǁ": "’", "ǂ": "-", "_": " "})
 def _hold(m: re.Match) -> str:
     """The word or words *m* matched held as said, after what its first group
     kept ("la palabra"; "literal" isn't kept): normalize's
-    _restore_protected_words gives back what's between "__LITES_" and "__"
+    _restore_protected_words gives back what's between "__LITSAID_" and "__"
     (give_back)."""
-    return (m.group(1) or "") + "__LITES_" + "_".join(m.group(2).split()).translate(
+    return (m.group(1) or "") + "__LITSAID_" + "_".join(m.group(2).split()).translate(
         _HELD_MARKS) + "__"
 
 
@@ -92,28 +92,29 @@ def address_joiner(at: str, dot: str, name_marks: dict[str, str], not_names: str
     pattern for its words), "jean tiret pierre" or "jean tiret bas pierre",
     unless the word before the mark is one of *not_names*, which make it a
     word ("un tiret", "sans tiret bas", "littéral tiret bas").
-    Each of *endings* must be one the English rules know as one
-    (normalize._EMAIL_TLDS_ALL), or the address is taken apart again after.
-    *end_only* is an ending that is also an everyday word ("es", "is"):
-    without *at*, it ends an address only at the end of what's said (by
-    default none, "(?!)" never matching). An
+    Each of *endings* must be one the English rules know, written in small
+    letters (normalize._EMAIL_TLDS_ALL), or the address is taken apart again
+    after; "punto com'è" is no ending. *end_only* is an ending that is also
+    an everyday word ("es", "is"): without *at*, it ends an address only at
+    the end of what's said (by default none, "(?!)" never matching). An
     article is no host: "le point info du jour" is a French office phrase."""
     marks = "|".join(name_marks.values())
-    address = re.compile(rf"\b(?!(?:{not_names})\s+(?:{marks})\s)"
-                         rf"(?P<name>\w[\w.]*(?:\s+(?:{marks})\s+\w[\w.]*)*)"
-                         rf"\s+{at}\s+(?P<host>\w+)\s+{dot}\s+(?P<ending>{endings})\b",
-                         re.IGNORECASE)
     joiners = tuple((re.compile(rf"\s+(?:{said})\s+", re.IGNORECASE), mark)
                     for mark, said in name_marks.items())
-    domain = re.compile(rf"\b(?!{_ARTICLE}\b)(\w+)\s+{dot}\s+((?!{end_only}\b)(?:{endings})\b|"
+    ends = r"(?![\w'’])"
+    address = re.compile(rf"\b(?!(?:{not_names})\s+(?:{marks})\s)"
+                         rf"(?P<name>\w[\w.]*(?:\s+(?:{marks})\s+\w[\w.]*)*)"
+                         rf"\s+{at}\s+(?P<host>\w+)\s+{dot}\s+(?P<ending>{endings}){ends}",
+                         re.IGNORECASE)
+    domain = re.compile(rf"\b(?!{_ARTICLE}\b)(\w+)\s+{dot}\s+((?!{end_only}\b)(?:{endings}){ends}|"
                         rf"(?:{end_only})\b(?=[\s.,;:!?]*$))", re.IGNORECASE)
 
     def written(m: re.Match) -> str:
         name = m["name"]
         for words, mark in joiners:
             name = words.sub(mark, name)
-        return f"{name}@{m['host']}.{m['ending']}"
+        return f"{name}@{m['host']}.{m['ending'].lower()}"
 
     def join(text: str) -> str:
-        return domain.sub(r"\1.\2", address.sub(written, text))
+        return domain.sub(lambda m: f"{m[1]}.{m[2].lower()}", address.sub(written, text))
     return join

@@ -45,8 +45,9 @@ _RE_FRENCH_LITERAL = re.compile(
     rf"({_FR_LITERAL_MARK})\b", re.IGNORECASE)
 _FRENCH_HOLD = tuple(re.compile(pattern, re.IGNORECASE) for pattern in (
     # "un virgule deux" is a number, left to the decimal rule below.
-    rf"(\b(?!un\s+virgule\s+(?:{_FR_NUMBER}|\d+)\b)(?:{_FR_DETERMINER})\s+"
-    rf"(?:(?:{_FR_ADJECTIVE})\s+)?)({_FR_MARK})\b",
+    # With "l'" elided before an adjective's vowel too: "l'autre point".
+    rf"(\b(?!un\s+virgule\s+(?:{_FR_NUMBER}|\d+)\b)(?:(?:{_FR_DETERMINER})\s+"
+    rf"(?:(?:{_FR_ADJECTIVE})\s+)?|l['’](?:{_FR_ADJECTIVE})\s+))({_FR_MARK})\b",
     # "Il a la ligne directe", "à la ligne d'arrivée", "à la ligne trois"
     # name a line; "à la ligne" before anything else is the line break.
     rf"()(?<!retour )(?<!point )([àa]\s+la\s+ligne)(?=\s+(?:(?:de|du|des|{_FR_NUMBER})\b|"
@@ -72,19 +73,19 @@ FRENCH = MarkWords(
     to_english=phrases((
         # A decimal said with digits: "3 virgule 5" is 3,5.
         (r"(?<=\d)\s+virgule\s+(?=\d)", ","),
-        (r"point\s+[àa]\s+la\s+ligne", "period new line"),
+        (r"point\s+[àa]\s+la\s+ligne", "full stop new line"),
         (r"point[\s-]+virgule", "semicolon"),
         (rf"point\s+d{_APOSTROPHE}interrogation", "question mark"),
         (rf"point\s+d{_APOSTROPHE}exclamation", "exclamation mark"),
         (r"points\s+de\s+suspension", "ellipsis"), (r"deux[\s-]+points", "colon"),
-        (r"point\s+final", "period"),
+        (r"point\s+final", "full stop"),
         (r"ouvr(?:ez|ir|e)\s+(?:la\s+)?parenth[eè]se", "open parenthesis"),
         (r"ferm(?:ez|er|e)\s+(?:la\s+)?parenth[eè]se", "close parenthesis"),
         (r"nouveau\s+paragraphe", "new paragraph"),
         # "a la ligne" alone is the verb: "Il a la ligne directe du patron".
         (r"retour\s+[àa]\s+la\s+ligne|à\s+la\s+ligne|nouvelle\s+ligne", "new line"),
         (_FR_HYPHEN, "hyphen"),
-        (r"virgule", "comma"), (r"point", "period"),
+        (r"virgule", "comma"), (r"point", "full stop"),
     )),
     # "jean arobase gmail point fr": an address, not a full stop. "ca" can be
     # "ça" written without its cedilla, so it ends an address only at the end.

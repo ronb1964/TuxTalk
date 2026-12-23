@@ -71,6 +71,7 @@ def test_french_marks_and_breaks_are_typed(said, typed):
     "Elle est arrivée à la ligne d'arrivée",
     "Je suis à la ligne trois",
     "Voici le point info du jour",
+    "C'est l'autre point",                        # "l'" elided before the adjective
 ])
 def test_everyday_french_keeps_its_words(said):
     assert normalize_text(said, lang="fr") == said + "."

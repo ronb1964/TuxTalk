@@ -47,6 +47,11 @@ from tuxtalk.service import recording
     # never Enter, which can send a chat message.
     ("Literal, press enter.", ("press enter.", False)),
     ("Type literal, press enter", ("Type press enter", False)),
+    # A colon the engine put there asks for the words as surely, while a
+    # sentence that ends on "the word" still presses Enter.
+    ("Literal: press enter.", ("press enter.", False)),
+    ("Say the word: press enter", ("Say the word: press enter", False)),
+    ("I can't find the word. Press enter.", ("I can't find the word.", True)),
 ])
 def test_split_press_enter(raw, expected):
     words, said = expected

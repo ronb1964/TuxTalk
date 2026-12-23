@@ -255,8 +255,9 @@ def test_a_model_name_written_in_capitals_is_read_as_meant(written, read):
 
 
 def test_the_command_language_reads_any_case_and_an_unknown_one_goes_back_to_english():
-    """A hand-edited command_language = "DE" means German; "ja", which
-    TuxTalk can't do yet, is set back to English instead of failing."""
+    """A hand-edited command_language = "DE" means German, "RU" Russian;
+    "ja", which TuxTalk can't do yet, is set back to English instead of
+    failing."""
     assert repaired(Settings(command_language="DE")).command_language == "de"
     assert repaired(Settings(command_language="RU")).command_language == "ru"
     assert repaired(Settings(command_language="ja")).command_language == "en"

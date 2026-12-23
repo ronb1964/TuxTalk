@@ -31,6 +31,10 @@ CLEANED = [
     ("c'est un un problème", "c'est un problème"),
     ("je veux un café un café", "je veux un café"),
     ("quiero un café un café", "quiero un café"),
+    ("Volevo, ehm, andare.", "Volevo andare."),
+    ("Я, эм, не знаю.", "Я не знаю."),
+    ("Ээ, давай завтра.", "Давай завтра."),
+    ("Аз, ъъ, не знам.", "Аз не знам."),
 ]
 
 LEFT_ALONE = [
@@ -55,6 +59,9 @@ LEFT_ALONE = [
     "mon code est cinq cinq sept",
     "mon code est cinq un un sept",
     "mi código es cinco cinco siete",
+    # Said three times, an article that's also "one" is a code read out.
+    "кодът е едно едно едно",
+    "код нуль нуль пять",
     # A capitalized repeat in mid-sentence is a name.
     "We went to Walla Walla.",
     "We flew to Bora Bora today.",
@@ -131,6 +138,7 @@ def test_german_keeps_its_um_and_drops_its_fillers(text, want):
 
 @pytest.mark.parametrize("language, text", [
     ("pt", "Eu tenho um carro e um livro."),
+    ("pt", "O código é um um um."),
     ("is", "Ég hugsa um þig."),
 ])
 def test_um_stays_where_it_is_a_word(language, text):

@@ -49,13 +49,14 @@ US_LETTER_KEYS = dict(zip("abcdefghijklmnopqrstuvwxyz",
 # tab". Speech engines often capitalise and punctuate it ("... noon. Press
 # Enter."), and a short pause after "press" comes out as a comma ("press,
 # tab"). "literal" or "the word" before it types the words, with a pause
-# after them too, which the engine writes as a comma ("literal, press enter").
+# after them too, which the engine writes as a comma or a colon ("literal:
+# press enter"). Not a period: "... the word. Press enter." ends a sentence.
 _LITERAL = r"(?:literal|the\s+words?)"
 # The words before a command that only say "type it": these go, while "the
 # word" and its kin in the other languages are typed with it. A French
 # engine writes "literal" as "littéral", an Italian "letterale", a Russian
 # or Bulgarian "литерал".
-_DROPPED_LITERAL = re.compile(r"(?:literal|littéral|letterale|литерал|wörtlich|mot),?\s",
+_DROPPED_LITERAL = re.compile(r"(?:literal|littéral|letterale|литерал|wörtlich|mot)[,:]?\s",
                               re.IGNORECASE)
 # With German on, either language's word for it does, before either's
 # command: "literal Enter drücken" asked for the words as surely. "wörtlich"
@@ -70,7 +71,7 @@ def _english_trailing(literal: str) -> re.Pattern:
     words."""
     return re.compile(
         r"(?P<lead>^|[\s,;:.!?]+)"
-        rf"(?P<literal>{literal},?\s+)?"
+        rf"(?P<literal>{literal}[,:]?\s+)?"
         r"(?:press|hit),?\s+(?:the\s+)?(?P<key>enter|return|tab)(?:\s+key)?"
         r"[\s.!?,]*$",
         re.IGNORECASE,
@@ -79,7 +80,7 @@ def _english_trailing(literal: str) -> re.Pattern:
 
 # German: "Enter drücken", "Eingabe drücken", "Tab-Taste drücken", the verb
 # last as most say it, or first ("drück Enter").
-_GERMAN_LEAD = rf"(?P<lead>^|[\s,;:.!?]+)(?P<literal>{_GERMAN_LITERAL},?\s+)?"
+_GERMAN_LEAD = rf"(?P<lead>^|[\s,;:.!?]+)(?P<literal>{_GERMAN_LITERAL}[,:]?\s+)?"
 _GERMAN_KEY = r"(?P<key>enter|eingabe|return|tab|tabulator)(?:[\s-]?taste)?"
 _GERMAN_TRAILING = (
     re.compile(_GERMAN_LEAD + r"(?:die\s+)?" + _GERMAN_KEY + r",?\s+drücken[\s.!?,]*$",
@@ -93,7 +94,7 @@ def _said_key(literal: str, verbs: str, before_key: str, keys: str) -> re.Patter
     """A language's command at the end: one of its *verbs*, maybe
     *before_key* ("la tecla"), one of its *keys*; *literal* is the words
     that keep it words."""
-    return re.compile(rf"(?P<lead>^|[\s,;:.!?]+)(?P<literal>{literal},?\s+)?"
+    return re.compile(rf"(?P<lead>^|[\s,;:.!?]+)(?P<literal>{literal}[,:]?\s+)?"
                       rf"(?:{verbs}),?\s+(?:(?:{before_key})\s+)?(?P<key>{keys})[\s.!?,]*$",
                       re.IGNORECASE)
 
@@ -227,7 +228,7 @@ def ends_unfinished(text: str, lang: str = "en") -> str:
     words = text.split()
     if not words:
         return ""
-    last = words[-1].strip(".,;:!?\"'“”„‘’").lower()
+    last = words[-1].strip(".,;:!?\"'“”„‘’«»").lower()
     return last if last in _UNFINISHED_BY_LANGUAGE.get(lang, _UNFINISHED) else ""
 
 

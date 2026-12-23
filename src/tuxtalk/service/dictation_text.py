@@ -200,8 +200,8 @@ def _address_on_its_own(processed: str, protected: dict[str, str], lang: str) ->
     but line breaks before it ("New line, John at gmail dot com"); None
     otherwise. After the snippets, so "my email" said alone is an address on
     its own too; a quoted one is typed exactly as written."""
-    if said := SAID_MARKS.get(lang):
-        processed = said.join_addresses(processed)
+    if marks := SAID_MARKS.get(lang):
+        processed = marks.join_addresses(processed)
     breaks, said = "", processed
     if not address_alone(custom_commands.restore_protected(processed, protected)):
         breaks, said = leading_line_breaks(processed, lang)

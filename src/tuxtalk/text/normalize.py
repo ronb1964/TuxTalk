@@ -481,7 +481,7 @@ _PUNCTUATION_TIDY = [
 # A straight quote right after an ender closes the quotation ('"How are
 # you?"'), like the curly one: a space there made it look unfinished.
 # Nor before a line break said after it ("done period new paragraph").
-_RE_SPACE_AFTER_ENDER = re.compile(r"([.?!…])(?!\s|$|[\u201d\x02\)\]\}\"']|"
+_RE_SPACE_AFTER_ENDER = re.compile(r"([.?!…])(?!\s|$|[\u201d\u00bb\x02\)\]\}\"']|"
                                    + re.escape(LINE_BREAK) + ")")
 # One space each side of an em dash, but a tab or line break beside it stays.
 _RE_EM_DASH_SPACE = re.compile(r"(^|[\t\n\xa7])? *(—) *")
@@ -503,8 +503,8 @@ _RE_TRAILING_COMMA = re.compile(r",$")
 # included: a dictated "colon" is deliberate punctuation and must not get a
 # full stop straight after it ("the plan:."). Closing quotes and brackets
 # after the mark are stepped over, since the full stop is later moved inside
-# a closing quote ("Hello.”" is finished, not "Hello.”.").
-_RE_ENDS_PUNCTUATED = re.compile(r"[.?!…:;][\"'”“’)\]}]*$")
+# a closing quote ("Hello.”" is finished, not "Hello.”.", nor «Да!» «Да!».).
+_RE_ENDS_PUNCTUATED = re.compile(r"[.?!…:;][\"'”“’»)\]}]*$")
 # Negative lookbehind: don't capitalize after single-letter abbreviations
 # ("e.g. that" / "U.S. economy" must not become "e.g. That" / "U.S. Economy").
 _RE_CAP_AFTER_ENDER = re.compile(r"(?<![A-Za-z]\.[A-Za-z])([.?!…]\s+)([^\W\d_])")
@@ -772,20 +772,26 @@ _NOT_NAME_WORDS = _NOT_EMAIL_NAMES | {"i", "we", "they", "he", "she", "the", "a"
 # with a space or the end after it, so "return.example.com" is an address.
 # German ones with German commands.
 _BREAK_END = r"\b(?=[,.:;]?(?:\s|$))[,.:;\s]*"
-_RE_LEADING_BREAK = re.compile(rf"\s*(?:({_EN_NEW_LINE})|{_EN_NEW_PARAGRAPH}){_BREAK_END}",
-                               re.IGNORECASE)
-_RE_LEADING_BREAK_DE = re.compile(
-    rf"\s*(?:({german_marks.NEW_LINE})|{german_marks.NEW_PARAGRAPH}){_BREAK_END}", re.IGNORECASE)
-_RE_LEADING_BREAK_ES = re.compile(
-    rf"\s*(?:(nueva\s+l[ií]nea|salto\s+de\s+l[ií]nea)|nuevo\s+p[aá]rrafo){_BREAK_END}",
-    re.IGNORECASE)
-_RE_LEADING_BREAK_FR = re.compile(
-    rf"\s*(?:((?:retour\s+)?[àa]\s+la\s+ligne|nouvelle\s+ligne)|nouveau\s+paragraphe){_BREAK_END}",
-    re.IGNORECASE)
+
+
+def _leading_break(new_line: str, new_paragraph: str) -> re.Pattern:
+    """A line break said first: group 1 is a new line, else a new paragraph."""
+    return re.compile(rf"\s*(?:({new_line})|{new_paragraph}){_BREAK_END}", re.IGNORECASE)
+
+
+def _said_breaks(marks: said_marks.MarkWords) -> re.Pattern:
+    """A said-mark language's line breaks, read from the phrases it turns
+    into English, so the two can't disagree."""
+    said = {english: pattern.pattern for pattern, english in marks.to_english}
+    return _leading_break(said["new line"], said["new paragraph"])
+
+
 # English is understood in every command language.
-_LEADING_BREAKS = {"de": [_RE_LEADING_BREAK, _RE_LEADING_BREAK_DE],
-                   "es": [_RE_LEADING_BREAK, _RE_LEADING_BREAK_ES],
-                   "fr": [_RE_LEADING_BREAK, _RE_LEADING_BREAK_FR]}
+_RE_LEADING_BREAK = _leading_break(_EN_NEW_LINE, _EN_NEW_PARAGRAPH)
+_LEADING_BREAKS = {"de": [_RE_LEADING_BREAK,
+                          _leading_break(german_marks.NEW_LINE, german_marks.NEW_PARAGRAPH)],
+                   **{lang: [_RE_LEADING_BREAK, _said_breaks(marks)]
+                      for lang, marks in SAID_MARKS.items()}}
 
 
 def leading_line_breaks(text: str, lang: str) -> tuple[str, str]:
@@ -969,13 +975,15 @@ def _join_spoken_addresses(text: str) -> str:
     return _RE_EMAIL_JOINED.sub(_join_email, text)
 
 
-# In the languages read as English (SAID_MARKS), "a", "an" and "no" are
-# their own words ("il y a un an", "lui a"), not the article or "no" that
-# makes the mark after it one talked about: "un an virgule" typed "un an
-# comma". Each language's own holds have already run. A character no rule
-# reads as a space keeps them from the English ones.
+# In Spanish, French, Italian and Portuguese, "a", "an" and "no" are their
+# own words ("il y a un an", "lui a"), not the article or "no" that makes
+# the mark after it one talked about: "un an virgule" typed "un an comma".
+# Each language's own holds have already run. A character no rule reads as
+# a space keeps them from the English ones. Bulgarian and Russian have no
+# such words, so English said with their commands keeps its rule.
 _NOT_ENGLISH = "\ue001"
 _RE_OWN_WORD = re.compile(r"\b(an?|no)(?= )", re.IGNORECASE)
+_OWN_WORD_LANGUAGES = frozenset({"es", "fr", "it", "pt"})
 
 
 def _protect_command_words(text: str, lang: str) -> str:
@@ -984,7 +992,7 @@ def _protect_command_words(text: str, lang: str) -> str:
     *lang* "de" the German ones too ("auf den Punkt")."""
     if lang == "de":
         text = german_marks.hold_words(text)
-    own_words = lang in SAID_MARKS
+    own_words = lang in _OWN_WORD_LANGUAGES
     if own_words:
         text = _RE_OWN_WORD.sub(r"\1" + _NOT_ENGLISH, text)
     for pat, placeholder in (*_LITERAL_PATTERNS, *_CONTEXT_PROTECT_PATTERNS):
@@ -1155,9 +1163,9 @@ def _capitalize_and_end_lines(text: str, auto_period: bool) -> str:
 
 
 # Every word _protect_command_words held: the English ones by their own
-# placeholders, Spanish and German ones with the words in them.
+# placeholders, the said-mark languages' and German's with the words in them.
 _RE_HELD = re.compile("|".join(map(re.escape, LITERAL_RESTORE))
-                      + r"|__LITES_(\w+?)__|__LITDE_(\w+?)__")
+                      + r"|__LITSAID_(\w+?)__|__LITDE_(\w+?)__")
 # A sentence ending right before a held word, as _RE_CAP_AFTER_ENDER finds one.
 _RE_ENDER_BEFORE = re.compile(r"(?<![A-Za-z]\.[A-Za-z])[.?!…]\s+\Z")
 
@@ -1223,8 +1231,10 @@ def normalize_text(text: str, auto_period: bool = True, lang: str = "en",
     text = join_letter_numbers(format_times(text))
     text = _space_sentences(text).replace(_GERMAN_CLOSE, "\u201c")
     text = _tidy_line_spaces(text)
-    # Before the capitals, so they see "I'm" already right.
-    text = _RE_STANDALONE_I.sub("I", text)
+    # Before the capitals, so they see "I'm" already right. Italian's "i" is
+    # "the" ("i libri").
+    if lang != "it":
+        text = _RE_STANDALONE_I.sub("I", text)
     text = _restore_quoted(text, quoted_sections)
     text = _capitalize_and_end_lines(text, auto_period)
     text = _restore_protected_words(text)
@@ -1241,7 +1251,9 @@ def normalize_text(text: str, auto_period: bool = True, lang: str = "en",
     if lang == "fr":
         text = french_typography(text)
     elif lang in _OWN_QUOTES:
-        text = text.translate(_OWN_QUOTES[lang])
+        # The engine's own „…“ stays a pair: the translate would make its “ another „.
+        text = _RE_GERMAN_PAIR.sub("\u201e\\1" + _GERMAN_CLOSE, text)
+        text = text.translate(_OWN_QUOTES[lang]).replace(_GERMAN_CLOSE, "\u201c")
     else:
         text = _RE_PUNCT_OUTSIDE_QUOTE.sub(_mark_inside_quote, text)
     return _restore_web_addresses(text, web_addresses)

@@ -105,9 +105,6 @@ def _inline(*said, result, note="", **languages):
     return _command(said, result, "inline", note, **languages)
 
 
-# The word said before a mark word to type the word itself, by command language.
-_LITERAL = {"en": "literal", "de": "wörtlich", "es": "literal", "fr": "literal", "it": "literal",
-            "pt": "literal", "bg": "literal", "ru": "literal"}
 # What French's ; : ! and ? type: French puts a space before them.
 _FRENCH_SPACE = tr("a no-break space and {mark}, as French writes it")
 
@@ -121,10 +118,11 @@ def _literal(word, result, **words):
     languages = {}
     for lang, own in words.items():
         own, instead = own if isinstance(own, tuple) else (own, result)
-        languages[lang] = Ways((f"{_LITERAL[lang]} {own}",),
+        literal = "wörtlich" if lang == "de" else "literal"
+        languages[lang] = Ways((f"{literal} {own}",),
                                tr('"{own}" (not {instead}); the English ways type "{word}"')
                                .format(own=own, instead=instead, word=word))
-    return _command((f"{_LITERAL['en']} {word}",),
+    return _command((f"literal {word}",),
                     tr('"{word}" (not {result})').format(word=word, result=result), "literal",
                     **languages)
 

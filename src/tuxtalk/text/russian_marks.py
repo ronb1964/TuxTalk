@@ -2,10 +2,12 @@
 Russian voice commands for normalize (command language "ru"), a first try,
 written without a Russian speaker yet: the marks and line breaks, read as
 the English words for them (said_marks); "тире" is the dash between words,
-"дефис" the hyphen inside one. Russian's cases keep most everyday uses
-apart already ("поставь точку"); the rest are held as said: "эта
-запятая", "три запятая пять" (a decimal), "точка зрения", "точка
-доступа", and "и точка" closing an argument.
+"дефис" the hyphen inside one. Russian's cases keep the everyday точка and
+запятая apart already ("поставь точку"); held as said are "эта запятая",
+"три запятая пять" (a decimal), "точка зрения", "точка доступа", and "и
+точка" closing an argument. A mark that doesn't change its ending
+("поставить двоеточие", "тире") is a mark, as is "точка" after an adjective
+the holds don't know ("торговая точка").
 """
 import re
 
@@ -66,7 +68,7 @@ RUSSIAN = MarkWords(
         (rf"{_RU_CLOSE}\s+скобку|закрывающая\s+скобка", "close parenthesis"),
         (r"новая\s+строка|с\s+новой\s+строки", "new line"), (r"новый\s+абзац", "new paragraph"),
         (r"тире", "em dash"), (_RU_HYPHEN, "hyphen"),
-        (r"запятая", "comma"), (r"точка", "period"),
+        (r"запятая", "comma"), (r"точка", "full stop"),
     )),
     # "ivan собака mail точка ru": an address, not a full stop.
     join_addresses=address_joiner("(?:собака|собачка)", "точка",

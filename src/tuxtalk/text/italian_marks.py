@@ -22,6 +22,8 @@ _IT_DETERMINER = (r"il|lo|la|i|gli|le|un|uno|una|questo|questa|quel|quello|quell
 # Words that end many a sentence ("È lo stesso punto"): before a mark word
 # they hold it only after a determiner ("un buon punto", "un certo punto").
 _IT_ADJECTIVE = r"buon|bel|primo|ultimo|ultima|stesso|stessa|solo|altro|altra|certo|piccolo"
+# An article elided before an adjective's vowel: "l'ultimo punto", "un'altra virgola".
+_IT_ELIDED = r"(?:l|un|dell|all|nell|sull|quest|quell)['’]"
 _IT_NUMBER = (r"zero|uno|una|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|undici|dodici|"
               r"venti|trenta|quaranta|cinquanta|sessanta|settanta|ottanta|novanta|cento|mille")
 # Every mark phrase "la parola" can type as words, the opening and closing ones too.
@@ -34,8 +36,8 @@ _RE_ITALIAN_LITERAL = re.compile(rf"(?:\b(?:literal|letterale),?\s+|(\bla\s+paro
                                  rf"({_IT_LITERAL_MARK})\b", re.IGNORECASE)
 _ITALIAN_HOLD = tuple(re.compile(pattern, re.IGNORECASE) for pattern in (
     # "uno virgola due" is a number, left to the decimal rule below.
-    rf"(\b(?!(?:un|uno|una)\s+virgola\s+(?:{_IT_NUMBER}|\d+)\b)(?:{_IT_DETERMINER})\s+"
-    rf"(?:(?:{_IT_ADJECTIVE})\s+)?)({_IT_MARK})\b",
+    rf"(\b(?!(?:un|uno|una)\s+virgola\s+(?:{_IT_NUMBER}|\d+)\b)(?:(?:{_IT_DETERMINER})\s+"
+    rf"(?:(?:{_IT_ADJECTIVE})\s+)?|{_IT_ELIDED}(?:{_IT_ADJECTIVE})\s+))({_IT_MARK})\b",
     # A decimal said in words: "tre virgola cinque"; a whole number word
     # after it, and not in a chain ("uno virgola due virgola tre"), a list.
     rf"(?<!\bvirgola\s)(\b(?:{_IT_NUMBER})\s+)(virgola)"
@@ -48,6 +50,8 @@ _ITALIAN_HOLD = tuple(re.compile(pattern, re.IGNORECASE) for pattern in (
     # "è a capo del progetto" is its head.
     r"()(a\s+capo)(?=\s+(?:di|del|della|dello|dei|degli|delle|dell['’]))",
     r"()(nuov[oa]\s+(?:riga|paragrafo)|trattino)(?=\s+(?:di|del|della)\b)",
+    # "Non ci vado punto e basta": the end of an argument, said as one.
+    r"()(punto)(?=\s+e\s+basta[\s.!?,]*$)",
 ))
 ITALIAN = MarkWords(
     literal=_RE_ITALIAN_LITERAL,
@@ -57,7 +61,7 @@ ITALIAN = MarkWords(
     to_english=phrases((
         # A decimal said with digits: "3 virgola 5" is 3,5.
         (r"(?<=\d)\s+virgola\s+(?=\d)", ","),
-        (r"punto\s+(?:e\s+)?a\s+capo", "period new line"),
+        (r"punto\s+(?:e\s+)?a\s+capo", "full stop new line"),
         (r"punto\s+e\s+virgola", "semicolon"),
         (r"punto\s+interrogativo|punto\s+di\s+domanda", "question mark"),
         (r"punto\s+esclamativo", "exclamation mark"),
@@ -65,7 +69,7 @@ ITALIAN = MarkWords(
         (r"apri\s+(?:la\s+)?parentesi", "open parenthesis"),
         (r"chiudi\s+(?:la\s+)?parentesi", "close parenthesis"),
         (r"nuovo\s+paragrafo", "new paragraph"), (r"a\s+capo|nuova\s+riga", "new line"),
-        (_IT_HYPHEN, "hyphen"), (r"virgola", "comma"), (r"punto", "period"),
+        (_IT_HYPHEN, "hyphen"), (r"virgola", "comma"), (r"punto", "full stop"),
     )),
     # "mario chiocciola gmail punto it": an address, not a full stop. "io" is
     # also "I", so it ends an address only at the end.

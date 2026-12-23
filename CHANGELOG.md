@@ -64,7 +64,8 @@ before 0.15.0, so older entries use that name.
 
 - TuxTalk's windows, messages and Help come in Italian, Brazilian
   Portuguese, Bulgarian and Russian too, and each has voice commands for
-  punctuation, new lines, Enter and Tab as a first try. They were written
+  punctuation, new lines, Enter and Tab as a first try, and Remove "um"
+  takes out their hesitation sounds ("ehm", "эм", "ъм"). They were written
   without a speaker of each yet, so corrections in Discussions are welcome.
 
 - In German, the key dropdowns, Preferences, Help and setup name keys the

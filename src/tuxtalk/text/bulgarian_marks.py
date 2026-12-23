@@ -18,7 +18,7 @@ _BG_MARK = (r"запетая|точка(?:\s+и\s+запетая)?|двоето�
 _BG_DETERMINER = (r"една|един|едно|тази|този|всяка|всеки|никаква|никакъв|някаква|друга|"
                   r"моята|твоята|неговата|нейната|нашата|вашата|без|със|с")
 # Before a mark word only after a determiner: "една последна точка".
-_BG_ADJECTIVE = r"последна|първа|същата|основна|важна|слаба|начална|крайна|гледна"
+_BG_ADJECTIVE = r"последна|първа|същата|основна|важна|слаба|начална|крайна"
 _BG_NUMBER = (r"нула|едно|един|една|две|два|три|четири|пет|шест|седем|осем|девет|десет|"
               r"двадесет|тридесет|сто|хиляда")
 _BG_OPEN, _BG_CLOSE = r"отвор(?:и|ете)", r"затвор(?:и|ете)"
@@ -44,6 +44,9 @@ _BULGARIAN_HOLD = tuple(re.compile(pattern, re.IGNORECASE) for pattern in (
     # before anything, which often starts the next sentence.
     r"()(точка)(?=\s+(?:на\s+(?:кипене|замръзване|топене|пречупване|опора|отчитане|"
     r"равновесие|достъп|пресичане|контакт)|по\s+точка)\b)",
+    # "Няма да отида и точка": the end of an argument, a sentence ending on
+    # "и" being no sentence.
+    r"(\bи\s+)(точка)(?=[\s.!?,]*$)",
 ))
 BULGARIAN = MarkWords(
     literal=_RE_BULGARIAN_LITERAL,
@@ -61,7 +64,7 @@ BULGARIAN = MarkWords(
         (rf"{_BG_CLOSE}\s+скоба(?:та)?", "close parenthesis"),
         (r"нов\s+ред", "new line"), (r"нов\s+абзац", "new paragraph"),
         (r"тире", "em dash"), (_BG_HYPHEN, "hyphen"),
-        (r"запетая", "comma"), (r"точка", "period"),
+        (r"запетая", "comma"), (r"точка", "full stop"),
     )),
     # "ivan кльомба abv точка bg": an address, not a full stop.
     join_addresses=address_joiner("(?:кльомба|маймунка)", "точка",

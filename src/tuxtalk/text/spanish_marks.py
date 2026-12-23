@@ -55,8 +55,8 @@ SPANISH = MarkWords(
     to_english=phrases((
         # A decimal said with digits: "3 coma 5" is 3,5.
         (r"(?<=\d)\s+coma\s+(?=\d)", ","),
-        (r"punto\s+y\s+aparte", "period new paragraph"), (r"punto\s+y\s+seguido", "period"),
-        (r"punto\s+y\s+coma", "semicolon"), (r"punto\s+final", "period"),
+        (r"punto\s+y\s+aparte", "full stop new paragraph"), (r"punto\s+y\s+seguido", "full stop"),
+        (r"punto\s+y\s+coma", "semicolon"), (r"punto\s+final", "full stop"),
         (r"puntos\s+suspensivos", "ellipsis"), (r"dos\s+puntos", "colon"),
         (r"(?:signo\s+de|cierra)\s+interrogaci[oó]n", "question mark"),
         (r"(?:signo\s+de|cierra)\s+exclamaci[oó]n", "exclamation point"),
@@ -65,7 +65,7 @@ SPANISH = MarkWords(
         (r"cierra\s+par[eé]ntesis", "close parenthesis"),
         (r"nueva\s+l[ií]nea|salto\s+de\s+l[ií]nea", "new line"),
         (r"nuevo\s+p[aá]rrafo", "new paragraph"),
-        (_ES_HYPHEN, "hyphen"), (r"coma", "comma"), (r"punto", "period"),
+        (_ES_HYPHEN, "hyphen"), (r"coma", "comma"), (r"punto", "full stop"),
     )),
     # "juan arroba gmail punto com": an address, not a full stop. "es" is also
     # "is": "Ya terminé punto es hora de irnos" is a full stop and a sentence.

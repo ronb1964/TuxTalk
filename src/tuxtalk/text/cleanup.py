@@ -16,10 +16,11 @@ import re
 
 from tuxtalk.text.undo import GERMAN_NUMBER_PATTERN
 
-# Hesitation sounds, English and German ("äh", "ähm", "öhm"). Deliberately
+# Hesitation sounds, English and German ("äh", "ähm", "öhm"), Italian's
+# "ehm", Russian's "эм" and "ээ", Bulgarian's "ъм" and "ъъ". Deliberately
 # narrow: "hmm" is often meant ("Hmm, not sure"), "er" is too close to real
 # text, and "you know"/"like" depend on meaning, so none of those are touched.
-_FILLER = r"(?:u+m+|u+h+m*|erm|ä+h+m*|ö+h+m*)"
+_FILLER = r"(?:u+m+|u+h+m*|erm|ä+h+m*|ö+h+m*|e+h+m+|э+м+|ээ+|ъ+м+|ъъ+)"
 
 # Words that are correctly doubled in ordinary English: "I know that that is
 # true", "she had had enough", "what it is is...", "very very", "so so"; and
@@ -57,8 +58,8 @@ NUMBER_WORDS = {
     "diez", "cien", "mil",
     "due", "tre", "quattro", "cinque", "sei", "sette", "otto", "nove", "dieci", "cento",
     "um", "uma", "dois", "duas", "três", "quatro", "sete", "oito", "dez", "cem",
-    "ноль", "один", "одна", "два", "две", "три", "четыре", "пять", "шесть", "семь", "восемь",
-    "девять", "десять", "сто", "тысяча",
+    "ноль", "нуль", "один", "одна", "два", "две", "три", "четыре", "пять", "шесть", "семь",
+    "восемь", "девять", "десять", "сто", "тысяча",
     "нула", "едно", "един", "една", "четири", "пет", "шест", "седем", "осем", "девет", "десет",
     "хиляда",
 }
@@ -66,13 +67,15 @@ NUMBER_WORDS = {
 _RE_GERMAN_NUMBER = re.compile(GERMAN_NUMBER_PATTERN)
 # Also an article: French's and Spanish's "un" ("c'est un un problème"),
 # Portuguese's "um", Italian's "una" and Bulgarian's "един": repeated, a
-# number only beside another number ("cinq un un sept").
+# number only beside another number ("cinq un un sept") or said three times
+# ("um um um", a code read out), which a stumble rarely is.
 _ALSO_AN_ARTICLE = frozenset({"un", "um", "uma", "una", "един", "една", "едно"})
 
 
 def is_number_word(word: str) -> bool:
     """Whether *word* (lower case) is a number said in words: English or
-    German, or a digit in another language TuxTalk has voice commands in."""
+    German, or a digit, ten, a hundred or a thousand in another language
+    TuxTalk has voice commands in."""
     return word in NUMBER_WORDS or bool(_RE_GERMAN_NUMBER.fullmatch(word))
 
 # Pronouns that are capitalized anywhere, so a capital says nothing about them.
@@ -163,7 +166,8 @@ def _collapse_repeats(text: str) -> str:
             return m.group(0)
         words = phrase.lower().split()
         if set(words) <= _ALSO_AN_ARTICLE:
-            return m.group(0) if _beside_a_number(m) else phrase
+            said_thrice = len(m.group(0).split()) >= 3 * len(words)
+            return m.group(0) if said_thrice or _beside_a_number(m) else phrase
         if (any(is_number_word(w) and w not in _ALSO_AN_ARTICLE for w in words)
                 or any(c.isdigit() for c in phrase)):
             return m.group(0)

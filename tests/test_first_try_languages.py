@@ -52,6 +52,13 @@ from tuxtalk.text.normalize import LINE_BREAK, normalize_text
     ("ru", "Я сделал это точка", "Я сделал это."),
     ("ru", "Я остался один точка", "Я остался один."),
     ("bg", "Направих това точка", "Направих това."),
+    # An English word before the mark is still the mark ("test period" in English).
+    ("it", "Ho fatto il test punto", "Ho fatto il test."),
+    ("pt", "Fiz o test ponto", "Fiz o test."),
+    # "com'è" is a word, not an address's ".com".
+    ("it", "Va bene punto com'è andata punto interrogativo", "Va bene. Com'è andata?"),
+    # Italian's "i" is "the", not English's "I".
+    ("it", "Porta i libri virgola i quaderni", "Porta i libri, i quaderni."),
 ])
 def test_marks_and_breaks_are_typed(lang, said, typed):
     assert normalize_text(said, lang=lang) == typed
@@ -80,6 +87,12 @@ def test_marks_and_breaks_are_typed(lang, said, typed):
     ("ru", "Точка доступа не работает"),
     ("ru", "Три запятая пять градусов"),
     ("ru", "Я не пойду и точка"),
+    ("bg", "Няма да отида и точка"),
+    ("pt", "Não vou e ponto final"),
+    ("it", "Non ci vado punto e basta"),
+    # An article elided before the adjective: "l'ultimo", "un'altra".
+    ("it", "Questo è l'ultimo punto"),
+    ("it", "Manca un'altra virgola"),
 ])
 def test_everyday_words_stay_words(lang, said):
     assert normalize_text(said, lang=lang) == said + "."
@@ -99,6 +112,10 @@ def test_a_decimal_said_with_digits_takes_the_comma(lang, said):
     ("bg", "Той каза отвори кавички да затвори кавички точка", "Той каза „да“."),
     ("ru", "Он сказал открой кавычки да закрой кавычки точка", "Он сказал «да»."),
     ("ru", "Он сказал quote да quote", "Он сказал «да»."),        # the English way too
+    # Quotes the engine wrote itself: a pair kept, and no full stop after one
+    # that closes a sentence's mark.
+    ("bg", "Той каза „Здравей“ и си тръгна", "Той каза „Здравей“ и си тръгна."),
+    ("ru", "Он сказал «да!»", "Он сказал «да!»"),
 ])
 def test_each_language_gets_its_own_quotes_and_the_period_stays_where_it_was_said(
         lang, said, typed):
@@ -132,6 +149,7 @@ def test_literal_types_the_word_and_the_word_keeps_its_words(lang, said, typed):
 @pytest.mark.parametrize("lang, said, typed", [
     ("it", "Scrivi a mario chiocciola gmail punto it domani", "Scrivi a mario@gmail.it domani."),
     ("it", "Visita google punto it", "Visita google.it."),
+    ("it", "Scrivi a mario chiocciola gmail punto IT", "Scrivi a mario@gmail.it."),
     # "io" is also "I": mid-sentence it's a full stop and a new sentence.
     ("it", "Ho finito punto io vado", "Ho finito. Io vado."),
     ("pt", "Escreva para joao arroba gmail ponto com amanhã",
@@ -158,6 +176,11 @@ def test_a_spoken_address_is_joined(lang, said, typed):
     ("ru", "До завтра, нажми ввод", "До завтра", "ENTER"),
     ("ru", "Иван, нажмите клавишу таб", "Иван", "TAB"),
     ("ru", "Пиши literal нажми ввод", "Пиши нажми ввод", ""),
+    # The engine's colon after "literal" or "the word" types the words too.
+    ("it", "Mario, letterale: premi invio", "Mario, premi invio", ""),
+    ("pt", "literal: aperte enter", "aperte enter", ""),
+    ("bg", "литерал: натисни ентър", "натисни ентър", ""),
+    ("ru", "слово: нажми ввод", "слово: нажми ввод", ""),
     ("ru", "See you, press enter", "See you", "ENTER"),       # English still works
 ])
 def test_enter_and_tab_are_pressed_at_the_end(lang, said, kept, key):
@@ -169,9 +192,10 @@ def test_enter_and_tab_are_pressed_at_the_end(lang, said, kept, key):
     ("pt", "Eu queria ir e", "Esse é meu"),
     ("bg", "Отивам и", "Аз съм за"),
     ("ru", "Я хочу и", "А что?"),
+    ("ru", "«Я хочу и»", "«А что?»"),           # inside the quotes they're written with
 ])
 def test_a_dictation_cut_off_isnt_sent_automatically(lang, cut_off, whole):
-    assert ends_unfinished(cut_off, lang) == cut_off.split()[-1]
+    assert ends_unfinished(cut_off, lang) == cut_off.split()[-1].strip("«»")
     assert ends_unfinished(whole, lang) == ""
 
 
@@ -187,6 +211,25 @@ def test_the_words_are_words_with_english_commands(lang):
 def test_the_tour_sentences_type_what_the_tour_expects(lang):
     """The tours ask people to say these: each types a sentence with its
     full stop, the second a comma and a line break too."""
-    first, commas, hands_free = (normalize_text(s, lang=lang) for s in _TOUR_SENTENCES[lang])
+    first, commas, hands_free = (normalize_text(s, False, lang) for s in _TOUR_SENTENCES[lang])
     assert first.endswith(".") and hands_free.endswith(".")
     assert "," + LINE_BREAK in commas and commas.endswith(".")
+
+
+@pytest.mark.parametrize("lang, said, typed", [
+    ("it", "Nuova riga mario chiocciola gmail punto com", "mario@gmail.com"),
+    ("pt", "Nova linha joao arroba gmail ponto com", "joao@gmail.com"),
+    ("bg", "Нов ред ivan кльомба abv точка bg", "ivan@abv.bg"),
+    ("ru", "Новая строка ivan собака mail точка ru", "ivan@mail.ru"),
+])
+def test_an_address_said_alone_after_a_line_break_gets_no_full_stop(lang, said, typed):
+    live.apply(Settings(command_language=lang))
+    assert prepare_text(said, False, True, False, app_kind="", ai=False, settings=live,
+                        languages={lang}) == LINE_BREAK + typed
+
+
+@pytest.mark.parametrize("lang", ["bg", "ru"])
+def test_english_said_with_cyrillic_commands_keeps_a_mark_talked_about(lang):
+    """Their languages have no "a", "an" or "no" of their own to tell apart."""
+    assert normalize_text("It ended with a question mark", lang=lang) == (
+        "It ended with a question mark.")
