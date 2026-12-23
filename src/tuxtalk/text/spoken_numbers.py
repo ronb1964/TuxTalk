@@ -452,11 +452,14 @@ _RE_DECIMAL_WORD = {lang: re.compile(rf"\b(\w+) {word} (\d+)\b", re.IGNORECASE)
 _RE_SAID_PER_CENT = {lang: re.compile(rf"(\S+)( +{per} +)({cent})\b", re.IGNORECASE)
                      for lang, per, cent in (("fr", "pour", "cent"), ("es", "por", "ciento"),
                                              ("it", "per", "cento"), ("pt", "por", "cento"))}
-# After "cent": more of a number (group 1), and its currency: "PlayStation 5
-# per cento venti euro", "iPhone 12 por cento e vinte reais".
-_RE_THEN_A_PRICE = re.compile(
-    r"((?: +\S+){1,3}?) +(?:euros?|dollari|dollars?|d[óo]lar(?:es)?|pesos?|reais|real"
-    r"|francs?|franchi|francos?|livres?|sterline|libras?|yen)\b", re.IGNORECASE)
+# After "cent": more of a number (group 1), and a currency of the language:
+# "PlayStation 5 per cento venti euro", "iPhone 12 por cento e vinte reais".
+_RE_THEN_A_PRICE = {lang: re.compile(rf"((?: +\S+){{1,4}}?) +(?:{names})\b", re.IGNORECASE)
+                    for lang, names in (("fr", r"euros?|dollars?|francs?|livres?|yens?"),
+                                        ("es", r"euros?|d[óo]lar(?:es)?|pesos?|libras?|yenes"),
+                                        ("it", r"euro|dollari|franchi|sterline|yen"),
+                                        ("pt", r"euros?|d[óo]lar(?:es)?|reais|real|libras?"))}
+_AND = {"fr": "et", "es": "y", "it": "e", "pt": "e"}
 _RE_NUMBER_WRITTEN = re.compile(r"[+−-]?\d+(?:[.,]\d+)?")
 _OPENING_MARKS = "([{«\"“‘'¿¡"
 
@@ -472,27 +475,45 @@ def _held_as_words(text: str, lang: str, hide, number) -> str:
         text = _RE_EVERYDAY_WORD[lang].sub(lambda m: m.group(1) + hide(m, 2), text)
     if lang in _RE_SAID_PER_CENT:
         text = _RE_SAID_PER_CENT[lang].sub(
-            lambda m: m.group(1) + m.group(2) + hide(m, 3) if _per_cent(m, number) else m.group(),
+            lambda m: (m.group(1) + m.group(2) + hide(m, 3) if _per_cent(m, number, lang)
+                       else m.group()),
             text)
     return text
 
 
-def _per_cent(said: re.Match, number) -> bool:
+def _per_cent(said: re.Match, number, lang: str) -> bool:
     """Whether *said* (_RE_SAID_PER_CENT) is a per cent: a number before it,
     written ("(5", "-5", not "PS5") or one *number* reads, and no price
     after it."""
     before = said.group(1).lstrip(_OPENING_MARKS)
     return (bool(_RE_NUMBER_WRITTEN.fullmatch(before) or number(before))
-            and not _then_a_price(said, number))
+            and not _maybe_a_price(said, number, lang))
 
 
-def _then_a_price(said: re.Match, number) -> bool:
-    """Whether more of a number and a currency follow *said*'s "cent"
-    (_RE_THEN_A_PRICE): the "and" of "cento e vinte" goes with the number."""
-    price = _RE_THEN_A_PRICE.match(said.string, said.end(3))
-    return price is not None and all(
-        word.casefold() in ("e", "y", "et") or _RE_NUMBER_WRITTEN.fullmatch(word) or number(word)
-        for word in price.group(1).split())
+def _maybe_a_price(said: re.Match, number, lang: str) -> bool:
+    """Whether *said*'s "cent" may be a hundred of a price: more of a number
+    and a currency follow it (_RE_THEN_A_PRICE), not after an "and", which
+    only Portuguese says there ("cento e vinte"), and in Portuguese only
+    after a name ("iPhone 12"): "cinq pour cent et deux euros" and "cinco
+    por cento e dois reais" are a per cent and a fee."""
+    price = _RE_THEN_A_PRICE[lang].match(said.string, said.end(3))
+    if price is None:
+        return False
+    words = price.group(1).split()
+    if not _after_a_name(said) if lang == "pt" else words[0].casefold() == _AND[lang]:
+        return False
+    return all(word.casefold() == _AND[lang] or _RE_NUMBER_WRITTEN.fullmatch(word)
+               or number(word) for word in words)
+
+
+def _after_a_name(said: re.Match) -> bool:
+    """Whether the number before *said*'s "cent" follows a name, as a model
+    number does ("iPhone 12", "Galaxy 7"): a word with a capital letter past
+    its first, or with one where no sentence starts."""
+    before = said.string[:said.start(1)].rstrip()
+    word = before.rsplit(None, 1)[-1] if before else ""
+    sentence_starts = before[:len(before) - len(word)].rstrip()[-1:] in ("", ".", "!", "?")
+    return any(c.isupper() for c in word[1:]) or (word[:1].isupper() and not sentence_starts)
 
 
 def to_digits(text: str, language: str, small_as_words: bool = False) -> str:

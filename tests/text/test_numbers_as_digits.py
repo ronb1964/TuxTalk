@@ -316,10 +316,37 @@ def test_other_languages(text, lang, expected):
     ("Vendo mi iPhone 12 por ciento veinte euros", "es", "Vendo mi iPhone 12 por 120 euros"),
     ("Vendo o iPhone 12 por cento e vinte euros", "pt", "Vendo o iPhone 12 por 120 euros"),
     ("Achat d'un vélo neuf pour cent vingt euros", "fr", "Achat d'un vélo 9 pour 120 euros"),
+    ("Je vends mon iPhone 12 pour cent quatre vingt dix neuf euros", "fr",
+     "Je vends mon iPhone 12 pour 199 euros"),
+    ("Je vends mon iPhone 12 pour cent vingt et un euros", "fr",
+     "Je vends mon iPhone 12 pour 121 euros"),
+    ("Vendo mi iPhone 12 por ciento treinta y dos euros", "es",
+     "Vendo mi iPhone 12 por 132 euros"),
+    ("Vendo o iPhone 12 por cento e noventa e nove reais", "pt",
+     "Vendo o iPhone 12 por 199 reais"),
 ])
 def test_after_a_number_a_hundred_with_a_price_after_it_is_a_hundred(text, lang, expected):
     """A model number said apart from its name came out "5 per cento 20 euro"."""
     assert to_digits(text, lang) == expected
+
+
+@pytest.mark.parametrize("small_as_words", [False, True])
+@pytest.mark.parametrize("text, lang", [
+    ("La commission est de cinq pour cent et deux euros de frais fixes.", "fr"),
+    ("Une réduction de cinq pour cent et un livre offert.", "fr"),
+    ("cinco por ciento y dos dólares", "es"),
+    ("cinco por ciento y un peso saludable", "es"),
+    ("cinque per cento e due euro", "it"),
+    ("cinco por cento e dois reais", "pt"),
+    ("A comissão é de cinco por cento e dois reais de taxa", "pt"),
+])
+def test_a_per_cent_and_a_fee_stay_a_per_cent_and_a_fee(text, lang, small_as_words):
+    """A commission of five per cent plus two euros came out "5 pour 102
+    euros": only Portuguese says a hundred with an "and" after it, and
+    there a price follows a name ("iPhone 12")."""
+    five = next(word for word in text.split() if word in ("cinq", "cinco", "cinque"))
+    assert to_digits(text, lang, small_as_words) == (text if small_as_words
+                                                     else text.replace(five, "5", 1))
 
 
 @pytest.mark.parametrize("text, lang, expected", [
