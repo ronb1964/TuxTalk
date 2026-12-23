@@ -324,8 +324,17 @@ def test_other_languages(text, lang, expected):
      "Vendo mi iPhone 12 por 132 euros"),
     ("Vendo o iPhone 12 por cento e noventa e nove reais", "pt",
      "Vendo o iPhone 12 por 199 reais"),
+    # In another country's money too.
+    ("Je vends mon iPhone 12 pour cent vingt pesos.", "fr",
+     "Je vends mon iPhone 12 pour 120 pesos."),
+    ("Vendo el iPhone 12 por ciento veinte francos.", "es",
+     "Vendo el iPhone 12 por 120 francos."),
+    ("Vendo il mio iPhone 12 per cento venti pesos.", "it",
+     "Vendo il mio iPhone 12 per 120 pesos."),
+    ("Vendo o iPhone 12 por cento e vinte pesos.", "pt", "Vendo o iPhone 12 por 120 pesos."),
 ])
-def test_after_a_number_a_hundred_with_a_price_after_it_is_a_hundred(text, lang, expected):
+def test_after_a_model_number_a_hundred_with_a_price_after_it_is_a_hundred(text, lang,
+                                                                           expected):
     """A model number said apart from its name came out "5 per cento 20 euro"."""
     assert to_digits(text, lang) == expected
 
@@ -339,11 +348,15 @@ def test_after_a_number_a_hundred_with_a_price_after_it_is_a_hundred(text, lang,
     ("cinque per cento e due euro", "it"),
     ("cinco por cento e dois reais", "pt"),
     ("A comissão é de cinco por cento e dois reais de taxa", "pt"),
+    ("Je prélève cinq pour cent deux euros au minimum.", "fr"),
+    ("Cobro el cinco por ciento dos euros como mínimo.", "es"),
+    ("Trattengo il cinque per cento due euro al massimo.", "it"),
+    ("Cobro do Pedro cinco por cento e dois reais por entrega.", "pt"),
 ])
 def test_a_per_cent_and_a_fee_stay_a_per_cent_and_a_fee(text, lang, small_as_words):
     """A commission of five per cent plus two euros came out "5 pour 102
-    euros": only Portuguese says a hundred with an "and" after it, and
-    there a price follows a name ("iPhone 12")."""
+    euros": a hundred of a price follows a model number ("iPhone 12"), not
+    a person's name or a word."""
     five = next(word for word in text.split() if word in ("cinq", "cinco", "cinque"))
     assert to_digits(text, lang, small_as_words) == (text if small_as_words
                                                      else text.replace(five, "5", 1))
