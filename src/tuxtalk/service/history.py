@@ -163,6 +163,20 @@ def add_entry(text, replaces=None):
     out of (Type at pause: the same recording, a phrase shorter), which goes.
     Never raises, and waits LOCK_WAIT_S at most: history is a convenience and
     must not get in the way of the dictation itself."""
+    _put_first(text, replaces)
+
+
+def replace_entry(old, text):
+    """Put *text* in place of *old*, the entry it's typed instead of (a
+    layout the window didn't take), only while *old* is still listed: a
+    Clear History as the words went in stays cleared. As add_entry, it
+    never raises."""
+    _put_first(text, old, only_in_place_of_it=True)
+
+
+def _put_first(text, replaces, only_in_place_of_it=False):
+    """add_entry's change, under the lock: *text* first, *replaces* gone;
+    with *only_in_place_of_it*, only where *replaces* is listed."""
     text = _clean(text)
     if not text:
         return
@@ -170,7 +184,7 @@ def add_entry(text, replaces=None):
 
     def make():
         listed = _read_entries()
-        if listed is None:
+        if listed is None or only_in_place_of_it and old not in listed:
             return False
         entries = [text] + [e for e in listed if e != text and e != old]
         if not _save(entries):

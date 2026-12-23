@@ -80,14 +80,15 @@ def layout_fits(wm_class) -> bool:
 _LAYOUT_LOOK_S = 0.15
 
 
-def _layout_check():
+def _layout_check(made_for):
     """The check right before each line, line break and paste key of a
-    laid-out dictation (keyboard_output.only_where), after the clipboard is
-    ready, as wl-copy can hand the focus from the desktop back to a
-    terminal: GaveUp("layout") where the window that has the keys doesn't
-    take its line breaks (layout_fits), and GaveUp("moved") once a part
-    went in and another window is known to have the focus, so the rest of a
-    list doesn't go into another app (focused_window.claim_into)."""
+    dictation laid out for the window *made_for* (a look; keyboard_output.
+    only_where), after the clipboard is ready, as wl-copy can hand the
+    focus from the desktop back to a terminal: GaveUp("layout") where the
+    window that has the keys doesn't take its line breaks (layout_fits), or
+    is known not to be *made_for* before the first, as the layout is fitted
+    to its cursor; GaveUp("moved") once a part went in and another window
+    is known to have the focus (focused_window.claim_into)."""
     first = None
 
     def check():
@@ -97,10 +98,12 @@ def _layout_check():
             now = focused_window.look()
         if first is not None:
             focused_window.claim_into(first, now)
-        if not layout_fits(now[0]):
+        moved = first is None and focused_window.same_window(made_for, now) is False
+        if moved or not layout_fits(now[0]):
             logger.info("Lists and paragraphs: not for the window that has the focus now")
             raise virtual_keyboard.GaveUp("layout")
-        if first is None or first[1] is None:   # a look that names the window holds it
+        # Not named by the first look, the window is held to the first that names it.
+        if first is None or first[1] is None:
             first = now
     return check
 
@@ -149,16 +152,17 @@ def plan_line_breaks(text: str, one_paste: bool) -> list[str]:
 
 
 def inject_text(text: str, injection_mode: str, one_block: bool = False, into=None,
-                message=None, laid_out: bool = False) -> str:
+                message=None, laid_out_for=None) -> str:
     """Insert *text* into the active app (deliver_text), then remember the
     window it landed in, for undo, "fix that word" and select and move.
     *into*, a look taken earlier, is the only window it may go into: "moved"
     when another has the focus by the time it would. Words of *message*
     (recording_state.Message) are added to it, with where they went, for an
     automatic Enter or a key said after them (_note_where_it_went).
-    *laid_out*: Lists and paragraphs laid *text* out, so its keys go only
-    where its line breaks fit, and all into one window (_layout_check);
-    "layout" when they don't by the first, and nothing went in.
+    *laid_out_for*: the window (a look) Lists and paragraphs laid *text*
+    out for, so its keys go only there and where its line breaks fit, and
+    all into one window (_layout_check); "layout" when they don't by the
+    first, and nothing went in.
     """
     before = focused_window.destination()
     if message is not None and before.password:
@@ -171,7 +175,7 @@ def inject_text(text: str, injection_mode: str, one_block: bool = False, into=No
         # after the waits for the paste (wl-copy) or a dictation key held
         # (keyboard_output.send_keys), and so is the password field.
         with (keyboard_output.delivering(into),
-              keyboard_output.only_where(_layout_check() if laid_out else None)):
+              keyboard_output.only_where(_layout_check(laid_out_for) if laid_out_for else None)):
             if into is not None:
                 focused_window.claim_into(into, before)
             outcome = deliver_text(text, injection_mode, one_block, where=before)

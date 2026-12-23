@@ -874,22 +874,22 @@ def _deliver(words: Words, audio_f32, job: Job) -> str:
     text = words.text
     chunked = job.chunk_role is not None
     said_before = last_dictation.remember_said(text, chunked, job.message, words.taken_back)
+    instead = None
     try:
         # Up to its first key: Esc can come while the delivery looks at the
         # window. Not a correction that took the phrase before back
         # (_still_wanted).
         with keyboard_output.until_cancelled(None if words.taken_back else job.message):
             _join_said_mark(text, job)
+            made_for = words.unlaid.made_for if words.unlaid else None
             outcome = delivery.inject_text(text, job.injection_mode, message=job.message,
-                                           laid_out=words.unlaid is not None)
+                                           laid_out_for=made_for)
             if outcome == "layout":
                 # The window that has the keys by now doesn't take the line
-                # breaks: the words go in as said, and then Recent Dictations
-                # has those; refused for a password field, the layout goes.
-                text = _as_said(words.unlaid, job)
+                # breaks: the words go in as said, and Recent Dictations has
+                # those once they're tried, or neither for a password field.
+                instead = text = _as_said(words.unlaid, job)
                 outcome = delivery.inject_text(text, job.injection_mode, message=job.message)
-                if outcome != "password_field":
-                    last_dictation.say_instead(text, job.message)
     except Exception as e:
         # The transcription worked; only getting it into the window
         # didn't, so this is reported as undelivered, not as a
@@ -899,6 +899,8 @@ def _deliver(words: Words, audio_f32, job: Job) -> str:
         job.message.add(outcome, None)
     if outcome == "password_field":
         last_dictation.unsay(job.message, said_before)
+    elif instead is not None:
+        last_dictation.say_instead(instead, job.message)
     last_dictation.remember_shown(rs.state.last_inserted_text, chunked, outcome == "ok",
                                   job.message)
     job.message.ends_on = ends_unfinished(words.raw, after_words.ending_language(job))

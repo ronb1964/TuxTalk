@@ -214,7 +214,7 @@ def test_a_list_goes_on_only_in_the_window_the_desktop_named_once_it_could(deskt
         keyboard_output.checks_before_keys()()
         desktop["typed"].append(text)
         keyboard_output.this_thread.sends += 1     # its Ctrl+V, as the real paste counts
-        window[0] = next(ids)
+        window[0] = next(ids, window[0])
         return True
     monkeypatch.setattr(delivery, "determine_injection_method", lambda mode: ("paste", "test"))
     monkeypatch.setattr(keyboard_output, "paste_text", paste)
@@ -284,7 +284,8 @@ def test_recent_dictations_that_cant_be_saved_keep_what_they_had(desktop, monkey
     monkeypatch.setattr(history, "_save", save)
     switched_as_the_words_go_in(desktop, monkeypatch, "code")
     dictate(monkeypatch, SAID)
-    assert history.get_entries()[1:] == ["An older dictation."]
+    assert history.get_entries() == [LAID_OUT.replace(LINE_BREAK, "\n").strip(),
+                                     "An older dictation."]
 
 
 def test_a_layout_then_the_words_as_said_refused_leave_neither_in_recent_dictations(
@@ -306,7 +307,30 @@ def test_a_layout_then_the_words_as_said_refused_leave_neither_in_recent_dictati
         return inject(*args, **kwargs)
     monkeypatch.setattr(delivery, "inject_text", switch)
     dictate(monkeypatch, SAID)
+    assert tries == [LAID_OUT, SAID + " "]
     assert typed(desktop) == "" and history.get_entries() == ["An older dictation."]
+
+
+@pytest.mark.parametrize("meanwhile", ["cleared", "raised"])
+def test_recent_dictations_after_the_words_as_said_are_what_happened_meanwhile(
+        desktop, monkeypatch, meanwhile):
+    """Recent Dictations cleared from the tray as the words as said go in
+    stays cleared; and typing that fails with an error still leaves the
+    words as said there to paste, not the layout the window refused."""
+    monkeypatch.setattr(history, "add_entry", ADD_ENTRY)
+    inject, tries = delivery.inject_text, []
+
+    def switch(*args, **kwargs):
+        desktop["class"] = "code"
+        tries.append(args[0])
+        if len(tries) == 2 and meanwhile == "cleared":
+            history.clear()
+        elif len(tries) == 2:
+            raise RuntimeError("the keyboard went away")
+        return inject(*args, **kwargs)
+    monkeypatch.setattr(delivery, "inject_text", switch)
+    dictate(monkeypatch, SAID)
+    assert history.get_entries() == ([] if meanwhile == "cleared" else [SAID])
 
 
 def test_a_switch_right_after_the_cursor_was_read_gets_the_words_unfitted(desktop,
@@ -331,7 +355,38 @@ def test_a_switch_right_after_the_cursor_was_read_gets_the_words_unfitted(deskto
         return inject(*args, **kwargs)
     monkeypatch.setattr(delivery, "inject_text", unsure)
     dictate(monkeypatch, SAID)
-    assert typed(desktop) == SAID + " "
+    assert typed(desktop) == SAID + " " and rs.state.last_message.edges is None
+
+
+def test_a_list_fitted_in_one_browser_goes_into_another_as_said(desktop, monkeypatch):
+    """Read in Brave ("I wrote| yesterday."), then Firefox got the focus as
+    the clipboard was readied: the list, fitted to Brave's sentence, stays
+    out, and the words go in as said, not fitted to it either."""
+    desktop.update({"around": ("I wrote", " yesterday.")})
+    monkeypatch.setattr(focused_window, "look",
+                        lambda timeout=None: (desktop["class"], ("tray", desktop["class"])))
+    pasted(desktop, monkeypatch, lambda: desktop.update({"class": "firefox"}))
+    dictate(monkeypatch, SAID)
+    assert desktop["typed"] == [SAID + " "] and rs.state.last_message.edges is None
+
+
+def test_no_list_into_konsole_clicked_into_as_dolphins_panel_is_asked(desktop, monkeypatch,
+                                                                     keyboard):
+    """The panel question before a list's first paste takes a moment: a
+    click into Konsole meanwhile, and its "not the panel" is about Dolphin's
+    file view. No line of the list goes into the terminal, nor a Shift+Enter."""
+    desktop["class"], typing = "org.kde.dolphin", []
+    monkeypatch.setattr(focused_window, "look",
+                        lambda timeout=None: (desktop["class"], ("tray", desktop["class"])))
+
+    def panel(**_):
+        if typing:
+            desktop["class"] = "org.kde.konsole"
+        return False
+    monkeypatch.setattr(atspi_helper, "focused_is_terminal", panel)
+    pasted(desktop, monkeypatch, lambda: typing.append(True))
+    dictate(monkeypatch, SAID)
+    assert desktop["typed"] == [SAID + " "] and keyboard.typed_keys() == []
 
 
 def test_refused_in_the_window_it_was_made_for_the_words_are_fitted_to_the_cursor(

@@ -37,11 +37,11 @@ def unsay(message, before: str) -> None:
 
 
 def say_instead(text: str, message) -> None:
-    """*text* goes in instead of what *message*'s last remember_said put in
+    """*text* went in instead of what *message*'s last remember_said put in
     Recent Dictations: a layout typed as said (pipeline._deliver). Its
-    entry is replaced as an entry growing phrase by phrase is."""
+    entry is replaced, if it's still there (history.replace_entry)."""
     old, message.said = message.said, text.replace(LINE_BREAK, "\n")
-    history.add_entry(message.said, replaces=old)
+    history.replace_entry(old, message.said)
 
 
 def remember_shown(piece: str, chunked: bool, ok: bool, message) -> None:
