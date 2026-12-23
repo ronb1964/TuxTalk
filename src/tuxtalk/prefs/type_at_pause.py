@@ -11,7 +11,7 @@ import sounddevice as sd
 from tuxtalk.audio import mic_stream
 from tuxtalk.audio.chunk_meter import PauseTest, level_to_fraction
 from tuxtalk.i18n import tr
-from tuxtalk.sound.mic_test import MicReopen, SegmentedVUMeter
+from tuxtalk.sound.mic_test import MicReopen, SegmentedVUMeter, device_and_rate
 from tuxtalk.logger import setup_logger
 from tuxtalk.prefs.tab import Tab, dropdown, fold, setting, show_all_of, tip_label
 from tuxtalk.audio.voice_detector import Unavailable
@@ -264,8 +264,7 @@ class TypeAtPause(Tab):
         self.tap_test_btn.set_sensitive(True)
         stream = None
         try:
-            device_idx = self.win.get_selected_device_idx()
-            sample_rate = mic_stream.input_samplerate(device_idx, 16000)
+            device_idx, sample_rate = device_and_rate(self.win.get_selected_device_idx(), 16000)
             # Before the stream: the voice model loads here, off the audio thread.
             self._pause_test = test = PauseTest(sample_rate, self.tap_pause_spin.get_value())
             self._tap_redraw_pending = False

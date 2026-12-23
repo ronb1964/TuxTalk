@@ -7,14 +7,16 @@ unavailable" until TuxTalk was restarted. PipeWire's own device shares the
 microphone, so the recording goes through it instead.
 """
 import sys
+import threading
 import types
 
 import pytest
 import sounddevice as sd
 
+from stand_ins import Microphone
 from tuxtalk.service import recording
 from tuxtalk.service import recording_state as rs
-from tuxtalk.sound import mic_volume, microphones
+from tuxtalk.sound import mic_test, mic_volume, microphones
 
 WEBCAM, BUILT_IN, PIPEWIRE = 0, 1, 2
 DEVICES = [
@@ -132,3 +134,44 @@ def test_dictation_records_a_busy_default_microphone_through_pipewire(arch, monk
         rs.state.current.stream = None
     assert opened == [WEBCAM, PIPEWIRE]
     assert switched == []
+
+
+@pytest.fixture
+def busy_webcam(arch, monkeypatch):
+    """The webcam's card held by PipeWire for another program: opening it
+    raises "Device unavailable" at once, PipeWire's device opens at 48000 Hz."""
+    arch.hold()
+
+    def samplerate(device, preferred):
+        if device == WEBCAM:
+            raise sd.PortAudioError("Error querying device", sd._lib.paDeviceUnavailable)
+        return 48000
+    monkeypatch.setattr(mic_test.mic_stream, "input_samplerate", samplerate)
+
+
+def test_preferences_tests_a_busy_default_microphone_through_pipewire(busy_webcam):
+    """The mic test and Type at pause's test said "Device unavailable" where
+    dictation now records it."""
+    assert mic_test.device_and_rate(WEBCAM, 16000) == (PIPEWIRE, 48000)
+
+
+def test_preferences_still_says_a_microphone_nobody_can_share_is_unavailable(busy_webcam, arch):
+    arch.holder = "audacity"
+    arch.hold()
+    with pytest.raises(sd.PortAudioError):
+        mic_test.device_and_rate(WEBCAM, 16000)
+
+
+def test_the_microphone_test_records_the_busy_webcam_through_pipewire(busy_webcam, monkeypatch):
+    opened, shown = [], []
+    release = threading.Event()
+    release.set()
+    monkeypatch.setattr(mic_test.GLib, "idle_add", lambda fn, *args: None)
+    monkeypatch.setattr(mic_test.sd, "InputStream",
+                        lambda **settings: opened.append(settings) or Microphone([], release,
+                                                                              **settings))
+    test = mic_test.MicTest(lambda: WEBCAM, lambda title, text: shown.append(title))
+    test.start()
+    assert shown == []
+    assert opened[0]["device"] == PIPEWIRE and opened[0]["samplerate"] == 48000
+    test.stop()

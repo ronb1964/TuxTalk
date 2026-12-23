@@ -19,10 +19,28 @@ import sounddevice as sd  # noqa: E402
 from tuxtalk.audio import beeps, mic_stream, silence  # noqa: E402
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger  # noqa: E402
+from tuxtalk.sound import microphones
 
 logger = setup_logger(__name__)
 
 NOISY_ROOM_TIP = tr("⚠️ Your room is noisy: a headset, or the mic closer to your mouth, will help")
+
+
+def device_and_rate(device_idx, preferred):
+    """The device a test in Preferences records microphone *device_idx* by,
+    and its rate (mic_stream.input_samplerate): the microphone, or while
+    another program has it through PipeWire, PipeWire's shared device
+    (microphones.shared_route), as dictation does. On Arch a browser or a
+    call having the webcam's mic would make the test say it's unavailable."""
+    try:
+        return device_idx, mic_stream.input_samplerate(device_idx, preferred)
+    except sd.PortAudioError as e:
+        shared = microphones.shared_route(device_idx) if mic_stream.in_use(e) else None
+        if shared is None:
+            raise
+    logger.info(f"Microphone {device_idx} is in use by another program: testing it "
+                "through PipeWire, shared")
+    return shared, mic_stream.input_samplerate(shared, preferred)
 
 
 class SegmentedVUMeter(Gtk.DrawingArea):
@@ -253,8 +271,8 @@ class MicTest:
             return
         stream = None
         try:
-            device_idx = self._device()
-            take = _Take(mic_stream.input_samplerate(device_idx, 16000))
+            device_idx, rate = device_and_rate(self._device(), 16000)
+            take = _Take(rate)
 
             def audio_callback(indata, frames, time, status):
                 if take is self._take:
