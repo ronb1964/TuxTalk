@@ -143,10 +143,14 @@ class _Help:
     def write(self, sections):
         """Write the tabs, and what the search box searches, from *sections*
         (help_text.tabs()), on the tab shown; a search shown is run again.
-        The Commands tab shows the voice commands in the language set now."""
+        The Commands tab shows the voice commands in the language set now.
+        The keyboard in a page, which goes with it, comes back to the tabs."""
         self.written = _written(sections)
         self.entries = help_search.index(sections)
         self.found = {}
+        focus = self.search.window.get_focus()
+        held = focus is not None and focus is not self.notebook and focus.is_ancestor(
+            self.notebook)
         shown = self.notebook.get_current_page()
         while self.notebook.get_n_pages():
             self.notebook.remove_page(-1)
@@ -154,6 +158,8 @@ class _Help:
         self.notebook.show_all()     # GTK won't show a hidden page
         if shown >= 0:      # -1 when first written; GTK reads -1 as the last tab
             self.notebook.set_current_page(shown)
+        if held:
+            self.notebook.grab_focus()
         self.search.show_matches()
 
     def jump(self, entry):

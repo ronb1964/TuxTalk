@@ -192,6 +192,20 @@ def test_the_outline_stays_until_a_click_or_the_wheel(act):
         window.destroy()
 
 
+def test_the_keyboard_in_a_page_comes_back_to_the_tabs_when_help_follows_settings(
+        shown_help, monkeypatch):
+    """Tabbing through a card while Preferences saved a setting: the page
+    was built again and the keyboard was on nothing."""
+    notebook = _one(shown_help, Gtk.Notebook)
+    page = notebook.get_nth_page(notebook.get_current_page())
+    inside = next(w for w in widgets(page) if w.get_can_focus() and w.get_mapped())
+    inside.grab_focus()
+    monkeypatch.setattr(config, "load_config", lambda: config.Settings(command_language="de"))
+    help_dialog._follow_settings()
+    settle()
+    assert shown_help.get_focus() is notebook
+
+
 @pytest.fixture
 def shown_help(monkeypatch):
     """Help as it opens on the hidden test display, for real key presses."""
