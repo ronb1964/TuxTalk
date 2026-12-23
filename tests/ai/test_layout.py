@@ -97,6 +97,13 @@ def test_a_first_point_the_ai_missed_still_starts_its_list():
         "1. Thanks.\n2. The price works.\n3. Can you deliver Friday?")
 
 
+def test_a_last_point_the_ai_missed_still_ends_its_list():
+    """The smaller model labelled the first three and left out the fourth."""
+    said = "Agenda. First, budget. Second, schedule. Third, staffing. Fourth, questions."
+    assert typed(said, [SAME, ITEM, ITEM, ITEM, SAME]) == (
+        "Agenda:\n1. Budget.\n2. Schedule.\n3. Staffing.\n4. Questions.")
+
+
 def test_text_after_a_list_starts_a_new_paragraph():
     said = ("A few things need work. First, the tire is worn. Second, the brake lights are out. "
             "I can fix both by Friday.")

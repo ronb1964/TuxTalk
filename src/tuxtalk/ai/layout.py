@@ -299,21 +299,36 @@ def lay_out(pieces: list[str], labels: list[str]) -> str:
 
 def _lists_kept(pieces, labels) -> list[str]:
     """*labels* with each run of items that isn't a clear list (_clear_list)
-    made text, and each run's start found (_run_start)."""
+    made text, and each run's end and start found (_run_end, _run_start)."""
     labels = list(labels)
     i = 0
     while i < len(labels):
         if labels[i] != ITEM:
             i += 1
             continue
-        end = i
-        while end < len(labels) and labels[end] == ITEM:
-            end += 1
+        end = _run_end(pieces, labels, i)
         i = _run_start(pieces, labels, i, end)
         if not _clear_list(pieces[i:end], introduced=i > 0):
             labels[i:end] = [SAME] * (end - i)
         i = end
     return labels
+
+
+def _run_end(pieces, labels, i) -> int:
+    """Where the run of items from *i* ends, with *labels* set to match: a
+    part counted one more than the part before it goes on the run, as the
+    AI can leave out a short last point ("Fourth, questions.")."""
+    end = i
+    while end < len(labels) and (labels[end] == ITEM or _counted_next(pieces, end)):
+        labels[end] = ITEM
+        end += 1
+    return end
+
+
+def _counted_next(pieces, k) -> bool:
+    """Whether part *k* is counted one more than the part before it."""
+    before = _number_of(pieces[k - 1])
+    return before is not None and _number_of(pieces[k]) == before + 1
 
 
 def _run_start(pieces, labels, i, end) -> int:
