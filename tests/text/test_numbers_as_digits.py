@@ -414,6 +414,18 @@ def test_a_word_that_is_a_number_too_stays_one_before_a_price():
     ("Si me compran algo, pago cinco por ciento dos euros de comisión como mínimo.", "es"),
     ("Se comprano sul sito pago il cinque per cento due euro di commissione al minimo.", "it"),
     ("Quando compram pelo site, pago cinco por cento e dois reais de taxa fixa.", "pt"),
+    # Or the least it comes to, or costs, after the amount.
+    ("Sur chaque article que j’achète je paie cinq pour cent deux euros minimum.", "fr"),
+    ("Si me compran algo pago cinco por ciento dos euros como mínimo.", "es"),
+    ("Se comprano sul sito pago il cinque per cento due euro come minimo.", "it"),
+    ("Quando compram pelo site pago cinco por cento e dois reais no mínimo.", "pt"),
+    ("Si me compran algo pago cinco por ciento dos euros de gastos.", "es"),
+    ("Se comprano sul sito pago il cinque per cento due euro di spese.", "it"),
+    # "Without" of another word than the fee, before it.
+    ("Si je vends sans facture, commission de cinq pour cent deux euros.", "fr"),
+    ("Si vendo, sin duda, comisión del cinco por ciento dos euros.", "es"),
+    ("Se vendo senza fattura, commissione del cinque per cento due euro.", "it"),
+    ("Se vendo sem nota, comissão de cinco por cento e dois reais.", "pt"),
 ])
 def test_a_per_cent_and_a_fee_stay_a_per_cent_and_a_fee(text, lang, small_as_words):
     """A commission of five per cent plus two euros came out "5 pour 102

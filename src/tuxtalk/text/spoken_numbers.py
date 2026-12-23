@@ -469,21 +469,25 @@ _SALE_AND_FEE = {
            r"|r(?:e|ai[st]?|aient|as?|ons|ez|ont|ions|iez))?|ventes?|achats?|ach[eè]t\w*",
            r"pr[eé]l[eè]v\w*|commissions?|frais|r[eé]ductions?|remises?|tax\w*|tva|marges?"),
     "es": (r"vend\w*|ventas?|compr(?:[oaeéó][sn]?|ad[oa]s?|ar|aban?|aste|amos|aron|ando)",
-           r"cobr\w*|comisi[oó]n\w*|tarifas?|descuentos?|impuestos?|iva|recargos?|reten\w*"),
+           r"cobr\w*|comisi[oó]n\w*|tarifas?|descuentos?|impuestos?|iva|recargos?|reten\w*"
+           r"|gastos?"),
     "it": (r"vend\w*|compr(?:[oaiò]|at[oaie]|are|avo|ava|ai|iamo|ando|ano|er\w*)|acquist\w*",
-           r"tratten\w*|tratteng\w*|commission\w*|tariff\w*|scont\w*|tass\w*|iva"),
+           r"tratten\w*|tratteng\w*|commission\w*|tariff\w*|scont\w*|tass\w*|iva|spes[ae]"),
     "pt": (r"vend\w*|compr(?:[oa][sm]?|e[sm]?|ei|ou|ad[oa]s?|ar|avam?|amos|aram|ando)",
-           r"cobr\w*|comiss\w*|taxas?|descontos?|impostos?|tarifas?"),
+           r"cobr\w*|comiss\w*|taxas?|descontos?|impostos?|tarifas?|despesas?"),
 }
 _RE_SOLD_OR_CHARGED = {lang: re.compile(rf"\b(?:(?P<sale>{sale})|(?P<fee>{fee}))\b",
                                         re.IGNORECASE)
                        for lang, (sale, fee) in _SALE_AND_FEE.items()}
-# A fee named right after the amount: "deux euros de frais", "due euro di
-# commissione".
-_RE_FEE_AFTER = {lang: re.compile(rf" +(?:de|di|d['’]) *(?:{fee})\b", re.IGNORECASE)
+# A fee named right after the amount ("deux euros de frais", "due euro di
+# commissione"), or the least it comes to ("deux euros minimum", "dos euros
+# como mínimo", "dois reais no mínimo").
+_RE_FEE_AFTER = {lang: re.compile(rf" +(?:(?:de|di|d['’]) *(?:{fee})\b|(?:\w+ +)?m[ií]nim)",
+                                  re.IGNORECASE)
                  for lang, (_sale, fee) in _SALE_AND_FEE.items()}
-# A fee said to be none: "Sans frais, je vends ...".
-_WITHOUT = {"sans", "sin", "senza", "sem"}
+# A fee said to be none, the word right before it: "Sans frais, je vends ...",
+# not the invoice of "sans facture, commission de ...".
+_RE_WITHOUT = re.compile(r"\b(?:sans|sin|senza|sem) +$", re.IGNORECASE)
 _RE_NUMBER_WRITTEN = re.compile(r"[+−-]?\d+(?:[.,]\d+)?")
 _OPENING_MARKS = "([{«\"“‘'¿¡"
 
@@ -555,8 +559,7 @@ def _named(said: re.Match, price: re.Match, lang: str) -> tuple[bool, bool]:
     as a fee right after its *price* ("deux euros de frais", _RE_FEE_AFTER)."""
     sentence = re.split(r"[.!?]", said.string[:said.start()])[-1]
     named = {m.lastgroup for m in _RE_SOLD_OR_CHARGED[lang].finditer(sentence)
-             if m.lastgroup == "sale" or not _WITHOUT & set(sentence[:m.start()].casefold()
-                                                            .split()[-2:])}
+             if m.lastgroup == "sale" or not _RE_WITHOUT.search(sentence, 0, m.start())}
     if _RE_FEE_AFTER[lang].match(said.string, price.end()):
         named.add("fee")
     return "sale" in named, "fee" in named
