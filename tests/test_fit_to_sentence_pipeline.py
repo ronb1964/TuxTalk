@@ -170,6 +170,39 @@ def test_type_at_pause_let_go_mid_phrase_fits_the_last_phrases_end(desktop, monk
     assert desktop["typed"] == ["very", ". ", "Old"]
 
 
+def test_type_at_pause_phrases_fitted_mid_line_keep_the_space_between_them(desktop, monkeypatch):
+    """Punctuation from context off: the first phrase's end was fitted
+    before " dog" as a whole dictation's, its space gone, and the next ran
+    on: "The big veryold dog"."""
+    monkeypatch.setattr(live, "chunk_context_marks", False)
+    cursor_reads(monkeypatch, ("The big ", " dog"), ("The big very", " dog"))
+    dictate(monkeypatch, "Very.", chunk_role="middle")
+    dictate(monkeypatch, "Old.", chunk_role="last")
+    assert desktop["typed"] == ["very", " old"]
+
+
+def test_a_last_phrase_fitted_for_one_window_goes_as_said_into_another(desktop, monkeypatch):
+    """A click into another window as the last phrase's keys were readied:
+    it got "Old" without its period, fitted to the first window's text."""
+    desktop["class"] = "org.gnome.TextEditor"
+    window = [("tray", "{1}")]
+    monkeypatch.setattr(focused_window, "look",
+                        lambda timeout=None: (desktop["class"], window[0]))
+    cursor_reads(monkeypatch, ("the big ", " dog"), ("the big very", " dog"))
+    dictate(monkeypatch, "Very.", chunk_role="middle")
+    keyboard = output_backends.output_backend()
+    type_text = keyboard.type_text
+
+    def clicked_then_typed(text):
+        if text.strip(". ") == "Old":
+            window[0] = ("tray", "{2}")     # the click, as its keys were readied
+        return type_text(text)
+    keyboard.type_text = clicked_then_typed
+    monkeypatch.setattr(output_backends, "output_backend", lambda: keyboard)
+    dictate(monkeypatch, "Old.", chunk_role="last")
+    assert desktop["typed"][-1].startswith("Old.")
+
+
 def test_type_at_pause_never_reads_a_terminal_at_the_end(desktop, monkeypatch):
     """Not even with "Adapt to the app" off: a terminal's text is its prompt."""
     monkeypatch.setattr(live, "adapt_to_app", False)

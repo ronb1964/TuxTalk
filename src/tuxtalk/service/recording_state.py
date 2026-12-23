@@ -93,6 +93,10 @@ class Message:
     # read: where the dictation starts and ends, for correction_watch. Kept
     # in memory only.
     edges: tuple | None = field(default=None, repr=False)
+    # Its first phrase's end was fitted before the text after the cursor,
+    # though more may come, and the space after it went: the next phrase
+    # puts it back (pipeline._fit_to_cursor), or "very" "old" ran together.
+    space_fitted_off: bool = False
     # It was said into a password field, as a full check found (the looks,
     # live text's, the check before typing, in_password_field; never a
     # quick one): a field left before its words are typed still gets

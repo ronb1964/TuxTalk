@@ -387,7 +387,13 @@ def _fit_to_cursor(words: Words, around: tuple[str, str] | None, read_in, job: J
     as the AI worked, or as the terminal panel was asked about): that
     sentence isn't where they go. Where the dictation may be in a language
     that capitalises its nouns, only a first word that is seldom or never a
-    noun loses its capital (_fitting_rule)."""
+    noun loses its capital (_fitting_rule). A Type at pause phrase after
+    one has only its end fitted, and its start the space back that one's
+    fitting took (Message.space_fitted_off)."""
+    if _after_a_phrase(job) and job.message.space_fitted_off and words.text:
+        job.message.space_fitted_off = False
+        if not words.text[0].isspace() and words.text[0] not in ",.;:!?":
+            words = words._replace(text=" " + words.text)
     if around is None:
         return words
     if focused_window.same_window(read_in, focused_window.look()) is False:
@@ -395,14 +401,21 @@ def _fit_to_cursor(words: Words, around: tuple[str, str] | None, read_in, job: J
         job.message.edges = None
         return words
     if _after_a_phrase(job):
-        return words._replace(text=sentence_fit.fit_end(words.text, around[1]))
-    rule = _fitting_rule(around, job)
-    fitted = sentence_fit.fit(words.text, *around, rule)
+        def fit(text):
+            return sentence_fit.fit_end(text, around[1])
+    else:
+        rule = _fitting_rule(around, job)
+
+        def fit(text):
+            return sentence_fit.fit(text, *around, rule)
+    fitted = fit(words.text)
     as_said = words.as_said
     if as_said is not None:
-        as_said = as_said._replace(fitted=sentence_fit.fit(as_said.text, *around, rule))
+        as_said = as_said._replace(fitted=fit(as_said.text))
     elif fitted != words.text:
         as_said = AsSaid(words.text, fitted, read_in)   # for another window by the first key
+    if job.chunk_role == "middle":
+        job.message.space_fitted_off = words.text[-1:].isspace() and not fitted[-1:].isspace()
     return words._replace(text=fitted, as_said=as_said)
 
 
