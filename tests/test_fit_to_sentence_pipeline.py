@@ -206,6 +206,22 @@ def test_a_phrase_typed_as_said_after_all_is_owed_no_space(desktop, monkeypatch)
     assert not desktop["typed"][-1].startswith(" ")
 
 
+def test_the_space_owed_after_a_phrase_isnt_typed_in_another_window(desktop, monkeypatch):
+    """Punctuation from context off: "very" was fitted in one window, its
+    space taken; the user clicked into another before the next phrase,
+    which got that space in front: " Old" at the start of a line there."""
+    monkeypatch.setattr(live, "chunk_context_marks", False)
+    desktop["class"] = "org.gnome.TextEditor"
+    window = [("tray", "{1}")]
+    monkeypatch.setattr(focused_window, "look",
+                        lambda timeout=None: (desktop["class"], window[0]))
+    cursor_reads(monkeypatch, ("The big ", " dog"), ("", ""))
+    dictate(monkeypatch, "Very.", chunk_role="middle")
+    window[0] = ("tray", "{2}")
+    dictate(monkeypatch, "Old.", chunk_role="last")
+    assert desktop["typed"] == ["very", "Old. "]
+
+
 def test_a_correction_of_a_fitted_phrase_starts_where_its_backspaces_left_off(desktop,
                                                                                monkeypatch):
     """Punctuation from context off: "meet at three" was fitted mid-line,

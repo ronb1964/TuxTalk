@@ -390,11 +390,12 @@ def _fit_to_cursor(words: Words, around: tuple[str, str] | None, read_in, job: J
     noun loses its capital (_fitting_rule). A Type at pause phrase after
     one has only its end fitted, and its start the space back that one's
     fitting took (Message.space_fitted_off), but for a correction: its
-    backspaces took that phrase, and the space wasn't typed."""
+    backspaces took that phrase, and the space wasn't typed; nor in another
+    window than that phrase went to (_owed_here)."""
     if _after_a_phrase(job) and job.message.space_fitted_off and words.text:
         job.message.space_fitted_off = False
         if (not words.taken_back and not words.text[0].isspace()
-                and words.text[0] not in ",.;:!?"):
+                and words.text[0] not in ",.;:!?" and _owed_here(read_in, job)):
             words = words._replace(text=" " + words.text)
     if around is None:
         return words
@@ -419,6 +420,14 @@ def _fit_to_cursor(words: Words, around: tuple[str, str] | None, read_in, job: J
     if job.chunk_role == "middle":
         job.message.space_fitted_off = words.text[-1:].isspace() and not fitted[-1:].isspace()
     return words._replace(text=fitted, as_said=as_said)
+
+
+def _owed_here(read_in, job: Job) -> bool:
+    """Whether the window the cursor was read in (*read_in*, None where it
+    wasn't) may be the one the recording's words went to: the space owed
+    after its phrase there doesn't go in front of the next in another."""
+    to = job.message.to
+    return read_in is None or to is None or not focused_window.changed(to, read_in)
 
 
 def _fitting_rule(around: tuple[str, str], job: Job):
