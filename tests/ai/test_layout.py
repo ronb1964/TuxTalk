@@ -196,12 +196,17 @@ def test_three_long_parts_are_asked_about_for_a_paragraph():
     "Third step, completely missing.",
     "Stairs. First step: cracked. Second step: loose. Third step: missing.",
     "Inspection. First point: roof. Second point: doors. Third point: floor.",
+    "Damage report. First point, bent. Second point, blunt. Third point, missing.",
+    "Inspection. First thing, broken. Second thing, missing. Third thing, damaged.",
+    "Pins. First point, on the left, is bent. Second point, on the right, is fine. "
+    "Third point, below, is gone.",
+    "Stairs. Step one is cracked. Step two is loose. Step three is missing.",
+    "Lineup. Number one is Pat. Number two is Sue. Number three is Lee.",
     "Symptoms. First thing I noticed was pain. Second thing I noticed was swelling. "
     "Third thing she mentioned was nausea.",
-    # And a step to take may be either, with a comma or without.
+    # And a step to take may be either, without a comma or with a word alone.
     "Setup. First step install Python. Second step install pip. Third step test.",
     "Setup. First step open the terminal. Second step install the app. Third step test it.",
-    "Setup. First step, open the terminal. Second step, install the app. Third step, test it.",
     "Setup. First step, download. Second step, install. Third step, restart.",
     # One describes ("runner up"), and another's ordinal does ("Third place").
     "Awards. First runner up Alice. Second prize a watch. Third place Bob.",
@@ -213,6 +218,24 @@ def test_a_point_that_only_starts_like_a_counting_word_keeps_every_word(said):
     result = typed(said, [SAME, ITEM, ITEM, ITEM])
     assert result.count("- ") == 3
     assert _words(result) == _words(said)
+
+
+def test_a_point_described_after_its_counting_words_keeps_them_on_its_line():
+    said = "Damage report. First point, bent. Second point, blunt. Third point, missing."
+    assert typed(said, [SAME, ITEM, ITEM, ITEM]) == (
+        "Damage report:\n- First point, bent.\n- Second point, blunt.\n- Third point, missing.")
+
+
+@pytest.mark.parametrize("said, expected", [
+    ("Setup. First step, open the terminal. Second step, install the app. Third step, test "
+     "it.", "Setup:\n1. Open the terminal.\n2. Install the app.\n3. Test it."),
+    ("Repairs. First point, the hinge is loose. Second point, the latch sticks. Third point, "
+     "the seal leaks.", "Repairs:\n1. The hinge is loose.\n2. The latch sticks.\n"
+     "3. The seal leaks."),
+])
+def test_a_step_or_point_with_a_comma_counts_before_an_instruction(said, expected):
+    """Or before who or what the point is about: then it can't describe."""
+    assert typed(said, [SAME, ITEM, ITEM, ITEM]) == expected
 
 
 def test_a_counted_list_keeps_a_point_that_only_starts_like_a_counting_word():

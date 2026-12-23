@@ -77,7 +77,8 @@ _RE_ORDINAL_START = re.compile(rf"(?i)(?:and\s+)?(?:{_EN_ORDINAL}|{_DIGIT_ORDINA
 # Counting words that are only an ordinal, with nothing after it that says
 # it counts (a comma, "-ly", "of all"): "First call Pat" may count or
 # describe ("First trimester screening"). An ordinal with "step", "point"
-# or "thing" may describe too (_may_describe).
+# or "thing", and "step one" or "number one", may describe too
+# (_may_describe), unless an instruction follows, not a place (_PLACES).
 _ORDINAL_WORD = rf"(?i)(?:and\s+)?(?:{'|'.join(_EN_ORDINALS)}|{_DIGIT_ORDINAL})"
 _RE_BARE = re.compile(rf"{_ORDINAL_WORD}\s*")
 # What a point a bare ordinal counts may start with ("First I call Pat",
@@ -87,6 +88,9 @@ _LEADS = {"i", "we", "you", "they", "he", "she", "it", "the", "a", "an", "my", "
           "his", "her", "their", "this", "that", "these", "those", "some"}
 _OBJECTS = _LEADS - {"i", "we", "they", "he", "she"} | {"them", "him", "me", "us", "up", "out",
                                                        "off", "down", "back", "away"}
+_PLACES = {"on", "in", "at", "by", "near", "under", "over", "behind", "beside", "above",
+           "below", "inside", "outside", "along", "across", "around", "between", "next",
+           "from", "with", "without", "of", "to", "for"}
 _OTHER = "|".join(sorted(_VALUES, key=len, reverse=True))
 # A point's counting words where a part starts: "And third,", "Second thing",
 # "Number two", "Step 3", "One:", "Then". Group "valued" holds a word with a
@@ -95,7 +99,7 @@ _OPENER = re.compile(
     r"(?i)(?:and\s+)?(?:"
     rf"(?P<valued>(?:{_EN_ORDINAL}|{_DIGIT_ORDINAL})(?!\s+(?:{_ORDINAL_NOUNS})\b)"
     rf"(?:\s+(?:of\s+all|(?P<noun>thing|point|step)))?(?=[\s,.:;])"
-    rf"|(?:number|step)\s+(?:{_NUMBER})\b"
+    rf"|(?P<label>number|step)\s+(?:{_NUMBER})\b"
     # A number with its mark and a space after it: "1.5 liters" counts nothing.
     rf"|(?:{_NUMBER})(?=[,.:](?:\s|$))|(?:{_OTHER})(?=[,.:]))"
     rf"|(?P<next>{_EN_NEXT}))"
@@ -385,9 +389,9 @@ def _drops_safely(points, openers) -> bool:
     ("First call the inspector. Second call the plumber." may be calls).
     Else, or where another point's ordinal describes ("Third place Bob"), it
     may too ("First trimester screening"), and so may "step" and the like
-    after one (_may_describe): every word is kept, under bullets."""
+    (_may_describe): every word is kept, under bullets."""
     opened = [(point, opener) for point, opener in zip(points, openers, strict=True) if opener]
-    if any(_may_describe(opener) for _, opener in opened):
+    if any(_may_describe(point, opener) for point, opener in opened):
         return False
     bare = [_two_words(p[o.end():]) for p, o in opened if _RE_BARE.fullmatch(o.group(0))]
     starts = [words[0] for words in bare if words and words[0] not in _LEADS]
@@ -396,13 +400,20 @@ def _drops_safely(points, openers) -> bool:
             and not (bare and _one_describes(points, openers)))
 
 
-def _may_describe(opener) -> bool:
-    """Whether an ordinal with "step", "point" or "thing" (*opener*, an
-    _OPENER match) may describe as well as count: a step always, as it may
-    be a stair's, however it's said ("First step, badly cracked"); a point
-    or thing said without a comma ("First thing I noticed")."""
-    noun = opener.group("noun")
-    return bool(noun) and (noun.casefold() == "step" or not opener.group(0).rstrip().endswith(","))
+def _may_describe(point: str, opener) -> bool:
+    """Whether *opener*, the _OPENER match *point* starts with, may describe
+    as well as count: an ordinal with "step", "point" or "thing", or "step
+    one" ("First step is broken", "Step one is cracked", "First point,
+    bent"), unless a mark follows it and then an instruction, a verb and its
+    object or who it's about (_counts), not a place ("First point, on the
+    left, is damaged"); "number one" only without a mark ("Number one is
+    Pat"), as with one it counts whatever follows ("Number two, next week")."""
+    noun = (opener.group("noun") or opener.group("label") or "").casefold()
+    marked = opener.group(0).rstrip()[-1:] in ",.:;"
+    if noun in ("", "number"):
+        return noun == "number" and not marked
+    words = _two_words(point[opener.end():])
+    return not (marked and _counts(words) and words[0] not in _PLACES)
 
 
 def _one_describes(points, openers) -> bool:
