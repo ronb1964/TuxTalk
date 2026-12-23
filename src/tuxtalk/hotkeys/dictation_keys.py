@@ -90,18 +90,19 @@ def problem(name: str) -> str | None:
     if len(parts) == 1:
         return tr("{key} types, so it can't be a dictation key on its own. Hold Ctrl, Alt "
                   "or the Windows key with it (Alt+D), or pick a key that doesn't type.").format(
-            key=name)
+            key=shown_name(name))
     *mods, key = parts
     if any(mod not in MODIFIERS for mod in mods) or len(set(mods)) != len(mods):
-        return tr("{key} isn't a key combination TuxTalk knows.").format(key=name)
+        return tr("{key} isn't a key combination TuxTalk knows.").format(key=shown_name(name))
     if key not in _COMBO_KEYS:
-        return tr("{key}: a combination ends in a letter or an F-key.").format(key=name)
+        return tr("{key}: a combination ends in a letter or an F-key.").format(
+            key=shown_name(name))
     if not set(mods) & _UNLOCKING and key in SINGLE_KEYS:
         return tr("Shift alone doesn't make a combination. Hold Ctrl, Alt or the Windows key "
-                  "with {key}, or use {key} on its own.").format(key=key)
+                  "with {key}, or use {key} on its own.").format(key=shown_name(key))
     if not set(mods) & _UNLOCKING:
         return tr("{key} types, so it can't be a dictation key. Hold Ctrl, Alt or the "
-                  "Windows key with it.").format(key=name)
+                  "Windows key with it.").format(key=shown_name(name))
     return None
 
 
@@ -155,7 +156,7 @@ def refusal(name: str, other: str, voice_editing: bool, typing_mods=frozenset(),
         their_mods = canonical(shortcut).split("+")[:-1] if shortcut else []
         if same_last_key(name, shortcut) and set(their_mods) <= set(mods):
             return tr("{key} is your {what} shortcut, and it would answer first.").format(
-                key=canonical(shortcut), what=what)
+                key=shown_name(canonical(shortcut)), what=what)
     return types_here(name, typing_mods)
 
 
@@ -171,7 +172,7 @@ def warning(name: str, held_back: bool = True) -> str | None:
         return tr("On this desktop TuxTalk can't keep {key} from your apps, so the app you're "
                   "in gets it as well each time (Alt+D jumps to a browser's address bar). F8 "
                   "or Scroll Lock does much less there, at most a ~ in a terminal.").format(
-            key=canonical(name))
+            key=shown_name(canonical(name)))
     if mods == ["Alt"]:
         return tr("Many apps open a menu with Alt and a letter (Alt+F is often File). TuxTalk "
                   "takes this one over, and can't check which apps use it.")

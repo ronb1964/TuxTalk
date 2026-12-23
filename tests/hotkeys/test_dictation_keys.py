@@ -104,3 +104,14 @@ def test_german_windows_name_the_keys_as_german_keyboards_do():
     finally:
         i18n.use("en")
     assert dictation_keys.shown_name("Left Ctrl+Space") == "Left Ctrl+Space"
+
+
+def test_a_german_window_s_reasons_and_warnings_name_the_keys_in_german():
+    """Preferences said "Strg links" in its list and "Ctrl" in the reason a
+    key was refused, the warning for a combination and the key just pressed."""
+    i18n.use("de")
+    try:
+        assert "Strg+D" in dictation_keys.warning("Ctrl+D", held_back=False)
+        assert "Umschalt+F" in dictation_keys.problem("Shift+F")
+    finally:
+        i18n.use("en")

@@ -15,6 +15,7 @@ from tuxtalk.ui.message_box import show_message
 from .tab import Tab, fold, subheading
 from tuxtalk.ui.progress_window import run_with_progress
 from tuxtalk.hotkeys.uinput_helper import FIX_TYPING_LABEL
+from tuxtalk.hotkeys.dictation_keys import shown_name
 from tuxtalk.ui.style import WARNING_AMBER
 from tuxtalk.engines.whisper_vulkan import ENGINE_SIZE_TEXT
 
@@ -143,7 +144,7 @@ def _helper_state(refused_shortcuts):
                      "so other programs can still read your keyboard") + '</span>',
                 LEAVE_GROUP_LABEL, True, False)
     if refused_shortcuts:
-        bad = ", ".join(refused_shortcuts)
+        bad = ", ".join(map(shown_name, refused_shortcuts))
         return (f'<span color="{WARNING_AMBER}">⚠ '
                 + tr("{keys} won't work: with the hotkey helper a shortcut needs Ctrl, Alt or "
                      "the Windows key. Pick one from the list in Dictation → Show more "

@@ -7,6 +7,7 @@ import threading
 
 from tuxtalk import config as config_module
 from tuxtalk.desktop import detect as desktop_detect
+from tuxtalk.hotkeys.dictation_keys import shown_name
 from tuxtalk import languages
 from tuxtalk.config import load_custom_commands
 from tuxtalk.i18n import tr
@@ -165,7 +166,7 @@ def apply(cfg, start_ai=True):
     no_final_period = bool(cfg.no_final_period)
     press_enter_after = bool(cfg.press_enter_after)
     press_enter_delay = float(cfg.press_enter_delay)
-    hotkey_name = cfg.hotkey or tr("the hotkey")
+    hotkey_name = shown_name(cfg.hotkey) or tr("the hotkey")
     from tuxtalk.engines import language_limit
     auto_languages = language_limit.parse(cfg.auto_languages)
     if cfg.numbers_as_digits:

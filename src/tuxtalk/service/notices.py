@@ -18,6 +18,7 @@ from . import (
 )
 from tuxtalk.desktop import focused_window
 from tuxtalk.hotkeys import uinput_helper
+from tuxtalk.hotkeys.dictation_keys import shown_name
 from tuxtalk.commands import edit_notices
 from . import live_settings as live
 from tuxtalk.ui import notify as notify_module
@@ -78,7 +79,7 @@ def warn_no_keyboard(why: str):
 def warn_dictation_key_types(key: str, why: str):
     """Dictation key *key* (Alt+D) won't start dictation: a keyboard option
     makes its modifier type characters (*why*, dictation_keys.types_here)."""
-    notify_module.notify(tr("{key} won't start dictation").format(key=key),
+    notify_module.notify(tr("{key} won't start dictation").format(key=shown_name(key)),
                          why + " " + tr("Preferences, Dictation."))
 
 
@@ -142,7 +143,7 @@ def report_undelivered(outcome: str, beeps_on: bool):
             logger.info(f"Couldn't work out why typing failed: {e}")
     if live.paste_last_hotkey:
         message += " " + tr("Or press {key} to type it again where your cursor is.").format(
-            key=live.paste_last_hotkey)
+            key=shown_name(live.paste_last_hotkey))
     logger.warning(f"Dictation not delivered ({outcome}); told the user")
     beeps.beep(beeps_on, *CANCEL_BEEP)
     notify_module.notify(delivery_notices.TITLES[outcome], message)

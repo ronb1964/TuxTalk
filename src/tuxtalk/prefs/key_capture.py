@@ -141,7 +141,7 @@ def ask(parent, role: str, other: str, config) -> str | None:
         if name is None:
             return False                # a modifier so far, or the window's own key
         picked[:] = [dictation_keys.canonical(name)]
-        shown.set_text(picked[0])
+        shown.set_text(dictation_keys.shown_name(picked[0]))
         combo = "+" in picked[0]
         typing = about_combos()["typing"] if combo else frozenset()
         why = refusal_for(picked[0], other, config, typing)
@@ -155,7 +155,8 @@ def ask(parent, role: str, other: str, config) -> str | None:
         # descriptions, read with whichever has the focus (Use This Key is
         # greyed out after a refusal, so Cancel may be the one).
         for button in (use, cancel):
-            button.get_accessible().set_description(f"{picked[0]}. {said}".strip())
+            button.get_accessible().set_description(
+                f"{dictation_keys.shown_name(picked[0])}. {said}".strip())
         return True                     # the key is only being picked
     dialog.connect("key-press-event", on_key)
     dialog.show_all()

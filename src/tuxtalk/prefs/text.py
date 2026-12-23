@@ -9,6 +9,7 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
 
 from tuxtalk.desktop import a11y_switch
+from tuxtalk.hotkeys.dictation_keys import shown_name
 from tuxtalk import languages
 from tuxtalk.tray import startup_notices
 from tuxtalk.i18n import ntr, tr
@@ -520,7 +521,7 @@ class TextTab(Tab):
         the next row."""
         check = Gtk.CheckButton(label=tr("Send each dictation automatically (press Enter)"))
         check.set_active(bool(self.config.get("press_enter_after", False)))
-        key = self.config.get("hotkey") or tr("the hotkey")
+        key = shown_name(self.config.get("hotkey")) or tr("the hotkey")
         check.set_tooltip_text(tr(
             "After each dictation TuxTalk presses Enter for you, so a chat message is sent.\n"
             "Not in terminals, where it would run the words as a command (say “press\n"
