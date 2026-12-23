@@ -106,16 +106,13 @@ def transcribe_and_inject(frames, rec_sr, beeps_on, smart_quotes, notify_on,
     """The slow half of stopping, on the dictation worker: transcribe the
     captured audio and type the text. It touches no GTK (the indicator was
     already hidden in recording.finish_capture), so it can run off the
-    hotkey loop and the GTK loop both.
-
-    *chunk_role* is set for chunked dictation (audio/chunking.py): "middle" for a
-    chunk cut at a pause while recording goes on (no beep, no notice, silence
-    dropped quietly), "last" for the rest after the stop (the usual READY beep,
-    even when it holds no speech, since earlier chunks were typed).
-
-    *message* is the recording's (recording_state.Message), taken when its
-    work was queued, so a recording started meanwhile can't change where
-    this one's Enter may go."""
+    hotkey loop and the GTK loop both. *chunk_role* is set for chunked
+    dictation (audio/chunking.py): "middle" for a chunk cut at a pause while
+    recording goes on (no beep, no notice, silence dropped quietly), "last"
+    for the rest after the stop (the usual READY beep, even when it holds no
+    speech, since earlier chunks were typed). *message* is the recording's
+    (recording_state.Message), taken when its work was queued, so a
+    recording started meanwhile can't change where this one's Enter may go."""
     languages = _languages(language)
     job = Job(beeps_on, smart_quotes, notify_on, language, auto_space, auto_period,
               injection_mode, chunk_role, message, languages, _capitals(languages),

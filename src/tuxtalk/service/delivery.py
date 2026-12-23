@@ -214,17 +214,14 @@ def _note_where_it_went(before, outcome: str):
     """After words went in (*outcome* "ok" or "partial"), with the focus
     *before* them (a destination): the window that has them, for undo and
     "select that", and where an automatic Enter may go (send_countdown.landed;
-    None for part of the words).
-
-    The focus is checked once more because the report from before can be
-    out of date. On KDE, clicking the desktop reports plasmashell; wl-copy's
-    clipboard window then hands the focus back to the last real window, and
-    the text lands there, where "delete last sentence" must work. No
-    automatic Enter follows it there: a focus that moved while the words
-    went in can't be told from the user switching. From any other window, a
-    move means the user switched (another KWrite document): which window
-    has the words can't be told, so undo and "select that" count on none.
-    """
+    None for part of the words). Looked at again, as the report before can
+    be out of date: on KDE, a click on the desktop reports plasmashell, and
+    wl-copy's clipboard window hands the focus back to the last real window,
+    where the text lands and "delete last sentence" must work, though no
+    automatic Enter follows (a move as the words went in can't be told from
+    the user switching). From any other window, a move means the user
+    switched (another KWrite document): which window has the words can't be
+    told, so undo and "select that" count on none."""
     after = typed_in = focused_window.look()
     if focused_window.changed(before, after) and not is_desktop_shell(before.wm_class):
         logger.info("The focus moved to another window as the text went in: undo won't "
