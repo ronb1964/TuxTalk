@@ -30,8 +30,9 @@ each module's docstring what it is for.
   `secure_input.py`),
   modifier keys, the Compose key and the key test.
 - `indicator/`: the recording indicator and its styles.
-- `install/`: install, update and uninstall: autostart, launchers, the
-  AppImage's copies, Check for Updates, the move from TalkType's names.
+- `install/`: install, update and uninstall: autostart, launchers and the
+  Exec= lines they write (`exec_line.py`), the AppImage's copies, Check for
+  Updates, the move from TalkType's names.
 - `output/`: typing and pasting: the virtual keyboard
   (`virtual_keyboard.py`), the keys each layout needs (`keyboard_layout.py`),
   typing (`keyboard_output.py`), the clipboard, libei.
@@ -69,8 +70,8 @@ each module's docstring what it is for.
   its engines (`service_launcher.py`, `engine_launcher.py`,
   `engine_process.py`), D-Bus (`dbus_calls.py`, `dbus_names.py`), Your Words
   (`custom_words.py`, `vocabulary.py`) and small helpers (`download_utils.py`,
-  `install/exec_line.py`, `home_paths.py`, `kept_answers.py`, `pkexec_runner.py`,
-  `plain_words.py`, `single_instance.py`).
+  `home_paths.py`, `kept_answers.py`, `pkexec_runner.py`, `plain_words.py`,
+  `single_instance.py`).
 - **Files beside the code**, found through `package_files.py`: `fonts/` (the
   emoji font), `icons/`, `models/` (the voice detector), `words/` (word
   lists), `translations/` (Help's in `translations/help/`), `prefs_style.css`
