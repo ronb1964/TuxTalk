@@ -9,7 +9,10 @@ file manager), which has no action that opens it, and that won't take the
 focus itself (Qt, GTK 4):
 its list is given the focus and selects it, and the caller presses Enter,
 as from the keyboard. Tried in the VMs on Dolphin's Places and GNOME Files'
-folders. Nothing here moves the pointer. Where
+folders. Dolphin in Plasma 5 tells neither of those for its folders and
+files, but selects one whose name is typed while its grid has the
+keyboard: there the caller types it (_TYPED_TO). Nothing here moves the
+pointer. Where
 each one is, in the window's own coordinates, is read to put a number
 beside it, and for click_by_name to click an entry on the middle of its
 own row (_without_headings).
@@ -58,7 +61,14 @@ _STATE_EXPANDABLE = 9
 _STATE_EXPANDED = 10
 _STATE_FOCUSED = 12
 _STATE_SHOWING = 25
+_STATE_SELECTED = 23
 _DROPDOWN = 11
+_TABLE = 55
+# The apps whose Qt 5 grid of entries is pressed by typing an entry's name:
+# Dolphin in Plasma 5 gives its folders and files no Selection interface,
+# and screen coordinates for window ones, but selects one whose name is
+# typed. In another Qt 5 table a typed letter can start editing a cell.
+_TYPED_TO = {"dolphin"}
 _WINDOW_COORDS = 1          # AtspiCoordType: relative to the window
 # More than this many in one window is a web page or a long list: the first
 # ones are kept, in the order the app gives them.
@@ -72,7 +82,9 @@ class Target(NamedTuple):
     pressed by the focus and Enter) and its *box*, (x, y, width, height)
     in the window's coordinates, None when not told. *cut_above* is the
     height cut off the top of an entry's box as told, to leave its own row
-    (_without_headings)."""
+    (_without_headings). An entry with *typed_in* is selected by typing its
+    name while that widget, the one holding its grid, says it has the
+    keyboard (_TYPED_TO); its box is None, as the one told isn't where it is."""
 
     name: str
     kind: str
@@ -80,6 +92,7 @@ class Target(NamedTuple):
     action: int | None
     box: tuple | None
     cut_above: int = 0
+    typed_in: tuple | None = None
 
 
 def collect(asker, window, frame) -> list[Target]:
@@ -93,10 +106,10 @@ def collect(asker, window, frame) -> list[Target]:
         asker.call(window, _ACCESSIBLE, "GetRelationSet")
     except GLib.Error as e:
         logger.debug(f"Click targets: the window's relations weren't told ({e.message})")
-    targets, outside, lists = [], [], {}
+    targets, outside, lists, holders = [], [], {}, {}
     try:
-        for node in _candidates(asker, window):
-            target = _target(asker, node, lists)
+        for node in _candidates(asker, window, holders):
+            target = _target(asker, node, lists, holders)
             if target is None:
                 continue
             if target.kind == "entry" and _outside(target.box, frame):
@@ -181,10 +194,11 @@ def _holds_a_heading(box, row, entries) -> bool:
         for b in entries)
 
 
-def _candidates(asker, window):
+def _candidates(asker, window, holders: dict):
     """The nodes in *window* that say they're showing, of a target's role:
     found by the window's Collection interface in one call, or walked where
-    it has none (Qt 5), there of any role."""
+    it has none (Qt 5), there of any role, each one's holder put in
+    *holders*."""
     roles = [0, 0, 0, 0]          # a bit for each role, 32 to a number
     for role in (*_PRESSED, *_ENTRIES):
         roles[role // 32] |= 1 << role % 32
@@ -199,14 +213,15 @@ def _candidates(asker, window):
             raise
         logger.debug(f"Click targets: no Collection interface, walking the window "
                      f"({e.message})")
-        return _walk(asker, window)
+        return _walk(asker, window, holders)
 
 
-def _walk(asker, node, depth=0):
+def _walk(asker, node, holders: dict, depth=0):
     """_candidates by walking: everything showing, of any role (_target
-    asks each its role once), down to a depth no real window goes past. A
-    widget that doesn't answer, one closing meanwhile, is left out with
-    what's inside it."""
+    asks each its role once), down to a depth no real window goes past,
+    with the widget each was found in kept in *holders*: Dolphin in Plasma
+    5 tells its grid's as none. A widget that doesn't answer, one closing
+    meanwhile, is left out with what's inside it."""
     if depth > 40:
         return
     try:
@@ -221,14 +236,15 @@ def _walk(asker, node, depth=0):
             logger.debug(f"Click targets: a widget didn't answer ({e.message})")
             continue
         if showing:
+            holders[child] = node
             yield child
-            yield from _walk(asker, child, depth + 1)
+            yield from _walk(asker, child, holders, depth + 1)
 
 
-def _target(asker, node, lists: dict) -> Target | None:
+def _target(asker, node, lists: dict, holders: dict) -> Target | None:
     """The Target *node* is, or None when it can't be pressed or has no
     room on the screen (a menu's hidden items say they're showing too).
-    *lists* is _in_a_list's, kept for one look."""
+    *lists* and *holders* are _list_kind's, kept for one look."""
     try:
         role = asker.call(node, _ACCESSIBLE, "GetRole")[0]
         if role not in _PRESSED and role not in _ENTRIES:
@@ -239,8 +255,12 @@ def _target(asker, node, lists: dict) -> Target | None:
         name = asker.call(node, _PROPERTIES, "Get",
                           GLib.Variant("(ss)", (_ACCESSIBLE, "Name")))[0]
         if role in _ENTRIES:
-            return Target(name.strip(), "entry", node, None, box) if _in_a_list(
-                asker, node, lists) else None
+            how = _list_kind(asker, node, lists, holders)
+            if how is None:
+                return None
+            typed_in = None if how == "select" else how
+            return Target(name.strip(), "entry", node, None, None if typed_in else box,
+                          typed_in=typed_in)
         action = _press_action(asker, node, role)
         return None if action is None else Target(name.strip(), _PRESSED[role], node, action,
                                                   box)
@@ -249,16 +269,30 @@ def _target(asker, node, lists: dict) -> Target | None:
         return None
 
 
-def _in_a_list(asker, node, lists: dict) -> bool:
-    """Whether the entry *node* is in a list, tree or grid that selects its
-    entries, as _select needs: on a web page every list item and table cell
-    is an entry too, which filled the numbers and tied "click Price" with a
-    cell. *lists* has each parent's answer, so each is asked once."""
+def _list_kind(asker, node, lists: dict, holders: dict):
+    """How the entry *node* is pressed: "select" in a list, tree or grid that
+    selects its entries, as _select needs; in a grid of an app of
+    _TYPED_TO's that doesn't, by typing, while the widget holding the grid
+    (by *holders*), given here, has the keyboard; else None: on a web page
+    every list item and table cell is an entry too, which filled the
+    numbers and tied "click Price" with a cell. *lists* has each parent's
+    answer, so each is asked once."""
     parent = _parent(asker, node)
     if parent not in lists:
-        lists[parent] = (_SELECTION in asker.call(parent, _ACCESSIBLE, "GetInterfaces")[0]
-                         and not _closed_dropdown_options(asker, parent))
+        if _SELECTION in asker.call(parent, _ACCESSIBLE, "GetInterfaces")[0]:
+            lists[parent] = None if _closed_dropdown_options(asker, parent) else "select"
+        else:
+            holder = holders.get(parent)
+            lists[parent] = holder if holder and _typed_to(asker, parent) else None
     return lists[parent]
+
+
+def _typed_to(asker, entries) -> bool:
+    """Whether the list *entries*, which has no Selection interface, is the
+    Qt grid of an app of _TYPED_TO's."""
+    return (asker.call(entries, _ACCESSIBLE, "GetRole")[0] == _TABLE
+            and asker.toolkit(entries) == "Qt"
+            and asker.app_name(entries).casefold() in _TYPED_TO)
 
 
 def _closed_dropdown_options(asker, entries) -> bool:
@@ -337,6 +371,18 @@ def located(asker, target: Target) -> Target:
         row = height - target.cut_above
         box = (x, y + target.cut_above, width, row) if row == target.box[3] else None
     return target._replace(box=box)
+
+
+def grid_has_keyboard(asker, target: Target) -> bool:
+    """Whether the grid of *target*, an entry typed to, has the keyboard:
+    its holder says it's focused only then, while the entries of Qt's item
+    views say so whatever has it."""
+    return bool(asker.states(target.typed_in) & 1 << _STATE_FOCUSED)
+
+
+def selected(asker, target: Target) -> bool:
+    """Whether the entry *target* says it's selected."""
+    return bool(asker.states(target.node) & 1 << _STATE_SELECTED)
 
 
 def press(asker, target: Target) -> bool:

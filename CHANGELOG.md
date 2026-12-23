@@ -5,6 +5,11 @@ before 0.15.0, so older entries use that name.
 
 ## [Unreleased]
 
+- In Dolphin on Plasma 5, as on Kubuntu 24.04, "click" and a folder's or
+  file's name opens it: TuxTalk types the name, which selects it there,
+  and presses Enter. The folder view needs the keyboard for that; the side
+  panel still needs the mouse grid.
+
 - While the AI tidies or rewrites what you said (a self-correction, a tone
   word, an edit by voice), the recording indicator stays up as three dots
   taking turns, in a color of its own, so a pause no longer looks like

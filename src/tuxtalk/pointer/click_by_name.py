@@ -32,6 +32,8 @@ logger = setup_logger(__name__)
 LOOK_S = 2.0
 # How often the window with the focus is asked about while numbers show.
 FOCUS_CHECK_S = 0.5
+# How long an entry whose name was typed may take to say it's selected.
+SELECTED_WITHIN_S = 1.0
 
 
 def showing() -> bool:
@@ -196,6 +198,8 @@ def _press(target, window, where, box, beeps_on: bool, said: str) -> bool:
     press: the look, the pointer's checks and the bus can each take seconds."""
     if not _found_in_focus(window, where, beeps_on):
         return False
+    if target.typed_in:
+        return _type_to(target, where, beeps_on, said)
     clicked = _click_entry(target, where, box, beeps_on) if target.action is None else None
     if clicked is not None:
         if clicked:
@@ -223,6 +227,50 @@ def _press(target, window, where, box, beeps_on: bool, said: str) -> bool:
     logger.info(f"Clicked by name: a {target.kind}")
     beeps.beep(beeps_on, *beeps.READY_BEEP)
     return True
+
+
+def _type_to(target, where, beeps_on: bool, said: str) -> bool:
+    """Open the entry *target* of Dolphin's Plasma 5 grid (click_targets._TYPED_TO)
+    as from the keyboard: its name typed, which selects it, then Enter once
+    it says it's selected. Only while the grid has the keyboard: the name
+    would go into the location bar, Places or the terminal panel, and Enter
+    open or run what's there."""
+    if not window_actions.still_wanted("click by name", where, True, beeps_on):
+        return False
+    if not atspi_helper.on_bus(
+            "Click", LOOK_S, lambda asker: click_targets.grid_has_keyboard(asker, target)):
+        logger.info("Click by name not done: the folder view doesn't have the keyboard, or "
+                    "that couldn't be told")
+        say("not_clicked", beeps_on, name=said)
+        return False
+    delivery.forget_typed()
+    backend = output_backends.output_backend()
+    done = keyboard_output.send_only_into(where, lambda: backend.type_text(target.name))
+    if done is True and not _selected_soon(target):
+        logger.info("Click by name not done: typing its name didn't select it")
+        say("not_clicked", beeps_on, name=said)
+        return False
+    if done is True:
+        done = keyboard_output.send_only_into(
+            where, lambda: backend.press_keys([((), "ENTER")]))
+    if done is not True:
+        _not_done(done, beeps_on, said)
+        return False
+    logger.info("Clicked by name: an entry, by typing its name")
+    beeps.beep(beeps_on, *beeps.READY_BEEP)
+    return True
+
+
+def _selected_soon(target) -> bool:
+    """Whether *target* says it's selected within SELECTED_WITHIN_S."""
+    deadline = time.monotonic() + SELECTED_WITHIN_S
+    while True:
+        if atspi_helper.on_bus("Click", LOOK_S,
+                               lambda asker: click_targets.selected(asker, target)):
+            return True
+        if time.monotonic() > deadline:
+            return False
+        time.sleep(0.1)
 
 
 def _found_in_focus(window, where, beeps_on: bool) -> bool:

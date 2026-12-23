@@ -26,7 +26,8 @@ DOLPHIN = ("org.kde.dolphin", ("compositor", 8))
 # AtspiRole numbers, as click_targets reads them.
 BUTTON, LINK, TAB, CHECK_BOX, LIST_ITEM, TABLE_CELL, MENU = 43, 88, 37, 7, 32, 56, 33
 COMBO_BOX, LIST, APPLICATION = 11, 31, 75
-TREE_ITEM = 91
+TREE_ITEM, TABLE = 91, 55
+SELECTED = 1 << 23
 
 
 # --- which name is meant --------------------------------------------------------------------
@@ -147,7 +148,7 @@ class FakeWindow:
     def __init__(self, collection=True):
         self.nodes, self.calls, self.collection = {}, [], collection
         self.selection, self.focused, self.takes_focus = True, set(), True
-        self.toolkit_name = "GTK"
+        self.toolkit_name, self.name_of_app = "GTK", "kate"
         self.window = (":app", "/window")
         self.app = (":app", "/")
         self.nodes[self.app] = dict(role=APPLICATION, name="", actions=[], box=None,
@@ -218,6 +219,9 @@ class FakeWindow:
 
     def toolkit(self, node):
         return self.toolkit_name
+
+    def app_name(self, node):
+        return self.name_of_app
 
 
 def _collect(fake):
@@ -328,8 +332,8 @@ def test_targets_found_are_kept_when_headings_cant_be_looked_for(monkeypatch):
     found = click_targets._target
     calls = []
 
-    def found_then_gone(asker, node, lists):
-        target = found(asker, node, lists)
+    def found_then_gone(asker, node, lists, holders):
+        target = found(asker, node, lists, holders)
         calls.append(node)
         if len(calls) == 3:     # Home closes before it's asked about its heading
             fake.nodes[home]["closed"] = True
@@ -400,6 +404,38 @@ def test_a_web_pages_list_items_and_table_cells_arent_numbered():
     assert _found(fake) == [("Price", "button", 0)]
     asked = [node for node, method, _ in fake.calls if method == "GetInterfaces"]
     assert asked == [fake.window]          # each list asked once
+
+
+def _dolphin_in_plasma_5(fake):
+    """*fake* as Dolphin in Plasma 5 (Qt 5): no Selection or Collection
+    interface, boxes in screen coordinates, and its grid telling no
+    parent; the grid's path. It's in the window, which stands for the
+    widget holding it."""
+    fake.selection, fake.collection = False, False
+    fake.toolkit_name, fake.name_of_app = "Qt", "dolphin"
+    fake.add(LIST_ITEM, "Home", ["Toggle"], box=(2, -169, 516, 394))     # Places
+    grid = fake.add(TABLE, "", box=(523, 172, 497, 455))
+    fake.nodes[grid]["parent"] = fake.app
+    return grid
+
+
+def test_dolphins_folders_in_plasma_5_are_typed_to():
+    """It tells neither which folder is selected nor where it is, but a
+    folder whose name is typed is selected."""
+    fake = FakeWindow()
+    grid = _dolphin_in_plasma_5(fake)
+    fake.add(TABLE_CELL, "Recipes", box=(553, 373, 125, 88), parent=grid)
+    assert ([(t.name, t.typed_in, t.box) for t in _collect(fake)]
+            == [("Recipes", fake.window, None)])
+
+
+def test_another_qt_5_apps_table_cells_arent_typed_to():
+    """A letter typed in a spreadsheet's table starts editing a cell."""
+    fake = FakeWindow()
+    grid = _dolphin_in_plasma_5(fake)
+    fake.name_of_app = "calligrasheets"
+    fake.add(TABLE_CELL, "Total", parent=grid)
+    assert _found(fake) == []
 
 
 def test_what_cant_be_pressed_or_has_no_room_is_left_out():
@@ -518,6 +554,12 @@ def window(monkeypatch):
         def press_keys(self, chords, **k):
             seen["keys"].append(chords)
             return True
+
+        def type_text(self, text):
+            seen["keys"].append(text)
+            fake.on_typed(text)
+            return True
+    fake.on_typed = lambda text: None
     monkeypatch.setattr(output_backends, "output_backend", lambda: Keys())
     monkeypatch.setattr(keyboard_output, "send_only_into", lambda where, send: send())
     fake.seen = seen
@@ -684,6 +726,45 @@ def test_enter_goes_to_a_selected_folder_only_where_its_list_has_the_keyboard(
     assert click_by_name.act(ClickRequest(name="documents"), beeps_on=True) is has_the_keyboard
     assert window.seen["keys"] == ([[((), "ENTER")]] if has_the_keyboard else [])
     assert window.seen["said"] == ([] if has_the_keyboard else ["not_clicked"])
+
+
+def _recipes_in_dolphin_in_plasma_5(window, monkeypatch, selects=True):
+    """Recipes in its grid, which has the keyboard; selected once its name
+    is typed where *selects*. Its path."""
+    monkeypatch.setattr(click_by_name, "SELECTED_WITHIN_S", 0)
+    recipes = window.add(TABLE_CELL, "Recipes", parent=_dolphin_in_plasma_5(window))
+    window.focused.add(window.window)
+    if selects:
+        window.on_typed = lambda text: window.nodes[recipes].update(states=SELECTED)
+    return recipes
+
+
+def test_in_dolphin_in_plasma_5_a_folder_is_typed_to_then_opened(window, monkeypatch):
+    _recipes_in_dolphin_in_plasma_5(window, monkeypatch)
+    assert click_by_name.act(ClickRequest(name="recipes"), beeps_on=True) is True
+    assert window.seen["keys"] == ["Recipes", [((), "ENTER")]]
+    assert _pressed(window) == [] and window.seen["said"] == []
+
+
+def test_a_typed_name_that_selected_nothing_opens_nothing(window, monkeypatch):
+    """A name the grid's type-ahead didn't find: Enter would open the
+    folder selected before."""
+    _recipes_in_dolphin_in_plasma_5(window, monkeypatch, selects=False)
+    assert click_by_name.act(ClickRequest(name="recipes"), beeps_on=True) is False
+    assert window.seen["keys"] == ["Recipes"] and window.seen["said"] == ["not_clicked"]
+
+
+def test_no_name_is_typed_while_another_part_of_the_window_has_the_keyboard(window,
+                                                                              monkeypatch):
+    """The location bar, Places or the terminal panel: the name would go
+    there, and Enter open or run it. Recipes saying it's focused and
+    selected tells nothing: Qt's entries say so whatever has the keyboard."""
+    recipes = _recipes_in_dolphin_in_plasma_5(window, monkeypatch)
+    window.focused.discard(window.window)
+    window.focused.add(recipes)
+    window.nodes[recipes]["states"] = SELECTED
+    assert click_by_name.act(ClickRequest(name="recipes"), beeps_on=True) is False
+    assert window.seen["keys"] == [] and window.seen["said"] == ["not_clicked"]
 
 
 def test_two_things_with_the_name_are_numbered_and_one_is_picked(window, monkeypatch):

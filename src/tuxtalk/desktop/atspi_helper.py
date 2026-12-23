@@ -330,6 +330,11 @@ class Asker:
         """The toolkit of the app *node* is in, as _toolkit tells it."""
         return _toolkit(self._bus, node[0], self._deadline)
 
+    def app_name(self, node) -> str:
+        """The name of the app *node* is in ("dolphin")."""
+        return _call(self._bus, (node[0], _ROOT), "org.freedesktop.DBus.Properties", "Get",
+                     GLib.Variant("(ss)", (_ACCESSIBLE, "Name")), self._deadline)[0]
+
     def focused_window(self, focused_app):
         """The window of the app with the focus by *focused_app*(), or None
         (_focused_app_window)."""
