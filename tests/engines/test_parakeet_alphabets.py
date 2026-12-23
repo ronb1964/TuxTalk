@@ -159,6 +159,7 @@ RUSSIAN = "Сегодня хорошая погода, и мы пойдем гу
 
 @pytest.mark.parametrize("held_text, seconds", [
     ("12, 10, 70,.", 14.0), ("On, so Wi-Fi.", 5.0), ("", 3.0),
+    ("12.", 0.9), ("12.", 1.0),                     # a second or less: no letters is few
 ])
 def test_russian_held_to_a_few_stray_letters_is_written_in_its_own(held_text, seconds):
     assert pa.held_or_own({"CYRILLIC", "GREEK"}, held_text, seconds, lambda: RUSSIAN) == (
@@ -167,12 +168,18 @@ def test_russian_held_to_a_few_stray_letters_is_written_in_its_own(held_text, se
 
 @pytest.mark.parametrize("held_text, seconds, unheld", [
     ("www", 3.0, "Дабдаб"),                                         # sounded out, no Russian word
-    ("Hello there, how are you doing today?", 3.0, RUSSIAN),         # English at its own pace
-    ("Okay.", 1.3, "Окей."),                                         # a word and its silence
+    ("Okay.", 2.0, "Окей."),                                         # a word and its silence
+    ("No.", 2.0, "Но."),                                             # a short word alone
     ("3 30.", 1.6, "3 30."),                                         # no letters of theirs
+    ("12.", 0.9, "12."),                                             # digits said alone
+    # The letters Greek's, the word Russian's: neither reads as its language.
+    ("Me.", 3.0, "И αβγδεζηθικλμνξοπρστυ"),
 ])
 def test_english_held_back_keeps_its_latin_letters(held_text, seconds, unheld):
-    assert pa.held_or_own({"CYRILLIC"}, held_text, seconds, lambda: unheld) == (held_text, False)
+    asked = []
+    assert pa.held_or_own({"CYRILLIC", "GREEK"}, held_text, seconds,
+                          lambda: asked.append(1) or unheld) == (held_text, False)
+    assert asked, "never run again: the case tests nothing"
 
 
 def test_english_at_its_own_pace_isnt_transcribed_twice():

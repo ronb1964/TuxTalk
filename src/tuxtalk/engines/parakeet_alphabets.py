@@ -48,6 +48,8 @@ FEW_LETTERS_PER_S = 6.0
 # The commonest words of the languages each held-back alphabet writes
 # (Russian, Ukrainian and Bulgarian; Greek): one is in every one of those
 # 356 recordings, and none in English sounded out in Cyrillic ("Дабдаблюдот").
+# A word of one or two letters counts only among three words or more:
+# English "No." can come out as "Но.", while the shortest of those 356 has seven.
 _CYRILLIC_WORDS = """
     и в с к у о а я не на что он как это по но они мы из за от так же все она бы вы да
     нет ты был было была были его ее её для то только или когда уже если там тут где кто
@@ -82,20 +84,30 @@ def alphabet_of(char):
 
 def held_or_own(alphabets, held_text, seconds, own_letters) -> tuple[str, bool]:
     """What *seconds* of speech said, from *held_text*, written with
-    *alphabets* held back, and when that is empty or has few letters
+    *alphabets* held back, and when that has no letters or few of them
     (FEW_LETTERS_PER_S) the text *own_letters*() writes with nothing held:
     that one when the held text is empty or it reads as speech in one of
-    *alphabets*' languages (most of its letters theirs, one of their
-    COMMON_WORDS among its words). Whether it was the second, too."""
-    if held_text and sum(c.isalpha() for c in held_text) >= FEW_LETTERS_PER_S * (seconds - 1):
+    *alphabets*' languages (_reads_as). Whether it was the second, too.
+    Held text with no letters at all ("12.") is run again however short."""
+    letters = sum(c.isalpha() for c in held_text)
+    if letters and letters >= FEW_LETTERS_PER_S * (seconds - 1):
         return held_text, False
     text = own_letters()
-    letters = [c for c in text if c.isalpha()]
-    theirs = sum(alphabet_of(c) in alphabets for c in letters)
-    words = set(re.findall(r"\w+", text.lower()))
-    own = not held_text or (bool(letters) and theirs * 5 >= len(letters) * 4
-                            and any(words & COMMON_WORDS[name] for name in alphabets))
+    own = not held_text or any(_reads_as(text, name) for name in alphabets)
     return (text, True) if own else (held_text, False)
+
+
+def _reads_as(text, alphabet) -> bool:
+    """Whether *text* reads as speech in a language *alphabet* writes: most
+    of its letters that alphabet's, and one of its COMMON_WORDS among its
+    words (a short one only among three words or more)."""
+    letters = [c for c in text if c.isalpha()]
+    theirs = sum(alphabet_of(c) == alphabet for c in letters)
+    if not letters or theirs * 5 < len(letters) * 4:
+        return False
+    words = re.findall(r"\w+", text.lower())
+    return any(len(word) > 2 or len(words) >= 3
+               for word in words if word in COMMON_WORDS[alphabet])
 
 
 def blocked_pieces(vocab, alphabets) -> np.ndarray:

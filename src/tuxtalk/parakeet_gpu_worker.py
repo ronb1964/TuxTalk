@@ -139,8 +139,10 @@ def transcribe_held(run, hold, held, alphabets, raw):
     """*run*(*raw*)'s text with the pieces *held* of *alphabets* held back
     (set by *hold*). Speech in another alphabet (Russian from someone set up
     for English) comes out held as a few stray letters or nothing, so then
-    it is run again without (parakeet_alphabets.held_or_own), as
-    parakeet_engine.ParakeetModel does, and *held* put back afterwards."""
+    it is run again without (parakeet_alphabets.held_or_own), and *held*
+    put back afterwards. Unlike parakeet_engine.ParakeetModel, which runs it
+    again only once a held piece was the decoder's pick, the engine can't
+    tell, so any text with few letters is: a short recording's second run."""
     text = run(raw)
     if not held:
         return text
