@@ -17,6 +17,7 @@ and starts the recording once the service says it's ready (NotifyServiceReady).
 """
 
 import argparse
+import contextlib
 import time
 
 from tuxtalk.dbus_names import DBUS_INTERFACE, DBUS_NAME, DBUS_PATH
@@ -118,28 +119,17 @@ def open_in_running(name, tray_starting=lambda: False, bus=None,
     None when no TuxTalk runs. Uses its own D-Bus connection (_session_bus).
     """
     import dbus
-    own = bus is None
-    if own:
-        bus = _session_bus()
-    try:
-        deadline = clock() + TRAY_START_WAIT_S
-        while not bus.name_has_owner(DBUS_NAME):
-            if not tray_starting():
-                return None
-            if clock() >= deadline:
-                return False
-            sleep(0.2)
-        obj = bus.get_object(DBUS_NAME, DBUS_PATH, introspect=False)
+    with _connected(bus) as bus:
+        tray = _running_tray(bus, tray_starting, sleep, clock)
+        if tray is None or tray is False:
+            return tray
         try:
-            result = getattr(obj, OPEN_METHODS[name])(dbus_interface=DBUS_INTERFACE)
+            result = getattr(tray, OPEN_METHODS[name])(dbus_interface=DBUS_INTERFACE)
         except dbus.DBusException as e:
             if e.get_dbus_name() == "org.freedesktop.DBus.Error.UnknownMethod":
                 return False
             raise
         return result is None or bool(result)    # only ShowMenu answers
-    finally:
-        if own:
-            bus.close()
 
 
 def act_now(action, recording):
@@ -193,38 +183,52 @@ def _session_bus():
     return dbus.SessionBus(private=True)
 
 
+@contextlib.contextmanager
+def _connected(bus):
+    """*bus*, or a connection of this call's own (_session_bus), closed after."""
+    if bus is not None:
+        yield bus
+        return
+    own = _session_bus()
+    try:
+        yield own
+    finally:
+        own.close()
+
+
+def _running_tray(bus, tray_starting, sleep, clock):
+    """The running TuxTalk's object on *bus*: None when none runs, False
+    when one still starts after TRAY_START_WAIT_S. A tray that holds its
+    lock but hasn't taken the D-Bus name yet (*tray_starting*) is waited
+    for, so a shortcut pressed during login doesn't start a second one."""
+    deadline = clock() + TRAY_START_WAIT_S
+    while not bus.name_has_owner(DBUS_NAME):
+        if not tray_starting():
+            return None
+        if clock() >= deadline:
+            return False
+        sleep(0.2)
+    return bus.get_object(DBUS_NAME, DBUS_PATH, introspect=False)
+
+
 def ask_running(action, tray_starting=lambda: False, bus=None,
                 sleep=time.sleep, clock=time.monotonic):
-    """Send *action* to the running TuxTalk; its status, or None if none runs.
-
-    A tray that holds its lock but hasn't taken the D-Bus name yet is waited
-    for, so a shortcut pressed during login doesn't start a second one.
-    """
+    """Send *action* to the running TuxTalk; its status, "starting" for one
+    still starting (_running_tray), or None if none runs."""
     import dbus
-    own = bus is None
-    if own:
-        bus = _session_bus()
-    try:
-        deadline = clock() + TRAY_START_WAIT_S
-        while not bus.name_has_owner(DBUS_NAME):
-            if not tray_starting():
-                return None
-            if clock() >= deadline:
-                return "starting"
-            sleep(0.2)
-        obj = bus.get_object(DBUS_NAME, DBUS_PATH, introspect=False)
+    with _connected(bus) as bus:
+        tray = _running_tray(bus, tray_starting, sleep, clock)
+        if tray is None or tray is False:
+            return None if tray is None else "starting"
         try:
-            return str(obj.ControlDictation(action, dbus_interface=DBUS_INTERFACE))
+            return str(tray.ControlDictation(action, dbus_interface=DBUS_INTERFACE))
         except dbus.DBusException as e:
             if e.get_dbus_name() != "org.freedesktop.DBus.Error.UnknownMethod":
                 raise
         # A TuxTalk from before this command: what its menus use.
         old = {"toggle": "ToggleRecording", "start": "StartRecording", "stop": "StopRecording"}
-        getattr(obj, old[action])(dbus_interface=DBUS_INTERFACE)
+        getattr(tray, old[action])(dbus_interface=DBUS_INTERFACE)
         return "old"
-    finally:
-        if own:
-            bus.close()
 
 
 def own_command():
