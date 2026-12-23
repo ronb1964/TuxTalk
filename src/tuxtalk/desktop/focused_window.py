@@ -42,7 +42,8 @@ from typing import NamedTuple
 from tuxtalk.desktop import compositor_focus
 from tuxtalk.dbus_names import DBUS_INTERFACE, DBUS_NAME, DBUS_PATH
 from tuxtalk.logger import setup_logger
-from tuxtalk.desktop.window_classes import has_terminal_panel, is_terminal_class, may_run_a_line
+from tuxtalk.desktop.window_classes import (has_terminal_panel, is_spreadsheet, is_terminal_class,
+                                            may_run_a_line)
 
 logger = setup_logger(__name__)
 
@@ -118,12 +119,12 @@ def look(timeout: float = TRAY_TIMEOUT_S):
     if is_own_window_class(asked_class):
         return None, ("own", asked)
     if (wm_class and asked is not None and app_name(asked_class) != app_name(wm_class)
-            and _line_risk(asked_class) >= max(_line_risk(wm_class), 1)):
+            and _break_risk(asked_class) >= max(_break_risk(wm_class), 1)):
         # A class alone from the tray (an older GNOME extension) may be a
         # window behind. Where the compositor names by its id another app
-        # a line break may run something in, and no safer one than the
-        # tray's (a terminal over Kate or VS Code, those over a browser),
-        # its class goes with its id.
+        # a line break may do harm in, and no safer one than the tray's (a
+        # terminal over Kate or VS Code, those or a spreadsheet over a
+        # browser), its class goes with its id.
         return asked_class, asked
     wm_class = next((c for c in (wm_class, asked_class)
                      if c and not is_clipboard_tool_class(c)), None)
@@ -143,10 +144,14 @@ def quick_look():
     return now, slow or time.monotonic() - started > _STALE_AFTER_S
 
 
-def _line_risk(wm_class) -> int:
-    """What a line break may run in a window of *wm_class*: 2 in a terminal,
-    1 in an app with one of its own (Kate, Dolphin, VS Code), else 0."""
-    return 2 if is_terminal_class(wm_class) else 1 if may_run_a_line(wm_class) else 0
+def _break_risk(wm_class) -> int:
+    """The harm a line break may do in a window of *wm_class*: 2 in a
+    terminal, which runs the line; 1 in an app with a terminal of its own
+    (Kate, Dolphin, VS Code), or a spreadsheet, where it ends the cell and
+    the next line goes over another; else 0."""
+    if is_terminal_class(wm_class):
+        return 2
+    return 1 if may_run_a_line(wm_class) or is_spreadsheet(wm_class) else 0
 
 
 def window_class():

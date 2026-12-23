@@ -230,13 +230,14 @@ def test_a_terminal_the_compositor_names_goes_by_its_own_class(monkeypatch, app)
     ("org.kde.dolphin", "code", "code"),
     ("org.kde.konsole", "firefox", "org.kde.konsole"),
     ("org.kde.konsole", "org.kde.kate", "org.kde.konsole"),
+    ("firefox", "libreoffice-calc", "libreoffice-calc"),
 ], ids=["Code then Konsole", "Dolphin then Konsole", "Dolphin then Code",
-        "Konsole then a browser", "Konsole then Kate"])
-def test_of_two_apps_a_line_may_run_in_the_riskier_has_the_say(monkeypatch, tray, compositor,
-                                                              wins):
+        "Konsole then a browser", "Konsole then Kate", "a browser then Calc"])
+def test_of_two_apps_a_line_break_may_harm_the_riskier_has_the_say(monkeypatch, tray,
+                                                                 compositor, wins):
     """The tray's id-less class and the compositor's both name apps a line
-    break may run something in: VS Code's rules went into Konsole, and a
-    list's line breaks with them."""
+    break may do harm in: VS Code's rules went into Konsole, and a list's
+    line breaks with them; a browser's into Calc, where each ends a cell."""
     monkeypatch.setattr(focused_window, "reported", lambda timeout=None: (tray, "", ""))
     monkeypatch.setattr(compositor_focus, "focused_window", lambda: (compositor, 202))
     assert focused_window.look()[0] == wins
