@@ -173,6 +173,7 @@ code, kbd, pre { font-family: var(--f-mono); }
 .hero h1 { font-size: var(--step-4); font-weight: 850; font-stretch: 118%; letter-spacing: -0.03em; line-height: 0.98; }
 .hero h1 .quiet { display: block; font-weight: 500; font-stretch: 100%; letter-spacing: -0.02em; font-size: 0.62em; line-height: 1.12; margin-top: 0.35em; color: var(--sky-ink-2); }
 .hero .lede { margin-top: 22px; font-size: var(--step-1); line-height: 1.5; max-width: 34ch; color: var(--sky-ink); }
+.hero .also { margin-top: 12px; max-width: 46ch; color: var(--sky-ink-2); }
 .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
 .btn {
   display: inline-flex; align-items: center; gap: 10px;
