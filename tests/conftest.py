@@ -1206,7 +1206,7 @@ def chat(monkeypatch, keyboard):
     monkeypatch.setattr(live, "press_enter_after", True)
     monkeypatch.setattr(live, "usage_stats", False)
     monkeypatch.setattr(rs.state.current.message, "held_mark", None)
-    monkeypatch.setattr(history, "add_entry", lambda text, replaces=None: None)
+    monkeypatch.setattr(history, "add_entry", lambda text, since=None: False)
     monkeypatch.setattr(send_countdown, "show_notice", notices.append)
     return focus, heard, typed, notices
 

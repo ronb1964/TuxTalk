@@ -20,14 +20,27 @@ def remember_said(text: str, chunked: bool, message, takes_back: str = "") -> st
     four"). Returns the entry as it was before, for unsay."""
     text = text.replace(LINE_BREAK, "\n")
     old = message.said if chunked else ""
-    if not chunked:
-        message.listed_as = None
+    if not old:
+        _begin_entry(message)
     base = old[:len(old) - len(takes_back)] if takes_back and old.endswith(takes_back) else old
     message.said = base + text
-    if not _keep(message):
+    if not _keep_unless_cleared(message):
         message.said, old = text, ""
-        _keep(message)
+        _begin_entry(message)
+        _keep_unless_cleared(message)
     return old
+
+
+def remember_boundary(tail: str, message) -> None:
+    """*tail*, the mark or space typed between two of *message*'s phrases
+    (type_at_pause), on the end of its recording's entry; nowhere where
+    that's gone with a Clear History, and the next phrase starts an entry
+    of its own: a "." is no dictation."""
+    if not message.said:
+        return
+    message.said += tail.replace(LINE_BREAK, "\n")
+    if not _keep_unless_cleared(message):
+        message.said = ""
 
 
 def unsay(message, before: str) -> None:
@@ -43,21 +56,28 @@ def unsay(message, before: str) -> None:
 def say_instead(text: str, message) -> None:
     """*text* was typed, or tried, instead of what *message*'s last
     remember_said put in Recent Dictations: a layout's words as said
-    (pipeline._deliver). They take its entry's place (_keep)."""
+    (pipeline._deliver). They take its entry's place (_keep_unless_cleared)."""
     message.said = text.replace(LINE_BREAK, "\n")
-    _keep(message)
+    _keep_unless_cleared(message)
 
 
-def _keep(message) -> bool:
+def _begin_entry(message) -> None:
+    """*message*'s words start an entry of their own, from a list as last
+    cleared now (history.cleared_at)."""
+    message.listed_as, message.clear_seen = None, history.cleared_at()
+
+
+def _keep_unless_cleared(message) -> bool:
     """Make *message*'s Recent Dictations entry what it said (Message.said):
-    in place of the one saved for it (Message.listed_as), or added where none
-    was saved. False where the saved one is gone, so a Clear History since
-    stays cleared, and nothing is added."""
+    in place of the one saved for it (Message.listed_as), or added where
+    none was saved, as long as Recent Dictations wasn't cleared since its
+    entry began. False where it was, so the cleared words stay out and
+    nothing is added; True otherwise, saved or not (a full runtime folder:
+    the next phrase tries again)."""
     if message.listed_as is None:
-        if history.add_entry(message.said):
-            message.listed_as = message.said
-        return True
-    done = history.replace_entry(message.listed_as, message.said)
+        done = history.add_entry(message.said, since=message.clear_seen)
+    else:
+        done = history.replace_entry(message.listed_as, message.said)
     if done is None:
         message.listed_as = None
         return False

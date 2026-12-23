@@ -1019,7 +1019,7 @@ def test_a_pause_at_the_end_after_switching_windows_sends_nothing(monkeypatch, k
     monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a, **k: None)
     monkeypatch.setattr(live, "press_enter_after", True)
     monkeypatch.setattr(live, "usage_stats", False)
-    monkeypatch.setattr(history, "add_entry", lambda text, replaces=None: None)
+    monkeypatch.setattr(history, "add_entry", lambda text, since=None: False)
     monkeypatch.setattr(live, "press_enter_delay", wait)
     timers = held_timers(monkeypatch)
     frames = [(np.ones(engine.SAMPLE_RATE, dtype=np.int16) * 1000).tobytes()]
@@ -1061,7 +1061,7 @@ def test_a_type_at_pause_recording_that_lost_audio_sends_nothing(monkeypatch, ke
     monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a, **k: None)
     monkeypatch.setattr(live, "press_enter_after", True)
     monkeypatch.setattr(live, "usage_stats", False)
-    monkeypatch.setattr(history, "add_entry", lambda text, replaces=None: None)
+    monkeypatch.setattr(history, "add_entry", lambda text, since=None: False)
     monkeypatch.setattr(live, "press_enter_delay", 0.0)
     timers = held_timers(monkeypatch)
     frames = [(np.ones(engine.SAMPLE_RATE, dtype=np.int16) * 1000).tobytes()]

@@ -1187,7 +1187,7 @@ def test_after_a_send_refused_for_a_click_away_the_next_dictation_still_goes_in(
     or saved to Recent Dictations."""
     focus, heard, typed, notices = chat
     saved = []
-    monkeypatch.setattr(history, "add_entry", lambda text, replaces=None: saved.append(text))
+    monkeypatch.setattr(history, "add_entry", lambda text, since=None: saved.append(text) or True)
     into_the_chat = delivery.deliver_text
     clicked_away_while_the_words_went_in(monkeypatch, focus)
     heard.append("see you at noon")

@@ -365,7 +365,7 @@ def test_a_section_sign_in_the_rewrite_is_used(dictate):
 def test_the_words_as_said_are_kept_in_recent_dictations(dictate, monkeypatch):
     from tuxtalk.service import history
     kept = []
-    monkeypatch.setattr(history, "add_entry", lambda text, replaces=None: kept.append(text))
+    monkeypatch.setattr(history, "add_entry", lambda text, since=None: kept.append(text) or True)
     dictate("tell him the van is ready, make that formal", _FakeAI("Please inform him the van is ready."))
     assert kept[0] == "tell him the van is ready"
 
@@ -375,7 +375,7 @@ def test_a_rewrite_refused_for_a_password_field_keeps_nothing(dictate, monkeypat
     before typing found a password field: they stayed there."""
     from tuxtalk.service import history, notices
     kept = []
-    monkeypatch.setattr(history, "add_entry", lambda text, replaces=None: kept.append(text))
+    monkeypatch.setattr(history, "add_entry", lambda text, since=None: kept.append(text) or True)
     monkeypatch.setattr(notices, "refuse_password_field", lambda beeps: True)
     dictate("tell him the van is ready, make that formal",
             _FakeAI("Please inform him the van is ready."))
@@ -389,7 +389,7 @@ def test_a_rewrite_refused_as_it_was_typed_takes_the_words_as_said_out_again(dic
     from tuxtalk.service import delivery, history
     kept, added = [], []
     monkeypatch.setattr(history, "add_entry",
-                        lambda text, replaces=None: kept.append(text) or added.append(text))
+                        lambda text, since=None: kept.append(text) or added.append(text) or True)
     monkeypatch.setattr(history, "forget",
                         lambda text, put_back="": kept.remove(text) if text in kept else None)
     monkeypatch.setattr(delivery, "inject_text", lambda text, mode, message=None, **_: "password_field")

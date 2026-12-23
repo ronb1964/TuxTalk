@@ -45,7 +45,7 @@ def kwrite(monkeypatch, keyboard):
     monkeypatch.setattr("tuxtalk.output.keyboard_layout.input_method_in_use", lambda: False)
     monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a, **k: None)
     monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda *a, **k: None)
-    monkeypatch.setattr(history, "add_entry", lambda text, replaces=None: None)
+    monkeypatch.setattr(history, "add_entry", lambda text, since=None: False)
     monkeypatch.setattr(live, "adapt_to_app", False)
     monkeypatch.setattr(live, "usage_stats", False)
     monkeypatch.setattr(rs.state, "continue_mid_sentence", False)

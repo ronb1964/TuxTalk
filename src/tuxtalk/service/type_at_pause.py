@@ -209,7 +209,7 @@ def _type_boundary(message, pending: dict, tail: str, injection_mode: str) -> No
     of *message*, the one the chunk is in."""
     if not tail:
         return
-    last_dictation.remember_said(tail, True, message)
+    last_dictation.remember_boundary(tail, message)
     # Only into the phrase's window: the context pass before this can take a while.
     # A failure here costs only the mark or space: the phrase that follows,
     # not yet in Recent Dictations, must still be typed and kept, unless it

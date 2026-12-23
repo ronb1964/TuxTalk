@@ -74,10 +74,13 @@ class Message:
     # last part yet (pipeline.stop_recording): Esc still cancels it.
     finishing: bool = False
     # Its recording's entry in Recent Dictations, all its phrases, typed or
-    # tried (last_dictation.remember_said), and that entry as last saved
-    # there, None before it's saved or once it's cleared.
+    # tried (last_dictation.remember_said); that entry as last saved there,
+    # None before it's saved or once a change finds it gone (Clear History,
+    # which the tray's process can run); and when the list was last cleared
+    # as the entry began (history.cleared_at).
     said: str = field(default="", repr=False)
     listed_as: str | None = field(default=None, repr=False)
+    clear_seen: int = 0
     # Its screen copy: the text it believes it put on screen in
     # shown_window, ending at the cursor while it's the last typed, which
     # "fix that word" and "edit that" work on; None once that can't be

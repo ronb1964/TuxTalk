@@ -54,7 +54,7 @@ def fake_desktop(monkeypatch):
 
     monkeypatch.setattr(output_backends, "output_backend", lambda: Keyboard())
     monkeypatch.setattr(delivery, "determine_injection_method", lambda mode: ("type", "test"))
-    monkeypatch.setattr(history, "add_entry", lambda text, replaces=None: None)
+    monkeypatch.setattr(history, "add_entry", lambda text, since=None: False)
     monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda title, body: None)
     monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda on, *tone, **k: None)
     monkeypatch.setattr(screen_message, "show_over_active_window", lambda text, **k: None)

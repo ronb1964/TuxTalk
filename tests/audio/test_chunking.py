@@ -1105,6 +1105,19 @@ def test_a_recording_is_one_recent_dictation(recent):
     assert history.get_entries() == ["Hello there.", "We meet. The end."]
 
 
+def test_a_mark_held_back_across_clear_history_isnt_an_entry_of_its_own(recent):
+    """Recent Dictations cleared after a phrase whose mark was held back:
+    the mark goes on screen, and the next phrase starts the entry, not "."."""
+    from tuxtalk.service import history
+    texts, typed, _ = recent
+    texts.extend(["we meet.", "the end.", "we meet. The end."])
+    type_chunk(frames_of(speech(1.0)), "middle", auto_period=True)
+    history.clear()
+    type_chunk(frames_of(speech(1.0)), "last", auto_period=True)
+    assert typed == ["We meet", ". ", "The end. "]
+    assert history.get_entries() == ["The end."]
+
+
 def test_a_correction_across_a_pause_leaves_one_entry(recent, ai_on):
     from tuxtalk.service import history
     texts, typed, erased, _ = ai_on

@@ -22,6 +22,7 @@ import os
 import re
 import tempfile
 import threading
+import time
 
 from tuxtalk.service import failed_dictations
 from tuxtalk.hotkeys.dictation_keys import shown_name
@@ -158,11 +159,14 @@ def _clean(text):
     return _UNUSABLE.sub("", (text or "").replace(LINE_BREAK, "\n")).strip()
 
 
-def add_entry(text) -> bool:
-    """Remember *text* as the newest dictation; whether it's saved. Never
-    raises, and waits LOCK_WAIT_S at most: history is a convenience and
-    must not get in the way of the dictation itself."""
-    return _put_first(text) is True
+def add_entry(text, since=None) -> bool | None:
+    """Remember *text* as the newest dictation: True once saved, False where
+    it couldn't be. With *since* (cleared_at, read as its words were first
+    kept), None where Recent Dictations was cleared after that, in any
+    process, so words from before a Clear History stay out. Never raises,
+    and waits LOCK_WAIT_S at most: history is a convenience and must not
+    get in the way of the dictation itself."""
+    return _put_first(text, since=since)
 
 
 def replace_entry(old, text) -> bool | None:
@@ -177,16 +181,19 @@ def replace_entry(old, text) -> bool | None:
 _GONE = "gone"
 
 
-def _put_first(text, old=None):
+def _put_first(text, old=None, since=None):
     """add_entry's or replace_entry's change, under the lock: *text* first,
-    and *old*, where given, gone, only while it's listed. True once saved,
-    None where *old* isn't listed, else False."""
+    and *old*, where given, gone, only while it's listed and the list
+    wasn't cleared after *since*. True once saved, None where *old* isn't
+    listed or the list was cleared, else False."""
     text = _clean(text)
     if not text:
         return False
     old = None if old is None else _clean(old)
 
     def make():
+        if since is not None and cleared_at() != since:
+            return _GONE
         listed = _read_entries()
         if listed is None:
             return False
@@ -200,6 +207,28 @@ def _put_first(text, old=None):
         return True
     done = _change(make, LOCK_WAIT_S)
     return None if done == _GONE else bool(done)
+
+
+def cleared_at() -> int:
+    """When Recent Dictations was last cleared, by this process or the
+    tray's (time_ns); 0 before, or where that can't be read (logged).
+    Words not saved yet go in only while it's unchanged (add_entry)."""
+    path = _cleared_path()
+    try:
+        with open(path, encoding="ascii") as f:
+            return int(f.read())
+    except (TypeError, FileNotFoundError):     # TypeError: no list is kept
+        return 0
+    except (OSError, ValueError) as e:
+        if _failures.failed("cleared", str(e)):
+            logger.warning(f"Recent Dictations: when they were cleared can't be read ({e})")
+        return 0
+
+
+def _cleared_path():
+    """The file clear() writes its time in, beside the list; None as history_path."""
+    path = history_path()
+    return None if path is None else os.path.splitext(path)[0] + "-cleared"
 
 
 def add_older(text, still_wanted, kept_at: int) -> bool:
@@ -306,8 +335,10 @@ def _save(entries) -> bool:
 def clear():
     """Forget every recent dictation, and the recordings kept to be heard
     again, whose words would come back here (failed_dictations); False when
-    either couldn't be deleted. A removal (_change): it waits
-    REMOVAL_WAIT_S, so never on GTK's thread (clear_in_background)."""
+    either couldn't be deleted. Its time is written down (cleared_at), so a
+    recording whose words couldn't be saved before it keeps them out. A
+    removal (_change): it waits REMOVAL_WAIT_S, so never on GTK's thread
+    (clear_in_background)."""
     gone = [True]
 
     def make():
@@ -319,6 +350,11 @@ def clear():
         except OSError as e:
             logger.warning(f"Could not clear dictation history: {e}")
             gone[0] = False
+        try:
+            with open(_cleared_path(), "w", encoding="ascii") as f:
+                f.write(str(time.time_ns()))
+        except OSError as e:
+            logger.warning(f"Recent Dictations: the clear couldn't be marked ({e})")
         gone[0] = failed_dictations.discard_all() and gone[0]
     _change(make, REMOVAL_WAIT_S, removal=True)
     return gone[0]

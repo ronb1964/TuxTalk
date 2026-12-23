@@ -67,7 +67,7 @@ def desktop(monkeypatch):
     monkeypatch.setattr(keyboard_output, "paste_text",
                         lambda text, *a, **k: seen["pasted"].append(text) or True)
     monkeypatch.setattr(history, "add_entry",
-                        lambda text, replaces=None: seen["history"].append(text))
+                        lambda text, since=None: seen["history"].append(text) or True)
     monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda title, body: seen["notes"].append(body))
     monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda on, *tone, **k: on and seen["beeps"].append(tone))
     monkeypatch.setattr(screen_message, "show_over_active_window",

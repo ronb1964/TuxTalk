@@ -388,6 +388,30 @@ def test_a_phrase_typed_at_a_pause_after_a_failed_save_keeps_the_whole_recording
     assert history.get_entries() == ["Meet at noon. Bring the plans."]
 
 
+def test_a_phrase_typed_at_a_pause_after_a_failed_save_and_a_clear_starts_afresh(
+        monkeypatch):
+    """The first phrase couldn't be saved, then the tray cleared Recent
+    Dictations: the next phrase starts an entry of its own, and the words
+    from before the clear stay out."""
+    message, save = rs.Message(), history._save
+    monkeypatch.setattr(history, "_save", lambda entries: False)
+    last_dictation.remember_said("Meet at noon. ", True, message)
+    monkeypatch.setattr(history, "_save", save)
+    history.clear()
+    last_dictation.remember_said("Bring the plans.", True, message)
+    assert history.get_entries() == ["Bring the plans."]
+
+
+def test_a_phrase_that_couldnt_be_saved_mid_recording_goes_in_with_the_next(monkeypatch):
+    message, save = rs.Message(), history._save
+    last_dictation.remember_said("Meet at noon. ", True, message)
+    monkeypatch.setattr(history, "_save", lambda entries: False)
+    last_dictation.remember_said("Bring the plans. ", True, message)
+    monkeypatch.setattr(history, "_save", save)
+    last_dictation.remember_said("And the keys.", True, message)
+    assert history.get_entries() == ["Meet at noon. Bring the plans. And the keys."]
+
+
 def test_a_refused_password_that_cant_be_taken_out_alone_takes_the_list_with_it(
         runtime_dir, monkeypatch):
     """The list couldn't be written without it (a full disk): the password

@@ -85,7 +85,7 @@ def fake_pipeline(monkeypatch):
     monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: None)
     monkeypatch.setattr(live, "adapt_to_app", False)
     monkeypatch.setattr(live, "usage_stats", False)
-    monkeypatch.setattr(history, "add_entry", lambda text, replaces=None: None)
+    monkeypatch.setattr(history, "add_entry", lambda text, since=None: False)
     monkeypatch.setattr(rs.state, "continue_mid_sentence", False)
     monkeypatch.setattr(rs.state.current.message, "held_mark", None)
     monkeypatch.setattr(rs.state.current.message, "quote_open", False)
