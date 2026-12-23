@@ -96,6 +96,20 @@
   </screenshots>
 
   <releases>
+    <release version="0.30.0" date="2026-12-23">
+      <description>
+        <p>Lists and paragraphs, and four more languages</p>
+        <ul>
+          <li>In TuxTalk Labs, Lists and paragraphs: count your points ("first, ... second, ...") and they're typed as a numbered list, and a long dictation gets a new paragraph where you change subject. Your words are typed exactly as you said them</li>
+          <li>TuxTalk's windows, messages and Help come in Italian, Brazilian Portuguese, Bulgarian and Russian too, each with voice commands for punctuation, new lines, Enter and Tab as a first try</li>
+          <li>While the AI works on what you said, the recording indicator shows three dots, so a pause no longer looks like nothing is happening</li>
+          <li>In Dolphin on Plasma 5, "click" and a folder's or file's name opens it</li>
+          <li>Preferences, Help and Voice Commands have less empty space, and what a search goes to stays outlined until you click, type or scroll</li>
+          <li>Web addresses come out better, above all with Parakeet: "slash", "https colon slash slash" and "localhost colon 8080" are written as they should be</li>
+          <li>With Parakeet, a sentence in Russian, Ukrainian or Bulgarian said from a setup for English comes out in its own letters</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.29.0" date="2026-12-21">
       <description>
         <p>TuxTalk in French, German and Spanish</p>

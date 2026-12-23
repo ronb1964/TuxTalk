@@ -3,7 +3,7 @@
 All notable changes to TuxTalk are documented here. It was called TalkType
 before 0.15.0, so older entries use that name.
 
-## [Unreleased]
+## [0.30.0] - 2026-12-23
 
 - New in TuxTalk Labs, Lists and paragraphs: count your points ("first, ...
   second, ...") and they're typed as a numbered list, and a long dictation
