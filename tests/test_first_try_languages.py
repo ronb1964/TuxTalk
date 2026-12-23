@@ -207,18 +207,21 @@ def test_the_words_are_words_with_english_commands(lang):
     assert normalize_text(said, lang="en") == said + "."
 
 
-@pytest.mark.parametrize("lang", ["it", "pt", "bg", "ru"])
-def test_the_tour_sentences_type_what_the_tour_expects(lang):
+@pytest.mark.parametrize("lang, greeting, thanks", [
+    ("it", "Cara Sam", "Grazie per il tuo aiuto"),
+    ("pt", "Querida Sam", "Obrigado pela sua ajuda"),
+    ("bg", "Скъпа Сам", "Благодаря за помощта"),
+    ("ru", "Дорогая Сэм", "Спасибо за помощь"),
+])
+def test_the_tour_sentences_type_what_the_tour_expects(lang, greeting, thanks):
     """The tours ask people to say these: each types a sentence with its
-    full stop, the second a comma and a line break too, and no command
-    word is left in the text (the line break is two words in each)."""
+    full stop, the second a greeting, its comma and a line break."""
     said = _TOUR_SENTENCES[lang]
     first, commas, hands_free = (normalize_text(s, False, lang) for s in said)
     for sentence, typed in ((said[0], first), (said[2], hands_free)):
         words = sentence.rsplit(" ", 1)[0]
         assert typed == words[0].upper() + words[1:] + "."
-    assert "," + LINE_BREAK in commas and commas.endswith(".")
-    assert len(commas.replace(LINE_BREAK, " ").split()) == len(said[1].split()) - 4
+    assert commas == f"{greeting},{LINE_BREAK}{thanks}."
 
 
 @pytest.mark.parametrize("lang, said, typed", [
