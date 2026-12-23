@@ -450,7 +450,8 @@ SECTIONS = (
     Section(tr("Clicking by Name"), APPS, labs=LABS_ACTIONS, commands=(
         _command(("click Save", "click on Open", "click the save button"),
                  tr("presses the button, link, tab, menu item, list entry, file or folder "
-                    "called that in the window you're in"), "click", de=("klick auf Speichern", "auf Speichern klicken")),
+                    "called that in the window you're in"), "click",
+                 de=("klick auf Speichern", "auf Speichern klicken")),
         _command(("show numbers",), tr("puts a number beside everything that can be clicked"),
                  "click", de=("Nummern anzeigen",)),
         _command(("two", "click two"), tr("presses the thing with that number, while numbers "
