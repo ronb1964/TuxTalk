@@ -777,12 +777,3 @@ class _RunAtOnce:
     def start(self):
         self.target(*self.args)
 
-
-def test_the_labs_tab_turns_it_on(prefs_window, monkeypatch):
-    from gtk_text import on_tab
-    monkeypatch.setattr(ai_download, "is_installed", lambda setting=None: True)
-    window = prefs_window()
-    switch = window.ai.checks["lists_and_paragraphs"]
-    assert switch in on_tab(window, "Labs")
-    switch.set_active(True)
-    assert window.config["lists_and_paragraphs"] is True

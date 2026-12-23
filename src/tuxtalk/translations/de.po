@@ -5173,54 +5173,6 @@ msgstr "Aktivierungswort"
 msgid "Download the AI for voice editing?"
 msgstr "Die KI für das Bearbeiten per Stimme herunterladen?"
 
-#: prefs/labs.py help/whats_new.py
-msgid "Lists and paragraphs"
-msgstr "Listen und Absätze"
-
-#: prefs/labs.py
-msgid "Download the AI for lists and paragraphs?"
-msgstr "Die KI für Listen und Absätze herunterladen?"
-
-#: prefs/labs.py
-#, python-brace-format
-msgid ""
-"Count your points and they're typed as a numbered list:\n"
-"“Things for tomorrow. First, call the inspector.\n"
-"Second, order the plywood.”\n"
-"Three or more short points after a sentence that introduces them become\n"
-"a bulleted list (not yet with the smaller AI model), and a long dictation\n"
-"gets a new paragraph where you move on to another subject.\n"
-"\n"
-"Your words are typed as you said them, only laid out, apart from a numbered\n"
-"list's counting words: the AI never rewrites them. Not in terminals TuxTalk\n"
-"knows, code editors, spreadsheets or Type at pause: turn it off before you\n"
-"use a terminal it doesn't know.\n"
-"Nor on GNOME on Wayland without TuxTalk's extension.\n"
-"\n"
-"Uses the same AI as self-corrections (one shared {size} download),\n"
-"on this computer."
-msgstr ""
-"Zählen Sie Ihre Punkte auf, und sie werden als nummerierte Liste geschrieben:\n"
-"„Für morgen. Erstens, den Prüfer anrufen.\n"
-"Zweitens, das Sperrholz bestellen.“\n"
-"Drei oder mehr kurze Punkte nach einem Satz, der sie einleitet, werden zu einer\n"
-"Aufzählung (noch nicht mit dem kleineren Modell der KI), und ein langes Diktat\n"
-"bekommt einen neuen Absatz, wo Sie zu einem anderen Thema wechseln.\n"
-"\n"
-"Ihre Wörter werden geschrieben, wie Sie sie gesagt haben, nur gegliedert, bis auf\n"
-"die Zählwörter einer nummerierten Liste: Die KI schreibt sie nie um. Nicht in\n"
-"Terminals, die TuxTalk kennt, Code-Editoren, Tabellenkalkulationen oder mit Bei\n"
-"Pause schreiben: Schalten Sie es aus, bevor Sie ein Terminal benutzen, das es\n"
-"nicht kennt.\n"
-"Auch nicht unter GNOME auf Wayland ohne die TuxTalk-Erweiterung.\n"
-"\n"
-"Nutzt dieselbe KI wie die Selbstkorrekturen (ein gemeinsamer Download von {size}),\n"
-"auf diesem Computer."
-
-#: prefs/labs.py
-msgid "Count your points (“first, … second, …”) and they're typed as a list; long dictations get paragraphs."
-msgstr "Zählen Sie Ihre Punkte auf („erstens, … zweitens, …“), und sie werden als Liste geschrieben; lange Diktate bekommen Absätze."
-
 #: prefs/labs.py
 #, python-brace-format
 msgid ""
@@ -7313,8 +7265,7 @@ msgid ""
 "• {large}: keeps your meaning far better when it rewrites. About {large_memory} of memory\n"
 "  while the AI is on (most of it on a graphics card if you have one).\n"
 "• {small}: about {small_memory} of memory, for a computer with little of it,\n"
-"  but it makes more mistakes when it rewrites, and Lists and paragraphs\n"
-"  finds only the lists you count.\n"
+"  but it makes more mistakes when it rewrites.\n"
 "Automatic picks {small} with less than {gb} GB of memory, else {large}.\n"
 "\n"
 "With the AI on, a model you pick is downloaded once, and the other one is\n"
@@ -7324,8 +7275,7 @@ msgstr ""
 "• {large}: trifft Ihre Absicht beim Umschreiben viel besser. Etwa {large_memory} Arbeitsspeicher,\n"
 "  solange die KI an ist (das meiste auf einer Grafikkarte, falls vorhanden).\n"
 "• {small}: etwa {small_memory} Arbeitsspeicher, für Computer mit wenig davon,\n"
-"  macht aber beim Umschreiben mehr Fehler, und „Listen und Absätze“ findet nur\n"
-"  Listen, deren Punkte Sie aufzählen.\n"
+"  macht aber beim Umschreiben mehr Fehler.\n"
 "Automatisch wählt {small} bei weniger als {gb} GB Arbeitsspeicher, sonst {large}.\n"
 "\n"
 "Mit eingeschalteter KI wird ein gewähltes Modell einmal heruntergeladen und das andere\n"
@@ -11130,10 +11080,6 @@ msgstr "Fenster, Menüs und Hilfe auf Französisch, Deutsch und Spanisch, nach d
 #: help/whats_new.py
 msgid "Windows, menus and Help in Italian, Portuguese, Bulgarian and Russian too, and voice commands in each of them as a first try."
 msgstr "Fenster, Menüs und Hilfe jetzt auch auf Italienisch, Portugiesisch, Bulgarisch und Russisch, und Sprachbefehle in jeder dieser Sprachen als erster Versuch."
-
-#: help/whats_new.py
-msgid "Count your points (“first, … second, …”) and they're typed as a numbered list; a long dictation gets paragraphs where you change subject. Turn it on in TuxTalk Labs."
-msgstr "Zählen Sie Ihre Punkte („erstens, … zweitens, …“), und sie werden als nummerierte Liste geschrieben; ein langes Diktat bekommt Absätze, wo Sie das Thema wechseln. Einschalten in TuxTalk Labs."
 
 #: help/whats_new.py
 msgid "What's new in TuxTalk"

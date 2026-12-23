@@ -169,23 +169,6 @@ def test_help_says_auto_send_leaves_terminals_alone(monkeypatch):
     assert "A terminal it doesn't know gets the Enter" in terminals
 
 
-def test_lists_and_paragraphs_says_where_it_falls_short(monkeypatch):
-    """The smaller AI model finds only counted lists, and a terminal TuxTalk
-    doesn't know gets a list's line breaks: Help, Labs and the model's
-    tooltip say both, so nobody waits for bullets or runs a command."""
-    from tuxtalk.help import text as help_text
-    monkeypatch.delenv("FLATPAK_ID", raising=False)
-    writing = " ".join(dict(help_text.tabs())["Writing"].split())
-    assert "The smaller AI model" in writing and "doesn't find these yet" in writing
-    assert "Not in terminals TuxTalk knows" in writing
-    assert "turn it off before you use a terminal it doesn't know" in writing
-    labs = (ROOT / "src/tuxtalk/prefs/labs.py").read_text()
-    assert "(not yet with the smaller AI model)" in labs
-    assert "use a terminal it doesn't know" in labs
-    model = (ROOT / "src/tuxtalk/prefs/text.py").read_text()
-    assert "finds only the lists you count" in model
-
-
 def _writing(monkeypatch, **settings):
     """The Writing section's text, as Help shows it with *settings*."""
     from tuxtalk import config

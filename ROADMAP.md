@@ -8,10 +8,11 @@ Things I'd like to add or fix, roughly grouped. Nothing here has a date on it. W
 
 From 0.25 on, each release gets one bigger feature, plus fixes and a few small things. This is the order I'm planning, and it can still change:
 
-German voice commands came in 0.25, the AI styles (the tone word) in 0.26, learning from your corrections with Spanish voice commands in 0.27, and clicking what you see by its name ("click Save", in TuxTalk Labs) in 0.28. 0.29 went to the basics: faster speech on the processor, fewer lost endings, window commands on more desktops, TuxTalk's windows and Help in French, German and Spanish, and French voice commands as a first try. 0.30 brought lists and paragraphs in TuxTalk Labs, so a counted list comes out as a list and a long dictation gets paragraphs ([#73](https://github.com/ronb1964/TuxTalk/discussions/73)), three dots on the indicator while the AI works, and TuxTalk in Italian, Portuguese, Bulgarian and Russian with their voice commands as a first try. Next:
+German voice commands came in 0.25, the AI styles (the tone word) in 0.26, learning from your corrections with Spanish voice commands in 0.27, and clicking what you see by its name ("click Save", in TuxTalk Labs) in 0.28. 0.29 went to the basics: faster speech on the processor, fewer lost endings, window commands on more desktops, TuxTalk's windows and Help in French, German and Spanish, and French voice commands as a first try. 0.30 brought three dots on the indicator while the AI works, and TuxTalk in Italian, Portuguese, Bulgarian and Russian with their voice commands as a first try. Next:
 
-1. A history you can search, kept on disk, only if you turn it on.
-2. Live text out of TuxTalk Labs.
+1. Lists and paragraphs, in TuxTalk Labs: count your points and they come out as a numbered list, and a long dictation gets paragraphs, never in a terminal ([#73](https://github.com/ronb1964/TuxTalk/discussions/73)). It's built, and waits for 0.31 to get more use before it ships.
+2. A history you can search, kept on disk, only if you turn it on.
+3. Live text out of TuxTalk Labs.
 
 Later: wake words. Say "Hey TuxTalk" (or "Okay Tux") and dictation starts with no key, with TuxTalk's own sound and background noise kept out (see Dictation). It's mostly built and worked well in testing, but it waited so 0.29 could go to the basics first.
 

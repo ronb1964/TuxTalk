@@ -7,7 +7,6 @@ import os
 
 import pytest
 
-from tuxtalk.ai import layout
 from tuxtalk.help import text as help_text
 from tuxtalk import languages
 from tuxtalk.text import word_cases
@@ -56,26 +55,13 @@ def test_every_example_types_what_help_says(example, monkeypatch):
     assert key == example.get("press", "").upper()
 
 
-class _FindsAList:
-    """The AI finding a list in every part of a dictation but the first."""
-
-    def layout_labels(self, pieces):
-        return [layout.SAME] + [layout.ITEM] * (len(pieces) - 1)
-
-
 @pytest.mark.parametrize("example", AI, ids=[e["say"] for e in AI])
-def test_an_ai_example_is_recognised_as_its_feature(example, monkeypatch):
+def test_an_ai_example_is_recognised_as_its_feature(example):
     """The AI's own wording varies, so Help says "something like"; what it's
-    asked to do must still be what the example shows. A list is laid out
-    here, not by the AI, so it must come out exactly as Help shows it."""
-    monkeypatch.setattr(languages, "system_language", lambda env=None: "en")
+    asked to do must still be what the example shows."""
     if example["ai"] == "tone":
         from tuxtalk.commands.voice_edit_rules import tone_at_end
         assert tone_at_end(example["say"]) is not None
-    elif example["ai"] == "lists":
-        typed, _key = _typed(example)
-        laid_out = layout.laid_out(typed, _FindsAList())
-        assert laid_out.replace(LINE_BREAK, "\n") == example["get"]
     else:
         from tuxtalk.ai.cleanup import has_correction
         assert has_correction(example["say"])

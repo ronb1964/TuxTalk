@@ -22,10 +22,6 @@ common ones), so nothing runs before you've read it: end with <b>press enter</b>
 want it to run. A terminal it doesn't know gets the Enter as any other window does, so
 turn the setting off before you use one.
 
-<b>Lists and paragraphs</b> (TuxTalk Labs) leaves the terminals TuxTalk knows alone too. In
-one it doesn't know, its line breaks can run a command even with Send each dictation
-automatically off, so turn Lists and paragraphs off before you use one.
-
 ### Long commands
 Snippets: say a short phrase and TuxTalk types the full text. Add one in
 <b>Preferences → Words → Add Snippet</b>, then hold <b>{hold}</b>, say its phrase, let go.

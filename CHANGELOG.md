@@ -5,26 +5,14 @@ before 0.15.0, so older entries use that name.
 
 ## [0.30.0] - 2026-12-23
 
-- New in TuxTalk Labs, Lists and paragraphs: count your points ("first, ...
-  second, ...") and they're typed as a numbered list, and a long dictation
-  gets a new paragraph where you change subject (Discussion #73, thanks to
-  AndrewPro). The AI only says where they go and TuxTalk lays them out, so
-  your words are typed exactly as you said them, apart from a numbered
-  list's counting words. It stays out of the terminals TuxTalk knows (turn
-  it off before you use one it doesn't, even with automatic sending off),
-  code editors and spreadsheets, and
-  off on GNOME on Wayland without the TuxTalk extension, as GNOME doesn't
-  say there which window has the keys. The smaller AI model, on computers
-  with less than 12 GB of memory, doesn't find lists you don't count yet.
-
 - In Dolphin on Plasma 5, as on Kubuntu 24.04, "click" and a folder's or
   file's name opens it: TuxTalk types the name, which selects it there,
   and presses Enter, only once it's sure nothing else is selected. The
   folder view needs the keyboard for that; the side panel still needs the
   mouse grid.
 
-- While the AI works on what you said (a self-correction, a tone word, an
-  edit by voice, a list laid out), the recording indicator stays up as three
+- While the AI works on what you said (a self-correction, a tone word or an
+  edit by voice), the recording indicator stays up as three
   dots taking turns, in a color of its own, so a pause no longer looks like
   nothing is happening (Discussion #79, thanks to sxe). On GNOME, the
   TuxTalk extension draws it from version 35. With your desktop's animations
@@ -167,8 +155,8 @@ before 0.15.0, so older entries use that name.
   terminal's command.
 
 - VS Code and VSCodium installed from Flathub, VS Code Insiders and Cursor
-  count as code editors now, as VS Code always has: no automatic Enter, no
-  list laid out, and no period at the end and straight quotes with "Plain
+  count as code editors now, as VS Code always has: no automatic Enter,
+  and no period at the end and straight quotes with "Plain
   text in terminals and code editors" on.
 
 - With "Log transcribed text" on, words said into a password field stay out

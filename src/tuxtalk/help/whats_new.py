@@ -58,11 +58,6 @@ NEWS = {
              tr("Go there"), ("preferences", "dictation")),
     ),
     "0.30": (
-        Item(tr("Lists and paragraphs"),
-             tr("Count your points (\u201cfirst, \u2026 second, \u2026\u201d) and they're typed "
-                "as a numbered list; a long dictation gets paragraphs where you change subject. "
-                "Turn it on in TuxTalk Labs."),
-             tr("Go there"), ("preferences", "labs")),
         Item(tr("TuxTalk in your language"),
              tr("Windows, menus and Help in Italian, Portuguese, Bulgarian and Russian too, "
                 "and voice commands in each of them as a first try."),

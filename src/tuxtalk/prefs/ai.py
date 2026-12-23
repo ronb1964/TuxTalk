@@ -1,7 +1,7 @@
 """The tickboxes that turn on Preferences' features running on the local AI:
-self-corrections (Text tab), voice editing and lists and paragraphs (Labs).
-One download serves them all, so the first box ticked downloads the AI,
-after asking, and a box is ticked only while its files are here."""
+self-corrections (Text tab) and voice editing (Labs). One download serves
+both, so the first box ticked downloads the AI, after asking, and a box is
+ticked only while its files are here."""
 import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk

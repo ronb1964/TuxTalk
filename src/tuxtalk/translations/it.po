@@ -5167,53 +5167,6 @@ msgstr "Parola di attivazione"
 msgid "Download the AI for voice editing?"
 msgstr "Scaricare l'IA per la modifica a voce?"
 
-#: prefs/labs.py help/whats_new.py
-msgid "Lists and paragraphs"
-msgstr "Elenchi e paragrafi"
-
-#: prefs/labs.py
-msgid "Download the AI for lists and paragraphs?"
-msgstr "Scaricare l'IA per elenchi e paragrafi?"
-
-#: prefs/labs.py
-#, python-brace-format
-msgid ""
-"Count your points and they're typed as a numbered list:\n"
-"“Things for tomorrow. First, call the inspector.\n"
-"Second, order the plywood.”\n"
-"Three or more short points after a sentence that introduces them become\n"
-"a bulleted list (not yet with the smaller AI model), and a long dictation\n"
-"gets a new paragraph where you move on to another subject.\n"
-"\n"
-"Your words are typed as you said them, only laid out, apart from a numbered\n"
-"list's counting words: the AI never rewrites them. Not in terminals TuxTalk\n"
-"knows, code editors, spreadsheets or Type at pause: turn it off before you\n"
-"use a terminal it doesn't know.\n"
-"Nor on GNOME on Wayland without TuxTalk's extension.\n"
-"\n"
-"Uses the same AI as self-corrections (one shared {size} download),\n"
-"on this computer."
-msgstr ""
-"Conta i tuoi punti e vengono scritti come elenco numerato:\n"
-"«Per domani. Primo, chiamare l'ispettore.\n"
-"Secondo, ordinare il compensato.»\n"
-"Tre o più punti brevi dopo una frase che li introduce diventano un elenco\n"
-"puntato (non ancora con il modello più piccolo dell'IA), e una dettatura lunga\n"
-"riceve un nuovo paragrafo dove passi a un altro argomento.\n"
-"\n"
-"Le tue parole vengono scritte come le hai dette, solo impaginate, tranne le parole\n"
-"con cui conti in un elenco numerato: l'IA non le riscrive mai. Non nei terminali\n"
-"che TuxTalk conosce, negli editor di codice, nei fogli di calcolo né con Scrivi a\n"
-"ogni pausa: disattivalo prima di usare un terminale che non conosce.\n"
-"Né su GNOME su Wayland senza l'estensione di TuxTalk.\n"
-"\n"
-"Usa la stessa IA dei ripensamenti (un unico download condiviso di {size}),\n"
-"su questo computer."
-
-#: prefs/labs.py
-msgid "Count your points (“first, … second, …”) and they're typed as a list; long dictations get paragraphs."
-msgstr "Conta i tuoi punti («primo, … secondo, …») e vengono scritti come elenco; le dettature lunghe vengono divise in paragrafi."
-
 #: prefs/labs.py
 #, python-brace-format
 msgid ""
@@ -7304,8 +7257,7 @@ msgid ""
 "• {large}: keeps your meaning far better when it rewrites. About {large_memory} of memory\n"
 "  while the AI is on (most of it on a graphics card if you have one).\n"
 "• {small}: about {small_memory} of memory, for a computer with little of it,\n"
-"  but it makes more mistakes when it rewrites, and Lists and paragraphs\n"
-"  finds only the lists you count.\n"
+"  but it makes more mistakes when it rewrites.\n"
 "Automatic picks {small} with less than {gb} GB of memory, else {large}.\n"
 "\n"
 "With the AI on, a model you pick is downloaded once, and the other one is\n"
@@ -7315,8 +7267,7 @@ msgstr ""
 "• {large}: mantiene molto meglio il senso quando riscrive. Circa {large_memory} di memoria\n"
 "  quando l'IA è attiva (in gran parte sulla scheda grafica, se ne hai una).\n"
 "• {small}: circa {small_memory} di memoria, per un computer che ne ha poca,\n"
-"  ma sbaglia di più quando riscrive, ed Elenchi e paragrafi trova solo gli\n"
-"  elenchi di cui conti i punti.\n"
+"  ma sbaglia di più quando riscrive.\n"
 "Automatico sceglie {small} con meno di {gb} GB di memoria, altrimenti {large}.\n"
 "\n"
 "Con l'IA attiva, il modello che scegli viene scaricato una volta, e l'altro viene\n"
@@ -11121,10 +11072,6 @@ msgstr "Finestre, menu e Aiuto in francese, tedesco e spagnolo, secondo la lingu
 #: help/whats_new.py
 msgid "Windows, menus and Help in Italian, Portuguese, Bulgarian and Russian too, and voice commands in each of them as a first try."
 msgstr "Finestre, menu e Aiuto anche in italiano, portoghese, bulgaro e russo, e comandi vocali in ciascuna di queste lingue come primo tentativo."
-
-#: help/whats_new.py
-msgid "Count your points (“first, … second, …”) and they're typed as a numbered list; a long dictation gets paragraphs where you change subject. Turn it on in TuxTalk Labs."
-msgstr "Conta i tuoi punti («primo, … secondo, …») e vengono scritti come elenco numerato; una dettatura lunga riceve paragrafi dove cambi argomento. Attivalo in TuxTalk Labs."
 
 #: help/whats_new.py
 msgid "What's new in TuxTalk"

@@ -238,62 +238,17 @@ One box at a time, each box a dictation of its own:
 ### TuxTalk Labs
 Labs features are experimental: they work, but they're still being refined, may
 change, and won't always get it right. Turn them on in <b>Preferences →
-Labs</b>. Lists and paragraphs, voice editing, select and move, and opening apps
-(and windows, keys and the mouse) are below; Type at pause and Live text are in
-the Hands-free section. Your feedback decides what gets finished:
+Labs</b>. Voice editing, select and move, and opening apps (and windows, keys
+and the mouse) are below; Type at pause and Live text are in the
+Hands-free section. Your feedback decides what gets finished:
 <a href="{FEEDBACK_URL}">TuxTalk Discussions</a>.
-
-## 🧪 Lists and Paragraphs
-Count your points and they're typed as a list; a long dictation gets paragraphs.
-
-### How to use it
-1. Turn it on once: <b>Preferences → Labs → Lists and paragraphs</b>. The first time,
-   it downloads the AI ({AI_SIZE_TEXT}), unless self-corrections or voice editing
-   already did.
-2. Dictate as usual, and count your points:
-{examples_lists}
-3. Nothing to undo: your words are all there, only laid out.
-
-### What becomes a list
-  • Points you count: "first, second", "number one, number two", "step one", or
-    "first ... then ... finally" after a sentence that introduces them. They're numbered,
-    and the counting words are left out.
-  • Three or more short points said as sentences of their own after one that introduces
-    them ("Things to pack. Sleeping bags. The camp stove. Bug spray."). They get a "- ".
-    The smaller AI model (on computers with less than {AI_SMALL_BELOW_GB} GB of memory)
-    doesn't find these yet: count them, or pick the larger one (Preferences → Text →
-    Fine-tuning → AI model).
-  • A list inside one sentence ("eggs, milk and bread") stays a sentence, and so do
-    three short sentences with nothing introducing them.
-  • In a dictation of about 60 words or more, a new paragraph starts where you move on to
-    another subject ("Also, ...", "On another note, ...").
-
-### Good to know
-  • The AI only says where the list points and paragraphs are. It never rewrites anything,
-    so every word is typed as you said it, apart from the counting words of a numbered list.
-  • Not in terminals TuxTalk knows, code editors and spreadsheets (LibreOffice Calc,
-    Gnumeric; one in a web browser can't be told apart): turn it off before you use a
-    terminal it doesn't know. Nor on GNOME on Wayland without the TuxTalk extension: there
-    GNOME doesn't say which window has the keys. Nor with Type at pause on, whose words are
-    on screen before you finish, nor with a snippet in quotes, which goes in exactly as
-    written. Say a line break yourself ("new line") and the layout is yours: then nothing
-    else changes. Nor when you end with a tone ("make that formal").
-  • The lines are typed the way "new line" types them, so a chat app doesn't send early.
-  • Counting words are understood in English, German, French, Spanish, Italian,
-    Portuguese, Russian and Bulgarian; outside English with a comma after them
-    ("Erstens, ..."). Points said as sentences, and paragraphs, work in other languages too,
-    though not yet in Chinese or Japanese.
-  • It takes a moment: about half a second with a graphics card, about three seconds
-    without. A short dictation with no counting doesn't wait. If the AI is still starting,
-    or doesn't answer in time, your words are typed as said.
 
 ## 🧪 Voice Editing
 Change text by saying how you want it changed.
 
 ### How to use it
-1. Turn it on once: <b>Preferences → Labs → Voice editing</b>. The first time, it
-   downloads the AI ({AI_SIZE_TEXT}), unless self-corrections or lists and
-   paragraphs already did.
+1. Turn it on once: <b>Preferences → Labs → Voice editing</b>. The first
+   time, it downloads the AI ({AI_SIZE_TEXT}), unless self-corrections already did.
 2. Select some text in any app: a sentence, a paragraph, a list.
 3. Hold <b>Shift</b>, then press your dictation key with it (<b>Shift+{hold}</b>), and say
    what you want. Let go of the keys when you're done talking. Shift goes down first: pressed
