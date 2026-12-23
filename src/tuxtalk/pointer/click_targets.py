@@ -385,15 +385,11 @@ def selected(asker, target: Target) -> bool:
 
 
 def others_selected(asker, target: Target) -> bool:
-    """Whether entries beside *target* are selected in its list too; False
-    where the list doesn't say how many are."""
-    try:
-        count = asker.call(_parent(asker, target.node), _PROPERTIES, "Get",
-                           GLib.Variant("(ss)", (_SELECTION, "NSelectedChildren")))[0]
-    except GLib.Error as e:
-        logger.debug(f"Click targets: the list didn't say how many are selected ({e.message})")
-        return False
-    return count > 1
+    """Whether entries beside *target* in its list say they're selected too,
+    of its first MAX_TARGETS: each entry is asked, as Dolphin's grid in
+    Plasma 5 has no Selection interface to count them."""
+    return any(child != target.node and asker.states(child) & 1 << _STATE_SELECTED
+               for child in asker.children(_parent(asker, target.node))[:MAX_TARGETS])
 
 
 def press(asker, target: Target) -> bool:

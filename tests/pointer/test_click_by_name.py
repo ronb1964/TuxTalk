@@ -188,9 +188,6 @@ class FakeWindow:
             return (n["role"],)
         if method == "Get":
             asked = args.unpack()[1]
-            if asked == "NSelectedChildren":
-                return (sum(bool(self.nodes[c].get("states", 0) & SELECTED)
-                            for c in n["children"]),)
             return (n["parent"],) if asked == "Parent" else (n["name"],)
         if method == "GetIndexInParent":
             return (self.nodes[n["parent"]]["children"].index(node),)
