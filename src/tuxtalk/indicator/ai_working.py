@@ -8,6 +8,10 @@ of flickering. The look itself is the indicator's (show_working).
 """
 import threading
 
+from tuxtalk.logger import setup_logger
+
+logger = setup_logger(__name__)
+
 SHOW_AFTER_S = 0.3
 KEEP_S = 0.25
 
@@ -18,8 +22,9 @@ class AIWorking:
     hide_working() on the indicator *get_indicator* returns, None while
     it's off.
 
-    The indicator's calls only queue work for GTK, so they are made under
-    the lock: a hide can never reach GTK before the show it follows.
+    The indicator's calls only queue work for GTK (on Cinnamon after a
+    question to the X server, quick unless it hangs), so they are made
+    under the lock: a hide can never reach GTK before the show it follows.
     """
 
     def __init__(self, get_indicator, show_after=SHOW_AFTER_S, keep=KEEP_S):
@@ -32,9 +37,14 @@ class AIWorking:
         self._shown = None      # the indicator showing the AI working
 
     def busy(self, busy: bool) -> None:
-        """A request went out (*busy*) or was answered or failed."""
+        """A request went out (*busy*) or was answered or failed. Only the
+        first going out and the last ending change anything: a second
+        request mustn't put off the show the first started."""
         with self._lock:
-            self._asking = max(0, self._asking + (1 if busy else -1))
+            was = self._asking
+            self._asking = max(0, was + (1 if busy else -1))
+            if bool(was) == bool(self._asking):
+                return
             if self._timer is not None:
                 self._timer.cancel()
                 self._timer = None
@@ -45,10 +55,15 @@ class AIWorking:
 
     def _after(self, delay, then):
         """*then*(timer) in *delay* seconds, on a timer thread that never
-        holds up quitting."""
+        holds up quitting; None, and no look, when no thread can be started:
+        the request itself goes on."""
         timer = threading.Timer(delay, lambda: then(timer))
         timer.daemon = True
-        timer.start()
+        try:
+            timer.start()
+        except RuntimeError as e:
+            logger.warning(f"The AI working look couldn't be timed: {e}")
+            return None
         return timer
 
     def _show(self, timer):

@@ -124,9 +124,12 @@ class ShellIndicator:
         self._working = False
         self._shown_working = False
         self._show_lock = threading.Lock()
-        # The first switch to X11 since the Shell last drew is a warning, the
-        # rest debug: without the extension it would be one per dictation.
-        self._fallback_warned = False
+        # The first switch to X11 since the Shell last drew that kind of
+        # showing ("recording", "working") is a warning, the rest debug:
+        # without the extension it would be one per dictation, and an
+        # extension from before the AI's dots, loaded until a logout,
+        # refuses each of theirs while it draws the recording.
+        self._fallback_warned = set()
         # Guards the sound (_level, _wave_history, _spectrum), the gains'
         # updates and the handover to the X11 window: the audio thread feeds
         # them while GTK's switches to X11, and a block between the two would
@@ -249,7 +252,8 @@ class ShellIndicator:
         """A failed Show or Update of this dictation switches it to X11; a
         failed Hide is only logged, unless the extension just isn't there. A
         Show that worked, for any dictation, means the Shell draws again, so
-        the next switch to X11 warns again."""
+        the next switch to X11 of that kind of showing warns again."""
+        kind = "working" if self._shown_working else "recording"
         try:
             bus.call_finish(result)
         except GLib.Error as error:
@@ -258,13 +262,13 @@ class ShellIndicator:
                     logger.warning("The Shell didn't hide the recording indicator: %s",
                                    error.message)
             elif session == self._session and self._fallback is None:
-                log = logger.debug if self._fallback_warned else logger.warning
+                log = logger.debug if kind in self._fallback_warned else logger.warning
                 log("Switching to X11 after Shell indicator %s failed: %s", method, error.message)
-                self._fallback_warned = True
+                self._fallback_warned.add(kind)
                 self._activate_fallback()
             return
         if method == "Show":
-            self._fallback_warned = False
+            self._fallback_warned.discard(kind)
 
     def _activate_fallback(self):
         """Reuse the GTK window across dictations while Shell is unavailable."""

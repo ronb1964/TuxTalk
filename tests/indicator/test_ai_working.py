@@ -65,9 +65,38 @@ def test_requests_one_after_another_keep_it_up():
     assert _wait_for(lambda: indicator.calls == ["show", "hide"])
 
 
-def test_with_the_indicator_off_nothing_is_shown():
+def test_a_second_request_doesnt_put_off_the_look_the_first_started():
+    """Self-corrections asked in a row: each restarted the wait, and the
+    look came only after the last one had taken a while."""
+    indicator = _Indicator()
+    working = ai_working.AIWorking(lambda: indicator, show_after=0.3, keep=KEEP)
+    started = time.monotonic()
+    working.busy(True)
+    time.sleep(0.2)
+    working.busy(True)
+    assert _wait_for(lambda: indicator.calls == ["show"])
+    assert time.monotonic() - started < 0.45
+
+
+def test_no_thread_for_the_look_still_lets_the_request_go(monkeypatch):
+    """Out of threads, Timer.start raises: the request went unanswered."""
+    def refused(self):
+        raise RuntimeError("can't start new thread")
+    monkeypatch.setattr(ai_working.threading.Timer, "start", refused)
+    indicator = _Indicator()
+    working = _working(indicator)
+    working.busy(True)
+    working.busy(False)
+    assert indicator.calls == []
+
+
+def test_with_the_indicator_off_nothing_is_shown(monkeypatch):
+    """No error on a timer thread either: nothing was shown, so nothing is hidden."""
+    errors = []
+    monkeypatch.setattr(ai_working.threading, "excepthook", errors.append)
     working = ai_working.AIWorking(lambda: None, show_after=SHOW_AFTER, keep=KEEP)
     working.busy(True)
     time.sleep(SHOW_AFTER * 3)
     working.busy(False)
-    time.sleep(KEEP * 3)       # nothing to hide, and no error on a timer thread
+    time.sleep(KEEP * 3)
+    assert errors == []

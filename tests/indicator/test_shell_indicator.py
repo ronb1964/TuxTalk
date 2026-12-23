@@ -549,7 +549,7 @@ def test_a_hide_refused_before_the_shows_reply_is_logged_too(shell, caplog):
     the same, and a Show that worked late still clears the warned flag."""
     caplog.set_level(logging.DEBUG, logger=si.__name__)
     ind = si.ShellIndicator()
-    ind._fallback_warned = True
+    ind._fallback_warned = {"recording"}
     shell.defer_show = shell.fail_hide = True
     ind.show_at_position()
     assert _wait_for(lambda: shell.pending is not None)
@@ -618,3 +618,24 @@ def test_an_extension_from_before_it_leaves_the_ai_working_to_the_x11_window(she
     assert window.working and window.style == "bars"
     ind.hide_working()
     assert _wait_for(lambda: not window.get_visible())
+
+
+def test_an_extension_from_before_it_warns_once_about_the_ai_working(shell, caplog):
+    """It draws each recording and refuses each AI working until a logout:
+    every pause for the AI logged a warning."""
+    caplog.set_level(logging.DEBUG, logger=si.__name__)
+    shell.refused_style = "working"
+    ind = si.ShellIndicator(style="bars")
+
+    def switched():
+        return [r.levelno for r in caplog.records if "Switching to X11" in r.message]
+
+    for turn in (1, 2):
+        ind.show_working()
+        assert _wait_for(lambda turn=turn: len(switched()) == turn)
+        ind.hide_working()
+        ind.show_at_position()
+        assert _wait_for(lambda: _shows(shell)[-1]["style"] == "bars")
+        ind.hide_indicator()
+        _wait_for(lambda: False, seconds=0.1)
+    assert switched() == [logging.WARNING, logging.DEBUG]

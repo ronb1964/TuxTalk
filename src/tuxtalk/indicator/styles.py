@@ -539,6 +539,10 @@ DOTS_PERIOD_S = 1.1         # each of the three dots has its turn
 MORPH_S = 0.3               # the waveform or bars becoming the dots
 _SPIN_TAIL = 2.0            # radians of fading tail behind the arc's head
 _SPIN_STEPS = 48
+_SPIN_RING = 0.22           # the opacity of the full ring the arc runs on
+# The bars sliding into the dots: as many as the recording's bars (the
+# spectrum's bands), so the look turns without a jump.
+_WORKING_BARS = 20
 
 
 def working_color(recording_rgb):
@@ -551,14 +555,13 @@ def working_color(recording_rgb):
     return WORKING_AMBER if near else WORKING_VIOLET
 
 
-def _spinner_arc(cr, cx, cy, radius, width, color, t, faint=0.22):
+def _spinner_arc(cr, cx, cy, radius, width, color, t):
     """A faint full ring with a bright arc chasing round it clockwise from
     the top, one turn every ARC_PERIOD_S, its tail thinning as it fades."""
-    if faint:
-        cr.set_source_rgba(*color, faint)
-        cr.set_line_width(width)
-        cr.arc(cx, cy, radius, 0, 2 * math.pi)
-        cr.stroke()
+    cr.set_source_rgba(*color, _SPIN_RING)
+    cr.set_line_width(width)
+    cr.arc(cx, cy, radius, 0, 2 * math.pi)
+    cr.stroke()
     head = t / ARC_PERIOD_S * 2 * math.pi - math.pi / 2
     cr.set_line_cap(cairo.LINE_CAP_ROUND)
     for k in range(_SPIN_STEPS):
@@ -617,13 +620,14 @@ def _draw_line_working(cr, w, h, color, t):
     _typing_dots(cr, w / 2, h / 2, radius, color, t, grown)
 
 
-def _draw_bars_working(cr, w, h, color, t, n=20):
+def _draw_bars_working(cr, w, h, color, t):
     """The bars' working look: flat and dim, sliding together into the
     three dots."""
     draw_backing(cr, w / 2, h / 2, w * 0.49, h * 0.46)
     grown = _ease(t / MORPH_S)
     radius = h * 0.03
     if grown < 1.0:
+        n = _WORKING_BARS
         x0, bw, gap, baseline = _bar_layout(w, h, n)
         y = baseline + (h / 2 - baseline) * grown
         width = bw * (1 - 0.6 * grown)

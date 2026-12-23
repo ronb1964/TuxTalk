@@ -221,13 +221,11 @@ function crispCore(cr, x, y, size, palette) {
 
 // indicator_styles._spinner_arc: a faint ring with a bright arc chasing
 // round it clockwise from the top, its tail thinning as it fades.
-function spinnerArc(cr, cx, cy, radius, width, rgb, t, faint = 0.22) {
-    if (faint) {
-        cr.setSourceRGBA(...rgb, faint);
-        cr.setLineWidth(width);
-        cr.arc(cx, cy, radius, 0, 2 * Math.PI);
-        cr.stroke();
-    }
+function spinnerArc(cr, cx, cy, radius, width, rgb, t) {
+    cr.setSourceRGBA(...rgb, 0.22);
+    cr.setLineWidth(width);
+    cr.arc(cx, cy, radius, 0, 2 * Math.PI);
+    cr.stroke();
     const head = t / ARC_PERIOD_S * 2 * Math.PI - Math.PI / 2;
     const steps = 48;
     const tail = 2.0;
