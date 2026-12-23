@@ -130,21 +130,29 @@ def acts_as(wm_class):
     *wm_class*. Asked of the accessibility bus each time in those apps, since
     the focus moves between the panel and the rest of the window; with
     accessibility off, the app's own rules hold."""
-    return _KONSOLE if in_terminal_panel(wm_class) is True else wm_class
+    return _KONSOLE if in_terminal_panel((wm_class, None)) is True else wm_class
 
 
-def in_terminal_panel(wm_class) -> bool | None:
-    """Whether the focus is in the terminal panel of the focused window of
-    class *wm_class*, as the accessibility bus says: None when that's Kate,
-    KDevelop or Dolphin and it can't tell, or another app has the focus by
-    the time it answers (a click into Konsole as it was asked, its answer
-    being about the window before); False for any other app."""
-    if (wm_class or "").lower() not in TERMINAL_PANEL_HOSTS_LOWER:
+def in_terminal_panel(where) -> bool | None:
+    """Whether the focus is in the terminal panel of *where*, the focused
+    window as a look (or destination) taken just before, as the accessibility
+    bus says: False for any app but Kate, KDevelop or Dolphin; None where the
+    bus can't tell, or *where* isn't known still to have the focus once it
+    answers (_still): the answer is about the window that had it as it was
+    asked, and a click into Konsole or another Dolphin meanwhile isn't it."""
+    if (where[0] or "").lower() not in TERMINAL_PANEL_HOSTS_LOWER:
         return False
     from tuxtalk.desktop import atspi_helper    # GLib, as in the questions below
     answer = atspi_helper.focused_is_terminal(focused_app=focused_app)
-    now = look()[0]
-    return answer if now is not None and app_name(now) == app_name(wm_class) else None
+    return answer if _still(where, look()) else None
+
+
+def _still(where, now) -> bool:
+    """Whether *now*, a look, is of the window of *where*: by its id where
+    *where* has one, else by its app's own name ("kate", "org.kde.kate")."""
+    if where[1] is None:
+        return now[0] is not None and app_name(now[0]) == app_name(where[0])
+    return same_window(where, now) is True
 
 
 def focused_app():

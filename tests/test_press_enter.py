@@ -874,10 +874,20 @@ def test_no_automatic_enter_where_dolphins_terminal_panel_may_have_the_focus(
     assert pressed == [] and labels[-1] == notice
 
 
-def test_no_automatic_enter_into_konsole_clicked_into_as_dolphins_panel_is_asked(
-        countdown, monkeypatch):
-    """The panel question takes a moment: a click into Konsole meanwhile, and
-    its "not the panel" is about Dolphin's file view, not the terminal."""
+@pytest.mark.parametrize("clicked_into, sent, notice", [
+    (("org.kde.konsole", ("tray", "{c0de}")), [], send_countdown.SWITCHED_WINDOW_NOTICE),
+    # Another Dolphin, whose terminal panel may have the focus.
+    (("org.kde.dolphin", ("tray", "{d02f}")), [], send_countdown.SWITCHED_WINDOW_NOTICE),
+    # The desktop stopped saying which window: it can't be told it's the same.
+    (("org.kde.dolphin", None), [], send_countdown.UNKNOWN_PANEL_NOTICE),
+    # The same window, named by the app alone (X11).
+    (("dolphin", ("tray", "{d01f}")), ["test"], None),
+])
+def test_the_answer_about_dolphins_panel_holds_only_in_the_window_it_was_about(
+        countdown, monkeypatch, clicked_into, sent, notice):
+    """The panel question takes a moment: a click into Konsole or another
+    Dolphin meanwhile, and its "not the panel" is about the first one's
+    file view, not where the keys go now."""
     pressed, labels = countdown
     window = [DOLPHIN]
     monkeypatch.setattr(focused_window, "look", lambda: window[0])
@@ -885,13 +895,13 @@ def test_no_automatic_enter_into_konsole_clicked_into_as_dolphins_panel_is_asked
 
     def asked(**_):
         if clicked[0]:
-            window[0] = ("org.kde.konsole", ("tray", "{c0de}"))
+            window[0] = clicked_into
         return False
     monkeypatch.setattr("tuxtalk.desktop.atspi_helper.focused_is_terminal", asked)
     start_send("test")
     clicked[0] = True
     sends()[0].fire()
-    assert pressed == [] and labels[-1] == send_countdown.SWITCHED_WINDOW_NOTICE
+    assert pressed == sent and (notice is None or labels[-1] == notice)
 
 
 def test_no_automatic_enter_into_a_window_the_desktop_names_without_its_app(countdown,

@@ -734,7 +734,7 @@ def _laid_out(words: Words, job: Job, where) -> Words:
             or job.chunk_role is not None or live.chunk_pause_seconds
             or dictation_text.has_quoted_snippet(words.raw, live)):
         return words
-    if not delivery.layout_fits(where[0]):
+    if not delivery.layout_fits(where):
         return words
     result = layout.laid_out(words.text, ai)
     if result is None:

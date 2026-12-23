@@ -58,8 +58,8 @@ def line_breaks_for(text: str, window_class) -> str:
     return joined
 
 
-def layout_fits(wm_class) -> bool:
-    """Whether the focused window, of class *wm_class*, takes the line breaks
+def layout_fits(where) -> bool:
+    """Whether the focused window, *where* (a look), takes the line breaks
     Lists and paragraphs puts in, typed as Shift+Enter, whatever "Plain text"
     is set to: not a terminal, which may take it for Enter, a code editor,
     with a terminal of its own, a spreadsheet, which ends the cell, or the
@@ -69,9 +69,10 @@ def layout_fits(wm_class) -> bool:
     the bus is sure only of a terminal, and one it can't see (kitty,
     Alacritty) leaves another app's stale "not one". Those breaks weren't
     said, so not knowing types none."""
+    wm_class = where[0]
     return (not (wm_class is None or app_kind(wm_class) or is_spreadsheet(wm_class)
                  or is_desktop_shell(wm_class))
-            and focused_window.in_terminal_panel(wm_class) is False)
+            and focused_window.in_terminal_panel(where) is False)
 
 
 # How long the tray may take to answer the check before each part of a
@@ -99,7 +100,7 @@ def _layout_check(made_for):
         if first is not None:
             focused_window.claim_into(first, now)
         moved = first is None and focused_window.same_window(made_for, now) is False
-        if moved or not layout_fits(now[0]):
+        if moved or not layout_fits(now):
             logger.info("Lists and paragraphs: not for the window that has the focus now")
             raise virtual_keyboard.GaveUp("layout")
         # Not named by the first look, the window is held to the first that names it.

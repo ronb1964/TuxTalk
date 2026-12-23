@@ -195,7 +195,7 @@ def _why_not(sent_to, now, spoken: bool = False) -> str | None:
     # where the accessibility bus can't tell whether it has the focus.
     if same is None or now.wm_class is None:
         return "unknown_window"
-    panel = focused_window.in_terminal_panel(now.wm_class)
+    panel = focused_window.in_terminal_panel(now)
     if panel is None and focused_window.same_window(sent_to, focused_window.look()) is False:
         return "switched"       # a click into another window as the bus was asked
     return None if panel is False else "terminal_panel" if panel else "unknown_panel"
