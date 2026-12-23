@@ -61,9 +61,10 @@ def typed(desktop):
     return "".join(map(str, desktop["typed"]))
 
 
-def pasted(desktop, monkeypatch, readied):
+def pasted(desktop, monkeypatch, readied, then=lambda: None):
     """Pasting on: each paste readies the clipboard (*readied*), then makes
-    the delivery's checks right before its key, as the real one does."""
+    the delivery's checks right before its key, as the real one does; what
+    happens once it's in, *then*."""
     def paste(text, **_):
         readied()
         check = keyboard_output.checks_before_keys()
@@ -71,6 +72,7 @@ def pasted(desktop, monkeypatch, readied):
             check()
         desktop["typed"].append(text)
         keyboard_output.this_thread.sends += 1     # its Ctrl+V, as the real paste counts
+        then()
         return True
     monkeypatch.setattr(delivery, "determine_injection_method", lambda mode: ("paste", "test"))
     monkeypatch.setattr(keyboard_output, "paste_text", paste)
@@ -190,14 +192,8 @@ def test_a_list_partway_in_goes_on_only_in_the_window_it_went_into(desktop, monk
     """Its first line went into one browser, then the user clicked into
     another: the rest of the list stays out of the other window, where it
     could land in someone else's chat."""
-    def paste(text, **_):
-        keyboard_output.checks_before_keys()()
-        desktop["typed"].append(text)
-        keyboard_output.this_thread.sends += 1     # its Ctrl+V, as the real paste counts
-        desktop["class"] = "firefox"
-        return True
-    monkeypatch.setattr(delivery, "determine_injection_method", lambda mode: ("paste", "test"))
-    monkeypatch.setattr(keyboard_output, "paste_text", paste)
+    pasted(desktop, monkeypatch, readied=lambda: None,
+           then=lambda: desktop.update({"class": "firefox"}))
     dictate(monkeypatch, SAID)
     assert desktop["typed"] == ["Things for tomorrow:"] and keyboard.typed_keys() == []
 
@@ -302,15 +298,10 @@ def test_a_list_break_waits_for_the_panel_answer_about_its_own_window(desktop, m
         return False
     monkeypatch.setattr(atspi_helper, "focused_is_terminal", answer)
 
-    def paste(text, **_):
-        keyboard_output.checks_before_keys()()
-        desktop["typed"].append(text)
-        keyboard_output.this_thread.sends += 1     # its Ctrl+V, as the real paste counts
+    def only_the_app_then_a_click():
         window[0] = None
         clicking.append(True)
-        return True
-    monkeypatch.setattr(delivery, "determine_injection_method", lambda mode: ("paste", "test"))
-    monkeypatch.setattr(keyboard_output, "paste_text", paste)
+    pasted(desktop, monkeypatch, readied=lambda: None, then=only_the_app_then_a_click)
     dictate(monkeypatch, SAID)
     assert desktop["typed"] == ["Things for tomorrow:"] and keyboard.typed_keys() == []
 
