@@ -175,10 +175,12 @@ def _jumped_to(window, text):
 @pytest.mark.parametrize("act", [
     lambda parts, card: click(parts.search.box),
     lambda parts, card: wheel_down(card),
-], ids=["a click in the search box", "the wheel over the page"])
-def test_the_outline_stays_until_a_click_or_the_wheel(act):
-    """A glance back still finds the card; a click on a control or the wheel
-    over the page, which never reach the window, take the outline off."""
+    lambda parts, card: press(card.get_toplevel(), Gdk.KEY_Down),
+], ids=["a click in the search box", "the wheel over the page", "a key"])
+def test_the_outline_stays_until_a_click_a_key_or_the_wheel(act):
+    """A glance back still finds the card; a key, a click on a control or
+    the wheel over the page (the last two never reach the window) take the
+    outline off."""
     window = help_dialog.show_help_dialog()
     try:
         settle()
