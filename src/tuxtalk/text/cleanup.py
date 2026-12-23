@@ -84,8 +84,9 @@ _COMMA_WORDS = {"okay", "ok", "yes", "yeah", "no", "well", "so", "alright", "rig
 
 # A filler with the commas and spaces around it:  ", um,"  "Um, "  " uh "
 # One joined to a hyphen or apostrophe is part of a real word ("uh-huh",
-# "uh-oh"), so it stays.
-_FILLER_AROUND = r"(?i)(, *)?(?<![-'’])\b{word}\b(?![-'’])[,.]? *"
+# "uh-oh"), and one joined to a slash part of an address's path
+# ("example.com/um"), so it stays.
+_FILLER_AROUND = r"(?i)(, *)?(?<![-'’/])\b{word}\b(?![-'’/])[,.]? *"
 _RE_FILLER = re.compile(_FILLER_AROUND.format(word=_FILLER))
 # Where a plain "um" is a word ("um 14 Uhr" in German, "um carro" in
 # Portuguese, "um þig" in Icelandic), only a drawn-out "umm" is a hesitation.

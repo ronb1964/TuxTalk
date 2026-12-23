@@ -596,17 +596,25 @@ _RE_CLAUSE_GOES_ON = re.compile(
 # A scheme, port or path said with an address: "https colon slash slash
 # github.com", "localhost colon 8080", "github.com slash ronb1964". Parakeet
 # writes these words as said. A path part is one word, and a host comes
-# before it, so "and slash or" stays words.
-_HOST_NAME = (r"(?:localhost|\d{1,3}(?:\.\d{1,3}){3}|[\w-]+(?:\.[\w-]+)*\.(?:"
+# before it, so "and slash or" stays words. With a scheme, port or path said,
+# a host counts in any case ("Localhost colon 8080" starting a dictation) and
+# is written in lower case; the path keeps its own.
+_HOST_NAME = (r"(?i:localhost|\d{1,3}(?:\.\d{1,3}){3}|[\w-]+(?:\.[\w-]+)*\.(?:"
               + _EMAIL_TLDS_ALL + r"))\b")
 _HOST = r"(?<![\w.@-])" + _HOST_NAME
 _SLASH = r"\s+(?i:(?:forward\s+)?slash)\s+"
 _RE_SPOKEN_SCHEME = re.compile(r"(?<![\w'’])((?i:https?))\s+(?i:colon)" + _SLASH
                                + r"(?i:(?:forward\s+)?slash)\s+(?=" + _HOST_NAME + ")")
-_RE_SPOKEN_PORT = re.compile("(" + _HOST + r")\s+(?i:colon)\s+(\d{2,5})\b")
-_RE_SPOKEN_PATH = re.compile("(" + _HOST + r"(?::\d+)?(?:/[\w.-]+)*)((?:" + _SLASH
+_RE_SPOKEN_PORT = re.compile("(" + _HOST + r")\s+(?i:colon)\s+(\d{1,5})\b")
+_RE_SPOKEN_PATH = re.compile("(" + _HOST + r")((?::\d+)?(?:/[\w.-]+)*)((?:" + _SLASH
                              + r"[\w-]+(?:\.[\w-]+)*)+)")
 _RE_SAID_SLASH = re.compile(_SLASH)
+_HIGHEST_PORT = 65535
+# A web address with a scheme, port or path, written by the engine or joined
+# above: held whole while the mark rules run (_hold_web_addresses), so a
+# path's "comma" or "period" stays part of it.
+_RE_WEB_ADDRESS = re.compile(r"(?<![\w.@/-])(?:(?i:https?)://)?" + _HOST_NAME
+                             + r"(?::\d+)?(?:/[\w-]+(?:\.[\w-]+)*)*/?")
 
 
 def _join_spoken_web(text: str) -> str:
@@ -616,8 +624,43 @@ def _join_spoken_web(text: str) -> str:
     text = _RE_SPOKEN_DOT_DOMAIN.sub(_join_spoken_dots, text)
     text = _RE_WWW_HALF_JOINED.sub(_join_www, text)
     text = _RE_SPOKEN_SCHEME.sub(lambda m: m.group(1).lower() + "://", text)
-    text = _RE_SPOKEN_PORT.sub(r"\1:\2", text)
-    return _RE_SPOKEN_PATH.sub(lambda m: m.group(1) + _RE_SAID_SLASH.sub("/", m.group(2)), text)
+    text = _RE_SPOKEN_PORT.sub(_join_port, text)
+    return _RE_SPOKEN_PATH.sub(lambda m: m.group(1).lower() + m.group(2)
+                               + _RE_SAID_SLASH.sub("/", m.group(3)), text)
+
+
+def _join_port(m):
+    """"localhost colon 8080" -> "localhost:8080"; a number no port can
+    have stays as said."""
+    host, port = m.groups()
+    return f"{host.lower()}:{port}" if int(port) <= _HIGHEST_PORT else m.group(0)
+
+
+def _held_web(i: int) -> str:
+    """The placeholder for the *i*th held address: letters only, which no
+    rule for numbers or times reads."""
+    return "__WEB" + "".join(chr(ord("A") + int(d)) for d in str(i)) + "__"
+
+
+def _hold_web_addresses(text: str):
+    """*text* with each web address that has a scheme, port or path swapped
+    for a placeholder, and the addresses. A bare host is left: "Wait.No" is
+    a missed space as often as "example.com" is an address."""
+    held = []
+
+    def hold(m):
+        if not re.search("[:/]", m.group()):
+            return m.group()
+        held.append(m.group())
+        return _held_web(len(held) - 1)
+    return _RE_WEB_ADDRESS.sub(hold, text), held
+
+
+def _restore_web_addresses(text: str, held) -> str:
+    """The addresses _hold_web_addresses held, back in their places."""
+    for i, address in enumerate(held):
+        text = text.replace(_held_web(i), address)
+    return text
 
 
 def _join_www(m):
@@ -690,9 +733,11 @@ _RE_EMAIL_ALONE = re.compile(
     r"([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\." + _ADDRESS_ENDING + r")")
 _RE_EMAIL_WRITTEN = re.compile(
     r"[\w.+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\." + _ADDRESS_ENDING)
+# A local host only with a scheme, port or path: "localhost" alone is a word.
+_LOCAL_HOST = r"(?:localhost|\d{1,3}(?:\.\d{1,3}){3})"
 _RE_WEB_ALONE = re.compile(
-    r"(?:(?i:https?://))?(?:(?:localhost|\d{1,3}(?:\.\d{1,3}){3})(?=:\d)"
-    r"|[\w-]+(?:\.[\w-]+)*\." + _ADDRESS_ENDING + r")(?::\d+)?(?:/\S*)?")
+    r"(?:(?i:https?://)" + _LOCAL_HOST + "|" + _LOCAL_HOST + r"(?=:\d|/\w)"
+    r"|(?:(?i:https?://))?[\w-]+(?:\.[\w-]+)*\." + _ADDRESS_ENDING + r")(?::\d+)?(?:/\S*)?")
 _RE_SPACED_ENDING = re.compile(r"\.\s+((?i:" + _EMAIL_TLDS_SAFE + r"))\b")
 _NOT_NAME_WORDS = _NOT_EMAIL_NAMES | {"i", "we", "they", "he", "she", "the", "a", "an", "to", "and",
                                         "my", "our"}
@@ -1130,7 +1175,7 @@ def normalize_text(text: str, auto_period: bool = True, lang: str = "en",
         return text
     if lang in SAID_MARKS:
         text = _said_as_english(text, SAID_MARKS[lang])
-    text = _join_spoken_addresses(text)
+    text, web_addresses = _hold_web_addresses(_join_spoken_addresses(text))
     # Everything inside "open quote ... close quote" is kept as said.
     text, quoted_sections = _hold_quoted(text)
     text = _protect_command_words(text, lang)
@@ -1158,10 +1203,12 @@ def normalize_text(text: str, auto_period: bool = True, lang: str = "en",
     # does in French.
     text = _finish_addresses(text)
     if lang == "fr":
-        return _french_typography(text)
-    if lang in _OWN_QUOTES:
-        return text.translate(_OWN_QUOTES[lang])
-    return _RE_PUNCT_OUTSIDE_QUOTE.sub(_mark_inside_quote, text)
+        text = _french_typography(text)
+    elif lang in _OWN_QUOTES:
+        text = text.translate(_OWN_QUOTES[lang])
+    else:
+        text = _RE_PUNCT_OUTSIDE_QUOTE.sub(_mark_inside_quote, text)
+    return _restore_web_addresses(text, web_addresses)
 
 
 _RE_CURLY_QUOTE = re.compile("[\u201c\u201d\u201e]|\u00ab\u00a0?|\u00a0?\u00bb")

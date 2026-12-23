@@ -345,6 +345,11 @@ def test_a_type_at_pause_phrase_may_be_part_of_a_sentence():
     ("Open http colon slash slash localhost colon 3000 in the browser.",
      "Open http://localhost:3000 in the browser."),
     ("Check out Tuckstock.app for the details.", "Check out Tuckstock.app for the details."),
+    # A path part named like a mark stays part of the path; a mark after it is a mark.
+    ("Visit example.com slash comma today.", "Visit example.com/comma today."),
+    ("Go to example.com slash docs comma then log in.", "Go to example.com/docs, then log in."),
+    ("Open https colon slash slash GitHub.com slash ronb1964 please.",
+     "Open https://github.com/ronb1964 please."),
 ])
 def test_a_spoken_path_scheme_and_port_join_the_address(said, typed):
     assert _whole(said) == typed + " "
@@ -355,15 +360,33 @@ def test_a_spoken_path_scheme_and_port_join_the_address(said, typed):
     ("https colon slash slash github.com slash ronb1964", "https://github.com/ronb1964"),
     ("localhost colon 8080", "localhost:8080"),
     ("192.168.1.10 colon 8080 slash admin", "192.168.1.10:8080/admin"),
+    ("http colon slash slash localhost slash docs", "http://localhost/docs"),
+    ("192.168.1.10 slash admin", "192.168.1.10/admin"),
+    ("localhost colon 9", "localhost:9"),
+    # The engine's capital at the start: the host in lower case, the path as said.
+    ("Localhost colon 8080", "localhost:8080"),
+    ("GITHUB.COM slash Ron", "github.com/Ron"),
 ])
 def test_an_address_with_a_path_or_port_said_alone_gets_no_period(said, typed):
     assert _whole(said) == typed + " "
 
 
-@pytest.mark.parametrize("said", ["and slash or", "I said https colon slash slash",
-                                  "The ratio is 3 colon 1."])
-def test_slash_and_colon_away_from_an_address_stay_as_they_were(said):
-    assert "/" not in _whole(said)
+def test_an_um_in_a_path_is_part_of_the_address(monkeypatch):
+    monkeypatch.setattr(live, "remove_fillers", True)
+    assert _whole("see example.com slash um today") == "See example.com/um today. "
+
+
+@pytest.mark.parametrize("said, typed", [
+    ("and slash or", "And slash or."),
+    ("The ratio is 3 colon 1.", "The ratio is 3: 1."),
+    ("localhost colon 99999", "Localhost: 99999."),     # no port is that high
+])
+def test_slash_and_colon_in_ordinary_words_are_typed_as_in_any_sentence(said, typed):
+    assert _whole(said) == typed + " "
+
+
+def test_a_scheme_with_no_host_after_it_makes_no_address():
+    assert "://" not in _whole("I said https colon slash slash")
 
 
 @pytest.mark.parametrize("said", ["Read the news at bbc.co.uk", "Send it to the team at support.com",
