@@ -187,7 +187,11 @@ class FakeWindow:
         if method == "GetRole":
             return (n["role"],)
         if method == "Get":
-            return (n["parent"],) if args.unpack()[1] == "Parent" else (n["name"],)
+            asked = args.unpack()[1]
+            if asked == "NSelectedChildren":
+                return (sum(bool(self.nodes[c].get("states", 0) & SELECTED)
+                            for c in n["children"]),)
+            return (n["parent"],) if asked == "Parent" else (n["name"],)
         if method == "GetIndexInParent":
             return (self.nodes[n["parent"]]["children"].index(node),)
         if method == "SelectChild":
@@ -774,6 +778,17 @@ def test_a_folder_selected_already_is_opened_without_typing_its_name(window, mon
     window.nodes[recipes]["states"] = SELECTED
     assert click_by_name.act(ClickRequest(name="recipes"), beeps_on=True) is True
     assert window.seen["keys"] == [[((), "ENTER")]]
+
+
+def test_a_folder_selected_with_others_is_left_alone(window, monkeypatch):
+    """Enter opens every entry selected, and typing the name would go on to
+    the next one that starts the same."""
+    recipes = _recipes_in_dolphin_in_plasma_5(window, monkeypatch)
+    window.nodes[recipes]["states"] = SELECTED
+    photos = window.add(TABLE_CELL, "Photos", parent=window.nodes[recipes]["parent"])
+    window.nodes[photos]["states"] = SELECTED
+    assert click_by_name.act(ClickRequest(name="recipes"), beeps_on=True) is False
+    assert window.seen["keys"] == [] and window.seen["said"] == ["not_clicked"]
 
 
 def test_no_enter_once_the_grid_lost_the_keyboard_while_its_name_was_typed(window,

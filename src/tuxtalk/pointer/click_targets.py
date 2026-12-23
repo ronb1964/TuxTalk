@@ -384,6 +384,18 @@ def selected(asker, target: Target) -> bool:
     return bool(asker.states(target.node) & 1 << _STATE_SELECTED)
 
 
+def others_selected(asker, target: Target) -> bool:
+    """Whether entries beside *target* are selected in its list too; False
+    where the list doesn't say how many are."""
+    try:
+        count = asker.call(_parent(asker, target.node), _PROPERTIES, "Get",
+                           GLib.Variant("(ss)", (_SELECTION, "NSelectedChildren")))[0]
+    except GLib.Error as e:
+        logger.debug(f"Click targets: the list didn't say how many are selected ({e.message})")
+        return False
+    return count > 1
+
+
 def press(asker, target: Target) -> bool:
     """Press *target* by its own action; an entry is selected in its list,
     and the caller presses Enter. True when the app said it was done."""
