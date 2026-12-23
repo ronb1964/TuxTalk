@@ -22,8 +22,8 @@ from tuxtalk.desktop import compositor_ipc, sway_config
 
 def _patient(monkeypatch):
     """A longer wait for the stand-in's answer than the real 0.25 s: on a
-    busy CI runner its thread has taken longer to answer, and the question
-    timed out (tests/shortcuts/test_tiling_hotkeys.py, 2026-12-21)."""
+    busy CI runner its thread can take longer to answer, and the question
+    timed out."""
     monkeypatch.setattr(compositor_ipc, "TIMEOUT", 5)
 
 

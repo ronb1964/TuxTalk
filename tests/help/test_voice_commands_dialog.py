@@ -2,8 +2,8 @@
 
 That includes self-corrections ("no wait", "scratch that"), the words
 "literal" really works with, and the fact that the commands are English words
-whatever language you dictate in, unless Voice commands in is German or
-Spanish.
+whatever language you dictate in, unless Voice commands in is set to another
+of its languages, whose words are understood beside the English ones.
 """
 import re
 

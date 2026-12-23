@@ -83,7 +83,7 @@ FOLLOW_SIDE = 20        # in from the left and right edges
 def follow_position(window, width, height, monitor, position="bottom-center"):
     """Top-left corner for a *width* x *height* indicator at *position* (the
     Sound tab's choice: "bottom-center", "top-left", "center"...) within
-    *window*, kept on *monitor* (window_geometry.Rect values). The Audio
+    *window*, kept on *monitor* (window_geometry.Rect values). The Sound
     tab's offset is for the whole screen, so it doesn't apply here."""
     position = (position or "").lower()
     if "left" in position:

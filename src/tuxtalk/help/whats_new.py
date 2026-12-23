@@ -80,7 +80,10 @@ def _seen():
     try:
         with open(_seen_path(), encoding="utf-8") as f:
             return f.read().strip()
-    except (OSError, UnicodeDecodeError):
+    except FileNotFoundError:
+        return ""       # never shown: a new install, or an update from before it
+    except (OSError, UnicodeDecodeError) as e:
+        logger.warning(f"Couldn't read which What's new was last shown: {e}")
         return ""
 
 
