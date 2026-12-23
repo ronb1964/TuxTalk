@@ -105,6 +105,7 @@ $CONTAINER_CMD run --rm \
     ubuntu:22.04 \
     bash /build/scripts/container-build.sh
 
+cd "$PROJECT_DIR"
 echo ""
 echo "📦 AppImage Details:"
 ls -lh TuxTalk-*.AppImage 2>/dev/null || echo "❌ No AppImage found - build failed"
@@ -114,7 +115,6 @@ echo ""
 # from the GitHub release and verifies the AppImage against it before
 # installing — include this file in every release (gh release create ...).
 APPIMAGE_FILE="TuxTalk-v${PYPROJECT_VERSION}-x86_64.AppImage"
-cd "$PROJECT_DIR"
 # Remove any stale checksums from a previous release so a build failure
 # can't leave a wrong SHA256SUMS.txt lying around to be published.
 rm -f SHA256SUMS.txt

@@ -148,9 +148,12 @@ def test_amending_a_marked_commit_is_measured_from_the_commit_before_it(repo):
     assert amended.returncode == 0, amended.stderr
 
 
-@pytest.mark.parametrize("count, warned", [(20, False), (21, True)])
-def test_past_20_files_an_unmarked_commit_is_warned_about(repo, count, warned):
+@pytest.mark.parametrize("count, warned, message", [
+    (20, False, "Many tests\n"), (21, True, "Many tests\n"),
+    (21, True, "Many tests\n\nMoves-only: no\n"),
+])
+def test_past_20_files_an_unmarked_commit_is_warned_about(repo, count, warned, message):
     for number in range(count):
         (repo / f"tests/test_{number}.py").write_text("")
-    checked = _check(repo, "Many tests\n")
+    checked = _check(repo, message)
     assert checked.returncode == 0 and ("past about 20" in checked.stderr) is warned

@@ -25,7 +25,7 @@ import re
 import subprocess
 
 LIMIT = 20
-_MARK = re.compile(r"^moves-only:", re.IGNORECASE | re.MULTILINE)
+_MARK = re.compile(r"^moves-only:\s*yes\s*$", re.IGNORECASE | re.MULTILINE)
 # A new folder's own files: a docstring, and for `python -m` a call to main.
 _SCAFFOLD = ("__init__.py", "__main__.py")
 

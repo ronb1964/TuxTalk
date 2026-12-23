@@ -248,7 +248,7 @@ def stop_dictation_service(force: bool = False, pids=None) -> None:
     for pid in pids:
         _signal(pid, sig)
     # SIGKILL skips the service's exit hooks, and SIGTERM's run only once it
-    # has typed what it holds (service_tick._quit): hand its hotkeys back to
+    # has typed what it holds (service/tick.py's _quit): hand its hotkeys back to
     # the desktop from here, now.
     release_desktop_hotkeys()
 

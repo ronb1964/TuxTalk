@@ -79,7 +79,7 @@ def _handle_sigusr2(signum, frame):
 
 def _handle_sigterm(signum, frame):
     """SIGTERM (Quit, Restart Service, an update): the input loop's next
-    pass (service_tick._quit) finishes what's being typed, then the process
+    pass (service/tick.py's _quit) finishes what's being typed, then the process
     exits. Before the loop runs (waiting for the lock, the model loading)
     there's nothing to finish.
 

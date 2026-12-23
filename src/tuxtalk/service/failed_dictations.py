@@ -51,7 +51,7 @@ _LEFT_BEHIND = re.compile(_RECORDING.pattern + ATOMIC_TEMP)
 ready_to_retry = threading.Event()
 ready_to_retry.set()
 # Set while the engine hears a kept dictation again: quitting meanwhile
-# doesn't take it for a dictation left untyped (service_tick._quit). It
+# doesn't take it for a dictation left untyped (service/tick.py's _quit). It
 # stays kept, for the next start.
 hearing = threading.Event()
 

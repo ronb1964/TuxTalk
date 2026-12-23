@@ -390,7 +390,8 @@ cp -L /usr/lib/x86_64-linux-gnu/libexpat.so.1 "$EXPAT_DIR/"
 
 # Copy TuxTalk source
 echo "   Copying TuxTalk source..."
-cp -r src/tuxtalk AppDir/usr/src/
+# Without __pycache__: a checkout's compiled files, old modules' names included.
+rsync -a --exclude='__pycache__' src/tuxtalk AppDir/usr/src/
 # Normalize source permissions so no owner-only file (e.g. a 0600 .py) rides into the
 # bundle unreadable. The AppImage's FUSE mount hides this, but a .deb/.rpm built from the
 # same tree installs real files and a 0600 module then fails to import for the user.
@@ -474,7 +475,7 @@ if ! LD_BIND_NOW=1 "${HERE}/usr/bin/python3" -I -S -c "" >/dev/null 2>&1; then
 fi
 # GDK_BACKEND is deliberately NOT exported here. The recording indicator needs
 # XWayland to position itself, but the tray sets that for the dictation service
-# alone (tray/tray.py _launch_service). Setting it for the whole app breaks every GTK3
+# alone (tray/service.py _launch_service). Setting it for the whole app breaks every GTK3
 # dropdown: under XWayland a combo popup does not latch open on a plain click, so
 # the first-run model picker and all Preferences combos become unusable.
 # Disable HuggingFace XET downloads - they bypass progress tracking

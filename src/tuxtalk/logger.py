@@ -238,9 +238,9 @@ def setup_logger(name: str, level: int = logging.INFO) -> logging.Logger:
     they never interleave into one shared file.
 
     The file handler sits on the "tuxtalk" package logger, so every module
-    logger under it, including plain logging.getLogger(__name__) ones, reaches
-    the log through propagation, once per line. A logger outside the package
-    (the tray and the service run as "__main__") gets the same handler itself.
+    logger under it reaches the log through propagation, once per line. A
+    logger outside the package (a module run with python -m, as the service
+    is, is "__main__") gets the same handler itself.
     """
     logger = logging.getLogger(name)
     logger.setLevel(level)

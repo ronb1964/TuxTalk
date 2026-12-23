@@ -214,7 +214,7 @@ def main(argv=None):
     if kind not in EXPLANATIONS:
         return 1
     try:
-        from tuxtalk.ui import style as ui_style
+        from tuxtalk.ui import style as ui_style     # Gtk: only the window's own process
         desktop_identity.apply()        # TuxTalk's icon on the window, not a generic one
         ui_style.prepare_windows()   # emoji that show, buttons clear of panels and docks
     except Exception as e:

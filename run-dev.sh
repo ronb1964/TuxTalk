@@ -15,7 +15,7 @@ export DEV_MODE=1
 
 # NOTE: GDK_BACKEND is deliberately NOT set here. The recording indicator does
 # need XWayland to position itself, but the tray sets that for the dictation
-# service alone (see tray/tray.py _launch_service). Exporting it here would reach the
+# service alone (see tray/service.py _launch_service). Exporting it here would reach the
 # tray, and under XWayland GTK3 dropdowns do not stay open on a plain click —
 # which made the model picker and every Preferences combo unusable.
 
