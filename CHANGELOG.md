@@ -116,6 +116,9 @@ before 0.15.0, so older entries use that name.
   "que") too, and says they go by the language you spoke, not only your
   voice commands'.
 
+- Software centers date 0.29.0 the day it came out, December 21, not the
+  16th.
+
 - "literal" works before every punctuation and line-break word, brackets,
   "em dash" and "soft break" included (in German, "wörtlich Klammer auf"
   too), and a mark or break talked about
