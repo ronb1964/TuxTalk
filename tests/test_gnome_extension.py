@@ -799,8 +799,11 @@ def test_shell_draws_the_ai_working_in_each_look(look):
         indicator.Show({{style: t.variant('working'), look: t.variant({json.dumps(look)})}});
         indicator.Update(0, []);
         t.shell.timeouts.at(-1).callback();
-        t.report(t.shell.uiGroup[0].commands.map(([op]) => op));
+        const area = t.shell.uiGroup[0];
+        t.report([area.accessible_name, ...area.commands.map(([op]) => op)]);
     """)
+    name, *commands = commands
+    assert name == "TuxTalk Working"
     assert "pushGroup" in commands and "paintWithAlpha" in commands
     assert commands.count("arc") >= 3       # the dots
     assert commands[-1] == "$dispose" and not logs

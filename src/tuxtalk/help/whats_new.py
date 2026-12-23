@@ -120,6 +120,8 @@ def _item(item):
     text = Gtk.Label(label=item.text, xalign=0, wrap=True, width_chars=50, max_width_chars=58)
     text.get_style_context().add_class("setting-description")
     button = Gtk.Button(label=item.button, halign=Gtk.Align.START)
+    # Several say "Go there": a screen reader going button to button hears where.
+    button.get_accessible().set_description(item.title)
     button.connect("clicked", lambda _b: _open(item.opens))
     for widget in (title, text, button):
         box.pack_start(widget, False, False, 0)

@@ -329,6 +329,7 @@ export class ShellIndicator {
             offsetY,
         };
         this._palette = orbPalette(this._settings.rgb, crisp);
+        this._area.accessible_name = style === 'working' ? 'TuxTalk Working' : 'TuxTalk Recording';
         this._recording = false;
         this._level = 0;
         this._values = [];

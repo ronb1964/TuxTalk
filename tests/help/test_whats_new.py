@@ -79,6 +79,8 @@ def test_each_items_button_opens_what_it_names(item, monkeypatch, prefs_window):
     window = whats_new.window((item,))
     [button] = [w for w in widgets(window) if isinstance(w, Gtk.Button)
                 and w.get_label() == item.button]
+    # A screen reader going button to button hears more than "Go there".
+    assert button.get_accessible().get_description() == item.title
     button.clicked()
     window.destroy()
     assert opened == [item.opens]
