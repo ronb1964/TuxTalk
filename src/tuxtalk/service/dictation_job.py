@@ -49,10 +49,11 @@ class Job(NamedTuple):
 
 
 class AsSaid(NamedTuple):
-    """A laid-out dictation's words as said (pipeline._laid_out), typed
-    instead when the window that has the keys by then doesn't take the
-    layout (pipeline._deliver): *fitted* to the cursor as the layout was,
-    for the window the cursor was read in (*made_for*, a look), and *text*
+    """A dictation's words before they were fitted to the cursor or laid
+    out (pipeline._fit_to_cursor, pipeline._laid_out), typed instead when
+    the window that has the keys by then isn't the one the cursor was read
+    in (*made_for*, a look) or doesn't take the layout (pipeline._deliver):
+    *fitted* to the cursor as the words were, for that window, and *text*
     as they are, for any other, where the text read around the cursor
     isn't the dictation's."""
     text: str
@@ -71,4 +72,4 @@ class Words(NamedTuple):
     held_mark: str | None   # the mark held back for the next phrase to decide
     held_back: str          # the word ("and") the automatic Enter was held back on, or ""
     cut_off: str            # the word ("and") they were cut off on: what's said next carries on
-    unlaid: AsSaid | None = None    # the words before Lists and paragraphs laid them out
+    as_said: AsSaid | None = None   # the words before fitting or Lists and paragraphs changed them

@@ -132,6 +132,11 @@ before 0.15.0, so older entries use that name.
   notice sent you to Recent Dictations, and to Paste Last, which typed the
   dictation before it.
 
+- A dictation fitted into the sentence at your cursor (no capital in the
+  middle of a sentence, no period before the words after it) goes only into
+  that window. Click into another as you let go, and it gets your words as
+  you said them, capital and period included.
+
 - Software centers date 0.29.0 the day it came out, December 21, not the
   16th.
 

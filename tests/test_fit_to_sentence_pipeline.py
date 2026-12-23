@@ -580,3 +580,21 @@ def test_a_german_word_made_a_noun_by_the_one_before_a_pause_keeps_its_capital(
     dictate(monkeypatch, "Ich wünsche dir alles", chunk_role="middle")
     dictate(monkeypatch, "Gute zum Geburtstag.", chunk_role="middle")
     assert "".join(english_or_german["typed"]) == "Ich wünsche dir alles Gute zum Geburtstag"
+
+
+def test_another_window_by_the_first_key_gets_the_words_unfitted(desktop, monkeypatch):
+    """Fitted to a browser's "I wrote | yesterday.", then another browser
+    window got the focus as the keys were readied: it gets the words as
+    heard, not a small first letter and no period made for that sentence."""
+    desktop.update({"around": ("I wrote ", " yesterday."), "class": "firefox"})
+    window = [("tray", "{a}")]
+    monkeypatch.setattr(focused_window, "look",
+                        lambda timeout=None: (desktop["class"], window[0]))
+    inject = delivery.inject_text
+
+    def switch_then_inject(*args, **kwargs):
+        window[0] = ("tray", "{b}")
+        return inject(*args, **kwargs)
+    monkeypatch.setattr(delivery, "inject_text", switch_then_inject)
+    dictate(monkeypatch, "Very.")
+    assert desktop["typed"] == ["Very. "]

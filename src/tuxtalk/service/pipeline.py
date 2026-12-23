@@ -397,10 +397,13 @@ def _fit_to_cursor(words: Words, around: tuple[str, str] | None, read_in, job: J
     if _after_a_phrase(job):
         return words._replace(text=sentence_fit.fit_end(words.text, around[1]))
     rule = _fitting_rule(around, job)
-    if words.unlaid is not None:
-        fitted = sentence_fit.fit(words.unlaid.text, *around, rule)
-        words = words._replace(unlaid=words.unlaid._replace(fitted=fitted))
-    return words._replace(text=sentence_fit.fit(words.text, *around, rule))
+    fitted = sentence_fit.fit(words.text, *around, rule)
+    as_said = words.as_said
+    if as_said is not None:
+        as_said = as_said._replace(fitted=sentence_fit.fit(as_said.text, *around, rule))
+    elif fitted != words.text:
+        as_said = AsSaid(words.text, fitted, read_in)   # for another window by the first key
+    return words._replace(text=fitted, as_said=as_said)
 
 
 def _fitting_rule(around: tuple[str, str], job: Job):
@@ -770,7 +773,7 @@ def _laid_out(words: Words, job: Job, where) -> Words:
         result = french_typography(result)  # the colon before a list
     logger.info("Lists and paragraphs laid out")
     as_said = _final_period_as_set(words, job)
-    return words._replace(text=result, unlaid=AsSaid(as_said, as_said, where))
+    return words._replace(text=result, as_said=AsSaid(as_said, as_said, where))
 
 
 def _plain_kind() -> str:
@@ -886,10 +889,11 @@ def _correction_or_held_cue(text: str, job: Job):
 
 
 def _type_as_said(as_said: AsSaid, job: Job) -> tuple[str, str]:
-    """A refused layout's words as said, typed, and how that went: fitted to
-    the cursor while the window the layout was made for has the keys, up to
-    their first (delivery.inject_text's *fitted_for*); as they are anywhere
-    else, where the text read around the cursor isn't the dictation's."""
+    """Words refused where they were fitted or laid out (_deliver), typed as
+    said, and how that went: fitted to the cursor while the window it was
+    read in has the keys, up to their first (delivery.inject_text's
+    *fitted_for*); as they are anywhere else, where the text read around
+    the cursor isn't the dictation's."""
     if focused_window.same_window(as_said.made_for, focused_window.look()):
         outcome = delivery.inject_text(as_said.fitted, job.injection_mode,
                                        message=job.message, fitted_for=as_said.made_for)
@@ -916,16 +920,18 @@ def _deliver(words: Words, audio_f32, job: Job) -> str:
         # (_still_wanted).
         with keyboard_output.until_cancelled(None if words.taken_back else job.message):
             _join_said_mark(text, job)
-            made_for = words.unlaid.made_for if words.unlaid else None
+            as_said = words.as_said
             outcome = delivery.inject_text(text, job.injection_mode, message=job.message,
-                                           fitted_for=made_for, laid_out=made_for is not None)
+                                           fitted_for=as_said and as_said.made_for,
+                                           laid_out=bool(as_said) and text != as_said.fitted)
             if outcome == "layout":
-                # The window that has the keys by now doesn't take the line
-                # breaks: the words go in as said, and Recent Dictations has
-                # those once they're tried (as said, should typing raise), or
-                # neither for a password field.
-                instead = words.unlaid.text
-                text, outcome = _type_as_said(words.unlaid, job)
+                # The window that has the keys by now isn't the one the words
+                # were fitted to, or doesn't take their line breaks: they go
+                # in as said, and Recent Dictations has those once they're
+                # tried (as said, should typing raise), or neither for a
+                # password field.
+                instead = as_said.text
+                text, outcome = _type_as_said(as_said, job)
                 instead = text
     except Exception as e:
         # The transcription worked; only getting it into the window

@@ -176,11 +176,10 @@ def inject_text(text: str, injection_mode: str, one_block: bool = False, into=No
     when another has the focus by the time it would. Words of *message*
     (recording_state.Message) are added to it, with where they went, for an
     automatic Enter or a key said after them (_note_where_it_went).
-    *fitted_for*: the window (a look) whose cursor *text* was fitted to, as
-    Lists and paragraphs laid it out (*laid_out*) or as a refused layout's
-    words as said: its keys go only there, all into one window, and with
-    *laid_out* only where its line breaks fit (_KeptTo); "layout" when they
-    can't by the first, and nothing went in.
+    *fitted_for*: the window (a look) whose cursor *text* was fitted to: its
+    keys go only there, all into one window, and with *laid_out* (Lists and
+    paragraphs' line breaks) only where its line breaks fit (_KeptTo);
+    "layout" when they can't by the first, and nothing went in.
     """
     before = focused_window.destination()
     if message is not None and before.password:
