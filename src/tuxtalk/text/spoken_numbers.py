@@ -52,11 +52,13 @@ _RE_FRACTION = re.compile(
 )
 # Number words that are everyday words too, held where they are those (the
 # word itself is group 2): Italian "sei", you are ("tu sei", "non sei",
-# "Sei sicuro?"), French "quoi de neuf", Portuguese "sete", thirst ("tenho
+# "Sei sicuro?"), unless a decimal or per cent follows ("Sei virgola
+# cinque"), French "quoi de neuf", Portuguese "sete", thirst ("tenho
 # sete", "estou com sete"), German "gib acht", take care.
 _RE_EVERYDAY_WORD = {
     "it": re.compile(r"(^|[.!?]\s+|\b(?:tu|non|ci|dove|come|chi|cosa|che|se|quando|perché|ne|mi|"
-                     r"ti|gli|già|sempre|mai|davvero|proprio|forse|così)\s+)(sei)\b",
+                     r"ti|gli|già|sempre|mai|davvero|proprio|forse|così)\s+)(sei)\b"
+                     r"(?!\s+(?:virgola|per\u2060?\s*cento)\b)",
                      re.IGNORECASE),
     "fr": re.compile(r"(\b(?:quoi|rien)\s+de\s+)(neuf)\b", re.IGNORECASE),
     "pt": re.compile(r"(\b(?:tenho|tem|tens|temos|têm|tinha|tinham|"
@@ -426,30 +428,36 @@ def _one_and_two(text: str) -> str:
 
 
 # A decimal the engine wrote partly in digits ("trois virgule 25"), which
-# text2num leaves split; the spoken marks (french_marks, spanish_marks)
-# kept the word only where it is one, not a list.
-_RE_DECIMAL_WORD = {"fr": re.compile(r"\b(\d+) virgule (\d+)\b", re.IGNORECASE),
-                    "es": re.compile(r"\b(\d+) coma (\d+)\b", re.IGNORECASE)}
-# "Per cent" said ("pour cent", "por ciento"), its "pour" marked by a
+# text2num leaves split; the spoken marks (french_marks, spanish_marks,
+# italian_marks, portuguese_marks) kept the word only where it is one.
+_RE_DECIMAL_WORD = {lang: re.compile(rf"\b(\d+) {word} (\d+)\b", re.IGNORECASE)
+                    for lang, word in (("fr", "virgule"), ("es", "coma"),
+                                       ("it", "virgola"), ("pt", "vírgula"))}
+# "Per cent" said ("pour cent", "por ciento", "per cento"), its "pour" marked by a
 # word joiner (U+2060) that text2num reads as part of the word, before
 # text2num reads "cent" as a hundred: after a number, "5 pour 100" is put
 # back. After a word it is 100 ("pour cent euros"), unless the word is a
 # number text2num left as one (zero, or below 10 with small numbers as
 # words). A hundred the engine wrote ("5 pour 100,50", "por cien") was
 # never said so, and stays.
-_RE_SAID_PER_CENT = {"fr": re.compile(r"\bpour(?= +cent\b)", re.IGNORECASE),
-                     "es": re.compile(r"\bpor(?= +ciento\b)", re.IGNORECASE)}
+_RE_SAID_PER_CENT = {lang: re.compile(rf"\b{per}(?= +{cent}\b)", re.IGNORECASE)
+                     for lang, per, cent in (("fr", "pour", "cent"), ("es", "por", "ciento"),
+                                             ("it", "per", "cento"), ("pt", "por", "cento"))}
 _RE_PER_CENT = {
     "fr": (re.compile(r"((?:\d|\b(?:zéro|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf))"
                       r" pour\u2060 +)100(?![\d]|[,.]\d)", re.IGNORECASE), r"\1cent"),
     "es": (re.compile(r"((?:\d|\b(?:cero|uno|una|un|dos|tres|cuatro|cinco|seis|siete|ocho"
-                      r"|nueve)) por\u2060 +)100(?![\d]|[,.]\d)", re.IGNORECASE), r"\1ciento")}
-_RE_PER_CENT_MARK = re.compile(r"\b(pour|por)\u2060", re.IGNORECASE)
+                      r"|nueve)) por\u2060 +)100(?![\d]|[,.]\d)", re.IGNORECASE), r"\1ciento"),
+    "it": (re.compile(r"((?:\d|\b(?:zero|uno|una|un|due|tre|quattro|cinque|sei|sette|otto"
+                      r"|nove)) per\u2060 +)100(?![\d]|[,.]\d)", re.IGNORECASE), r"\1cento"),
+    "pt": (re.compile(r"((?:\d|\b(?:zero|um|uma|dois|duas|três|quatro|cinco|seis|sete|oito"
+                      r"|nove)) por\u2060 +)100(?![\d]|[,.]\d)", re.IGNORECASE), r"\1cento")}
+_RE_PER_CENT_MARK = re.compile(r"\b(pour|por|per)\u2060", re.IGNORECASE)
 
 
 def _decimal_and_per_cent(text: str, lang: str) -> str:
-    """French or Spanish *text* from text2num with a decimal it left split
-    joined, and "per cent" it made "pour 100" put back."""
+    """French, Spanish, Italian or Portuguese *text* from text2num with a
+    decimal it left split joined, and "per cent" it made "pour 100" put back."""
     text = _RE_DECIMAL_WORD[lang].sub(r"\1,\2", text)
     pattern, kept = _RE_PER_CENT[lang]
     return _RE_PER_CENT_MARK.sub(r"\1", pattern.sub(kept, text))

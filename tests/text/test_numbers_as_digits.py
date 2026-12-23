@@ -278,6 +278,9 @@ def test_as_digits_leaves_the_engines_digits_alone():
     ("veintidós por ciento", "es", "22 por ciento"),
     ("un million pour cent", "fr", "1000000 pour cent"),
     ("zéro pour cent", "fr", "zéro pour cent"),
+    ("Fa tre virgola 25 gradi, cinque per cento di sconto", "it",
+     "Fa 3,25 gradi, 5 per cento di sconto"),
+    ("Subiu três vírgula 25 por cento", "pt", "Subiu 3,25 por cento"),
     # A hundred the engine wrote as digits stays one.
     ("cinq pour 100 euros", "fr", "5 pour 100 euros"),
     ("5 pour 100,50 euros", "fr", "5 pour 100,50 euros"),
@@ -293,6 +296,8 @@ def test_as_digits_leaves_the_engines_digits_alone():
     ("Un billet pour cent euros", "fr", "Un billet pour 100 euros"),
     ("Une salle pour cent vingt personnes", "fr", "Une salle pour 120 personnes"),
     ("Lo vendió por ciento veinte euros", "es", "Lo vendió por 120 euros"),
+    ("Una sala per cento persone", "it", "Una sala per 100 persone"),
+    ("Vendeu por cento e vinte reais", "pt", "Vendeu por 120 reais"),
 ])
 def test_other_languages(text, lang, expected):
     assert to_digits(text, lang) == expected
@@ -302,6 +307,7 @@ def test_other_languages(text, lang, expected):
     ("Tu sei bravo e hai sei gatti", "it", "Tu sei bravo e hai 6 gatti"),
     ("Sei sicuro? Dove sei? Alle sei di sera", "it", "Sei sicuro? Dove sei? Alle 6 di sera"),
     ("Non sei solo, ci sei", "it", "Non sei solo, ci sei"),
+    ("Sei virgola cinque. Sei per cento", "it", "6,5. 6 per cento"),
     ("Quoi de neuf ? Il est neuf heures", "fr", "Quoi de neuf ? Il est 9 heures"),
     ("Tenho sete. Tenho sete gatos", "pt", "Tenho sete. Tenho 7 gatos"),
     ("Estou com sete", "pt", "Estou com sete"),

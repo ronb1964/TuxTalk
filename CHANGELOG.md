@@ -121,7 +121,9 @@ before 0.15.0, so older entries use that name.
 
 - Write numbers as digits leaves everyday words alone: Italian "tu sei" (you
   are) came out "tu 6", and Portuguese "tenho sete" (I'm thirsty), French
-  "quoi de neuf" and German "gib acht" turned into digits too.
+  "quoi de neuf" and German "gib acht" turned into digits too. In Italian and
+  Portuguese, "tre virgola 25" comes out "3,25" and "cinque per cento" keeps
+  its "per cento" (it was "5 per 100"), as in French and Spanish.
 
 - With "Log transcribed text" on, words said into a password field stay out
   of the log too. The speech engine's line for each dictation still wrote
