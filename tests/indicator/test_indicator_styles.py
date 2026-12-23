@@ -316,14 +316,27 @@ def _working_frame(style, t, w=200, h=180):
     return np.ndarray((h, w, 4), np.uint8, surface.get_data()).copy()
 
 
-@pytest.mark.parametrize("style", ["orb", "crisp_orb", "waveform", "bars"])
-def test_every_style_shows_the_ai_working_moving(style):
-    """Each style's own working look draws, and moves as the dots take
-    their turns: an error in one would leave that style's indicator blank."""
-    grown = S.MORPH_S * 2
-    first = _working_frame(style, grown)
-    later = _working_frame(style, grown + S.DOTS_PERIOD_S / 3)
-    assert first[..., 3].any() and (first != later).any()
+# Where each style's three dots sit at 200 x 180 and scale 1: the middle
+# one's centre and their radius; the others are 3.6 radii either side.
+_DOTS = {"radial": (100, 90, 5.4), "waveform": (100, 90, 5.4), "bars": (100, 90, 5.4),
+         "orb": (109, 90, 3.6), "crisp_orb": (109, 90, 3.6)}
+
+
+@pytest.mark.parametrize("style", sorted(_DOTS))
+def test_every_style_shows_three_dots_taking_turns(style):
+    """What Help promises while the AI works, in every style: three dots,
+    all there, each the brightest in its turn, left to right."""
+    x, y, r = _DOTS[style]
+
+    def dots(t):
+        frame = _working_frame(style, t)[..., :3]     # premultiplied: dark is unseen
+        return [int(frame[int(y - 2.6 * r):int(y + r) + 1,
+                          int(x + (k - 1) * 3.6 * r - r):int(x + (k - 1) * 3.6 * r + r) + 1]
+                    .max()) for k in range(3)]
+    # Grown in after a whole turn, then when each dot's lift is highest.
+    turns = [dots(S.DOTS_PERIOD_S * (1 + peak)) for peak in (0.25, 0.43, 0.61)]
+    assert [brightness.index(max(brightness)) for brightness in turns] == [0, 1, 2]
+    assert min(min(brightness) for brightness in turns) > 40
 
 
 def test_the_radials_arc_turns_while_the_ai_works():
