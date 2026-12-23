@@ -304,7 +304,7 @@ def _type_the_words(as_words: str, in_password: bool, audio_f32, job: Job) -> bo
         words = words._replace(text=_final_period_as_set(words, job))
         if not _still_wanted(words, job):
             return False
-        words = _fit_to_cursor(words, around, job)
+        words = _fit_to_cursor(words, around, read_in, job)
         _tell_done(words.text, job)
         typed = _typed(words, as_said, audio_f32, job)
         if on_screen:
@@ -380,12 +380,19 @@ def _after_a_phrase(job: Job) -> bool:
     return job.chunk_role is not None and job.message.has_words
 
 
-def _fit_to_cursor(words: Words, around: tuple[str, str] | None, job: Job) -> Words:
+def _fit_to_cursor(words: Words, around: tuple[str, str] | None, read_in, job: Job) -> Words:
     """*words* fitted into the sentence at the cursor (sentence_fit), *around*
-    it; as they are when the app didn't say. Where the dictation may be in a
-    language that capitalises its nouns, only a first word that is seldom or
-    never a noun loses its capital (_fitting_rule)."""
+    it; as they are when the app didn't say, or another window is known to
+    have the focus than *read_in*, the look the cursor was read in (a click
+    as the AI worked, or as the terminal panel was asked about): that
+    sentence isn't where they go. Where the dictation may be in a language
+    that capitalises its nouns, only a first word that is seldom or never a
+    noun loses its capital (_fitting_rule)."""
     if around is None:
+        return words
+    if focused_window.same_window(read_in, focused_window.look()) is False:
+        logger.info("Another window has the focus than the cursor was read in: typed as heard")
+        job.message.edges = None
         return words
     if _after_a_phrase(job):
         return words._replace(text=sentence_fit.fit_end(words.text, around[1]))

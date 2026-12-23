@@ -463,6 +463,23 @@ def test_a_switch_right_after_the_cursor_was_read_gets_the_words_unfitted(deskto
     assert typed(desktop) == SAID + " " and rs.state.last_message.edges is None
 
 
+def test_a_switch_as_the_panel_is_asked_about_gets_the_words_unfitted(desktop, monkeypatch):
+    """Read in one Dolphin window ("I wrote| yesterday."), then, as the bus
+    was asked about its terminal panel, the user clicked into another: the
+    words go in as said, not fitted to the first one's sentence."""
+    desktop.update({"class": "org.kde.dolphin", "around": ("I wrote", " yesterday.")})
+    window = [("tray", "{1}")]
+    monkeypatch.setattr(focused_window, "look",
+                        lambda timeout=None: (desktop["class"], window[0]))
+
+    def answer(**_):
+        window[0] = ("tray", "{2}")
+        return False
+    monkeypatch.setattr(atspi_helper, "focused_is_terminal", answer)
+    dictate(monkeypatch, SAID)
+    assert typed(desktop) == SAID + " " and rs.state.last_message.edges is None
+
+
 def test_a_list_fitted_in_one_browser_goes_into_another_as_said(desktop, monkeypatch):
     """Read in Brave ("I wrote| yesterday."), then Firefox got the focus as
     the clipboard was readied: the list, fitted to Brave's sentence, stays
