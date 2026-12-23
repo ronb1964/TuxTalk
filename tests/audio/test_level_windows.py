@@ -1,12 +1,12 @@
 """Hands-free and Type at pause judge the microphone's audio in fixed 20 ms
-windows, whatever size of block it sends (audio_windows.split_windows): the
+windows, whatever size of block it sends (level_windows.split_windows): the
 samples left over from one block go in front of the next, none is lost or
 heard twice, and nothing kept still points into a buffer the audio system
 reuses."""
 import numpy as np
 import pytest
 
-from tuxtalk.audio.windows import split_windows, window_length
+from tuxtalk.audio.level_windows import split_windows, window_length
 
 
 @pytest.mark.parametrize("rate, samples", [(16000, 320), (44100, 882), (48000, 960), (40, 1)])

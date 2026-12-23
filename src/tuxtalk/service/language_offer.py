@@ -10,7 +10,7 @@ counts, once a recording, and OFFER_AFTER of them in the same one bring the
 question. Whisper says the language it heard (language_limit.Heard);
 Parakeet doesn't, so the letters it wrote, or held back for the user's
 alphabets (engine.letters_held_back), tell Ukrainian, Russian, Bulgarian and
-Greek apart, and its little words English from German (text_language). The
+Greek apart, and its little words English from German (cursor_language). The
 question floats like the Remember note (floating_note), never over it; where
 it can't float, a notification says where the setting is, once.
 """
@@ -24,7 +24,7 @@ from tuxtalk import config
 from tuxtalk.ui import screen_message
 from tuxtalk.desktop import window_geometry
 from tuxtalk.engines import language_limit
-from tuxtalk.text import language as text_language
+from tuxtalk.text import cursor_language
 from . import live_settings as live
 from tuxtalk.ui import notify as notify_module
 from tuxtalk.ui.floating_note import FloatingNote, gtk_if_it_floats
@@ -108,9 +108,9 @@ def heard_language(text, usual: str) -> str | None:
     if code:
         return language_limit.offered_code(code)
     by_letters = _by_letters(text, usual)
-    if by_letters or usual not in text_language.LANGUAGES:
+    if by_letters or usual not in cursor_language.LANGUAGES:
         return by_letters
-    return text_language.of(text)
+    return cursor_language.of(text)
 
 
 def _by_letters(text: str, usual: str) -> str | None:

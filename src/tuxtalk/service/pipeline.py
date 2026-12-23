@@ -39,9 +39,9 @@ from tuxtalk.audio import (
     silence,
 )
 from tuxtalk.text import (
+    cursor_language,
     sentence_fit,
     spoken_quotes,
-    language as text_language,
     word_cases,
 )
 from tuxtalk.pointer import mouse_grid
@@ -75,14 +75,14 @@ def _languages(language: str | None) -> frozenset[str]:
 
 def _context_languages(language: str | None, languages: frozenset[str]) -> frozenset[str]:
     """English and German, those of them the text at the cursor may pick for
-    the first word's rules (text_language): the ones the user dictates in
+    the first word's rules (cursor_language): the ones the user dictates in
     (*language*, else the auto-detect list), or with neither set both, when
     the dictation may be in either (*languages*, from the settings), so a
     Danish user's "der" can't take their text for German."""
     chosen = chosen_languages(live.settings, language)
     if chosen is None:
-        chosen = text_language.LANGUAGES if languages & text_language.LANGUAGES else frozenset()
-    return chosen & text_language.LANGUAGES
+        chosen = cursor_language.LANGUAGES if languages & cursor_language.LANGUAGES else frozenset()
+    return chosen & cursor_language.LANGUAGES
 
 
 def _capitals(languages: frozenset[str]) -> Capitals:
@@ -389,11 +389,11 @@ def _fit_to_cursor(words: Words, around: tuple[str, str] | None, job: Job) -> Wo
 def _fitting_rule(around: tuple[str, str], job: Job):
     """The rule for the first word's capital of a dictation going between
     *around*: that of the language the text is plainly in, English or
-    German (text_language), where it may be (_context_languages); else the
+    German (cursor_language), where it may be (_context_languages); else the
     dictation's own (_capitals). A word or two said on their own can't tell
     the engine their language ("ganz" heard as English, "very" as German),
     and Parakeet never says, but the sentence they go into can."""
-    context = text_language.of(*around)
+    context = cursor_language.of(*around)
     if context in job.context_languages:
         logger.info(f"Capitals: {context}, the language of the text at the cursor")
         # English words said into German text ("Really cool") still go by

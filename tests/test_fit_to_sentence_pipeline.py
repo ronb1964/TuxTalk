@@ -12,7 +12,7 @@ from tuxtalk.desktop import focused_window
 from tuxtalk.output import keyboard_output
 from tuxtalk.service import live_settings as live
 from tuxtalk.service import recording_state as rs
-from tuxtalk.text import language as text_language, word_cases
+from tuxtalk.text import cursor_language, word_cases
 from tuxtalk.text.sentence_fit import WINDOW
 
 
@@ -503,7 +503,8 @@ def test_a_german_word_said_again_under_an_english_paragraph_fits(desktop, monke
     decides, not the start of the box."""
     monkeypatch.setattr(live, "settings", types.SimpleNamespace(auto_languages="en,de"))
     before, after = said_again(ANDYS_ENGLISH_ABOVE + ANDYS_GERMAN, word)
-    desktop["around"] = before[-text_language.CHARS:], after[:text_language.CHARS]
+    chars = cursor_language.CHARS
+    desktop["around"] = before[-chars:], after[:chars]
     dictate(monkeypatch, word.capitalize() + ".")
     assert desktop["typed"] == [word]
 

@@ -20,7 +20,7 @@ from evdev import ecodes
 from tuxtalk.desktop import atspi_helper, detect as desktop_detect, focused_window
 from tuxtalk.hotkeys import modifier_hotkeys
 from . import virtual_keyboard
-from tuxtalk.text import sentence_fit, language as text_language
+from tuxtalk.text import cursor_language, sentence_fit
 from tuxtalk.service import live_settings as live
 from tuxtalk.service import recording_state as rs
 from tuxtalk.commands.key_commands import KEY_CODES
@@ -350,7 +350,7 @@ def text_around_cursor(cancelled=lambda: False, for_dictation: bool = False) \
     (sentence_fit.WINDOW) on either side of the cursor in the app with the
     focus (atspi_helper.text_around_cursor); *for_dictation*, the read a
     dictation is fitted by, takes enough to tell its language
-    (text_language.CHARS) and longer to answer (atspi_helper.FIT_BUDGET_S).
+    (cursor_language.CHARS) and longer to answer (atspi_helper.FIT_BUDGET_S).
     None when that can't be told, or when *cancelled* says the dictation was
     cancelled meanwhile. While the key is down the user may still be changing
     the text (modifier_hotkeys.wait_until_let_go), and typing waits for it
@@ -360,7 +360,7 @@ def text_around_cursor(cancelled=lambda: False, for_dictation: bool = False) \
         return None
     focused_app = focused_window.focused_app
     if for_dictation:
-        return atspi_helper.text_around_cursor(text_language.CHARS, atspi_helper.FIT_BUDGET_S,
+        return atspi_helper.text_around_cursor(cursor_language.CHARS, atspi_helper.FIT_BUDGET_S,
                                                focused_app=focused_app)
     return atspi_helper.text_around_cursor(sentence_fit.WINDOW, focused_app=focused_app)
 

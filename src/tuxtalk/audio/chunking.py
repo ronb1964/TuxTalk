@@ -19,7 +19,7 @@ from typing import NamedTuple
 
 import numpy as np
 
-from .windows import RoomLoudness
+from .level_windows import RoomLoudness
 from .voice_detector import FRAME_S, VoiceDetector
 
 # Talking needed before a pause can end a chunk: a cough or a click is shorter.
@@ -54,7 +54,7 @@ class PauseDetector:
     at every pause and then waits for new speech before it can fire again.
 
     The voice detector says what is speech, frame by frame. Loudness against
-    the room (audio_windows.RoomLoudness) is measured beside it, to know what
+    the room (level_windows.RoomLoudness) is measured beside it, to know what
     a phrase can lose from its end without losing a word (_mark_cut).
 
     Simulated with 125 recorded readers in nine noises from 40 to 10 dB under

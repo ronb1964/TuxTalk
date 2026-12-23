@@ -8,7 +8,7 @@ from tuxtalk.desktop import atspi_helper, focused_window
 from tuxtalk.ui import screen_message
 from tuxtalk.service import delivery, engine, history, pipeline
 from tuxtalk.output import keyboard_output
-from tuxtalk.text import sentence_fit, language as text_language
+from tuxtalk.text import cursor_language, sentence_fit
 from tuxtalk.service import live_settings as live
 from tuxtalk.output import backends as output_backends
 from tuxtalk.service import recording_state as rs
@@ -40,7 +40,7 @@ def fake_desktop(monkeypatch):
         seen["cancelled"] = cancelled
         if seen["around"] is None:
             return None
-        chars = text_language.CHARS if for_dictation else sentence_fit.WINDOW
+        chars = cursor_language.CHARS if for_dictation else sentence_fit.WINDOW
         before, after = seen["around"]
         return before[-chars:], after[:chars]
 

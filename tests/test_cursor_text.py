@@ -228,17 +228,17 @@ def test_an_apps_error_quoting_the_text_stays_out_of_the_log(bus, caplog, monkey
 
 def test_a_dictation_reads_enough_to_tell_its_language_and_waits_longer(monkeypatch):
     """A word or two said into a sentence takes the sentence's language
-    (text_language); on a slow computer Firefox's answer took over 0.1 s now
+    (cursor_language); on a slow computer Firefox's answer took over 0.1 s now
     and then, and the word came out with a capital."""
     from tuxtalk.output import keyboard_output
     from tuxtalk.hotkeys import modifier_hotkeys
-    from tuxtalk.text import language as text_language
+    from tuxtalk.text import cursor_language
     asked = []
     monkeypatch.setattr(modifier_hotkeys, "wait_until_let_go", lambda cancelled: None)
     monkeypatch.setattr(atspi_helper, "text_around_cursor",
                         lambda chars, budget=None, focused_app=None: asked.append((chars, budget)))
     keyboard_output.text_around_cursor(for_dictation=True)
-    assert asked == [(text_language.CHARS, atspi_helper.FIT_BUDGET_S)]
+    assert asked == [(cursor_language.CHARS, atspi_helper.FIT_BUDGET_S)]
     assert atspi_helper.FIT_BUDGET_S >= 0.3
 
 
