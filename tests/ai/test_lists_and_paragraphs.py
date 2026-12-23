@@ -203,23 +203,31 @@ def test_a_list_partway_in_goes_on_only_in_the_window_it_went_into(desktop, monk
 
 
 def test_a_list_goes_on_only_in_the_window_the_desktop_named_once_it_could(desktop,
-                                                                           monkeypatch):
+                                                                           monkeypatch,
+                                                                           keyboard):
     """As the list began the desktop told only the app, then which window:
     from then on, a click into another window of the same browser stops it."""
-    window, ids = [None], iter([("tray", "{1}"), ("tray", "{2}")])
+    window, ids = [None], iter([None, ("tray", "{1}"), ("tray", "{2}")])
     monkeypatch.setattr(focused_window, "look",
                         lambda timeout=None: (desktop["class"], window[0]))
-
-    def paste(text, **_):
-        keyboard_output.checks_before_keys()()
-        desktop["typed"].append(text)
-        keyboard_output.this_thread.sends += 1     # its Ctrl+V, as the real paste counts
-        window[0] = next(ids, window[0])
-        return True
-    monkeypatch.setattr(delivery, "determine_injection_method", lambda mode: ("paste", "test"))
-    monkeypatch.setattr(keyboard_output, "paste_text", paste)
+    pasted(desktop, monkeypatch, lambda: window.__setitem__(0, next(ids, window[0])))
     dictate(monkeypatch, SAID)
     assert desktop["typed"] == ["Things for tomorrow:", "1. Call the inspector."]
+    # Each line's break went into the window it was in; the next line didn't.
+    assert keyboard.typed_keys() == [ecodes.KEY_LEFTSHIFT, ENTER] * 2
+
+
+def test_a_list_goes_on_only_in_the_window_it_was_made_for_though_its_name_was_lost(
+        desktop, monkeypatch):
+    """Laid out for one browser window; as it went in the desktop told only
+    the app for a moment, then named another window of it: the rest of the
+    list stays out of that one."""
+    window, then = [("tray", "{1}")], iter([None, ("tray", "{2}")])
+    monkeypatch.setattr(focused_window, "look",
+                        lambda timeout=None: (desktop["class"], window[0]))
+    pasted(desktop, monkeypatch, lambda: window.__setitem__(0, next(then, window[0])))
+    dictate(monkeypatch, SAID)
+    assert desktop["typed"] == ["Things for tomorrow:"]
 
 
 def test_a_tray_slow_to_answer_once_doesnt_cut_a_list_short(desktop, monkeypatch):
@@ -387,6 +395,27 @@ def test_no_list_into_konsole_clicked_into_as_dolphins_panel_is_asked(desktop, m
     pasted(desktop, monkeypatch, lambda: typing.append(True))
     dictate(monkeypatch, SAID)
     assert desktop["typed"] == [SAID + " "] and keyboard.typed_keys() == []
+
+
+def test_words_as_said_fitted_in_kate_go_into_firefox_unfitted(desktop, monkeypatch):
+    """Kate refused the list (its terminal panel unknown for a moment), and
+    as the words as said, fitted to Kate's sentence, were readied, Firefox
+    got the focus: they go in there as said, not fitted to Kate's cursor."""
+    desktop.update({"class": "org.kde.kate", "around": ("I wrote", " yesterday.")})
+    monkeypatch.setattr(focused_window, "look",
+                        lambda timeout=None: (desktop["class"], ("tray", desktop["class"])))
+    panel, readied = [False], []
+    monkeypatch.setattr(atspi_helper, "focused_is_terminal", lambda **_: panel[0])
+
+    def ready():
+        readied.append(True)
+        if len(readied) == 1:
+            panel[0] = None
+        else:
+            desktop["class"] = "firefox"
+    pasted(desktop, monkeypatch, ready)
+    dictate(monkeypatch, SAID)
+    assert desktop["typed"] == [SAID + " "] and rs.state.last_message.edges is None
 
 
 def test_refused_in_the_window_it_was_made_for_the_words_are_fitted_to_the_cursor(

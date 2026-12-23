@@ -855,14 +855,19 @@ def _correction_or_held_cue(text: str, job: Job):
                                               um_is_a_word(job.languages))
 
 
-def _as_said(as_said: AsSaid, job: Job) -> str:
-    """The words of a layout the window didn't take, as said: fitted to the
-    cursor in the window the layout was made for; as they are in any other,
-    where the text read around the cursor isn't the dictation's any more."""
+def _type_as_said(as_said: AsSaid, job: Job) -> tuple[str, str]:
+    """A refused layout's words as said, typed, and how that went: fitted to
+    the cursor while the window the layout was made for has the keys, up to
+    their first (delivery.inject_text's *fitted_for*); as they are anywhere
+    else, where the text read around the cursor isn't the dictation's."""
     if focused_window.same_window(as_said.made_for, focused_window.look()):
-        return as_said.fitted
+        outcome = delivery.inject_text(as_said.fitted, job.injection_mode,
+                                       message=job.message, fitted_for=as_said.made_for)
+        if outcome != "layout":
+            return as_said.fitted, outcome
     job.message.edges = None
-    return as_said.text
+    return as_said.text, delivery.inject_text(as_said.text, job.injection_mode,
+                                              message=job.message)
 
 
 def _deliver(words: Words, audio_f32, job: Job) -> str:
@@ -883,13 +888,15 @@ def _deliver(words: Words, audio_f32, job: Job) -> str:
             _join_said_mark(text, job)
             made_for = words.unlaid.made_for if words.unlaid else None
             outcome = delivery.inject_text(text, job.injection_mode, message=job.message,
-                                           laid_out_for=made_for)
+                                           fitted_for=made_for, laid_out=made_for is not None)
             if outcome == "layout":
                 # The window that has the keys by now doesn't take the line
                 # breaks: the words go in as said, and Recent Dictations has
-                # those once they're tried, or neither for a password field.
-                instead = text = _as_said(words.unlaid, job)
-                outcome = delivery.inject_text(text, job.injection_mode, message=job.message)
+                # those once they're tried (as said, should typing raise), or
+                # neither for a password field.
+                instead = words.unlaid.text
+                text, outcome = _type_as_said(words.unlaid, job)
+                instead = text
     except Exception as e:
         # The transcription worked; only getting it into the window
         # didn't, so this is reported as undelivered, not as a
