@@ -389,10 +389,12 @@ def _fit_to_cursor(words: Words, around: tuple[str, str] | None, read_in, job: J
     that capitalises its nouns, only a first word that is seldom or never a
     noun loses its capital (_fitting_rule). A Type at pause phrase after
     one has only its end fitted, and its start the space back that one's
-    fitting took (Message.space_fitted_off)."""
+    fitting took (Message.space_fitted_off), but for a correction: its
+    backspaces took that phrase, and the space wasn't typed."""
     if _after_a_phrase(job) and job.message.space_fitted_off and words.text:
         job.message.space_fitted_off = False
-        if not words.text[0].isspace() and words.text[0] not in ",.;:!?":
+        if (not words.taken_back and not words.text[0].isspace()
+                and words.text[0] not in ",.;:!?"):
             words = words._replace(text=" " + words.text)
     if around is None:
         return words
@@ -938,7 +940,7 @@ def _deliver(words: Words, audio_f32, job: Job) -> str:
     Recent Dictations list first, so they can be recovered even if typing
     lands in the wrong window or fails outright."""
     send_countdown.type_owed_space(before=words.text)
-    text = words.text
+    text = tried = words.text
     chunked = job.chunk_role is not None
     said_before = last_dictation.remember_said(text, chunked, job.message, words.taken_back)
     instead = None
@@ -970,10 +972,12 @@ def _deliver(words: Words, audio_f32, job: Job) -> str:
         logger.error(f"Injection error: {error_without_words(e)}")
         outcome = "failed"
         job.message.add(outcome, None)
+    if outcome != "ok" or text[-1:].isspace():
+        job.message.space_fitted_off = False    # what landed, if anything, has its space
     if outcome == "password_field":
         last_dictation.unsay(job.message, said_before)
     elif instead is not None:
-        last_dictation.say_instead(instead, job.message)
+        last_dictation.say_instead(instead, tried, job.message)
     last_dictation.remember_shown(rs.state.last_inserted_text, chunked, outcome == "ok",
                                   job.message)
     job.message.ends_on = ends_unfinished(words.raw, after_words.ending_language(job))

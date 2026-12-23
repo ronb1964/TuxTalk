@@ -181,6 +181,50 @@ def test_type_at_pause_phrases_fitted_mid_line_keep_the_space_between_them(deskt
     assert desktop["typed"] == ["very", " old"]
 
 
+def test_a_phrase_typed_as_said_after_all_is_owed_no_space(desktop, monkeypatch):
+    """Punctuation from context off: "very" was fitted for one window, its
+    space taken, but a click sent "Very. " as said, space and all, and the
+    next phrase went in after two spaces."""
+    monkeypatch.setattr(live, "chunk_context_marks", False)
+    desktop["class"] = "org.gnome.TextEditor"
+    window = [("tray", "{1}")]
+    monkeypatch.setattr(focused_window, "look",
+                        lambda timeout=None: (desktop["class"], window[0]))
+    cursor_reads(monkeypatch, ("The big ", " dog"), ("Very. ", ""))
+    keyboard = output_backends.output_backend()
+    type_text = keyboard.type_text
+
+    def clicked_then_typed(text):
+        if text == "very":
+            window[0] = ("tray", "{2}")     # the click, as its keys were readied
+        return type_text(text)
+    keyboard.type_text = clicked_then_typed
+    monkeypatch.setattr(output_backends, "output_backend", lambda: keyboard)
+    dictate(monkeypatch, "Very.", chunk_role="middle")
+    dictate(monkeypatch, "Old.", chunk_role="last")
+    assert desktop["typed"][0] == "Very. "
+    assert not desktop["typed"][-1].startswith(" ")
+
+
+def test_a_correction_of_a_fitted_phrase_starts_where_its_backspaces_left_off(desktop,
+                                                                               monkeypatch):
+    """Punctuation from context off: "meet at three" was fitted mid-line,
+    its space taken; "no wait, four" erases it, and the fixed phrase got
+    the space back in front: "at  meet at four"."""
+    from tuxtalk.ai import cleanup as ai_cleanup
+    monkeypatch.setattr(live, "chunk_context_marks", False)
+    monkeypatch.setattr(live, "ai_corrections", True)
+    monkeypatch.setattr(live, "ai_engine", object())
+    monkeypatch.setattr(ai_cleanup, "fix_self_corrections", lambda text, engine, keep_um:
+                        "Meet at four." if "wait" in text else text)
+    monkeypatch.setattr(delivery, "erase_typed", lambda text, what="": (desktop["class"], None))
+    cursor_reads(monkeypatch, ("We ", " today"))
+    dictate(monkeypatch, "Meet at three.", chunk_role="middle")
+    dictate(monkeypatch, "No wait, four.", chunk_role="middle")
+    assert desktop["typed"][0] == "meet at three"
+    assert not desktop["typed"][-1].startswith(" ")
+
+
 def test_a_last_phrase_fitted_for_one_window_goes_as_said_into_another(desktop, monkeypatch):
     """A click into another window as the last phrase's keys were readied:
     it got "Old" without its period, fitted to the first window's text."""
@@ -201,6 +245,7 @@ def test_a_last_phrase_fitted_for_one_window_goes_as_said_into_another(desktop, 
     monkeypatch.setattr(output_backends, "output_backend", lambda: keyboard)
     dictate(monkeypatch, "Old.", chunk_role="last")
     assert desktop["typed"][-1].startswith("Old.")
+    assert rs.state.current.message.said.startswith("very. Old.")    # the first phrase kept
 
 
 def test_type_at_pause_never_reads_a_terminal_at_the_end(desktop, monkeypatch):

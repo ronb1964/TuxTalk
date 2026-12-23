@@ -476,7 +476,7 @@ def start_afresh(message, ended=True) -> None:
         message.start_over()
         message.shown_window = None
     message.held_mark, message.question_open, message.held_cue = None, False, ""
-    message.sentence_audio = []
+    message.sentence_audio, message.space_fitted_off = [], False
     rs.state.continue_mid_sentence = False
     if message.shown is not None:
         message.shown = ""

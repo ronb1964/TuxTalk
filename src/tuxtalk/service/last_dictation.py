@@ -60,11 +60,15 @@ def unsay(message, before: str) -> None:
     history.forget(said, put_back=before)
 
 
-def say_instead(text: str, message) -> None:
-    """*text* was typed, or tried, instead of what *message*'s last
-    remember_said put in Recent Dictations: a layout's words as said
-    (pipeline._deliver). They take its entry's place (_keep_unless_cleared)."""
-    message.said = text.replace(LINE_BREAK, "\n")
+def say_instead(text: str, tried: str, message) -> None:
+    """*text* was typed, or tried, instead of *tried*, which *message*'s last
+    remember_said added to its Recent Dictations entry: a layout's words as
+    said (pipeline._deliver). They take its place, after the recording's
+    earlier phrases (_keep_unless_cleared); nowhere where that kept them out."""
+    if not message.said:
+        return
+    tried = tried.replace(LINE_BREAK, "\n")
+    message.said = message.said.removesuffix(tried) + text.replace(LINE_BREAK, "\n")
     _keep_unless_cleared(message)
 
 
