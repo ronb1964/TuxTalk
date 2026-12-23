@@ -210,10 +210,15 @@ def test_the_words_are_words_with_english_commands(lang):
 @pytest.mark.parametrize("lang", ["it", "pt", "bg", "ru"])
 def test_the_tour_sentences_type_what_the_tour_expects(lang):
     """The tours ask people to say these: each types a sentence with its
-    full stop, the second a comma and a line break too."""
-    first, commas, hands_free = (normalize_text(s, False, lang) for s in _TOUR_SENTENCES[lang])
-    assert first.endswith(".") and hands_free.endswith(".")
+    full stop, the second a comma and a line break too, and no command
+    word is left in the text (the line break is two words in each)."""
+    said = _TOUR_SENTENCES[lang]
+    first, commas, hands_free = (normalize_text(s, False, lang) for s in said)
+    for sentence, typed in ((said[0], first), (said[2], hands_free)):
+        words = sentence.rsplit(" ", 1)[0]
+        assert typed == words[0].upper() + words[1:] + "."
     assert "," + LINE_BREAK in commas and commas.endswith(".")
+    assert len(commas.replace(LINE_BREAK, " ").split()) == len(said[1].split()) - 4
 
 
 @pytest.mark.parametrize("lang, said, typed", [
