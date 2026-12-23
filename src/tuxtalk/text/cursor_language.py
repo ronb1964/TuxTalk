@@ -43,6 +43,7 @@ _GERMAN = frozenset((
     "nur", "hier", "jetzt", "mir", "mich", "dir", "wird", "werden", "habe", "haben", "sehr",
     "ganz", "bei", "nach", "aus", "über", "doch", "wieder", "dann", "keine", "kein", "zum",
     "zur", "im", "vom", "einem", "einer", "eines", "weil", "denn", "nichts", "etwas", "dieser",
+    "mein", "meine", "meinen", "meinem", "meiner", "deine", "unsere",
 ))
 # Hits that are enough to go by, of either language or both, and how far
 # ahead the winner must be.
@@ -62,6 +63,22 @@ def of(before: str, after: str = "") -> str | None:
     if nearest is None:
         return None
     return _plain(nearest) or _plain(_count(_joined(behind) + _joined(ahead)))
+
+
+def carried_on(text: str) -> str | None:
+    """"en" or "de": the language words typed after *text* carry it on in,
+    for a sentence a recording carries on (pipeline._carried_by): that of
+    the sentence *text* ends with, where its little words make it plain.
+    Where it has none of either language's ("Please speak"), the text
+    before it decides, as `of` reads it; where it has only a German one
+    ("Meine", after an English sentence), it's German begun, too short to
+    tell: None."""
+    english, german = _count([_unquoted(last_sentence(text))])
+    if english + german >= _ENOUGH:
+        return _plain((english, german))
+    if german and not english:
+        return None
+    return of(text)
 
 
 def last_sentence(text: str) -> str:

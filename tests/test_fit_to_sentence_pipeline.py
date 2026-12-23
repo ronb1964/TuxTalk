@@ -524,13 +524,17 @@ def test_an_english_word_in_a_short_sentence_goes_by_the_english_one_before_it(d
     ["The bigger models are better in quality, but they take", "Up to ten seconds on my system."],
     ["It would be great to have the fluent", "Voice input."],
     ["It would be nice to have that for the text model", "As well."],
+    ["We are ready for the meeting. Please speak", "Up now."],
+    ["I am sure that it works. So", "Happy today."],
+    ["We are ready to go. Now take", "Up the slack."],
 ])
 def test_english_carried_across_a_pause_goes_small_with_german_ticked(
         english_or_german, monkeypatch, phrases):
     """Type at pause with English and German ticked (Discussion #83): a
     phrase after a pause isn't fitted to the text at the cursor, so the
     rule for a German noun kept "take Up to 10 seconds". The recording's
-    own English says it's English."""
+    own English says it's English: its last sentence, or where that has
+    no little word of either language, the text before it."""
     cursor_reads(monkeypatch, ("", ""))
     for phrase in phrases:
         dictate(monkeypatch, phrase, chunk_role="middle")
@@ -565,13 +569,14 @@ def test_a_german_noun_after_english_in_the_same_recording_keeps_its_capital(
 
 def test_english_carried_across_a_pause_goes_small_after_a_clear_history(english_or_german,
                                                                          monkeypatch):
-    """A Clear History empties the recording's entry; what it typed still
-    says it's English."""
+    """A Clear History empties the recording's entry; what's on screen of
+    it still says it's English, more than its last phrase can."""
     cursor_reads(monkeypatch, ("", ""))
-    dictate(monkeypatch, "It would be great to have the fluent", chunk_role="middle")
+    dictate(monkeypatch, "I would like to", chunk_role="middle")
+    dictate(monkeypatch, "try the new", chunk_role="middle")
     rs.state.current.message.said = ""      # what a Clear History leaves (last_dictation)
     dictate(monkeypatch, "Voice input.", chunk_role="middle")
-    assert "".join(english_or_german["typed"]) == "It would be great to have the fluent voice input"
+    assert "".join(english_or_german["typed"]) == "I would like to try the new voice input"
 
 
 def test_a_german_word_made_a_noun_by_the_one_before_a_pause_keeps_its_capital(

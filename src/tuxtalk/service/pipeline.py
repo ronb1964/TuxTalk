@@ -414,29 +414,39 @@ def _fitting_rule(around: tuple[str, str], job: Job):
 
 def _carried_capitals(job: Job) -> Capitals:
     """The capital rules for words carrying on a sentence where the cursor
-    wasn't read, by that sentence (_carried_sentence, _by_text)."""
-    return _by_text(_carried_sentence(job), "", job)
+    wasn't read, by the text it ends (_carried_text, _carried_by)."""
+    return _carried_by(_carried_text(job), job)
 
 
-def _carried_sentence(job: Job) -> str:
-    """The sentence words carry on where the cursor wasn't read: the one a
-    Type at pause phrase's recording ended with so far (_read_cursor), else
-    the one the last dictation typed ended with. Only that sentence: a
-    recording can change language ("We are here. Meine Hand tut weh."), and
-    one too short to tell keeps the dictation's own rules. Its typed words
-    where its Recent Dictations entry is gone (a Clear History)."""
-    said = job.message.said if _after_a_phrase(job) else ""
-    return cursor_language.last_sentence(said or rs.state.last_inserted_text)
+def _carried_by(before: str, job: Job) -> Capitals:
+    """The capital rules for words carrying on *before*: those of the
+    language its last sentence is in (cursor_language.carried_on), as a
+    recording can change language ("We are here. Meine Hand tut weh.")."""
+    return _by_language(cursor_language.carried_on(before), job)
+
+
+def _carried_text(job: Job) -> str:
+    """The text words carry on where the cursor wasn't read: what a Type at
+    pause phrase's recording typed so far (_read_cursor), by its Recent
+    Dictations entry, else by its screen copy where a Clear History emptied
+    the entry; else what the last dictation typed."""
+    message = job.message
+    after_one = _after_a_phrase(job)
+    return (after_one and (message.said or message.shown)) or rs.state.last_inserted_text
 
 
 def _by_text(before: str, after: str, job: Job) -> Capitals:
     """The capital rules of the language the text *before* and *after* the
     words is plainly in, English or German (cursor_language), where the
-    dictation may be in it (_context_languages); else the dictation's own
-    (_capitals). A word or two said on their own can't tell the engine
-    their language ("ganz" heard as English, "very" as German), and
-    Parakeet never says, but the sentence they go into can."""
-    context = cursor_language.of(before, after)
+    dictation may be in it (_by_language). A word or two said on their own
+    can't tell the engine their language ("ganz" heard as English, "very"
+    as German), and Parakeet never says, but the sentence they go into can."""
+    return _by_language(cursor_language.of(before, after), job)
+
+
+def _by_language(context: str | None, job: Job) -> Capitals:
+    """The capital rules of *context*, "en" or "de", where the dictation may
+    be in it (_context_languages); else the dictation's own (_capitals)."""
     if context not in job.context_languages:
         return job.capitals
     logger.info(f"Capitals: {context}, the language of the text the words go with")
@@ -790,12 +800,14 @@ _RE_END_BREAKS = re.compile(f"({_BREAK_OR_SPACE})(.*?)({_BREAK_OR_SPACE})", re.D
 
 def _prepared(raw, job: Job, auto_period: bool, kind: str, ai: bool) -> str:
     """dictation_text.prepare_text for *raw*, with the live settings and
-    whether it carries on the last sentence, and if so which (_carried_sentence)
+    whether it carries on the last sentence, and if so which (_carried_text)
     by its capitals. Text prepared ends that sentence, whether or not it's
     typed then (Esc, a failed delivery), as before; only no text at all
     leaves it open."""
-    sentence = _carried_sentence(job) if rs.state.continue_mid_sentence else ""
-    carried = _by_text(sentence, "", job) if rs.state.continue_mid_sentence else job.capitals
+    sentence, carried = "", job.capitals
+    if rs.state.continue_mid_sentence:
+        before = _carried_text(job)
+        sentence, carried = cursor_language.last_sentence(before), _carried_by(before, job)
     text = dictation_text.prepare_text(raw, job.smart_quotes, auto_period, job.auto_space,
                                        app_kind=kind, ai=ai, whole=job.chunk_role is None,
                                        settings=live, continues=after_words.continues_sentence,
