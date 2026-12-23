@@ -87,7 +87,7 @@ def test_failed_notice_names_the_cause(monkeypatch):
     monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a, **k: None)
     monkeypatch.setattr(U, "typing_blocked_reason", lambda: U.TYPING_NO_PERMISSION)
 
-    notices.report_undelivered("failed", beeps_on=False)
+    notices.report_undelivered("failed", beeps_on=False, saved=True)
 
     assert shown and shown[0].startswith(U.TYPING_NO_PERMISSION)
     assert "Recent Dictations" in shown[0]
@@ -101,7 +101,7 @@ def test_failed_notice_without_a_known_cause_is_unchanged(monkeypatch):
     monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a, **k: None)
     monkeypatch.setattr(U, "typing_blocked_reason", lambda: None)
 
-    notices.report_undelivered("failed", beeps_on=False)
+    notices.report_undelivered("failed", beeps_on=False, saved=True)
     assert shown == [delivery_notices.NOTICES["failed"]]
 
 

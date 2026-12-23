@@ -475,7 +475,7 @@ def test_the_last_paragraph_after_a_voice_edit_is_the_rewrites(dictation, monkey
     monkeypatch.setattr(rs.state, "last_inserted_text", "")
     monkeypatch.setattr(rs.state, "nav_context", None)
     assert voice_edit._type_rewrite(rewrite, "auto", rs.state.current.message, False,
-                                    None) == "ok"
+                                    None, True) == "ok"
     assert voice_commands.handle_navigation(said, False) is True
     assert dictation["pressed"] == [[((S,), "LEFT")] * len(last)]
     assert dictation["problems"] == []

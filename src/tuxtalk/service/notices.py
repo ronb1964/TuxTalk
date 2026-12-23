@@ -119,8 +119,10 @@ def warn_mic_switched(old_idx, new_idx):
     notify_module.notify(tr("Recording from another microphone"), notice)
 
 
-def report_undelivered(outcome: str, beeps_on: bool):
-    """Tell the user a dictation didn't (fully) reach the window.
+def report_undelivered(outcome: str, beeps_on: bool, saved: bool):
+    """Tell the user a dictation didn't (fully) reach the window, and how to
+    get it back from Recent Dictations, or, where it couldn't be *saved*
+    there, that it's to be said again: Paste Last would type an older one.
 
     Always shown, whatever the notifications setting, like a missing microphone:
     otherwise words that are transcribed but never arrive look like a computer
@@ -130,18 +132,18 @@ def report_undelivered(outcome: str, beeps_on: bool):
     if outcome == "password_field":
         password_field_refused(beeps_on)
         return
-    message = delivery_notices.NOTICES[outcome]
+    message = delivery_notices.NOTICES[outcome] if saved else delivery_notices.NOT_SAVED
     if outcome == "failed":
         # When the typing setup is the reason, say what fixes it.
         try:
             reason = uinput_helper.typing_blocked_reason()
             if reason:
-                message = reason + " " + tr(
+                message = reason + " " + (tr(
                     "The dictation is saved in Recent Dictations in the TuxTalk menu: click "
-                    "it to copy, then paste with Ctrl+V.")
+                    "it to copy, then paste with Ctrl+V.") if saved else delivery_notices.NOT_SAVED)
         except Exception as e:
             logger.info(f"Couldn't work out why typing failed: {e}")
-    if live.paste_last_hotkey:
+    if saved and live.paste_last_hotkey:
         message += " " + tr("Or press {key} to type it again where your cursor is.").format(
             key=shown_name(live.paste_last_hotkey))
     logger.warning(f"Dictation not delivered ({outcome}); told the user")

@@ -12,7 +12,8 @@ PASSWORD_FIELD_NOTICE = tr("TuxTalk doesn't type into password fields, so it sto
                            "Type the password on the keyboard.")
 
 # The text is in Recent Dictations by then (it's saved before injection
-# starts), unless a password field refused it (last_dictation.unsay).
+# starts), unless a password field refused it (last_dictation.unsay) or it
+# couldn't be saved (NOT_SAVED).
 TITLES = {
     "failed": tr("Couldn't type the dictation"),
     "partial": tr("Only part of the dictation was typed"),
@@ -38,6 +39,10 @@ NOTICES = {
                 "Right Ctrl or Right Alt to come up. The text is saved in Recent Dictations "
                 "in the TuxTalk menu: click it to copy, then paste with Ctrl+V."),
 }
+# In place of a NOTICES sentence where the dictation couldn't be saved in
+# Recent Dictations either (a full runtime folder): the title says what
+# happened, and this that there's no copy to paste.
+NOT_SAVED = tr("It couldn't be saved in Recent Dictations either: say it again.")
 
 
 def key_not_pressed(key: str) -> tuple[str, str]:

@@ -1310,9 +1310,25 @@ def test_a_rewrite_goes_in_as_a_replacement_and_the_next_delivery_does_not(monke
     monkeypatch.setattr(delivery, "inject_text", inject)
     monkeypatch.setattr(voice_edit.beeps, "beep", lambda *args: None)
     monkeypatch.setattr(voice_edit.notices, "report_undelivered", lambda *args: None)
-    voice_edit._type_rewrite("The rewrite.", "auto", rs.state.current.message, False, None)
+    voice_edit._type_rewrite("The rewrite.", "auto", rs.state.current.message, False, None,
+                             True)
     assert seen == [True]
     assert keyboard_output.this_thread.over_selection is False
+
+
+def test_a_rewrite_that_couldnt_be_typed_or_saved_says_to_say_it_again(edit_env, monkeypatch):
+    """Recent Dictations couldn't save the rewrite: the notice sent the
+    user there for it, and to Paste Last, which types an older dictation."""
+    from tuxtalk.service import delivery, history
+    monkeypatch.setattr(history, "add_entry", lambda text, since=None: False)
+    monkeypatch.setattr(delivery, "inject_text", lambda text, mode, **_: "failed")
+    monkeypatch.setattr(live, "paste_last_hotkey", "Ctrl+Alt+P")
+    monkeypatch.setattr("tuxtalk.hotkeys.uinput_helper.typing_blocked_reason", lambda: None)
+    voice_edit.edit_selection(lambda: "make it more professional", False, "type",
+                              "org.kde.kwrite", 0.0, rs.state.current.message,
+                              expected="We finished  the\nelectrical today. ")
+    assert edit_env["notices"] == [
+        "It couldn't be saved in Recent Dictations either: say it again."]
 
 
 @pytest.mark.parametrize("said, typed", [

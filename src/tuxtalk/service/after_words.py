@@ -76,7 +76,7 @@ def after_delivery(outcome: str, said: str, press: str, space: str, chunk_role,
     if outcome == "cancelled" or (outcome == "partial" and message.cancelled):
         return              # Esc said so itself (recording.cancel_finishing)
     if outcome in delivery_notices.NOTICES:
-        notices.report_undelivered(outcome, beeps_on)
+        notices.report_undelivered(outcome, beeps_on, saved=message.listed_as == message.said)
     elif said:
         press_said(said, chunk_role, after_words=True, message=message)
     elif press:

@@ -119,6 +119,11 @@ before 0.15.0, so older entries use that name.
   Enter in the terminals TuxTalk knows, all the common ones, where they said
   any terminal, and Help says to turn it off for one it doesn't know.
 
+- A dictation that couldn't be typed and couldn't be saved in Recent
+  Dictations either (a full runtime folder) says to say it again. The
+  notice sent you to Recent Dictations, and to Paste Last, which typed the
+  dictation before it.
+
 - Software centers date 0.29.0 the day it came out, December 21, not the
   16th.
 

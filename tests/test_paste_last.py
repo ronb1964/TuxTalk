@@ -177,7 +177,7 @@ def test_the_undelivered_notice_offers_the_hotkey(outcome, monkeypatch):
     monkeypatch.setattr(live, "paste_last_hotkey", "Ctrl+Alt+P")
     import tuxtalk.hotkeys.uinput_helper as uh
     monkeypatch.setattr(uh, "typing_blocked_reason", lambda: None)
-    notices.report_undelivered(outcome, False)
+    notices.report_undelivered(outcome, False, saved=True)
     assert "Or press Ctrl+Alt+P to type it again where your cursor is." in told[0]
 
 
@@ -188,8 +188,31 @@ def test_no_hint_when_the_hotkey_is_off(monkeypatch):
     monkeypatch.setattr(live, "paste_last_hotkey", "")
     import tuxtalk.hotkeys.uinput_helper as uh
     monkeypatch.setattr(uh, "typing_blocked_reason", lambda: None)
-    notices.report_undelivered("failed", False)
+    notices.report_undelivered("failed", False, saved=True)
     assert "Ctrl+Alt+P" not in told[0]
+
+
+@pytest.mark.parametrize("saved, told_after", [
+    (True, ["It's saved in Recent Dictations in the TuxTalk menu: click it to copy, then paste "
+            "with Ctrl+V. Or press Ctrl+Alt+P to type it again where your cursor is."]),
+    # A full runtime folder: Recent Dictations was promised, and Paste Last
+    # typed the dictation before it.
+    (False, ["It couldn't be saved in Recent Dictations either: say it again."]),
+])
+def test_a_dictation_not_typed_is_offered_back_only_where_it_was_saved(saved, told_after,
+                                                                        monkeypatch):
+    from tuxtalk.service import after_words, last_dictation
+    import tuxtalk.hotkeys.uinput_helper as uh
+    told = []
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda title, msg: told.append(msg))
+    monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a: None)
+    monkeypatch.setattr(live, "paste_last_hotkey", "Ctrl+Alt+P")
+    monkeypatch.setattr(uh, "typing_blocked_reason", lambda: None)
+    monkeypatch.setattr(history, "add_entry", lambda text, since=None: saved)
+    message = rs.Message()
+    last_dictation.remember_said("Meet at noon. ", False, message)
+    after_words.after_delivery("failed", "", "", "", None, False, "type", message)
+    assert told == told_after
 
 
 def test_the_hint_text():

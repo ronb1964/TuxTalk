@@ -493,11 +493,12 @@ def _apply_steps(selected, steps, beeps_on):
     return text
 
 
-def _type_rewrite(result, injection_mode, message, beeps_on, into):
+def _type_rewrite(result, injection_mode, message, beeps_on, into, saved):
     """Type or paste *result* over the selection, which is still active, in
     one block (see delivery.inject_text), as part of *message*, and only
     into *into* (a look, or None when the window isn't known); its outcome,
-    "ok" when it all went in."""
+    "ok" when it all went in. *saved*: whether Recent Dictations has it,
+    for the notice where it didn't go in."""
     from tuxtalk.service import history
     try:
         # Esc while the rewrite gets ready to go in stops it at the first key,
@@ -519,7 +520,7 @@ def _type_rewrite(result, injection_mode, message, beeps_on, into):
         # dictation's notice would blame a Right Ctrl the user may not use.
         notices.edit_problem("window_changed", beeps_on)
     elif outcome in delivery_notices.NOTICES:
-        notices.report_undelivered(outcome, beeps_on)
+        notices.report_undelivered(outcome, beeps_on, saved)
     else:
         beeps.beep(beeps_on, *READY_BEEP)
     return outcome
@@ -776,7 +777,7 @@ def _rewrite_over_selection(result, selected, injection_mode, message, beeps_on,
     only while *selected*, the text it rewrites, is still what's selected.
     *went_in* gets *result* once some or all of it went in."""
     from tuxtalk.service import history
-    history.add_entry(result)
+    saved = history.add_entry(result)
     focused_class, window = where
     into = where
     if focused_class is None:
@@ -790,7 +791,7 @@ def _rewrite_over_selection(result, selected, injection_mode, message, beeps_on,
         return _UNCHANGED
     if not _selection_unchanged(selected, where, beeps_on):
         return _UNCHANGED
-    outcome = _type_rewrite(result, injection_mode, message, beeps_on, into)
+    outcome = _type_rewrite(result, injection_mode, message, beeps_on, into, saved)
     if outcome in delivery.GAVE_UP_UNTYPED:
         return _UNCHANGED
     went_in.append(result)

@@ -1032,7 +1032,7 @@ def phrases_that_go_in(monkeypatch, *outcomes):
     ("partial": its typing stopped partway, a key stuck down)."""
     deliver, left = delivery.deliver_text, iter(outcomes)
     monkeypatch.setattr(delivery, "deliver_text", lambda *a, **k: deliver(*a, **k) and next(left))
-    monkeypatch.setattr(service_notices, "report_undelivered", lambda outcome, beeps_on: None)
+    monkeypatch.setattr(service_notices, "report_undelivered", lambda outcome, beeps_on, saved: None)
     monkeypatch.setattr(live, "chunk_context_marks", False)
 
 
@@ -1247,7 +1247,7 @@ def test_a_rewrite_that_didnt_all_go_in_leaves_the_message_unsent(edit_that, key
     and the recording's stop sent whatever was in the box."""
     focus, heard, typed, notices = edit_that
     _rewrite_goes_in(monkeypatch, outcome)
-    monkeypatch.setattr(service_notices, "report_undelivered", lambda outcome, beeps_on: None)
+    monkeypatch.setattr(service_notices, "report_undelivered", lambda outcome, beeps_on, saved: None)
     heard.append("See you at noon.")
     dictate("middle")
     heard.append("edit that, make it friendlier")

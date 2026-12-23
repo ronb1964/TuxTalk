@@ -1491,6 +1491,10 @@ msgid "Another window or a password field took the focus while TuxTalk waited fo
 msgstr "Друг прозорец или поле за парола взе фокуса, докато TuxTalk чакаше Right Ctrl или Right Alt да бъде пуснат. Текстът е запазен в Скорошни диктовки в менюто на TuxTalk: щракнете върху него, за да го копирате, после поставете с Ctrl+V."
 
 #: service/delivery_notices.py
+msgid "It couldn't be saved in Recent Dictations either: say it again."
+msgstr "Не можа да се запази и в Скорошни диктовки: кажете я отново."
+
+#: service/delivery_notices.py
 #, python-brace-format
 msgid "{key} not pressed: a dictation key stayed down"
 msgstr "{key} не е натиснат: клавиш за диктовка остана натиснат"

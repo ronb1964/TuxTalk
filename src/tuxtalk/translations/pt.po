@@ -1491,6 +1491,10 @@ msgid "Another window or a password field took the focus while TuxTalk waited fo
 msgstr "Outra janela ou um campo de senha pegou o foco enquanto o TuxTalk esperava o Right Ctrl ou o Right Alt ser solto. O texto está salvo em Ditados recentes no menu do TuxTalk: clique para copiar, depois cole com Ctrl+V."
 
 #: service/delivery_notices.py
+msgid "It couldn't be saved in Recent Dictations either: say it again."
+msgstr "Também não deu para salvá-lo em Ditados recentes: diga de novo."
+
+#: service/delivery_notices.py
 #, python-brace-format
 msgid "{key} not pressed: a dictation key stayed down"
 msgstr "{key} não pressionada: uma tecla de ditado ficou pressionada"

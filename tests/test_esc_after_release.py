@@ -113,7 +113,7 @@ def test_esc_partway_through_a_dictation_brings_no_paste_it_notice(monkeypatch):
     no "only part of it was typed, paste it" notice argues with the Esc."""
     from tuxtalk.service import notices
     told = []
-    monkeypatch.setattr(notices, "report_undelivered", lambda *a: told.append(a))
+    monkeypatch.setattr(notices, "report_undelivered", lambda *a, **k: told.append(a))
     message = rs.Message()
     message.cancelled = True
     after_words.after_delivery("partial", "", "ENTER", " ", None, False, "type", message)
@@ -166,10 +166,10 @@ def test_a_voice_edit_esc_stops_at_its_first_key_and_says_nothing_more(monkeypat
         watched.append(keyboard_output.this_thread.cancel_with)
         return "cancelled"
     monkeypatch.setattr(delivery, "inject_text", inject)
-    monkeypatch.setattr(notices, "report_undelivered", lambda *a: told.append(a))
+    monkeypatch.setattr(notices, "report_undelivered", lambda *a, **k: told.append(a))
     monkeypatch.setattr(notices, "edit_problem", lambda *a: told.append(a))
     monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a, **k: told.append(a))
-    assert voice_edit._type_rewrite("Rewritten.", "type", message, True, None) == "cancelled"
+    assert voice_edit._type_rewrite("Rewritten.", "type", message, True, None, True) == "cancelled"
     assert watched == [message] and told == []
 
 
