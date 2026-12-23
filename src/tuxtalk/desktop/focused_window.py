@@ -41,7 +41,7 @@ from typing import NamedTuple
 from tuxtalk.desktop import compositor_focus
 from tuxtalk.dbus_names import DBUS_INTERFACE, DBUS_NAME, DBUS_PATH
 from tuxtalk.logger import setup_logger
-from tuxtalk.desktop.window_classes import has_terminal_panel, is_terminal_class
+from tuxtalk.desktop.window_classes import has_terminal_panel, is_terminal_class, may_run_a_line
 
 logger = setup_logger(__name__)
 
@@ -108,12 +108,12 @@ def look(timeout: float = TRAY_TIMEOUT_S):
     asked = None if asked_id is None else ("compositor", asked_id)
     if is_own_window_class(asked_class):
         return None, ("own", asked)
-    if (wm_class and asked is not None and is_terminal_class(asked_class)
-            and not is_terminal_class(wm_class)):
+    if (wm_class and asked is not None and may_run_a_line(asked_class)
+            and not may_run_a_line(wm_class)):
         # A class alone from the tray (an older GNOME extension), and the
-        # compositor naming a terminal: its class goes with its id, as the
-        # tray's may be a window behind, and a terminal mustn't get a
-        # browser's line breaks or Enter.
+        # compositor naming a terminal, a code editor or Kate: its class
+        # goes with its id, as the tray's may be a window behind, and none
+        # of those may get a browser's line breaks or Enter.
         return asked_class, asked
     wm_class = next((c for c in (wm_class, asked_class)
                      if c and not is_clipboard_tool_class(c)), None)

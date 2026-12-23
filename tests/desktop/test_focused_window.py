@@ -213,13 +213,15 @@ def test_apps_without_a_terminal_panel_are_never_asked(monkeypatch):
     assert focused_window.acts_as(None) is None
 
 
-def test_a_terminal_the_compositor_names_goes_by_its_own_class(monkeypatch):
+@pytest.mark.parametrize("app", ["org.kde.konsole", "org.kde.kate", "code"])
+def test_a_terminal_the_compositor_names_goes_by_its_own_class(monkeypatch, app):
     """An older GNOME extension tells the tray only a class, which may be a
-    window behind: where the compositor names a terminal by its id, that's
-    the window, with a terminal's rules, not the browser's id-less class."""
+    window behind: where the compositor names by its id a terminal, or an
+    app with a terminal of its own, that's the window, with its rules, not
+    the browser's id-less class."""
     monkeypatch.setattr(focused_window, "reported", lambda timeout=None: ("firefox", "", ""))
-    monkeypatch.setattr(compositor_focus, "focused_window", lambda: ("org.kde.konsole", 202))
-    assert focused_window.look() == ("org.kde.konsole", ("compositor", 202))
+    monkeypatch.setattr(compositor_focus, "focused_window", lambda: (app, 202))
+    assert focused_window.look() == (app, ("compositor", 202))
 
 
 def test_a_window_held_by_its_app_alone_is_then_held_by_its_id(monkeypatch):

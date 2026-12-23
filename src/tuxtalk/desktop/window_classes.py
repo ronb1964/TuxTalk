@@ -221,3 +221,10 @@ TERMINAL_PANEL_HOSTS_LOWER = frozenset({
 def has_terminal_panel(wm_class: str | None) -> bool:
     """Whether *wm_class* is an app that may hold a terminal panel."""
     return (wm_class or "").lower() in TERMINAL_PANEL_HOSTS_LOWER
+
+
+def may_run_a_line(wm_class: str | None) -> bool:
+    """Whether a line break typed into a window of *wm_class* may run what's
+    typed: a terminal, a code editor with a terminal of its own, or an app
+    with a terminal panel."""
+    return bool(app_kind(wm_class)) or has_terminal_panel(wm_class)
