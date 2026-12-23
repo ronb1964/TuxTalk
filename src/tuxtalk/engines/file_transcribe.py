@@ -170,6 +170,9 @@ class FileEngine:
     def __init__(self, model, kind, describe, language=None, limit_to=(), words=(),
                  languages=()):
         self.model, self.kind, self.describe = model, kind, describe
+        self._steer(language, limit_to, words, languages)
+
+    def _steer(self, language, limit_to, words, languages):
         self.language, self.limit_to, self.words = language, tuple(limit_to), list(words)
         self.languages = tuple(languages)      # those the file may be in (Parakeet's alphabets)
 
@@ -200,9 +203,10 @@ class FileEngine:
             text = word_spelling.fix_spelling(text, self.words)
         return language_limit.Heard(text, heard) if heard else text
 
-    def reload_words(self):
-        """Your Words as they are now: they can change between two files."""
-        self.words = custom_words.load()
+    def follow(self, cfg):
+        """The languages and Your Words as *cfg* has them now: they can change
+        between two files, and neither needs the model loaded again."""
+        self._steer(**_steering(cfg))
 
     def close(self):
         close = getattr(self.model, "close", None)
@@ -214,13 +218,21 @@ class FileEngine:
 
 
 def engine_settings(cfg):
-    """The settings load_engine depends on; when any of them changes, the
-    engine has to be loaded again. The languages a file may be in follow
-    the usual language too (language_limit.possible_languages), which
-    first run and Preferences set: Parakeet holds back other alphabets."""
-    return (cfg.model, (cfg.device or "cpu").lower(), cfg.graphics_card, cfg.language or "",
-            getattr(cfg, "auto_languages", ""),
-            language_limit.possible_languages(cfg, cfg.language))
+    """The settings load_engine loads a model by; when any of them changes,
+    the engine has to be loaded again. What only steers it is followed
+    without that (FileEngine.follow)."""
+    return cfg.model, (cfg.device or "cpu").lower(), cfg.graphics_card
+
+
+def _steering(cfg):
+    """What steers a loaded engine by *cfg*: the language picked, the
+    auto-detect list, the languages a file may be in, which follow the
+    usual language too (language_limit.possible_languages; Parakeet holds
+    back other alphabets), and Your Words."""
+    language, limit_to = language_limit.language_and_limit(
+        cfg.language, language_limit.parse(getattr(cfg, "auto_languages", "")))
+    return dict(language=language, limit_to=limit_to, words=custom_words.load(),
+                languages=language_limit.possible_languages(cfg, cfg.language))
 
 
 def load_engine(cfg):
@@ -234,11 +246,7 @@ def load_engine(cfg):
     name, device = cfg.model, (cfg.device or "cpu").lower()
     parakeet = is_parakeet(name)
     title = model_title(name)
-    language, limit_to = language_limit.language_and_limit(
-        cfg.language, language_limit.parse(getattr(cfg, "auto_languages", "")))
-    words = custom_words.load()
-    common = dict(language=language, limit_to=limit_to, words=words,
-                  languages=language_limit.possible_languages(cfg, cfg.language))
+    common = _steering(cfg)
 
     on_card = tr("{model} on the graphics card").format(model=title)
     on_processor = tr("{model} on the processor").format(model=title)

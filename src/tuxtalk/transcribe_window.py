@@ -150,7 +150,7 @@ class TranscribeWindow:
         """Build and show the window, empty, with its buttons and the text
         area, which takes a dropped file as the window does."""
         self.engine = None            # loaded on the first file, kept for the next
-        self.engine_key = None        # the settings it was loaded with (engine_settings)
+        self.engine_key = None        # the settings it was loaded by (engine_settings)
         self.pieces = []
         self.languages = frozenset()  # the transcript's languages (_on_done), for cleanup
         self.path = None
@@ -403,8 +403,9 @@ class TranscribeWindow:
             if self._cancel.is_set():
                 GLib.idle_add(self._on_done, [], total, time.time() - started, True)
                 return
-            # Settings are read for every file: a model or language changed in
-            # Preferences since the last one loads afresh.
+            # Settings are read for every file: a model changed in Preferences
+            # since the last one loads afresh, a language is followed by the
+            # one loaded.
             from .config import load_config
             cfg = load_config()
             if self.engine is None or self.engine_key != ft.engine_settings(cfg):
@@ -414,7 +415,7 @@ class TranscribeWindow:
                 GLib.idle_add(self.status.set_text, tr("Loading the speech model…"))
                 self.engine = ft.load_engine(cfg)
                 self.engine_key = ft.engine_settings(cfg)
-            self.engine.reload_words()
+            self.engine.follow(cfg)
             if self._cancel.is_set():
                 GLib.idle_add(self._on_done, [], total, time.time() - started, True)
                 return

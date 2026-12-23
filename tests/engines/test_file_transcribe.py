@@ -467,18 +467,23 @@ def test_a_quiet_talk_over_room_hum_is_not_skipped():
     assert ft.is_silent(rng.normal(0, 0.0005, 30 * SR).astype(np.float32))   # recorder hiss
 
 
-def test_changing_the_model_or_languages_reloads_the_engine():
+def test_only_the_model_and_where_it_runs_load_the_engine_again():
+    base = ft.engine_settings(config.Settings(model="small", device="cpu", dictation_language="en"))
+    assert ft.engine_settings(config.Settings(model="base", device="cpu")) != base
+    assert ft.engine_settings(config.Settings(model="small", device="vulkan")) != base
+    assert ft.engine_settings(config.Settings(model="small", device="cpu",
+                                              auto_languages="en,es")) == base
+
+
+def test_the_loaded_engine_follows_the_languages_set_since(monkeypatch):
     """The usual language too: with Transcribe a File left open, Parakeet
     kept holding back the alphabets of the language before."""
-    base = ft.engine_settings(config.Settings(model="small", device="cpu", dictation_language="en"))
-    assert ft.engine_settings(config.Settings(model="small", device="cpu",
-                                              dictation_language="en")) == base
-    assert ft.engine_settings(config.Settings(model="base", device="cpu",
-                                              dictation_language="en")) != base
-    assert ft.engine_settings(config.Settings(model="small", device="cpu", dictation_language="en",
-                                              auto_languages="en,es")) != base
-    assert ft.engine_settings(config.Settings(model="small", device="cpu",
-                                              dictation_language="ru")) != base
+    monkeypatch.setattr(ft.custom_words, "load", lambda: ["TuxTalk"])
+    engine = ft.FileEngine(None, "whisper", "Whisper", languages=("en",))
+    engine.follow(config.Settings(dictation_language="ru"))
+    assert "ru" in engine.languages and engine.words == ["TuxTalk"]
+    engine.follow(config.Settings(auto_languages="en,es"))
+    assert engine.limit_to == ("en", "es")
 
 
 # --- Remove ums and repeats ------------------------------------------------------

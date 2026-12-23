@@ -635,7 +635,8 @@ def test_a_failed_file_never_writes_what_was_heard_to_the_log(win, monkeypatch, 
 
 def test_a_new_card_pick_reloads_the_open_windows_model(win, monkeypatch):
     """The window keeps its model between files: one picked on another card
-    since the last file must load there, not stay on the old one."""
+    since the last file must load there, not stay on the old one, and a
+    language changed since is followed by the one loaded."""
     import numpy as np
     from gi.repository import GLib
     from tuxtalk import config
@@ -645,26 +646,30 @@ def test_a_new_card_pick_reloads_the_open_windows_model(win, monkeypatch):
         describe = "Small on the graphics card (CUDA)"
 
         def __init__(self, cfg):
-            self.card, self.closed = cfg.graphics_card, False
+            self.card, self.closed, self.followed = cfg.graphics_card, False, []
             loaded.append(self)
 
-        def reload_words(self):
-            pass
+        def follow(self, cfg):
+            self.followed.append(cfg.dictation_language)
 
         def close(self):
             self.closed = True
 
-    cards = iter(["", "NVIDIA GeForce RTX 5090"])
+    settings = iter([dict(graphics_card=""), dict(graphics_card="", dictation_language="ru"),
+                     dict(graphics_card="NVIDIA GeForce RTX 5090")])
     monkeypatch.setattr(config, "load_config", lambda: config.Settings(
-        model="small", device="cuda", graphics_card=next(cards)))
+        model="small", device="cuda", **next(settings)))
     monkeypatch.setattr(ft, "decode",
                         lambda path: ft.Sound(np.zeros(ft.SAMPLE_RATE, dtype=np.float32)))
     monkeypatch.setattr(ft, "load_engine", Engine)
     monkeypatch.setattr(GLib, "idle_add", lambda fn, *args: None)
     win._work("/first.mp3")
     win._work("/second.mp3")
+    win._work("/third.mp3")
     assert [(e.card, e.closed) for e in loaded] == [("", True), ("NVIDIA GeForce RTX 5090", False)]
     assert win.engine is loaded[1]
+    # Another language only steers the model loaded: no wait to load it again.
+    assert loaded[0].followed[1] == "ru"
 
 
 def test_the_cleaned_text_keeps_the_languages_it_was_transcribed_with(win, monkeypatch):
@@ -695,7 +700,7 @@ def transcribe(win, monkeypatch):
         def __init__(self, cfg):
             pass
 
-        def reload_words(self):
+        def follow(self, cfg):
             pass
 
     def run(settings, heard, path="/meeting.mp3"):
