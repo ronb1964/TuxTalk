@@ -49,7 +49,7 @@ def _engine_libraries(binary):
 class AIServer:
     """A llama-server process and the requests sent to it.
 
-    *warm_up* is the chats sent once before it counts as ready: the first
+    *warm_up* is the chat sent once before it counts as ready: the first
     request pays one-time setup (GPU shader compilation, filling the prompt
     cache) of up to several seconds, which this keeps off the user's first
     real one.
@@ -62,7 +62,7 @@ class AIServer:
         as each request goes out and False once it's answered or failed, for
         the indicator's AI working look (ai_working)."""
         self._model_setting = model_setting
-        self._warm_up = list(warm_up)
+        self._warm_up = warm_up
         self._on_busy = on_busy or (lambda busy: None)
         self._proc = None
         self._port = None
@@ -132,37 +132,17 @@ class AIServer:
                 time.sleep(0.25)
                 continue
             started = time.time()
-            answered = []
-            while True:
-                # One chat at a time, the list read again for each: one added
-                # meanwhile (warm_up_too) is sent too, and a stop sends no more.
-                with self._lock:
-                    if self._proc is not proc:
-                        return          # stopped during the warm-up: no answer was expected
-                    if len(answered) == len(self._warm_up):
-                        self._ready.set()
-                        break
-                    chat = self._warm_up[len(answered)]
-                answered.append(self._post(chat, 200, timeout=60, what="AI warm-up"))
-            if None in answered:
+            answered = self._post(self._warm_up, 200, timeout=60, what="AI warm-up")
+            with self._lock:
+                if self._proc is not proc:
+                    return              # stopped during the warm-up: no answer was expected
+                self._ready.set()
+            if answered is None:
                 logger.warning("AI engine warm-up got no answer; the first request "
                                "may be slow")
             logger.info(f"AI engine ready (warm-up took {time.time() - started:.1f}s)")
             return
         self._start_failed(proc, f"AI engine did not become ready within {limit} s")
-
-    def warm_up_too(self, chat):
-        """Warm up *chat* as well, for a feature turned on with the server up
-        or starting: sent now, in the background, if it's ready; otherwise
-        with its own warm-up, which counts as ready only after it."""
-        with self._lock:
-            if chat in self._warm_up:
-                return
-            self._warm_up.append(chat)
-            ready = self._ready.is_set()
-        if ready:
-            threading.Thread(target=self._post, args=(chat, 200, 60, "AI warm-up"),
-                             daemon=True, name="tt-ai-warm-up").start()
 
     def _start_failed(self, proc, why):
         """Let go of *proc*, a server that didn't come up, unless it was
@@ -224,26 +204,23 @@ class AIServer:
         self._restart_if_exited()
         return self._ready.is_set()
 
-    def ask(self, messages, max_tokens, timeout, what, schema=None):
+    def ask(self, messages, max_tokens, timeout, what):
         """The answer's text to the chat *messages*, or None before the
-        server is ready or on any problem. *what* names the request in the
-        log; *schema*, a JSON schema the answer is held to as it's written."""
+        server is ready or on any problem. *what* names the request in the log."""
         if not self.is_ready():
             return None
         self._on_busy(True)
         try:
-            return self._post(messages, max_tokens, timeout, what, schema)
+            return self._post(messages, max_tokens, timeout, what)
         finally:
             self._on_busy(False)
 
-    def _post(self, messages, max_tokens, timeout, what, schema=None):
+    def _post(self, messages, max_tokens, timeout, what):
         """Send a chat request; the answer's text, or None on any problem."""
         # Qwen3.5 thinks aloud before answering unless told not to: slower,
         # and the thinking would count against max_tokens.
         body = {"messages": messages, "temperature": 0, "max_tokens": max_tokens,
                 "cache_prompt": True, "chat_template_kwargs": {"enable_thinking": False}}
-        if schema is not None:
-            body["response_format"] = {"type": "json_schema", "json_schema": {"schema": schema}}
         request = urllib.request.Request(
             f"http://127.0.0.1:{self._port}/v1/chat/completions",
             data=json.dumps(body).encode(),

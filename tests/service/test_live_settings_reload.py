@@ -165,7 +165,6 @@ _MIRRORED = [
     ({"command_language": "de"}, "command_language", "de"),
     ({"ai_corrections": True}, "ai_corrections", True),
     ({"voice_editing": True}, "voice_editing", True),
-    ({"lists_and_paragraphs": True}, "lists_and_paragraphs", True),
 ]
 
 

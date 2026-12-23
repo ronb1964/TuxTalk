@@ -65,8 +65,8 @@ def unsay(message, before: str) -> None:
 
 def say_instead(text: str, tried: str, message) -> None:
     """*text* was typed, or tried, instead of *tried*, which *message*'s last
-    remember_said added to its Recent Dictations entry: a layout's words as
-    said (pipeline._deliver). They take its place, after the recording's
+    remember_said added to its Recent Dictations entry: words fitted to the
+    cursor, typed as heard instead (pipeline._deliver). They take its place, after the recording's
     earlier phrases (_keep_unless_cleared); nowhere where that kept them
     out, or where they were never saved and may have been cleared since
     (_unsure_of)."""

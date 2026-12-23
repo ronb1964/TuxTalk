@@ -97,12 +97,11 @@ hotkey_name = "F8"
 # The languages auto-detect may pick from, () for any (engines/language_limit.py).
 auto_languages = ()
 
-# The local AI engine (ai/cleanup.py), and which of the features using it
-# are on. The engine runs while any is; each checks its own flag first.
+# The local AI engine (ai/cleanup.py), and which of the two features using it
+# are on. The engine runs while either is; each checks its own flag first.
 ai_engine = None
 ai_corrections = False
 voice_editing = False
-lists_and_paragraphs = False
 # Told when the engine starts and ends each request, for the indicator's AI
 # working look (ai_working.AIWorking.busy); app.main sets it.
 on_ai_busy = None
@@ -132,7 +131,7 @@ def apply(cfg, start_ai=True):
     """Bring every live option in line with *cfg*, at startup and on each
     settings reload; start or stop the AI engine, unless *start_ai* is
     False (the service's startup, which calls start_ai later)."""
-    global remove_fillers, auto_stop_seconds, ai_corrections, voice_editing, lists_and_paragraphs
+    global remove_fillers, auto_stop_seconds, ai_corrections, voice_editing
     global swiss_spelling, numbers_mode, numbers_language, command_language
     global voice_navigation, adapt_to_app, no_final_period
     global open_apps, live_text
@@ -179,9 +178,8 @@ def apply(cfg, start_ai=True):
     command_language = cfg.command_language
     ai_corrections = bool(cfg.ai_corrections)
     voice_editing = bool(cfg.voice_editing)
-    lists_and_paragraphs = _labs(cfg.lists_and_paragraphs)
     if start_ai:
-        _apply_ai(cfg.ai_model, _wants_ai())
+        _apply_ai(cfg.ai_model, ai_corrections or voice_editing)
 
 
 def start_ai():
@@ -191,12 +189,7 @@ def start_ai():
     1 GB spare. Started first, it counted the speech model's share as free,
     and the speech model's load then took the spare: a 4 GB card was left
     with 90 MB, and Parakeet failed on the next longer dictation (#62)."""
-    _apply_ai(settings.ai_model, _wants_ai())
-
-
-def _wants_ai() -> bool:
-    """Whether a feature that runs on the AI is on."""
-    return ai_corrections or voice_editing or lists_and_paragraphs
+    _apply_ai(settings.ai_model, ai_corrections or voice_editing)
 
 
 # The model file the running AI engine was started with (ai_download.model_path).
@@ -215,11 +208,7 @@ def _apply_ai(model_setting, want_ai):
         # stop() can wait up to 5 s for the server to exit. This runs on the
         # input thread, which must keep reading the hotkeys meanwhile.
         threading.Thread(target=stopping.stop, daemon=True, name="tt-ai-stop").start()
-    if not want_ai:
-        return
-    if ai_engine is not None:
-        if lists_and_paragraphs:
-            ai_engine.warm_up_layout()
+    if not want_ai or ai_engine is not None:
         return
     if not ai_download.is_installed(model_setting):
         logger.warning("The AI is on but not downloaded; turn the option off and on in "
@@ -228,8 +217,7 @@ def _apply_ai(model_setting, want_ai):
     from tuxtalk.ai import cleanup as ai_cleanup
     from tuxtalk.ai.server import AIServer
     ai_engine = ai_cleanup.CorrectionEngine(
-        AIServer(warm_up=ai_cleanup.warm_up_chats(lists_and_paragraphs),
-                 model_setting=model_setting,
+        AIServer(warm_up=ai_cleanup.warm_up_messages(), model_setting=model_setting,
                  on_busy=on_ai_busy))
     _ai_model_file = model_file
     ai_engine.start()

@@ -24,7 +24,6 @@ from tuxtalk.service import (
     send_countdown,
     type_at_pause,
 )
-from tuxtalk.ai import layout
 from tuxtalk.hotkeys import compose_key
 from tuxtalk.desktop import focused_window
 from tuxtalk.output import keyboard_output
@@ -56,8 +55,7 @@ from tuxtalk.i18n import tr
 from tuxtalk.commands.key_commands import ends_unfinished, split_key_command
 from tuxtalk.engines.language_limit import chosen_languages, heard_in, possible_languages
 from tuxtalk.logger import error_without_words, setup_logger, words_hidden_if
-from tuxtalk.text.normalize import (LINE_BREAK, french_typography, plain_for_app,
-                                    without_french_spaces)
+from tuxtalk.text.normalize import LINE_BREAK, plain_for_app, without_french_spaces
 from tuxtalk.desktop.window_classes import app_kind
 
 logger = setup_logger(__name__)
@@ -271,8 +269,7 @@ def _type_the_words(as_words: str, in_password: bool, audio_f32, job: Job) -> bo
     end ("..., make that formal") rewrites a whole dictation before it's
     typed; in Type at pause, whose earlier phrases are on screen already, it
     changes the recording there once this last phrase is in, as "edit that"
-    does, and only a key said after the tone sends it then, once it's changed.
-    Without a tone, a whole dictation's lists and paragraphs may be laid out."""
+    does, and only a key said after the tone sends it then, once it's changed."""
     raw, said = split_key_command(as_words, live.command_language)
     raw, tone = _tone_said(raw, job)
     on_screen = bool(tone) and job.chunk_role is not None
@@ -296,8 +293,6 @@ def _type_the_words(as_words: str, in_password: bool, audio_f32, job: Job) -> bo
         as_said = ""
         if tone and not on_screen:
             words, as_said = _restyled(words, tone, job)
-        elif not tone:
-            words = _laid_out(words, job, read_in)
         # Before _still_wanted: hearing the whole sentence takes a moment too.
         words = _end_of_sentence(words, audio_f32, job)
         # Last, once a question carried across a pause or a rewrite has the end.
@@ -412,14 +407,12 @@ def _fit_to_cursor(words: Words, around: tuple[str, str] | None, read_in, job: J
         def fit(text):
             return sentence_fit.fit(text, *around, rule)
     fitted = fit(words.text)
-    as_said = words.as_said
-    if as_said is not None:
-        as_said = as_said._replace(fitted=fit(as_said.text))
-    elif fitted != words.text:
-        as_said = AsSaid(words.text, fitted, read_in)   # for another window by the first key
     if job.chunk_role == "middle":
         job.message.space_fitted_off = words.text[-1:].isspace() and not fitted[-1:].isspace()
-    return words._replace(text=fitted, as_said=as_said)
+    if fitted == words.text:
+        return words
+    # As heard, for another window by the first key.
+    return words._replace(text=fitted, as_said=AsSaid(words.text, read_in))
 
 
 def _owed_here(read_in, job: Job) -> bool:
@@ -788,30 +781,6 @@ def _restyled(words: Words, instruction: str, job: Job) -> tuple[Words, str]:
             core.replace(LINE_BREAK, "\n"))
 
 
-def _laid_out(words: Words, job: Job, where) -> Words:
-    """A whole dictation's lists and paragraphs laid out (TuxTalk Labs,
-    ai/layout.py) for *where*, the window the cursor was read in. Not with
-    Type at pause on, whose earlier phrases are on screen already, nor with
-    a snippet in quotes, which goes in exactly as written, nor where a line
-    break doesn't fit (delivery.layout_fits): the window is asked again
-    before each line, break and paste key (_deliver)."""
-    ai = live.ai_engine
-    if (not live.lists_and_paragraphs or ai is None
-            or job.chunk_role is not None or live.chunk_pause_seconds
-            or dictation_text.has_quoted_snippet(words.raw, live)):
-        return words
-    if not delivery.layout_fits(where):
-        return words
-    result = layout.laid_out(words.text, ai)
-    if result is None:
-        return words
-    if dictation_text.marks_language(live, job.heard) == "fr":
-        result = french_typography(result)  # the colon before a list
-    logger.info("Lists and paragraphs laid out")
-    as_said = _final_period_as_set(words, job)
-    return words._replace(text=result, as_said=AsSaid(as_said, as_said, where))
-
-
 def _plain_kind() -> str:
     """The focused app's kind (window_classes.app_kind) where "Plain text in
     terminals and code editors" is on, else "": the text is shaped for it."""
@@ -927,21 +896,10 @@ def _correction_or_held_cue(text: str, job: Job):
                                               um_is_a_word(job.languages))
 
 
-def _type_as_said(as_said: AsSaid, job: Job, into, refused: str) -> tuple[str, str]:
-    """Words refused where they were fitted or laid out (_deliver), typed as
-    said, and how that went: fitted to the cursor while the window it was
-    read in has the keys, up to their first (delivery.inject_text's
-    *fitted_for*), unless they were *refused* as it may be another window
-    ("elsewhere"): a look telling the same may come from a source behind;
-    as they are anywhere else, where the text read around the cursor isn't
-    the dictation's. *into*: inject_text's."""
-    if refused == "layout" and focused_window.same_window(as_said.made_for,
-                                                          focused_window.look()):
-        outcome = delivery.inject_text(as_said.fitted, job.injection_mode, into=into,
-                                       message=job.message, fitted_for=as_said.made_for,
-                                       replacing=True)
-        if outcome not in ("layout", "elsewhere"):
-            return as_said.fitted, outcome
+def _type_as_said(as_said: AsSaid, job: Job, into) -> tuple[str, str]:
+    """Words refused where they were fitted to the cursor (_deliver), typed
+    as heard, and how that went: anywhere else, the text read around the
+    cursor isn't the dictation's. *into*: delivery.inject_text's."""
     job.message.edges = None
     return as_said.text, delivery.inject_text(as_said.text, job.injection_mode, into=into,
                                               message=job.message, replacing=True)
@@ -985,17 +943,15 @@ def _deliver(words: Words, audio_f32, job: Job) -> str:
             outcome = delivery.inject_text(text, job.injection_mode, into=into,
                                            message=job.message,
                                            fitted_for=as_said and as_said.made_for,
-                                           laid_out=bool(as_said) and text != as_said.fitted,
                                            replacing=True)
-            if outcome in ("layout", "elsewhere"):
-                # The window that has the keys by now isn't the one the words
-                # were fitted to, or doesn't take their line breaks: they go
-                # in as said, and Recent Dictations has those once they're
-                # tried (as said, should typing raise), or neither for a
+            if outcome in ("terminal_panel", "elsewhere"):
+                # The window that has the keys by now may not be the one the
+                # words were fitted to, or its terminal panel has the focus
+                # for their line break: they go in as heard, and Recent
+                # Dictations has those once they're tried, or neither for a
                 # password field.
                 instead = as_said.text
-                text, outcome = _type_as_said(as_said, job, into, outcome)
-                instead = text
+                text, outcome = _type_as_said(as_said, job, into)
     except Exception as e:
         # The transcription worked; only getting it into the window
         # didn't, so this is reported as undelivered, not as a

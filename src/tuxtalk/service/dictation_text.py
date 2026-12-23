@@ -31,12 +31,6 @@ from tuxtalk.text.sentence_fit import MARKS, is_abbreviation_stop
 logger = setup_logger(__name__)
 
 
-def has_quoted_snippet(text: str, settings) -> bool:
-    """Whether *text* says a custom command whose snippet is in quotes, typed
-    exactly as written (custom_commands.apply)."""
-    return bool(custom_commands.apply(text, settings.commands, settings.words)[1])
-
-
 def apply_custom_commands(text: str, settings) -> tuple[str, dict[str, str]]:
     """The user's custom voice commands applied to the transcribed *text*
     (custom_commands.apply), with Your Words."""

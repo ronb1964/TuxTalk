@@ -1,22 +1,19 @@
 """
 Optional AI fix for self-corrections: "meet at 3, no wait, make that 4"
-becomes "meet at 4". Also what voice editing asks the same AI, and the
-engine that asks it all three, Lists and paragraphs too (ai/layout.py).
+becomes "meet at 4". Also what voice editing asks the same AI.
 
 Filler words and stutters are handled by plain rules (text/cleanup.py). Only a
 correction needs something that understands the sentence, so this module
 sends the local AI (ai_server, downloaded by ai_download) just a sentence
 with a correction phrase and those beside it that show what is corrected.
 Its answer replaces them only when correction_safety says it is safe;
-otherwise they are typed exactly as spoken. Voice editing sends the AI the selected text and
-the instruction (CorrectionEngine.edit), and Lists and paragraphs a whole
-dictation's parts, to be labelled, not rewritten (layout_labels).
+otherwise they are typed exactly as spoken. Voice editing sends the AI the
+selected text and the instruction (CorrectionEngine.edit).
 Everything runs on this machine. What runs the model is the caller's to
 give (ai_server on Linux), so this stays inside the portable brain.
 """
 import re
 
-from tuxtalk.ai import layout
 from tuxtalk.ai.correction_safety import LINKING_WORDS, STAND_INS, edit_is_safe, words
 from tuxtalk.logger import setup_logger
 from tuxtalk.text.normalize import MARKER
@@ -178,14 +175,9 @@ def opens_with_correction(before: str, sentence: str) -> bool:
         before.strip(), sentence)
 
 
-# --- The engine, asked for all three ----------------------------------------
+# --- The engine, asked for both features ------------------------------------
 
 _WARM_UP = "Order two boxes, no wait, three boxes."
-_LAYOUT_WARM_UP = "Errands. First, the bank. Second, the post office."
-# How long a dictation waits for its layout before it's typed as said: a
-# graphics card answers in about half a second, a processor alone in about
-# three.
-_LAYOUT_TIMEOUT_S = 10.0
 # Answers that mean the model had nothing to give.
 _NOT_AN_ANSWER = {"", "none", "null", "n/a", "nothing", "empty"}
 
@@ -210,28 +202,17 @@ def _on_one_line(text: str) -> str:
     return re.sub(r"\s*\n\s*", " ", text.strip())
 
 
-def warm_up_chats(lists: bool) -> list:
-    """The chats a server is sent once before it counts as ready, so their
-    prompts are already in its cache: a correction and, with Lists and
-    paragraphs on (*lists*), a layout, whose longer prompt took over 20 s the
-    first time on a processor, past the time a dictation waits for it."""
-    chats = [_correction_messages(_WARM_UP)]
-    if lists:
-        chats.append(layout_warm_up())
-    return chats
-
-
-def layout_warm_up() -> list:
-    """The layout chat warm_up_chats sends: Lists and paragraphs' prompt."""
-    return layout.messages(layout.parts(_LAYOUT_WARM_UP))
+def warm_up_messages():
+    """The chat a server is sent once before it counts as ready: a correction,
+    the request it gets most, so its prompt is then already in its cache."""
+    return _correction_messages(_WARM_UP)
 
 
 class CorrectionEngine:
-    """The local AI, asked to fix self-corrections, to rewrite selected text
-    (voice editing) and where a dictation's lists and paragraphs are
-    (ai/layout.py). One server answers all three: *server*, which has
-    ask(messages, max_tokens, timeout, what, schema=None), is_ready(), starting(), start()
-    and stop() (ai_server.AIServer, made with warm_up_chats)."""
+    """The local AI, asked to fix self-corrections and to rewrite selected
+    text (voice editing). One server answers both: *server*, which has
+    ask(messages, max_tokens, timeout, what), is_ready(), starting(), start()
+    and stop() (ai_server.AIServer, made with warm_up_messages)."""
 
     def __init__(self, server):
         self.server = server
@@ -254,24 +235,6 @@ class CorrectionEngine:
         """The model's cleaned version of *sentence*, or None on any problem."""
         return self.server.ask(_correction_messages(sentence), 200, timeout,
                                what="AI cleanup")
-
-    def layout_labels(self, pieces: list[str]):
-        """A label for each of a dictation's *pieces* (layout.labels_from), or
-        None on any problem. The answer is a few part numbers, held to its
-        shape (layout.schema), so even a long dictation is answered quickly:
-        room for each part's number and comma, and the brackets around them."""
-        answer = self.server.ask(layout.messages(pieces), 20 + 6 * len(pieces),
-                                 _LAYOUT_TIMEOUT_S, what="AI layout",
-                                 schema=layout.schema(len(pieces)))
-        labels = layout.labels_from(answer, len(pieces))
-        if labels is None and answer is not None:
-            logger.info("AI layout: the answer wasn't the shape asked for; typed as said")
-        return labels
-
-    def warm_up_layout(self):
-        """Lists and paragraphs turned on with the engine already running:
-        its prompt warmed up too, as at a start with it on."""
-        self.server.warm_up_too(layout_warm_up())
 
     def edit(self, text: str, instruction: str, *, keep_lines: bool):
         """*text* rewritten as *instruction* says (voice editing), or None on

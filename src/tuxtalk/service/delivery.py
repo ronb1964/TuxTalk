@@ -3,13 +3,13 @@ the window and the settings call for, with line breaks that don't send a
 chat message (Shift+Enter) and never into a password field. The outcome
 ("ok", "partial", "failed", "password_field") says how much arrived, or
 what stopped it before its first key ("moved", "key_held", "keys_down",
-"cancelled" for Esc, "layout" for line breaks the window doesn't take,
-"elsewhere" for words fitted to a sentence in what may be another
-window), and the undo buffer holds
-only what did. Then what goes in after it: more
-typed onto it, a key pressed after it, and the automatic send's Enter, and
-the end of what was typed taken back (a correction across a pause, a mark
-said on its own)."""
+"cancelled" for Esc; for words fitted to a sentence, "elsewhere" where
+another window may have the focus, and "terminal_panel" for a line break
+in them where Kate's or Dolphin's terminal panel has it), and the undo
+buffer holds only what did. Then what goes in after it: more typed onto
+it, a key pressed after it, and the automatic send's Enter, and the end of
+what was typed taken back (a correction across a pause, a mark said on its
+own)."""
 import os
 import re
 import time
@@ -34,8 +34,7 @@ from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
 from tuxtalk.text.normalize import LINE_BREAK
 from tuxtalk.desktop.window_classes import (
-    KDE_EDITOR_CLASSES_LOWER, app_kind, has_terminal_panel, is_desktop_shell, is_spreadsheet,
-    tab_may_send)
+    KDE_EDITOR_CLASSES_LOWER, has_terminal_panel, is_desktop_shell, tab_may_send)
 
 logger = setup_logger(__name__)
 
@@ -61,36 +60,15 @@ def line_breaks_for(text: str, window_class) -> str:
     return joined
 
 
-def layout_fits(where, held=None) -> bool:
-    """Whether the focused window, *where* (a look), takes the line breaks
-    Lists and paragraphs puts in, typed as Shift+Enter, whatever "Plain text"
-    is set to: not a terminal, which may take it for Enter, a code editor,
-    with a terminal of its own, a spreadsheet, which ends the cell, or the
-    desktop, which hands the keys on to the last window (_note_where_it_went).
-    In Kate or Dolphin, only once the accessibility bus says the focus isn't
-    in the terminal panel. Never where the desktop can't name the window:
-    the bus is sure only of a terminal, and one it can't see (kitty,
-    Alacritty) leaves another app's stale "not one". Those breaks weren't
-    said, so not knowing types none. *held*: the window a delivery is held
-    to (focused_window.Held), which the bus's answer must be about."""
-    wm_class = where[0]
-    return (not (wm_class is None or app_kind(wm_class) or is_spreadsheet(wm_class)
-                 or is_desktop_shell(wm_class))
-            and focused_window.in_terminal_panel(where, held) is False)
-
-
-
 class _KeptTo:
     """The check right before each line, line break and paste key of text
     fitted to the cursor of the window *made_for* (a look; keyboard_output.
     only_where), after the clipboard is ready, as wl-copy can hand the focus
     from the desktop back to a terminal: GaveUp("elsewhere") before the
     first where another window may have the focus (focused_window.Held),
-    GaveUp("layout") for
-    line breaks Lists and paragraphs put in (*breaks*), where the window
-    doesn't take them (layout_fits), and for one spoken in *text*, where the
-    focus is in Kate's or Dolphin's terminal panel now; GaveUp("moved") for
-    another window once a check passed. *seen*: a look at the window as the
+    GaveUp("terminal_panel") for a line break spoken in *text* where the focus is in
+    Kate's or Dolphin's terminal panel now, and GaveUp("moved") for another
+    window once a check passed. *seen*: a look at the window as the
     delivery began, held too where it tells the window (focused_window.
     Held.matches), and where it tells another, the first check refuses. The
     window is looked at once more after the password field question
@@ -98,20 +76,21 @@ class _KeptTo:
     still down), and the focus may move meanwhile: keys stop there too, as
     "moved", never typed again from the start."""
 
-    def __init__(self, made_for, breaks: bool, seen=None, text: str = ""):
-        self._held, self._breaks, self._passed = focused_window.Held(made_for), breaks, False
-        self._lines = breaks or LINE_BREAK in text or "\n" in text
+    def __init__(self, made_for, seen=None, text: str = ""):
+        self._held, self._passed = focused_window.Held(made_for), False
+        self._lines = LINE_BREAK in text or "\n" in text
         self._moved = (seen is not None and focused_window.told_apart(seen)
                        and self._held.matches(seen) is False)
 
     def __call__(self) -> None:
         self._check(focused_window.quick_look()[0],
-                    "Fitted or laid out for another window than has the focus now")
+                    "Fitted for another window than has the focus now")
 
     def still(self) -> bool:
         """After the password field question: the window must still be the
-        one held, and take the line breaks: a click into another window, or
-        into Kate's or Dolphin's terminal panel, while it was asked. One
+        one held, and a line break in the text not go into a terminal panel:
+        a click into another window, or into Kate's or Dolphin's terminal
+        panel, while it was asked. One
         quick look, with no second one to confirm a new source by: waiting
         here would leave the password answer stale. True where the look
         took longer than the question may (a busy tray, the terminal panel
@@ -127,13 +106,9 @@ class _KeptTo:
     def _check(self, now, why: str, confirm: bool = True) -> None:
         if self._moved or self._held.matches(now, confirm) is False:
             self._refuse(why)
-        if self._breaks and not layout_fits(now, self._held):
-            logger.info("Laid out for a window that doesn't take its line breaks now")
-            raise virtual_keyboard.GaveUp("layout")
-        if (self._lines and not self._breaks
-                and focused_window.in_terminal_panel(now, self._held) is True):
+        if self._lines and focused_window.in_terminal_panel(now, self._held) is True:
             logger.info("A spoken line break would go into a terminal panel now")
-            raise virtual_keyboard.GaveUp("layout")
+            raise virtual_keyboard.GaveUp("terminal_panel")
 
     def _refuse(self, why: str):
         logger.info(why)
@@ -184,8 +159,7 @@ def plan_line_breaks(text: str, one_paste: bool) -> list[str]:
 
 
 def inject_text(text: str, injection_mode: str, one_block: bool = False, into=None,
-                message=None, fitted_for=None, laid_out: bool = False,
-                replacing: bool = False) -> str:
+                message=None, fitted_for=None, replacing: bool = False) -> str:
     """Insert *text* into the active app (deliver_text), then remember the
     window it landed in, for undo, "fix that word" and select and move.
     *into*, a look taken earlier, is the only window it may go into: "moved"
@@ -194,9 +168,9 @@ def inject_text(text: str, injection_mode: str, one_block: bool = False, into=No
     (recording_state.Message) are added to it, with where they went, for an
     automatic Enter or a key said after them (_note_where_it_went).
     *fitted_for*: the window (a look) whose cursor *text* was fitted to: its
-    keys go only there, all into one window, and with *laid_out* (Lists and
-    paragraphs' line breaks) only where its line breaks fit (_KeptTo);
-    "layout" when they can't by the first, and nothing went in.
+    keys go only there, all into one window, and a line break in it not into
+    a terminal panel (_KeptTo); "elsewhere" or "terminal_panel" when they can't by
+    the first, and nothing went in.
     """
     before = focused_window.destination()
     if message is not None and before.password:
@@ -208,7 +182,7 @@ def inject_text(text: str, injection_mode: str, one_block: bool = False, into=No
         # Checked again right before each line, line break and paste key,
         # after the waits for the paste (wl-copy) or a dictation key held
         # (keyboard_output.send_keys), and so is the password field.
-        kept = _KeptTo(fitted_for, laid_out, before[:2], text) if fitted_for else None
+        kept = _KeptTo(fitted_for, before[:2], text) if fitted_for else None
         with (keyboard_output.delivering(into, replacing),
               keyboard_output.only_where(kept, still=kept and kept.still)):
             if into is not None:
@@ -217,11 +191,11 @@ def inject_text(text: str, injection_mode: str, one_block: bool = False, into=No
     except (virtual_keyboard.StoppedPartway, virtual_keyboard.GaveUp) as stop:
         typed_some = keyboard_output.this_thread.sends != sends_before
         outcome = _delivery_stopped(stop, typed_some=typed_some)
-        if outcome in ("cancelled", "layout", "elsewhere"):
+        if outcome in ("cancelled", "terminal_panel", "elsewhere"):
             # Nothing typed: the text before is where it was, and undo of it
             # must not reach into the window this one would have gone to.
             rs.state.last_inserted_window, rs.state.last_inserted_where = kept_window
-        if outcome in ("layout", "elsewhere"):
+        if outcome in ("terminal_panel", "elsewhere"):
             return outcome      # the caller types the words as said, or unfitted
     except Exception:
         # Any of it may be in the app: undo mustn't count on the dictation
@@ -437,7 +411,7 @@ def send_automatically(space: str, injection_mode: str, message) -> None:
 # inject_text's outcomes that are sure nothing was typed: it gave up before the
 # first key (_delivery_stopped). "failed" may follow some of it (wtype timing
 # out), and "password_field" earlier lines.
-GAVE_UP_UNTYPED = frozenset({"moved", "key_held", "keys_down", "cancelled", "layout",
+GAVE_UP_UNTYPED = frozenset({"moved", "key_held", "keys_down", "cancelled", "terminal_panel",
                              "elsewhere"})
 
 
@@ -467,13 +441,13 @@ def _delivery_stopped(stop, typed_some: bool) -> str:
     the app, which typing again would double; or GaveUp: a Right Ctrl or
     Right Alt dictation key stayed down, the window changed while typing
     waited (modifier_hotkeys, claim_into), Esc (refuse_cancelled), or a
-    fitted text's window or a layout's line breaks don't fit (_KeptTo). Typing
+    fitted text's window or its line breaks don't fit (_KeptTo). Typing
     another way (wtype, the clipboard) would do what the wait prevents.
     *typed_some*: the virtual keyboard sent earlier lines (the portal's
-    aren't counted: it raises StoppedPartway). Esc or a layout before the
-    first key leaves the app, and what undo knows of it, as it was."""
+    aren't counted: it raises StoppedPartway). Esc or fitted text refused
+    before the first key leaves the app, and what undo knows of it, as it was."""
     untyped = isinstance(stop, virtual_keyboard.GaveUp) and not typed_some
-    if stop.reason in ("cancelled", "layout", "elsewhere") and untyped:
+    if stop.reason in ("cancelled", "terminal_panel", "elsewhere") and untyped:
         return stop.reason          # logged where it gave up
     forget_typed()
     if stop.reason == "password_field":

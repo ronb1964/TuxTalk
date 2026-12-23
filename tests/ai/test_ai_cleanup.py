@@ -133,7 +133,7 @@ def test_settings_start_and_stop_the_engine(monkeypatch):
     assert live.remove_fillers and live.ai_engine is not None
     # The server it's handed warms up on a correction, so the first one is quick.
     assert isinstance(live.ai_engine.server, ai_server.AIServer)
-    assert live.ai_engine.server._warm_up == ai.warm_up_chats(lists=False)
+    assert live.ai_engine.server._warm_up == ai.warm_up_messages()
     live.apply(Settings(remove_fillers=True, ai_corrections=True))
     live.apply(Settings(remove_fillers=False, ai_corrections=False))
     assert stopped.wait(5)

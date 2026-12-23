@@ -44,7 +44,7 @@ class Reply:
 def engine(monkeypatch):
     sent = []
     e = ai_cleanup.CorrectionEngine(
-        ai_server.AIServer(warm_up=ai_cleanup.warm_up_chats(lists=False)))
+        ai_server.AIServer(warm_up=ai_cleanup.warm_up_messages()))
     e.server._port, e.server._key = 1234, "k"
     e.server._ready.set()
 
@@ -101,7 +101,7 @@ def test_the_engine_has_room_for_a_selection(monkeypatch):
     import types
     started = []
     engine = ai_cleanup.CorrectionEngine(
-        ai_server.AIServer(warm_up=ai_cleanup.warm_up_chats(lists=False)))
+        ai_server.AIServer(warm_up=ai_cleanup.warm_up_messages()))
     monkeypatch.setattr(ai_download, "is_installed", lambda setting=None: True)
     monkeypatch.setattr(ai_server, "kill_orphaned_engines", lambda: 0)
     monkeypatch.setattr(ai_download, "server_binary", lambda: "/x/llama-server")

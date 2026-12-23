@@ -58,7 +58,7 @@ logger = setup_logger(__name__)
 TRAY_TIMEOUT_S = 1.5
 # How long the tray may take for the look before each part of a delivery
 # (quick_look) before it's asked once more: it answers from a cache in a
-# millisecond, and a long list has a look a line and a break.
+# millisecond, and a dictation of many lines has a look a line and a break.
 QUICK_LOOK_S = 0.15
 # A look after a password field question that took longer than the
 # question itself may (atspi_helper.RECHECK_BUDGET_S) leaves its answer
@@ -225,7 +225,7 @@ class Held:
         held yet is held, before the keys begin, once a full look confirms
         it (*confirm*): one telling this window by a held source's id (a
         tray that answered late), or, while only the app is held, the same
-        as *now*. Else, where an id is held, it's False: a list stops rather
+        as *now*. Else, where an id is held, it's False: the words stop rather
         than go on in a window that may be another. The first id from each
         source counts."""
         same = self._same(now)

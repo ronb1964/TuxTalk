@@ -329,7 +329,8 @@ def only_where(check, still=None):
     """Keys sent on this thread inside go only while *check*() passes: a
     question about the focused window that raises virtual_keyboard.GaveUp,
     asked with the keyboard free right before each send (text fitted to one
-    window, a layout's line breaks: delivery._KeptTo). None: no check.
+    window, and a line break in it not into a terminal panel: delivery._KeptTo).
+    None: no check.
     *still*(), where given, is asked after the password field question
     (refuse_password_field), which can wait for the accessibility bus: the
     window *check* passed for must still have the focus. It returns True

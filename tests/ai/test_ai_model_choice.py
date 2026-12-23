@@ -162,8 +162,7 @@ def offer(cache, memory, monkeypatch, tmp_path):
     from tuxtalk.tray.startup_notices import Gtk
     cache.add(SMALL)
     asked, downloads, restarts = [], [], []
-    settings = SimpleNamespace(ai_corrections=True, voice_editing=False,
-                               lists_and_paragraphs=False, ai_model="auto")
+    settings = SimpleNamespace(ai_corrections=True, voice_editing=False, ai_model="auto")
     monkeypatch.setattr(config, "CONFIG_PATH", str(tmp_path / "config.toml"))
     monkeypatch.setattr(config, "load_config", lambda: settings)
     answer = {"button": Gtk.ResponseType.OK}
@@ -355,7 +354,7 @@ def test_a_new_model_restarts_only_the_ai_engine(monkeypatch):
     monkeypatch.setattr(ai_download, "model_path", lambda setting=None: files[setting])
     monkeypatch.setattr(ai_download, "is_installed", lambda setting=None: True)
     monkeypatch.setattr(ai_cleanup, "CorrectionEngine", Engine)
-    monkeypatch.setattr(ai_cleanup, "warm_up_chats", lambda lists: [])
+    monkeypatch.setattr(ai_cleanup, "warm_up_messages", lambda: [])
     monkeypatch.setattr(ai_server, "AIServer", lambda warm_up, model_setting=None, on_busy=None: None)
     monkeypatch.setattr(threading, "Thread",
                         lambda target, **k: SimpleNamespace(start=target))

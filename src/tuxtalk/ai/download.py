@@ -55,7 +55,7 @@ class AiModel:
 
 # The settings of the features that run on the AI: while any is on, the AI
 # is wanted, downloaded and running.
-FEATURES = ("ai_corrections", "voice_editing", "lists_and_paragraphs")
+FEATURES = ("ai_corrections", "voice_editing")
 
 LARGE, SMALL = "large", "small"
 # Asked to change a sentence's tone, the small model changed what about 8 in
