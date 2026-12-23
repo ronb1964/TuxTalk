@@ -17,8 +17,10 @@ Hold <b>{hold}</b>, say the command ending with <b>press enter</b>, let go: it's
 run.
 {examples_run}
 
-Send each dictation automatically doesn't press Enter in a terminal, so nothing runs
-before you've read it: end with <b>press enter</b> when you want it to run.
+Send each dictation automatically doesn't press Enter in a terminal TuxTalk knows (all the
+common ones), so nothing runs before you've read it: end with <b>press enter</b> when you
+want it to run. A terminal it doesn't know gets the Enter as any other window does, so
+turn the setting off before you use one.
 
 ### Long commands
 Snippets: say a short phrase and TuxTalk types the full text. Add one in

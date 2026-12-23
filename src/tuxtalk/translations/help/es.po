@@ -1272,11 +1272,15 @@ msgstr ""
 
 #: help/pages/terminals.txt
 msgid ""
-"Send each dictation automatically doesn't press Enter in a terminal, so nothing runs\n"
-"before you've read it: end with <b>press enter</b> when you want it to run."
+"Send each dictation automatically doesn't press Enter in a terminal TuxTalk knows (all the\n"
+"common ones), so nothing runs before you've read it: end with <b>press enter</b> when you\n"
+"want it to run. A terminal it doesn't know gets the Enter as any other window does, so\n"
+"turn the setting off before you use one."
 msgstr ""
-"Pulsar Intro tras cada dictado no pulsa Intro en un terminal, para que nada se ejecute\n"
-"antes de que lo hayas leído: termina con <b>press enter</b> cuando quieras ejecutarlo."
+"Pulsar Intro tras cada dictado no pulsa Intro en un terminal que TuxTalk conoce (todos los\n"
+"habituales), para que nada se ejecute antes de que lo hayas leído: termina con\n"
+"<b>press enter</b> cuando quieras ejecutarlo. Un terminal que no conoce recibe el Intro como\n"
+"cualquier otra ventana, así que desactiva la opción antes de usarlo."
 
 #: help/pages/terminals.txt
 msgid "### Long commands"

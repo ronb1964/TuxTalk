@@ -524,9 +524,9 @@ class TextTab(Tab):
         key = shown_name(self.config.get("hotkey")) or tr("the hotkey")
         check.set_tooltip_text(tr(
             "After each dictation TuxTalk presses Enter for you, so a chat message is sent.\n"
-            "Not in terminals, where it would run the words as a command (say “press\n"
-            "enter” to run one), nor in text editors and word processors, where Enter\n"
-            "would only start a new line.\n\n"
+            "Not in the terminals TuxTalk knows (all the common ones), where it would run the\n"
+            "words as a command (say “press enter” to run one), nor in text editors and word\n"
+            "processors, where Enter would only start a new line.\n\n"
             "During the wait, tap {key} to hold the send: the text stays in the box, so you\n"
             "can fix it or add a screenshot, then press Enter yourself. Hold {key} instead\n"
             "to keep talking; that message is sent when you're done. A sent dictation\n"
@@ -563,7 +563,7 @@ class TextTab(Tab):
 
         check.connect("toggled", toggled)
         return setting(grid, row, check, tr("Presses Enter after you talk, so a chat message is "
-                          "sent. Never in terminals or text editors."), choice)
+                          "sent. Never in common terminals or text editors."), choice)
 
     def _on_log_transcripts_toggled(self, check):
         """Toggle transcript logging. Turning it OFF is safe and silent; turning
