@@ -145,8 +145,9 @@ _LITERAL_PATTERNS = [
 ]
 # The quote commands' ones run before _hold_quoted too, which would take a
 # literal one for the quotation's start or end.
-_LITERAL_QUOTE_PATTERNS = [(pat, placeholder) for (pat, placeholder), word
-                           in zip(_LITERAL_PATTERNS, LITERAL_REPLACEMENTS) if word in COMMANDS]
+_LITERAL_QUOTE_PATTERNS = [entry for entry, word
+                           in zip(_LITERAL_PATTERNS, LITERAL_REPLACEMENTS, strict=True)
+                           if word in COMMANDS]
 
 # An article before a mark word makes it a thing talked about. A capital A
 # counts only where a sentence, a line (a dictated line break, LINE_BREAK, ends
