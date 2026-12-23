@@ -41,8 +41,8 @@ before 0.15.0, so older entries use that name.
   (issue #61).
 
 - TuxTalk's log now says when it can't open a keyboard (Steam's on a Steam Deck was
-  one) and who is allowed to, and it no longer writes down the names of your windows
-  and apps (Discussion #80).
+  one) and who is allowed to, and it no longer writes down which window has the focus
+  or which app each dictation goes to (Discussion #80).
 
 - System check names a keyboard TuxTalk isn't allowed to open, like the one Steam
   presses a Steam Deck's back buttons through, and offers the hotkey helper, which

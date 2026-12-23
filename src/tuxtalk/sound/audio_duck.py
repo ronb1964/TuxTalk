@@ -213,7 +213,7 @@ def reset_remembered(app, volumes, run=subprocess.run, popen=subprocess.Popen):
         except subprocess.TimeoutExpired:
             player.kill()
     if done:
-        logger.info(f"Put {app!r} back to its volume for next time (its sound had ended)")
+        logger.info("Put an app back to its volume for next time (its sound had ended)")
     return done
 
 

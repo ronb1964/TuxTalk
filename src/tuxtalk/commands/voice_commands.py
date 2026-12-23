@@ -56,8 +56,7 @@ def handle_undo(raw: str, beeps_on: bool, notify_on: bool) -> bool:
     # as before.
     where = focused_window.look()
     if keyboard_output.not_where_typed(where[0], where):
-        logger.info(f"Undo refused: the last dictation went to {rs.state.last_inserted_window!r}, "
-                    f"not {where[0]!r}")
+        logger.info("Undo refused: the last dictation went to another window")
         notices.edit_problem("undo_other_window", beeps_on)
         return True
 

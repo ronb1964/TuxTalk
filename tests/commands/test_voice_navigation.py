@@ -342,14 +342,19 @@ def test_after_press_enter_a_move_doesnt_count_on_an_older_one(dictation, monkey
 
 # --- the same check for "delete last word" ------------------------------------------------
 
-def test_delete_last_word_in_another_window_deletes_nothing(dictation, monkeypatch):
+def test_delete_last_word_in_another_window_deletes_nothing(dictation, monkeypatch, caplog):
+    """The log says why, and names neither window (the privacy page says it
+    keeps no record of which windows you work in)."""
     deleted = []
     dictation["backend"].backspaces = lambda n: deleted.append(n) or True
     monkeypatch.setattr(rs.state, "last_inserted_window", "claude")
     monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: "libreoffice-writer")
-    assert voice_commands.handle_undo("delete last word", False, False) is True
+    with caplog.at_level("INFO"):
+        assert voice_commands.handle_undo("delete last word", False, False) is True
     assert deleted == [] and dictation["problems"] == ["undo_other_window"]
     assert rs.state.last_inserted_text == " We finished early."   # still there for its window
+    assert "Undo refused" in caplog.text
+    assert "claude" not in caplog.text and "libreoffice" not in caplog.text
 
 
 def test_undo_in_another_window_of_the_same_app_deletes_nothing(dictation, monkeypatch):
