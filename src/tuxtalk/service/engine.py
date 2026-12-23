@@ -258,7 +258,7 @@ class ModelTooBig(ModelWontLoad):
 
 # Speech models from best quality to fastest. When the chosen model is not
 # downloaded, the service falls back to the downloaded model nearest to it here.
-_QUALITY_ORDER = ("large-v3", "parakeet-v3", "medium", "small", "base", "tiny")
+_QUALITY_ORDER = ("large-v3", PARAKEET_MODEL, "medium", "small", "base", "tiny")
 
 
 def guard_large_v3_without_cuda(cfg):

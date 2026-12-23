@@ -7,6 +7,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field, fields
 
+from tuxtalk.engines.parakeet_name import PARAKEET_MODEL
 from tuxtalk.hotkeys.dictation_keys import same_last_key, problem as dictation_key_problem
 from .i18n import tr
 from .language_codes import swiss_german_locale
@@ -51,7 +52,7 @@ class ConfigError(Exception):
 # model picker builds from this, so their lists can't drift apart. Parakeet
 # comes last: it is a different engine (engines/parakeet_engine.py), not part of
 # Whisper's size ladder.
-VALID_MODELS = ("tiny", "base", "small", "medium", "large-v3", "parakeet-v3")
+VALID_MODELS = ("tiny", "base", "small", "medium", "large-v3", PARAKEET_MODEL)
 # Whisper names TuxTalk neither offers nor downloads, which an older config
 # may hold, as the offered model nearest to each: model_helper can find and
 # fetch only VALID_MODELS.
@@ -104,9 +105,9 @@ class Settings:
     """Every setting, with its default. The fields are what config.toml
     holds; a field added here is a new setting that older files don't have
     yet, so they get the default."""
-    model: str = "parakeet-v3"  # parakeet-v3 or tiny/base/small/medium/large-v3 …
-                                # Parakeet is the default: more accurate than large-v3 on
-                                # English (Open ASR Leaderboard) and fast on a processor.
+    model: str = PARAKEET_MODEL  # parakeet-v3 or tiny/base/small/medium/large-v3 …
+                                 # Parakeet is the default: more accurate than large-v3 on
+                                 # English (Open ASR Leaderboard) and fast on a processor.
     # "cpu", "cuda" (NVIDIA via CUDA) or "vulkan" (any GPU via whisper.cpp)
     device: str = "cpu"
     # On a computer with more than one card, the one to use, by name
