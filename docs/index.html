@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>TuxTalk: free offline voice dictation for Linux</title>
-<meta name="description" content="TuxTalk is free voice dictation for Linux. Hold F8, talk, and your words are typed into any app. It runs offline, on your own computer.">
+<title>TuxTalk: free offline speech to text and voice dictation for Linux</title>
+<meta name="description" content="TuxTalk is free speech to text for Linux. Hold F8, talk, and your words are typed into any app. It runs offline, on your own computer.">
 <meta property="og:title" content="TuxTalk: free offline voice dictation for Linux">
 <meta property="og:description" content="Free voice dictation for Linux. Hold a key, talk, and your words are typed wherever your cursor is. Nothing leaves your computer.">
 <meta property="og:type" content="website">
@@ -63,6 +63,7 @@
     <div>
       <h1>Hold F8 and talk.<span class="quiet">Your words show up wherever you're typing.</span></h1>
       <p class="lede">TuxTalk is free voice dictation for Linux. It runs on your own computer, offline, so nothing you say ever leaves it.</p>
+      <p class="also">Some people call it voice typing, voice to text or speech to text. It works on Ubuntu, Fedora, Mint, Arch and more.</p>
       <div class="cta">
         <a class="btn btn-main" href="#download">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg>
@@ -567,7 +568,7 @@
       </div>
     </div>
     <div class="dl-after">
-      <p>The Download buttons take you to the newest release on GitHub. Grab the file that ends in .AppImage, .deb or .rpm. The .rpm is signed with TuxTalk's own key (fingerprint 7FC0 3E38 47D0 B22A 8DA8 E46B 7ECD 85C5 B5AD 1597); on openSUSE, <code>sudo rpm --import https://tuxtalk.app/rpm/RPM-GPG-KEY-tuxtalk</code> first lets zypper check it. The same line fixes "public key is not available" when TuxTalk 0.27 or earlier updates itself on openSUSE; from 0.28 on it adds the key by itself. On Fedora Silverblue, Kinoite and other atomic desktops, use the AppImage: TuxTalk can't update or uninstall an .rpm layered with rpm-ostree. What changed in each version is in the <a href="https://github.com/ronb1964/TuxTalk/blob/main/CHANGELOG.md" target="_blank" rel="noopener">changelog</a>.</p>
+      <p>The Download buttons take you to the newest release on GitHub. Grab the file that ends in .AppImage, .deb or .rpm. There's a step-by-step page for <a href="speech-to-text-ubuntu-mint.html">speech to text on Ubuntu and Mint</a>. The .rpm is signed with TuxTalk's own key (fingerprint 7FC0 3E38 47D0 B22A 8DA8 E46B 7ECD 85C5 B5AD 1597); on openSUSE, <code>sudo rpm --import https://tuxtalk.app/rpm/RPM-GPG-KEY-tuxtalk</code> first lets zypper check it. The same line fixes "public key is not available" when TuxTalk 0.27 or earlier updates itself on openSUSE; from 0.28 on it adds the key by itself. On Fedora Silverblue, Kinoite and other atomic desktops, use the AppImage: TuxTalk can't update or uninstall an .rpm layered with rpm-ostree. What changed in each version is in the <a href="https://github.com/ronb1964/TuxTalk/blob/main/CHANGELOG.md" target="_blank" rel="noopener">changelog</a>.</p>
       <p>The first time it runs, TuxTalk asks for your admin password once. That sets up its hotkey helper, the one small piece that reads the keyboard, and lets TuxTalk type into other apps. No restart needed. On a system without systemd it uses the input group instead, tells you why, and then it does need a restart.</p>
       <p>On another distro and rather not use a package? The README has <a href="https://github.com/ronb1964/TuxTalk#from-source-any-distro" target="_blank" rel="noopener">steps to install it from source</a>, in a folder of its own. tuxtalk-appimage is the quicker install on Arch, and the two can't be installed together.</p>
       <p>The AppImage needs fusermount, which almost every desktop already has. If it won't start, install the fuse3 package. No Flatpak yet. If you'd like one, <a href="https://github.com/ronb1964/TuxTalk/discussions/6" target="_blank" rel="noopener">vote in the poll</a>.</p>
