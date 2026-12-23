@@ -224,7 +224,9 @@ def _put_first(text, old=None, since=None):
 
 # cleared_at where the time can't be read: words kept while it could go
 # nowhere, as a Clear History may have come since. Kept while it couldn't,
-# they go in while it still can't: a clear since would have written it whole.
+# they go in while it still can't, as a fresh dictation would: a clear
+# writes the time whole, but can't be told from none while it's unreadable
+# (last_dictation keeps a recording's older words out then).
 UNKNOWN = -1
 
 

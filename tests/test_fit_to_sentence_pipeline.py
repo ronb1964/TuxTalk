@@ -302,8 +302,9 @@ def test_a_mark_goes_only_into_the_window_its_text_was_taken_back_in(desktop, mo
     erase = keyboard.backspaces
 
     def backspaces(count):
+        erased = erase(count)
         window[0] = ("tray", "{2}")     # the click, once they're out
-        return erase(count)
+        return erased
     keyboard.backspaces = backspaces
     monkeypatch.setattr(output_backends, "output_backend", lambda: keyboard)
     dictate(monkeypatch, "Question mark.")
@@ -658,8 +659,9 @@ def test_a_german_noun_carried_across_a_pause_keeps_its_capital_with_english_tic
 ])
 def test_a_german_noun_after_english_in_the_same_recording_keeps_its_capital(
         english_or_german, monkeypatch, phrases):
-    """Only the sentence carried on counts: a recording can change language,
-    and a German sentence too short to tell keeps the rule for its nouns."""
+    """The sentence carried on counts first: a recording can change
+    language, and a German sentence too short to tell keeps the rule for
+    its nouns."""
     cursor_reads(monkeypatch, ("", ""))
     for phrase in phrases:
         dictate(monkeypatch, phrase, chunk_role="middle")

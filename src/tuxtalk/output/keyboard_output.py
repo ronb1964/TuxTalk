@@ -2,9 +2,10 @@
 through TuxTalk's own virtual keyboard (output/virtual_keyboard.py) or, where it
 has none, wtype; text through the clipboard and the paste shortcut the
 window takes. output_backends.VirtualKeyboardOutputBackend is how the rest
-of the service reaches this. A dictation's keys never go into a password
-field (refuse_password_field), and the text beside the cursor that shapes
-them is read once the dictation key is up (text_around_cursor)."""
+of the service reaches this. A dictation's keys don't go into a field the
+accessibility bus says is a password field, asked right before them
+(refuse_password_field), and the text beside the cursor that shapes them is
+read once the dictation key is up (text_around_cursor)."""
 import contextlib
 import functools
 import os
