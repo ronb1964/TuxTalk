@@ -37,11 +37,12 @@ Wake words ask here too who is playing sound or recording a microphone
 """
 import json
 import os
-import queue
 import subprocess
 import threading
 
 from tuxtalk.logger import setup_logger
+
+from .job_queue import JobQueue
 
 logger = setup_logger(__name__)
 
@@ -228,18 +229,17 @@ class AudioDucker:
         # app -> {"original":, "lowered":}: its stream ended while turned
         # down, so the desktop remembers it lowered (see the top).
         self._owed = self._load_owed()
-        self._jobs = queue.Queue()
-        self._worker = None
+        self.jobs = JobQueue("audio-duck", "Couldn't turn other sounds down or back")
         self._closing = False      # exiting: a turn-down not started yet does nothing
         self._round = 0            # each duck starts a new one; old follow-ups stop
 
     # -- called from the dictation service; never block -------------------
 
     def duck(self):
-        self._submit(self._duck_now)
+        self.jobs.submit(self._duck_now)
 
     def restore(self):
-        self._submit(self._restore_and_follow_up)
+        self.jobs.submit(self._restore_and_follow_up)
 
     def close(self, timeout=EXIT_WAIT_S):
         """For exit: put back what was turned down, as the worker's last job.
@@ -249,40 +249,11 @@ class AudioDucker:
         restored, and stayed down. Past *timeout* the exit goes on, and the
         next start restores from the state file."""
         self._closing = True
-        done = threading.Event()
-
-        def last_job():
-            try:
-                self._restore_now()
-            finally:
-                done.set()
-        self._submit(last_job)
-        if not done.wait(timeout):
+        if not self.jobs.run_and_wait(self._restore_now, timeout):
             logger.warning("Audio duck: sounds not put back in time at exit; "
                            "the next start puts them back")
 
-    def wait_idle(self, timeout):
-        """Wait for queued jobs to finish. True if they did. Only the tests
-        need it: they wait on the worker without reaching into its queue."""
-        done = threading.Event()
-        self._submit(done.set)
-        return done.wait(timeout)
-
     # -- the worker -------------------------------------------------------
-
-    def _submit(self, job):
-        if self._worker is None:
-            self._worker = threading.Thread(target=self._run_jobs, name="audio-duck", daemon=True)
-            self._worker.start()
-        self._jobs.put(job)
-
-    def _run_jobs(self):
-        while True:
-            job = self._jobs.get()
-            try:
-                job()
-            except Exception as e:      # one failed turn-down mustn't end the worker
-                logger.info(f"Couldn't turn other sounds down or back: {e}")
 
     def _duck_now(self):
         """Turn every other app's sound down, each one saved first so the next
@@ -389,7 +360,7 @@ class AudioDucker:
         wait = FOLLOW_UP_S[step] - (FOLLOW_UP_S[step - 1] if step else 0)
 
         def due():
-            self._submit(lambda: self._settle_later(round_, step))
+            self.jobs.submit(lambda: self._settle_later(round_, step))
         timer = threading.Timer(wait, due)
         timer.daemon = True
         timer.start()

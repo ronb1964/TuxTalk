@@ -79,7 +79,7 @@ def test_a_hung_player_never_blocks_the_caller():
     p.resume()
     assert time.monotonic() - t0 < 0.1
     bus.release.set()
-    assert p.wait_idle(2)
+    assert p.jobs.wait_idle(2)
     # The stuck player is skipped; the others are still handled in order.
     assert bus.calls == [("youtube", "Pause"), ("youtube", "Play")]
 
@@ -112,7 +112,7 @@ def test_the_resume_at_exit_runs_on_the_worker_after_a_pause_under_way():
     assert inside.wait(5)
     p.close(timeout=0.05)               # gives up waiting; the exit goes on
     may_answer.set()
-    assert p.wait_idle(2)
+    assert p.jobs.wait_idle(2)
     assert bus.status == {"youtube": "Playing"} and played_on == ["media-pause"]
 
 
@@ -234,9 +234,9 @@ def test_a_pause_not_started_when_exit_begins_does_nothing():
     gate = threading.Event()
     bus = FakeBus(youtube="Playing")
     p = MediaPauser(bus)
-    p._submit(lambda: gate.wait(5))         # the worker is busy elsewhere
+    p.jobs.submit(lambda: gate.wait(5))         # the worker is busy elsewhere
     p.pause()
     p.close(timeout=0.05)                   # gives up waiting
     gate.set()
-    assert p.wait_idle(2)
+    assert p.jobs.wait_idle(2)
     assert bus.status == {"youtube": "Playing"} and ("youtube", "Pause") not in bus.calls

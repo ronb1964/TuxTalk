@@ -1,6 +1,6 @@
 {
  "counts": {
-  "broad_except": 346,
+  "broad_except": 345,
   "global": 146,
   "import_inside": 791,
   "long_function_docstring": 46,

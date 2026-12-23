@@ -201,7 +201,7 @@ def test_next_track_said_twice_after_a_slow_answer_skips_one_track(pauser, bus, 
     assert music_control.run(MusicRequest("next"), False) is False
     answer.set()
     assert music_control.run(MusicRequest("next"), False) is True
-    assert pauser.wait_idle(2)
+    assert pauser.jobs.wait_idle(2)
     assert slow.calls == [("spotify", "Next")]
     assert actions_on == ["The music player didn't answer"]
 
@@ -218,7 +218,7 @@ def test_a_command_the_worker_never_reached_is_dropped(pauser, bus):
         return None, frozenset()
     assert pauser.run_command(act, timeout=0.05) is None
     bus.release.set()
-    assert pauser.wait_idle(6)
+    assert pauser.jobs.wait_idle(6)
     assert ("spotify", "Next") not in bus.calls
 
 
@@ -231,7 +231,7 @@ def test_a_command_given_up_before_the_worker_reached_it_reads_no_player(pauser,
     ran = []
     assert pauser.run_command(lambda b, paused, go: ran.append(True), timeout=0.05) is None
     bus.release.set()
-    assert pauser.wait_idle(6)
+    assert pauser.jobs.wait_idle(6)
     assert ran == []
 
 
@@ -249,7 +249,7 @@ def test_calls_slower_than_two_timeouts_are_not_waited_for(pauser, bus):
         time.sleep(0.5)
         return "done", frozenset()
     assert pauser.run_command(very_slow_calls, timeout=0.1) is None
-    assert pauser.wait_idle(2)
+    assert pauser.jobs.wait_idle(2)
 
 
 def test_esc_while_the_players_are_read_calls_none(pauser, actions_on, chat, say):
@@ -260,7 +260,7 @@ def test_esc_while_the_players_are_read_calls_none(pauser, actions_on, chat, say
     escaped = EscMeanwhile(spotify="Playing")
     pauser._bus = escaped
     say("Next track.")
-    assert pauser.wait_idle(2)
+    assert pauser.jobs.wait_idle(2)
     assert escaped.calls == [] and chat[2] == [] and actions_on == []
 
 

@@ -20,10 +20,11 @@ run_command, so a pause, a command and a resume always happen in the order
 they were asked, and a command can tell which players this recording paused.
 """
 import atexit
-import queue
 import threading
 
 from tuxtalk.logger import setup_logger
+
+from .job_queue import JobQueue
 
 logger = setup_logger(__name__)
 
@@ -124,23 +125,18 @@ class MediaPauser:
     def __init__(self, bus=None):
         self._bus = bus or SessionBus()
         self._paused = []          # players we paused; touched only by the worker
-        self._jobs = queue.Queue()
-        self._worker = None
-        # A recording's start or end and a music command on the dictation
-        # worker can be the first to submit: without it each could start a
-        # worker, and two would no longer keep the jobs in order.
-        self._start_lock = threading.Lock()
+        self.jobs = JobQueue("media-pause", "Couldn't pause, resume or control other media")
         self._closing = False      # exiting: a pause not started yet does nothing
 
     # -- called from the dictation service; never block -------------------
 
     def pause(self):
         """Pause every playing player, on the worker thread."""
-        self._submit(self._pause_now)
+        self.jobs.submit(self._pause_now)
 
     def resume(self):
         """Resume the players pause() paused, on the worker thread."""
-        self._submit(self._resume_now)
+        self.jobs.submit(self._resume_now)
 
     def close(self, timeout=EXIT_WAIT_S):
         """For exit: resume what was paused, as the worker's last job. A pause
@@ -149,15 +145,7 @@ class MediaPauser:
         is inside would otherwise be noted after this resumed, and the music
         stayed paused after TuxTalk. Past *timeout* the exit goes on without."""
         self._closing = True
-        done = threading.Event()
-
-        def last_job():
-            try:
-                self._resume_now()
-            finally:
-                done.set()
-        self._submit(last_job)
-        if not done.wait(timeout):
+        if not self.jobs.run_and_wait(self._resume_now, timeout):
             logger.warning("Media pause: a player didn't answer in time at exit; "
                            "it may stay paused")
 
@@ -194,7 +182,7 @@ class MediaPauser:
                     self._paused = [n for n in self._paused if n not in forget]
             finally:
                 done.set()
-        self._submit(job)
+        self.jobs.submit(job)
         if done.wait(timeout):
             return answer[0] if answer else None
         with lock:
@@ -204,30 +192,7 @@ class MediaPauser:
             return None
         return answer[0] if answer else None
 
-    def wait_idle(self, timeout):
-        """Wait for queued jobs to finish. True if they did. Only the tests
-        need it: they wait on the worker without reaching into its queue."""
-        done = threading.Event()
-        self._submit(done.set)
-        return done.wait(timeout)
-
     # -- the worker -------------------------------------------------------
-
-    def _submit(self, job):
-        with self._start_lock:
-            if self._worker is None:
-                self._worker = threading.Thread(target=self._run, name="media-pause",
-                                                daemon=True)
-                self._worker.start()
-        self._jobs.put(job)
-
-    def _run(self):
-        while True:
-            job = self._jobs.get()
-            try:
-                job()
-            except Exception as e:      # one failed job mustn't end the worker
-                logger.info(f"Couldn't pause, resume or control other media: {e}")
 
     def _pause_now(self):
         """Pause every player that's playing, noting each, for _resume_now."""

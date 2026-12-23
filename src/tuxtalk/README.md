@@ -42,7 +42,7 @@ each module's docstring what it is for.
 - `shortcuts/`: the desktop's own shortcuts: keys held back from apps on
   KDE, COSMIC, Hyprland, Sway and X11, and clashes.
 - `sound/`: the sound server: microphones, volumes, other sound turned down,
-  media paused.
+  media paused (those two on one worker thread each, `job_queue.py`).
 - `text/`: the text rules: punctuation and spoken marks (`normalize.py`, each
   mark's words once in `SAID`), the marks of each language, numbers, quotes,
   Your Words' spellings, undo.

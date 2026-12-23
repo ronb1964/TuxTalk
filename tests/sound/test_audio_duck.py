@@ -214,12 +214,12 @@ def test_a_player_reopening_its_sound_after_resume_gets_its_volume_back(tmp_path
     d._duck_now()
     del pactl.streams[5]                            # paused: Brave closed its sound
     d.restore()
-    assert d.wait_idle(2)
+    assert d.jobs.wait_idle(2)
     pactl.streams[6] = {"pid": 77, "volumes": [32768], "app": "Brave"}   # resumed
     deadline = time.monotonic() + 5
     while pactl.streams[6]["volumes"] != [65536] and time.monotonic() < deadline:
         time.sleep(0.01)
-    assert d.wait_idle(2)
+    assert d.jobs.wait_idle(2)
     assert pactl.streams[6]["volumes"] == [65536]
     assert d._owed == {}
 
@@ -334,7 +334,7 @@ def test_the_restore_at_exit_runs_on_the_worker_after_a_turn_down_under_way(tmp_
     assert inside.wait(5)
     d.close(timeout=0.05)               # gives up waiting; the exit goes on
     may_answer.set()
-    assert d.wait_idle(2)
+    assert d.jobs.wait_idle(2)
     assert pactl.streams[7]["volumes"] == [65536]
 
 

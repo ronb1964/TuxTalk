@@ -183,11 +183,11 @@ def test_putting_sounds_back_leaves_a_volume_command_alone(pactl, tools, tmp_pat
                                     reset=lambda *a: True)
     tools.percent = 60
     ducker.duck()
-    assert ducker.wait_idle(2)
+    assert ducker.jobs.wait_idle(2)
     sound_control.run(SoundRequest("volume down"), False)
     sound_control.run(SoundRequest("mute"), False)
     ducker.restore()
-    assert ducker.wait_idle(2)
+    assert ducker.jobs.wait_idle(2)
     mute = ["pactl", "set-sink-mute", SINK, "1"]
     after = tools.commands[tools.commands.index(mute) + 1:]
     assert not [c for c in after if SINK in c]
