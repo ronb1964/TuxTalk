@@ -3,6 +3,7 @@ its own: modules moved into a folder still load and are loaded, every name
 and path that named them follows, the records of what was stay as written,
 and what it stages passes the commit hook's moves-only check. The modules'
 names are made up, so a real move never rewrites these tests."""
+import collections
 import importlib.util
 import subprocess
 import sys
@@ -257,6 +258,14 @@ def test_no_test_finds_files_from_its_own_place():
                    if path.name != "places.py" and path.relative_to(TESTS).parts[0] != "vm"
                    and move_modules.finds_files_from_its_place(path.read_text(encoding="utf-8")))
     assert found == [], f"Find these tests' files through tests/places.py: {found}"
+
+
+def test_no_two_test_files_share_a_name():
+    """tests/ has no __init__.py files, so pytest loads each test file by
+    its name alone: a second tests/*/test_dictation.py stops the whole run
+    with "import file mismatch". A test moving into a folder keeps its name."""
+    names = collections.Counter(path.name for path in TESTS.rglob("test_*.py"))
+    assert [name for name, count in names.items() if count > 1] == []
 
 
 def test_a_comment_inside_an_import_s_brackets_stays():

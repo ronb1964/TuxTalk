@@ -161,7 +161,8 @@ def _question_title(clashes, unheard, others=()):
         return others[0].title()
     if unheard:
         return (tr("{keys} needs a newer hotkey helper") if len(unheard) == 1
-                else tr("{keys} need a newer hotkey helper")).format(keys=listed(map(shown_name, unheard)))
+                else tr("{keys} need a newer hotkey helper")).format(
+                    keys=listed(map(shown_name, unheard)))
     return tr("Try your new hotkey?")
 
 
