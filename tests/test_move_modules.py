@@ -162,6 +162,21 @@ def test_a_module_moved_into_its_namesake_folder_still_runs_by_its_old_name(tmp_
     assert hook.returncode == 0, hook.stderr
 
 
+@pytest.mark.parametrize("files, why", [
+    # Another test of __name__ isn't the program body main() stands for.
+    ({"src/tuxtalk/garden.py": NAMESAKE["src/tuxtalk/garden.py"].replace("==", "!=")},
+     "runs more than main()"),
+    ({"src/tuxtalk/garden.py": NAMESAKE["src/tuxtalk/garden.py"] + "else:\n    print(1)\n"},
+     "runs more than main()"),
+    ({"src/tuxtalk/garden/__main__.py": '"""Kept."""\n'}, "__main__.py is taken"),
+])
+def test_a_namesake_it_cant_give_a_main_safely_is_refused(tmp_path, files, why):
+    repo = make_repo(tmp_path, {**FILES, **NAMESAKE, **files})
+    refused = _run(repo, *GARDEN[:3], "garden", *GARDEN[3:])
+    assert refused.returncode != 0 and why in refused.stderr
+    assert (repo / "src/tuxtalk/garden.py").exists()
+
+
 @pytest.mark.parametrize("code, reported", [
     ("from tuxtalk import garden_beds", True),
     ("import tuxtalk.garden_beds as garden_beds", False),
@@ -189,6 +204,7 @@ def test_a_line_the_move_makes_too_long_is_found(repo):
 @pytest.mark.parametrize("change, args, why", [
     (("src/tuxtalk/config.py", "'tt'", "'TT'"), GARDEN, "clean tree"),
     (None, ["signal", "--doc", "S.", "garden_paths"], "isn't one of Python's modules"),
+    (None, ["class", "--doc", "C.", "garden_paths"], "Python's modules or words"),
     (None, ["porch", "--doc", "P.", "garden_paths"], "porch.py would share its name"),
     (None, ["garden", "garden_paths"], "--doc"),
     (None, ["garden", "--doc", "x" * 95, "garden_paths"], "--doc: a line of at most 94"),

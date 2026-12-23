@@ -44,7 +44,11 @@ MAIN = "main()"
 
 
 def git(*args) -> str:
-    return subprocess.run(["git", *args], capture_output=True, text=True, check=True).stdout
+    """What git prints, or SystemExit with what git said was wrong."""
+    run = subprocess.run(["git", *args], capture_output=True, text=True, check=False)
+    if run.returncode:
+        raise SystemExit(f"git {args[0]}: {run.stderr.strip()}")
+    return run.stdout
 
 
 def new_name(folder: str, name: str) -> str:
@@ -60,8 +64,10 @@ def new_name(folder: str, name: str) -> str:
 
 def plan(folder: str, names: list, tests: bool) -> list:
     """[(old path, new path)] for *names*, or SystemExit saying why not."""
-    if not folder.isidentifier() or folder in sys.stdlib_module_names:
-        raise SystemExit(f"{folder}: a folder needs a name that isn't one of Python's modules")
+    if (not folder.isidentifier() or keyword.iskeyword(folder)
+            or folder in sys.stdlib_module_names):
+        raise SystemExit(f"{folder}: a folder needs a name that isn't one of Python's modules"
+                         " or words")
     if os.path.exists(f"{SRC}/{folder}.py") and folder not in names and not tests:
         raise SystemExit(f"{folder}.py would share its name with the folder: move it in too")
     tracked = set(git("ls-files").split())
@@ -81,6 +87,8 @@ def plan(folder: str, names: list, tests: bool) -> list:
         if name == folder and not tests and _main_block(old) not in (None, MAIN):
             raise SystemExit(f"{old} runs more than main() as a program: write its "
                              "__main__.py by hand")
+        if name == folder and not tests and os.path.exists(f"{SRC}/{folder}/__main__.py"):
+            raise SystemExit(f"{SRC}/{folder}/__main__.py is taken")
         moves.append((old, new))
     return moves
 
@@ -93,13 +101,21 @@ def finds_files_from_its_place(text: str) -> bool:
 
 
 def _main_block(path: str):
-    """The source of *path*'s `if __name__ == "__main__":` body, or None."""
+    """The source of what *path* runs as a program, its `if __name__ ==
+    "__main__":` body (the whole statement when it has an else), or None.
+    Any other test of __name__ is code of its own, run on import too."""
     text = Path(path).read_text(encoding="utf-8")
     for node in ast.parse(text).body:
         test = node.test if isinstance(node, ast.If) else None
-        if (isinstance(test, ast.Compare) and isinstance(test.left, ast.Name)
+        if not (isinstance(test, ast.Compare) and isinstance(test.left, ast.Name)
                 and test.left.id == "__name__"):
-            return "\n".join(ast.get_source_segment(text, line) for line in node.body)
+            continue
+        only_main = ([type(op) for op in test.ops] == [ast.Eq]
+                     and isinstance(test.comparators[0], ast.Constant)
+                     and test.comparators[0].value == "__main__")
+        if not only_main or node.orelse:
+            return ast.get_source_segment(text, node)
+        return "\n".join(ast.get_source_segment(text, line) for line in node.body)
     return None
 
 
@@ -248,9 +264,10 @@ def move(moves: list, doc) -> list:
     for old, new in moves:
         if _namesake(old, new) and _main_block(new):
             module, package = Path(new).stem, commit_size.module_name(folder)
-            Path(folder, "__main__.py").write_text(
-                f'"""python -m {package}: the {module} module\'s main()."""\n'
-                f"from .{module} import main\n\nmain()\n", encoding="utf-8")
+            # "x": plan() found no __main__.py there; never write over one.
+            with open(Path(folder, "__main__.py"), "x", encoding="utf-8") as f:
+                f.write(f'"""python -m {package}: the {module} module\'s main()."""\n'
+                        f"from .{module} import main\n\nmain()\n")
             changed.append(f"{folder}/__main__.py")
     if changed:
         git("add", *changed)
@@ -346,12 +363,15 @@ def imports_fail(changed: list) -> str:
         # A module that logs on import writes to a home of its own, not the user's.
         env = {**os.environ, "HOME": home, "XDG_CONFIG_HOME": home, "XDG_DATA_HOME": home,
                "XDG_CACHE_HOME": home,
-               "PYTHONPATH": os.pathsep.join(["src", os.environ.get("PYTHONPATH", "")])}
+               # An empty part would put the current folder on the path.
+               "PYTHONPATH": os.pathsep.join(filter(None, ["src", os.environ.get("PYTHONPATH")]))}
         run = subprocess.run([sys.executable, "-c",
                               "import importlib, sys\n"
                               "for module in sys.argv[1:]: importlib.import_module(module)",
                               *modules], capture_output=True, text=True, check=False, env=env)
-    return run.stderr.strip().splitlines()[-1] if run.returncode else ""
+    if not run.returncode:
+        return ""
+    return (run.stderr.strip().splitlines() or [f"exit status {run.returncode}"])[-1]
 
 
 def main(argv=None) -> int:
