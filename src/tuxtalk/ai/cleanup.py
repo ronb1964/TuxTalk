@@ -5,10 +5,10 @@ engine that asks it all three, Lists and paragraphs too (ai/layout.py).
 
 Filler words and stutters are handled by plain rules (text/cleanup.py). Only a
 correction needs something that understands the sentence, so this module
-sends the local AI (ai_server, downloaded by ai_download) just the sentences
-of a dictation that contain a correction phrase. Its answer replaces a
-sentence only when correction_safety says it is safe; otherwise the sentence
-is typed exactly as spoken. Voice editing sends the AI the selected text and
+sends the local AI (ai_server, downloaded by ai_download) just a sentence
+with a correction phrase and those beside it that show what is corrected.
+Its answer replaces them only when correction_safety says it is safe;
+otherwise they are typed exactly as spoken. Voice editing sends the AI the selected text and
 the instruction (CorrectionEngine.edit), and Lists and paragraphs a whole
 dictation's parts, to be labelled, not rewritten (layout_labels).
 Everything runs on this machine. What runs the model is the caller's to
