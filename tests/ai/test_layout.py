@@ -163,6 +163,9 @@ def test_three_long_parts_are_asked_about_for_a_paragraph():
     # And before any other word, in a list that isn't counted.
     "Gifts to buy. Gloves. Socks. Third generation iPad.",
     "Who helped. First responders. The neighbors. The church.",
+    # A plural after it is a noun, so two in a list don't count it either.
+    "Guests. First responders. Second cousins. The neighbors.",
+    "What matters. First impressions. Second chances. Good friends.",
     # A decimal or a thousand isn't a counted point.
     "Sizes we sell. 1.5 liters. 2.5 liters. 5 liters.",
     "Order. 1,500 bolts. 2,000 nuts. 300 washers.",
@@ -240,12 +243,16 @@ def _words(text):
 
 def _lost(said, result):
     """The words of *said* missing from *result*, which adds none; only a
-    part's opening counting words may be among them, in a numbered list."""
+    part's opening counting words may be among them, where the part is an
+    item of a numbered list."""
     out, j, lost = _words(result), 0, []
-    numbered = re.search(r"(?m)^\d+\. ", result.replace(LINE_BREAK, "\n"))
+    lines = result.replace(LINE_BREAK, "\n").splitlines()
     for part in layout.parts(said):
-        opener = layout._opener(part) if numbered else None
-        counting = len(_words(opener.group(0))) if opener else 0
+        opener = layout._opener(part)
+        rest = _words(part.lstrip()[opener.end():]) if opener else []
+        numbered = rest and any(re.match(rf"\d+\. {re.escape(rest[0])}", line, re.IGNORECASE)
+                                for line in lines)
+        counting = len(_words(opener.group(0))) if numbered else 0
         for k, word in enumerate(_words(part)):
             if j < len(out) and out[j] == word:
                 j += 1
@@ -261,6 +268,7 @@ def _lost(said, result):
     "Third, pick up the van.",
     "Number one, the roof leaks. Then the door sticks. And finally, it isn't insured.",
     "We met. I said no. Then he left. It rained.",
+    "Jobs. First, call. Second, order. Gifts. Gloves. Socks. Third generation iPad.",
 ])
 def test_whatever_the_ai_answers_no_word_but_a_counting_word_is_lost(said):
     """The AI only picks a layout: every word, number and "not" is typed."""

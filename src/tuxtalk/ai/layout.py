@@ -55,10 +55,15 @@ _EN_NEXT = r"(?:then|after that|finally|lastly|last but not least)\b|(?:next|las
 _EN_ORDINAL = "|".join(_EN_ORDINALS) + "|(?:first|second|third|fourth|fifth)ly"
 _DIGIT_ORDINAL = r"(?:10|[1-9])(?:st|nd|rd|th)"
 # Nouns an ordinal said without a comma describes rather than counts: "First
-# aid kit", "Second hand books", "Third party plugins", "3rd floor bedroom".
+# aid kit", "Second hand books", "Third party plugins", "3rd floor bedroom";
+# any plural ("First responders", "Second chances"), as a point's verb isn't
+# one, but for a few adverbs ("First always check"); and "is" and the like
+# ("First is the kitchen"), whose point would start with it.
 _ORDINAL_NOUNS = (r"aid|hand|party|class|floor|place|time|half|name|person|world|rate|base|"
                   r"round|grade|gear|degree|cousin|lady|mate|string|team|line|choice|draft|"
-                  r"edition|quarter|season|year|month|week|day|hour|baby|wife|husband|nature")
+                  r"edition|quarter|season|year|month|week|day|hour|baby|wife|husband|nature|"
+                  r"is|was|are|were|will|would|has|had|"
+                  r"(?!(?:always|sometimes|perhaps|afterwards|besides)\b)\w*[^\Wsuia]s")
 _NUMBER = "|".join(_EN_CARDINALS) + r"|10|[1-9]"
 _OTHER = "|".join(sorted(_VALUES, key=len, reverse=True))
 # A point's counting words where a part starts: "And third,", "Second thing",
