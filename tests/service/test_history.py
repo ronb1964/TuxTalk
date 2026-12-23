@@ -520,3 +520,61 @@ def test_a_refused_dictation_in_a_list_that_cant_be_read_takes_it_all(monkeypatc
         _unreadable(m)
         history.forget("swordfish")
     assert history.get_entries() == []
+
+
+# --- when Recent Dictations was cleared (history.cleared_at) ------------------------------
+
+def test_words_kept_before_the_clear_time_became_unreadable_stay_out():
+    """The time of the last clear can't be read now: a Clear History may
+    have come since the words were kept, so they don't go in."""
+    since = history.cleared_at()
+    with open(history._cleared_path(), "w", encoding="ascii") as f:
+        f.write("damaged")
+    assert history.add_entry("something private", since=since) is None
+    assert history.get_entries() == []
+
+
+def test_with_the_clear_time_unreadable_all_along_dictations_are_still_kept():
+    with open(history._cleared_path(), "w", encoding="ascii") as f:
+        f.write("damaged")
+    since = history.cleared_at()
+    assert history.add_entry("Meet at noon.", since=since) is True
+
+
+def test_a_clear_whose_time_cant_be_written_says_it_failed():
+    """Without its time, words a recording kept from before it could still
+    go in: the menu says to try again."""
+    os.mkdir(history._cleared_path())
+    history.add_entry("something private")
+    assert history.clear() is False
+    assert history.get_entries() == []
+
+
+def test_a_clear_as_a_recordings_entry_begins_keeps_its_first_phrase_out(monkeypatch):
+    """Clear History came between the recording's first look at the list and
+    its first phrase going in: that phrase, said before the clear, stays out,
+    and the next one starts the entry."""
+    begin, cleared = last_dictation._begin_entry, []
+
+    def begin_then_clear(message):
+        begin(message)
+        if not cleared:
+            cleared.append(history.clear())
+    monkeypatch.setattr(last_dictation, "_begin_entry", begin_then_clear)
+    message = rs.Message()
+    last_dictation.remember_said("Something private. ", True, message)
+    assert history.get_entries() == []
+    last_dictation.remember_said("Bring the plans.", True, message)
+    assert history.get_entries() == ["Bring the plans."]
+
+
+def test_a_phrase_after_a_clear_doesnt_join_the_same_words_said_again_since():
+    """Cleared mid-recording, then another dictation said what its entry
+    held: the recording's next phrase starts an entry of its own and leaves
+    that one as said, not joined to the words from before the clear."""
+    message = rs.Message()
+    last_dictation.remember_said("Meet at noon. ", True, message)
+    history.clear()
+    history.add_entry("Meet at noon.")
+    last_dictation.remember_said("Bring the plans.", True, message)
+    assert history.get_entries() == ["Bring the plans.", "Meet at noon."]

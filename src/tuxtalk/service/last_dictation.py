@@ -15,9 +15,10 @@ def remember_said(text: str, chunked: bool, message, takes_back: str = "") -> st
     a recording typed at pauses (*chunked*) adds to its recording's entry,
     kept on its *message* (recording_state.Message.said), while that's
     listed: cleared since, the phrase starts an entry of its own, and the
-    cleared ones stay out. *takes_back* is the end of that entry a
-    correction across a pause replaced ("Meet at three. " for "Meet at
-    four"). Returns the entry as it was before, for unsay."""
+    cleared ones stay out, as does a first phrase cleared as it was saved.
+    *takes_back* is the end of that entry a correction across a pause
+    replaced ("Meet at three. " for "Meet at four"). Returns the entry as it
+    was before, for unsay."""
     text = text.replace(LINE_BREAK, "\n")
     old = message.said if chunked else ""
     if not old:
@@ -25,9 +26,11 @@ def remember_said(text: str, chunked: bool, message, takes_back: str = "") -> st
     base = old[:len(old) - len(takes_back)] if takes_back and old.endswith(takes_back) else old
     message.said = base + text
     if not _keep_unless_cleared(message):
-        message.said, old = text, ""
-        _begin_entry(message)
-        _keep_unless_cleared(message)
+        message.said = ""
+        if old:
+            message.said, old = text, ""
+            _begin_entry(message)
+            _keep_unless_cleared(message)
     return old
 
 
@@ -77,7 +80,7 @@ def _keep_unless_cleared(message) -> bool:
     if message.listed_as is None:
         done = history.add_entry(message.said, since=message.clear_seen)
     else:
-        done = history.replace_entry(message.listed_as, message.said)
+        done = history.replace_entry(message.listed_as, message.said, since=message.clear_seen)
     if done is None:
         message.listed_as = None
         return False

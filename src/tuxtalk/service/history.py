@@ -24,6 +24,7 @@ import tempfile
 import threading
 import time
 
+from tuxtalk.config import write_text_atomic
 from tuxtalk.service import failed_dictations
 from tuxtalk.hotkeys.dictation_keys import shown_name
 from tuxtalk.i18n import tr
@@ -163,19 +164,21 @@ def add_entry(text, since=None) -> bool | None:
     """Remember *text* as the newest dictation: True once saved, False where
     it couldn't be. With *since* (cleared_at, read as its words were first
     kept), None where Recent Dictations was cleared after that, in any
-    process, so words from before a Clear History stay out. Never raises,
-    and waits LOCK_WAIT_S at most: history is a convenience and must not
-    get in the way of the dictation itself."""
+    process, or that time can't be read now, so words from before a Clear
+    History stay out. Never raises, and waits LOCK_WAIT_S at most: history
+    is a convenience and must not get in the way of the dictation itself."""
     return _put_first(text, since=since)
 
 
-def replace_entry(old, text) -> bool | None:
+def replace_entry(old, text, since=None) -> bool | None:
     """Put *text* in place of *old*, a saved entry it grew out of (Type at
     pause: the same recording, a phrase shorter) or is typed instead of,
-    only while *old* is still listed, so a Clear History since stays
-    cleared: True once saved, None where *old* isn't listed, False where
-    the list couldn't be read or saved. As add_entry, it never raises."""
-    return _put_first(text, old)
+    only while *old* is still listed and, with *since*, the list wasn't
+    cleared since (add_entry), so a Clear History stays cleared though the
+    same words were said again: True once saved, None where *old* isn't
+    listed or it was cleared, False where the list couldn't be read or
+    saved. As add_entry, it never raises."""
+    return _put_first(text, old, since)
 
 
 _GONE = "gone"
@@ -209,20 +212,32 @@ def _put_first(text, old=None, since=None):
     return None if done == _GONE else bool(done)
 
 
+# cleared_at where the time can't be read: words kept while it could go
+# nowhere, as a Clear History may have come since. Kept while it couldn't,
+# they go in while it still can't: a clear since would have written it whole.
+UNKNOWN = -1
+
+
 def cleared_at() -> int:
     """When Recent Dictations was last cleared, by this process or the
-    tray's (time_ns); 0 before, or where that can't be read (logged).
-    Words not saved yet go in only while it's unchanged (add_entry)."""
+    tray's (time_ns); 0 before, and UNKNOWN where that can't be read
+    (logged). Words not saved yet go in only while it's unchanged
+    (add_entry). clear() writes it whole or not at all."""
     path = _cleared_path()
+    if path is None:
+        return 0
     try:
         with open(path, encoding="ascii") as f:
-            return int(f.read())
-    except (TypeError, FileNotFoundError):     # TypeError: no list is kept
+            cleared = int(f.read())
+    except FileNotFoundError:
         return 0
-    except (OSError, ValueError) as e:
-        if _failures.failed("cleared", str(e)):
-            logger.warning(f"Recent Dictations: when they were cleared can't be read ({e})")
-        return 0
+    except (OSError, ValueError) as e:      # ValueError: damaged, not a time
+        reason = e.strerror if isinstance(e, OSError) else "damaged"
+        if _failures.failed("cleared", reason):
+            logger.warning(f"Recent Dictations: when they were cleared can't be read ({reason})")
+        return UNKNOWN
+    _failures.worked("cleared")
+    return cleared
 
 
 def _cleared_path():
@@ -335,8 +350,8 @@ def _save(entries) -> bool:
 def clear():
     """Forget every recent dictation, and the recordings kept to be heard
     again, whose words would come back here (failed_dictations); False when
-    either couldn't be deleted. Its time is written down (cleared_at), so a
-    recording whose words couldn't be saved before it keeps them out. A
+    either couldn't be deleted, or its time written down (cleared_at), which
+    keeps out the words of a recording that couldn't be saved before it. A
     removal (_change): it waits REMOVAL_WAIT_S, so never on GTK's thread
     (clear_in_background)."""
     gone = [True]
@@ -353,10 +368,10 @@ def clear():
             logger.warning(f"Could not clear dictation history: {e}")
             gone[0] = False
         try:
-            with open(_cleared_path(), "w", encoding="ascii") as f:
-                f.write(str(time.time_ns()))
+            write_text_atomic(_cleared_path(), str(time.time_ns()), keep_backup=False)
         except OSError as e:
-            logger.warning(f"Recent Dictations: the clear couldn't be marked ({e})")
+            logger.warning(f"Recent Dictations: the clear couldn't be marked ({e.strerror})")
+            gone[0] = False
         gone[0] = failed_dictations.discard_all() and gone[0]
     _change(make, REMOVAL_WAIT_S, removal=True)
     return gone[0]
