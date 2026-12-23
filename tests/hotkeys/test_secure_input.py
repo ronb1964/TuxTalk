@@ -202,7 +202,8 @@ def test_preferences_offers_the_helper_to_input_group_users(monkeypatch):
     assert prefs.fix_typing_button.label == "✓ Ready" and not prefs.fix_typing_button.sensitive
 
 
-def _reading_keyboards(monkeypatch, *, in_group, out_of_reach=(), helper_fits=True):
+def _reading_keyboards(monkeypatch, *, in_group, out_of_reach=(), helper_fits=True,
+                       helper_reads=True):
     """System check while the service reads the keyboards itself, the session
     *in_group* or not, the keyboards named in *out_of_reach* closed to it:
     (prefs_system_check, the check, whether all is well)."""
@@ -215,6 +216,8 @@ def _reading_keyboards(monkeypatch, *, in_group, out_of_reach=(), helper_fits=Tr
     monkeypatch.setattr("tuxtalk.hotkeys.helper_keyboard_access.keyboards_out_of_reach",
                         lambda: [(f"/dev/input/event{n}", name, None)
                                  for n, name in enumerate(out_of_reach)])
+    monkeypatch.setattr("tuxtalk.hotkeys.helper_keyboard_access.helper_may_read",
+                        lambda nodes: helper_reads)
     monkeypatch.setattr(si, "can_install", lambda: (helper_fits, ""))
     prefs = P.SystemCheck(SimpleNamespace(config={}))
     prefs.typing_status_label, prefs.fix_typing_button = ShownWidget(), ShownWidget()
@@ -252,10 +255,14 @@ def test_every_keyboard_out_of_reach_is_named_whatever_its_name_holds(monkeypatc
                        in prefs.typing_status_label.markup)
 
 
+@pytest.mark.parametrize("helper_fits, helper_reads", [(False, True), (True, False)])
 def test_where_the_helper_cant_go_a_keyboard_out_of_reach_points_to_report_a_problem(
-        monkeypatch):
+        monkeypatch, helper_fits, helper_reads):
+    """Nor where the keyboard is closed to the helper too (only root may
+    open it): installing the helper would change nothing for it."""
     from tuxtalk.hotkeys.uinput_helper import REPORT_A_PROBLEM_PATH
-    _P, prefs, ok = _reading_keyboards(monkeypatch, in_group=True, helper_fits=False,
+    _P, prefs, ok = _reading_keyboards(monkeypatch, in_group=True, helper_fits=helper_fits,
+                                       helper_reads=helper_reads,
                                        out_of_reach=["extest fake device"])
     assert not ok and REPORT_A_PROBLEM_PATH in prefs.typing_status_label.markup
     assert prefs.fix_typing_button.visible is False

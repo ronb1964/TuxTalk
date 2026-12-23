@@ -163,18 +163,19 @@ def _reading_keyboards_state():
     the helper where it can go, since it reads every keyboard. Else it says
     what lets it read them: the 'input' group, which lets every program read
     the keyboard, so the helper is offered where it can go; or permissions
-    given for each device, which the helper wouldn't take from anyone."""
+    given for each device, which the helper wouldn't take from anyone. The
+    helper is offered for a closed keyboard only where it may read it."""
     from tuxtalk.hotkeys import helper_keyboard_access, secure_input, uinput_helper
     helper_fits = secure_input.can_install()[0]
-    out_of_reach = [f"“{name or node}”" for node, name, _st
-                    in helper_keyboard_access.keyboards_out_of_reach()]
+    closed = helper_keyboard_access.keyboards_out_of_reach()
+    out_of_reach = [f"“{name or node}”" for node, name, _st in closed]
     if out_of_reach:
         names = GLib.markup_escape_text(", ".join(out_of_reach))
         state = (tr("TuxTalk isn't allowed to open the keyboard {keyboard}, so its keys never "
                     "reach TuxTalk").format(keyboard=names) if len(out_of_reach) == 1 else
                  tr("TuxTalk isn't allowed to open the keyboards {keyboards}, so their keys "
                     "never reach TuxTalk").format(keyboards=names))
-        if helper_fits:
+        if helper_fits and helper_keyboard_access.helper_may_read([node for node, *_ in closed]):
             return (f'<span color="{WARNING_AMBER}">⚠ {state}. '
                     + tr("The hotkey helper reads every keyboard") + '</span>',
                     SWITCH_TO_HELPER_LABEL, True, False)

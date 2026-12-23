@@ -45,8 +45,8 @@ before 0.15.0, so older entries use that name.
   or which app each dictation goes to (Discussion #80).
 
 - System check names a keyboard TuxTalk isn't allowed to open, like the one Steam
-  presses a Steam Deck's back buttons through, and offers the hotkey helper, which
-  reads it. It no longer says you're in the 'input' group when your keyboards come
+  presses a Steam Deck's back buttons through, and offers the hotkey helper where
+  the helper may read it. It no longer says you're in the 'input' group when your keyboards come
   through permissions your system gives you for each one (Discussion #80, thanks to
   rumenpetrov).
 

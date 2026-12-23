@@ -231,6 +231,15 @@ def keyboards_out_of_reach(input_dir="/dev/input", sys_dir="/sys/class/input"):
     return found
 
 
+def helper_may_read(nodes, input_dir="/dev/input", group="input"):
+    """Whether the hotkey helper may read every one of the event *nodes*
+    (keyboards_out_of_reach's): only then would installing it bring their
+    keys. A node only root may open is as closed to the helper as to the
+    user. The paths can be moved for tests."""
+    readable = {node for node, _st, _writable in _helper_readable(input_dir, group)}
+    return all(node in readable for node in nodes)
+
+
 def log_keyboards_out_of_reach(input_dir="/dev/input", sys_dir="/sys/class/input"):
     """Say in the log, once each while it stays so, keyboards_out_of_reach's
     keyboards, with who may open them."""

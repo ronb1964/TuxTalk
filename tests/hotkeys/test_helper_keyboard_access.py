@@ -233,6 +233,17 @@ def test_a_read_only_logitech_mouse_isnt_called_a_read_only_keyboard(nodes, tmp_
     assert says in secure_input.missed_keyboard_reason("1.11")
 
 
+def test_the_helper_is_said_to_reach_a_keyboard_only_when_its_group_may_read_it(nodes, tmp_path):
+    """Installing the helper brings a closed keyboard's keys only where the
+    helper's group may read it: not one only its owner may open."""
+    make, _scan, _udev = nodes
+    group_reads, owner_only = make("event3", 0o640), make("event4", 0o600)
+    own = grp.getgrgid(os.getgid()).gr_name         # the files' own group stands for input
+    dev = str(tmp_path / "input")
+    assert access.helper_may_read([group_reads], dev, own)
+    assert not access.helper_may_read([group_reads, owner_only], dev, own)
+
+
 def _out_of_reach(tmp_path, caplog):
     """The log's lines from one look for keyboards this user can't open."""
     caplog.clear()
