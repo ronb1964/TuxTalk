@@ -18,12 +18,12 @@ before 0.15.0, so older entries use that name.
   and presses Enter. The folder view needs the keyboard for that; the side
   panel still needs the mouse grid.
 
-- While the AI tidies or rewrites what you said (a self-correction, a tone
-  word, an edit by voice), the recording indicator stays up as three dots
-  taking turns, in a color of its own, so a pause no longer looks like
+- While the AI works on what you said (a self-correction, a tone word, an
+  edit by voice, a list laid out), the recording indicator stays up as three
+  dots taking turns, in a color of its own, so a pause no longer looks like
   nothing is happening (Discussion #79, thanks to sxe). On GNOME, the
-  TuxTalk extension draws it from version 35. With your desktop's
-  animations turned off, the dots hold still.
+  TuxTalk extension draws it from version 35. With your desktop's animations
+  turned off, the dots hold still.
 
 - Preferences has less empty space: smaller tabs, buttons, boxes and
   margins, and the version number beside Help instead of on a row of its

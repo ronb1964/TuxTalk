@@ -72,6 +72,7 @@ user@example.com. Add your own in <b>Preferences → Words → Add Snippet</b>, 
   • An address or a short word typed in Russian or Greek letters? Parakeet picks
     the language by itself, but it keeps to the letters of your languages: the
     ones chosen there, else the one picked at setup, else your desktop's. If you
-    also dictate in Russian, Ukrainian, Bulgarian or Greek, pick "Two or more
-    languages" and tick it with your others, or what you say in it can come out as
-    a few wrong Latin letters.
+    also dictate in Russian, Ukrainian, Bulgarian or Greek, pick
+    "Two or more languages" and tick it with your others: without it, a sentence
+    in it is still written in its own letters, but a word said on its own can come
+    out in Latin ones.

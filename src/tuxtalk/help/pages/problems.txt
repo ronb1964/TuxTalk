@@ -6,8 +6,10 @@
 ### A key from a Steam Deck button or a key remapper does nothing
 A Steam Deck's back buttons set to a key in Steam, and key remappers, press it
 through a keyboard of their own. If TuxTalk isn't allowed to open that keyboard,
-<b>Preferences → System → System check</b> names it, and <b>Switch to Hotkey
-Helper</b> there lets TuxTalk's hotkey helper read it for TuxTalk.
+<b>Preferences → System → System check</b> names it, and
+<b>Switch to Hotkey Helper</b> there lets TuxTalk's hotkey helper read it for
+TuxTalk, where the helper may; elsewhere it points to <b>Report a Problem</b>,
+which has what's needed to find out why.
 
 ### "No sound from the microphone"
 The microphone sent nothing but silence: it's muted, turned all the way down, or
@@ -109,7 +111,7 @@ a ~ or something like ^[[19~ before the words:
 ### Speech models (Preferences → Dictation → Change model or device)
 Sizes are the download for the processor; on a graphics card (Vulkan) the Whisper
 models are about half that.
-  • <b>Parakeet (670 MB)</b>: NVIDIA's engine. Very accurate for English and 24 European
+  • <b>Parakeet (668 MB)</b>: NVIDIA's engine. Very accurate for English and 24 European
     languages, and fast even without a graphics card. Not for Chinese, Japanese,
     Korean, Arabic and other non-European languages.
   • <b>Whisper tiny (78 MB)</b>, <b>base (148 MB)</b>, <b>small (486 MB)</b>: 99 languages,
@@ -154,14 +156,14 @@ Your Words and stats in one file, to keep or to load on another computer with
 
 ### Privacy
 Everything runs on your computer; nothing you say is sent anywhere. Your Stats keeps
-only numbers (words, dictations, time), never the text. Recent Dictations keeps
-your last 20 in your session's private folder, readable only by you, normally in
-memory and emptied when you log out; so does a recording the speech engine failed
-on, until it's heard again or you choose Clear History. The log has your words
-only if you turn on "Log transcribed text" (Preferences → Text → Fine-tuning), for a bug
-report; then it has what you said in a password box too, though nothing was
-typed there. Turning it off stops that, and <b>Clear log now</b> below it erases what's
-already there.{clipboard_privacy}
+only numbers (words, dictations, time), never the text. Recent Dictations keeps your
+last 20 in your session's private folder, readable only by you, normally in memory and
+emptied when you log out; so does a recording the speech engine failed on, until it's
+heard again or you choose Clear History. The log has your words only if you turn on
+"Log transcribed text" (Preferences → Text → Fine-tuning), for a bug report; then it has
+what you said, apart from what you say into a password box TuxTalk recognizes. Turning
+it off stops that, and <b>Clear log now</b> below it erases what's already
+there.{clipboard_privacy}
 
 ### Password fields
 TuxTalk doesn't type into a password box it can recognise. Hold <b>{hold}</b> and talk

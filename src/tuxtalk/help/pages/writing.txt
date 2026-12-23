@@ -217,14 +217,15 @@ One box at a time, each box a dictation of its own:
     <b>{hold}</b>, say only "press tab", let go: the cursor moves to the next box.
 
 ### Optional: cleaner text (Preferences → Text)
-  • <b>Remove "um", "uh" and repeated words.</b> Instant, nothing
-    to download. Where "um" is a word, in German ("um 14 Uhr") and Portuguese
-    ("um carro"), a plain "um" stays and "äh" and "ähm" still go. With a
-    Whisper model that's when Whisper hears you speak one of those.
-    Parakeet doesn't say which language it heard, so with it, it's when one of
-    those is your dictation language, on your list of languages, or, with
-    neither set, your usual language (the one picked at setup, else your
-    desktop's): set up for English and German, an English "um" stays too.
+  • <b>Remove "um", "uh" and repeated words.</b> Instant, nothing to download.
+    Where "um" is a word, in German ("um 14 Uhr") and Portuguese ("um carro"),
+    a plain "um" stays and "äh" and "ähm" still go. With a Whisper model
+    that's when Whisper hears you speak one of those. Parakeet doesn't say
+    which language it heard, so with it, it's when one of those is your
+    dictation language, on your list of languages, or, with neither set, your
+    usual language (the one picked at setup, else your desktop's): set up for
+    English and German, an English "um" stays too. Italian's "ehm", Russian's
+    "эм" and Bulgarian's "ъм" go too.
   • <b>Fix self-corrections with AI.</b> "meet at 3, no wait, 4" types "meet at 4".
     The AI runs on your computer (a one-time {AI_SIZE_TEXT} download) and only sees
     sentences with a correction phrase. If its answer changes anything besides the
@@ -285,8 +286,9 @@ Count your points and they're typed as a list; a long dictation gets paragraphs.
 Change text by saying how you want it changed.
 
 ### How to use it
-1. Turn it on once: <b>Preferences → Labs → Voice editing</b>. The first
-   time, it downloads the AI ({AI_SIZE_TEXT}), unless self-corrections already did.
+1. Turn it on once: <b>Preferences → Labs → Voice editing</b>. The first time, it
+   downloads the AI ({AI_SIZE_TEXT}), unless self-corrections or lists and
+   paragraphs already did.
 2. Select some text in any app: a sentence, a paragraph, a list.
 3. Hold <b>Shift</b>, then press your dictation key with it (<b>Shift+{hold}</b>), and say
    what you want. Let go of the keys when you're done talking. Shift goes down first: pressed
