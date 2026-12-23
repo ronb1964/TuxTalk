@@ -172,6 +172,19 @@ _TALKED_ABOUT = (r"(?=\s+(?!(?i:then|and|but|so|or|thanks|thank|please|i|we|you|
 # Each pattern captures surrounding context and substitutes a placeholder for
 # just the protected word. Same mechanism as _LITERAL_PATTERNS — placeholders
 # are restored to their original words by _restore_protected_words.
+# "ended with a question mark", "add a semicolon", "came to a full stop",
+# "we need a new line": with an article the mark or break is being talked
+# about, not dictated. Nobody dictates "a question mark" to end a sentence
+# (without this, "ended with a question mark" typed "ended with a?"). A
+# break after "this" or "that" is said for itself, as one ends a whole
+# thought ("I love that new line next").
+_TALKED_ABOUT_PATTERNS = [
+    (re.compile(rf"({_ARTICLE})\s+(?i:{_pattern(word)})\b"
+                + (rf"|({_POINTER})\s+(?i:{_pattern(word)})\b" + _TALKED_ABOUT
+                   if mark not in _BREAKS else "")),
+     lambda m, mark=mark, word=word: _talked_about(m, mark, word))
+    for mark, names in SAID.items() for word in names]
+
 _CONTEXT_PROTECT_PATTERNS = [
     # "[article/adj/possessive] period" — strong noun signal
     (re.compile(
@@ -222,17 +235,7 @@ _CONTEXT_PROTECT_PATTERNS = [
     # "dash of [word]"
     (re.compile(r"\bdash(\s+of\b)", re.IGNORECASE), LITERAL_REPLACEMENTS["dash"] + r"\1"),
 
-    # "ended with a question mark", "add a semicolon", "came to a full stop",
-    # "we need a new line": with an article the mark or break is being talked
-    # about, not dictated. Nobody dictates "a question mark" to end a sentence
-    # (without this, "ended with a question mark" typed "ended with a?"). A
-    # break after "this" or "that" is said for itself, as one ends a whole
-    # thought ("I love that new line next").
-    *((re.compile(rf"({_ARTICLE})\s+(?i:{_pattern(word)})\b"
-                  + (rf"|({_POINTER})\s+(?i:{_pattern(word)})\b" + _TALKED_ABOUT
-                     if mark not in _BREAKS else "")),
-       lambda m, mark=mark, word=word: _talked_about(m, mark, word))
-      for mark, names in SAID.items() for word in names),
+    *_TALKED_ABOUT_PATTERNS,
     (re.compile(r"\bnew\s+line(\s+of\b)", re.IGNORECASE), LITERAL_REPLACEMENTS["new line"] + r"\1"),
     # The body part: "colon cancer", "colon surgery".
     (re.compile(r"\bcolon(\s+(?:cancer|surgery|polyps?|health|cleanse|screening|"
@@ -980,10 +983,20 @@ def _join_spoken_addresses(text: str) -> str:
 # the mark after it one talked about: "un an virgule" typed "un an comma".
 # Each language's own holds have already run. A character no rule reads as
 # a space keeps them from the English ones. Bulgarian and Russian have no
-# such words, so English said with their commands keeps its rule.
+# such words, so English said with their commands keeps its rule. English
+# said with their commands keeps it too: before their words become English
+# ones, a mark name after "a" is one said in English (_english_talked_about).
 _NOT_ENGLISH = "\ue001"
 _RE_OWN_WORD = re.compile(r"\b(an?|no)(?= )", re.IGNORECASE)
 _OWN_WORD_LANGUAGES = frozenset({"es", "fr", "it", "pt"})
+
+
+def _english_talked_about(text: str) -> str:
+    """*text*'s English marks after an article or pointer held as words,
+    before another language's marks become English ones: "add a comma"."""
+    for pat, placeholder in _TALKED_ABOUT_PATTERNS:
+        text = pat.sub(placeholder, text)
+    return text
 
 
 def _protect_command_words(text: str, lang: str) -> str:
@@ -1218,6 +1231,8 @@ def normalize_text(text: str, auto_period: bool = True, lang: str = "en",
     if not text:
         return text
     if lang in SAID_MARKS:
+        if lang in _OWN_WORD_LANGUAGES:
+            text = _english_talked_about(text)
         text = _said_as_english(text, SAID_MARKS[lang])
     text, web_addresses = _hold_web_addresses(_join_spoken_addresses(text))
     # Everything inside "open quote ... close quote" is kept as said.

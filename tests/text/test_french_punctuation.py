@@ -159,6 +159,17 @@ def test_a_and_an_are_the_languages_own_words_before_a_mark(said, lang, typed):
     assert normalize_text(said, lang=lang) == typed
 
 
+@pytest.mark.parametrize("lang", ["es", "fr", "it", "pt"])
+@pytest.mark.parametrize("said, typed", [
+    ("Please add a comma here", "Please add a comma here."),
+    ("It ended with a question mark", "It ended with a question mark."),
+])
+def test_english_said_with_their_commands_keeps_a_mark_talked_about(said, typed, lang):
+    """Their "a" before a mark is their own word, and English said with
+    their commands lost the article rule with it: "Please add a, here"."""
+    assert normalize_text(said, lang=lang) == typed
+
+
 def test_french_words_are_words_with_english_commands():
     """Only with Voice commands in set to Français, and English spacing then."""
     assert normalize_text("Bonjour virgule ça va ?", lang="en") == "Bonjour virgule ça va?"
