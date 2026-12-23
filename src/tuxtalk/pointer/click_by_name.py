@@ -236,9 +236,10 @@ def _type_to(target, where, beeps_on: bool, said: str) -> bool:
     it says it's selected; Enter alone when it's selected already, as a
     search typed starts at the entry after the current one ("Photos 2024"
     after "Photos"), and nothing unless it's the one entry selected right
-    before Enter, which opens every entry selected. Only while the grid has the keyboard, asked again
-    right before Enter: the name would go into the location bar, Places or
-    the terminal panel, and Enter open or run what's there."""
+    before Enter, which opens every entry selected. Only while the grid has
+    the keyboard, asked again right before Enter: the name would go into
+    the location bar, Places or the terminal panel, and Enter open or run
+    what's there."""
     if not window_actions.still_wanted("click by name", where, True, beeps_on):
         return False
     if not _typed_as_is(target.name):
