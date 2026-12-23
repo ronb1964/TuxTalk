@@ -64,6 +64,12 @@ def of(before: str, after: str = "") -> str | None:
     return _plain(nearest) or _plain(_count(_joined(behind) + _joined(ahead)))
 
 
+def last_sentence(text: str) -> str:
+    """The sentence *text* ends with, on its last line: the one words typed
+    after it carry on."""
+    return sentence_fit.sentences(sentence_fit.lines(text)[-1])[-1]
+
+
 def _unquoted(text: str) -> str:
     """*text* without the words of its quotations; their marks stay, to end
     a sentence."""

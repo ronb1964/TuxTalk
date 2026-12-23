@@ -179,14 +179,15 @@ def clean_up(text, ai, settings, languages=frozenset()):
     return text
 
 
-def _carry_on_sentence(text, uncapitalise, continues):
+def _carry_on_sentence(text, uncapitalise, continues, before=""):
     """*text* carrying on the sentence the last dictation left unfinished,
-    when *continues* (asked only now, see prepare_text) says it does: its
-    first word's capital gone where *uncapitalise* allows (I, NASA, Your
-    Words and, in English, a name keep theirs)."""
+    *before* where known, when *continues* (asked only now, see
+    prepare_text) says it does: its first word's capital gone where
+    *uncapitalise* allows (I, NASA, Your Words and, in English, a name keep
+    theirs; in German, a word the one before makes a noun: "alles Gute")."""
     if not text or continues is None or not continues():
         return text
-    carried = word_cases.first_lowercased(text, uncapitalise)
+    carried = word_cases.first_lowercased(text, uncapitalise, before)
     if carried != text:
         logger.info("Lowercased first letter for mid-sentence continuation")
     return carried
@@ -240,8 +241,8 @@ def _said_alone(processed: str, protected: dict[str, str], settings, lang: str) 
 def prepare_text(raw: str, smart_quotes: bool, auto_period: bool, auto_space: bool,
                  app_kind: str = "", ai: bool = True, whole: bool = True, *,
                  settings, continues: Callable[[], bool] | None = None,
-                 after_comma=None, carry_on=None, languages=frozenset(),
-                 heard=frozenset(), quote_open: bool = False) -> str:
+                 after_comma=None, carry_on=None, carried: str = "",
+                 languages=frozenset(), heard=frozenset(), quote_open: bool = False) -> str:
     """Apply voice commands, normalize, handle mid-sentence, add auto-period/space.
 
     *app_kind* ("terminal", "code" or ""): the focused app wants plain text
@@ -258,7 +259,8 @@ def prepare_text(raw: str, smart_quotes: bool, auto_period: bool, auto_space: bo
     *after_comma* and *carry_on* (word_cases.lowercased, set up for the
     dictation's language and Your Words; None to keep every capital) answer
     whether the capital the engine gave a word only for a sentence start may
-    go: after a said comma, and carrying on an unfinished sentence.
+    go: after a said comma, and carrying on an unfinished sentence,
+    *carried*, where known.
     *languages*: those the dictation may be in (language_limit.possible_languages),
     so Remove "um" keeps a plain "um" where it's a word ("um 14 Uhr").
     *heard*: the language Whisper said it heard the dictation in, empty
@@ -322,7 +324,7 @@ def prepare_text(raw: str, smart_quotes: bool, auto_period: bool, auto_space: bo
     if settings.swiss_spelling:
         text = swiss_spelling(text)
 
-    text = _carry_on_sentence(text, carry_on, continues)
+    text = _carry_on_sentence(text, carry_on, continues, carried)
 
     # Auto-period and auto-space. When the utterance ends with a line-break
     # command, the period lands BEFORE the break and no trailing space is

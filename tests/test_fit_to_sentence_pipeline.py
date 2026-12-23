@@ -545,3 +545,38 @@ def test_a_german_noun_carried_across_a_pause_keeps_its_capital_with_english_tic
     dictate(monkeypatch, "Ich habe mir gestern die", chunk_role="middle")
     dictate(monkeypatch, "Hand verletzt.", chunk_role="middle")
     assert "".join(english_or_german["typed"]) == "Ich habe mir gestern die Hand verletzt"
+
+
+@pytest.mark.parametrize("phrases", [
+    ["We are here for the meeting. Meine", "Hand tut weh."],
+    ["We are here for the meeting. Ich verletzte meine", "Hand beim Sport."],
+    ["Meine", "Hand tut weh."],
+    ["Mit der", "Hand."],
+])
+def test_a_german_noun_after_english_in_the_same_recording_keeps_its_capital(
+        english_or_german, monkeypatch, phrases):
+    """Only the sentence carried on counts: a recording can change language,
+    and a German sentence too short to tell keeps the rule for its nouns."""
+    cursor_reads(monkeypatch, ("", ""))
+    for phrase in phrases:
+        dictate(monkeypatch, phrase, chunk_role="middle")
+    assert "".join(english_or_german["typed"]) == " ".join(phrases).rstrip(".")
+
+
+def test_english_carried_across_a_pause_goes_small_after_a_clear_history(english_or_german,
+                                                                         monkeypatch):
+    """A Clear History empties the recording's entry; what it typed still
+    says it's English."""
+    cursor_reads(monkeypatch, ("", ""))
+    dictate(monkeypatch, "It would be great to have the fluent", chunk_role="middle")
+    rs.state.current.message.said = ""      # what a Clear History leaves (last_dictation)
+    dictate(monkeypatch, "Voice input.", chunk_role="middle")
+    assert "".join(english_or_german["typed"]) == "It would be great to have the fluent voice input"
+
+
+def test_a_german_word_made_a_noun_by_the_one_before_a_pause_keeps_its_capital(
+        english_or_german, monkeypatch):
+    cursor_reads(monkeypatch, ("", ""))
+    dictate(monkeypatch, "Ich wünsche dir alles", chunk_role="middle")
+    dictate(monkeypatch, "Gute zum Geburtstag.", chunk_role="middle")
+    assert "".join(english_or_german["typed"]) == "Ich wünsche dir alles Gute zum Geburtstag"

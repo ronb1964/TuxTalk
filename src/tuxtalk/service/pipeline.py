@@ -411,11 +411,19 @@ def _fitting_rule(around: tuple[str, str], job: Job):
 
 def _carried_capitals(job: Job) -> Capitals:
     """The capital rules for words carrying on a sentence where the cursor
-    wasn't read: a Type at pause phrase after the first (_read_cursor), by
-    its recording's text so far; else a dictation carrying on the last one
-    in an app that doesn't say, by what that one typed (_by_text)."""
-    before = job.message.said if _after_a_phrase(job) else rs.state.last_inserted_text
-    return _by_text(before, "", job)
+    wasn't read, by that sentence (_carried_sentence, _by_text)."""
+    return _by_text(_carried_sentence(job), "", job)
+
+
+def _carried_sentence(job: Job) -> str:
+    """The sentence words carry on where the cursor wasn't read: the one a
+    Type at pause phrase's recording ended with so far (_read_cursor), else
+    the one the last dictation typed ended with. Only that sentence: a
+    recording can change language ("We are here. Meine Hand tut weh."), and
+    one too short to tell keeps the dictation's own rules. Its typed words
+    where its Recent Dictations entry is gone (a Clear History)."""
+    said = job.message.said if _after_a_phrase(job) else ""
+    return cursor_language.last_sentence(said or rs.state.last_inserted_text)
 
 
 def _by_text(before: str, after: str, job: Job) -> Capitals:
@@ -779,16 +787,17 @@ _RE_END_BREAKS = re.compile(f"({_BREAK_OR_SPACE})(.*?)({_BREAK_OR_SPACE})", re.D
 
 def _prepared(raw, job: Job, auto_period: bool, kind: str, ai: bool) -> str:
     """dictation_text.prepare_text for *raw*, with the live settings and
-    whether it carries on the last sentence, and if so by which capitals
-    (_carried_capitals). Text prepared ends that sentence, whether or not
-    it's typed then (Esc, a failed delivery), as before; only no text at
-    all leaves it open."""
-    carried = _carried_capitals(job) if rs.state.continue_mid_sentence else job.capitals
+    whether it carries on the last sentence, and if so which (_carried_sentence)
+    by its capitals. Text prepared ends that sentence, whether or not it's
+    typed then (Esc, a failed delivery), as before; only no text at all
+    leaves it open."""
+    sentence = _carried_sentence(job) if rs.state.continue_mid_sentence else ""
+    carried = _by_text(sentence, "", job) if rs.state.continue_mid_sentence else job.capitals
     text = dictation_text.prepare_text(raw, job.smart_quotes, auto_period, job.auto_space,
                                        app_kind=kind, ai=ai, whole=job.chunk_role is None,
                                        settings=live, continues=after_words.continues_sentence,
                                        after_comma=job.capitals.after_comma,
-                                       carry_on=carried.carrying_on,
+                                       carry_on=carried.carrying_on, carried=sentence,
                                        languages=job.languages, heard=job.heard,
                                        quote_open=job.message.quote_open)
     if job.chunk_role is not None:
