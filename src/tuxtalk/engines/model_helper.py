@@ -22,11 +22,8 @@ from tuxtalk.engines.model_download import (
 from . import recommend
 from .recommend import model_title
 from .processor_cores import physical_cores
-from .parakeet_engine import (
-    cached_model_dir as _parakeet_cached_dir,
-    is_parakeet,
-    load_parakeet_model,
-)
+from .parakeet_engine import cached_model_dir as _parakeet_cached_dir, load_parakeet_model
+from .parakeet_name import is_parakeet
 
 logger = setup_logger(__name__)
 

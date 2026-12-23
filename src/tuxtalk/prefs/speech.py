@@ -22,7 +22,7 @@ from tuxtalk.settings_schema import VALID_MODELS
 from tuxtalk.logger import setup_logger
 from tuxtalk.ui.message_box import message_dialog, show_message
 from tuxtalk.engines.parakeet_alphabets import PARAKEET_LANGUAGES
-from tuxtalk.engines.parakeet_engine import PARAKEET_MODEL, is_parakeet
+from tuxtalk.engines.parakeet_name import PARAKEET_MODEL, is_parakeet
 from .graphics_card import GraphicsCardRow
 from .language import CommandLanguageRow, LanguageRow, language_summary
 from .tab import Tab, dropdown, fold, tip_label
@@ -91,7 +91,6 @@ def device_label(device, model, cuda_ready):
         return DEVICE_LABEL
     if device != "cuda":
         return "CPU"
-    from tuxtalk.engines.parakeet_engine import is_parakeet
     if is_parakeet(model):
         return (tr("CUDA (Parakeet runs on the processor)") if cuda_ready
                 else tr("CUDA ({size} download, Parakeet runs on the processor)").format(
@@ -332,7 +331,6 @@ class SpeechSection(Tab):
         """The device the Graphics card row lists cards for: the one the
         Device dropdown shows, but none for Parakeet on CUDA, which runs on
         the processor."""
-        from tuxtalk.engines.parakeet_engine import is_parakeet
         device = self.device_combo.get_active_id()
         if device == "cuda" and is_parakeet(self.selected_model()):
             return "cpu"
@@ -747,7 +745,6 @@ class SpeechSection(Tab):
         device = combo.get_active_id()
         if device is None:
             return
-        from tuxtalk.engines.parakeet_engine import is_parakeet
         if device == "cuda" and not self._cuda_ready:
             then = self._finish_switch_to_cuda
         elif device == "cuda" and is_parakeet(self.config.get("model")):
@@ -853,7 +850,6 @@ class SpeechSection(Tab):
         first (Keep Parakeet switches nothing), downloaded here if it isn't
         yet: dictation can't restart onto a model that isn't there.
         """
-        from tuxtalk.engines.parakeet_engine import is_parakeet
         self.win.refresh_gpu_status()
         self._relabel_large_v3()
         self._refill_device_options()

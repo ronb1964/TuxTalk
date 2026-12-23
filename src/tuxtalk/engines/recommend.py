@@ -18,7 +18,7 @@ from .cuda_download import DOWNLOAD_SIZE_TEXT as CUDA_SIZE_TEXT
 from tuxtalk.i18n import tr
 from tuxtalk.languages import language_name
 from .parakeet_alphabets import PARAKEET_LANGUAGES
-from .parakeet_engine import PARAKEET_MODEL, is_parakeet
+from .parakeet_name import PARAKEET_MODEL, is_parakeet
 from .whisper_vulkan import ENGINE_SIZE_TEXT
 
 _TITLES = {PARAKEET_MODEL: "Parakeet", "small": "Whisper Small", "large-v3": "Whisper Large-v3",

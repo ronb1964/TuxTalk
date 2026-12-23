@@ -16,8 +16,8 @@ each module's docstring what it is for.
   and the Voice Commands list (`reference.py`).
 - `desktop/`: windows and the desktop: which window has focus, where it is,
   window control on each desktop, the GNOME extension's helper.
-- `engines/`: speech engines and models: Parakeet (`parakeet_engine.py`, the
-  Ultra download in `parakeet_ultra.py`), the Vulkan engine
+- `engines/`: speech engines and models: Parakeet (`parakeet_engine.py`, its
+  name in `parakeet_name.py`, the Ultra download in `parakeet_ultra.py`), the Vulkan engine
   (`whisper_vulkan.py`), CUDA, graphics cards, loading and fetching models
   (`model_helper.py`, `model_download.py`).
 - `first_run/`: the splash, the welcome and setup, and Setup Complete.

@@ -31,7 +31,8 @@ from tuxtalk import engine_process
 from tuxtalk.audio.pieces import cut_points
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
-from .parakeet_engine import PARAKEET_MODEL, keep_to, load_parakeet_model, steer
+from .parakeet_engine import keep_to, load_parakeet_model, steer
+from .parakeet_name import PARAKEET_MODEL
 from tuxtalk.parakeet_gpu_worker import WARM_UP_SECONDS, encode_hold, encode_request, encode_words
 from .processor_cores import physical_cores
 

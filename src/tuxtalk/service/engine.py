@@ -20,8 +20,8 @@ from tuxtalk.i18n import tr
 from tuxtalk.settings_schema import VALID_MODELS
 from tuxtalk.logger import is_quiet, setup_logger
 # Its is_parakeet asks of a model's name; this module's asks of the model loaded.
-from tuxtalk.engines.parakeet_engine import PARAKEET_MODEL, ParakeetModel, keep_to, steer
-from tuxtalk.engines.parakeet_engine import is_parakeet as selects_parakeet
+from tuxtalk.engines.parakeet_engine import ParakeetModel, keep_to, steer
+from tuxtalk.engines.parakeet_name import PARAKEET_MODEL, is_parakeet as selects_parakeet
 from tuxtalk.engines.parakeet_gpu import ParakeetGpuModel
 
 logger = setup_logger(__name__)

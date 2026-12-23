@@ -32,6 +32,7 @@ import numpy as np
 
 from tuxtalk import custom_words
 from . import language_limit, whisper_vulkan
+from .parakeet_name import is_parakeet
 from tuxtalk.text import word_spelling
 from tuxtalk.audio.pieces import cut_points
 from tuxtalk.i18n import tr
@@ -227,7 +228,7 @@ def load_engine(cfg):
     that's the device, the processor when the graphics chip can't be used.
     Raises NotDownloaded when the model isn't on this computer."""
     from .model_helper import is_model_cached_fast, whisper_model
-    from .parakeet_engine import is_parakeet, load_parakeet_model
+    from .parakeet_engine import load_parakeet_model
     from .recommend import model_title
 
     name, device = cfg.model, (cfg.device or "cpu").lower()

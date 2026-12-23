@@ -48,7 +48,7 @@ from . import model_download
 from . import graphics_cards, parakeet_ultra
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
-from .parakeet_engine import PARAKEET_MODEL, is_parakeet
+from .parakeet_name import PARAKEET_MODEL, is_parakeet
 from .processor_cores import physical_cores
 
 logger = setup_logger(__name__)
