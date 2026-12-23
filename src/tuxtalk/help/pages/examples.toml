@@ -52,6 +52,11 @@ say = "I don't like the word comma"
 get = "I don't like the word comma."
 
 [[example]]
+group = "literal"
+say = "close the open bracket first"
+get = "Close the open bracket first."
+
+[[example]]
 group = "quotes"
 say = "she said quote hello unquote and left"
 get = "She said “hello” and left."

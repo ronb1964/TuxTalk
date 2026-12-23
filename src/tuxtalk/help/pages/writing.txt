@@ -108,13 +108,14 @@ may not be the ones you'd say:
 Each writes its own quotes: „…“ in Bulgarian, «…» in Russian, “…” in Italian and
 Portuguese, with a mark after the closing quote kept where you said it. In Bulgarian and
 Russian, <b>тире</b> types a dash with a space each side, and <b>дефис</b> a hyphen. The
-words stay words in an ordinary sentence ("punto di vista", "às três em ponto", "гледна
-точка", "точка зрения"), and "3 virgola 5" types 3,5. To type one as a word, say
+words stay words in an ordinary sentence ("punto di vista", "às três em ponto",
+"гледна точка", "точка зрения"), and "3 virgola 5" types 3,5. To type one as a word, say
 <b>literal</b> before it; <b>la parola</b>, <b>a palavra</b>, <b>думата</b> or <b>слово</b>
 before it is typed with it. An address works too, with <b>chiocciola</b>, <b>arroba</b>,
 <b>кльомба</b> or <b>собака</b> for @: <b>mario chiocciola gmail punto it</b> types
-mario@gmail.it. Every other command is English for now. If a word sounds wrong, say so in
-Discussions on TuxTalk's GitHub.
+mario@gmail.it, and <b>trattino basso</b>, <b>sublinhado</b>, <b>долна черта</b> or
+<b>подчеркивание</b> an underscore. Every other command is English for now. If a word
+sounds wrong, say so in Discussions on TuxTalk's GitHub.
 
 ### Into the middle of a sentence
 Click where the words should go, hold <b>{hold}</b>, say them, let go. TuxTalk looks at
