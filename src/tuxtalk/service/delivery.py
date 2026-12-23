@@ -3,8 +3,9 @@ the window and the settings call for, with line breaks that don't send a
 chat message (Shift+Enter) and never into a password field. The outcome
 ("ok", "partial", "failed", "password_field") says how much arrived, or
 what stopped it before its first key ("moved", "key_held", "keys_down",
-"cancelled" for Esc, "layout" for line breaks the window doesn't take or
-words fitted to another window's sentence), and the undo buffer holds
+"cancelled" for Esc, "layout" for line breaks the window doesn't take,
+"elsewhere" for words fitted to a sentence in what may be another
+window), and the undo buffer holds
 only what did. Then what goes in after it: more
 typed onto it, a key pressed after it, and the automatic send's Enter, and
 the end of what was typed taken back (a correction across a pause, a mark
@@ -83,8 +84,9 @@ class _KeptTo:
     """The check right before each line, line break and paste key of text
     fitted to the cursor of the window *made_for* (a look; keyboard_output.
     only_where), after the clipboard is ready, as wl-copy can hand the focus
-    from the desktop back to a terminal: GaveUp("layout") before the first
-    where another window may have the focus (focused_window.Held), or, for
+    from the desktop back to a terminal: GaveUp("elsewhere") before the
+    first where another window may have the focus (focused_window.Held),
+    GaveUp("layout") for
     line breaks Lists and paragraphs put in (*breaks*), where the window
     doesn't take them (layout_fits), and for one spoken in *text*, where the
     focus is in Kate's or Dolphin's terminal panel now; GaveUp("moved") for
@@ -135,7 +137,7 @@ class _KeptTo:
 
     def _refuse(self, why: str):
         logger.info(why)
-        raise virtual_keyboard.GaveUp("moved" if self._passed else "layout")
+        raise virtual_keyboard.GaveUp("moved" if self._passed else "elsewhere")
 
 
 def determine_injection_method(injection_mode: str) -> tuple[str, str]:
@@ -213,11 +215,11 @@ def inject_text(text: str, injection_mode: str, one_block: bool = False, into=No
     except (virtual_keyboard.StoppedPartway, virtual_keyboard.GaveUp) as stop:
         typed_some = keyboard_output.this_thread.sends != sends_before
         outcome = _delivery_stopped(stop, typed_some=typed_some)
-        if outcome in ("cancelled", "layout"):
+        if outcome in ("cancelled", "layout", "elsewhere"):
             # Nothing typed: the text before is where it was, and undo of it
             # must not reach into the window this one would have gone to.
             rs.state.last_inserted_window, rs.state.last_inserted_where = kept_window
-        if outcome == "layout":
+        if outcome in ("layout", "elsewhere"):
             return outcome      # the caller types the words as said, or unfitted
     except Exception:
         # Any of it may be in the app: undo mustn't count on the dictation
@@ -432,7 +434,8 @@ def send_automatically(space: str, injection_mode: str, message) -> None:
 # inject_text's outcomes that are sure nothing was typed: it gave up before the
 # first key (_delivery_stopped). "failed" may follow some of it (wtype timing
 # out), and "password_field" earlier lines.
-GAVE_UP_UNTYPED = frozenset({"moved", "key_held", "keys_down", "cancelled", "layout"})
+GAVE_UP_UNTYPED = frozenset({"moved", "key_held", "keys_down", "cancelled", "layout",
+                             "elsewhere"})
 
 
 def type_onto_dictation(text: str, injection_mode: str, into=None) -> str:
@@ -467,7 +470,7 @@ def _delivery_stopped(stop, typed_some: bool) -> str:
     aren't counted: it raises StoppedPartway). Esc or a layout before the
     first key leaves the app, and what undo knows of it, as it was."""
     untyped = isinstance(stop, virtual_keyboard.GaveUp) and not typed_some
-    if stop.reason in ("cancelled", "layout") and untyped:
+    if stop.reason in ("cancelled", "layout", "elsewhere") and untyped:
         return stop.reason          # logged where it gave up
     forget_typed()
     if stop.reason == "password_field":

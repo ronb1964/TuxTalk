@@ -918,16 +918,19 @@ def _correction_or_held_cue(text: str, job: Job):
                                               um_is_a_word(job.languages))
 
 
-def _type_as_said(as_said: AsSaid, job: Job, into) -> tuple[str, str]:
+def _type_as_said(as_said: AsSaid, job: Job, into, refused: str) -> tuple[str, str]:
     """Words refused where they were fitted or laid out (_deliver), typed as
     said, and how that went: fitted to the cursor while the window it was
     read in has the keys, up to their first (delivery.inject_text's
-    *fitted_for*); as they are anywhere else, where the text read around
-    the cursor isn't the dictation's. *into*: inject_text's."""
-    if focused_window.same_window(as_said.made_for, focused_window.look()):
+    *fitted_for*), unless they were *refused* as it may be another window
+    ("elsewhere"): a look telling the same may come from a source behind;
+    as they are anywhere else, where the text read around the cursor isn't
+    the dictation's. *into*: inject_text's."""
+    if refused == "layout" and focused_window.same_window(as_said.made_for,
+                                                          focused_window.look()):
         outcome = delivery.inject_text(as_said.fitted, job.injection_mode, into=into,
                                        message=job.message, fitted_for=as_said.made_for)
-        if outcome != "layout":
+        if outcome not in ("layout", "elsewhere"):
             return as_said.fitted, outcome
     job.message.edges = None
     return as_said.text, delivery.inject_text(as_said.text, job.injection_mode, into=into,
@@ -972,14 +975,14 @@ def _deliver(words: Words, audio_f32, job: Job) -> str:
                                            message=job.message,
                                            fitted_for=as_said and as_said.made_for,
                                            laid_out=bool(as_said) and text != as_said.fitted)
-            if outcome == "layout":
+            if outcome in ("layout", "elsewhere"):
                 # The window that has the keys by now isn't the one the words
                 # were fitted to, or doesn't take their line breaks: they go
                 # in as said, and Recent Dictations has those once they're
                 # tried (as said, should typing raise), or neither for a
                 # password field.
                 instead = as_said.text
-                text, outcome = _type_as_said(as_said, job, into)
+                text, outcome = _type_as_said(as_said, job, into, outcome)
                 instead = text
     except Exception as e:
         # The transcription worked; only getting it into the window

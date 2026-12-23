@@ -737,3 +737,27 @@ def test_a_spoken_line_break_stays_out_of_a_terminal_panel_clicked_into_meanwhil
     monkeypatch.setattr(keyboard_output, "paste_text", paste)
     dictate(monkeypatch, "Very new line old.")
     assert desktop["typed"] == ["very."] and keyboard.typed_keys() == []
+
+
+def test_words_refused_as_another_window_may_have_the_focus_go_in_unfitted(desktop, monkeypatch):
+    """Plasma's X11 session: fitted for the browser window the tray named,
+    then X11 named it by its number and, asked again, another number, while
+    the tray, behind, still named the first window. The words go in as
+    said, not fitted to a sentence in what may be another window."""
+    full, tray = focused_window.TRAY_TIMEOUT_S, ("tray", "{1}")
+    desktop["class"], desktop["around"] = "firefox", ("the big ", " dog")
+    quick, inject, tries = iter([]), delivery.inject_text, []
+
+    def look(timeout=full):
+        return desktop["class"], next(quick, tray) if timeout < full else tray
+
+    def begin(*args, **kwargs):
+        nonlocal quick
+        if not tries:
+            quick = iter([("compositor", 101), ("compositor", 202)])
+        tries.append(args[0])
+        return inject(*args, **kwargs)
+    monkeypatch.setattr(focused_window, "look", look)
+    monkeypatch.setattr(delivery, "inject_text", begin)
+    dictate(monkeypatch, "Very.")
+    assert desktop["typed"] == ["Very. "]
