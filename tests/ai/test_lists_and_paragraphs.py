@@ -230,6 +230,66 @@ def test_a_list_goes_on_only_in_the_window_it_was_made_for_though_its_name_was_l
     assert desktop["typed"] == ["Things for tomorrow:"]
 
 
+def test_a_list_goes_on_only_in_the_window_it_was_made_for_named_by_another_source(
+        desktop, monkeypatch, keyboard):
+    """Plasma's X11 session: laid out for a browser window the tray named,
+    the tray then missed its answers, and X11 named the window by its own
+    number: a click into another window of the browser, by X11's number
+    too, stops the list there."""
+    window, then = [("tray", "{1}")], iter([("compositor", 101), ("compositor", 202)])
+    monkeypatch.setattr(focused_window, "look",
+                        lambda timeout=None: (desktop["class"], window[0]))
+    pasted(desktop, monkeypatch, lambda: window.__setitem__(0, next(then, window[0])))
+    dictate(monkeypatch, SAID)
+    assert desktop["typed"] == ["Things for tomorrow:"]
+    assert keyboard.typed_keys() == [ecodes.KEY_LEFTSHIFT, ENTER]
+
+
+def test_a_list_break_waits_for_the_panel_answer_about_its_own_window(desktop, monkeypatch,
+                                                                      keyboard):
+    """Laid out for one Dolphin window: before a line break the desktop told
+    only the app for a moment, and as the bus answered "not the terminal
+    panel" the user clicked into another Dolphin. The answer was about the
+    first: no line break goes into the second, whose panel may run it."""
+    desktop["class"] = "org.kde.dolphin"
+    window, clicking = [("tray", "{1}")], []
+    monkeypatch.setattr(focused_window, "look",
+                        lambda timeout=None: (desktop["class"], window[0]))
+
+    def answer(**_):
+        if clicking:
+            window[0] = ("tray", "{2}")
+        return False
+    monkeypatch.setattr(atspi_helper, "focused_is_terminal", answer)
+
+    def paste(text, **_):
+        keyboard_output.checks_before_keys()()
+        desktop["typed"].append(text)
+        keyboard_output.this_thread.sends += 1     # its Ctrl+V, as the real paste counts
+        window[0] = None
+        clicking.append(True)
+        return True
+    monkeypatch.setattr(delivery, "determine_injection_method", lambda mode: ("paste", "test"))
+    monkeypatch.setattr(keyboard_output, "paste_text", paste)
+    dictate(monkeypatch, SAID)
+    assert desktop["typed"] == ["Things for tomorrow:"] and keyboard.typed_keys() == []
+
+
+def test_one_dolphin_window_named_by_the_tray_and_by_x11_gets_the_whole_list(desktop,
+                                                                             monkeypatch):
+    """Plasma's X11 session: the quick look before each part gets X11's
+    number for the window, the full one the tray's: one window all along."""
+    desktop["class"] = "org.kde.dolphin"
+    full = focused_window.TRAY_TIMEOUT_S
+    monkeypatch.setattr(focused_window, "look", lambda timeout=full: (
+        desktop["class"], ("compositor", 101) if timeout < full else ("tray", "{1}")))
+    monkeypatch.setattr(atspi_helper, "focused_is_terminal", lambda **_: False)
+    pasted(desktop, monkeypatch, readied=lambda: None)
+    dictate(monkeypatch, SAID)
+    assert desktop["typed"] == ["Things for tomorrow:", "1. Call the inspector.",
+                                "2. Order the plywood. "]
+
+
 def test_a_tray_slow_to_answer_once_doesnt_cut_a_list_short(desktop, monkeypatch):
     """Before each line the tray gets a quick question; busy for a moment,
     it misses one: it's asked again, given all the time it may take, and

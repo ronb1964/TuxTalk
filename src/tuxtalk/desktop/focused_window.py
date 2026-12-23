@@ -133,18 +133,22 @@ def acts_as(wm_class):
     return _KONSOLE if in_terminal_panel((wm_class, None)) is True else wm_class
 
 
-def in_terminal_panel(where) -> bool | None:
+def in_terminal_panel(where, held=None) -> bool | None:
     """Whether the focus is in the terminal panel of *where*, the focused
     window as a look (or destination) taken just before, as the accessibility
     bus says: False for any app but Kate, KDevelop or Dolphin; None where the
     bus can't tell, or *where* isn't known still to have the focus once it
     answers (_still): the answer is about the window that had it as it was
-    asked, and a click into Konsole or another Dolphin meanwhile isn't it."""
+    asked, and a click into Konsole or another Dolphin meanwhile isn't it.
+    With *held* (Held), the look after must be of that window where its ids
+    tell: *where* may have lost its id for a moment."""
     if (where[0] or "").lower() not in TERMINAL_PANEL_HOSTS_LOWER:
         return False
     from tuxtalk.desktop import atspi_helper    # GLib, as in the questions below
     answer = atspi_helper.focused_is_terminal(focused_app=focused_app)
-    return answer if _still(where, look()) else None
+    after = look()
+    known = None if held is None else held.matches(after)
+    return answer if known or known is None and _still(where, after) else None
 
 
 def _still(where, now) -> bool:
@@ -153,6 +157,41 @@ def _still(where, now) -> bool:
     if where[1] is None:
         return now[0] is not None and app_name(now[0]) == app_name(where[0])
     return same_window(where, now) is True
+
+
+class Held:
+    """The window a delivery's keys may go only into, from a look at it,
+    held across the looks before each of them (delivery._kept_to): by each
+    source's id for it, as on Plasma's X11 session the tray and X11 number
+    one window differently and a look can come from either; by its app
+    until a look names it."""
+
+    def __init__(self, where):
+        self._looks = [where]
+
+    def matches(self, now) -> bool | None:
+        """Whether *now*, a look, is of the window held: False where a look
+        held tells another window, True where one tells this one, else
+        None. A look naming it by a source not held yet is checked with a
+        full look, which may get a held source's id (a tray that answered
+        late), and both are held from then on unless that one is another
+        window's: the first id from each source counts."""
+        same = self._same(now)
+        if same is None and told_apart(now):
+            confirming = look()
+            same = self._same(confirming)
+            if same is not False:
+                self._hold(confirming)
+                self._hold(now)
+        return same
+
+    def _same(self, now) -> bool | None:
+        answers = {same_window(held, now) for held in self._looks}
+        return False if False in answers else True if True in answers else None
+
+    def _hold(self, now) -> None:
+        if told_apart(now) and all(_source(held) != _source(now) for held in self._looks):
+            self._looks.append(now)
 
 
 def focused_app():
@@ -206,6 +245,12 @@ def _id(window):
     """A look's (source, id), or None; TuxTalk's own windows have the same
     ids as every other window from that source."""
     return window[1] if window is not None and window[0] == "own" else window
+
+
+def _source(where) -> str | None:
+    """Where the look *where*'s id came from, "tray" or "compositor"; None without one."""
+    window = _id(where[1])
+    return window[0] if window is not None else None
 
 
 def told_apart(where) -> bool:

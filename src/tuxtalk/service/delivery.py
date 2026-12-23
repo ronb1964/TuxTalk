@@ -58,7 +58,7 @@ def line_breaks_for(text: str, window_class) -> str:
     return joined
 
 
-def layout_fits(where) -> bool:
+def layout_fits(where, held=None) -> bool:
     """Whether the focused window, *where* (a look), takes the line breaks
     Lists and paragraphs puts in, typed as Shift+Enter, whatever "Plain text"
     is set to: not a terminal, which may take it for Enter, a code editor,
@@ -68,11 +68,12 @@ def layout_fits(where) -> bool:
     in the terminal panel. Never where the desktop can't name the window:
     the bus is sure only of a terminal, and one it can't see (kitty,
     Alacritty) leaves another app's stale "not one". Those breaks weren't
-    said, so not knowing types none."""
+    said, so not knowing types none. *held*: the window a delivery is held
+    to (focused_window.Held), which the bus's answer must be about."""
     wm_class = where[0]
     return (not (wm_class is None or app_kind(wm_class) or is_spreadsheet(wm_class)
                  or is_desktop_shell(wm_class))
-            and focused_window.in_terminal_panel(where) is False)
+            and focused_window.in_terminal_panel(where, held) is False)
 
 
 # How long the tray may take to answer the check before each part of a
@@ -86,27 +87,26 @@ def _kept_to(made_for, breaks: bool):
     fitted to the cursor of the window *made_for* (a look; keyboard_output.
     only_where), after the clipboard is ready, as wl-copy can hand the focus
     from the desktop back to a terminal: GaveUp("layout") before the first
-    where another window is known to have the focus, or, for line breaks
-    Lists and paragraphs put in (*breaks*), where the window doesn't take
-    them (layout_fits); GaveUp("moved") once a part went in and another
-    window is known to have the focus (focused_window.claim_into). A window
-    known first only by its app is held to the first look that names it."""
-    held, began = made_for, False
+    where another window is known to have the focus (focused_window.Held),
+    or, for line breaks Lists and paragraphs put in (*breaks*), where the
+    window doesn't take them (layout_fits); GaveUp("moved") for another
+    window once a check passed. A check is asked again before a key held
+    back (a dictation key still down), and the focus may move meanwhile:
+    keys stop there too, as "moved", never typed again from the start."""
+    held, began = focused_window.Held(made_for), False
 
     def check():
-        nonlocal held, began
+        nonlocal began
         now = focused_window.look(_LAYOUT_LOOK_S)
         if now[0] is None:      # a busy tray, asked for as long as it may take
             now = focused_window.look()
-        if began:
-            focused_window.claim_into(held, now)
-        moved = not began and focused_window.same_window(held, now) is False
-        if moved or breaks and not layout_fits(now):
+        if held.matches(now) is False:
             logger.info("Fitted or laid out for another window than has the focus now")
+            raise virtual_keyboard.GaveUp("moved" if began else "layout")
+        if breaks and not layout_fits(now, held):
+            logger.info("Laid out for a window that doesn't take its line breaks now")
             raise virtual_keyboard.GaveUp("layout")
         began = True
-        if held[1] is None:
-            held = now
     return check
 
 
