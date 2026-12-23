@@ -13,18 +13,20 @@ from tuxtalk.text.normalize import LINE_BREAK
 def remember_said(text: str, chunked: bool, message, takes_back: str = "") -> str:
     """Put *text* in Recent Dictations, one entry per recording: a phrase of
     a recording typed at pauses (*chunked*) adds to its recording's entry,
-    kept on its *message* (recording_state.Message.said).
-    *takes_back* is the end of that entry a correction across a pause
-    replaced ("Meet at three. " for "Meet at four"). Returns the entry as it
-    was before, for unsay."""
+    kept on its *message* (recording_state.Message.said), while that's
+    listed: cleared since, the phrase starts an entry of its own, and the
+    cleared ones stay out. *takes_back* is the end of that entry a
+    correction across a pause replaced ("Meet at three. " for "Meet at
+    four"). Returns the entry as it was before, for unsay."""
     text = text.replace(LINE_BREAK, "\n")
     old = message.said if chunked else ""
+    if not chunked:
+        message.listed_as = None
     base = old[:len(old) - len(takes_back)] if takes_back and old.endswith(takes_back) else old
     message.said = base + text
-    if old:
-        history.add_entry(message.said, replaces=old)
-    else:
-        history.add_entry(message.said)
+    if not _keep(message):
+        message.said, old = text, ""
+        _keep(message)
     return old
 
 
@@ -33,15 +35,35 @@ def unsay(message, before: str) -> None:
     the text went into Recent Dictations first and was then refused for a
     password field, so it may be the password itself (history.forget)."""
     said, message.said = message.said, before
+    if message.listed_as == said:
+        message.listed_as = before or None
     history.forget(said, put_back=before)
 
 
 def say_instead(text: str, message) -> None:
-    """*text* went in instead of what *message*'s last remember_said put in
-    Recent Dictations: a layout typed as said (pipeline._deliver). Its
-    entry is replaced, if it's still there (history.replace_entry)."""
-    old, message.said = message.said, text.replace(LINE_BREAK, "\n")
-    history.replace_entry(old, message.said)
+    """*text* was typed, or tried, instead of what *message*'s last
+    remember_said put in Recent Dictations: a layout's words as said
+    (pipeline._deliver). They take its entry's place (_keep)."""
+    message.said = text.replace(LINE_BREAK, "\n")
+    _keep(message)
+
+
+def _keep(message) -> bool:
+    """Make *message*'s Recent Dictations entry what it said (Message.said):
+    in place of the one saved for it (Message.listed_as), or added where none
+    was saved. False where the saved one is gone, so a Clear History since
+    stays cleared, and nothing is added."""
+    if message.listed_as is None:
+        if history.add_entry(message.said):
+            message.listed_as = message.said
+        return True
+    done = history.replace_entry(message.listed_as, message.said)
+    if done is None:
+        message.listed_as = None
+        return False
+    if done:
+        message.listed_as = message.said
+    return True
 
 
 def remember_shown(piece: str, chunked: bool, ok: bool, message) -> None:

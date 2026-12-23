@@ -319,6 +319,22 @@ def test_a_layout_then_the_words_as_said_refused_leave_neither_in_recent_dictati
     assert typed(desktop) == "" and history.get_entries() == ["An older dictation."]
 
 
+def test_a_layout_that_couldnt_be_saved_leaves_its_words_as_said_once_saving_works(
+        desktop, monkeypatch):
+    """The layout's save failed (a full runtime folder for a moment): the
+    words as said, typed instead, are kept once they can be."""
+    monkeypatch.setattr(history, "add_entry", ADD_ENTRY)
+    saves = []
+
+    def save(entries):
+        saves.append(entries)
+        return len(saves) != 1 and SAVE(entries)
+    monkeypatch.setattr(history, "_save", save)
+    switched_as_the_words_go_in(desktop, monkeypatch, "code")
+    dictate(monkeypatch, SAID)
+    assert history.get_entries() == [SAID]
+
+
 @pytest.mark.parametrize("meanwhile", ["cleared", "raised"])
 def test_recent_dictations_after_the_words_as_said_are_what_happened_meanwhile(
         desktop, monkeypatch, meanwhile):

@@ -13,7 +13,7 @@ import time
 import numpy as np
 import pytest
 
-from tuxtalk.service import history
+from tuxtalk.service import history, last_dictation
 from tuxtalk.service import recording_state as rs
 from tuxtalk.service import engine
 from tuxtalk.service import dictation_text
@@ -85,7 +85,7 @@ def test_an_entry_can_replace_the_one_it_grew_out_of():
     """Type at pause: a recording's entry grows phrase by phrase."""
     history.add_entry("earlier")
     history.add_entry("We meet")
-    history.add_entry("We meet. The end.", replaces="We meet ")
+    history.replace_entry("We meet ", "We meet. The end.")
     assert history.get_entries() == ["We meet. The end.", "earlier"]
 
 
@@ -361,9 +361,31 @@ def test_a_refused_password_comes_out_though_the_list_stays_held(monkeypatch):
 
 def test_a_refused_phrase_typed_at_a_pause_gives_back_the_entry_before_it():
     history.add_entry("Meet at")
-    history.add_entry("Meet at noon", replaces="Meet at")
+    history.replace_entry("Meet at", "Meet at noon")
     history.forget("Meet at noon", put_back="Meet at")
     assert history.get_entries() == ["Meet at"]
+
+
+def test_a_phrase_typed_at_a_pause_after_clear_history_leaves_the_cleared_ones_out():
+    """Recent Dictations cleared mid-recording: its next phrase starts an
+    entry of its own, and refused (a password field), it leaves none."""
+    message = rs.Message()
+    last_dictation.remember_said("Meet at noon. ", True, message)
+    history.clear()
+    before = last_dictation.remember_said("Bring the plans.", True, message)
+    assert history.get_entries() == ["Bring the plans."]
+    last_dictation.unsay(message, before)
+    assert history.get_entries() == []
+
+
+def test_a_phrase_typed_at_a_pause_after_a_failed_save_keeps_the_whole_recording(
+        monkeypatch):
+    message, save = rs.Message(), history._save
+    monkeypatch.setattr(history, "_save", lambda entries: False)
+    last_dictation.remember_said("Meet at noon. ", True, message)
+    monkeypatch.setattr(history, "_save", save)
+    last_dictation.remember_said("Bring the plans.", True, message)
+    assert history.get_entries() == ["Meet at noon. Bring the plans."]
 
 
 def test_a_refused_password_that_cant_be_taken_out_alone_takes_the_list_with_it(

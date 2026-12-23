@@ -158,41 +158,48 @@ def _clean(text):
     return _UNUSABLE.sub("", (text or "").replace(LINE_BREAK, "\n")).strip()
 
 
-def add_entry(text, replaces=None):
-    """Remember *text* as the newest dictation. *replaces* is an entry it grew
-    out of (Type at pause: the same recording, a phrase shorter), which goes.
-    Never raises, and waits LOCK_WAIT_S at most: history is a convenience and
+def add_entry(text) -> bool:
+    """Remember *text* as the newest dictation; whether it's saved. Never
+    raises, and waits LOCK_WAIT_S at most: history is a convenience and
     must not get in the way of the dictation itself."""
-    _put_first(text, replaces)
+    return _put_first(text) is True
 
 
-def replace_entry(old, text):
-    """Put *text* in place of *old*, the entry it's typed instead of (a
-    layout the window didn't take), only while *old* is still listed: a
-    Clear History as the words went in stays cleared. As add_entry, it
-    never raises."""
-    _put_first(text, old, only_in_place_of_it=True)
+def replace_entry(old, text) -> bool | None:
+    """Put *text* in place of *old*, a saved entry it grew out of (Type at
+    pause: the same recording, a phrase shorter) or is typed instead of,
+    only while *old* is still listed, so a Clear History since stays
+    cleared: True once saved, None where *old* isn't listed, False where
+    the list couldn't be read or saved. As add_entry, it never raises."""
+    return _put_first(text, old)
 
 
-def _put_first(text, replaces, only_in_place_of_it=False):
-    """add_entry's change, under the lock: *text* first, *replaces* gone;
-    with *only_in_place_of_it*, only where *replaces* is listed."""
+_GONE = "gone"
+
+
+def _put_first(text, old=None):
+    """add_entry's or replace_entry's change, under the lock: *text* first,
+    and *old*, where given, gone, only while it's listed. True once saved,
+    None where *old* isn't listed, else False."""
     text = _clean(text)
     if not text:
-        return
-    old = _clean(replaces)
+        return False
+    old = None if old is None else _clean(old)
 
     def make():
         listed = _read_entries()
-        if listed is None or only_in_place_of_it and old not in listed:
+        if listed is None:
             return False
+        if old is not None and old not in listed:
+            return _GONE
         entries = [text] + [e for e in listed if e != text and e != old]
         if not _save(entries):
             return False
         _came_back.pop(_key(text), None)    # said again: the newest, as said
         _keep_only_listed(entries)
         return True
-    _change(make, LOCK_WAIT_S)
+    done = _change(make, LOCK_WAIT_S)
+    return None if done == _GONE else bool(done)
 
 
 def add_older(text, still_wanted, kept_at: int) -> bool:
