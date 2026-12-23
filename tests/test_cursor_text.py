@@ -161,6 +161,7 @@ def bus(monkeypatch):
     monkeypatch.setattr(atspi_helper, "time", clock)
     fake = TextBus(clock)
     monkeypatch.setattr(atspi_helper, "_a11y_bus", lambda deadline: fake)
+    monkeypatch.setattr(atspi_helper, "_toolkits", {})    # no app's learned yet
     # Its processes are made up: none is a real one's, a Flatpak proxy's.
     monkeypatch.setattr(atspi_helper, "_command_of", lambda pid: None)
     return fake
@@ -562,5 +563,6 @@ def test_only_a_chromium_window_is_searched_for_every_focused_widget(bus):
     assert around() == ("the big", " dog")
     bus.apps.clear()
     bus.app("Google Chrome", "the big dog", caret=7, toolkit="Chromium")
+    atspi_helper._toolkits[":Google Chrome"] = "Chromium"   # as the recording's wake learns it
     assert around(focus=("google-chrome", None)) == ("the big", " dog")
     assert asked == [(":gedit", 1), (":Google Chrome", 0)]
