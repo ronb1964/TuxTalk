@@ -232,19 +232,57 @@ def test_a_list_goes_on_only_in_the_window_it_was_made_for_though_its_name_was_l
     assert keyboard.typed_keys() == [ecodes.KEY_LEFTSHIFT, ENTER]
 
 
-def test_a_list_goes_on_only_in_the_window_it_was_made_for_named_by_another_source(
-        desktop, monkeypatch, keyboard):
+def test_a_list_stops_where_another_source_names_a_window_it_cant_confirm(desktop, monkeypatch,
+                                                                         keyboard):
     """Plasma's X11 session: laid out for a browser window the tray named,
-    the tray then missed its answers, and X11 named the window by its own
-    number: a click into another window of the browser, by X11's number
-    too, stops the list there."""
-    window, then = [("tray", "{1}")], iter([("compositor", 101), ("compositor", 202)])
+    the tray then stopped answering, and X11 named a window by its own
+    number. Nothing says it's the same window: the list stops there."""
+    window = [("tray", "{1}")]
     monkeypatch.setattr(focused_window, "look",
                         lambda timeout=None: (desktop["class"], window[0]))
-    pasted(desktop, monkeypatch, lambda: window.__setitem__(0, next(then, window[0])))
+    pasted(desktop, monkeypatch,
+           lambda: desktop["typed"] and window.__setitem__(0, ("compositor", 101)))
     dictate(monkeypatch, SAID)
     assert desktop["typed"] == ["Things for tomorrow:"]
     assert keyboard.typed_keys() == [ecodes.KEY_LEFTSHIFT, ENTER]
+
+
+def test_a_click_between_the_two_looks_at_a_new_source_stops_a_list(desktop, monkeypatch,
+                                                                   keyboard):
+    """The quick look named X11's window 101, and the full one asked to
+    confirm it window 202: another window was clicked into between them."""
+    full, window = focused_window.TRAY_TIMEOUT_S, [("tray", "{1}")]
+
+    def look(timeout=full):
+        if window[0] == "X11":
+            return desktop["class"], ("compositor", 101 if timeout < full else 202)
+        return desktop["class"], window[0]
+    monkeypatch.setattr(focused_window, "look", look)
+    pasted(desktop, monkeypatch, lambda: desktop["typed"] and window.__setitem__(0, "X11"))
+    dictate(monkeypatch, SAID)
+    assert desktop["typed"] == ["Things for tomorrow:"]
+    assert keyboard.typed_keys() == [ecodes.KEY_LEFTSHIFT, ENTER]
+
+
+@pytest.mark.parametrize("app, window", [("brave-browser", "{2}"), ("org.kde.konsole", "{3}")])
+def test_a_click_into_another_window_during_the_password_question_stops_a_list(
+        desktop, monkeypatch, keyboard, app, window):
+    """The password field is asked about after the window check, and the
+    accessibility bus can take a moment: a click into another window
+    meanwhile gets none of the list, not even its line break."""
+    focused = [("tray", "{1}")]
+    monkeypatch.setattr(focused_window, "look",
+                        lambda timeout=None: (desktop["class"], focused[0]))
+
+    def is_password(*_, **__):
+        if desktop["typed"]:
+            desktop["class"], focused[0] = app, ("tray", window)
+        return False
+    monkeypatch.setattr(atspi_helper, "focused_is_password", is_password)
+    pasted(desktop, monkeypatch, readied=lambda: None)
+    dictate(monkeypatch, SAID)
+    assert desktop["typed"] == ["Things for tomorrow:"]
+    assert keyboard.typed_keys() == []
 
 
 def test_a_list_break_waits_for_the_panel_answer_about_its_own_window(desktop, monkeypatch,

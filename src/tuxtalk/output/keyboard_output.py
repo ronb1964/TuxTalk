@@ -153,13 +153,16 @@ def _delivery_claim(claim):
     field is asked after the delivery's own check, which can wait for the
     tray twice and for the accessibility bus (the terminal panel), and
     before the window, as focused_window.destination does: the click into a
-    password field meanwhile, in the same window, is caught. All are asked
-    in the claim, with the keyboard free, after the clipboard and the
-    keyboard layout are ready, and for every send: each line, line break
-    and paste key of a dictation. Last, right before the first key, whether
-    Esc has cancelled it."""
+    password field meanwhile, in the same window, is caught; the window that
+    check passed for is looked at again after it. All are asked in the
+    claim, with the keyboard free, after the clipboard and the keyboard
+    layout are ready, and for every send: each line, line break and paste
+    key of a dictation. Last, right before the first key, whether Esc has
+    cancelled it."""
     if claim is None and this_thread.into is not None:
         claim = functools.partial(focused_window.claim_into, this_thread.into)
+    if this_thread.only_where_still is not None:
+        claim = _first(this_thread.only_where_still, claim)
     if this_thread.no_password_field:
         claim = _first(refuse_password_field, claim)
     if this_thread.only_where is not None:
@@ -242,7 +245,8 @@ class _ThisThread(threading.local):
     how many sends went out whole, so a wait that gives up after earlier
     lines were typed stopped it partway, not before it began; the only
     window it may go into, else None; a check of the focused window its
-    keys must pass (only_where), else None; whether it's a dictation, which
+    keys must pass (only_where), and its look again after the password
+    field question, else None; whether it's a dictation, which
     never goes into a password field; the dictation Esc may cancel (a
     recording_state.Message), else None; whether its pastes keep the user's
     clipboard (_keeping); a last check its keys must pass right
@@ -254,6 +258,7 @@ class _ThisThread(threading.local):
     sends = 0
     into = None
     only_where = None
+    only_where_still = None
     no_password_field = False
     cancel_with = None
     keep_clipboard = False
@@ -287,12 +292,15 @@ def only_into(window):
     return _on_this_thread(into=window)
 
 
-def only_where(check):
+def only_where(check, still=None):
     """Keys sent on this thread inside go only while *check*() passes: a
     question about the focused window that raises virtual_keyboard.GaveUp,
     asked with the keyboard free right before each send (text fitted to one
-    window, a layout's line breaks: delivery._kept_to). None: no check."""
-    return _on_this_thread(only_where=check)
+    window, a layout's line breaks: delivery._KeptTo). None: no check.
+    *still*(), where given, is asked after the password field question
+    (refuse_password_field), which can wait for the accessibility bus: the
+    window *check* passed for must still have the focus."""
+    return _on_this_thread(only_where=check, only_where_still=still)
 
 
 def delivering(into):

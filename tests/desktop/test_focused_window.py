@@ -211,3 +211,23 @@ def test_apps_without_a_terminal_panel_are_never_asked(monkeypatch):
                         lambda **_: pytest.fail("asked the accessibility bus"))
     assert focused_window.acts_as("org.kde.kwrite") == "org.kde.kwrite"
     assert focused_window.acts_as(None) is None
+
+
+def test_a_terminal_the_compositor_names_goes_by_its_own_class(monkeypatch):
+    """An older GNOME extension tells the tray only a class, which may be a
+    window behind: where the compositor names a terminal by its id, that's
+    the window, with a terminal's rules, not the browser's id-less class."""
+    monkeypatch.setattr(focused_window, "reported", lambda timeout=None: ("firefox", "", ""))
+    monkeypatch.setattr(compositor_focus, "focused_window", lambda: ("org.kde.konsole", 202))
+    assert focused_window.look() == ("org.kde.konsole", ("compositor", 202))
+
+
+def test_a_window_held_by_its_app_alone_is_then_held_by_its_id(monkeypatch):
+    """The first look named only Dolphin; the next named it with its id, and
+    a later one the app without its domain: one window, by the id."""
+    monkeypatch.setattr(focused_window, "look", lambda timeout=None: ("org.kde.dolphin",
+                                                                      ("tray", "{a}")))
+    held = focused_window.Held(("org.kde.dolphin", None))
+    assert held.matches(("org.kde.dolphin", ("tray", "{a}"))) is None
+    assert held.matches(("dolphin", ("tray", "{a}"))) is True
+    assert held.matches(("dolphin", ("tray", "{b}"))) is False

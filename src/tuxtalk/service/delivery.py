@@ -78,37 +78,51 @@ def layout_fits(where, held=None) -> bool:
 
 
 # How long the tray may take to answer the check before each part of a
-# laid-out dictation (_kept_to) before it's asked once more: it answers
+# laid-out dictation (_KeptTo) before it's asked once more: it answers
 # from a cache in a millisecond, and a long list has a check a line and a break.
 _LAYOUT_LOOK_S = 0.15
 
 
-def _kept_to(made_for, breaks: bool):
+class _KeptTo:
     """The check right before each line, line break and paste key of text
     fitted to the cursor of the window *made_for* (a look; keyboard_output.
     only_where), after the clipboard is ready, as wl-copy can hand the focus
     from the desktop back to a terminal: GaveUp("layout") before the first
-    where another window is known to have the focus (focused_window.Held),
-    or, for line breaks Lists and paragraphs put in (*breaks*), where the
-    window doesn't take them (layout_fits); GaveUp("moved") for another
-    window once a check passed. A check is asked again before a key held
-    back (a dictation key still down), and the focus may move meanwhile:
-    keys stop there too, as "moved", never typed again from the start."""
-    held, began = focused_window.Held(made_for), False
+    where another window may have the focus (focused_window.Held), or, for
+    line breaks Lists and paragraphs put in (*breaks*), where the window
+    doesn't take them (layout_fits); GaveUp("moved") for another window once
+    a check passed. The window is looked at once more after the password
+    field question (still). A check is asked again before a key held back
+    (a dictation key still down), and the focus may move meanwhile: keys
+    stop there too, as "moved", never typed again from the start."""
 
-    def check():
-        nonlocal began
-        now = focused_window.look(_LAYOUT_LOOK_S)
-        if now[0] is None:      # a busy tray, asked for as long as it may take
-            now = focused_window.look()
-        if held.matches(now) is False:
-            logger.info("Fitted or laid out for another window than has the focus now")
-            raise virtual_keyboard.GaveUp("moved" if began else "layout")
-        if breaks and not layout_fits(now, held):
+    def __init__(self, made_for, breaks: bool):
+        self._held, self._breaks, self._passed = focused_window.Held(made_for), breaks, False
+
+    def __call__(self) -> None:
+        now = self._look()
+        if self._held.matches(now) is False:
+            self._refuse("Fitted or laid out for another window than has the focus now")
+        if self._breaks and not layout_fits(now, self._held):
             logger.info("Laid out for a window that doesn't take its line breaks now")
             raise virtual_keyboard.GaveUp("layout")
-        began = True
-    return check
+
+    def still(self) -> None:
+        """After the password field question, which can wait for the
+        accessibility bus: the window held must still have the focus. Then
+        the check has passed."""
+        if self._held.matches(self._look()) is False:
+            self._refuse("The focus moved while the password field was asked about")
+        self._passed = True
+
+    def _look(self):
+        """The focused window, asked of a busy tray for as long as it may take."""
+        now = focused_window.look(_LAYOUT_LOOK_S)
+        return focused_window.look() if now[0] is None else now
+
+    def _refuse(self, why: str):
+        logger.info(why)
+        raise virtual_keyboard.GaveUp("moved" if self._passed else "layout")
 
 
 def determine_injection_method(injection_mode: str) -> tuple[str, str]:
@@ -165,7 +179,7 @@ def inject_text(text: str, injection_mode: str, one_block: bool = False, into=No
     *fitted_for*: the window (a look) whose cursor *text* was fitted to, as
     Lists and paragraphs laid it out (*laid_out*) or as a refused layout's
     words as said: its keys go only there, all into one window, and with
-    *laid_out* only where its line breaks fit (_kept_to); "layout" when they
+    *laid_out* only where its line breaks fit (_KeptTo); "layout" when they
     can't by the first, and nothing went in.
     """
     before = focused_window.destination()
@@ -178,8 +192,9 @@ def inject_text(text: str, injection_mode: str, one_block: bool = False, into=No
         # Checked again right before each line, line break and paste key,
         # after the waits for the paste (wl-copy) or a dictation key held
         # (keyboard_output.send_keys), and so is the password field.
+        kept = _KeptTo(fitted_for, laid_out) if fitted_for else None
         with (keyboard_output.delivering(into),
-              keyboard_output.only_where(_kept_to(fitted_for, laid_out) if fitted_for else None)):
+              keyboard_output.only_where(kept, still=kept and kept.still)):
             if into is not None:
                 focused_window.claim_into(into, before)
             outcome = deliver_text(text, injection_mode, one_block, where=before)
@@ -433,7 +448,7 @@ def _delivery_stopped(stop, typed_some: bool) -> str:
     the app, which typing again would double; or GaveUp: a Right Ctrl or
     Right Alt dictation key stayed down, the window changed while typing
     waited (modifier_hotkeys, claim_into), Esc (refuse_cancelled), or a
-    fitted text's window or a layout's line breaks don't fit (_kept_to). Typing
+    fitted text's window or a layout's line breaks don't fit (_KeptTo). Typing
     another way (wtype, the clipboard) would do what the wait prevents.
     *typed_some*: the virtual keyboard sent earlier lines (the portal's
     aren't counted: it raises StoppedPartway). Esc or a layout before the

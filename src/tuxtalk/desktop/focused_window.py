@@ -106,8 +106,15 @@ def look(timeout: float = TRAY_TIMEOUT_S):
         return wm_class, ("tray", tray_id)
     asked_class, asked_id = compositor_focus.focused_window()
     asked = None if asked_id is None else ("compositor", asked_id)
-    if not wm_class and is_own_window_class(asked_class):
+    if is_own_window_class(asked_class):
         return None, ("own", asked)
+    if (wm_class and asked is not None and is_terminal_class(asked_class)
+            and not is_terminal_class(wm_class)):
+        # A class alone from the tray (an older GNOME extension), and the
+        # compositor naming a terminal: its class goes with its id, as the
+        # tray's may be a window behind, and a terminal mustn't get a
+        # browser's line breaks or Enter.
+        return asked_class, asked
     wm_class = next((c for c in (wm_class, asked_class)
                      if c and not is_clipboard_tool_class(c)), None)
     return wm_class, asked
@@ -161,7 +168,7 @@ def _still(where, now) -> bool:
 
 class Held:
     """The window a delivery's keys may go only into, from a look at it,
-    held across the looks before each of them (delivery._kept_to): by each
+    held across the looks before each of them (delivery._KeptTo): by each
     source's id for it, as on Plasma's X11 session the tray and X11 number
     one window differently and a look can come from either; by its app
     until a look names it."""
@@ -171,22 +178,32 @@ class Held:
 
     def matches(self, now) -> bool | None:
         """Whether *now*, a look, is of the window held: False where a look
-        held tells another window, True where one tells this one, else
-        None. A look naming it by a source not held yet is checked with a
-        full look, which may get a held source's id (a tray that answered
-        late), and both are held from then on unless that one is another
-        window's: the first id from each source counts."""
+        held tells another window, True where one tells this one, None where
+        none can (the app's name alone). A look naming it by a source not
+        held yet is held once a full look confirms it: one telling this
+        window by a held source's id (a tray that answered late), or, while
+        only the app is held, the same as *now*. Unconfirmed, or another
+        window by the second look, it's False: a list stops rather than go
+        on in a window that may be another. The first id from each source
+        counts."""
         same = self._same(now)
-        if same is None and told_apart(now):
-            confirming = look()
-            same = self._same(confirming)
-            if same is not False:
-                self._hold(confirming)
-                self._hold(now)
+        if same is not None or not told_apart(now):
+            return same
+        confirming = look()
+        same = self._same(confirming)
+        if (same_window(now, confirming) is False or same is False
+                or same is None and any(map(told_apart, self._looks))):
+            return False
+        self._hold(confirming)
+        self._hold(now)
         return same
 
     def _same(self, now) -> bool | None:
-        answers = {same_window(held, now) for held in self._looks}
+        """same_window of *now* and the looks held, by those with an id where
+        any has one: a look that named only the app gives way to them, as it
+        may spell it another way ("org.kde.dolphin", "dolphin")."""
+        held = [where for where in self._looks if told_apart(where)] or self._looks
+        answers = {same_window(where, now) for where in held}
         return False if False in answers else True if True in answers else None
 
     def _hold(self, now) -> None:
