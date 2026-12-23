@@ -62,9 +62,12 @@ _DIGIT_ORDINAL = r"(?:10|[1-9])(?:st|nd|rd|th)"
 _ORDINAL_NOUNS = (r"aid|hand|party|class|floor|place|time|half|name|person|world|rate|base|"
                   r"round|grade|gear|degree|cousin|lady|mate|string|team|line|choice|draft|"
                   r"edition|quarter|season|year|month|week|day|hour|baby|wife|husband|nature|"
+                  r"generation|violin|chair|act|period|term|semester|course|sight|impression|"
                   r"is|was|are|were|will|would|has|had|"
                   r"(?!(?:always|sometimes|perhaps|afterwards|besides)\b)\w*[^\Wsuia]s")
 _NUMBER = "|".join(_EN_CARDINALS) + r"|10|[1-9]"
+# An English ordinal where a part starts, whether it counts or describes.
+_RE_ORDINAL_START = re.compile(rf"(?i)(?:and\s+)?(?:{_EN_ORDINAL}|{_DIGIT_ORDINAL})\b")
 _OTHER = "|".join(sorted(_VALUES, key=len, reverse=True))
 # A point's counting words where a part starts: "And third,", "Second thing",
 # "Number two", "Step 3", "One:", "Then". Group "valued" holds a word with a
@@ -336,20 +339,41 @@ def _only_counting(piece: str) -> bool:
 def _items(pieces) -> list[str]:
     """The lines of one list: numbered when two or more points were counted
     or said with "then" (the counting words dropped), otherwise bulleted
-    with every word kept: one "First" may be "First aid kit"."""
-    numbered = sum(bool(_opener(p)) for p in pieces) >= 2
-    ends = re.search(r"[.!?]$", pieces[-1].strip())
+    with every word kept: one "First" may be "First aid kit", and so it is
+    where dropping them could lose what a point says (_drops_safely)."""
+    points = [piece.strip() for piece in pieces]
+    dropped = [_without_counting(point, n) for n, point in enumerate(points, 1)]
+    numbered = (sum(bool(_opener(p)) for p in points) >= 2
+                and _drops_safely(points, dropped))
+    ends = re.search(r"[.!?]$", points[-1])
     lines = []
-    for n, piece in enumerate(pieces, 1):
-        text = piece.strip()
-        opener = _opener(text)
-        if numbered and opener and _value(opener) in (None, n):
-            text = text[opener.end():]
-        text = _capitalised(re.sub(r"[\s,;]+$", "", text))
+    for n, (point, short) in enumerate(zip(points, dropped, strict=True), 1):
+        text = _capitalised(re.sub(r"[\s,;]+$", "", short if numbered else point))
         if ends and not re.search(r"[.!?:]$", text):
             text += "."
         lines.append(f"{n}. {text}" if numbered else f"- {text}")
     return lines
+
+
+def _without_counting(point: str, n: int) -> str:
+    """*point*, the *n*th of a list, without the counting words it opens
+    with, where they count it as that one or move on ("then")."""
+    opener = _opener(point)
+    return point[opener.end():] if opener and _value(opener) in (None, n) else point
+
+
+def _drops_safely(points, dropped) -> bool:
+    """Whether a list's counting words can go: not where one point opens
+    with an ordinal that describes ("First sales figures") and another's
+    has no comma after it, which may describe too ("Second hiring plans"),
+    nor where a point is left the same as another ("First violin. Second
+    violin.")."""
+    openers = [_opener(p) for p in points]
+    if (any(_RE_ORDINAL_START.match(p) and not o for p, o in zip(points, openers, strict=True))
+            and any(o and not re.search(r"[,.:;]", o.group(0)) for o in openers)):
+        return False
+    said = [re.sub(r"\W+", " ", d).strip().casefold() for d in dropped]
+    return len(set(said)) == len(said)
 
 
 def _introducing(text: str) -> str:

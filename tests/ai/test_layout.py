@@ -166,6 +166,11 @@ def test_three_long_parts_are_asked_about_for_a_paragraph():
     # A plural after it is a noun, so two in a list don't count it either.
     "Guests. First responders. Second cousins. The neighbors.",
     "What matters. First impressions. Second chances. Good friends.",
+    # Counted, but the counting words would leave two points the same.
+    "Devices. First generation iPad. Second generation iPad. The charger.",
+    "Seats left. First row. Second row. The balcony.",
+    # One describes, so the next one's "Second" may too: none is dropped.
+    "Agenda. First sales figures. Second hiring plans. Third budget review.",
     # A decimal or a thousand isn't a counted point.
     "Sizes we sell. 1.5 liters. 2.5 liters. 5 liters.",
     "Order. 1,500 bolts. 2,000 nuts. 300 washers.",
@@ -243,24 +248,38 @@ def _words(text):
 
 def _lost(said, result):
     """The words of *said* missing from *result*, which adds none; only a
-    part's opening counting words may be among them, where the part is an
-    item of a numbered list."""
-    out, j, lost = _words(result), 0, []
-    lines = result.replace(LINE_BREAK, "\n").splitlines()
+    part's opening counting words may be among them, where the rest of that
+    part starts a line of a numbered list."""
+    out = []    # each word of *result*, and whether it starts a numbered line
+    for line in result.replace(LINE_BREAK, "\n").splitlines():
+        out += [(word, k == 0 and bool(re.match(r"\d+\. ", line)))
+                for k, word in enumerate(_words(line))]
+    j, lost = 0, []
     for part in layout.parts(said):
         opener = layout._opener(part)
-        rest = _words(part.lstrip()[opener.end():]) if opener else []
-        numbered = rest and any(re.match(rf"\d+\. {re.escape(rest[0])}", line, re.IGNORECASE)
-                                for line in lines)
-        counting = len(_words(opener.group(0))) if numbered else 0
+        counting = len(_words(opener.group(0))) if opener else 0
+        missing = 0
         for k, word in enumerate(_words(part)):
-            if j < len(out) and out[j] == word:
+            if j < len(out) and out[j][0] == word:
+                assert not missing or k > missing or out[j][1], (part, result)
                 j += 1
             else:
-                assert k < counting, (word, result)
+                assert k == missing < counting, (word, result)
+                missing += 1
                 lost.append(word)
+        assert missing < len(_words(part)), (part, result)
     assert j == len(out), result
     return lost
+
+
+def test_a_word_lost_beside_another_points_number_is_caught():
+    """"Third" dropped from a bulleted point is caught though "Call" starts
+    a numbered line elsewhere."""
+    said = "Jobs. First, call. Second, order. Gifts. Gloves. Socks. Third call home."
+    wrong = LINE_BREAK.join(["Jobs:", "1. Call.", "2. Order.", "Gifts:", "- Gloves.", "- Socks.",
+                             "- Call home."])
+    with pytest.raises(AssertionError):
+        _lost(said, wrong)
 
 
 @pytest.mark.parametrize("said", [
