@@ -50,17 +50,22 @@ _RE_FRACTION = re.compile(
     rf"|\bone[\s-]+{_FRACTION_WORD}\b",                          # "one third" on its own
     re.IGNORECASE,
 )
+# What "per cento" counts when it's "for a hundred" ("sei per cento giorni").
+_IT_COUNTED = (r"(?:giorn[oi]|ann[oi]|mes[ei]|settiman[ae]|or[ae]|minut[oi]|volte|euro"
+               r"|dollari|persone|metri|chilometri|chil[oi]|litri|pagine)")
 # Number words that are everyday words too, held where they are those (the
-# word itself is group 2): Italian "sei", you are, after a pronoun or "non"
-# ("tu sei", "non sei"), and at a sentence's start or after a word that may
-# go with either ("Sei sicuro?", "che sei") unless a decimal or per cent
-# follows ("Sei virgola cinque", "che sei per cento"); French "quoi de
-# neuf", German "gib acht", take care.
+# word itself is group 2): Italian "sei", you are, after a pronoun ("tu sei",
+# "ci sei"), and at a sentence's start or after a word that may go with
+# either ("Sei sicuro?", "che sei", "non sei") unless a decimal follows
+# ("Forse sei virgola cinque", "non sei virgola cinque ma sette") or a per
+# cent that counts nothing ("che sei per cento è troppo", but "che sei per
+# cento giorni", for a hundred days); French "quoi de neuf", German "gib
+# acht", take care.
 _RE_EVERYDAY_WORD = {
     "it": re.compile(r"((?:^|[.!?]\s+|\b(?:dove|come|chi|cosa|che|se|quando|perché|già|"
-                     r"sempre|mai|davvero|proprio|forse|così)\s+)"
-                     r"(?!sei\s+(?:virgola|per\s+cento)\b)"
-                     r"|\b(?:tu|non|ci|ne|mi|ti|gli)\s+)(sei)\b",
+                     r"sempre|mai|davvero|proprio|forse|così|non)\s+)"
+                     rf"(?!sei\s+(?:virgola|per\s+cento(?!\s+{_IT_COUNTED}\b))\b)"
+                     r"|\b(?:tu|ci|ne|mi|ti|gli)\s+)(sei)\b",
                      re.IGNORECASE),
     "fr": re.compile(r"(\b(?:quoi|rien)\s+de\s+)(neuf)\b", re.IGNORECASE),
     "de": re.compile(r"(\b(?:gib|gebt)\s+)(acht)\b", re.IGNORECASE),
@@ -434,17 +439,21 @@ def _one_and_two(text: str) -> str:
 _RE_DECIMAL_WORD = {lang: re.compile(rf"\b(\w+) {word} (\d+)\b", re.IGNORECASE)
                     for lang, word in (("fr", "virgule"), ("es", "coma"),
                                        ("it", "virgola"), ("pt", "vírgula"))}
-# "Per cent" said after a number ("cinq pour cent", "5 por ciento"): its
+# "Per cent" said after a number ("cinq pour cent", "(5 por ciento"): its
 # "cent" is hidden from text2num, which reads it as a hundred and joins it to
-# a number after it ("cinque per cento e due" was "5 per 102 e due"). After
-# a word it is a hundred ("pour cent euros"), and so it is when more of the
-# number follows ("neuf pour cent vingt euros", a new one for 120). Group 4
-# is the word after it.
+# a number after it ("cinque per cento e due" was "5 per 102 e due", and
+# "per cento una volta" "per 101 volta"). After a word it is a hundred
+# ("pour cent euros", "PS5 per cento venti euro"). Group 4 is the word after
+# it (_EVERYDAY_BEFORE_A_HUNDRED).
 _RE_SAID_PER_CENT = {lang: re.compile(rf"(\S+)( +{per} +)({cent})\b(?= +(\w+))?",
                                       re.IGNORECASE)
                      for lang, per, cent in (("fr", "pour", "cent"), ("es", "por", "ciento"),
                                              ("it", "per", "cento"), ("pt", "por", "cento"))}
 _RE_NUMBER_WRITTEN = re.compile(r"\d+(?:[.,]\d+)?")
+_OPENING_MARKS = "([{«\"“‘'¿¡"
+# Number words that are everyday words before a hundred and more of a number:
+# "un vélo neuf pour cent vingt euros" is new, for 120.
+_EVERYDAY_BEFORE_A_HUNDRED = {"neuf"}
 
 
 def _held_as_words(text: str, lang: str, hide, number) -> str:
@@ -465,10 +474,12 @@ def _held_as_words(text: str, lang: str, hide, number) -> str:
 
 def _per_cent(said: re.Match, number) -> bool:
     """Whether *said* (_RE_SAID_PER_CENT) is a per cent: a number before it,
-    written ("5", not "PS5") or one *number* reads, and none after it."""
-    before, after = said.group(1), said.group(4)
-    return bool((_RE_NUMBER_WRITTEN.fullmatch(before) or number(before))
-                and not (after and number(after)))
+    written ("(5", not "PS5") or one *number* reads, unless that's an
+    everyday word too with more of a number after "cent"."""
+    before, after = said.group(1).lstrip(_OPENING_MARKS), said.group(4)
+    if before.casefold() in _EVERYDAY_BEFORE_A_HUNDRED and after and number(after):
+        return False
+    return bool(_RE_NUMBER_WRITTEN.fullmatch(before) or number(before))
 
 
 def to_digits(text: str, language: str, small_as_words: bool = False) -> str:

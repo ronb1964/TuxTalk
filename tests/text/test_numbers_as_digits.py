@@ -318,6 +318,11 @@ def test_other_languages(text, lang, expected):
     # After a word that goes with either, a decimal or per cent makes it six.
     ("Direi che sei per cento è troppo", "it", "Direi che 6 per cento è troppo"),
     ("Forse sei virgola cinque", "it", "Forse 6,5"),
+    ("Ho detto sette non sei per cento", "it", "Ho detto 7 non 6 per cento"),
+    ("Non sei virgola cinque ma sette", "it", "Non 6,5 ma 7"),
+    # But not a per cent that counts something: for a hundred days.
+    ("So che sei per cento giorni in Italia", "it", "So che sei per 100 giorni in Italia"),
+    ("Tu non sei sicuro", "it", "Tu non sei sicuro"),
     ("Quoi de neuf ? Il est neuf heures", "fr", "Quoi de neuf ? Il est 9 heures"),
     ("Quantos filhos? Tenho sete", "pt", "Quantos filhos? Tenho 7"),     # thirst is "sede"
     ("Gib acht, es ist acht Uhr", "de", "Gib acht, es ist 8 Uhr"),
@@ -343,12 +348,46 @@ def test_per_cent_after_a_small_number_kept_as_a_word_stays_words():
      "cinque per cento e due per cento"),
     ("Direi che sei per cento e due per cento", "it", "Direi che 6 per cento e due per cento",
      "Direi che sei per cento e due per cento"),
+    ("(5 per cento e due per cento)", "it", "(5 per cento e due per cento)",
+     "(5 per cento e due per cento)"),
+    ("(5 pour cent et deux pour cent)", "fr", "(5 pour cent et deux pour cent)",
+     "(5 pour cent et deux pour cent)"),
+    ("(5 por ciento y dos por ciento)", "es", "(5 por ciento y dos por ciento)",
+     "(5 por ciento y dos por ciento)"),
+    ("(5 por cento e dois por cento)", "pt", "(5 por cento e dois por cento)",
+     "(5 por cento e dois por cento)"),
 ])
 def test_two_per_cents_in_a_row_stay_two(text, lang, expected, small_expected, small_as_words):
     """Text2num read the first "cento" as a hundred and joined the next
     number to it: "5 per 102 per cento"."""
     assert to_digits(text, lang, small_as_words) == (small_expected if small_as_words
                                                      else expected)
+
+
+@pytest.mark.parametrize("small_as_words", [False, True])
+@pytest.mark.parametrize("text, lang, expected, small_expected", [
+    ("Il cinque per cento una volta al mese", "it", "Il 5 per cento una volta al mese",
+     "Il cinque per cento una volta al mese"),
+    ("cinq pour cent deux fois par an", "fr", "5 pour cent deux fois par an",
+     "cinq pour cent deux fois par an"),
+    ("cinco por ciento dos veces al año", "es", "5 por ciento dos veces al año",
+     "cinco por ciento dos veces al año"),
+    ("cinco por cento duas vezes por ano", "pt", "5 por cento duas vezes por ano",
+     "cinco por cento duas vezes por ano"),
+    ("il sei per cento sei mesi dopo", "it", "il 6 per cento 6 mesi dopo",
+     "il sei per cento sei mesi dopo"),
+])
+def test_a_number_after_a_per_cent_isnt_joined_to_it(text, lang, expected, small_expected,
+                                                     small_as_words):
+    """"Il cinque per cento una volta al mese" came out "per 101 volta"."""
+    assert to_digits(text, lang, small_as_words) == (small_expected if small_as_words
+                                                     else expected)
+
+
+def test_new_before_a_hundred_and_more_of_a_number_is_a_price():
+    """"Neuf" is new there, and "cent vingt" 120."""
+    assert to_digits("Achat d'un vélo neuf pour cent vingt euros", "fr",
+                     small_as_words=True) == "Achat d'un vélo neuf pour 120 euros"
 
 
 @pytest.mark.parametrize("small_as_words", [False, True])
