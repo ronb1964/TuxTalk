@@ -73,7 +73,8 @@ before 0.15.0, so older entries use that name.
 
 - Start at login works when your config folder is moved with
   XDG_CONFIG_HOME: TuxTalk puts its entry in that folder's autostart,
-  where the desktop looks, and Uninstall removes it from there too.
+  where the desktop looks, moves one an older version left in
+  ~/.config/autostart, and Uninstall removes it from there too.
 
 - Under the hood, TuxTalk's code is sorted into folders by what it does,
   with its tests grouped the same way, and the build scripts are in

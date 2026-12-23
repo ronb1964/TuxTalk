@@ -15,6 +15,7 @@ autostart line dies silently at login with ModuleNotFoundError.
 import os
 import sys
 import glob
+import shutil
 import subprocess
 
 from . import appimg, installation, source_install
@@ -177,6 +178,27 @@ def _enabled_entry():
 def enabled_entry_exists() -> bool:
     """Whether a start-at-login entry is in place and on, whatever the settings say."""
     return _enabled_entry() is not None
+
+
+def move_entry_to_config_home() -> bool:
+    """Move the start-at-login entry older versions left in ~/.config/autostart
+    to the desktop's autostart folder when XDG_CONFIG_HOME moves it: the
+    desktop never reads the old one, so start at login stayed ticked and did
+    nothing. An entry already in the new folder stays. True if moved."""
+    if os.environ.get("FLATPAK_ID"):
+        return False
+    new = _autostart_desktop_path()
+    old = os.path.join(os.path.expanduser("~/.config/autostart"), os.path.basename(new))
+    if os.path.lexists(new) or not os.path.isfile(old):
+        return False
+    try:
+        os.makedirs(os.path.dirname(new), exist_ok=True)
+        shutil.move(old, new)
+    except OSError as e:
+        logger.warning(f"Could not move the login entry to {new}: {e}")
+        return False
+    logger.info(f"Moved the login entry from {old} to {new}, where the desktop looks")
+    return True
 
 
 def _set_autostart_flatpak(enable: bool) -> bool:

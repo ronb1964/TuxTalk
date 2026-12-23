@@ -840,9 +840,11 @@ def _start_normally(tray, command, open_window):
     # AppImage from Downloads; point it at the installed copy.
     # Older entries also still carry a stale description.
     try:
-        from tuxtalk.install.autostart import (refresh_autostart_comment, repair_source_autostart,
-                                       repair_stale_appimage_autostart)
+        from tuxtalk.install.autostart import (move_entry_to_config_home,
+                                               refresh_autostart_comment, repair_source_autostart,
+                                               repair_stale_appimage_autostart)
         from tuxtalk.install.desktop_launcher import repair_source_launcher, repair_stale_launcher
+        move_entry_to_config_home()     # older versions ignored XDG_CONFIG_HOME
         repair_stale_appimage_autostart()
         repair_stale_launcher()     # first run's copy failed, an update put it there
         # A source install's entries may start a deleted AppImage or a moved venv.

@@ -6,6 +6,8 @@ enabled autostart entry; disabling must write a Hidden=true stub rather than
 leaving a live entry behind.
 """
 
+from pathlib import Path
+
 import pytest
 
 from tuxtalk.install import autostart
@@ -51,6 +53,38 @@ def test_start_at_login_goes_where_the_desktop_looks_for_it(monkeypatch, tmp_pat
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "dotfiles"))
     path = autostart._autostart_desktop_path()
     assert path.startswith(str(tmp_path / "dotfiles" / "autostart") + "/")
+
+
+@pytest.fixture
+def moved_config(monkeypatch, tmp_path):
+    """A home whose config folder XDG_CONFIG_HOME moved, and the entry an
+    older TuxTalk wrote to ~/.config/autostart there, where no desktop
+    reads it. Returns (that entry, where the desktop looks)."""
+    monkeypatch.setenv("HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "dotfiles"))
+    monkeypatch.delenv("FLATPAK_ID", raising=False)
+    looked_at = autostart._autostart_desktop_path()
+    old = tmp_path / "home/.config/autostart" / looked_at.rsplit("/", 1)[1]
+    old.parent.mkdir(parents=True)
+    old.write_text("[Desktop Entry]\nExec=/usr/bin/tuxtalk\n")
+    return old, Path(looked_at)
+
+
+def test_an_older_entry_moves_to_where_the_desktop_looks(moved_config):
+    """Start at login ticked in an older version, with the config folder
+    moved, never started TuxTalk; at the next start its entry is moved."""
+    old, looked_at = moved_config
+    assert autostart.move_entry_to_config_home() is True
+    assert looked_at.read_text() == "[Desktop Entry]\nExec=/usr/bin/tuxtalk\n"
+    assert not old.exists()
+
+
+def test_an_entry_already_where_the_desktop_looks_is_kept(moved_config):
+    old, looked_at = moved_config
+    looked_at.parent.mkdir(parents=True)
+    looked_at.write_text("[Desktop Entry]\nHidden=true\n")
+    assert autostart.move_entry_to_config_home() is False
+    assert looked_at.read_text() == "[Desktop Entry]\nHidden=true\n" and old.exists()
 
 
 def _icons(monkeypatch, tmp_path, appimage_files):
