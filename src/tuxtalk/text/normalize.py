@@ -367,7 +367,7 @@ _GERMAN_MARKS = [
      LINE_BREAK),
     (re.compile(rf"[,.\s]*\b{german_marks.NEW_PARAGRAPH}\b[,.:;\s]*", re.IGNORECASE),
      LINE_BREAK * 2),
-    (re.compile(rf"\bpunkt\s+punkt\s+punkt\b|\b{german_marks.ELLIPSIS}\b", re.IGNORECASE), "…"),
+    (re.compile(rf"\b{german_marks.DOTS}\b|\b{german_marks.ELLIPSIS}\b", re.IGNORECASE), "…"),
     (re.compile(_ENGINE_PERIOD + rf"\b{german_marks.EXCLAIM}\b", re.IGNORECASE),
      "!"),
     (re.compile(_ENGINE_PERIOD + rf"\b{german_marks.QUESTION}\b", re.IGNORECASE), "?"),

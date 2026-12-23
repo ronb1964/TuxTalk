@@ -129,9 +129,9 @@ before 0.15.0, so older entries use that name.
 
 - "literal" works before every punctuation and line-break word, brackets,
   "em dash", "soft break" and the quote commands included (in German,
-  "wörtlich Klammer auf" too), and a mark or break talked about stays words:
-  "close the open bracket first", "use an em dash there" and "add a line
-  break" no longer type the mark.
+  "wörtlich Klammer auf" and "wörtlich Punkt Punkt Punkt" too), and a mark
+  or break talked about stays words: "close the open bracket first", "use an
+  em dash there" and "add a line break" no longer type the mark.
 
 - Start at login works when your config folder is moved with
   XDG_CONFIG_HOME: TuxTalk puts its entry in that folder's autostart,

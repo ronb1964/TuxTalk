@@ -23,6 +23,9 @@ COLON = r"doppel\s?punkt"
 HYPHEN = r"binde\s?strich"
 QUOTES = r"(?:anführungs\s?zeichen|gänsefü(?:ß|ss)chen)"
 ELLIPSIS = r"auslassungs\s?punkte"
+# Said for an ellipsis too; held as words only whole, after "wörtlich" or
+# "das Wort", since each "Punkt" in it is a mark word of its own.
+DOTS = r"punkt\s+punkt\s+punkt"
 # A "weicher Zeilenumbruch" is Shift+Enter in a word processor, which is
 # what TuxTalk's line break types.
 NEW_LINE = r"(?:neue\s+zeile|(?:weiche[rn]?\s+)?zeilen\s?umbruch)"
@@ -41,6 +44,7 @@ _MARK_WORDS = rf"{PUNCTUATION_WORDS}|{_TAB}"
 # Brackets are held only after "wörtlich" and "das Wort": said after an
 # article they are still the bracket ("die Klammer auf, neu, Klammer zu").
 _BRACKETS = r"(?:eckige\s+|geschweifte\s+)?klammer\s+(?:auf|zu)"
+_NAMED = rf"{DOTS}|{_MARK_WORDS}|{_BRACKETS}"
 # "wörtlich" as the literal command: only where nobody says the everyday
 # "literally", at the start of the dictation or after a pause (the engine's
 # comma or full stop, a double space), a spoken line break or dash, or a
@@ -135,8 +139,8 @@ _PROTECT_PATTERNS = [
     # "wörtlich Komma": the word itself, without "wörtlich"; "das Wort Punkt"
     # keeps "das Wort", which is part of what was said. The engine writes a
     # pause after "wörtlich" as a comma, which is still the command.
-    re.compile(rf"{_LITERAL},?\s+()({_MARK_WORDS}|{_BRACKETS})\b", re.IGNORECASE),
-    re.compile(rf"(\b(?i:das\s+wort)\s+)({_MARK_WORDS}|{_BRACKETS})\b", re.IGNORECASE),
+    re.compile(rf"{_LITERAL},?\s+()({_NAMED})\b", re.IGNORECASE),
+    re.compile(rf"(\b(?i:das\s+wort)\s+)({_NAMED})\b", re.IGNORECASE),
     # "Komma-Fehler": a mark word starting a compound.
     re.compile(rf"(\b)({_MARK_WORDS})(?=-\w)", re.IGNORECASE),
     re.compile(rf"({_ARTICLE}|{_STRONG})({_MARK_WORDS})\b", re.IGNORECASE),

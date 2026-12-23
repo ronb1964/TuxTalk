@@ -98,6 +98,8 @@ def test_german_marks_the_engine_wrote_in_two_words_are_marks(said, typed):
     ("Wir spielen heute Doppel Punkt", "Wir spielen heute Doppel."),
     # Held as words when two-word too: "wörtlich", after an article, in a run.
     ("Schreib, wörtlich Doppel Punkt", "Schreib, Doppel Punkt."),
+    ("wörtlich Punkt Punkt Punkt", "Punkt Punkt Punkt."),          # was "Punkt."
+    ("Schreib das Wort Punkt Punkt Punkt", "Schreib das Wort Punkt Punkt Punkt."),
     ("den Doppel Punkt", "Den Doppel Punkt."),
     ("Punkt, Komma, Doppel Punkt", "Punkt, Komma, Doppel Punkt."),
     # Kept as words, both halves are nouns and keep their capitals.
