@@ -276,8 +276,8 @@ def _install_extension(result):
         return False
     try:
         from tuxtalk.ui.download_progress_dialog import (EXTENSION_TASK,
-                                                      show_unified_download_dialog,
-                                                      succeeded)
+                                                         show_unified_download_dialog,
+                                                         succeeded)
         download_results = show_unified_download_dialog(cuda=False, extension=True,
                                                         parent=None)
         logger.info(f"Download results: {download_results}")

@@ -134,10 +134,10 @@ def grab_keyboards_hiding(devices, codes) -> None:
     # Caught down and held here; the hotkey helper says so itself once it has.
     # Before note_hidden: typing let go on by it must find the compose its own.
     compose_key.note_compose_hidden({code for dev, code in held if dev in grabbed_devices
-                                          and not hasattr(dev, "held_now")},
-                                         compose_key.compose_press())
+                                     and not hasattr(dev, "held_now")},
+                                    compose_key.compose_press())
     noted_keys.note_hidden((set(codes) | hid) - shown,
-                                 [d for d in devices if d in grabbed_devices])
+                           [d for d in devices if d in grabbed_devices])
 
 
 def _let_up_for_desktop(devices, codes):

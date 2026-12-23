@@ -862,7 +862,7 @@ def test_a_list_or_a_shorter_text_may_change_the_lines(engine, monkeypatch):
 @pytest.mark.parametrize("said, kept", [("Add an exclamation point.", True),
                                         ("Shorten this.", False)])
 def test_only_an_edit_that_lays_the_text_out_anew_may_change_its_lines(edit_env, monkeypatch,
-                                                                         said, kept):
+                                                                       said, kept):
     monkeypatch.setattr(speech_engine, "transcribe", lambda audio, lang: said)
     edit_env["selection"]["text"] = "Buy plywood.\nCall George."
     run_edit()

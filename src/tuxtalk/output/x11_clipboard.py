@@ -17,8 +17,8 @@ import threading
 import time
 
 from tuxtalk.output.clipboard_common import (EMPTY, FILE_MANAGER_TYPES, MAX_SAVED_BYTES, NOTHING,
-                                      RESTORE_DELAY_S, TEXT_TYPES, UNREADABLE, best_type,
-                                      time_left)
+                                             RESTORE_DELAY_S, TEXT_TYPES, UNREADABLE, best_type,
+                                             time_left)
 from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)

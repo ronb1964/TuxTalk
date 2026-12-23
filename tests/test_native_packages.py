@@ -195,9 +195,9 @@ def test_nothing_installs_readable_only_by_root(project, script):
 
 @pytest.mark.parametrize("script, licenses", [
     ("scripts/build-deb.sh", {"usr/share/doc/tuxtalk/copyright",
-                      "usr/share/doc/tuxtalk/THIRD_PARTY_LICENSES.md"}),
+                              "usr/share/doc/tuxtalk/THIRD_PARTY_LICENSES.md"}),
     ("scripts/build-rpm.sh", {"usr/share/licenses/tuxtalk/LICENSE",
-                      "usr/share/licenses/tuxtalk/THIRD_PARTY_LICENSES.md"}),
+                              "usr/share/licenses/tuxtalk/THIRD_PARTY_LICENSES.md"}),
 ])
 def test_each_package_files_the_license_where_its_distro_looks(project, script, licenses):
     assert _build(project, script).returncode == 0

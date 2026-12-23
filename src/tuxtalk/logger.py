@@ -1,4 +1,7 @@
-"""Lightweight logging setup for TuxTalk."""
+"""TuxTalk's log: one file in the settings folder that every process
+writes to and only the user may read, the dictated words kept out of it
+(redact_text) unless "Log transcribed text" is on, and setup_logger for
+each module's logger."""
 import contextlib
 import logging
 import logging.handlers

@@ -655,7 +655,7 @@ class SpeechSection(Tab):
         """CUDA's files and large-v3 in one window. With both there, TuxTalk
         switches to them; with only CUDA's, nothing switches."""
         from tuxtalk.ui.download_progress_dialog import (CUDA_TASK, model_task,
-                                                      show_unified_download_dialog, succeeded)
+                                                         show_unified_download_dialog, succeeded)
         # Busy, so an uninstall's close can't close the window under the
         # download, and its end doesn't save and restart after that.
         with self.win.busy():

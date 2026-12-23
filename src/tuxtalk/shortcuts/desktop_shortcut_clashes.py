@@ -32,7 +32,7 @@ class ShortcutClash:
     def title(self) -> str:
         """The title of the question Preferences asks."""
         return tr("{desktop} already uses {key}").format(desktop=self.desktop,
-                                                        key=shown_name(self.key))
+                                                         key=shown_name(self.key))
 
     def paragraph(self) -> str:
         """What Preferences says about it."""

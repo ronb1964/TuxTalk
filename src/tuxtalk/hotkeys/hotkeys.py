@@ -1015,8 +1015,8 @@ def _follow_combos(cfg: Settings, devices, keys: "hotkey_keys.Hotkeys", level3) 
     _helper_watch(devices, keys.hold_key, keys.toggle_key, keys.voice_cmds_combo,
                   keys.paste_last_combo, keys.prefs_combo, keys.wake_mute_combo)
     noted_keys.note(devices, keys.hold_key, keys.toggle_key,
-                          *_combo_presses.held_with(keys.hold_key),
-                          *_combo_presses.held_with(keys.toggle_key))
+                    *_combo_presses.held_with(keys.hold_key),
+                    *_combo_presses.held_with(keys.toggle_key))
 
 
 def _on_shortcuts(event, keys: "hotkey_keys.Hotkeys", held_modifiers, devices, cfg) -> bool:

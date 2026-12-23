@@ -62,7 +62,7 @@ def test_pkexec_runs_off_the_gtk_thread_and_a_failure_resets_the_button(monkeypa
 
 @pytest.mark.parametrize("in_group", [True, False])
 def test_switching_takes_out_of_the_input_group_only_someone_in_it(monkeypatch, held,
-                                                                  message_boxes, in_group):
+                                                                   message_boxes, in_group):
     """With the keyboards reached through permissions given for each device
     (a Steam Deck), the switch said it would take the user out of a group
     they weren't in, then that they had left it (Discussion #80)."""

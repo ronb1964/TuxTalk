@@ -338,7 +338,7 @@ class LibeiSession:
         keys = plan_keys(text)
         if keys is None:
             logger.warning("[libei] text holds characters this keyboard path can't type; "
-                         "nothing was typed")
+                           "nothing was typed")
             return False
         runs = _lines_and_breaks(keys)
         for done, run in enumerate(runs):

@@ -116,8 +116,8 @@ def transcribe_and_inject(frames, rec_sr, beeps_on, smart_quotes, notify_on,
     this one's Enter may go."""
     languages = _languages(language)
     job = Job(beeps_on, smart_quotes, notify_on, language, auto_space, auto_period,
-               injection_mode, chunk_role, message, languages, _capitals(languages),
-               _context_languages(language, languages))
+              injection_mode, chunk_role, message, languages, _capitals(languages),
+              _context_languages(language, languages))
     t0 = time.time()
     logger.info("Recording stopped, starting transcription")
     message.look_for_password()
@@ -766,7 +766,7 @@ def _shape_text(raw: str, said: str, key, job: Job):
         core = text.rstrip(" ")
         space_left_off, text = text[len(core):], core
     return Words(text, raw, said, press, space_left_off, taken_back, held_mark, held_back,
-                  cut_off)
+                 cut_off)
 
 
 def _end_of_sentence(words: Words, audio_f32, job: Job) -> Words:

@@ -135,8 +135,8 @@ def _encoded(image, width: int, height: int):
     if (image.depth != _DEPTH or not image.least_first or image.masks != _MASKS
             or len(image.data) != width * height * _BYTES_PER_PIXEL):
         logger.info(f"Screenshot from X11: can't read depth {image.depth}, "
-                 f"{'least' if image.least_first else 'most'} significant byte first, "
-                 f"masks {image.masks}, {len(image.data)} bytes for {width}x{height}")
+                    f"{'least' if image.least_first else 'most'} significant byte first, "
+                    f"masks {image.masks}, {len(image.data)} bytes for {width}x{height}")
         return None
     rgb = bytearray(width * height * 3)
     rgb[0::3], rgb[1::3], rgb[2::3] = image.data[2::4], image.data[1::4], image.data[0::4]
