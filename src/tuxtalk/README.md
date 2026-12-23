@@ -69,7 +69,7 @@ each module's docstring what it is for.
   its engines (`service_launcher.py`, `engine_launcher.py`,
   `engine_process.py`), D-Bus (`dbus_calls.py`, `dbus_names.py`), Your Words
   (`custom_words.py`, `vocabulary.py`) and small helpers (`download_utils.py`,
-  `exec_line.py`, `home_paths.py`, `kept_answers.py`, `pkexec_runner.py`,
+  `install/exec_line.py`, `home_paths.py`, `kept_answers.py`, `pkexec_runner.py`,
   `plain_words.py`, `single_instance.py`).
 - **Files beside the code**, found through `package_files.py`: `fonts/` (the
   emoji font), `icons/`, `models/` (the voice detector), `words/` (word

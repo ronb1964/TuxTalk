@@ -13,7 +13,7 @@ from typing import Dict, Optional
 
 from tuxtalk.desktop import detect as desktop_detect
 from . import installation
-from tuxtalk.exec_line import exec_program
+from tuxtalk.install.exec_line import exec_program
 
 # The line that marks an entry as appimg's.
 MANAGED_LINE = "X-AppImg-Managed=true"

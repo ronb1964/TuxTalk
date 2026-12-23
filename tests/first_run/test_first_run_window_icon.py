@@ -11,7 +11,7 @@ import pytest
 
 from tuxtalk.install import desktop_launcher
 from tuxtalk.install import installation
-from tuxtalk.exec_line import desktop_exec_program
+from tuxtalk.install.exec_line import desktop_exec_program
 from places import ROOT
 
 
