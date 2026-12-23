@@ -298,6 +298,11 @@ def test_as_digits_leaves_the_engines_digits_alone():
     ("Lo vendió por ciento veinte euros", "es", "Lo vendió por 120 euros"),
     ("Una sala per cento persone", "it", "Una sala per 100 persone"),
     ("Vendeu por cento e vinte reais", "pt", "Vendeu por 120 reais"),
+    # Nor after a name with a digit in it, or with more of the number after it.
+    ("J'ai vendu ma PS5 pour cent vingt euros", "fr", "J'ai vendu ma PS5 pour 120 euros"),
+    ("Vendo un MP3 por ciento veinte euros", "es", "Vendo un MP3 por 120 euros"),
+    ("Vendo la PS5 per cento venti euro", "it", "Vendo la PS5 per 120 euro"),
+    ("Vendi o PS5 por cento e vinte euros", "pt", "Vendi o PS5 por 120 euros"),
 ])
 def test_other_languages(text, lang, expected):
     assert to_digits(text, lang) == expected
@@ -309,6 +314,10 @@ def test_other_languages(text, lang, expected):
     ("Non sei solo, ci sei", "it", "Non sei solo, ci sei"),
     ("Sei virgola cinque. Sei per cento", "it", "6,5. 6 per cento"),
     ("Tu sei per cento giorni qui", "it", "Tu sei per 100 giorni qui"),
+    ("Che sei sicuro? Forse sei stanco", "it", "Che sei sicuro? Forse sei stanco"),
+    # After a word that goes with either, a decimal or per cent makes it six.
+    ("Direi che sei per cento è troppo", "it", "Direi che 6 per cento è troppo"),
+    ("Forse sei virgola cinque", "it", "Forse 6,5"),
     ("Quoi de neuf ? Il est neuf heures", "fr", "Quoi de neuf ? Il est 9 heures"),
     ("Quantos filhos? Tenho sete", "pt", "Quantos filhos? Tenho 7"),     # thirst is "sede"
     ("Gib acht, es ist acht Uhr", "de", "Gib acht, es ist 8 Uhr"),
@@ -332,6 +341,8 @@ def test_per_cent_after_a_small_number_kept_as_a_word_stays_words():
      "Sete por cento e nove por cento"),
     ("cinque per cento e due per cento", "it", "5 per cento e due per cento",
      "cinque per cento e due per cento"),
+    ("Direi che sei per cento e due per cento", "it", "Direi che 6 per cento e due per cento",
+     "Direi che sei per cento e due per cento"),
 ])
 def test_two_per_cents_in_a_row_stay_two(text, lang, expected, small_expected, small_as_words):
     """Text2num read the first "cento" as a hundred and joined the next
@@ -351,6 +362,22 @@ def test_a_decimal_is_digits_whatever_its_whole_number(text, lang, expected, sma
     """With small numbers as words, a whole number below 10 stayed a word
     beside the digits the engine wrote: "Tre virgola 25"."""
     assert to_digits(text, lang, small_as_words) == expected
+
+
+def test_a_parser_error_on_a_decimal_word_leaves_the_numbers_already_written(monkeypatch):
+    """The whole number of a split decimal is asked about on its own after
+    the dictation was read: an error there must cost nothing either."""
+    import text_to_num
+    read = text_to_num.alpha2digit
+
+    def fails_on_the_word_alone(text, lang, **kwargs):
+        if text == "tre":
+            raise ValueError("tre")
+        return read(text, lang, **kwargs)
+
+    monkeypatch.setattr(text_to_num, "alpha2digit", fails_on_the_word_alone)
+    assert to_digits("Fa tre virgola 25 gradi e dodici gatti", "it", small_as_words=True) == (
+        "Fa tre virgola 25 gradi e 12 gatti")
 
 
 def test_an_unsupported_language_is_left_alone():

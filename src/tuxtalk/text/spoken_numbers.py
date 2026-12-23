@@ -51,13 +51,16 @@ _RE_FRACTION = re.compile(
     re.IGNORECASE,
 )
 # Number words that are everyday words too, held where they are those (the
-# word itself is group 2): Italian "sei", you are ("tu sei", "non sei",
-# "Sei sicuro?"), unless it starts a decimal or per cent ("Sei virgola
-# cinque"), French "quoi de neuf", German "gib acht", take care.
+# word itself is group 2): Italian "sei", you are, after a pronoun or "non"
+# ("tu sei", "non sei"), and at a sentence's start or after a word that may
+# go with either ("Sei sicuro?", "che sei") unless a decimal or per cent
+# follows ("Sei virgola cinque", "che sei per cento"); French "quoi de
+# neuf", German "gib acht", take care.
 _RE_EVERYDAY_WORD = {
-    "it": re.compile(r"((?:^|[.!?]\s+)(?!sei\s+(?:virgola|per\s+cento)\b)"
-                     r"|\b(?:tu|non|ci|dove|come|chi|cosa|che|se|quando|perché|ne|mi|"
-                     r"ti|gli|già|sempre|mai|davvero|proprio|forse|così)\s+)(sei)\b",
+    "it": re.compile(r"((?:^|[.!?]\s+|\b(?:dove|come|chi|cosa|che|se|quando|perché|già|"
+                     r"sempre|mai|davvero|proprio|forse|così)\s+)"
+                     r"(?!sei\s+(?:virgola|per\s+cento)\b)"
+                     r"|\b(?:tu|non|ci|ne|mi|ti|gli)\s+)(sei)\b",
                      re.IGNORECASE),
     "fr": re.compile(r"(\b(?:quoi|rien)\s+de\s+)(neuf)\b", re.IGNORECASE),
     "de": re.compile(r"(\b(?:gib|gebt)\s+)(acht)\b", re.IGNORECASE),
@@ -434,10 +437,14 @@ _RE_DECIMAL_WORD = {lang: re.compile(rf"\b(\w+) {word} (\d+)\b", re.IGNORECASE)
 # "Per cent" said after a number ("cinq pour cent", "5 por ciento"): its
 # "cent" is hidden from text2num, which reads it as a hundred and joins it to
 # a number after it ("cinque per cento e due" was "5 per 102 e due"). After
-# a word it is a hundred ("pour cent euros").
-_RE_SAID_PER_CENT = {lang: re.compile(rf"(\S+)( +{per} +)({cent})\b", re.IGNORECASE)
+# a word it is a hundred ("pour cent euros"), and so it is when more of the
+# number follows ("neuf pour cent vingt euros", a new one for 120). Group 4
+# is the word after it.
+_RE_SAID_PER_CENT = {lang: re.compile(rf"(\S+)( +{per} +)({cent})\b(?= +(\w+))?",
+                                      re.IGNORECASE)
                      for lang, per, cent in (("fr", "pour", "cent"), ("es", "por", "ciento"),
                                              ("it", "per", "cento"), ("pt", "por", "cento"))}
+_RE_NUMBER_WRITTEN = re.compile(r"\d+(?:[.,]\d+)?")
 
 
 def _held_as_words(text: str, lang: str, hide, number) -> str:
@@ -451,9 +458,17 @@ def _held_as_words(text: str, lang: str, hide, number) -> str:
         text = _RE_EVERYDAY_WORD[lang].sub(lambda m: m.group(1) + hide(m, 2), text)
     if lang in _RE_SAID_PER_CENT:
         text = _RE_SAID_PER_CENT[lang].sub(
-            lambda m: m.group(1) + m.group(2) + hide(m, 3)
-            if re.search(r"\d", m.group(1)) or number(m.group(1)) else m.group(), text)
+            lambda m: m.group(1) + m.group(2) + hide(m, 3) if _per_cent(m, number) else m.group(),
+            text)
     return text
+
+
+def _per_cent(said: re.Match, number) -> bool:
+    """Whether *said* (_RE_SAID_PER_CENT) is a per cent: a number before it,
+    written ("5", not "PS5") or one *number* reads, and none after it."""
+    before, after = said.group(1), said.group(4)
+    return bool((_RE_NUMBER_WRITTEN.fullmatch(before) or number(before))
+                and not (after and number(after)))
 
 
 def to_digits(text: str, language: str, small_as_words: bool = False) -> str:
@@ -491,6 +506,10 @@ def to_digits(text: str, language: str, small_as_words: bool = False) -> str:
     try:
         text = _held_as_words(text, lang, hide, number)
         text = alpha2digit(text, lang, threshold=threshold)
+        if lang in _RE_DECIMAL_WORD:
+            text = _RE_DECIMAL_WORD[lang].sub(
+                lambda m: f"{whole},{m.group(2)}" if (whole := number(m.group(1))) else m.group(),
+                text)
     except Exception as e:  # a parser surprise must never cost the dictation
         # The error can quote a dictated word: its type and where it was raised only.
         logger.warning(f"Couldn't convert numbers to digits: {error_without_words(e)}")
@@ -509,10 +528,6 @@ def to_digits(text: str, language: str, small_as_words: bool = False) -> str:
     elif lang in _RE_TIME_AFTER_WORD_ELSEWHERE:
         text = _RE_TIME_AFTER_WORD_ELSEWHERE[lang].sub(
             lambda m: f"{m.group(1)} {m.group(2)}:{m.group(3)}", text)
-    if lang in _RE_DECIMAL_WORD:
-        text = _RE_DECIMAL_WORD[lang].sub(
-            lambda m: f"{whole},{m.group(2)}" if (whole := number(m.group(1))) else m.group(),
-            text)
     text = _RE_DIGIT_RUN.sub(lambda m: m.group().replace(" ", ""), text)
     if english and small_as_words:
         text = _small_digits_as_words(text)
