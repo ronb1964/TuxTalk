@@ -20,6 +20,11 @@ before 0.15.0, so older entries use that name.
   click, type or scroll, instead of fading after a few seconds, so it's
   still easy to spot after you look away.
 
+- In Chrome and Electron apps like Claude Desktop, "question mark" said on its
+  own right after a dictation joins it ("Is it ready?") instead of coming out
+  as "Is it ready.?": those apps show new text a moment late, and TuxTalk now
+  waits for it.
+
 - On X11, or on GNOME without the TuxTalk extension, the recording
   indicator could show in the screen's top-left corner after you changed
   its size while the computer was busy. It now shows where you put it.

@@ -221,6 +221,50 @@ def test_a_mark_takes_nothing_back_once_the_focus_moved(desktop, monkeypatch):
     assert desktop["typed"] == ["? "]
 
 
+def _reported_late(monkeypatch, late_reads, late, now):
+    """The app reports *late* for the first *late_reads* reads (the fit's
+    and the join's own count), then *now*: Chromium and Electron show
+    the text a moment after it lands. Returns the reads, made so far."""
+    reads = []
+
+    def read(cancelled=lambda: False, for_dictation=False):
+        reads.append(for_dictation)
+        return (late if len(reads) <= late_reads else now), ""
+    monkeypatch.setattr(keyboard_output, "text_around_cursor", read)
+    return reads
+
+
+def test_a_mark_waits_for_the_app_to_show_the_dictation_just_typed(desktop, monkeypatch):
+    """"Is it ready" dictated in Claude Desktop, then "question mark" at
+    once: read before the app had the first, the mark took nothing back and
+    came out "Is it ready.?"."""
+    monkeypatch.setattr(rs.state, "last_inserted_text", "Is it ready. ")
+    _reported_late(monkeypatch, 2, "Earlier ", "Is it ready. ")
+    dictate(monkeypatch, "Question mark.")
+    assert desktop["typed"] == [("backspace", 2), "? "]
+
+
+def test_a_mark_after_the_cursor_moved_waits_only_a_moment(desktop, monkeypatch):
+    """Clicked after another sentence since, the text before never ends as
+    the last dictation did: the mark joins what's there once the short
+    wait is over."""
+    monkeypatch.setattr(pipeline, "CATCH_UP_S", 0.25)
+    monkeypatch.setattr(rs.state, "last_inserted_text", "Is it ready. ")
+    reads = _reported_late(monkeypatch, 99, "Old one. ", "")
+    dictate(monkeypatch, "Question mark.")
+    assert desktop["typed"] == [("backspace", 2), "? "] and len(reads) > 2
+
+
+def test_a_mark_in_another_window_doesnt_wait_for_the_last_dictation(desktop, monkeypatch):
+    monkeypatch.setattr(rs.state, "last_inserted_text", "Is it ready. ")
+    monkeypatch.setattr(rs.state, "last_inserted_window", "kate")
+    monkeypatch.setattr(rs.state, "last_inserted_where", ("kate", ("tray", "1")))
+    monkeypatch.setattr(focused_window, "look", lambda *a, **k: ("firefox", ("tray", "2")))
+    reads = _reported_late(monkeypatch, 99, "Old one. ", "")
+    dictate(monkeypatch, "Question mark.")
+    assert desktop["typed"] == [("backspace", 2), "? "] and len(reads) == 2
+
+
 def test_esc_while_the_text_before_is_read_erases_nothing(desktop, monkeypatch):
     """Cancelled then, the mark isn't typed: the full stop before it must
     stay too."""

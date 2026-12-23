@@ -435,6 +435,31 @@ def _final_period_as_set(words: Words, job: Job) -> str:
     return words.text
 
 
+# Chromium and Electron report their text a moment after it lands, so a
+# mark said right after a dictation read the text from before it and took
+# nothing back ("Is it ready.?"). The join reads again, this long at most.
+CATCH_UP_S = 0.6
+_CATCH_UP_STEP_S = 0.1
+
+
+def _shows_last_dictation(around, where, cancelled):
+    """*around*, or the text read again until the app shows the end of the
+    last dictation before the cursor, where it went to this window (*where*,
+    a look). After CATCH_UP_S, the last read: the user may have moved the
+    cursor or typed since. None when the app stops saying or *cancelled*."""
+    typed = last_dictation.on_screen().replace(LINE_BREAK, "\n").rstrip()
+    if not typed or focused_window.same_window(last_dictation.where_typed(), where) is False:
+        return around
+    deadline = time.monotonic() + CATCH_UP_S
+    while around is not None and not cancelled() and time.monotonic() < deadline:
+        shown = around[0].rstrip()
+        if shown and (typed.endswith(shown) or shown.endswith(typed)):
+            break
+        time.sleep(_CATCH_UP_STEP_S)
+        around = keyboard_output.text_around_cursor(cancelled)
+    return around
+
+
 def _join_said_mark(text: str, job: Job) -> None:
     """A whole dictation that starts with a mark said on its own ("question
     mark", "comma and then he left") goes in place of the space and full
@@ -451,7 +476,8 @@ def _join_said_mark(text: str, job: Job) -> None:
     where = focused_window.look()
     if app_kind(focused_window.acts_as(where[0])) == "terminal":
         return      # its "text" is the prompt and what scrolled by
-    around = keyboard_output.text_around_cursor(lambda: job.message.cancelled)
+    around = _shows_last_dictation(keyboard_output.text_around_cursor(
+        lambda: job.message.cancelled), where, lambda: job.message.cancelled)
     if around is None or job.message.cancelled:
         return
     tail = sentence_fit.taken_by_mark(around[0], text[0])
