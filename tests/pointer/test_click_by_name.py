@@ -815,6 +815,23 @@ def test_no_enter_once_the_folder_typed_to_is_no_longer_selected(window, monkeyp
     assert window.seen["keys"] == ["Recipes"] and window.seen["said"] == ["not_clicked"]
 
 
+def test_no_enter_once_the_folder_typed_to_lost_its_selection_while_the_rest_were_asked(
+        window, monkeypatch):
+    """The entries are asked one by one: Recipes asked first, while the
+    rest were asked a refresh could take its selection."""
+    recipes = _recipes_in_dolphin_in_plasma_5(window, monkeypatch)
+    photos = window.add(TABLE_CELL, "Photos", parent=window.nodes[recipes]["parent"])
+    states = window.states
+
+    def refreshed_once_photos_is_asked(node):
+        if node == photos and window.seen["keys"]:
+            window.nodes[recipes]["states"] = 0
+        return states(node)
+    monkeypatch.setattr(window, "states", refreshed_once_photos_is_asked)
+    assert click_by_name.act(ClickRequest(name="recipes"), beeps_on=True) is False
+    assert window.seen["keys"] == ["Recipes"] and window.seen["said"] == ["not_clicked"]
+
+
 def test_no_enter_once_the_grid_lost_the_keyboard_while_its_name_was_typed(window,
                                                                             monkeypatch):
     """A click into the terminal panel meanwhile: Enter would run what's there."""
