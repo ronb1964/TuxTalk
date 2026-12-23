@@ -224,6 +224,24 @@ def test_a_terminal_the_compositor_names_goes_by_its_own_class(monkeypatch, app)
     assert focused_window.look() == (app, ("compositor", 202))
 
 
+@pytest.mark.parametrize("tray, compositor, wins", [
+    ("code", "org.kde.konsole", "org.kde.konsole"),
+    ("org.kde.dolphin", "org.kde.konsole", "org.kde.konsole"),
+    ("org.kde.dolphin", "code", "code"),
+    ("org.kde.konsole", "firefox", "org.kde.konsole"),
+    ("org.kde.konsole", "org.kde.kate", "org.kde.konsole"),
+], ids=["Code then Konsole", "Dolphin then Konsole", "Dolphin then Code",
+        "Konsole then a browser", "Konsole then Kate"])
+def test_of_two_apps_a_line_may_run_in_the_riskier_has_the_say(monkeypatch, tray, compositor,
+                                                              wins):
+    """The tray's id-less class and the compositor's both name apps a line
+    break may run something in: VS Code's rules went into Konsole, and a
+    list's line breaks with them."""
+    monkeypatch.setattr(focused_window, "reported", lambda timeout=None: (tray, "", ""))
+    monkeypatch.setattr(compositor_focus, "focused_window", lambda: (compositor, 202))
+    assert focused_window.look()[0] == wins
+
+
 def test_one_window_spelled_two_ways_by_the_tray_and_x11_is_held(monkeypatch):
     """Plasma's X11 session: the tray names Dolphin with its domain, X11
     without. A quick look from X11 stopped a list in the window it was
