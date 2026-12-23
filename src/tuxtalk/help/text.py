@@ -99,8 +99,8 @@ def _no_hotkey_tips(is_flatpak, keys_where):
     return tr(
         "• Open <b>Preferences → System → System check</b>. If Typing setup says something\n"
         "  needs fixing, click its button. You'll be asked for your password once. TuxTalk's\n"
-        "  hotkey helper then reads the dictation keys, and nothing else, with no restart\n"
-        "  needed.\n"
+        "  hotkey helper then reads the keyboard and passes on only TuxTalk's keys and\n"
+        "  shortcuts, with no restart needed.\n"
         "• On a system without systemd the helper can't be used, and TuxTalk joins you to\n"
         "  the \"input\" group instead. Then the computer needs a restart: logging out is\n"
         "  often not enough. Typing setup says when this applies.\n"

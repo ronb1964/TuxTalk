@@ -107,6 +107,10 @@ before 0.15.0, so older entries use that name.
 - On the setup screen, a screen reader names the language each Remove
   button takes away, instead of "Remove this language" for every one.
 
+- Help says plainly what the hotkey helper reads: the keyboard, passing on
+  only TuxTalk's keys and shortcuts. It said it read the dictation keys and
+  nothing else.
+
 - "literal" works before every punctuation and line-break word, brackets,
   "em dash" and "soft break" included (in German, "wörtlich Klammer auf"
   too), and a mark or break talked about
