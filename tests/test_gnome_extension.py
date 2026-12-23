@@ -787,6 +787,25 @@ def test_shell_repaints_the_recording_style(style, command, expected):
     assert result == ["TuxTalk Recording", expected, ["$dispose"]]
 
 
+@pytest.mark.parametrize("look", ["orb", "bars", "waveform", "radial"])
+def test_shell_draws_the_ai_working_in_each_look(look):
+    """The three dots in the look of the style the user chose, faded in:
+    the drawing these Shows start had no test, and an error in it would
+    leave the indicator blank while the AI works."""
+    commands, logs = run(f"""
+        await t.enable();
+        const indicator = t.shell.exported.find(item =>
+            item.path === '/io/github/ronb1964/TuxTalk/Indicator').object;
+        indicator.Show({{style: t.variant('working'), look: t.variant({json.dumps(look)})}});
+        indicator.Update(0, []);
+        t.shell.timeouts.at(-1).callback();
+        t.report(t.shell.uiGroup[0].commands.map(([op]) => op));
+    """)
+    assert "pushGroup" in commands and "paintWithAlpha" in commands
+    assert commands.count("arc") >= 3       # the dots
+    assert commands[-1] == "$dispose" and not logs
+
+
 @pytest.mark.parametrize("crisp", [True, False])
 def test_shell_draws_the_crisp_orb_with_no_gradient(crisp):
     """The crisp orb is solid shapes, sharp on a scaled screen: a gradient

@@ -56,6 +56,7 @@ def mix(a, b, t):
 # The two orbs: the glowing one, soft gradients (the default), and the crisp
 # one, solid shapes that stay sharp on a fractionally scaled monitor.
 ORB_STYLES = ("orb", "crisp_orb")
+ORB_RADIUS = 15         # at scale 1, its particles 1.8 times as far out
 
 
 def glow_orb_palette(color):
@@ -647,13 +648,13 @@ def _draw_orb_working(cr, w, h, style, color, t, scale):
     x, y = w * 0.3, h * 0.5
     draw_pill(cr, x, y, scale, (*color, 0.75))
     palette = orb_palette_for(style, color)
-    size = 15 * scale * (1.0 + 0.08 * math.sin(2 * math.pi * t / 1.4))
+    size = ORB_RADIUS * scale * (1.0 + 0.08 * math.sin(2 * math.pi * t / 1.4))
     crisp = style == "crisp_orb"
     if crisp:
         _draw_crisp_core(cr, x, y, size, palette)
     else:
         _draw_glow_core(cr, x, y, size, palette)
-    distance = 15 * scale * 1.8 * (0.76 if crisp else 0.78)
+    distance = ORB_RADIUS * scale * 1.8 * (0.76 if crisp else 0.78)
     head = t / WHEEL_PERIOD_S * 16
     light = mix(color, (1.0, 1.0, 1.0), 0.5)
     for i in range(16):

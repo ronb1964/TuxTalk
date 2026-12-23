@@ -60,6 +60,7 @@ const BACKING_CORE = 0.50;
 const RADIAL_MAX_R = 0.42;
 const RADIAL_BASE = 0.42;
 const LOOKS = ['orb', 'waveform', 'bars', 'radial'];
+const ORB_RADIUS = 15;      // indicator_styles.ORB_RADIUS
 // The AI working (indicator_styles): its fade in, the radial arc's turn, the
 // orbs' dots going round, each of the three dots' turn, and the waveform or
 // bars becoming the dots, in seconds.
@@ -561,11 +562,11 @@ export class ShellIndicator {
             cr.fill();
         }
         if (this._settings.crisp) {
-            this._drawCrispOrbCore(cr, x, y, 15 * scale);
-            this._drawCrispParticles(cr, x, y, 15 * scale * 1.8);
+            this._drawCrispOrbCore(cr, x, y, ORB_RADIUS * scale);
+            this._drawCrispParticles(cr, x, y, ORB_RADIUS * scale * 1.8);
         } else {
-            this._drawGlowOrbCore(cr, x, y, 15 * scale);
-            this._drawGlowParticles(cr, x, y, 15 * scale * 1.8);
+            this._drawGlowOrbCore(cr, x, y, ORB_RADIUS * scale);
+            this._drawGlowParticles(cr, x, y, ORB_RADIUS * scale * 1.8);
         }
         const elapsed = Math.floor((GLib.get_monotonic_time() - this._startTime) / 1e6);
         this._drawTimer(cr, x + 32 * scale, y, elapsed);
@@ -651,12 +652,12 @@ export class ShellIndicator {
         cr.setSourceRGBA(...rgb, 0.75);
         cr.setLineWidth(2.5 * scale);
         cr.stroke();
-        const size = 15 * scale * (1 + 0.08 * Math.sin(2 * Math.PI * t / 1.4));
+        const size = ORB_RADIUS * scale * (1 + 0.08 * Math.sin(2 * Math.PI * t / 1.4));
         if (crisp)
             crispCore(cr, x, y, size, this._palette);
         else
             glowCore(cr, x, y, size, this._palette);
-        const distance = 15 * scale * 1.8 * (crisp ? 0.76 : 0.78);
+        const distance = ORB_RADIUS * scale * 1.8 * (crisp ? 0.76 : 0.78);
         const head = t / WHEEL_PERIOD_S * 16;
         const light = mix(rgb, [1, 1, 1], 0.5);
         for (let i = 0; i < 16; i++) {

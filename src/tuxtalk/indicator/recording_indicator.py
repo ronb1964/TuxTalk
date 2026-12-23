@@ -214,7 +214,7 @@ class RecordingIndicator(Gtk.Window):
 
         self.start_time = time.monotonic()
         self.pulse_phase = 0.0  # For pulsing animation
-        self.base_size = int(15 * self.scale)  # Base orb radius (scaled)
+        self.base_size = int(indicator_styles.ORB_RADIUS * self.scale)
         self.particle_pulse_phase = 0.0  # For individual particle pulsing
         self.is_recording = False
         self.audio_level = 0.0  # Real-time audio level (0-1)
@@ -439,7 +439,7 @@ class RecordingIndicator(Gtk.Window):
             if not self.get_visible():
                 self.unrealize()
             self.scale = new_scale
-            self.base_size = int(15 * new_scale)     # the orb, with its window
+            self.base_size = int(indicator_styles.ORB_RADIUS * new_scale)  # with its window
             # The window must match the size the positioning maths assumes.
             width, height = int(BASE_WIDTH * new_scale), int(BASE_HEIGHT * new_scale)
             self.set_default_size(width, height)

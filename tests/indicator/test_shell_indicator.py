@@ -206,7 +206,9 @@ def test_sound_from_the_last_showing_handed_over_late_isnt_shown(shell):
     ind.hide_indicator()
 
 
-def test_live_text_anchors_by_the_shell_indicator(bus, monkeypatch):
+def test_live_text_anchors_by_the_shell_indicator(shell, bus, monkeypatch):
+    """With the Shell there, as for the user: without it, the refused Show
+    went over to X11 while the next test ran, its Hide among that test's calls."""
     monkeypatch.setattr(si, "active_window_rect", lambda: Rect(100, 200, 800, 600))
     monkeypatch.setattr(si, "monitor_rect_at", lambda horizontal, vertical: Rect(0, 0, 1920, 1080))
     ind = si.ShellIndicator(position="bottom-center", follow_window=True)

@@ -309,17 +309,27 @@ def test_a_grey_recording_color_keeps_the_violet():
     assert S.working_color((0.6, 0.6, 0.62)) == S.WORKING_VIOLET
 
 
-def _spinner_frame(t, w=200, h=180):
+def _working_frame(style, t, w=200, h=180):
     import cairo
     surface = cairo.ImageSurface(cairo.FORMAT_ARGB32, w, h)
-    S.draw_working(cairo.Context(surface), w, h, "radial", S.CYAN, t, 1.0)
+    S.draw_working(cairo.Context(surface), w, h, style, S.CYAN, t, 1.0)
     return np.ndarray((h, w, 4), np.uint8, surface.get_data()).copy()
+
+
+@pytest.mark.parametrize("style", ["orb", "crisp_orb", "waveform", "bars"])
+def test_every_style_shows_the_ai_working_moving(style):
+    """Each style's own working look draws, and moves as the dots take
+    their turns: an error in one would leave that style's indicator blank."""
+    grown = S.MORPH_S * 2
+    first = _working_frame(style, grown)
+    later = _working_frame(style, grown + S.DOTS_PERIOD_S / 3)
+    assert first[..., 3].any() and (first != later).any()
 
 
 def test_the_radials_arc_turns_while_the_ai_works():
     """The bright arc's head is at the top at the start and at the bottom
     half a turn later."""
-    start, half = _spinner_frame(0.0), _spinner_frame(S.ARC_PERIOD_S / 2)
+    start, half = _working_frame("radial", 0.0), _working_frame("radial", S.ARC_PERIOD_S / 2)
     ring_top = (90 - 48, 100)
     ring_bottom = (90 + 48, 100)
 

@@ -143,7 +143,8 @@ class DrawingArea extends Actor {
         for (const name of ['setOperator', 'paint', 'save', 'translate', 'scale', 'setSource',
             'arc', 'fill', 'restore', 'newSubPath', 'closePath', 'newPath', 'lineTo',
             'setSourceRGBA', 'setLineWidth', 'stroke', 'rectangle', 'fillPreserve',
-            'selectFontFace', 'setFontSize', 'moveTo', 'showText', '$dispose']) {
+            'selectFontFace', 'setFontSize', 'moveTo', 'showText', 'setLineCap', 'pushGroup',
+            'popGroupToSource', 'paintWithAlpha', '$dispose']) {
             context[name] = (...args) => this.commands.push([name, ...args]);
         }
         return context;
@@ -191,6 +192,7 @@ export const Cairo = {
     FontSlant: {NORMAL: 0},
     FontWeight: {BOLD: 1},
     Operator: {CLEAR: 0, OVER: 2},
+    LineCap: {BUTT: 0, ROUND: 1},      // as cairo numbers them
     RadialGradient: class {
         addColorStopRGBA() {}
     },
