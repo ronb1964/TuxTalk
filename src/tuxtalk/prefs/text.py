@@ -361,7 +361,8 @@ class TextTab(Tab):
                "{large_memory} of memory\n"
                "  while the AI is on (most of it on a graphics card if you have one).\n"
                "• {small}: about {small_memory} of memory, for a computer with little of it,\n"
-               "  but it makes more mistakes when it rewrites.\n"
+               "  but it makes more mistakes when it rewrites, and Lists and paragraphs\n"
+               "  finds only the lists you count.\n"
                "Automatic picks {small} with less than {gb} GB of memory, else {large}.\n\n"
                "With the AI on, a model you pick is downloaded once, and the other one is\n"
                "deleted after. Until then the one you have keeps working.").format(
