@@ -298,3 +298,20 @@ def test_a_sounddevice_without_the_count_is_logged(caplog):
     caplog.set_level(logging.INFO)
     assert not mic_stream._check_exit_handler(types.SimpleNamespace())
     assert any("keeps no _initialized" in r.getMessage() for r in caplog.records)
+
+
+def test_a_microphone_another_program_has_is_reported_at_once(monkeypatch):
+    """PortAudio waits a second for a busy device at each check: trying its
+    own rate too, then opening the stream, made a dictation's start take
+    three seconds, twice over, with the keyboard grabbed (issue #84)."""
+    checks = []
+
+    class Busy(Devices):
+        def check_input_settings(self, device, samplerate, channels):
+            checks.append(samplerate)
+            raise self.PortAudioError("Device unavailable", sd._lib.paDeviceUnavailable)
+    monkeypatch.setattr(mic_stream, "sd", Busy(48000, set()))
+    with pytest.raises(OSError) as raised:
+        mic_stream.input_samplerate(3, 16000)
+    assert mic_stream.in_use(raised.value)
+    assert checks == [16000]

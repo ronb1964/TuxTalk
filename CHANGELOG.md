@@ -30,6 +30,12 @@ before 0.15.0, so older entries use that name.
   TuxTalk extension draws it from version 35. With your desktop's animations
   turned off, the dots hold still.
 
+- On Arch, where TuxTalk opens the sound card itself, a microphone another
+  program is recording from no longer stops dictation until TuxTalk is
+  restarted: TuxTalk records your default microphone through PipeWire, which
+  shares it, and where it can't, it says so in two seconds instead of six
+  (issue #84, thanks to sxe).
+
 - Preferences has less empty space: smaller tabs, buttons, boxes and
   margins, and the version number beside Help instead of on a row of its
   own, so more of each tab shows without scrolling. Help and Voice

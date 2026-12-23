@@ -5,6 +5,7 @@ desktop switches it. PortAudio's own
 128-channel device that can record clipped noise instead of the microphone.
 """
 import re
+from pathlib import Path
 
 from tuxtalk.logger import setup_logger
 from tuxtalk.sound.mic_volume import list_sources
@@ -18,6 +19,14 @@ _LISTED_NAMES = ("node.nick", "node.description")
 _MAX_MIC_CHANNELS = 10
 # Not microphones: monitors of outputs, and the sound server's own wrappers.
 _NOT_HARDWARE = ("monitor", "default", "pipewire", "sysdefault", "spdif")
+# The sound server's own devices in PortAudio's list, which record from the
+# default source, shared with other programs.
+_SOUND_SERVER = ("pipewire", "pulse")
+# A sound card's device in PortAudio's ALSA names: "C615: USB Audio (hw:2,0)".
+_CARD_DEVICE = re.compile(r"\(hw:(\d+),(\d+)\)")
+# The process that has a sound card's stream open, in its /proc/asound status.
+_OWNER = re.compile(r"^owner_pid\s*:\s*(\d+)", re.MULTILINE)
+_PROC = Path("/proc")
 
 
 def default_source() -> list[tuple[str, str]] | None:
@@ -63,28 +72,26 @@ def _named_device(devices, name: str) -> int | None:
     return next((i for i, d in _inputs(devices) if name in d.get("name", "").lower()), None)
 
 
+def _listed_names(source) -> list[str]:
+    """The names PortAudio may list a default_source() answer under."""
+    return [value for key, value in source or () if key in _LISTED_NAMES and value]
+
+
 def _default_source_device(devices, source_names) -> int | None:
     """The microphone PortAudio lists under one of the default source's
     names, trying them in wpctl's order."""
     for source in source_names:
         for i, d in _inputs(devices):
             if _is_microphone(d) and source.lower() in d.get("name", "").lower():
-                logger.info(f"Auto-detected mic: [{i}] {d['name']} (via PipeWire default source)")
                 return i
     return None
 
 
-def _sound_server_device(devices, source: str) -> int | None:
+def _sound_server_device(devices) -> int | None:
     """PortAudio's "pipewire" or "pulse" device, which records from whatever
-    the default source is. PortAudio lists only hardware under its own name,
-    so a virtual default (noise suppression, a remapped source) is reached
-    this way; a raw sound card would bypass it."""
-    for i, d in _inputs(devices):
-        if d.get("name", "").lower() in ("pipewire", "pulse"):
-            logger.info(f"Auto-detected mic: [{i}] {d['name']}"
-                        f" (the default source {source!r} is not a hardware device)")
-            return i
-    return None
+    the default source is."""
+    return next((i for i, d in _inputs(devices)
+                 if d.get("name", "").lower() in _SOUND_SERVER), None)
 
 
 def _pulseaudio_default_device(devices) -> int | None:
@@ -154,15 +161,59 @@ def default_microphone(source) -> int | None:
     devices = _sound_devices()
     if devices is None:
         return None
-    names = [value for key, value in source or () if key in _LISTED_NAMES and value]
+    names = _listed_names(source)
     found = _default_source_device(devices, names)
-    if found is None and names:
-        found = _sound_server_device(devices, names[0])
+    if found is not None:
+        logger.info(f"Auto-detected mic: [{found}] {devices[found]['name']}"
+                    " (via PipeWire default source)")
+    elif names and (found := _sound_server_device(devices)) is not None:
+        # PortAudio lists only hardware under its own name, so a virtual
+        # default (noise suppression, a remapped source) is reached this way;
+        # a raw sound card would bypass it.
+        logger.info(f"Auto-detected mic: [{found}] {devices[found]['name']}"
+                    f" (the default source {names[0]!r} is not a hardware device)")
     if found is None and source is None:
         found = _pulseaudio_default_device(devices)
     if found is None:
         found = _hardware_mic(devices)
     return found
+
+
+def shared_route(device_idx) -> int | None:
+    """The sound server's device to record microphone *device_idx* by while
+    another program has it, or None. A sound card's input that PortAudio
+    opens directly (hw:, on Arch, whose PortAudio lists no PipeWire devices)
+    takes one program at a time, PipeWire included. PipeWire's own device
+    shares it but records the default source, so it stands in for that one
+    alone, and only while PipeWire is what has the card: one another program
+    has itself PipeWire can't open either, and a stream from its device sends
+    nothing and hangs when stopped."""
+    devices = _sound_devices()
+    names = _listed_names(default_source())
+    if devices is None or device_idx is None or not names:
+        return None
+    if _default_source_device(devices, names) != device_idx:
+        return None
+    if not _pipewire_has(devices[device_idx].get("name", "")):
+        return None
+    return _sound_server_device(devices)
+
+
+def _pipewire_has(device_name: str) -> bool:
+    """Whether PipeWire has the sound card input named in *device_name*
+    ("…(hw:2,0)") open, by the owner the kernel gives each of its streams."""
+    card_device = _CARD_DEVICE.search(device_name)
+    if card_device is None:
+        return False
+    streams = _PROC / "asound/card{}/pcm{}c".format(*card_device.groups())
+    for status in streams.glob("sub*/status"):
+        try:
+            owner = _OWNER.search(status.read_text())
+            if owner and (_PROC / owner[1] / "comm").read_text().strip() == "pipewire":
+                return True
+        except OSError as e:        # the stream closed, or its owner quit, meanwhile
+            logger.info(f"Could not tell who has {device_name}: {e}")
+    return False
 
 
 def pick_input_device(mic_substring: str | None):

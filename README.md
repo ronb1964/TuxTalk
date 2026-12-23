@@ -771,6 +771,12 @@ sudo rm -r /etc/systemd/system/tuxtalk-hotkeys.service /etc/udev/rules.d/70-tuxt
 - Try Parakeet, or a smaller Whisper model (tiny or base)
 - Tray menu → Performance → Recommended for this computer
 
+### "Microphone unavailable"?
+- Another program has the microphone. Where TuxTalk opens the sound card itself,
+  as on Arch, it records your default microphone through PipeWire instead, which
+  shares it; a microphone picked in Preferences → Sound that isn't your system's
+  default isn't shared, so make it the default and pick System Default there
+
 ### Tray icon not visible (GNOME)?
 - TuxTalk offers to install its GNOME extension on first run
 - Or manually: Preferences → System → Show system check → Install Extension

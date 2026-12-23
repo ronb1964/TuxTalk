@@ -623,6 +623,28 @@ msgstr ""
 "abri-lo de novo."
 
 #: help/pages/problems.txt
+msgid "### \"Microphone unavailable\""
+msgstr "### “Microfone indisponível”"
+
+#: help/pages/problems.txt
+msgid ""
+"Another program has the microphone. Where TuxTalk opens the sound card itself,\n"
+"as on Arch, only one program at a time can have it that way, so TuxTalk records\n"
+"your system's default microphone through PipeWire instead, which shares it. The\n"
+"message means it couldn't: the microphone picked in <b>Preferences → Sound →\n"
+"Microphone</b> isn't your system's default, or the other program has the sound\n"
+"card itself. Close that program, or make the microphone your system's default\n"
+"and pick System Default there."
+msgstr ""
+"Outro programa está com o microfone. Onde o TuxTalk abre a placa de som por conta\n"
+"própria, como no Arch, só um programa por vez pode usá-la assim, então o TuxTalk\n"
+"grava o microfone padrão do sistema pelo PipeWire, que o compartilha. A mensagem\n"
+"quer dizer que não deu: o microfone escolhido em <b>Preferências → Som →\n"
+"Microfone</b> não é o padrão do sistema, ou o outro programa está com a própria\n"
+"placa de som. Feche esse programa, ou torne esse microfone o padrão do sistema e\n"
+"escolha lá Padrão do sistema."
+
+#: help/pages/problems.txt
 msgid "### Nothing gets typed"
 msgstr "### Nada é digitado"
 

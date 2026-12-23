@@ -1,0 +1,134 @@
+"""A microphone another program is recording from (issue #84).
+
+Arch's PortAudio lists no PipeWire devices, so TuxTalk opens the webcam's
+sound card itself, which one program can have at a time. With a browser tab
+recording from it through PipeWire, every dictation failed with "Device
+unavailable" until TuxTalk was restarted. PipeWire's own device shares the
+microphone, so the recording goes through it instead.
+"""
+import sys
+import types
+
+import pytest
+import sounddevice as sd
+
+from tuxtalk.service import recording
+from tuxtalk.service import recording_state as rs
+from tuxtalk.sound import mic_volume, microphones
+
+WEBCAM, BUILT_IN, PIPEWIRE = 0, 1, 2
+DEVICES = [
+    {"name": "HD Webcam C615: USB Audio (hw:2,0)", "max_input_channels": 1},
+    {"name": "HDA Intel PCH: ALC892 Analog (hw:0,0)", "max_input_channels": 2},
+    {"name": "pipewire", "max_input_channels": 64},
+    {"name": "default", "max_input_channels": 64},
+]
+
+
+@pytest.fixture
+def arch(monkeypatch, tmp_path):
+    """The webcam as the desktop's default microphone, PortAudio listing its
+    sound card and PipeWire's device, and the kernel's word on who has the
+    webcam's card: set .holder to that program's name, or None."""
+    monkeypatch.setitem(sys.modules, "sounddevice",
+                        types.SimpleNamespace(query_devices=lambda: DEVICES))
+    monkeypatch.setattr(mic_volume.subprocess, "run", lambda cmd, **kw: types.SimpleNamespace(
+        returncode=0, stdout=' * node.description = "HD Webcam C615 Mono"\n'
+                             ' * node.nick = "HD Webcam C615"\n'
+                             ' * node.name = "alsa_input.usb-046d_C615"\n'))
+    monkeypatch.setattr(microphones, "_PROC", tmp_path)
+    monkeypatch.setattr(microphones, "_system_default_mic", None)
+    state = types.SimpleNamespace(holder="pipewire")
+
+    def hold(card_device="card2/pcm0c"):
+        status = tmp_path / "asound" / card_device / "sub0" / "status"
+        status.parent.mkdir(parents=True, exist_ok=True)
+        if state.holder is None:
+            status.write_text("closed\n")
+            return
+        status.write_text("state: RUNNING\nowner_pid   : 4417\ntrigger_time: 52454.6\n")
+        (tmp_path / "4417").mkdir(exist_ok=True)
+        (tmp_path / "4417" / "comm").write_text(state.holder + "\n")
+    state.hold = hold
+    return state
+
+
+def test_a_microphone_pipewire_has_for_another_program_is_shared_through_pipewire(arch):
+    arch.hold()
+    assert microphones.shared_route(WEBCAM) == PIPEWIRE
+
+
+def test_not_while_another_program_has_the_sound_card_itself(arch):
+    """PipeWire can't open the card then either: its device would record
+    nothing, and its stream hang when stopped."""
+    arch.holder = "audacity"
+    arch.hold()
+    assert microphones.shared_route(WEBCAM) is None
+
+
+def test_not_for_a_microphone_that_isnt_the_desktops_default(arch):
+    """PipeWire's device records the default microphone, the webcam: a
+    built-in one picked by name would be swapped for another."""
+    arch.hold("card0/pcm0c")
+    assert microphones.shared_route(BUILT_IN) is None
+
+
+def test_not_for_a_free_microphone(arch):
+    arch.holder = None
+    arch.hold()
+    assert microphones.shared_route(WEBCAM) is None
+
+
+def test_not_without_pipewires_device_in_portaudios_list(arch, monkeypatch):
+    """Arch without pipewire-alsa: there's nothing to share it through."""
+    monkeypatch.setitem(sys.modules, "sounddevice",
+                        types.SimpleNamespace(query_devices=lambda: DEVICES[:2]))
+    arch.hold()
+    assert microphones.shared_route(WEBCAM) is None
+
+
+def test_not_without_pipewire_to_name_the_default(arch, monkeypatch):
+    """PulseAudio (Mint 21): no wpctl to say the webcam is the default."""
+    def missing(cmd, **kw):
+        raise FileNotFoundError("wpctl")
+    monkeypatch.setattr(mic_volume.subprocess, "run", missing)
+    arch.hold()
+    assert microphones.shared_route(WEBCAM) is None
+
+
+def test_not_where_the_cards_owner_cant_be_told(arch, tmp_path):
+    """In a Flatpak the owner's process is outside the sandbox."""
+    arch.hold()
+    (tmp_path / "4417" / "comm").unlink()
+    assert microphones.shared_route(WEBCAM) is None
+
+
+@pytest.mark.parametrize("mic", ["", "C615"], ids=["System Default", "picked by name"])
+def test_dictation_records_a_busy_default_microphone_through_pipewire(arch, monkeypatch, mic):
+    """Where the second try opened the webcam's card again, failed as before
+    and said "Microphone unavailable", it goes through PipeWire, saying nothing
+    since it's the same microphone, picked by name or as the default."""
+    arch.hold()
+    opened, switched = [], []
+
+    def open_stream(rec, idx):
+        opened.append(idx)
+        if idx == WEBCAM:
+            raise sd.PortAudioError("Error opening InputStream: Device unavailable",
+                                    sd._lib.paDeviceUnavailable)
+    monkeypatch.setattr(recording, "open_input_stream", open_stream)
+    monkeypatch.setattr(recording.notices, "warn_mic_switched", lambda *a: switched.append(a))
+    monkeypatch.setattr(recording, "load_config", lambda: types.SimpleNamespace(mic=mic))
+    monkeypatch.setattr("tuxtalk.service.type_at_pause.arm_chunker", lambda *a, **k: None)
+    monkeypatch.setattr(recording, "pause_media_players", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.service.tray_link.notify_recording_state", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda *a, **k: None)
+    monkeypatch.setattr(recording, "indicator", None)
+    try:
+        assert recording.start_recording(False, False, WEBCAM) is not None
+    finally:
+        rs.state.is_recording = False
+        rs.state.current.stream = None
+    assert opened == [WEBCAM, PIPEWIRE]
+    assert switched == []

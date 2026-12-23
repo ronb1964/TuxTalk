@@ -624,6 +624,28 @@ msgstr ""
 "отново."
 
 #: help/pages/problems.txt
+msgid "### \"Microphone unavailable\""
+msgstr "### „Микрофонът не е наличен“"
+
+#: help/pages/problems.txt
+msgid ""
+"Another program has the microphone. Where TuxTalk opens the sound card itself,\n"
+"as on Arch, only one program at a time can have it that way, so TuxTalk records\n"
+"your system's default microphone through PipeWire instead, which shares it. The\n"
+"message means it couldn't: the microphone picked in <b>Preferences → Sound →\n"
+"Microphone</b> isn't your system's default, or the other program has the sound\n"
+"card itself. Close that program, or make the microphone your system's default\n"
+"and pick System Default there."
+msgstr ""
+"Друга програма държи микрофона. Там, където TuxTalk отваря звуковата карта сам,\n"
+"както в Arch, само една програма наведнъж може да я държи така, затова TuxTalk\n"
+"записва микрофона по подразбиране на системата ви през PipeWire, който го споделя.\n"
+"Съобщението означава, че не е успял: микрофонът, избран в <b>Настройки → Звук →\n"
+"Микрофон</b>, не е този по подразбиране на системата ви или другата програма държи\n"
+"самата звукова карта. Затворете тази програма или направете този микрофон\n"
+"микрофона по подразбиране на системата и изберете там „Системен по подразбиране“."
+
+#: help/pages/problems.txt
 msgid "### Nothing gets typed"
 msgstr "### Нищо не се въвежда"
 

@@ -35,18 +35,30 @@ _stuck = set()
 # PortAudio's error for stopping a stream that was opened and never started
 # (its start failed): there was nothing to stop.
 _NEVER_STARTED = sd._lib.paStreamIsStopped
+# PortAudio's error for a device another program has open: a sound card's
+# input opened directly (ALSA hw:) takes one program at a time.
+_DEVICE_UNAVAILABLE = sd._lib.paDeviceUnavailable
+
+
+def in_use(error) -> bool:
+    """Whether *error*, from opening or checking a stream, says another
+    program has the device."""
+    return isinstance(error, sd.PortAudioError) and error.args[1:2] == (_DEVICE_UNAVAILABLE,)
 
 
 def input_samplerate(device, preferred):
     """*preferred* where input *device* records mono at it, else the
     device's own rate: some ALSA hw: devices take only theirs (often
     48000 Hz), and the recording is resampled afterwards. Where neither
-    checks out, *preferred*, so that opening the stream says what's wrong."""
+    checks out, *preferred*, so that opening the stream says what's wrong.
+    A device another program has raises at once (in_use): PortAudio waits a
+    second for a busy device at every check, and at the stream's opening."""
     try:
         sd.check_input_settings(device=device, samplerate=preferred, channels=1)
         return preferred
-    except sd.PortAudioError:
-        pass
+    except sd.PortAudioError as e:
+        if in_use(e):
+            raise
     try:
         own = int(sd.query_devices(device)["default_samplerate"])
         sd.check_input_settings(device=device, samplerate=own, channels=1)

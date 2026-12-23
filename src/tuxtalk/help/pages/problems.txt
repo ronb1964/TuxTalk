@@ -24,6 +24,15 @@ waiting for it. Unplug it and plug it back in, or pick another in
 service, as <b>Restart Service</b> in the TuxTalk menu does, and you press again
 once it's back; when it can't, the message says to quit TuxTalk and start it again.
 
+### "Microphone unavailable"
+Another program has the microphone. Where TuxTalk opens the sound card itself,
+as on Arch, only one program at a time can have it that way, so TuxTalk records
+your system's default microphone through PipeWire instead, which shares it. The
+message means it couldn't: the microphone picked in <b>Preferences → Sound →
+Microphone</b> isn't your system's default, or the other program has the sound
+card itself. Close that program, or make the microphone your system's default
+and pick System Default there.
+
 ### Nothing gets typed
   • Click into a text box first, and give the app a moment to take the focus.
   • <b>Preferences → System → System check</b> opens by itself when typing needs

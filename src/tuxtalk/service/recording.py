@@ -331,21 +331,27 @@ def _give_up_starting(rec, beeps_on: bool, say_unavailable: bool) -> None:
     _leave_held_send_unsent(rec)
 
 
-def _open_on_second_try(rec, beeps_on: bool, notify_on: bool, input_device_idx) -> bool:
+def _open_on_second_try(rec, beeps_on: bool, notify_on: bool, input_device_idx,
+                        first_error) -> bool:
     """Open recording *rec*'s microphone again after device
-    *input_device_idx* failed: whether it opened. If not, the recording is
-    given up on.
+    *input_device_idx* failed with *first_error*: whether it opened. If not,
+    the recording is given up on.
 
-    The mic is stored as a device number, resolved at startup. PortAudio's
-    device list is fixed when it starts, so a mic chosen by name maps to the
-    same entry again (a second try still helps one busy for a moment); on
-    System Default the desktop may name another default now, on another
-    listed device. So it's resolved again first."""
+    One another program has through PipeWire is recorded through PipeWire,
+    shared (microphones.shared_route). Otherwise the mic, stored as a device
+    number resolved at startup, is resolved again: PortAudio's device list is
+    fixed when it starts, so a mic chosen by name maps to the same entry (a
+    second try still helps one busy for a moment); on System Default the
+    desktop may name another default now, on another listed device."""
     # A close that times out here leaves the stream stuck, and the second
     # try's open_input_stream says so instead of hanging on it.
     stop_stream_safely(rec)
+    shared = None
     try:
-        fresh_idx = microphones.pick_input_device(load_config().mic)
+        if mic_stream.in_use(first_error):
+            shared = microphones.shared_route(input_device_idx)
+        fresh_idx = (shared if shared is not None
+                     else microphones.pick_input_device(load_config().mic))
         open_input_stream(rec, fresh_idx)
     except mic_stream.NotAnswering as e:
         _not_answering(rec, beeps_on, isinstance(e, mic_stream.StillStuck))
@@ -356,6 +362,10 @@ def _open_on_second_try(rec, beeps_on: bool, notify_on: bool, input_device_idx) 
         logger.error(f"Could not start recording: {e}", exc_info=True)
         _give_up_starting(rec, beeps_on, say_unavailable=notify_on)
         return False
+    if shared is not None:
+        logger.warning(f"Microphone {input_device_idx} is in use by another program: "
+                       f"recording it through PipeWire, shared (device {shared})")
+        return True
     logger.info(f"Microphone re-resolved to device {fresh_idx}")
     if fresh_idx != input_device_idx:
         notices.warn_mic_switched(input_device_idx, fresh_idx)
@@ -404,11 +414,11 @@ def start_recording(beeps_on: bool, notify_on: bool, input_device_idx,
         _not_answering(rec, beeps_on, isinstance(e, mic_stream.StillStuck))
         return None
     except Exception as first_error:
-        logger.warning(f"Microphone {input_device_idx} failed ({first_error}); re-resolving")
+        logger.warning(f"Microphone {input_device_idx} failed ({first_error}); trying again")
         # A microphone that opens for one stream at a time (ALSA hw:) may
         # still be the wake word's: tried again once it has let go.
         wake_listener.listener.make_way()
-        if not _open_on_second_try(rec, beeps_on, notify_on, input_device_idx):
+        if not _open_on_second_try(rec, beeps_on, notify_on, input_device_idx, first_error):
             return None
 
     type_at_pause.arm_chunker(rec)
