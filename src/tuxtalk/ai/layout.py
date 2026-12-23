@@ -86,11 +86,16 @@ _RE_BARE = re.compile(rf"{_ORDINAL_WORD}\s*")
 # inspector", "third pick up the van"): _counts.
 _LEADS = {"i", "we", "you", "they", "he", "she", "it", "the", "a", "an", "my", "your", "our",
           "his", "her", "their", "this", "that", "these", "those", "some"}
-_OBJECTS = _LEADS - {"i", "we", "they", "he", "she"} | {"them", "him", "me", "us", "up", "out",
-                                                       "off", "down", "back", "away"}
+_OBJECTS = _LEADS - {"i", "we", "they", "he", "she"} | {"them", "him", "me", "us"}
+# A verb's particle, which an object follows ("pick up the van"); after a
+# description's word it ends it ("worn down").
+_PARTICLES = {"up", "out", "off", "down", "back", "away"}
 _PLACES = {"on", "in", "at", "by", "near", "under", "over", "behind", "beside", "above",
            "below", "inside", "outside", "along", "across", "around", "between", "next",
            "from", "with", "without", "of", "to", "for"}
+# Words between commas and then what the point is: "First step, the one by
+# the door, is cracked" describes the step.
+_ASIDE_THEN_WHAT = re.compile(r"(?i)[^,.;:]+,\s*(?:is|are|was|were|has|had|looks|seems|needs)\b")
 _OTHER = "|".join(sorted(_VALUES, key=len, reverse=True))
 # A point's counting words where a part starts: "And third,", "Second thing",
 # "Number two", "Step 3", "One:", "Then". Group "valued" holds a word with a
@@ -99,7 +104,7 @@ _OPENER = re.compile(
     r"(?i)(?:and\s+)?(?:"
     rf"(?P<valued>(?:{_EN_ORDINAL}|{_DIGIT_ORDINAL})(?!\s+(?:{_ORDINAL_NOUNS})\b)"
     rf"(?:\s+(?:of\s+all|(?P<noun>thing|point|step)))?(?=[\s,.:;])"
-    rf"|(?P<label>number|step)\s+(?:{_NUMBER})\b"
+    rf"|(?P<label>number|step)\s+(?:{_NUMBER})\b(?![.,]\d)"
     # A number with its mark and a space after it: "1.5 liters" counts nothing.
     rf"|(?:{_NUMBER})(?=[,.:](?:\s|$))|(?:{_OTHER})(?=[,.:]))"
     rf"|(?P<next>{_EN_NEXT}))"
@@ -316,19 +321,26 @@ def _lists_kept(pieces, labels) -> list[str]:
 
 def _run_end(pieces, labels, i) -> int:
     """Where the run of items from *i* ends, with *labels* set to match: a
-    part counted one more than the part before it goes on the run, as the
-    AI can leave out a short last point ("Fourth, questions.")."""
+    part the AI left in its paragraph goes on the run where it plainly
+    counts on from the part before it (_counted_next), as the AI can leave
+    out a short last point ("Fourth, questions.")."""
     end = i
-    while end < len(labels) and (labels[end] == ITEM or _counted_next(pieces, end)):
+    while end < len(labels) and (labels[end] == ITEM
+                                 or labels[end] == SAME and _counted_next(pieces, end)):
         labels[end] = ITEM
         end += 1
     return end
 
 
 def _counted_next(pieces, k) -> bool:
-    """Whether part *k* is counted one more than the part before it."""
-    before = _number_of(pieces[k - 1])
-    return before is not None and _number_of(pieces[k]) == before + 1
+    """Whether part *k* is counted one more than the part before it by an
+    ordinal with a mark and words after it ("Fourth, questions."), not a
+    number, which may be how many ("Three, not two, need hinges")."""
+    piece = pieces[k].lstrip()
+    opener, before = _opener(piece), _number_of(pieces[k - 1])
+    return (before is not None and opener is not None and bool(_RE_ORDINAL_START.match(piece))
+            and opener.group(0).rstrip()[-1:] in ",.:;" and not _only_counting(piece)
+            and _value(opener) == before + 1)
 
 
 def _run_start(pieces, labels, i, end) -> int:
@@ -408,7 +420,7 @@ def _drops_safely(points, openers) -> bool:
     opened = [(point, opener) for point, opener in zip(points, openers, strict=True) if opener]
     if any(_may_describe(point, opener) for point, opener in opened):
         return False
-    bare = [_two_words(p[o.end():]) for p, o in opened if _RE_BARE.fullmatch(o.group(0))]
+    bare = [_first_words(p[o.end():]) for p, o in opened if _RE_BARE.fullmatch(o.group(0))]
     starts = [words[0] for words in bare if words and words[0] not in _LEADS]
     # Said with commas, "First, ... Second, ... Third party insurance." counts.
     return (all(map(_counts, bare)) and len(set(starts)) == len(starts)
@@ -421,14 +433,17 @@ def _may_describe(point: str, opener) -> bool:
     one" ("First step is broken", "Step one is cracked", "First point,
     bent"), unless a mark follows it and then an instruction, a verb and its
     object or who it's about (_counts), not a place ("First point, on the
-    left, is damaged"); "number one" only without a mark ("Number one is
-    Pat"), as with one it counts whatever follows ("Number two, next week")."""
+    left, is damaged") nor an aside before what it is (_ASIDE_THEN_WHAT);
+    "number one" only without a mark ("Number one is Pat"), as with one it
+    counts whatever follows ("Number two, next week")."""
     noun = (opener.group("noun") or opener.group("label") or "").casefold()
     marked = opener.group(0).rstrip()[-1:] in ",.:;"
     if noun in ("", "number"):
         return noun == "number" and not marked
-    words = _two_words(point[opener.end():])
-    return not (marked and _counts(words) and words[0] not in _PLACES)
+    rest = point[opener.end():]
+    words = _first_words(rest)
+    return not (marked and _counts(words) and words[0] not in _PLACES
+                and not _ASIDE_THEN_WHAT.match(rest))
 
 
 def _one_describes(points, openers) -> bool:
@@ -438,16 +453,20 @@ def _one_describes(points, openers) -> bool:
                for point, opener in zip(points, openers, strict=True))
 
 
-def _two_words(text: str) -> list[str]:
-    """The first two words of *text*, in small letters."""
-    return re.findall(r"[\w']+", text.casefold())[:2]
+def _first_words(text: str) -> list[str]:
+    """The first three words of *text*, in small letters."""
+    return re.findall(r"[\w']+", text.casefold())[:3]
 
 
 def _counts(words: list[str]) -> bool:
-    """Whether a point's first two *words* after a bare ordinal say it
-    counts: they start with who or what it's about, or a verb's object
-    follows the first word (_LEADS, _OBJECTS)."""
-    return bool(words) and (words[0] in _LEADS or len(words) > 1 and words[1] in _OBJECTS)
+    """Whether a point's first *words* (_first_words) after a bare ordinal
+    say it counts: they start with who or what it's about, or a verb's
+    object follows the first word, after its particle where it has one
+    (_LEADS, _OBJECTS, _PARTICLES): "pick up the van", not "worn down"."""
+    if not words or words[0] in _LEADS:
+        return bool(words)
+    after = words[2:] if words[1:2] and words[1] in _PARTICLES else words[1:]
+    return bool(after) and after[0] in _OBJECTS
 
 
 def _introducing(text: str) -> str:

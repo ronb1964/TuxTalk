@@ -104,6 +104,22 @@ def test_a_last_point_the_ai_missed_still_ends_its_list():
         "Agenda:\n1. Budget.\n2. Schedule.\n3. Staffing.\n4. Questions.")
 
 
+AGENDA = "Agenda. First, budget. Second, schedule. "
+
+
+@pytest.mark.parametrize("after, labels", [
+    # A number may be how many, or a decimal.
+    ("Three, not two, need new hinges.", [SAME]),
+    ("Number 3.5 is the room next door.", [SAME]),
+    ("Three. That's how many days we have.", [SAME, SAME]),
+    # A new paragraph the AI started stays one.
+    ("Third, I'll send the notes.", [NEW]),
+])
+def test_a_sentence_after_a_list_that_doesnt_count_on_stays_after_it(after, labels):
+    assert typed(AGENDA + after, [SAME, ITEM, ITEM] + labels) == (
+        f"Agenda:\n1. Budget.\n2. Schedule.\n\n{after}")
+
+
 def test_text_after_a_list_starts_a_new_paragraph():
     said = ("A few things need work. First, the tire is worn. Second, the brake lights are out. "
             "I can fix both by Friday.")
@@ -208,6 +224,14 @@ def test_three_long_parts_are_asked_about_for_a_paragraph():
     "Pins. First point, on the left, is bent. Second point, on the right, is fine. "
     "Third point, below, is gone.",
     "Stairs. Step one is cracked. Step two is loose. Step three is missing.",
+    "Stairs. First step, worn down. Second step, worn out. Third step, torn up.",
+    # Words between commas, then what the step is.
+    "Stairs. First step, the one by the door, is cracked. Second step, the one above it, is "
+    "loose. Third step, the top one, is fine.",
+    "Stairs. Step one, the lowest, is broken. Step two, the next one, is sound. Step three, "
+    "the top, is new.",
+    "Stairs. First step, against the wall, is loose. Second step, opposite the door, is bent. "
+    "Third step, by the rail, is fine.",
     "Lineup. Number one is Pat. Number two is Sue. Number three is Lee.",
     "Symptoms. First thing I noticed was pain. Second thing I noticed was swelling. "
     "Third thing she mentioned was nausea.",
@@ -227,10 +251,17 @@ def test_a_point_that_only_starts_like_a_counting_word_keeps_every_word(said):
     assert _words(result) == _words(said)
 
 
-def test_a_point_described_after_its_counting_words_keeps_them_on_its_line():
-    said = "Damage report. First point, bent. Second point, blunt. Third point, missing."
-    assert typed(said, [SAME, ITEM, ITEM, ITEM]) == (
-        "Damage report:\n- First point, bent.\n- Second point, blunt.\n- Third point, missing.")
+@pytest.mark.parametrize("said, expected", [
+    ("Damage report. First point, bent. Second point, blunt. Third point, missing.",
+     "Damage report:\n- First point, bent.\n- Second point, blunt.\n- Third point, missing."),
+    ("Stairs. First step, worn down. Second step, worn out. Third step, torn up.",
+     "Stairs:\n- First step, worn down.\n- Second step, worn out.\n- Third step, torn up."),
+    ("Stairs. Step one, the lowest, is broken. Step two, the next one, is sound. Step three, "
+     "the top, is new.", "Stairs:\n- Step one, the lowest, is broken.\n- Step two, the next "
+     "one, is sound.\n- Step three, the top, is new."),
+])
+def test_a_point_described_after_its_counting_words_keeps_them_on_its_line(said, expected):
+    assert typed(said, [SAME, ITEM, ITEM, ITEM]) == expected
 
 
 @pytest.mark.parametrize("said, expected", [
@@ -239,6 +270,8 @@ def test_a_point_described_after_its_counting_words_keeps_them_on_its_line():
     ("Repairs. First point, the hinge is loose. Second point, the latch sticks. Third point, "
      "the seal leaks.", "Repairs:\n1. The hinge is loose.\n2. The latch sticks.\n"
      "3. The seal leaks."),
+    ("Plan. First thing, pick up the van. Second thing, drop off the keys. Third thing, sign "
+     "the form.", "Plan:\n1. Pick up the van.\n2. Drop off the keys.\n3. Sign the form."),
 ])
 def test_a_step_or_point_with_a_comma_counts_before_an_instruction(said, expected):
     """Or before who or what the point is about: then it can't describe."""
