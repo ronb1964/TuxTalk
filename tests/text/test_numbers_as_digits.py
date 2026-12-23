@@ -357,6 +357,14 @@ def test_other_languages(text, lang, expected):
      "Senza commissioni, vendo il Pixel 7 per 120 euro."),
     ("Sem taxas, vendo o Pixel 7 por cento e vinte reais.", "pt",
      "Sem taxas, vendo o Pixel 7 por 120 reais."),
+    ("Sans aucun frais, je vends mon Pixel 7 pour cent vingt euros.", "fr",
+     "Sans aucun frais, je vends mon Pixel 7 pour 120 euros."),
+    ("Sin ninguna comisión, vendo mi Pixel 7 por ciento veinte euros.", "es",
+     "Sin ninguna comisión, vendo mi Pixel 7 por 120 euros."),
+    ("Senza alcuna commissione, vendo il Pixel 7 per cento venti euro.", "it",
+     "Senza alcuna commissione, vendo il Pixel 7 per 120 euro."),
+    ("Sem nenhuma taxa, vendo o Pixel 7 por cento e vinte reais.", "pt",
+     "Sem nenhuma taxa, vendo o Pixel 7 por 120 reais."),
     ("Je vends mon Pixel 7 pour cent vingt euros, frais de port inclus.", "fr",
      "Je vends mon Pixel 7 pour 120 euros, frais de port inclus."),
     # A hundred right before the money is one, sold or not.
@@ -426,6 +434,17 @@ def test_a_word_that_is_a_number_too_stays_one_before_a_price():
     ("Si vendo, sin duda, comisión del cinco por ciento dos euros.", "es"),
     ("Se vendo senza fattura, commissione del cinque per cento due euro.", "it"),
     ("Se vendo sem nota, comissão de cinco por cento e dois reais.", "pt"),
+    # Paying after a sale was named, or each sale or more on top after the amount.
+    ("Sur chaque article que j’achète je paie cinq pour cent deux euros par transaction.", "fr"),
+    ("Si me compran algo pago cinco por ciento dos euros por operación.", "es"),
+    ("Se comprano sul sito pago il cinque per cento due euro a transazione.", "it"),
+    ("Quando compram pelo site pago cinco por cento e dois reais por transação.", "pt"),
+    ("Sur chaque article que j’achète je paie cinq pour cent deux euros.", "fr"),
+    ("Se comprano sul sito pago il cinque per cento due euro.", "it"),
+    ("Quand je vends, c'est cinq pour cent deux euros de plus.", "fr"),
+    ("Cuando vendo, son cinco por ciento dos euros adicionales.", "es"),
+    ("Quando vendo, sono cinque per cento due euro in più.", "it"),
+    ("Quando vendo, são cinco por cento e dois reais a mais.", "pt"),
 ])
 def test_a_per_cent_and_a_fee_stay_a_per_cent_and_a_fee(text, lang, small_as_words):
     """A commission of five per cent plus two euros came out "5 pour 102
