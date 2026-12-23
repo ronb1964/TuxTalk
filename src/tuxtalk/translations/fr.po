@@ -740,11 +740,11 @@ msgstr "« et » autour de ce qui est entre, avec une espace insécable à l'int
 
 #: commands/reference.py
 msgid "„ and “ around what's between, as Bulgarian writes them: quote hi quote → „hi“"
-msgstr "„ et “ autour de ce qui est entre les deux, comme le bulgare les écrit : quote hi quote → „hi“"
+msgstr "„ et “ autour de ce qui est entre les deux, comme le bulgare les écrit : quote hi quote → „hi“"
 
 #: commands/reference.py
 msgid "« and » around what's between, as Russian writes them: quote hi quote → «hi»"
-msgstr "« et » autour de ce qui est entre les deux, comme le russe les écrit, sans espace insécable : quote hi quote → «hi»"
+msgstr "« et » autour de ce qui est entre les deux, comme le russe les écrit, sans espace insécable : quote hi quote → «hi»"
 
 #: commands/reference.py
 msgid "„ (“ when said in English)"
@@ -3646,7 +3646,7 @@ msgstr "Téléchargement de {file}..."
 #: engines/model_download.py
 #, python-brace-format
 msgid "Waiting while another TuxTalk window downloads {file}..."
-msgstr "En attente : une autre fenêtre de TuxTalk télécharge {file}..."
+msgstr "En attente : une autre fenêtre de TuxTalk télécharge {file}..."
 
 #: engines/model_download.py
 #, python-brace-format
@@ -5165,7 +5165,7 @@ msgstr "Listes et paragraphes"
 
 #: prefs/labs.py
 msgid "Download the AI for lists and paragraphs?"
-msgstr "Télécharger l'IA pour les listes et paragraphes ?"
+msgstr "Télécharger l'IA pour les listes et paragraphes ?"
 
 #: prefs/labs.py
 #, python-brace-format
@@ -5180,12 +5180,12 @@ msgid ""
 "Your words are typed as you said them, only laid out, apart from a numbered\n"
 "list's counting words: the AI never rewrites them. Not in terminals, code\n"
 "editors, spreadsheets or Type at pause.\n"
-"Nor on GNOME without TuxTalk's extension.\n"
+"Nor on GNOME on Wayland without TuxTalk's extension.\n"
 "\n"
 "Uses the same AI as self-corrections (one shared {size} download),\n"
 "on this computer."
 msgstr ""
-"Comptez vos points et ils sont écrits en liste numérotée :\n"
+"Comptez vos points et ils sont écrits en liste numérotée :\n"
 "« Pour demain. Premièrement, appeler l'inspecteur.\n"
 "Deuxièmement, commander le contreplaqué. »\n"
 "Trois points courts ou plus après une phrase qui les annonce deviennent une\n"
@@ -5196,14 +5196,14 @@ msgstr ""
 "mots qui servent à compter dans une liste numérotée : l'IA ne les réécrit\n"
 "jamais. Pas dans les terminaux, les éditeurs de code, les tableurs ni avec Écrire\n"
 "à chaque pause.\n"
-"Pas non plus sous GNOME sans l'extension TuxTalk.\n"
+"Pas non plus sous GNOME sur Wayland sans l'extension TuxTalk.\n"
 "\n"
 "Utilise la même IA que les reprises (un seul téléchargement partagé de {size}),\n"
 "sur cet ordinateur."
 
 #: prefs/labs.py
 msgid "Count your points (“first, … second, …”) and they're typed as a list; long dictations get paragraphs."
-msgstr "Comptez vos points (« premièrement, … deuxièmement, … ») et ils sont écrits en liste ; les longues dictées reçoivent des paragraphes."
+msgstr "Comptez vos points (« premièrement, … deuxièmement, … ») et ils sont écrits en liste ; les longues dictées reçoivent des paragraphes."
 
 #: prefs/labs.py
 #, python-brace-format
@@ -10261,7 +10261,7 @@ msgstr "Déjà retenu"
 
 #: help/voice_commands_dialog.py
 msgid "Hold your dictation key, say the command, let go. The commands are English words, whatever language you dictate in, or another language's as well with Voice commands in set to it in Preferences → Dictation → Language: German, or a first try in Spanish, French, Italian, Portuguese, Bulgarian or Russian."
-msgstr "Maintenez votre touche de dictée, dites la commande, relâchez. Les commandes sont des mots anglais, quelle que soit la langue de dictée, ou aussi ceux d'une autre langue si « Commandes vocales en » est réglé sur elle dans Préférences → Dictée → Langue : l'allemand, ou en premier essai l'espagnol, le français, l'italien, le portugais, le bulgare ou le russe."
+msgstr "Maintenez votre touche de dictée, dites la commande, relâchez. Les commandes sont des mots anglais, quelle que soit la langue de dictée, ou aussi ceux d'une autre langue si « Commandes vocales en » est réglé sur elle dans Préférences → Dictée → Langue : l'allemand, ou en premier essai l'espagnol, le français, l'italien, le portugais, le bulgare ou le russe."
 
 #: help/voice_commands_dialog.py
 msgid "Hold your dictation key, say the command, let go. Voice commands are in German and English: each row shows the German words first, and the English ones after them work just the same. A few rows are English only, and say so."
@@ -10278,7 +10278,7 @@ msgstr "Maintenez votre touche de dictée, dites la commande, relâchez. Les com
 #: help/voice_commands_dialog.py
 #, python-brace-format
 msgid "Hold your dictation key, say the command, let go. Voice commands are in {language} and English: rows with words in {language} show them first, and the English ones work just the same. {language} is a first try, written without a speaker of it yet, and has most punctuation, line breaks, Enter and Tab; the rest are English only for now. If a word sounds wrong, say so in Discussions on TuxTalk's GitHub."
-msgstr "Maintenez votre touche de dictée, dites la commande, relâchez. Les commandes vocales sont en anglais et dans la langue choisie ({language}) : les lignes avec des mots de cette langue ({language}) les montrent d'abord, et les mots anglais marchent tout autant. {language} : c'est un premier essai, écrit sans locuteur natif pour l'instant, qui couvre la plupart de la ponctuation, les sauts de ligne, Entrée et Tab ; le reste est seulement en anglais pour le moment. Si un mot sonne faux, dites-le dans les Discussions sur le GitHub de TuxTalk."
+msgstr "Maintenez votre touche de dictée, dites la commande, relâchez. Les commandes vocales sont en anglais et dans la langue choisie ({language}) : les lignes avec des mots de cette langue ({language}) les montrent d'abord, et les mots anglais marchent tout autant. {language} : c'est un premier essai, écrit sans locuteur natif pour l'instant, qui couvre la plupart de la ponctuation, les sauts de ligne, Entrée et Tab ; le reste est seulement en anglais pour le moment. Si un mot sonne faux, dites-le dans les Discussions sur le GitHub de TuxTalk."
 
 #: help/voice_commands_dialog.py
 msgid "<b>Snippets</b>: say a short phrase, get the full text. Add your own in <b>Preferences → Words</b>; wrap the text in <b>\"quotes\"</b> to type it exactly as written."

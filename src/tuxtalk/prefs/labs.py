@@ -141,7 +141,7 @@ class LabsTab(Tab):
             "Your words are typed as you said them, only laid out, apart from a numbered\n"
             "list's counting words: the AI never rewrites them. Not in terminals, code\n"
             "editors, spreadsheets or Type at pause.\n"
-            "Nor on GNOME without TuxTalk's extension.\n\n"
+            "Nor on GNOME on Wayland without TuxTalk's extension.\n\n"
             "Uses the same AI as self-corrections (one shared {size} download),\n"
             "on this computer.").format(size=ai_model(self.config).download_size_text))
         setting(grid, 0, check, tr(

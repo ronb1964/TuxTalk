@@ -279,8 +279,8 @@ def unknown_is_terminal() -> bool | None:
 def is_terminal(acting) -> bool:
     """Whether keys go into a terminal, in a window whose rules are
     *acting*'s (acts_as). Where the desktop can't name the window (None:
-    GNOME without TuxTalk's extension, COSMIC), only when the accessibility
-    bus is sure it's one."""
+    GNOME on Wayland without TuxTalk's extension), only when the
+    accessibility bus is sure it's one."""
     if acting is None:
         return unknown_is_terminal() is True
     return is_terminal_class(acting)
