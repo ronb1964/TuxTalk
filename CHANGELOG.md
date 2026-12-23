@@ -11,7 +11,8 @@ before 0.15.0, so older entries use that name.
   AndrewPro). The AI only says where they go and TuxTalk lays them out, so
   your words are typed exactly as you said them, apart from a numbered
   list's counting words. It stays out of the terminals TuxTalk knows (turn
-  it off before you use one it doesn't), code editors and spreadsheets, and
+  it off before you use one it doesn't, even with automatic sending off),
+  code editors and spreadsheets, and
   off on GNOME on Wayland without the TuxTalk extension, as GNOME doesn't
   say there which window has the keys. The smaller AI model, on computers
   with less than 12 GB of memory, doesn't find lists you don't count yet.

@@ -23,8 +23,8 @@ want it to run. A terminal it doesn't know gets the Enter as any other window do
 turn the setting off before you use one.
 
 <b>Lists and paragraphs</b> (TuxTalk Labs) leaves the terminals TuxTalk knows alone too. In
-one it doesn't know, its line breaks can run a command even with that setting off, so turn
-Lists and paragraphs off before you use one.
+one it doesn't know, its line breaks can run a command even with Send each dictation
+automatically off, so turn Lists and paragraphs off before you use one.
 
 ### Long commands
 Snippets: say a short phrase and TuxTalk types the full text. Add one in

@@ -1285,12 +1285,12 @@ msgstr ""
 #: help/pages/terminals.txt
 msgid ""
 "<b>Lists and paragraphs</b> (TuxTalk Labs) leaves the terminals TuxTalk knows alone too. In\n"
-"one it doesn't know, its line breaks can run a command even with that setting off, so turn\n"
-"Lists and paragraphs off before you use one."
+"one it doesn't know, its line breaks can run a command even with Send each dictation\n"
+"automatically off, so turn Lists and paragraphs off before you use one."
 msgstr ""
 "<b>Listas y párrafos</b> (TuxTalk Labs) tampoco toca los terminales que TuxTalk conoce. En\n"
-"uno que no conoce, sus saltos de línea pueden ejecutar un comando aunque esa opción esté\n"
-"desactivada, así que desactiva Listas y párrafos antes de usarlo."
+"uno que no conoce, sus saltos de línea pueden ejecutar un comando aunque Pulsar Intro tras\n"
+"cada dictado esté desactivado, así que desactiva Listas y párrafos antes de usarlo."
 
 #: help/pages/terminals.txt
 msgid "### Long commands"
