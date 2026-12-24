@@ -38,9 +38,10 @@ _clipboard_keeper = None
 _tool_cache = {}
 
 # While a dictation is typed, the focused window is looked at before this
-# many keys go down (_FocusWatch): a few letters, about 25 ms at the default
-# key delay. A look is the tray's answer from its cache, a millisecond or two.
-WATCH_FOCUS_KEYS = 6
+# many keys go down (_FocusWatch), about 20 ms at the default key delay: a
+# window that opens gets three letters or so (six let four in on the KDE
+# VM). A look is the tray's answer from its cache, a millisecond or two.
+WATCH_FOCUS_KEYS = 4
 
 
 def which(name):
