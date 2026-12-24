@@ -649,6 +649,7 @@ _RE_SPOKEN_PORT = re.compile("(" + _HOST + r")\s+(?i:colon)\s+(\d{1,5})\b")
 _RE_SPOKEN_PATH = re.compile("(" + _HOST + r")((?::\d+)?(?:/[\w.-]+)*)((?:" + _SLASH
                              + r"[\w-]+(?:\.[\w-]+)*)+)")
 _RE_SAID_SLASH = re.compile(_SLASH)
+_RE_PATH_PART = re.compile(r"(?<=/)[^/]+")
 _HIGHEST_PORT = 65535
 # A web address with a scheme, port or path, written by the engine or joined
 # above: held whole while the mark rules run (_hold_web_addresses), so a
@@ -668,7 +669,19 @@ def _join_spoken_web(text: str) -> str:
     text = _RE_SPOKEN_SCHEME.sub(lambda m: m.group(1).lower() + "://", text)
     text = _RE_SPOKEN_PORT.sub(_join_port, text)
     return _RE_SPOKEN_PATH.sub(lambda m: m.group(1).lower() + m.group(2)
-                               + _RE_SAID_SLASH.sub("/", m.group(3)), text)
+                               + _path_case(_RE_SAID_SLASH.sub("/", m.group(3))), text)
+
+
+def _path_case(path: str) -> str:
+    """*path*, joined from a spoken "slash" ("/Ronb1964/TuxTalk"), with each
+    part whose one capital is its first letter written small. Speech has no
+    capitals: that one is the engine's, writing a username as a name or a
+    sentence start. A part with more ("TuxTalk", "FAQ") was spelled so on
+    purpose, by the engine or by Your Words, and is kept, as is a path the
+    engine or a snippet wrote with its slashes: a link may need its case."""
+    return _RE_PATH_PART.sub(
+        lambda m: m.group().lower() if m.group()[1:] == m.group()[1:].lower() else m.group(),
+        path)
 
 
 def _join_port(m):

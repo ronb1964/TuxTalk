@@ -161,6 +161,30 @@ def test_a_spoken_address_is_lower_case(said, expected):
     assert normalize_text(said) == expected
 
 
+# Parakeet writes a username after a spoken "slash" like a name ("github.com
+# slash Ronb1964"), and the engine's capital isn't the user's: speech has none.
+@pytest.mark.parametrize("said, expected", [
+    ("My code is at github.com slash Ronb1964 if you want it.",
+     "My code is at github.com/ronb1964 if you want it."),
+    ("Go to Reddit.com slash r slash Linux now.", "Go to reddit.com/r/linux now."),
+    ("Open https colon slash slash github dot com slash Ronb1964 please.",
+     "Open https://github.com/ronb1964 please."),
+    ("Try localhost colon 8080 slash Admin first.", "Try localhost:8080/admin first."),
+], ids=["mid-sentence", "more parts", "after a scheme", "after a port"])
+def test_a_spoken_path_loses_the_engines_capital(said, expected):
+    assert normalize_text(said) == expected
+
+
+@pytest.mark.parametrize("said, expected", [
+    ("See github.com slash ronb1964 slash TuxTalk today.",
+     "See github.com/ronb1964/TuxTalk today."),
+    ("Read example.com slash FAQ first.", "Read example.com/FAQ first."),
+    ("Open Github.com/Ronb1964/TuxTalk now.", "Open Github.com/Ronb1964/TuxTalk now."),
+], ids=["inner capital", "all capitals", "written with its slashes"])
+def test_a_path_spelled_with_capitals_on_purpose_keeps_them(said, expected):
+    assert normalize_text(said) == expected
+
+
 # An address said on its own goes into a To: box or an address bar (issue
 # #44): it's the address alone, with no full stop after it. Its name is one
 # word or words joined by spoken marks; "john doe at ..." could as well be
@@ -182,9 +206,10 @@ def _whole(said, **kwargs):
     ("https://github.com/RonB1964/TuxTalk", "https://github.com/RonB1964/TuxTalk"),
     ("John@gmail.com.", "john@gmail.com"),
     ("https://example.com/Reset/AbC!", "https://example.com/Reset/AbC!"),
+    ("Github.com slash Ronb1964.", "github.com/ronb1964"),
 ], ids=["one word", "no space", "dot", "written dot", "underscore", "spaced ending",
         "web address", "www", "a path keeps its capitals", "written with its @",
-        "a path keeps its last mark"])
+        "a path keeps its last mark", "a spoken path in small letters"])
 def test_an_address_said_alone_is_the_address_and_nothing_else(said, expected):
     assert _whole(said) == expected + " "
 
@@ -339,7 +364,7 @@ def test_a_type_at_pause_phrase_may_be_part_of_a_sentence():
 @pytest.mark.parametrize("said, typed", [
     ("The download is at example.org slash downloads.",
      "The download is at example.org/downloads."),
-    ("Post it on reddit.com slash r slash Linux.", "Post it on reddit.com/r/Linux."),
+    ("Post it on reddit.com slash r slash Linux.", "Post it on reddit.com/r/linux."),
     ("See example dot com forward slash help.", "See example.com/help."),
     ("The link is https colon slash slash github.com.", "The link is https://github.com."),
     ("Open http colon slash slash localhost colon 3000 in the browser.",
@@ -349,7 +374,8 @@ def test_a_type_at_pause_phrase_may_be_part_of_a_sentence():
     ("Visit example.com slash comma today.", "Visit example.com/comma today."),
     ("Go to example.com slash docs comma then log in.", "Go to example.com/docs, then log in."),
     ("Open https colon slash slash GitHub.com slash ronb1964 please.",
-     "Open https://github.com/ronb1964 please."),    # After a scheme, a spoken "dot" joins before an ending that is also a word.
+     "Open https://github.com/ronb1964 please."),
+    # After a scheme, a spoken "dot" joins before an ending that is also a word.
     ("The site is https colon slash slash tuxtalk dot app.", "The site is https://tuxtalk.app."),
     ("Read https colon slash slash bbc dot co dot uk today.", "Read https://bbc.co.uk today."),
 ])
@@ -365,10 +391,12 @@ def test_a_spoken_path_scheme_and_port_join_the_address(said, typed):
     ("http colon slash slash localhost slash docs", "http://localhost/docs"),
     ("192.168.1.10 slash admin", "192.168.1.10/admin"),
     ("localhost colon 9", "localhost:9"),
-    # The engine's capital at the start: the host in lower case, the path as said.
+    # The engine's capitals: the host in lower case, and a path part's
+    # first one, which speech can't have given it.
     ("Localhost colon 8080", "localhost:8080"),
-    ("GITHUB.COM slash Ron", "github.com/Ron"),    ("https colon slash slash tuxtalk dot app", "https://tuxtalk.app"),
-    ("Https colon slash slash Claude dot ai slash New", "https://claude.ai/New"),
+    ("GITHUB.COM slash Ron", "github.com/ron"),
+    ("https colon slash slash tuxtalk dot app", "https://tuxtalk.app"),
+    ("Https colon slash slash Claude dot ai slash New", "https://claude.ai/new"),
     ("https colon forward slash forward slash www dot example dot me colon 8080",
      "https://www.example.me:8080"),
 ])

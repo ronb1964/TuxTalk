@@ -82,7 +82,8 @@ before 0.15.0, so older entries use that name.
 - Web addresses come out better, above all with Parakeet: "slash" in an address
   types a slash ("github dot com slash ronb1964"), "https colon slash slash tuxtalk
   dot app" types https://tuxtalk.app, and "localhost colon 8080" types
-  localhost:8080. Addresses ending in .app,
+  localhost:8080. A username after the slash stays in small letters when the
+  speech engine writes it with a capital, like a name. Addresses ending in .app,
   .ai, .me and .tv stay whole, and "the news at bbc.co.uk" is no longer made an email
   (issue #61).
 
