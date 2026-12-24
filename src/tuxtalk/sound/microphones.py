@@ -145,7 +145,17 @@ def find_input_device(mic_substring: str | None) -> int | None:
     if not mic_substring:
         return default_microphone(default_source())
     devices = _sound_devices()
-    return None if devices is None else _named_device(devices, mic_substring)
+    if devices is None:
+        return None
+    found = _named_device(devices, mic_substring)
+    # PortAudio lists no sound card input another program holds while it
+    # starts up, as none that's unplugged.
+    if found is None:
+        logger.warning(f"No input is named {mic_substring!r} (unplugged, or another program "
+                       "has it): recording from the default")
+    else:
+        logger.info(f"Microphone {mic_substring!r}: [{found}] {devices[found]['name']}")
+    return found
 
 
 def default_microphone(source) -> int | None:

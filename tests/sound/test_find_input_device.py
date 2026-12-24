@@ -56,6 +56,18 @@ def test_a_named_mic_is_used_as_chosen(system):
     assert microphones.find_input_device("ALC892") == 0
 
 
+def test_a_named_mic_that_isnt_listed_is_logged(system, caplog):
+    """PortAudio leaves out a sound card another program holds as it starts,
+    and TuxTalk recorded from the default without a word in the log (the
+    VM's break it check, issue #84's setup)."""
+    import logging
+    with caplog.at_level(logging.INFO, logger=microphones.logger.name):
+        assert microphones.find_input_device("hw:2,0") is None
+        assert microphones.find_input_device("hw:1,0") == 1
+    assert "No input is named 'hw:2,0'" in caplog.text
+    assert "Microphone 'hw:1,0': [1] USB Audio: Sennheiser USB headset (hw:1,0)" in caplog.text
+
+
 def test_a_default_source_name_that_isnt_utf8_still_finds_a_microphone(tmp_path, monkeypatch):
     """wpctl's answer is read as text: one byte in another encoding mustn't
     stop the service from finding the microphone."""
