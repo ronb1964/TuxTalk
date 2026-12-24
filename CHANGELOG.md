@@ -94,6 +94,10 @@ before 0.15.0, so older entries use that name.
   question, no longer gets the rest of it: typing stops within a few letters and
   says only part was typed, and the whole dictation is in Recent Dictations.
 
+- A download that fails because the internet went away (Parakeet's update, a
+  graphics card engine, a model) says "No internet connection" or "The connection
+  stopped answering", instead of "[Errno -3] Temporary failure in name resolution".
+
 - TuxTalk's log now says when it can't open a keyboard (Steam's on a Steam Deck was
   one) and who is allowed to, and it no longer writes down which window has the focus
   or which app each dictation goes to (Discussion #80).

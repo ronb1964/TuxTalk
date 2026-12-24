@@ -1801,6 +1801,14 @@ msgstr "Загрузка не удалась: {error}"
 msgid "the download was cut short ({done} of {size} bytes)"
 msgstr "загрузка оборвалась ({done} из {size} байт)"
 
+#: download_utils.py
+msgid "No internet connection"
+msgstr "Нет подключения к интернету"
+
+#: download_utils.py
+msgid "The connection stopped answering"
+msgstr "Соединение перестало отвечать"
+
 #: download_utils.py wake/models.py
 msgid "the file didn't match its checksum"
 msgstr "файл не совпал со своей контрольной суммой"

@@ -1795,6 +1795,14 @@ msgstr "Échec du téléchargement : {error}"
 msgid "the download was cut short ({done} of {size} bytes)"
 msgstr "le téléchargement a été interrompu ({done} sur {size} octets)"
 
+#: download_utils.py
+msgid "No internet connection"
+msgstr "Pas de connexion Internet"
+
+#: download_utils.py
+msgid "The connection stopped answering"
+msgstr "La connexion ne répond plus"
+
 #: download_utils.py wake/models.py
 msgid "the file didn't match its checksum"
 msgstr "le fichier ne correspondait pas à sa somme de contrôle"

@@ -1795,6 +1795,14 @@ msgstr "O download falhou: {error}"
 msgid "the download was cut short ({done} of {size} bytes)"
 msgstr "o download foi interrompido ({done} de {size} bytes)"
 
+#: download_utils.py
+msgid "No internet connection"
+msgstr "Sem conexão com a internet"
+
+#: download_utils.py
+msgid "The connection stopped answering"
+msgstr "A conexão parou de responder"
+
 #: download_utils.py wake/models.py
 msgid "the file didn't match its checksum"
 msgstr "o arquivo não bateu com o checksum"

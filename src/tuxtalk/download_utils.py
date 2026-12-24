@@ -11,12 +11,14 @@ interrupted download can never be mistaken for a complete file.
 """
 
 import contextlib
+import errno
 import fnmatch
 import glob
 import hashlib
 import os
 import secrets
 import shutil
+import socket
 import tarfile
 import tempfile
 import time
@@ -49,6 +51,8 @@ class DownloadError(Exception):
 
 # Pauses before the second and third try of a file.
 RETRY_WAITS = (2.0, 5.0)
+# A connect's errors with no network to reach the server over (_reason).
+_OFFLINE = (errno.ENETUNREACH, errno.EHOSTUNREACH, errno.ENETDOWN)
 
 
 def with_retries(fetch, what, cancel_event=None, give_up_on=(), pause=None):
@@ -150,11 +154,20 @@ def fetch_file(
 
 def _reason(error) -> str:
     """*error* in words for a download window. urllib's read "<urlopen error
-    [Errno -2] Name or service not known>", whose reason alone is what the
-    user can act on; an HTTP error keeps its status ("HTTP 404 Not Found")."""
+    [Errno -3] Temporary failure in name resolution>": its reason alone is
+    what the user can act on, and the usual ones of an internet connection
+    that went away are said plainly. An HTTP error keeps its status ("HTTP
+    404 Not Found")."""
     if isinstance(error, urllib.error.HTTPError):
         return f"HTTP {error.code} {error.reason}"
-    return str(getattr(error, "reason", None) or error)
+    reason = getattr(error, "reason", None) or error
+    # The download addresses are fixed: a name that can't be looked up is
+    # one no server could be asked about.
+    if isinstance(reason, socket.gaierror) or getattr(reason, "errno", None) in _OFFLINE:
+        return tr("No internet connection")
+    if isinstance(reason, TimeoutError):
+        return tr("The connection stopped answering")
+    return str(reason)
 
 
 def _fetch_to_temp(url, dest_path, timeout, cancel_event, progress_hook,
