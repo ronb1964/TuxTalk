@@ -124,7 +124,11 @@ def update_network_drop(run):
         problems.append("an error in the log")
     if not re.search(r"Download of \S+ failed \(try 3 of 3\)", log):
         problems.append("the log doesn't show the download giving up after three tries")
-    run.vm.ui("click", "button", "OK", timeout=5)
+    # The message's own OK: Preferences' OK, clicked through the accessibility
+    # bus past the message, closed its window from inside the message's
+    # loop, and the process stayed on with no window. The uninstall checks
+    # counted it as Preferences still open.
+    run.vm.ui("click", "button", "OK", "Error", timeout=5)
     run.vm.ui("click", "button", "Cancel", PREFS)
     run.sink_ready(fresh=True)
     typed, _heard, _log = run.say("vitamin")
