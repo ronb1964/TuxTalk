@@ -10,7 +10,7 @@ import time
 from pathlib import Path
 
 from harness import CONFIG, Abort, Outcome, check
-from vmlib import TOOLS
+from vmlib import TOOLS, _virsh
 
 V3_REPO = "models--istupakov--parakeet-tdt-0.6b-v3-onnx"
 # The harness's own copy: scripts/fresh-start-for-testing.sh empties this computer's
@@ -20,6 +20,12 @@ V3_FILES = ("config.json", "vocab.txt", "nemo128.onnx", "decoder_joint-model.int
             "encoder-model.int8.onnx")
 ULTRA_DIR = "~/.local/share/TuxTalk/parakeet-ultra"
 PREFS = "TuxTalk Preferences"
+DOWNLOAD = "Updating Parakeet"
+# The VMs whose network is cut during the download (update_network_drop):
+# on every VM, each round would download much of 668 MB twice.
+NETWORK_DROP_ON = ("kde", "ubuntu")
+# Longer than the download's three tries of a minute each, and the waits between.
+NETWORK_DOWN_S = 210
 
 
 def put_original_v3(run):
@@ -35,15 +41,17 @@ def put_original_v3(run):
         run.vm.put((local / name).resolve(), f"{remote}/snapshots/{local.name}/{name}")
 
 
-def restart_tuxtalk(run):
-    """Quit TuxTalk and start the AppImage again: the offer comes from the
-    tray, once, about 20 s after it starts."""
+def restart_tuxtalk(run, *env):
+    """Quit TuxTalk and start the AppImage again, with the "NAME=value"
+    settings *env*: the offer comes from the tray, once, about 20 s after
+    it starts."""
     run.dbus("Quit")
     time.sleep(5)
     run.vm.ssh("pkill -f '[T]uxTalk-v'", check=False)
     time.sleep(2)
     mark = run.log_mark()
-    run.vm.session_background("tuxtalk", f"{run.vm.home}/AppImages/{run.appimage.name}")
+    run.vm.session_background("tuxtalk", "env", *env,
+                              f"{run.vm.home}/AppImages/{run.appimage.name}")
     if run.wait_log(mark, "Dictation service is ready", timeout=120) is None:
         raise Abort("TuxTalk didn't start again")
     return mark
@@ -77,6 +85,56 @@ def update_offer(run):
     return Outcome("fail" if problems else "pass", detail, screenshot=shot)
 
 
+@check("Parakeet update", "update_network_drop",
+       "The internet cut off during the Parakeet download: it says so, and dictation goes on")
+def update_network_drop(run):
+    """The VM's network unplugged a few seconds into Update Parakeet, for
+    longer than the download keeps trying, then plugged in again: the
+    download says it didn't finish, and the original Parakeet still
+    dictates. update_in_prefs, next, downloads it after all. SSH goes with
+    the network, so nothing is asked of the VM while it's down."""
+    if run.vm.spec.key not in NETWORK_DROP_ON:
+        return Outcome("skip", "Only on " + " and ".join(NETWORK_DROP_ON) + ": a 668 MB download")
+    run.dbus("OpenPreferences")
+    if run.vm.ui("find", "page tab", "Dictation", PREFS, timeout=30) is None:
+        raise Abort("Preferences didn't open")
+    mark = run.log_mark()
+    if run.vm.ui("click", "button", "Update Parakeet (668 MB)", PREFS) is None:
+        run.vm.ui("click", "button", "Cancel", PREFS)
+        return Outcome("error", "no “Update Parakeet (668 MB)” button: nothing was tested")
+    time.sleep(8)
+    mac = _virsh("domiflist", run.vm.spec.domain).stdout.split()[-1]
+    _virsh("domif-setlink", run.vm.spec.domain, mac, "down")
+    try:
+        time.sleep(NETWORK_DOWN_S)
+    finally:
+        _virsh("domif-setlink", run.vm.spec.domain, mac, "up")
+    time.sleep(10)          # DHCP and SSH back
+    failed = run.vm.ui("find", "label", "~Download failed", DOWNLOAD, timeout=60)
+    shot = run.shot("update-network-drop")
+    run.vm.ui("click", "button", "Close", DOWNLOAD)
+    told = run.vm.ui("find", "label", "The download did not finish", timeout=20)
+    log = run.log_since(mark)
+    problems = [] if failed else ["the download window didn't say it failed"]
+    if failed and "Errno" in failed.get("name", ""):
+        problems.append(f"it said why in programmer's words: {failed['name']!r}")
+    if not told:
+        problems.append("no “The download did not finish” message after it")
+    if "Traceback" in log:
+        problems.append("an error in the log")
+    if not re.search(r"Download of \S+ failed \(try 3 of 3\)", log):
+        problems.append("the log doesn't show the download giving up after three tries")
+    run.vm.ui("click", "button", "OK", timeout=5)
+    run.vm.ui("click", "button", "Cancel", PREFS)
+    run.sink_ready(fresh=True)
+    typed, _heard, _log = run.say("vitamin")
+    if not (typed or "").strip():
+        problems.append("dictation didn't work afterwards")
+    detail = "; ".join(problems) or ("“The download did not finish” after three tries, and "
+                                     f"dictation went on: {typed.strip()!r}")
+    return Outcome("fail" if problems else "pass", detail, screenshot=shot)
+
+
 @check("Parakeet update", "update_in_prefs",
        "After Not Now, Preferences updates Parakeet and dictation moves onto it")
 def update_in_prefs(run):
@@ -89,9 +147,12 @@ def update_in_prefs(run):
         problems.append("no “A more accurate Parakeet is available.” line")
     shot = run.shot("update-in-prefs")
     mark = run.log_mark()
-    if run.vm.ui("click", "button", "Update Parakeet (668 MB)", PREFS) is None:
+    # After update_network_drop, the files that arrived before the cut are
+    # kept and the button names what's left.
+    button = run.vm.ui("click", "button", "~Update Parakeet (", PREFS)
+    if button is None:
         run.vm.ui("click", "button", "Cancel", PREFS)
-        return Outcome("fail", "; ".join(problems + ["no “Update Parakeet (668 MB)” button"]),
+        return Outcome("fail", "; ".join(problems + ["no “Update Parakeet” button"]),
                        screenshot=shot)
     log = run.wait_log(mark, "Loading Parakeet from", timeout=300) or run.log_since(mark)
     if "Parakeet Ultra downloaded for cpu" not in log:
@@ -99,6 +160,7 @@ def update_in_prefs(run):
     if not re.search(r"Loading Parakeet from \S*/parakeet-ultra", log):
         problems.append("dictation didn't move onto Parakeet Ultra")
     run.vm.ui("click", "button", "Cancel", PREFS)
-    detail = "; ".join(problems) or ("“A more accurate Parakeet is available.” with Update Parakeet "
-                                     "(668 MB); downloaded, and dictation restarted on Ultra")
+    detail = "; ".join(problems) or (f"“A more accurate Parakeet is available.” with "
+                                     f"{button['name']}; downloaded, and dictation restarted "
+                                     "on Ultra")
     return Outcome("fail" if problems else "pass", detail, screenshot=shot)

@@ -14,6 +14,7 @@ import re
 import shlex
 import time
 
+from checks_update import restart_tuxtalk
 from harness import Outcome, check, heard_in
 from vmlib import REMOTE, _virsh
 
@@ -22,6 +23,10 @@ LONG = "break_long"         # a sentence long enough to be typed over a second o
 SHORT = "vitamin"
 F8 = 66                     # its evdev key code, for the fake keyboard
 FIFO = f"/tmp/tt-{REMOTE}-keys"
+# What a window opening mid-line may get before TuxTalk notices: it looks
+# every few keys (keyboard_output.WATCH_FOCUS_KEYS), and the desktop tells
+# of the new window a moment late.
+POPUP_LETTERS = 8
 
 
 def written(log):
@@ -86,24 +91,25 @@ def _popup_outcome(run, mode, box):
         return Outcome("error", "the dialog never took the focus: nothing was tested",
                        typed=typed, heard=heard, screenshot=shot)
     problems = []
-    if popped:
+    if len(popped) > POPUP_LETTERS:
         problems.append(f"{len(popped)} characters went into the {box}: {popped!r}")
     if typed != text and "Typing stopped partway" not in log:
         problems.append("part of the dictation is missing and the user wasn't told")
     detail = "; ".join(problems) or (
-        "Nothing went into the " + box + (", and typing stopped with a notice"
-                                          if typed != text else ""))
+        (f"{len(popped)} letters" if popped else "Nothing") + " went into the " + box
+        + (", and typing stopped with a notice" if typed != text else ""))
     return Outcome("fail" if problems else "pass", detail, expected=text, typed=typed,
                    heard=heard, screenshot=shot)
 
 
-@break_check("break_window_opens", "A window opening while words are typed gets none of them")
+@break_check("break_window_opens",
+             "A window opening while words are typed gets a few letters at most")
 def window_opens(run):
     return _popup_outcome(run, "popup", "new window")
 
 
 @break_check("break_password_opens",
-             "A password box opening while words are typed gets none of them")
+             "A password box opening while words are typed gets a few letters at most")
 def password_opens(run):
     return _popup_outcome(run, "popup-password", "password box")
 
@@ -166,42 +172,134 @@ def mic_unplugged(run):
     return Outcome("fail" if problems else "pass", detail, typed=typed, heard=heard_in(log))
 
 
+def _capture_device(run):
+    """(its hw: name, how many programs it takes at once) of the VM's first
+    sound card input, from arecord -l; None without one, or without arecord."""
+    listed = run.vm.ssh("arecord -l 2>/dev/null", check=False).stdout
+    found = re.search(r"card (\d+):.*?device (\d+):.*?\n\s*Subdevices: \d+/(\d+)", listed)
+    return (f"hw:{found[1]},{found[2]}", int(found[3])) if found else None
+
+
+def _mic_lines(log):
+    """What *log* says about the microphone and recording, on one line."""
+    return " / ".join(line.split(" - ")[-1] for line in log.splitlines()
+                      if re.search(r"(?i)microphone|recording|device", line))[:600]
+
+
+class _NotTaken(Exception):
+    """The other program didn't take the card: nothing was tested."""
+
+
+def _dictate_from(run, mic, take):
+    """TuxTalk set to the microphone *mic* (the service restarts, and lists
+    the card while it's free), then *take*() run, another program taking the
+    card (_NotTaken if it couldn't), then F8 held 2.5 s, and the setting put
+    back: what the log said from the restart on, and how long it took after
+    F8 to say whether it could record. The card hears none of the phrases
+    (they play into tt_mic), so nothing is typed."""
+    with run.settings_put_back("mic"):
+        mark = run.log_mark()
+        run.set_config(mic=mic)
+        if not re.search(rf"Microphone '{re.escape(mic)}': \[\d+\]", run.log_since(mark)):
+            raise _NotTaken(f"TuxTalk didn't list {mic} while it was free "
+                            f"({_mic_lines(run.log_since(mark))})")
+        run.sink_ready(fresh=True)
+        take()
+        started = time.monotonic()
+        run.vm.tap("f8", hold=2.5)
+        run.wait_log(mark, "Recording started", "Could not start recording", timeout=20)
+        took = time.monotonic() - started
+        time.sleep(4)
+        return run.log_since(mark), took
+
+
+def _record_through_pipewire(run, card):
+    """*card*, a PipeWire source, made the default and recorded by pw-record,
+    as a call or a recorder does; _NotTaken unless PipeWire then says the
+    card is recording. PipeWire's own device records the default source, so
+    TuxTalk shares only that one (microphones.shared_route)."""
+    run.vm.ssh(f"pactl set-default-source {card} && setsid -f pw-record --target {card} "
+               f"/tmp/tt-busy.wav >/tmp/tt-busy.err 2>&1 < /dev/null")
+    time.sleep(2)
+    if not re.search(rf"{re.escape(card)}\s.*RUNNING",
+                     run.vm.ssh("pactl list short sources", check=False).stdout):
+        err = run.vm.ssh("cat /tmp/tt-busy.err", check=False).stdout.strip()
+        raise _NotTaken(f"pw-record didn't keep the card recording: {err[:300]!r}")
+
+
+def _hold_with_arecord(run, hw, programs):
+    """arecord opening the card *hw* directly, once for each of the
+    *programs* it takes at once, as an audio program that takes the card
+    for itself; _NotTaken unless all of them are holding it."""
+    run.vm.ssh(" ; ".join([f"setsid -f arecord -q -D {hw} -f S16_LE -r 48000 -c 2 /dev/null "
+                           f">/dev/null 2>>/tmp/tt-held.err < /dev/null"] * programs))
+    time.sleep(1)
+    holding = run.vm.ssh("pgrep -c -x arecord", check=False).stdout.strip()
+    if holding != str(programs):
+        err = run.vm.ssh("cat /tmp/tt-held.err", check=False).stdout.strip()
+        raise _NotTaken(f"{holding or 0} of {programs} arecord held {hw}: {err[:300]!r}")
+
+
 @break_check("break_mic_busy",
-             "A microphone another program has open still records, shared")
+             "A microphone another program records through PipeWire still records, shared")
 def mic_busy(run):
-    """The sound card's own input as the default source, held open by a
-    recording, and TuxTalk set to it by its card name (hw:), as Arch's
-    PortAudio, which lists no PipeWire devices, leaves it (issue #84)."""
+    """TuxTalk set to the sound card by its hw: name, as Arch's PortAudio,
+    which lists no PipeWire devices, leaves it, then the card recorded by
+    another program through PipeWire (issue #84): TuxTalk records it through
+    PipeWire too. A card that takes two programs at once opens directly."""
+    found = _capture_device(run)
     sources = run.vm.ssh("pactl list short sources", check=False).stdout
     card = next((line.split()[1] for line in sources.splitlines()
                  if line.split()[1:2] and line.split()[1].startswith("alsa_input.")), None)
-    if card is None:
-        return Outcome("skip", "This VM has no sound card input")
-    run.vm.ssh(f"pactl set-default-source {card} && setsid -f pw-record --target {card} "
-               f"/dev/null >/dev/null 2>&1 < /dev/null")
+    if card is None or found is None:
+        return Outcome("skip", "This VM has no sound card input, or no arecord to find it")
     try:
-        with run.settings_put_back("mic"):
-            run.set_config(mic="hw:0,0")
-            run.sink_ready(fresh=True)
-            mark = run.log_mark()
-            run.vm.tap("f8", hold=2.5)
-            log = run.wait_log(mark, "Recording started", "Could not start recording",
-                               timeout=20) or ""
-            time.sleep(4)
-            log = run.log_since(mark)
+        log, _took = _dictate_from(run, found[0], lambda: _record_through_pipewire(run, card))
+    except _NotTaken as e:
+        return Outcome("error", str(e))
     finally:
-        run.vm.ssh("pkill -f '[p]w-record --target' ; pactl set-default-source tt_mic",
-                   check=False)
-    problems = []
-    if "in use by another program: recording it through PipeWire" not in log:
-        said = [line.split(" - ")[-1] for line in log.splitlines()
-                if re.search(r"(?i)microphone|mic\b|recording|device", line)]
-        problems.append(f"TuxTalk didn't record it through PipeWire ({' / '.join(said)[:600]})")
-    if "Recording started" not in log:
-        problems.append("no recording started")
+        run.vm.ssh("pkill -f '[p]w-record --target' ; rm -f /tmp/tt-busy.wav /tmp/tt-busy.err ; "
+                   "pactl set-default-source tt_mic", check=False)
+    shared = "in use by another program: recording it through PipeWire" in log
+    problems = [] if "Recording started" in log else [f"no recording started ({_mic_lines(log)})"]
+    if found[1] < 2 and not shared:
+        problems.append(f"the card takes one program, and TuxTalk didn't say it shared it "
+                        f"({_mic_lines(log)})")
+    if "Traceback" in log:
+        problems.append("an error in the log")
     problems += short_works(run, "the busy microphone")
-    detail = "; ".join(problems) or "Recorded through PipeWire, shared, and the next one worked"
-    return Outcome("fail" if problems else "pass", detail)
+    how = ("recorded through PipeWire, shared" if shared else
+           f"the card takes {found[1]} programs at once, so it opened directly")
+    return Outcome("fail" if problems else "pass", "; ".join(problems) or
+                   how[0].upper() + how[1:] + ", and the next dictation worked")
+
+
+@break_check("break_mic_held",
+             "A microphone another program holds for itself: it says so at once, then works")
+def mic_held(run):
+    """TuxTalk set to the sound card, then every input of it opened by
+    arecord, as an audio program that takes the card for itself: TuxTalk
+    can't record and must say so in seconds instead of hanging; back on its
+    usual microphone, the next dictation works."""
+    found = _capture_device(run)
+    if found is None:
+        return Outcome("skip", "This VM has no sound card input, or no arecord to hold it")
+    hw, programs = found
+    try:
+        log, took = _dictate_from(run, hw, lambda: _hold_with_arecord(run, hw, programs))
+    except _NotTaken as e:
+        return Outcome("error", str(e))
+    finally:
+        run.vm.ssh("pkill -x arecord ; rm -f /tmp/tt-held.err", check=False)
+    problems = []
+    if "Could not start recording" not in log:
+        problems.append(f"it didn't say it couldn't record ({_mic_lines(log)})")
+    elif took > 10:
+        problems.append(f"it took {took:.0f} s to say so")
+    problems += short_works(run, "the card was free again")
+    return Outcome("fail" if problems else "pass", "; ".join(problems) or
+                   f"“Could not start recording” within {took:.0f} s (F8 held 2.5 s), "
+                   "and the next dictation worked")
 
 
 def _fake_keyboard(run, *args):
@@ -274,3 +372,26 @@ def remapper(run):
     return Outcome("fail" if problems else "pass", "; ".join(problems) or
                    "F8 through the remapper dictated, and without it afterwards",
                    expected=text, typed=typed, heard=heard)
+
+
+@break_check("break_german_desktop",
+             "On a desktop in German, the windows are German and English dictation types right")
+def german_desktop(run):
+    """TuxTalk started again with the desktop's language German, as a German
+    session sets it, dictation still in English as its settings say: then
+    started again as it was."""
+    restart_tuxtalk(run, "LANG=de_DE.UTF-8", "LANGUAGE=de")
+    try:
+        mark = run.log_mark()
+        run.dbus("OpenPreferences")
+        german = run.vm.ui("find", "page tab", "Diktat", "TuxTalk-Einstellungen", timeout=30)
+        shot = run.shot("break-german")
+        run.vm.ui("click", "button", "Abbrechen", "TuxTalk-Einstellungen")
+        problems = [] if german else ["Preferences didn't open in German"]
+        problems += short_works(run, "the German desktop")
+        if "Traceback" in run.log_since(mark):
+            problems.append("an error in the log")
+    finally:
+        restart_tuxtalk(run)
+    return Outcome("fail" if problems else "pass", "; ".join(problems) or
+                   "Preferences in German, and English dictation typed right", screenshot=shot)
