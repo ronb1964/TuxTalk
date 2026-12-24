@@ -1039,6 +1039,19 @@ msgstr ""
 "    nicht."
 
 #: help/pages/problems.txt
+msgid ""
+"A window that opens while TuxTalk is typing, a password prompt or a question, gets a few\n"
+"letters of it at most: typing stops, \"Only part of the dictation was typed\" shows, and\n"
+"the whole dictation is in Recent Dictations. GNOME without the TuxTalk extension can't\n"
+"tell one window from another, nor COSMIC two windows of one app: there, typing goes on."
+msgstr ""
+"Ein Fenster, das aufgeht, während TuxTalk tippt, eine Passwortabfrage oder eine Frage,\n"
+"bekommt höchstens ein paar Buchstaben davon: Das Tippen stoppt, „Nur ein Teil des Diktats\n"
+"wurde getippt“ erscheint, und das ganze Diktat steht in Letzte Diktate. GNOME ohne die\n"
+"TuxTalk-Erweiterung kann ein Fenster nicht vom anderen unterscheiden, COSMIC nicht zwei\n"
+"Fenster derselben App: Dort wird weitergetippt."
+
+#: help/pages/problems.txt
 msgid "### Uninstalling"
 msgstr "### Deinstallieren"
 

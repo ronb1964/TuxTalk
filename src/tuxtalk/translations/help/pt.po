@@ -1026,6 +1026,18 @@ msgstr ""
 "    administrador, também conta. Um terminal pedindo uma (sudo) não avisa: ali, não dite."
 
 #: help/pages/problems.txt
+msgid ""
+"A window that opens while TuxTalk is typing, a password prompt or a question, gets a few\n"
+"letters of it at most: typing stops, \"Only part of the dictation was typed\" shows, and\n"
+"the whole dictation is in Recent Dictations. GNOME without the TuxTalk extension can't\n"
+"tell one window from another, nor COSMIC two windows of one app: there, typing goes on."
+msgstr ""
+"Uma janela que abre enquanto o TuxTalk digita, um pedido de senha ou uma pergunta, recebe\n"
+"no máximo algumas letras: a digitação para, aparece \"Só parte do ditado foi digitada\" e o\n"
+"ditado inteiro fica em Ditados recentes. O GNOME sem a extensão do TuxTalk não distingue\n"
+"uma janela da outra, nem o COSMIC duas janelas do mesmo app: ali, a digitação continua."
+
+#: help/pages/problems.txt
 msgid "### Uninstalling"
 msgstr "### Desinstalar"
 

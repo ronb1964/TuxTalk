@@ -37,6 +37,11 @@ _clipboard_keeper = None
 # Cached tool path lookups — avoids searching PATH on every text injection
 _tool_cache = {}
 
+# While a dictation is typed, the focused window is looked at before this
+# many keys go down (_FocusWatch): a few letters, about 25 ms at the default
+# key delay. A look is the tray's answer from its cache, a millisecond or two.
+WATCH_FOCUS_KEYS = 6
+
 
 def which(name):
     """Cached shutil.which() — tools don't move during a session."""
@@ -128,6 +133,8 @@ def send_keys(events, what: str = "keystroke", delay_ms: float = SHORTCUT_DELAY_
     if right_before is not None:
         claim = _last(claim, right_before)
     before_press = modifier_hotkeys.wait_while_held(focused_window.destination)
+    if this_thread.watch_focus:
+        before_press = _FocusWatch(before_press)
     try:
         sent = virtual_keyboard.send(events, delay_ms, before_press, claim)
     except virtual_keyboard.StoppedPartway as stop:
@@ -212,6 +219,42 @@ def _into_still(claim_into):
     return still
 
 
+class _FocusWatch:
+    """before_press for a dictation's keys (virtual_keyboard.send): *then*
+    first (modifier_hotkeys.wait_while_held's, or None), and before the
+    first key and every WATCH_FOCUS_KEYS after it, a look at the focused
+    window, the delivery's first kept in this_thread.typing_into:
+    GaveUp("moved") once another window is known to have the focus. A long
+    line takes a second or more to type, and a window that opens meanwhile,
+    a question or a password prompt, took the rest of it. The look runs
+    with the keyboard free."""
+
+    def __init__(self, then):
+        self.then = then
+        self.keys_left = 0          # before the next look
+
+    def __call__(self):
+        wait = self.then() if self.then is not None else None
+        if wait is not None:
+            return wait
+        if not self.keys_left:
+            return self._look
+        self.keys_left -= 1
+        return None
+
+    def _look(self):
+        started = time.monotonic()
+        now = focused_window.look(focused_window.QUICK_LOOK_S)
+        # A key takes a few milliseconds: a key a millisecond of the look
+        # keeps a slow one (a busy tray) to a fraction of the typing time.
+        self.keys_left = max(WATCH_FOCUS_KEYS, round((time.monotonic() - started) * 1000))
+        if this_thread.typing_into is None:
+            this_thread.typing_into = now
+        elif focused_window.changed(this_thread.typing_into, now):
+            logger.warning("Stopped typing: another window took the focus")
+            raise virtual_keyboard.GaveUp("moved")
+
+
 def refuse_password_field() -> None:
     """GaveUp("password_field") when the cursor is in a password field now:
     a dictation's next line, its line break or its paste key goes nowhere.
@@ -285,8 +328,10 @@ class _ThisThread(threading.local):
     before the first goes down, else None (a held send's space on its own
     may not go out with Alt or a dictation key down:
     send_countdown.give_back_space); whether it replaces a selection
-    (over_selection); and the wait after each typed key for the app it goes
-    into (key_delay_for), else None for the setting's."""
+    (over_selection); the wait after each typed key for the app it goes
+    into (key_delay_for), else None for the setting's; and whether the
+    focused window is watched while its keys go out, and the window its
+    first key went into (_FocusWatch)."""
     sends = 0
     into = None
     replacing = False
@@ -298,6 +343,8 @@ class _ThisThread(threading.local):
     last_check = None
     over_selection = False
     key_delay = None
+    watch_focus = False
+    typing_into = None
 
 
 this_thread = _ThisThread()
@@ -340,10 +387,12 @@ def only_where(check, still=None):
 
 def delivering(into, replacing: bool = False):
     """A dictation's delivery on this thread: none of its keys go into a
-    password field (refuse_password_field), and with *into*, a look, only
-    into that window (only_into); *replacing* text taken back there, only
-    where it's confirmed by its id (focused_window.confirmed)."""
-    return _on_this_thread(into=into, replacing=replacing, no_password_field=True)
+    password field (refuse_password_field), nor into another window than
+    the first went into (_FocusWatch); and with *into*, a look, only into
+    that window (only_into); *replacing* text taken back there, only where
+    it's confirmed by its id (focused_window.confirmed)."""
+    return _on_this_thread(into=into, replacing=replacing, no_password_field=True,
+                           watch_focus=True, typing_into=None)
 
 
 def until_cancelled(message):

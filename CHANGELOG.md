@@ -90,6 +90,10 @@ before 0.15.0, so older entries use that name.
 - "Go to B five A seven" types "B5 A7" with Parakeet too, which can write it
   "B5, a 7".
 
+- A window that opens while TuxTalk types a dictation, a password prompt or a
+  question, no longer gets the rest of it: typing stops within a few letters and
+  says only part was typed, and the whole dictation is in Recent Dictations.
+
 - TuxTalk's log now says when it can't open a keyboard (Steam's on a Steam Deck was
   one) and who is allowed to, and it no longer writes down which window has the focus
   or which app each dictation goes to (Discussion #80).

@@ -1192,7 +1192,7 @@ def chat(monkeypatch, keyboard):
     from tuxtalk.desktop import focused_window
     focus = list(CHAT_WINDOW)
     heard, typed, notices = [], [], []
-    monkeypatch.setattr(focused_window, "look", lambda: tuple(focus))
+    monkeypatch.setattr(focused_window, "look", lambda *_timeout: tuple(focus))
     monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: focus[0])
 
     def deliver(text, mode, one_block=False, *, where):

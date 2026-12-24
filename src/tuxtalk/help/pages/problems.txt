@@ -190,6 +190,11 @@ and so do voice commands that type nothing (a click, opening an app, a window co
   • The desktop's own prompt, when an app asks for your admin password, counts too.
     A terminal asking for one (sudo) doesn't tell it: there, don't dictate.
 
+A window that opens while TuxTalk is typing, a password prompt or a question, gets a few
+letters of it at most: typing stops, "Only part of the dictation was typed" shows, and
+the whole dictation is in Recent Dictations. GNOME without the TuxTalk extension can't
+tell one window from another, nor COSMIC two windows of one app: there, typing goes on.
+
 ### Uninstalling
 {uninstall_text}
 

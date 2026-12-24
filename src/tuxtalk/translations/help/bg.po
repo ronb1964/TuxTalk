@@ -1026,6 +1026,19 @@ msgstr ""
 "    диктувайте."
 
 #: help/pages/problems.txt
+msgid ""
+"A window that opens while TuxTalk is typing, a password prompt or a question, gets a few\n"
+"letters of it at most: typing stops, \"Only part of the dictation was typed\" shows, and\n"
+"the whole dictation is in Recent Dictations. GNOME without the TuxTalk extension can't\n"
+"tell one window from another, nor COSMIC two windows of one app: there, typing goes on."
+msgstr ""
+"Прозорец, който се отвори, докато TuxTalk пише, искане на парола или въпрос, получава\n"
+"най-много няколко букви: писането спира, показва се „Въведена е само част от диктовката“,\n"
+"а цялата диктовка е в Скорошни диктовки. GNOME без разширението на TuxTalk не различава\n"
+"един прозорец от друг, нито COSMIC два прозореца на едно приложение: там писането\n"
+"продължава."
+
+#: help/pages/problems.txt
 msgid "### Uninstalling"
 msgstr "### Деинсталиране"
 

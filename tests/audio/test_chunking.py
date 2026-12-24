@@ -669,7 +669,7 @@ def corrected_in_another_document(ai_on, monkeypatch):
     texts, typed, erased, ai = ai_on
     texts.extend(["meet at three.", "no wait, four.", "meet at three. No wait, four."])
     focus = [FIRST_DOC]
-    monkeypatch.setattr(focused_window, "look", lambda: focus[0])
+    monkeypatch.setattr(focused_window, "look", lambda *_timeout: focus[0])
     type_chunk(frames_of(speech(1.0)), "middle")
     trimmed = []
     monkeypatch.setattr(last_dictation, "trim_shown", lambda *a: trimmed.append(a))
@@ -796,7 +796,7 @@ def test_a_bare_cue_said_last_stays_in_its_window(ai_on, monkeypatch):
     window, and the key let go: "No wait. " was typed into that window."""
     texts, typed, erased, _ = ai_on
     focus = {"now": "kwrite"}
-    monkeypatch.setattr(focused_window, "look", lambda: (focus["now"], None))
+    monkeypatch.setattr(focused_window, "look", lambda *_timeout: (focus["now"], None))
     typing = delivery.inject_text
 
     def inject(text, mode, one_block=False, into=None, message=None, **_):
@@ -837,7 +837,7 @@ def test_correction_never_reaches_into_another_window(ai_on, monkeypatch):
     texts.extend(["meet at three.", "no wait, four.", "meet at three. No wait, four."])
     type_chunk(frames_of(speech(1.0)), "middle")
     rs.state.last_inserted_window = "kwrite"
-    monkeypatch.setattr(focused_window, "look", lambda: ("konsole", None))
+    monkeypatch.setattr(focused_window, "look", lambda *_timeout: ("konsole", None))
     type_chunk(frames_of(speech(1.0)), "middle")
     assert erased == []
     assert typed[-1] == "No wait, four"
@@ -1099,7 +1099,7 @@ def test_a_held_mark_stays_in_the_window_its_phrase_went_to(pipeline, monkeypatc
     texts, typed, _ = pipeline
     focus = {"now": "brave-browser"}
     monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: focus["now"])
-    monkeypatch.setattr(focused_window, "look", lambda: (focus["now"], None))
+    monkeypatch.setattr(focused_window, "look", lambda *_timeout: (focus["now"], None))
     texts.extend(["what's next?", "what's next?"])
     type_chunk(frames_of(speech(1.0)), "middle", auto_period=True)
     rs.state.current.message.held_mark["where"] = ("brave-browser", None)
