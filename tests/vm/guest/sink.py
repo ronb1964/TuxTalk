@@ -31,8 +31,10 @@ once POPUP_AT characters are in it, opens a small dialog of its own with one
 text box (a password box for "popup-password"), as an app's question or
 password prompt comes up while words are typed. What lands in that box goes to
 OUTPUT_FILE.popup, and OUTPUT_FILE.popup-focus is written once it has the focus.
+With "-other-app" after either, the dialog has an app id of its own, as
+another program's prompt would.
 
-Usage: sink.py OUTPUT_FILE [TITLE] [password|long|ask|buttons|named|popup|popup-password]
+Usage: sink.py OUTPUT_FILE [TITLE] [password|long|ask|buttons|named|popup[-password][-other-app]]
 """
 import os
 import signal
@@ -54,6 +56,7 @@ FILLER = "".join(f"line {n}\n" for n in range(1, 401))
 LETTERS = "ABCDEFGHI"
 NAMES = ("Apple", "Banana", "Cherry", "Cherry")
 POPUP_AT = 12
+POPUP_MODES = ("popup", "popup-password", "popup-other-app", "popup-password-other-app")
 BUTTON_NAMES = {1: "", 2: "middle ", 3: "right "}
 
 
@@ -107,10 +110,21 @@ def named_view(presses, save):
     return box
 
 
-def pop_up_when_typed_into(window, buffer, out_path, password):
+def _take_focus(dialog):
+    """On X11, *dialog* raised with the X server's time now: Cinnamon's
+    focus stealing prevention left the typed-into window focused for a
+    dialog shown untimed, and nothing was tested there."""
+    if type(dialog.get_window()).__name__ != "X11Window":
+        return
+    gi.require_version("GdkX11", "3.0")
+    from gi.repository import GdkX11     # X11's own, loaded on X11 only
+    dialog.present_with_time(GdkX11.x11_get_server_time(dialog.get_window()))
+
+
+def pop_up_when_typed_into(window, buffer, out_path, password, other_app):
     """Once *buffer* holds POPUP_AT characters, a dialog over *window* with
     one text box, saved to OUT_PATH.popup; OUT_PATH.popup-focus once the box
-    has the focus."""
+    has the focus. *other_app*: the dialog under an app id of its own."""
     def save(entry):
         with open(out_path + ".popup", "w", encoding="utf-8") as f:
             f.write(entry.get_text())
@@ -123,12 +137,16 @@ def pop_up_when_typed_into(window, buffer, out_path, password):
         if buffer.get_char_count() < POPUP_AT or getattr(buffer, "popped", False):
             return
         buffer.popped = True
+        if other_app:
+            # Taken when the dialog's window is made: Wayland's app id.
+            GLib.set_prgname(GLib.get_prgname() + "-dialog")
         dialog = Gtk.Dialog(title="TT Popup", transient_for=window, modal=True)
         entry = Gtk.Entry(visibility=not password)
         entry.connect("changed", save)
         entry.connect("focus-in-event", focused)
         dialog.get_content_area().add(entry)
         dialog.show_all()
+        _take_focus(dialog)
         entry.grab_focus()
         save(entry)
     buffer.connect("changed", check)
@@ -177,8 +195,9 @@ def main():
         scroller.add(view)
         window.add(scroller)
         changes = view.get_buffer()
-        if mode in ("popup", "popup-password"):
-            pop_up_when_typed_into(window, changes, out_path, mode == "popup-password")
+        if mode in POPUP_MODES:
+            pop_up_when_typed_into(window, changes, out_path, "password" in mode,
+                                   mode.endswith("-other-app"))
         if mode == "long":
             changes.set_text(FILLER)
             scroller.get_vadjustment().connect("value-changed", save_scroll)

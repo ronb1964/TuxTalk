@@ -76,10 +76,16 @@ def break_check(check_id, name):
 
 def _popup_outcome(run, mode, box):
     """A dictation into a test window that opens a dialog (a password box
-    for *mode* "popup-password") once its first words are in."""
+    for *mode* "popup-password") once its first words are in. COSMIC names a
+    window by its app alone, so there a dialog of the same app is the same
+    window to TuxTalk, as Help says: the dialog comes from another app."""
+    if why := run.window_blind():
+        return Outcome("skip", why)
+    other_app = "cosmic" in run.vm.spec.tags
     run.vm.ssh(f"rm -f ~/{REMOTE}/popsink.txt.popup*")
     with logged(run, injection_mode="type"):   # typed: a paste can't be interrupted
-        run.sink_ready("popsink", "TT Popup Sink", fresh=True, mode=mode)
+        run.sink_ready("popsink", "TT Popup Sink", fresh=True,
+                       mode=mode + ("-other-app" if other_app else ""))
         typed, heard, log = run.say(LONG, sink="popsink")
         popped = run.vm.read(f"~/{REMOTE}/popsink.txt.popup")
         opened = not run.vm.ssh(f"test -e ~/{REMOTE}/popsink.txt.popup-focus",
@@ -97,6 +103,7 @@ def _popup_outcome(run, mode, box):
         problems.append("part of the dictation is missing and the user wasn't told")
     detail = "; ".join(problems) or (
         (f"{len(popped)} letters" if popped else "Nothing") + " went into the " + box
+        + (" of another app" if other_app else "")
         + (", and typing stopped with a notice" if typed != text else ""))
     return Outcome("fail" if problems else "pass", detail, expected=text, typed=typed,
                    heard=heard, screenshot=shot)
@@ -191,18 +198,22 @@ class _NotTaken(Exception):
 
 
 def _dictate_from(run, mic, take):
-    """TuxTalk set to the microphone *mic* (the service restarts, and lists
-    the card while it's free), then *take*() run, another program taking the
+    """TuxTalk set to the microphone *mic*, "" for System Default (the
+    service restarts, and lists the card while it's free), then *take*() run, another program taking the
     card (_NotTaken if it couldn't), then F8 held 2.5 s, and the setting put
     back: what the log said from the restart on, and how long it took after
     F8 to say whether it could record. The card hears none of the phrases
     (they play into tt_mic), so nothing is typed."""
     with run.settings_put_back("mic"):
         mark = run.log_mark()
-        run.set_config(mic=mic)
-        if not re.search(rf"Microphone '{re.escape(mic)}': \[\d+\]", run.log_since(mark)):
-            raise _NotTaken(f"TuxTalk didn't list {mic} while it was free "
-                            f"({_mic_lines(run.log_since(mark))})")
+        if not mic:
+            run.set_config(mic="")
+            restart_tuxtalk(run)        # set already, it wouldn't restart
+        else:
+            run.set_config(mic=mic)
+            if not re.search(rf"Microphone '{re.escape(mic)}': \[\d+\]", run.log_since(mark)):
+                raise _NotTaken(f"TuxTalk didn't list {mic} while it was free "
+                                f"({_mic_lines(run.log_since(mark))})")
         run.sink_ready(fresh=True)
         take()
         started = time.monotonic()
@@ -240,6 +251,47 @@ def _hold_with_arecord(run, hw, programs):
         raise _NotTaken(f"{holding or 0} of {programs} arecord held {hw}: {err[:300]!r}")
 
 
+def _card_source(run):
+    """PipeWire's source for the VM's sound card input, or None."""
+    sources = run.vm.ssh("pactl list short sources", check=False).stdout
+    return next((line.split()[1] for line in sources.splitlines()
+                 if line.split()[1:2] and line.split()[1].startswith("alsa_input.")), None)
+
+
+def _busy_outcome(run, mic, direct):
+    """A dictation from *mic* ("" for System Default) while another program
+    records the sound card through PipeWire, the card made the desktop's
+    default: it must record, and say it shares the card, unless
+    *direct*(log, (hw name, programs it takes)) names why it needn't."""
+    found, card = _capture_device(run), _card_source(run)
+    if card is None or found is None:
+        return Outcome("skip", "This VM has no sound card input, or no arecord to find it")
+    try:
+        log, _took = _dictate_from(run, mic, lambda: _record_through_pipewire(run, card))
+    except _NotTaken as e:
+        return Outcome("error", str(e))
+    finally:
+        run.vm.ssh("pkill -f '[p]w-record --target' ; rm -f /tmp/tt-busy.wav /tmp/tt-busy.err ; "
+                   "pactl set-default-source tt_mic", check=False)
+    shared = "in use by another program: recording it through PipeWire" in log
+    problems = [] if "Recording started" in log else [f"no recording started ({_mic_lines(log)})"]
+    how = "recorded through PipeWire, shared" if shared else direct(log, found)
+    if how is None:
+        problems.append(f"TuxTalk opened the card itself and didn't say it shared it "
+                        f"({_mic_lines(log)})")
+    if "Traceback" in log:
+        problems.append("an error in the log")
+    problems += short_works(run, "the busy microphone")
+    return Outcome("fail" if problems else "pass", "; ".join(problems) or
+                   how[0].upper() + how[1:] + ", and the next dictation worked")
+
+
+def _takes_two(_log, found):
+    """Why a card that takes two programs at once needn't be shared."""
+    return (f"the card takes {found[1]} programs at once, so it opened directly"
+            if found[1] > 1 else None)
+
+
 @break_check("break_mic_busy",
              "A microphone another program records through PipeWire still records, shared")
 def mic_busy(run):
@@ -248,30 +300,25 @@ def mic_busy(run):
     another program through PipeWire (issue #84): TuxTalk records it through
     PipeWire too. A card that takes two programs at once opens directly."""
     found = _capture_device(run)
-    sources = run.vm.ssh("pactl list short sources", check=False).stdout
-    card = next((line.split()[1] for line in sources.splitlines()
-                 if line.split()[1:2] and line.split()[1].startswith("alsa_input.")), None)
-    if card is None or found is None:
-        return Outcome("skip", "This VM has no sound card input, or no arecord to find it")
-    try:
-        log, _took = _dictate_from(run, found[0], lambda: _record_through_pipewire(run, card))
-    except _NotTaken as e:
-        return Outcome("error", str(e))
-    finally:
-        run.vm.ssh("pkill -f '[p]w-record --target' ; rm -f /tmp/tt-busy.wav /tmp/tt-busy.err ; "
-                   "pactl set-default-source tt_mic", check=False)
-    shared = "in use by another program: recording it through PipeWire" in log
-    problems = [] if "Recording started" in log else [f"no recording started ({_mic_lines(log)})"]
-    if found[1] < 2 and not shared:
-        problems.append(f"the card takes one program, and TuxTalk didn't say it shared it "
-                        f"({_mic_lines(log)})")
-    if "Traceback" in log:
-        problems.append("an error in the log")
-    problems += short_works(run, "the busy microphone")
-    how = ("recorded through PipeWire, shared" if shared else
-           f"the card takes {found[1]} programs at once, so it opened directly")
-    return Outcome("fail" if problems else "pass", "; ".join(problems) or
-                   how[0].upper() + how[1:] + ", and the next dictation worked")
+    return _busy_outcome(run, found[0] if found else "", _takes_two)
+
+
+@break_check("break_mic_busy_default",
+             "On System Default, a microphone another program records through PipeWire "
+             "still records")
+def mic_busy_default(run):
+    """Issue #84 as sxe had it: System Default, the sound card made the
+    desktop's default after TuxTalk started, and recorded by another program
+    through PipeWire. Where PortAudio names the card only by its hw: name
+    (Arch), TuxTalk follows the default onto the card itself, finds it busy
+    and records through PipeWire; where PortAudio lists PipeWire's devices,
+    System Default picks the default's, which shares it from the start."""
+    def direct(log, found):
+        picked = re.findall(r"Auto-detected mic: \[\d+\] (.*?) \((?:via|the default)", log)
+        if picked and "(hw:" not in picked[-1]:
+            return f"System Default picked “{picked[-1]}”, PipeWire's own, which shares it"
+        return _takes_two(log, found)
+    return _busy_outcome(run, "", direct)
 
 
 @break_check("break_mic_held",
