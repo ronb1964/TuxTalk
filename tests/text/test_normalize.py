@@ -915,6 +915,8 @@ def test_a_dictated_mark_is_still_typed(said, typed):
     ("press F twelve", "Press F12."),
     ("tap f one", "Tap F1."),                      # Whisper writes "f"
     ("go to B five A seven", "Go to B5 A7."),      # A beside another pair
+    ("go to B5, a 7, a 5-minute walk", "Go to B5 A7, a 5-minute walk."),  # Parakeet's way
+    ("go to B5, a seven", "Go to B5 A7."),
     ("A seven B five", "A7 B5."),
     ("vitamin B twelve", "Vitamin B12."),
     ("I sat in row E nine", "I sat in row E9."),

@@ -26,10 +26,11 @@ _RE_TIME_FORMAT = re.compile(
 # number stays a digit whatever "Write numbers as digits" does with eight on
 # its own. Parakeet writes "F8" one time and "F eight" the next. "A" and "I"
 # are words too ("A five minute walk"), so they are joined only beside
-# another pair ("B five A seven"). A lowercase "f" counts because Whisper
-# writes "f eight". A number counting the word after it is a quantity, not
-# part of a name: "plan B two weeks later", "team B one hundred dollars" and
-# "plan B two more days" stay as said.
+# another pair ("B five A seven"); after one, Parakeet may write the A as the
+# word, after a comma of its own ("B5, a 7"). A lowercase "f" counts because
+# Whisper writes "f eight". A number counting the word after it is a
+# quantity, not part of a name: "plan B two weeks later", "team B one hundred
+# dollars" and "plan B two more days" stay as said.
 _LETTER_NUMBERS = {"zero": "0", "one": "1", "two": "2", "three": "3", "four": "4",
                    "five": "5", "six": "6", "seven": "7", "eight": "8", "nine": "9",
                    "ten": "10", "eleven": "11", "twelve": "12"}
@@ -39,7 +40,7 @@ _COUNTED = (r"(?i:seconds?|minutes?|hours?|days?|nights?|weeks?|months?|years?|t
 _NUM = (r"((?i:" + "|".join(_LETTER_NUMBERS) + r")|\d{1,2})\b"
         r"(?!\s+" + _COUNTED + r"\b)")
 _RE_LETTER_NUMBER = re.compile(r"(?<![\w'\u2019.-])([B-HJ-Zf])[ -]" + _NUM)
-_RE_A_I_AFTER_PAIR = re.compile(r"(\b[B-HJ-Z]\d{1,2})(\s+)([AI])[ -]" + _NUM)
+_RE_A_I_AFTER_PAIR = re.compile(r"(\b[B-HJ-Z]\d{1,2}),?(\s+)([AIa])[ -]" + _NUM)
 _RE_A_I_BEFORE_PAIR = re.compile(r"(?<![\w'\u2019.-])([AI])[ -]" + _NUM + r"(?=\s+[B-HJ-Z]\d)")
 
 
