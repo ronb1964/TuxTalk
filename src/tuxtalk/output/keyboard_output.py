@@ -42,6 +42,13 @@ _tool_cache = {}
 # window that opens gets three letters or so (six let four in on the KDE
 # VM). A look is the tray's answer from its cache, a millisecond or two.
 WATCH_FOCUS_KEYS = 4
+# GNOME Shell can pass a key's press to a window that just took the focus
+# after the key's release (seen in the VMs, through its input method), and
+# that app repeats the key until another one comes: once typing stopped for
+# the window, it filled with one letter. End, pressed and let go after the
+# late press is in, ends the repeat and moves nothing at the end of the
+# letters that went in there (_end_stray_repeat).
+STRAY_REPEAT_END_S = 0.3
 
 
 def which(name):
@@ -253,7 +260,20 @@ class _FocusWatch:
             this_thread.typing_into = now
         elif focused_window.changed(this_thread.typing_into, now):
             logger.warning("Stopped typing: another window took the focus")
+            if desktop_detect.is_gnome() and is_wayland_session():
+                threading.Timer(STRAY_REPEAT_END_S, _end_stray_repeat,
+                                (this_thread.typing_into,)).start()
             raise virtual_keyboard.GaveUp("moved")
+
+
+def _end_stray_repeat(typing_into):
+    """End pressed and let go in the window that took the focus from the
+    dictation typed into *typing_into* (STRAY_REPEAT_END_S), unless the
+    focus went back there meanwhile, or the window is TuxTalk's own (End
+    would turn Preferences to its last tab)."""
+    now = focused_window.look(focused_window.QUICK_LOOK_S)
+    if focused_window.changed(typing_into, now) and not focused_window.is_own(now):
+        virtual_keyboard.send([(ecodes.KEY_END, 1), (ecodes.KEY_END, 0)])
 
 
 def refuse_password_field() -> None:

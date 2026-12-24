@@ -7,11 +7,13 @@ window is looked at every few keys (keyboard_output._FocusWatch), and
 typing stops once another window has the focus; the whole dictation is in
 Recent Dictations.
 """
+import threading
 import time
 
 import pytest
+from evdev import ecodes
 
-from tuxtalk.desktop import focused_window
+from tuxtalk.desktop import detect as desktop_detect, focused_window
 from tuxtalk.output import backends as output_backends
 from tuxtalk.output import keyboard_output
 from tuxtalk.service import delivery
@@ -114,3 +116,45 @@ def test_a_slow_look_is_asked_less_often(desktop, keyboard, monkeypatch):
     monkeypatch.setattr(keyboard_output, "time", Clock())
     assert delivery.inject_text(LINE, "type") == "ok"
     assert desktop["looks"] < fast / 2
+
+
+END_PRESSED = [(ecodes.KEY_END, 1), (ecodes.KEY_END, 0)]
+
+
+def _stopped_on(monkeypatch, desktop, keyboard, gnome, focus_after=POPUP):
+    """The key events after a dictation that a window opened into stopped,
+    and the timer that may press End has run; *focus_after* has the focus
+    by then."""
+    monkeypatch.setattr(desktop_detect, "is_gnome", lambda: gnome)
+    monkeypatch.setattr(keyboard_output, "STRAY_REPEAT_END_S", 0.2)
+    desktop["focus"] = lambda keys: EDITOR if keys < 12 else POPUP
+    assert delivery.inject_text(LINE, "type") == "partial"
+    typed_events = len(keyboard.events)
+    desktop["focus"] = lambda keys: focus_after
+    for timer in [t for t in threading.enumerate() if isinstance(t, threading.Timer)]:
+        timer.join(2)
+    return keyboard.events[typed_events:]
+
+
+def test_on_gnome_the_window_that_took_the_focus_gets_end_to_stop_a_lost_repeat(
+        desktop, keyboard, monkeypatch):
+    """GNOME Shell gave a key's press to the new window after its release:
+    the window repeated the letter for good, as typing had stopped."""
+    assert _stopped_on(monkeypatch, desktop, keyboard, gnome=True) == END_PRESSED
+
+
+def test_no_end_where_the_focus_went_back(desktop, keyboard, monkeypatch):
+    """The window that opened closed again: End would move the cursor in
+    the user's own text."""
+    assert _stopped_on(monkeypatch, desktop, keyboard, gnome=True, focus_after=EDITOR) == []
+
+
+def test_no_end_into_tuxtalks_own_window(desktop, keyboard, monkeypatch):
+    """Preferences opened from its hotkey mid-line: End would turn it to its
+    last tab."""
+    own = (None, ("own", ("tray", "{14}")))
+    assert _stopped_on(monkeypatch, desktop, keyboard, gnome=True, focus_after=own) == []
+
+
+def test_no_end_off_gnome(desktop, keyboard, monkeypatch):
+    assert _stopped_on(monkeypatch, desktop, keyboard, gnome=False) == []
