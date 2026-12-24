@@ -49,7 +49,12 @@ are close.
 **Slow down, and let users try it first.** Leave at least two weeks between
 releases, except for an urgent fix. About a week before a release, offer a
 test build to the users who have said they'll test, once Ron OKs the post.
-What they find is fixed before the release.
+What they find is fixed before the release. The test build carries a test
+version, `X.Y.0b1` in both `pyproject.toml` and `src/tuxtalk/__init__.py` for
+that build only (never committed), so the updater offers its testers the
+release itself. It's the AppImage alone: apt and dnf would sort a .deb or
+.rpm of 0.30.0b1 after 0.30.0. It goes up as a GitHub **pre-release** tagged
+`vX.Y.0b1`, so it never becomes "latest" and About finds its notes.
 
 ## Step 1: Code Changes
 - Make and test code changes in `/home/ron/Projects/TuxTalk/src/`

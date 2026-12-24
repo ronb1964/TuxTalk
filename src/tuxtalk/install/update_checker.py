@@ -67,21 +67,15 @@ def get_extension_version() -> Optional[int]:
 
 def compare_versions(current: str, latest: str) -> bool:
     """Whether the version *latest* ("v0.5.0") is newer than *current*
-    ("0.4.0")."""
-    def parse_version(v: str) -> Tuple[int, ...]:
-        """Parse version string to tuple of integers."""
-        # Remove 'v' prefix if present
-        v = v.lstrip("v")
-        # Split on dots and convert to integers
-        parts = []
-        for part in v.split("."):
-            # Handle parts like "0-beta" by taking just the number
-            num_match = re.match(r"(\d+)", part)
-            if num_match:
-                parts.append(int(num_match.group(1)))
-            else:
-                parts.append(0)
-        return tuple(parts)
+    ("0.4.0"). A test build's version, its numbers with anything after them
+    ("0.30.0b1"), comes before the release of the same numbers: the updater
+    offers its testers the real one."""
+    def parse_version(v: str) -> Tuple[Tuple[int, ...], bool]:
+        """(the numbers, whether nothing follows them) of *v*."""
+        found = re.match(r"(\d+(?:\.\d+)*)(.*)", v.lstrip("v"))
+        if found is None:
+            return (0,), True
+        return tuple(int(n) for n in found[1].split(".")), not found[2]
 
     return parse_version(latest) > parse_version(current)
 
