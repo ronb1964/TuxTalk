@@ -91,8 +91,9 @@ before 0.15.0, so older entries use that name.
   "B5, a 7".
 
 - A window that opens while TuxTalk types a dictation, a password prompt or a
-  question, no longer gets the rest of it: typing stops within a few letters and
-  says only part was typed, and the whole dictation is in Recent Dictations.
+  question, no longer gets the rest of it: typing stops within a few letters (a
+  couple of words on COSMIC) and says only part was typed, and the whole
+  dictation is in Recent Dictations.
 
 - A download that fails because the internet went away (Parakeet's update, a
   graphics card engine, a model) says "No internet connection" or "The connection

@@ -25,8 +25,11 @@ F8 = 66                     # its evdev key code, for the fake keyboard
 FIFO = f"/tmp/tt-{REMOTE}-keys"
 # What a window opening mid-line may get before TuxTalk notices: it looks
 # every few keys (keyboard_output.WATCH_FOCUS_KEYS), and the desktop tells
-# of the new window a moment late.
-POPUP_LETTERS = 8
+# of the new window a moment late: 2 to 7 letters on most desktops, about
+# 10 on GNOME and Cinnamon, about 22 on COSMIC, as Help says. A letter that
+# kept repeating there is hundreds.
+POPUP_LETTERS = {"gnome": 12, "cinnamon": 12, "cosmic": 25}
+POPUP_LETTERS_ELSEWHERE = 8
 
 
 def written(log):
@@ -97,7 +100,9 @@ def _popup_outcome(run, mode, box):
         return Outcome("error", "the dialog never took the focus: nothing was tested",
                        typed=typed, heard=heard, screenshot=shot)
     problems = []
-    if len(popped) > POPUP_LETTERS:
+    allowed = max((POPUP_LETTERS.get(tag, POPUP_LETTERS_ELSEWHERE) for tag in run.vm.spec.tags),
+                  default=POPUP_LETTERS_ELSEWHERE)
+    if len(popped) > allowed:
         problems.append(f"{len(popped)} characters went into the {box}: {popped!r}")
     if typed != text and "Typing stopped partway" not in log:
         problems.append("part of the dictation is missing and the user wasn't told")
