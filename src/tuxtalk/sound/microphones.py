@@ -199,14 +199,25 @@ def shared_route(device_idx) -> int | None:
     has itself PipeWire can't open either, and a stream from its device sends
     nothing and hangs when stopped."""
     devices = _sound_devices()
-    names = _listed_names(default_source())
-    if devices is None or device_idx is None or not names:
-        return None
-    if _default_source_device(devices, names) != device_idx:
+    if devices is None or device_idx is None \
+            or not _is_default_source(devices, device_idx, default_source()):
         return None
     if not _pipewire_has(devices[device_idx].get("name", "")):
         return None
     return _sound_server_device(devices)
+
+
+def _is_default_source(devices, idx, source) -> bool:
+    """Whether input *idx* records the default source *source* (a
+    default_source() answer): by its sound card where wpctl names one, as a
+    PortAudio that lists PipeWire's devices too (the AppImage's) matches the
+    default's names to PipeWire's device for the card first; else by name."""
+    card = next((value for key, value in source or () if key == "api.alsa.pcm.card"), None)
+    found = _CARD_DEVICE.search(devices[idx].get("name", ""))
+    if card is not None and found is not None:
+        return found[1] == card
+    names = _listed_names(source)
+    return bool(names) and _default_source_device(devices, names) == idx
 
 
 def _pipewire_has(device_name: str) -> bool:

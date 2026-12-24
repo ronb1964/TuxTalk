@@ -75,6 +75,33 @@ def test_not_for_a_microphone_that_isnt_the_desktops_default(arch):
     assert microphones.shared_route(BUILT_IN) is None
 
 
+@pytest.fixture
+def appimage(arch, monkeypatch):
+    """The AppImage's PortAudio, which lists PipeWire's device for each
+    source too, under its description, and wpctl naming the webcam's card."""
+    listed = DEVICES + [{"name": "HD Webcam C615 Mono", "max_input_channels": 1}]
+    monkeypatch.setitem(sys.modules, "sounddevice",
+                        types.SimpleNamespace(query_devices=lambda: listed))
+    monkeypatch.setattr(mic_volume.subprocess, "run", lambda cmd, **kw: types.SimpleNamespace(
+        returncode=0, stdout=' * node.description = "HD Webcam C615 Mono"\n'
+                             ' * node.nick = "HD Webcam C615"\n'
+                             '   api.alsa.pcm.card = "2"\n'))
+    return arch
+
+
+def test_the_sound_card_picked_is_shared_where_portaudio_lists_pipewires_devices(appimage):
+    """The KDE VM's break it check: the card's hw: entry, picked in the
+    AppImage, failed with "Device unavailable", PipeWire's own entry for it
+    having matched the default's name first."""
+    appimage.hold()
+    assert microphones.shared_route(WEBCAM) == PIPEWIRE
+
+
+def test_another_card_than_the_defaults_isnt_shared_there_either(appimage):
+    appimage.hold("card0/pcm0c")
+    assert microphones.shared_route(BUILT_IN) is None
+
+
 def test_not_for_a_free_microphone(arch):
     arch.holder = None
     arch.hold()
