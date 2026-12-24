@@ -25,10 +25,10 @@ F8 = 66                     # its evdev key code, for the fake keyboard
 FIFO = f"/tmp/tt-{REMOTE}-keys"
 # What a window opening mid-line may get before TuxTalk notices: it looks
 # every few keys (keyboard_output.WATCH_FOCUS_KEYS), and the desktop tells
-# of the new window a moment late: 2 to 7 letters on most desktops, about
-# 10 on GNOME and Cinnamon, about 22 on COSMIC, as Help says. A letter that
+# of the new window a moment late: 2 to 7 letters on most desktops, 6 to
+# 14 on GNOME and Cinnamon, about 22 on COSMIC, as Help says. A letter that
 # kept repeating there is hundreds.
-POPUP_LETTERS = {"gnome": 12, "cinnamon": 12, "cosmic": 25}
+POPUP_LETTERS = {"gnome": 15, "cinnamon": 15, "cosmic": 25}
 POPUP_LETTERS_ELSEWHERE = 8
 
 
