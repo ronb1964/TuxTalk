@@ -204,6 +204,8 @@ html:not(.js) .steps { position: static; width: auto; max-width: 44rem; margin-i
 .band p { color: var(--ink-2); max-width: 62ch; }
 .head { display: grid; gap: 12px; max-width: 54rem; } .head p { font-size: var(--s1); line-height: 1.45; }
 .after { margin-top: 36px; }
+.btn-page { flex-direction: column; align-items: flex-start; gap: 8px; padding: 18px 28px 19px; font-size: clamp(1.25rem, 5.2vw, 1.5rem); } .btn-page small { font: 500 1.05rem/1.25 var(--f-body); letter-spacing: 0; }
+@media (max-width: 600px) { .btn-page { display: flex; padding-inline: 20px; } }
 .watch, .ron { background: #0c1b24; color: var(--wall-ink); }
 .watch p, .watch figcaption { color: var(--wall-2); } .watch a { color: var(--wall-ink); }
 .watch figure { margin-top: 30px; max-width: max(20rem, min(100%, calc((100vh - 250px) * 16 / 9))); } .watch video { width: 100%; border-radius: var(--radius); background: #000; }
