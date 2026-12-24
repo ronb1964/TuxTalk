@@ -71,7 +71,7 @@ def test_reading_a_size_doesnt_load_gtk():
 def test_the_website_gives_the_cuda_size_the_app_shows():
     """The website said "1.4 GB" while Preferences said 585 MB."""
     import pathlib
-    site = (pathlib.Path(__file__).resolve().parent.parent / "docs/index.html").read_text()
+    site = (pathlib.Path(__file__).resolve().parent.parent / "docs/features.html").read_text()
     assert f"CUDA, a {cuda_download.DOWNLOAD_SIZE_TEXT} download" in site
 
 

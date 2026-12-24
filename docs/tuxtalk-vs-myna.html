@@ -12,45 +12,36 @@
 <meta property="og:url" content="https://tuxtalk.app/tuxtalk-vs-myna.html">
 <meta property="og:image" content="https://tuxtalk.app/img/share.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#3aa8ff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0f2c49" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="img/icon-64.png" type="image/png" sizes="64x64">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <script>
-  try { var t = localStorage.getItem("tuxtalk-theme"); if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); } catch (e) {}
+  /* Day or night: a saved choice, or what the computer is set to. */
+  (function (d) { var t; try { t = localStorage.getItem("tuxtalk-theme"); } catch (e) {}
+    if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; if (!d.getAttribute("data-theme")) d.setAttribute("data-theme", t); d.classList.add("js"); })(document.documentElement);
 </script>
 </head>
 <body>
+<div id="top"></div>
 <a class="skip" href="#main">Skip to the content</a>
-
-<header class="top">
-  <div class="wrap">
-    <a class="brand" href="index.html" aria-label="TuxTalk home">
-      <img src="img/icon-64.png" alt="" width="32" height="32">
-      TuxTalk
-    </a>
-    <nav aria-label="Main">
-      <a class="nav-hide" href="index.html#features">Features</a>
-      <a class="nav-hide" href="index.html#videos">Videos</a>
-      <a class="nav-hide" href="linux-dictation-apps.html">Compare</a>
-      <a class="nav-hide" href="about.html">About</a>
-      <a class="nav-hide" href="privacy.html">Privacy</a>
-      <a class="nav-hide" href="https://github.com/ronb1964/TuxTalk" target="_blank" rel="noopener">GitHub</a>
-      <a class="nav-dl" href="index.html#download">Download</a>
-      <button class="theme-btn" type="button" id="theme-btn" aria-label="Switch between light and dark">
+<header class="top"><div class="wrap">
+  <a class="brand" href="index.html" aria-label="TuxTalk home"><img src="img/icon-64.png" alt="" width="34" height="34">TuxTalk</a>
+  <nav aria-label="Main">
+    <div class="links-top" id="menu"><a href="features.html">Features</a><a href="index.html#videos">Videos</a><a href="linux-dictation-apps.html">Compare</a><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="https://github.com/ronb1964/TuxTalk" target="_blank" rel="noopener">GitHub</a></div>
+    <a class="nav-dl" href="index.html#download">Download</a>
+    <button class="theme-btn" type="button" id="theme-btn" aria-label="Switch between light and dark">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
       </button>
-    </nav>
-  </div>
-</header>
-
+    <button class="menu-btn" type="button" id="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </nav>
+</div></header>
 <main id="main">
-  <div class="page-head">
-    <div class="wrap">
+<div class="page-head">
+    <div class="wrap"><div>
       <h1>TuxTalk or Myna?</h1>
       <p>Canonical's new dictation app for Ubuntu and mine, side by side, with what each one does better.</p>
-    </div>
+    </div><img class="shot3" src="img/day/rec.webp" width="1600" height="992" alt=""></div>
   </div>
 
   <div class="doc-page">
@@ -116,27 +107,12 @@
     </div>
   </div>
 </main>
-
-<footer>
-  <div class="wrap">
-    <div class="made">
-      <a class="brand" href="index.html"><img src="img/icon-64.png" alt="" width="32" height="32">TuxTalk</a>
-      <p>Made by Ron Brand. Free and open source under the MIT license.</p>
-    </div>
-    <ul class="links">
-      <li><a href="index.html#download">Download</a></li>
-      <li><a href="linux-dictation-apps.html">Compared with others</a></li>
-      <li><a href="about.html">About</a></li>
-      <li><a href="privacy.html">Privacy</a></li>
-      <li><a href="https://github.com/ronb1964/TuxTalk/discussions" target="_blank" rel="noopener">Discussions</a></li>
-      <li><a href="https://github.com/ronb1964/TuxTalk/issues" target="_blank" rel="noopener">Report a bug</a></li>
-      <li><a href="https://github.com/ronb1964/TuxTalk/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a></li>
-      <li><a href="https://aur.archlinux.org/packages/tuxtalk-appimage" target="_blank" rel="noopener">AUR</a></li>
-      <li><a href="https://github.com/ronb1964/TuxTalk" target="_blank" rel="noopener">GitHub</a></li>
-    </ul>
-  </div>
-</footer>
-
+<footer><div class="wrap"><div class="made">
+  <a class="brand" href="index.html"><img src="img/icon-64.png" alt="" width="34" height="34">TuxTalk</a>
+  <p>Made by Ron Brand. Free and open source under the MIT license.</p>
+  <p>Found a bug or got an idea? Tell me in Discussions or open an issue on GitHub.</p>
+  <p>This site has no tracking and no cookies, and its fonts are hosted right here.</p>
+</div><ul class="links"><li><a href="index.html#download">Download</a></li><li><a href="features.html">Features</a></li><li><a href="install.html">Install and uninstall</a></li><li><a href="speech-to-text-ubuntu-mint.html">Ubuntu and Mint</a></li><li><a href="linux-dictation-apps.html">Compared with others</a></li><li><a href="about.html">About</a></li><li><a href="privacy.html">Privacy</a></li><li><a href="https://github.com/ronb1964/TuxTalk/discussions" target="_blank" rel="noopener">Discussions</a></li><li><a href="https://github.com/ronb1964/TuxTalk/issues" target="_blank" rel="noopener">Report a bug</a></li><li><a href="https://github.com/ronb1964/TuxTalk/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a></li><li><a href="https://aur.archlinux.org/packages/tuxtalk-appimage" target="_blank" rel="noopener">AUR</a></li><li><a href="https://github.com/ronb1964/TuxTalk" target="_blank" rel="noopener">GitHub</a></li></ul></div></footer>
 <script src="site.js"></script>
 </body>
 </html>

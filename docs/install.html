@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Install on Ubuntu, Mint, Fedora, Arch and openSUSE | TuxTalk</title>
+<meta name="description" content="Every way to install TuxTalk on Linux (AppImage, .deb, .rpm, dnf repository, AUR, source), what happens on the first run, and how to take it off again.">
+<link rel="canonical" href="https://tuxtalk.app/install.html">
+<meta property="og:title" content="Install on Ubuntu, Mint, Fedora, Arch and openSUSE | TuxTalk">
+<meta property="og:description" content="Every way to install TuxTalk on Linux (AppImage, .deb, .rpm, dnf repository, AUR, source), what happens on the first run, and how to take it off again.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://tuxtalk.app/install.html">
+<meta property="og:image" content="https://tuxtalk.app/img/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="img/icon-64.png" type="image/png" sizes="64x64">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script>
+  /* Day or night: a saved choice, or what the computer is set to. */
+  (function (d) { var t; try { t = localStorage.getItem("tuxtalk-theme"); } catch (e) {}
+    if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; if (!d.getAttribute("data-theme")) d.setAttribute("data-theme", t); d.classList.add("js"); })(document.documentElement);
+</script>
+</head>
+<body>
+<div id="top"></div>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="index.html" aria-label="TuxTalk home"><img src="img/icon-64.png" alt="" width="34" height="34">TuxTalk</a>
+  <nav aria-label="Main">
+    <div class="links-top" id="menu"><a href="features.html">Features</a><a href="index.html#videos">Videos</a><a href="linux-dictation-apps.html">Compare</a><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="https://github.com/ronb1964/TuxTalk" target="_blank" rel="noopener">GitHub</a></div>
+    <a class="nav-dl" href="index.html#download">Download</a>
+    <button class="theme-btn" type="button" id="theme-btn" aria-label="Switch between light and dark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
+      </button>
+    <button class="menu-btn" type="button" id="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </nav>
+</div></header>
+<main id="main">
+<div class="page-head"><div class="wrap"><div>
+  <h1>Install and uninstall</h1>
+  <p>Most people only need <a href="index.html#download">the short version</a>. This is everything else.</p></div>
+  <img class="shot3" src="img/day/tux.webp" width="1600" height="992" alt=""></div></div>
+<section class="feat" id="packages" aria-labelledby="dl-h">
+  <div class="wrap">
+    <div class="intro">
+      <h2 id="dl-h">Every package</h2>
+      <p>Pick whichever one matches your Linux. It's the same app in all of them, for 64-bit PCs (x86_64).</p>
+    </div>
+    <div class="dl">
+      <div class="dl-row">
+        <div><h3>AppImage</h3><p class="for">Any distro. Download it and run it.</p></div>
+        <div class="cmd"><code>chmod +x TuxTalk-v*.AppImage && ./TuxTalk-v*.AppImage</code><button class="copy" type="button">Copy</button></div>
+        <a class="btn btn-main" href="https://github.com/ronb1964/TuxTalk/releases/latest" target="_blank" rel="noopener">Download</a>
+      </div>
+      <div class="dl-row">
+        <div><h3>.deb</h3><p class="for">Debian, Ubuntu, Linux Mint</p></div>
+        <div class="cmd"><code>sudo apt install ./tuxtalk_*_amd64.deb</code><button class="copy" type="button">Copy</button></div>
+        <a class="btn btn-main" href="https://github.com/ronb1964/TuxTalk/releases/latest" target="_blank" rel="noopener">Download</a>
+      </div>
+      <div class="dl-row">
+        <div><h3>dnf repository</h3><p class="for">Fedora, RHEL. Updates come with dnf's.</p></div>
+        <div class="cmd"><code>sudo curl -fo /etc/yum.repos.d/tuxtalk.repo https://tuxtalk.app/rpm/tuxtalk.repo && sudo dnf install tuxtalk</code><button class="copy" type="button">Copy</button></div>
+        <a class="btn btn-main" href="https://github.com/ronb1964/TuxTalk#fedora--rhel-dnf-repository" target="_blank" rel="noopener">Details</a>
+      </div>
+      <div class="dl-row">
+        <div><h3>.rpm</h3><p class="for">Fedora without the repository</p></div>
+        <div class="cmd"><code>sudo dnf install ./tuxtalk-*.x86_64.rpm</code><button class="copy" type="button">Copy</button></div>
+        <a class="btn btn-main" href="https://github.com/ronb1964/TuxTalk/releases/latest" target="_blank" rel="noopener">Download</a>
+      </div>
+      <div class="dl-row">
+        <div><h3>.rpm on openSUSE</h3><p class="for">openSUSE Tumbleweed and Leap</p></div>
+        <div class="cmd"><code>sudo rpm --import https://tuxtalk.app/rpm/RPM-GPG-KEY-tuxtalk && sudo zypper install ./tuxtalk-*.x86_64.rpm</code><button class="copy" type="button">Copy</button></div>
+        <a class="btn btn-main" href="https://github.com/ronb1964/TuxTalk/releases/latest" target="_blank" rel="noopener">Download</a>
+      </div>
+      <div class="dl-row">
+        <div><h3>AUR</h3><p class="for">Arch and the distros built on it</p></div>
+        <div class="cmd"><code>yay -S tuxtalk-appimage</code><button class="copy" type="button">Copy</button></div>
+        <a class="btn btn-main" href="https://aur.archlinux.org/packages/tuxtalk-appimage" target="_blank" rel="noopener">AUR page</a>
+      </div>
+      <div class="dl-row">
+        <div><h3>AUR, built from source</h3><p class="for">Arch, with Arch's own Python packages</p></div>
+        <div class="cmd"><code>yay -S tuxtalk</code><button class="copy" type="button">Copy</button></div>
+        <a class="btn btn-main" href="https://aur.archlinux.org/packages/tuxtalk" target="_blank" rel="noopener">AUR page</a>
+      </div>
+    </div>
+    <div class="dl-after">
+      <p>The Download buttons take you to the newest release on GitHub. Grab the file that ends in .AppImage, .deb or .rpm. There's a step-by-step page for <a href="speech-to-text-ubuntu-mint.html">speech to text on Ubuntu and Mint</a>. The .rpm is signed with TuxTalk's own key (fingerprint 7FC0 3E38 47D0 B22A 8DA8 E46B 7ECD 85C5 B5AD 1597); on openSUSE, <code>sudo rpm --import https://tuxtalk.app/rpm/RPM-GPG-KEY-tuxtalk</code> first lets zypper check it. The same line fixes "public key is not available" when TuxTalk 0.27 or earlier updates itself on openSUSE; from 0.28 on it adds the key by itself. On Fedora Silverblue, Kinoite and other atomic desktops, use the AppImage: TuxTalk can't update or uninstall an .rpm layered with rpm-ostree. What changed in each version is in the <a href="https://github.com/ronb1964/TuxTalk/blob/main/CHANGELOG.md" target="_blank" rel="noopener">changelog</a>.</p>
+      <p>The first time it runs, TuxTalk asks for your admin password once. That sets up its hotkey helper, the one small piece that reads the keyboard, and lets TuxTalk type into other apps. No restart needed. On a system without systemd it uses the input group instead, tells you why, and then it does need a restart.</p>
+      <p>On another distro and rather not use a package? The README has <a href="https://github.com/ronb1964/TuxTalk#from-source-any-distro" target="_blank" rel="noopener">steps to install it from source</a>, in a folder of its own. tuxtalk-appimage is the quicker install on Arch, and the two can't be installed together.</p>
+      <p>The AppImage needs fusermount, which almost every desktop already has. If it won't start, install the fuse3 package. No Flatpak yet. If you'd like one, <a href="https://github.com/ronb1964/TuxTalk/discussions/6" target="_blank" rel="noopener">vote in the poll</a>.</p>
+    </div>
+
+    </div></section><section class="feat" id="desktops"><div class="wrap"><div class="prose">
+      <h2>Works on your desktop</h2>
+      <p>TuxTalk's hotkey helper reads the key straight from the keyboard instead of asking the desktop for it, so hold-to-talk works on Wayland and X11 with no setup. On GNOME you get a proper panel menu, and GNOME itself draws the recording indicator so it's sharp on a scaled screen; everywhere else a tray icon, and on a desktop with neither, a small menu window.</p>
+    </div>
+    <ul class="desktops">
+      <li>GNOME</li><li>KDE Plasma</li><li>COSMIC</li><li>Sway</li><li>Hyprland</li><li>Cinnamon</li><li>Other X11 desktops</li>
+    </ul>
+
+    </div></section><section class="feat"><div class="wrap"><div class="prose" id="uninstall">
+      <h2>Uninstalling</h2>
+      <p>Open Preferences, go to the System tab and click <strong>Uninstall TuxTalk&hellip;</strong> at the bottom. It takes out TuxTalk and everything it set up on your computer: the program, the hotkey helper and the typing permission, its own downloads (the graphics and AI engines and the CUDA libraries), starting at login, its menu entry and the GNOME extension, and it turns your desktop's accessibility off again if TuxTalk turned it on. It may ask for your password once. The speech and AI models sit in a download folder other apps can share, so they go only if you tick that box too. Your settings and word list stay unless you tick the box to delete them.</p>
+      <p>If TuxTalk won't open, the same thing runs from a terminal. For the AppImage it's <code>~/AppImages/TuxTalk.AppImage --uninstall</code> (installed with appimg, the AppImage where appimg keeps it), and for the .deb, .rpm and AUR:</p>
+    </div>
+    <div class="cmd" style="max-width:62ch;margin-top:14px"><code>tuxtalk --uninstall</code><button class="copy" type="button">Copy</button></div>
+    <div class="prose" style="margin-top:14px">
+      <p>Removing just the package with apt, dnf or pacman takes the hotkey helper with it, but leaves your settings and the downloads in your home folder. If you'd rather do it all by hand, or you have a version older than 0.17, the <a href="https://github.com/ronb1964/TuxTalk#uninstalling" target="_blank" rel="noopener">step-by-step commands are in the README</a>.</p>
+    </div>
+  </div></section>
+</main>
+<footer><div class="wrap"><div class="made">
+  <a class="brand" href="index.html"><img src="img/icon-64.png" alt="" width="34" height="34">TuxTalk</a>
+  <p>Made by Ron Brand. Free and open source under the MIT license.</p>
+  <p>Found a bug or got an idea? Tell me in Discussions or open an issue on GitHub.</p>
+  <p>This site has no tracking and no cookies, and its fonts are hosted right here.</p>
+</div><ul class="links"><li><a href="index.html#download">Download</a></li><li><a href="features.html">Features</a></li><li><a href="install.html">Install and uninstall</a></li><li><a href="speech-to-text-ubuntu-mint.html">Ubuntu and Mint</a></li><li><a href="linux-dictation-apps.html">Compared with others</a></li><li><a href="about.html">About</a></li><li><a href="privacy.html">Privacy</a></li><li><a href="https://github.com/ronb1964/TuxTalk/discussions" target="_blank" rel="noopener">Discussions</a></li><li><a href="https://github.com/ronb1964/TuxTalk/issues" target="_blank" rel="noopener">Report a bug</a></li><li><a href="https://github.com/ronb1964/TuxTalk/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a></li><li><a href="https://aur.archlinux.org/packages/tuxtalk-appimage" target="_blank" rel="noopener">AUR</a></li><li><a href="https://github.com/ronb1964/TuxTalk" target="_blank" rel="noopener">GitHub</a></li></ul></div></footer>
+<script src="site.js"></script>
+</body>
+</html>

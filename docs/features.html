@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Voice dictation features for Linux | TuxTalk</title>
+<meta name="description" content="Every TuxTalk feature on one page you can search: the keys, voice commands, Your Words, Transcribe a File, voice editing, mouse grid and more.">
+<link rel="canonical" href="https://tuxtalk.app/features.html">
+<meta property="og:title" content="Voice dictation features for Linux | TuxTalk">
+<meta property="og:description" content="Every TuxTalk feature on one page you can search: the keys, voice commands, Your Words, Transcribe a File, voice editing, mouse grid and more.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://tuxtalk.app/features.html">
+<meta property="og:image" content="https://tuxtalk.app/img/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="img/icon-64.png" type="image/png" sizes="64x64">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script>
+  /* Day or night: a saved choice, or what the computer is set to. */
+  (function (d) { var t; try { t = localStorage.getItem("tuxtalk-theme"); } catch (e) {}
+    if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; if (!d.getAttribute("data-theme")) d.setAttribute("data-theme", t); d.classList.add("js"); })(document.documentElement);
+</script>
+</head>
+<body>
+<div id="top"></div>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="index.html" aria-label="TuxTalk home"><img src="img/icon-64.png" alt="" width="34" height="34">TuxTalk</a>
+  <nav aria-label="Main">
+    <div class="links-top" id="menu"><a href="features.html" aria-current=page>Features</a><a href="index.html#videos">Videos</a><a href="linux-dictation-apps.html">Compare</a><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="https://github.com/ronb1964/TuxTalk" target="_blank" rel="noopener">GitHub</a></div>
+    <a class="nav-dl" href="index.html#download">Download</a>
+    <button class="theme-btn" type="button" id="theme-btn" aria-label="Switch between light and dark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
+      </button>
+    <button class="menu-btn" type="button" id="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </nav>
+</div></header>
+<main id="main">
+<div class="page-head"><div class="wrap"><div>
+  <h1>Everything TuxTalk does</h1>
+  <p>TuxTalk is free speech to text and voice dictation for Linux, and it does a lot, so there's a search box.</p>
+  <div class="find"><label for="find">Find a feature</label><input id="find" type="search" placeholder="Try music, French or password" autocomplete="off"><output id="found" for="find"></output></div></div>
+  <img class="shot3" src="img/day/keys.webp" width="1600" height="992" alt=""></div></div>
+<nav class="jump" aria-label="On this page"><div class="wrap"><a href="#how">Keys</a><a href="#say">What you say</a><a href="#setup">Setup and speed</a><a href="#words">Your words</a><a href="#file">Transcribe a File</a><a href="#labs">Labs</a><a href="#more">Smaller stuff</a><a href="#screenshots">Screenshots</a><a href="#videos">Videos</a></div></nav>
+<section class="feat" id="how" aria-labelledby="how-h">
+  <div class="wrap">
+    <div class="intro">
+      <h2 id="how-h">It all runs off a few keys</h2>
+      <p>F8 and F9 are both on all the time, so you just use whichever one fits what you're doing. Don't like those keys? Pick others in Preferences, from F1 to F12 or the four below, or choose "Other key or combination…" there and press the keys you want, like Alt+D.</p>
+    </div>
+    <ul class="keys">
+      <li class="ff">
+        <span class="chord"><kbd class="k">F8</kbd></span>
+        <h3>Hold to talk</h3>
+        <p>Hold it while you talk. When you let go, TuxTalk types what you said wherever your cursor is.</p>
+      </li>
+      <li class="ff">
+        <span class="chord"><kbd class="k">F9</kbd></span>
+        <h3>Tap to start, tap to stop</h3>
+        <p>For the longer stuff. Double-tap it and it goes hands-free, then stops by itself when you go quiet, even with a fan or the dryer running. Say "press enter" at the end and your message gets sent too.</p>
+      </li>
+      <li class="ff">
+        <span class="chord"><kbd class="k">Ctrl</kbd><span class="plus">+</span><kbd class="k">Alt</kbd><span class="plus">+</span><kbd class="k">P</kbd></span>
+        <h3>Type it again</h3>
+        <p>Something grabbed the focus and your words went into the wrong window? Click where they belong and press this.</p>
+      </li>
+      <li class="ff">
+        <span class="chord"><kbd class="k">Shift</kbd><span class="plus">+</span><kbd class="k">F8</kbd></span>
+        <h3>Voice editing <span class="tag">Labs</span></h3>
+        <p>Select some text, hold it and say what to change, like "make this more formal". It's off until you turn it on.</p>
+      </li>
+      <li class="ff">
+        <span class="chord"><kbd class="k">Left Ctrl</kbd><span class="plus">+</span><kbd class="k">Space</kbd></span>
+        <h3>Left Ctrl+Space</h3>
+        <p>Hold Left Ctrl, then Space, talk, and let go of either one. Somebody asked for it in Discussions. On KDE, GNOME with the TuxTalk extension, COSMIC, Sway, Hyprland with its Lua config and X11 your apps don't get Ctrl+Space while dictation's on, and Preferences warns you if something like an input method already uses it.</p>
+      </li>
+      <li class="ff">
+        <span class="chord"><kbd class="k">Right Ctrl</kbd><span class="plus">or</span><kbd class="k">Right Alt</kbd><span class="plus">or</span><kbd class="k">Scroll Lock</kbd></span>
+        <h3>Keys that don't need Fn</h3>
+        <p>On a lot of laptops the F-keys only work while you hold Fn, which makes holding F8 a two-handed job. Pick one of these in Preferences, Dictation and you don't need Fn. Right Ctrl and Right Alt stop working as Ctrl and Alt once they're TuxTalk's, and if Right Alt is your AltGr key the list tells you which characters you'd lose, like @ and €. TuxTalk may ask to update its hotkey helper first. That's your password once and no restart.</p>
+      </li>
+    </ul>
+  </div>
+</section>
+<section class="feat ff" id="say" aria-labelledby="say-h">
+  <div class="wrap">
+    <div class="intro">
+      <h2 id="say-h">Say it the way you'd say it out loud</h2>
+      <p>Punctuation goes in on its own. Say "comma" or "new paragraph" when you want one in a certain spot, and email addresses come out written the way they should be.</p>
+    </div>
+    <div class="says" role="table" aria-label="What you say and what TuxTalk types">
+      <div class="say-head" role="row" data-hide-narrow><span role="columnheader">You say</span><span role="columnheader">turns into</span><span role="columnheader">TuxTalk types</span></div>
+      <div class="say-row" role="row">
+        <p class="heard" role="cell">"send the plans to john at gmail dot com"</p>
+        <svg role="presentation" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+        <p class="typed" role="cell">Send the plans to john@gmail.com.</p>
+      </div>
+      <div class="say-row" role="row">
+        <p class="heard" role="cell">"new paragraph could we meet on Thursday question mark"</p>
+        <svg role="presentation" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+        <p class="typed" role="cell">Could we meet on Thursday?<small>on a new paragraph</small></p>
+      </div>
+      <div class="say-row" role="row">
+        <p class="heard" role="cell">"I have three cats and twenty five chickens"</p>
+        <svg role="presentation" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+        <p class="typed" role="cell">I have 3 cats and 25 chickens.<small>with Numbers set to As digits</small></p>
+      </div>
+      <div class="say-row" role="row">
+        <p class="heard" role="cell">"git status", in a terminal</p>
+        <svg role="presentation" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+        <p class="typed" role="cell"><code>git status</code><small>no capital and no period, since it's a terminal</small></p>
+      </div>
+      <div class="say-row" role="row">
+        <p class="heard" role="cell">"see you at noon press enter"</p>
+        <svg role="presentation" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+        <p class="typed" role="cell">See you at noon.<small>and then a real Enter, so the message goes</small></p>
+      </div>
+      <div class="say-row" role="row">
+        <p class="heard" role="cell">"let's say three o'clock, no wait, make that four o'clock"</p>
+        <svg role="presentation" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+        <p class="typed" role="cell">Let's say four o'clock.<small>with the AI corrections, which are optional and off until you turn them on</small></p>
+      </div>
+    </div>
+    <p class="note" style="margin-top:18px">The AI that catches "no wait" and "scratch that" is a model that runs on your computer. If it changes anything besides the correction, your words get typed exactly the way you said them. There are voice commands for fixing things too, like "undo last word" or "delete last three sentences".</p>
+    <p class="note">The voice commands work in German too. Set Voice commands in to Deutsch in Preferences and say "Komma", "neue Zeile" or "Enter drücken" (and, with their Labs settings on, "Firefox öffnen" or "Fenster schließen", or "alles in Großbuchstaben" on selected text with voice editing), the verb last or first, and the English ones keep working. A new install set up for German starts with them on. Spanish has a first try too: punctuation, line breaks and "pulsa intro", written without a Spanish speaker yet, so tell us <a href="https://github.com/ronb1964/TuxTalk/discussions/60">what sounds wrong</a>. French has one now as well: "virgule", "à la ligne", "point d'interrogation" and "appuie sur entrée", with French spacing, from a French speaker's list; tell us <a href="https://github.com/ronb1964/TuxTalk/discussions/75">what sounds wrong</a>. TuxTalk's own windows and Help come in French, German and Spanish too, following your desktop's language.</p>
+  </div>
+</section>
+<section class="feat ff" id="setup" aria-labelledby="setup-h">
+  <div class="wrap">
+    <div class="feature">
+      <div class="prose">
+        <h2 id="setup-h">It picks a setup for your computer</h2>
+        <p>The first time you start it, TuxTalk looks at your graphics card and the language you speak and picks a setup for you. Speak more than one? Add them right there and the setup handles all of them. One button shows every other choice, with how big each download is.</p>
+        <p>The default speech model is NVIDIA's Parakeet. It's fast even on an ordinary processor and handles English plus 24 European languages. For anything else there's OpenAI's Whisper, which knows 99 languages, from Tiny all the way up to Large-v3.</p>
+        <p><strong>Got a graphics card?</strong> NVIDIA, AMD or Intel, TuxTalk can use it. That's a 22 MB engine plus a 669 MB copy of Parakeet made for the graphics card. It times your card against your processor first and only switches if the card is really faster. On an NVIDIA card there's also CUDA, a 585 MB download, but that one only runs the Whisper models.</p>
+        <p><strong>One minute of talking, turned into text in</strong></p><div class="race" role="img" aria-label="Time to turn one minute of speech into text with Parakeet: 0.2 seconds on an RTX 4070 Super graphics card, 2 seconds on the processor.">
+      <div class="lane hot" style="--t:.2s"><p><b>0.2 seconds</b> on a graphics card</p><div><i></i></div></div>
+      <div class="lane" style="--t:2s"><p><b>2 seconds</b> on the processor</p><div><i></i></div></div>
+    </div><p class="fine race-foot">Parakeet, same accuracy both ways. Timed on my computer with an RTX 4070 Super.</p>
+      </div>
+      <figure class="shot-frame">
+        <img class="shot" src="img/welcome-recommended.webp" width="710" height="1083" loading="lazy" style="max-width:min(100%, 400px)" alt="The first-run screen: a recommended setup naming the graphics card and the language, with a Download and Set Up button.">
+        <figcaption>The first-run screen recommends a setup. Use Recommended in Preferences gets you back to it later.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+<section class="feat ff" id="words" aria-labelledby="words-h">
+  <div class="wrap">
+    <div class="feature flip">
+      <div class="prose">
+        <h2 id="words-h">Teach it the words you use</h2>
+        <p>Names and part numbers, the stuff a speech model has never heard of. Put them in <strong>Your Words</strong>, in the Words tab, and they come out spelled your way. It steers Parakeet and Whisper both, on the processor or the graphics card. Parakeet kept writing my app's name as "Tuck's talk". Now it's TuxTalk.</p>
+        <p>If a word still comes out wrong, say <strong>"fix that word"</strong> right after. A window opens on what you just said, you click the word and type it the right way, and from then on it's fixed. It fixes it in your text too, and the Words tab keeps each fix under the word it belongs to. Or just retype it yourself and say <strong>"remember that"</strong>, or start your next dictation and a small note asks whether to remember it.</p>
+        <p><strong>Snippets</strong> are your own shortcuts. Say "my email" and get your whole address typed out.</p>
+      </div>
+      <figure class="shot-frame">
+        <img class="shot" src="img/word-dialog.webp" width="606" height="519" loading="lazy" style="max-width:min(100%, 520px)" alt="The window for one of Your Words: the right spelling, BambuStudio, and the ways TuxTalk tends to hear it, like bamboo studio.">
+      </figure>
+    </div>
+  </div>
+</section>
+<section class="feat ff" id="file" aria-labelledby="tf-h">
+  <div class="wrap">
+    <div class="feature">
+      <div class="prose">
+        <h2 id="tf-h">Transcribe a File</h2>
+        <p>Got a recording or a video? Hand it to TuxTalk from the tray menu and you get the text back. MP3, M4A, WAV, MP4, MKV and a bunch more all work.</p>
+        <p>It uses the same model you dictate with, so there's nothing new to download, and you can keep dictating while it works. On my NVIDIA card with Parakeet, three and a half minutes of talking took about nine seconds.</p>
+        <p>You can copy the text or save it as subtitles for the video. The subtitle timing can be a second or two off, which is fine for most things but I wouldn't use it for a film. It also keeps your last 10, so closing the window doesn't lose anything.</p>
+      </div>
+      <div class="slip" role="img" aria-label="An example: shop-meeting.mp3 turned into text with times">
+        <p class="slip-h"><b>shop-meeting.mp3</b> <span>3 min 31 s</span></p>
+        <p><span class="t">0:00</span>Okay, first thing on the list is the cabinet by the back door.</p>
+        <p><span class="t">0:31</span>The wiring can go behind the panel, so we'll run it before the walls go in.</p>
+        <p><span class="t">1:12</span>Let's get the parts ordered this week.</p>
+        <p class="fine">An example, not a screenshot</p>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="feat" id="labs" aria-labelledby="labs-h"><div class="wrap"><div class="intro">
+      <h2 id="labs-h">TuxTalk Labs</h2>
+      <p>Labs is where new stuff goes while I'm still working on it. It works, it's just not finished, so it stays off until you turn it on. You'll find it on its own tab in Preferences, Labs, with a link right there to tell me how it's going.</p>
+    </div><div class="labs-list">
+<div class="lab ff"><h3>While you talk</h3><div><p>Pick one thing to happen while you're still talking. "Show the words in a box" puts what you've said so far in a little box by the recording indicator, so you can watch TuxTalk keep up. It needs the speech model on a graphics card, and what gets typed when you let go is the same as always.</p>
+        <p>"Type each phrase when you pause" types each phrase when you pause, instead of all at once when you're done. Put it together with hands-free on F9 and you can say a message, look it over, say "edit that, make it friendlier", and say "press enter" to send it. No keyboard at all. guelz built this one.</p>
+        <p>The box came out of the poll in <a href="https://github.com/ronb1964/TuxTalk/discussions/24" target="_blank" rel="noopener">Discussion #24</a>. If you try it, tell me there how it's going.</p></div></div>
+<div class="lab ff"><h3>Voice editing</h3><div><p>Select some text, hold Shift+F8 and say what you want changed. Or skip the selecting: right after you dictate, say "edit that, make it shorter". There's no fixed wording, and Ctrl+Z puts it back if you don't like it. Jobs like all caps or taking out commas are done exactly in code. Rewording goes to an AI model that runs on your computer, and that one's a download you only get if you turn it on. You can also end a dictation with "make that formal" (or friendlier, casual, polite) and it gets typed already rewritten. It's never sent by itself, so you can read it first.</p><div class="edits" role="table" aria-label="Voice editing examples">
+        <div class="edit edit-head" role="row" data-hide-narrow><span role="columnheader">You select</span><span role="columnheader">and say</span><span role="columnheader">It changes to</span></div>
+        <div class="edit" role="row">
+          <p role="cell"><mark>hey can u send me the report by friday thx</mark></p>
+          <p role="cell"><q>make this more formal</q></p>
+          <p class="out" role="cell">Could you please send me the report by Friday, thank you.<small>the AI reworded it</small></p>
+        </div>
+        <div class="edit" role="row">
+          <p role="cell"><mark>milk</mark><br><mark>eggs</mark><br><mark>bread</mark></p>
+          <p role="cell"><q>make this a bulleted list</q></p>
+          <p class="out" role="cell">- milk<br>- eggs<br>- bread<small>done exactly, no AI</small></p>
+        </div>
+        <div class="edit" role="row">
+          <p role="cell"><mark>the deadline is tomorrow</mark></p>
+          <p role="cell"><q>make this all caps</q></p>
+          <p class="out" role="cell">THE DEADLINE IS TOMORROW<small>done exactly, no AI</small></p>
+        </div>
+      </div></div></div>
+<div class="lab ff"><h3>Select and move by voice</h3><div><p>Say "select the last sentence" or "go to the end" on its own and TuxTalk does it instead of typing it. Put that together with voice editing and you can select your last sentence and say "make it more formal" without reaching for the mouse.</p></div></div>
+<div class="lab ff"><h3>Your apps, windows and desktop by voice</h3><div><p>Tick "Apps, windows, keys and the mouse by voice" and a dictation that's only a command does it instead of typing it. "open Firefox", "switch to Firefox", "snap left", "close window". In the browser it's "new tab", "go back a page", "go to youtube dot com" or "web search cheap tires". Then there's "volume down", "pause music", "lock screen" and "take a screenshot", and if you forget one, "what can I say" brings up the list. "I opened Firefox yesterday" still gets typed like always, and "literal" in front of a command types the words.</p>
+        <p>KDE gets all of it, GNOME too with the TuxTalk extension, and X11 desktops like Mint get nearly all of it. Hyprland and Sway get the window and desktop commands that make sense when windows tile, so no minimizing or snapping there. On COSMIC the window commands can't work yet and TuxTalk tells you so.</p></div></div>
+<div class="lab ff"><h3>Click with your voice</h3><div><p>Say "click Save" and TuxTalk presses the button called that, or the link, tab or menu item, in KDE and GNOME apps, Firefox and Chrome, web pages too, once TuxTalk has turned on your desktop's accessibility (and on GNOME, with the TuxTalk extension on). Two with the same name get a number each, and "show numbers" puts a number on everything you can click. It's in TuxTalk Labs.</p>
+        <p>For everything else, say "mouse grid" and the screen splits into nine numbered parts. Say a number and that part gets its own grid, and on KDE, GNOME and Cinnamon the desktop zooms in on it so you can actually see the button you're after. "left 3" nudges the yellow dot a few pixels, then say "click". If TuxTalk can't put the pointer exactly where the grid shows, it doesn't click at all.</p>
+        <figure class="shot-frame" style="margin:14px 0 0">
+          <video controls autoplay muted loop playsinline preload="metadata" width="720" height="474" aria-label="Saying mouse grid, then three, one and eight: the screen zooms in on a website's top bar with a finer grid, right four moves the yellow dot, and click lands on the Download button">
+            <source src="img/mouse-grid.mp4" type="video/mp4">
+          </video>
+          <figcaption>"mouse grid", then a number or two, then "click".</figcaption>
+        </figure></div></div>
+</div></div></section>
+<section class="feat" id="more" aria-labelledby="extras-h">
+  <div class="wrap">
+    <div class="intro">
+      <h2 id="extras-h">And a bunch of smaller stuff</h2>
+    </div>
+    <div class="extras">
+      <div class="ff"><h3>Fits the sentence you're in</h3><p>Click into the middle of a sentence and dictate, and it carries on: no capital (a name keeps its own, and so does a German noun), a space where one's missing, no period stuck in front of the next word. It works in apps that tell your desktop's accessibility system what's around the cursor, and TuxTalk asks before it turns that on.</p></div>
+      <div class="ff"><h3>Hears your voice, not the room</h3><p>TuxTalk listens for a voice now, not just for sound. A fan, a dryer or dishes in the sink don't keep hands-free going, and a cough after you finish mostly doesn't get typed as "Yeah." It's built in, so there's nothing extra to download.</p></div>
+      <div class="ff"><h3>Changed your mind?</h3><p>Press Esc while TuxTalk is still working and whatever hasn't gone in yet is dropped, a "press enter" included. On a fast graphics card a short sentence is often in before you can reach Esc, so say "delete last sentence" to take it back. Anything already in the box stays put.</p></div>
+      <div class="ff"><h3>Quotes</h3><p>Say "he said quote hello quote" and hello goes in quotes. "I want to quote him on that" stays words.</p></div>
+      <div class="ff"><h3>Pauses your music</h3><p>Music and videos pause while you dictate and pick back up when you're done. I had a YouTube video going once and it turned "isn't it" into "Venezuela".</p></div>
+      <div class="ff"><h3>Turns other sounds down</h3><p>For what pausing can't reach, like a Discord call or a game. It's off until you turn it on, and it only changes what you hear. A call still hears your mic.</p></div>
+      <div class="ff"><h3>Says when the mic is silent</h3><p>Muted mic, unplugged headset, wrong input picked? TuxTalk tells you it heard nothing but silence instead of just typing nothing.</p></div>
+      <div class="ff"><h3>Sends the message for you</h3><p>Turn on Send each dictation automatically in Preferences, Text and TuxTalk presses Enter after a short countdown, so a chat message just goes. Tap F8 during the countdown if you want to fix something first. It won't send in a text editor, where Enter only starts a new line, or in a terminal, where it would run whatever you said, and if you switch windows before it's done counting nothing gets sent.</p></div>
+      <div class="ff"><h3>Takes out the ums</h3><p>There's a setting in Preferences, Text that drops "um" and "uh" and the words you say twice by accident, so "um, so the the van is ready" comes out "So the van is ready." It leaves the ones you mean alone, like "no, no, no".</p></div>
+      <div class="ff"><h3>Easy on a laptop battery</h3><p>On a laptop it lets go of the speech model when you haven't dictated for a while. F8 still works, the first dictation after just takes a few seconds longer. On a desktop that's off.</p></div>
+      <div class="ff"><h3>Recent Dictations</h3><p>Your last 20 are in the tray menu, one click to copy. They're only kept in memory and they're gone when you log out.</p></div>
+      <div class="ff"><h3>Your Stats</h3><p>How many words you've dictated and about how much typing that saved you. Only the numbers get kept, never what you said.</p></div>
+      <div class="ff"><h3>Settings backup</h3><p>Save all your settings and words to one file and load it on another computer. It keeps your last 10 settings on its own too, in case a change goes wrong.</p></div>
+      <div class="ff"><h3>An indicator you can style</h3><p>A glowing or crisp orb, waveform, frequency bars or radial, any color. It shows up in the window you're talking into, or stays in one spot on the screen if you'd rather. It moves with your voice so you know it's hearing you.</p></div>
+      <div class="ff"><h3>Only the languages you speak</h3><p>Whisper picks from 99 languages and on a short dictation it sometimes guesses wrong. Pick Two or more languages, tick the ones you actually speak, and it sticks to those. Forgot to? After a few dictations in another language, TuxTalk asks whether to listen for both. Parakeet keeps to their alphabets, so an address said alone doesn't come out in Russian letters. Speak Russian, Ukrainian, Bulgarian or Greek as well? Tick it too.</p></div>
+      <div class="ff"><h3>Stays out of password boxes</h3><p>If your cursor is in a password field, TuxTalk types nothing and says why. That works in most GTK apps, in KDE apps, Firefox, Chrome and apps built on Chrome with accessibility on, and in your desktop's own admin password prompt.</p></div>
+      <div class="ff"><h3>Dictate without the clipboard</h3><p>If you'd rather your dictations never pass through the clipboard, pick Keystroke Typing (No Clipboard) in Preferences, Text, Fine-tuning, and TuxTalk types every letter instead. The one thing it can't type is a character your keyboard layout doesn't have, like an emoji. Voice editing in Labs still copies the text you select to read it, then puts your clipboard back. Christian Reiß asked for this one.</p></div>
+      <div class="ff"><h3>Help you can search</h3><p>Type in the box at the top of Help, or just start typing, and you get every card and voice command that matches, with your own keys in them. Help's sorted by situation, so this is how you find a feature you only know by its name.</p></div>
+      <div class="ff"><h3>Preferences you can search</h3><p>Not sure which tab a setting is on? Type in the box at the top of Preferences, or press Ctrl+F, and you get every setting that matches, with where it is and what it does. Pick one and Preferences opens that tab, opens the fold it's in and lights the setting up for a couple of seconds. Ctrl+Alt+O opens Preferences from any window, ready to type.</p></div>
+      <div class="ff"><h3>Show me</h3><p>Not sure how something works? A Show me button beside the setting, or in Help, opens a short practice run with a box TuxTalk types into: your first dictation, hands-free, editing by voice. After an update, a What's new window shows once, with a button to try each new thing.</p></div>
+      <div class="ff"><h3>In your language</h3><p>TuxTalk's windows, menus and Help come in French, German and Spanish, following your desktop's language, with English where a text isn't translated yet.</p></div>
+      <div class="ff"><h3>It tells you why</h3><p>If a dictation can't be typed into a window, TuxTalk says why and what fixes it instead of just doing nothing.</p></div>
+      <div class="ff"><h3>Report a Problem</h3><p>Help, Problems has a button that puts together what I'd ask you for anyway, your system and settings, the end of TuxTalk's log and the hotkey helper's own log. Your username's taken out and none of what you dictated is in it. You see all of it first, then you can copy it or save it, or open a GitHub issue with it already filled in. Nothing gets sent unless you do that yourself.</p></div>
+      <div class="ff"><h3>No tray? Still works</h3><p>On a desktop with no system tray, like plain GNOME, opening TuxTalk from your apps brings up its menu in a small window.</p></div>
+      <div class="ff"><h3>A command for your own shortcut</h3><p><code>tuxtalk --toggle</code>, plus <code>--start</code> and <code>--stop</code>, if you'd rather use your desktop's shortcuts or a script.</p></div>
+    </div>
+  </div>
+</section>
+<section class="feat ff" id="screenshots" aria-labelledby="shots-h">
+  <div class="wrap">
+    <div class="intro">
+      <h2 id="shots-h">A look around</h2>
+      <p>Swipe or scroll sideways for more, and click one to see it full size.</p>
+    </div>
+  </div>
+  <div class="strip-wrap">
+    <div class="strip-nav wrap">
+      <button type="button" class="strip-btn" data-dir="-1" aria-label="Previous screenshots"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button type="button" class="strip-btn" data-dir="1" aria-label="Next screenshots"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <div class="strip" tabindex="0" aria-label="Screenshots, scroll sideways">
+      <figure><a href="img/dictating.webp" class="zoom"><img class="opaque" src="img/dictating.webp" width="1500" height="940" alt="Dictating a letter in LibreOffice Writer with the recording indicator showing 0:04."></a><figcaption>Dictating a letter, with the indicator showing it's listening</figcaption></figure>
+      <figure><a href="img/tray-performance.webp" class="zoom"><img src="img/tray-performance.webp" width="790" height="459" alt="The tray menu with Performance open: Recommended, Lightest and Battery saver."></a><figcaption>The tray menu, with Recommended, Lightest and Battery saver</figcaption></figure>
+      <figure><a href="img/prefs-general.webp" class="zoom"><img src="img/prefs-general.webp" width="1054" height="1051" loading="lazy" alt="Preferences, Dictation tab: model, device, language and hotkeys."></a><figcaption>Preferences: model, graphics card and hotkeys</figcaption></figure>
+      <figure><a href="img/prefs-advanced.webp" class="zoom"><img src="img/prefs-advanced.webp" width="1054" height="1051" loading="lazy" alt="Preferences, Text tab: sending each dictation automatically, numbers, filler-word removal and AI self-corrections."></a><figcaption>Dictation cleanup and text formatting</figcaption></figure>
+      <figure><a href="img/prefs-words.webp" class="zoom"><img src="img/prefs-words.webp" width="967" height="1084" loading="lazy" alt="Preferences, Words tab: Your Words with the ways each one gets misheard, and Snippets below."></a><figcaption>The Words tab: Your Words and Snippets</figcaption></figure>
+      <figure><a href="img/prefs-stats.webp" class="zoom"><img src="img/prefs-stats.webp" width="1054" height="1051" loading="lazy" alt="Preferences, Stats tab: words dictated today, this week and all time, and typing time saved."></a><figcaption>Your Stats</figcaption></figure>
+      <figure><a href="img/prefs-audio.webp" class="zoom"><img src="img/prefs-audio.webp" width="1054" height="1051" loading="lazy" alt="Preferences, Sound tab: microphone test, beeps, pausing other sound and the recording indicator."></a><figcaption>Microphone test and indicator style</figcaption></figure>
+      <figure><a href="img/prefs-backup.webp" class="zoom"><img src="img/prefs-backup.webp" width="1054" height="1051" loading="lazy" alt="Preferences, System tab: save or load a backup and go back to earlier settings."></a><figcaption>Updates and backup</figcaption></figure>
+      <figure><a href="img/voice-commands.webp" class="zoom"><img src="img/voice-commands.webp" width="1030" height="798" loading="lazy" alt="The Voice Commands window, with a tab for each group of commands."></a><figcaption>The voice commands, all in one place</figcaption></figure>
+      <figure><a href="img/welcome-other-options.webp" class="zoom"><img src="img/welcome-other-options.webp" width="710" height="1083" loading="lazy" alt="First run, other options: language, model and graphics card choices with their download sizes."></a><figcaption>Every other choice, with its download size</figcaption></figure>
+    </div>
+  </div>
+</section>
+<section class="feat ff" id="videos" aria-labelledby="videos-h">
+  <div class="wrap">
+    <div class="intro">
+      <h2 id="videos-h">Watch it work</h2>
+    </div>
+    <div class="videos">
+      <figure class="video-main shot-frame">
+        <video controls preload="none" playsinline poster="img/tuxtalk-demo-poster.webp" width="1920" height="1080">
+          <source src="img/tuxtalk-demo.mp4" type="video/mp4">
+          Your browser can't play this video. <a href="img/tuxtalk-demo.mp4">Download it</a> instead.
+        </video>
+        <figcaption>About a minute, with sound. A quick update to a customer about a van build: it fits words into the middle of a sentence, fixes "three, no wait, four" and turns a line formal, then opens Firefox and searches the web by voice. The two fixes use the AI, which is off until you turn it on and runs on your computer, and voice control is in Labs. The voice is an AI voice, but everything on screen is real. It's on <a href="https://youtu.be/0x7wH3AIciY">YouTube</a> too.</figcaption>
+      </figure>
+      <div class="video-side">
+        <figure class="shot-frame">
+          <video controls preload="none" playsinline muted poster="img/demo-poster.webp" width="640" height="716">
+            <source src="img/demo.mp4" type="video/mp4">
+            Your browser can't play this video. <a href="img/demo.mp4">Download it</a> instead.
+          </video>
+          <figcaption>No sound handy? This 30-second version has captions instead.</figcaption>
+        </figure>
+        <figure class="shot-frame">
+          <video controls preload="none" playsinline poster="img/voice-control-poster.webp" width="1280" height="720">
+            <source src="img/voice-control.mp4" type="video/mp4">
+            Your browser can't play this video. <a href="img/voice-control.mp4">Download it</a> instead.
+          </video>
+          <figcaption>Almost two minutes, with sound: opening apps, snapping windows, the browser and the mouse grid, all by voice. It's in Labs, off until you turn it on.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section><dialog class="lightbox" id="lightbox" aria-labelledby="lb-cap">
+  <figure class="lb-figure">
+    <img id="lb-img" src="data:," alt="">
+    <figcaption id="lb-cap"></figcaption>
+  </figure>
+  <p class="lb-count" id="lb-count" aria-live="polite"></p>
+  <button type="button" class="lb-btn lb-close" id="lb-close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <button type="button" class="lb-btn lb-prev" id="lb-prev" aria-label="Previous screenshot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button type="button" class="lb-btn lb-next" id="lb-next" aria-label="Next screenshot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+</dialog>
+</main>
+<footer><div class="wrap"><div class="made">
+  <a class="brand" href="index.html"><img src="img/icon-64.png" alt="" width="34" height="34">TuxTalk</a>
+  <p>Made by Ron Brand. Free and open source under the MIT license.</p>
+  <p>Found a bug or got an idea? Tell me in Discussions or open an issue on GitHub.</p>
+  <p>This site has no tracking and no cookies, and its fonts are hosted right here.</p>
+</div><ul class="links"><li><a href="index.html#download">Download</a></li><li><a href="features.html">Features</a></li><li><a href="install.html">Install and uninstall</a></li><li><a href="speech-to-text-ubuntu-mint.html">Ubuntu and Mint</a></li><li><a href="linux-dictation-apps.html">Compared with others</a></li><li><a href="about.html">About</a></li><li><a href="privacy.html">Privacy</a></li><li><a href="https://github.com/ronb1964/TuxTalk/discussions" target="_blank" rel="noopener">Discussions</a></li><li><a href="https://github.com/ronb1964/TuxTalk/issues" target="_blank" rel="noopener">Report a bug</a></li><li><a href="https://github.com/ronb1964/TuxTalk/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a></li><li><a href="https://aur.archlinux.org/packages/tuxtalk-appimage" target="_blank" rel="noopener">AUR</a></li><li><a href="https://github.com/ronb1964/TuxTalk" target="_blank" rel="noopener">GitHub</a></li></ul></div></footer>
+<script src="site.js"></script>
+</body>
+</html>

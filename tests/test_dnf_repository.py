@@ -44,5 +44,5 @@ def test_the_fingerprint_people_compare_is_the_published_keys(tmp_path):
     fingerprint = _key_fingerprint(tmp_path)
     signing = (ROOT / "packaging/rpm-signing.sh").read_text()
     assert re.search(rf"^RPM_SIGNING_KEY={fingerprint}$", signing, re.M)
-    for page in ("README.md", "docs/index.html", "CHANGELOG.md"):
+    for page in ("README.md", "docs/install.html", "CHANGELOG.md"):
         assert _spaced(fingerprint) in (ROOT / page).read_text(), page
