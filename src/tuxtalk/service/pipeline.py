@@ -115,7 +115,7 @@ def transcribe_and_inject(frames, rec_sr, beeps_on, smart_quotes, notify_on,
     job = Job(beeps_on, smart_quotes, notify_on, language, auto_space, auto_period,
               injection_mode, chunk_role, message, languages, _capitals(languages),
               _context_languages(language, languages))
-    t0 = time.time()
+    t0 = time.monotonic()
     logger.info("Recording stopped, starting transcription")
     message.look_for_password()
     unheard = None      # the audio while the engine has it: kept if it fails there
@@ -617,7 +617,7 @@ def _hear(audio_f32, job: Job, t0: float):
     before may be heard again (failed_dictations)."""
     raw = engine.transcribe(audio_f32, job.language)
     failed_dictations.ready_to_retry.set()
-    logger.info(f"TIMING: Transcription pipeline took {time.time() - t0:.2f}s")
+    logger.info(f"TIMING: Transcription pipeline took {time.monotonic() - t0:.2f}s")
     if job.chunk_role is not None:
         logger.info(f"Chunk ({job.chunk_role}): {len(audio_f32) / engine.SAMPLE_RATE:.1f}s, "
                     f"raw: {live.loggable(raw)}")

@@ -73,7 +73,7 @@ def transcribe_and_edit(frames, rec_sr, beeps_on, language, injection_mode, mess
     (focused_window.look), None when not known. The edit can wait its turn
     behind a dictation still being typed; another window that has the focus
     by then, its own selection perhaps, is left alone."""
-    t0 = time.time()
+    t0 = time.monotonic()
     audio_f32 = resampling.frames_f32(frames)
     if audio_f32.size == 0:
         return
@@ -610,7 +610,7 @@ def _change_selection(get_instruction, beeps_on, injection_mode, where, t0, mess
     if result is None or _cancelled(message) or notices.refuse_password_field(beeps_on):
         return _UNCHANGED
     logger.info(f"Voice edit result: {live.loggable(result)} "
-                f"(took {time.time() - t0:.2f}s)")
+                f"(took {time.monotonic() - t0:.2f}s)")
     return _rewrite_over_selection(result, selected, injection_mode, message, beeps_on, where,
                                    went_in)
 
@@ -902,7 +902,7 @@ def _edit_target(instruction, target, chunk_role, beeps_on, injection_mode, mess
     if not selected:
         notices.edit_problem("shortcut_failed", beeps_on)
     elif edit_selection(lambda: instruction, beeps_on, injection_mode, focused_class,
-                        time.time(), message, expected=target, window=where[1]):
+                        time.monotonic(), message, expected=target, window=where[1]):
         return True
     # Not changed as asked: no automatic Enter sends it as it was.
     message.add("failed", None)

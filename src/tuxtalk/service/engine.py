@@ -55,7 +55,7 @@ def transcribe(audio_f32, language: str | None) -> str | None:
     """Transcribe audio with the loaded engine (Whisper or Parakeet) and
     filter hallucinations: the raw text, or None if no speech was detected.
     Whisper's says the language it heard (language_limit.Heard)."""
-    started = time.time()
+    started = time.monotonic()
     engine = wake()
     if engine is None:
         return None
@@ -76,7 +76,8 @@ def _transcribe_vulkan(engine, audio_f32, language, limit_to, words_prompt, star
     raw = engine.transcribe(audio_f32, language, prompt=words_prompt or None,
                             limit_to=limit_to)
     heard = getattr(raw, "language", None)
-    logger.info(f"TIMING: Transcription completed in {time.time() - started:.2f}s (Vulkan GPU)")
+    logger.info(f"TIMING: Transcription completed in {time.monotonic() - started:.2f}s "
+                "(Vulkan GPU)")
     logger.info(f"Raw transcription (Vulkan GPU): {live.loggable(raw)}")
     # whisper.cpp's no-speech score isn't reliable (0.90 on clear speech,
     # 0.00 on silence, see whisper_vulkan.parse_result), so the voice
@@ -119,7 +120,7 @@ def _transcribe_parakeet(engine, audio_f32, started, languages):
     keep_to(engine, languages)
     raw = engine.recognize(audio_f32)
     where = " on GPU" if isinstance(engine, ParakeetGpuModel) else ""
-    logger.info(f"TIMING: Transcription completed in {time.time() - started:.2f}s "
+    logger.info(f"TIMING: Transcription completed in {time.monotonic() - started:.2f}s "
                 f"(Parakeet{where})")
     logger.info(f"Raw transcription (Parakeet): {live.loggable(raw)}")
     no_speech = 1.0 if raw and silence.has_no_speech(audio_f32, SAMPLE_RATE) else 0.0
@@ -163,7 +164,7 @@ def _transcribe_whisper(engine, audio_f32, language, limit_to, words_prompt, sta
                                                     limit_to, **options)
     # A generator: the decoding happens as it is read, so read it before timing.
     seg_list = list(segments)
-    transcribe_time = time.time() - started
+    transcribe_time = time.monotonic() - started
     logger.info(f"TIMING: Transcription completed in {transcribe_time:.2f}s")
     # Live text's reads (quietly) watch their own time and give up when slow.
     if transcribe_time > 2.0 and not is_quiet():

@@ -120,8 +120,8 @@ class AIServer:
         """Wait for the server *proc* to answer, warm it up, then mark it
         ready, unless it was stopped (or replaced) meanwhile. *output* is
         what it printed (engine_process.OutputTail)."""
-        deadline = time.time() + limit
-        while time.time() < deadline:
+        deadline = time.monotonic() + limit
+        while time.monotonic() < deadline:
             if self._proc is not proc:
                 return                  # turned off while starting
             if proc.poll() is not None:
@@ -131,7 +131,7 @@ class AIServer:
             if not engine_process.answers(self._port, proc.pid):
                 time.sleep(0.25)
                 continue
-            started = time.time()
+            started = time.monotonic()
             answered = self._post(self._warm_up, 200, timeout=60, what="AI warm-up")
             with self._lock:
                 if self._proc is not proc:
@@ -140,7 +140,7 @@ class AIServer:
             if answered is None:
                 logger.warning("AI engine warm-up got no answer; the first request "
                                "may be slow")
-            logger.info(f"AI engine ready (warm-up took {time.time() - started:.1f}s)")
+            logger.info(f"AI engine ready (warm-up took {time.monotonic() - started:.1f}s)")
             return
         self._start_failed(proc, f"AI engine did not become ready within {limit} s")
 

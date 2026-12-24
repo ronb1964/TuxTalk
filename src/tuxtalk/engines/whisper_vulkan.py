@@ -675,8 +675,8 @@ class VulkanWhisperModel:
         output = engine_process.OutputTail(self._proc.stderr)
         logger.info(f"Graphics engine starting (pid {self._proc.pid}, device {self.device_index})")
         try:
-            deadline = time.time() + 120
-            while time.time() < deadline:
+            deadline = time.monotonic() + 120
+            while time.monotonic() < deadline:
                 if self._proc.poll() is not None:
                     raise RuntimeError("the graphics engine stopped while starting"
                                        + engine_process.launch_failure(self._proc.returncode,
@@ -688,14 +688,14 @@ class VulkanWhisperModel:
                 raise RuntimeError("the graphics engine did not start in time")
             # One short practice run: the first request on a graphics chip pays
             # one-time shader setup, which would otherwise land on the first dictation.
-            started = time.time()
+            started = time.monotonic()
             self.transcribe(np.zeros(16000, dtype=np.float32), "en")
         except BaseException:
             # A server that never got ready would otherwise keep the model in
             # graphics memory for the rest of the session.
             self._stop()
             raise
-        logger.info(f"Graphics engine ready (warm-up took {time.time() - started:.1f}s)")
+        logger.info(f"Graphics engine ready (warm-up took {time.monotonic() - started:.1f}s)")
 
     def transcribe(self, audio_f32, language=None, timeout=120, prompt=None, limit_to=()):
         """The text of *audio_f32* (language_limit.Heard: with the language

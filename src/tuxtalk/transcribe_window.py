@@ -128,7 +128,7 @@ def _umask():
 
 
 def _when(stamp):
-    """"Oct 15, 2026 at 7:40 PM" for a time.time() stamp; "earlier" without one."""
+    """"Oct 15, 2026 at 7:40 PM" for a time.monotonic() stamp; "earlier" without one."""
     if not stamp:
         return tr("earlier")
     when = datetime.datetime.fromtimestamp(stamp)
@@ -401,13 +401,13 @@ class TranscribeWindow:
         """Decode and transcribe *path* on the worker thread, loading the
         engine for the current settings when they changed, and report
         progress, the result or the failure back on GTK's thread."""
-        started = time.time()
+        started = time.monotonic()
         try:
             sound = ft.decode(path)
             audio = sound.audio
             total = len(audio) / ft.SAMPLE_RATE
             if self._cancel.is_set():
-                GLib.idle_add(self._on_done, [], total, time.time() - started, True)
+                GLib.idle_add(self._on_done, [], total, time.monotonic() - started, True)
                 return
             # Settings are read for every file: a model changed in Preferences
             # since the last one loads afresh, a language is followed by the
@@ -423,7 +423,7 @@ class TranscribeWindow:
                 self.engine_key = ft.engine_settings(cfg)
             self.engine.follow(cfg)
             if self._cancel.is_set():
-                GLib.idle_add(self._on_done, [], total, time.time() - started, True)
+                GLib.idle_add(self._on_done, [], total, time.monotonic() - started, True)
                 return
             describe = self.engine.describe
             GLib.idle_add(self.status.set_text, tr("Transcribing {length} with {engine}…").format(
@@ -440,7 +440,7 @@ class TranscribeWindow:
                 logger.error("File transcription failed partway: "
                              f"{error_without_words(e.__cause__ or e)}")
                 pieces, problem = e.pieces, tr("Something went wrong: {error}").format(error=e)
-            GLib.idle_add(self._on_done, pieces, total, time.time() - started,
+            GLib.idle_add(self._on_done, pieces, total, time.monotonic() - started,
                           self._cancel.is_set() or problem is not None,
                           possible_languages(cfg, cfg.language), sound.damaged, problem)
         except (ft.NotDownloaded, ft.NoSound) as e:

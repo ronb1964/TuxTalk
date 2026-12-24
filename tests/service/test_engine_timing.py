@@ -25,7 +25,7 @@ def test_the_logged_time_includes_the_decoding(monkeypatch):
     """The time was taken before the segments were read, so a 3 s decode
     was logged as instant and never warned about."""
     clock = types.SimpleNamespace(now=100.0)
-    monkeypatch.setattr(engine, "time", types.SimpleNamespace(time=lambda: clock.now))
+    monkeypatch.setattr(engine, "time", types.SimpleNamespace(monotonic=lambda: clock.now))
     monkeypatch.setattr(engine, "model", SlowDecoder(clock), raising=False)
     monkeypatch.setattr(engine, "is_quiet", lambda: False)
     monkeypatch.setattr(live, "words", [])

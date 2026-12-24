@@ -154,7 +154,7 @@ def forget_after_key(key: str, why: str) -> None:
     key (delivery.press_key), so nothing can be typed between them."""
     rs.state.last_inserted_text, rs.state.nav_context = "", None
     if key == "ENTER":
-        rs.state.sent = {"at": time.time(), "automatic": why.startswith("Send each")}
+        rs.state.sent = {"at": time.monotonic(), "automatic": why.startswith("Send each")}
 
 
 def trim_shown(tail: str, count: int) -> None:

@@ -199,6 +199,9 @@ before 0.15.0, so older entries use that name.
   formal") whose rewrite only adds a full stop says the tone wasn't
   changed, as when the AI has nothing to change.
 
+- The computer's clock being set right as TuxTalk starts (at login, say) no
+  longer makes it give up on the AI or the graphics engine.
+
 - Under the hood, TuxTalk's code is sorted into folders by what it does,
   with its tests grouped the same way, and the build scripts are in
   scripts/. Nothing changes in how TuxTalk works, but a running 0.29 can't

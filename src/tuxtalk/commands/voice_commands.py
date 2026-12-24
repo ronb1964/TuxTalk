@@ -426,7 +426,7 @@ def refused_as_sent(beeps_on: bool) -> bool:
     moment ago, said with a notice (typing "Edit that, make it formal" into
     the box would only add to the confusion); False to type the words."""
     sent = rs.state.sent
-    if sent is None or time.time() - sent["at"] >= EDIT_AFTER_SEND_S:
+    if sent is None or time.monotonic() - sent["at"] >= EDIT_AFTER_SEND_S:
         return False
     notices.edit_problem("already_sent_auto" if sent["automatic"] else "already_sent", beeps_on)
     return True

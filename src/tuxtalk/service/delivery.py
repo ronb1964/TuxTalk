@@ -275,7 +275,7 @@ def deliver_text(text: str, injection_mode: str, one_block: bool = False, *, whe
     acting = focused_window.acts_as(focused_class)
     text = line_breaks_for(text, acting)
     actual_mode, reason = determine_injection_method(injection_mode)
-    injection_start = time.time()
+    injection_start = time.monotonic()
 
     use_paste = (actual_mode == "paste")
     logger.info(f"Injection mode: configured={injection_mode!r}, actual={actual_mode!r}, "
@@ -465,7 +465,7 @@ def _paste_whole(text, injection_start):
     """Paste *text* in one go; True if it went in."""
     if not keyboard_output.paste_text(text):
         return False
-    injection_time = time.time() - injection_start
+    injection_time = time.monotonic() - injection_start
     logger.info(f"Text injected via paste: {len(text)} chars in {injection_time:.2f}s")
     if injection_time > 1.0:
         logger.warning(f"Paste injection slow: {injection_time:.2f}s")
@@ -561,7 +561,7 @@ def _type_all(text, injection_start):
     # recording that form below keeps undo's backspace count right.
     text = backend.typeable(text)
     inject_ok = backend.type_text(text)
-    injection_time = time.time() - injection_start
+    injection_time = time.monotonic() - injection_start
     logger.info(f"Text injected via typing: {len(text)} chars in {injection_time:.2f}s")
     if injection_time > 1.0:
         logger.warning(f"Typing injection slow: {injection_time:.2f}s")

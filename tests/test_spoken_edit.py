@@ -267,7 +267,7 @@ def test_edit_that_right_after_an_automatic_send_says_why(editing, monkeypatch):
     that, make it more formal" was typed as words."""
     _pressed, edits, problems = editing
     monkeypatch.setattr(rs.state, "last_inserted_text", "")
-    monkeypatch.setattr(rs.state, "sent", {"at": time.time(), "automatic": True})
+    monkeypatch.setattr(rs.state, "sent", {"at": time.monotonic(), "automatic": True})
     assert _said("Edit that, make it more formal.")
     assert problems == ["already_sent_auto"] and edits == []
 
@@ -275,7 +275,7 @@ def test_edit_that_right_after_an_automatic_send_says_why(editing, monkeypatch):
 def test_edit_that_after_saying_press_enter_says_it_was_sent(editing, monkeypatch):
     _pressed, _edits, problems = editing
     monkeypatch.setattr(rs.state, "last_inserted_text", "")
-    monkeypatch.setattr(rs.state, "sent", {"at": time.time(), "automatic": False})
+    monkeypatch.setattr(rs.state, "sent", {"at": time.monotonic(), "automatic": False})
     assert _said("Edit that, make it shorter.")
     assert problems == ["already_sent"]
 
@@ -283,7 +283,7 @@ def test_edit_that_after_saying_press_enter_says_it_was_sent(editing, monkeypatc
 def test_long_after_a_send_edit_that_is_words_again(editing, monkeypatch):
     _pressed, _edits, problems = editing
     monkeypatch.setattr(rs.state, "last_inserted_text", "")
-    monkeypatch.setattr(rs.state, "sent", {"at": time.time() - 3600, "automatic": True})
+    monkeypatch.setattr(rs.state, "sent", {"at": time.monotonic() - 3600, "automatic": True})
     assert not _said("Edit that, make it shorter.")
     assert problems == []
 

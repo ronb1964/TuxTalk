@@ -642,10 +642,10 @@ def type_text_raw(text: str) -> bool:
         # No libxkbcommon, or one older than 1.0 without the calls it needs.
         logger.error(f"Couldn't load libxkbcommon to work out the keys: {e}")
     if events is not None:
-        started = time.time()
+        started = time.monotonic()
         delay = this_thread.key_delay or key_delay()
         if send_keys(events, what=f"{len(text)} chars", delay_ms=delay, raise_if_partial=True):
-            logger.info(f"Typed {len(text)} chars in {time.time() - started:.2f}s "
+            logger.info(f"Typed {len(text)} chars in {time.monotonic() - started:.2f}s "
                         f"({delay} ms a key event)")
             return True
     if which("wtype") and is_wayland_session():     # wtype is Wayland's alone
@@ -869,10 +869,10 @@ def _send_paste(text, keeping, through_shell):
             _clipboard_keeper.on_primary(text)
     if focus_away and desktop_detect.is_gnome():
         time.sleep(WL_COPY_FOCUS_BACK_S)
-    keystroke_start = time.time()
+    keystroke_start = time.monotonic()
     if not send_paste_keystroke(focused_class, primary_holds_text):
         return False
-    logger.info(f"TIMING: paste keystroke took {time.time() - keystroke_start:.3f}s")
+    logger.info(f"TIMING: paste keystroke took {time.monotonic() - keystroke_start:.3f}s")
     time.sleep(0.05)        # for the paste to register
     return True
 
@@ -908,7 +908,7 @@ def paste_text(text: str) -> bool:
         logger.info("Paste unavailable: wl-copy isn't installed, typing instead")
         return False
     try:
-        paste_start = time.time()
+        paste_start = time.monotonic()
         logger.info(f"TIMING: Starting paste operation for {len(text)} chars")
         # Optionally keep what the user had copied, to put back afterwards
         # (issue #7). Off by default: a dictation left on the clipboard can
@@ -924,11 +924,11 @@ def paste_text(text: str) -> bool:
                 return False
             handed_off = True
             setter = "GNOME Shell" if through_shell else "wl-copy"
-            set_time = time.time() - paste_start
+            set_time = time.monotonic() - paste_start
             logger.info(f"TIMING: {setter} set the clipboard in {set_time:.3f}s")
             if not _send_paste(text, keeping, through_shell):
                 return False
-            total_paste_time = time.time() - paste_start
+            total_paste_time = time.monotonic() - paste_start
             logger.info(f"TIMING: Total paste operation time: {total_paste_time:.3f}s")
             return True
         finally:

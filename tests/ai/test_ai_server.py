@@ -186,6 +186,20 @@ def test_a_stop_during_the_warm_up_logs_no_warning(monkeypatch, caplog):
     assert not e._ready.is_set()
 
 
+def test_a_clock_set_right_while_it_starts_doesnt_end_the_wait(monkeypatch):
+    """At login the computer's clock may jump by hours once it's online; the
+    AI counted that as time waited and gave up on an engine just started."""
+    e = ai_server.AIServer(warm_up=ASKED)
+    e._proc, e._port = _Proc(), 1234
+    clock = iter(range(0, 10**9, 3600))
+    monkeypatch.setattr(ai_server.time, "time", lambda: next(clock))
+    answers = iter([False, True])
+    monkeypatch.setattr(engine_process, "answers", lambda port, pid: next(answers))
+    monkeypatch.setattr(e, "_post", lambda *a, **k: "ok")
+    e._wait_until_ready(e._proc, _no_output(), limit=5)
+    assert e._ready.is_set()
+
+
 def test_a_server_that_died_is_started_again(dead_engine):
     """is_ready() notices the dead server, so corrections and edits don't fail all session."""
     assert dead_engine.ask(ASKED, 200, 6.0, "test") is None
