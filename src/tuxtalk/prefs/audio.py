@@ -52,13 +52,15 @@ class AudioTab(Tab):
         test_label = Gtk.Label(label=tr("Microphone test"), xalign=0)
         row = setting(grid, row, test_label, tr("Start Recording, say a sentence, and see if "
                          "the level stays green. Replay plays back what TuxTalk heard."))
-        mic_test_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=5)
-        self._build_volume(mic_test_box)
+        # One grid, so the slider, the meter and the lines under them start
+        # at one edge whatever their labels' length in the language shown.
+        test = Gtk.Grid(column_spacing=8, row_spacing=6)
+        self._build_volume(test)
         self.mic_test = MicTest(
             self.win.get_selected_device_idx,
             lambda title, text: show_message(self.window, Gtk.MessageType.ERROR, title, text))
-        self.mic_test.build(mic_test_box)
-        grid.attach(mic_test_box, 0, row, 2, 1)
+        self.mic_test.build(test, 2)
+        grid.attach(test, 0, row, 2, 1)
 
     def _mic_dropdown(self):
         """System Default and each microphone plugged in now, showing the
@@ -85,27 +87,29 @@ class AudioTab(Tab):
         combo.connect("changed", self._on_mic_changed)
         return combo
 
-    def _build_volume(self, box):
-        """The Input Volume slider, and the note shown instead when the
-        microphone's volume can't be set from here."""
+    def _build_volume(self, grid):
+        """The Input Volume slider in the first row of *grid*, and under it
+        the note shown when the microphone's volume can't be set from here."""
         self._volume_timer = None
-        volume_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=5)
-        volume_label = Gtk.Label(label=tr("Input Volume:"))
+        volume_label = Gtk.Label(label=tr("Input Volume:"), xalign=0)
         self.volume_scale = Gtk.Scale(orientation=Gtk.Orientation.HORIZONTAL)
         volume_label.set_mnemonic_widget(self.volume_scale)
         self.volume_scale.set_range(0, 100)
+        # The volume as a whole number beside the slider, not "65.0" above
+        # it, which pushed the slider below its label's line.
+        self.volume_scale.set_digits(0)
+        self.volume_scale.set_value_pos(Gtk.PositionType.RIGHT)
         self.volume_scale.set_hexpand(True)
         self.volume_scale.set_tooltip_text(
             tr("Input volume of the microphone chosen above (PipeWire/PulseAudio)"))
         self.volume_scale.connect("value-changed", self.on_volume_changed)
-        volume_box.pack_start(volume_label, False, False, 0)
-        volume_box.pack_start(self.volume_scale, True, True, 0)
-        box.pack_start(volume_box, False, False, 0)
+        grid.attach(volume_label, 0, 0, 1, 1)
+        grid.attach(self.volume_scale, 1, 0, 1, 1)
         self.volume_note = Gtk.Label(xalign=0)
         self.volume_note.set_markup(
             tr("<small>Set this microphone's volume in your desktop's sound settings.</small>"))
         self.volume_note.set_no_show_all(True)
-        box.pack_start(self.volume_note, False, False, 0)
+        grid.attach(self.volume_note, 1, 1, 1, 1)
         self._refresh_volume_slider()
 
     def _on_mic_changed(self, combo):

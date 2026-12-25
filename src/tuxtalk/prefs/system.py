@@ -139,6 +139,7 @@ class SystemTab(Tab):
         self.restore_btn = Gtk.Button(label=tr("Restore"))
         self.restore_btn.get_accessible().set_name(tr("Restore earlier settings"))
         self.restore_btn.connect("clicked", self._on_restore_earlier_clicked)
+        self.restore_btn.set_valign(Gtk.Align.CENTER)       # not the dropdown's height
         row.pack_start(self.restore_btn, False, False, 0)
         vbox.pack_start(row, False, False, 0)
         self._fill_restore_list()
@@ -370,6 +371,7 @@ class SystemTab(Tab):
                            True, True, 0)
             uninstall_btn = Gtk.Button(label=tr("Uninstall TuxTalk\u2026"))
             uninstall_btn.connect("clicked", self._on_uninstall_clicked)
+            uninstall_btn.set_valign(Gtk.Align.CENTER)      # the line beside it may wrap
             row.pack_end(uninstall_btn, False, False, 0)
             _card(page, tr("Uninstall"), "🗑️").pack_start(row, False, False, 0)
         return page

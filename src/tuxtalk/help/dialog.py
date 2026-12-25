@@ -64,6 +64,7 @@ def _problems_page(markup, found):
     report = Gtk.Button(label=REPORT_BUTTON)
     report.get_style_context().add_class("suggested-action")
     report.connect("clicked", _open_report)
+    report.set_valign(Gtk.Align.CENTER)     # not as tall as the two lines beside it
     note = Gtk.Label(label=REPORT_NOTE, xalign=0)
     note.set_line_wrap(True)
     note.get_style_context().add_class("dim-label")

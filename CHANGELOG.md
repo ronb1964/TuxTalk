@@ -30,6 +30,12 @@ before 0.15.0, so older entries use that name.
   own, so more of each tab shows without scrolling. Help and Voice
   Commands are tightened the same way (#71, thanks to sxe).
 
+- Every dropdown, number box and search box in Preferences and Help is now
+  one height, and every button another. The language list, the number
+  boxes and a few buttons beside them stood taller than the rest. The
+  microphone test's slider and level meter line up too, and the Words
+  lists' column titles look like headings, not buttons.
+
 - The setting or Help card a search goes to now stays outlined until you
   click, type or scroll, instead of fading after a few seconds, so it's
   still easy to spot after you look away.

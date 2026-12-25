@@ -17,7 +17,7 @@ from tuxtalk.i18n import tr
 from tuxtalk.engines.parakeet_name import is_parakeet
 from tuxtalk.prefs.tab import Tab, dropdown, setting, tip_label
 from tuxtalk.settings_schema import COMMAND_LANGUAGES
-from tuxtalk.ui.style import WARNING_AMBER
+from tuxtalk.ui.style import WARNING_AMBER, even_rows, plain_line
 
 # The Language dropdown's entry for auto-detect held to a list of languages.
 SEVERAL_LANGUAGES = "several"
@@ -93,6 +93,7 @@ class LanguageRow(Tab):
         """The label and the dropdown at *row* of *grid*; returns the next row."""
         label = tip_label(tr("I speak"), LANGUAGE_TIP)
         self.combo = dropdown(Gtk.ComboBoxText())
+        even_rows(self.combo)
         # A dropdown's entries can't each have a tooltip: the dropdown and its
         # Change… button explain Two or more languages as the label does.
         self.combo.set_tooltip_text(LANGUAGE_TIP)
@@ -108,6 +109,7 @@ class LanguageRow(Tab):
             tr("Tick the languages you dictate in: Whisper picks only from them,\n"
                "Parakeet keeps to their alphabets."))
         self.several_button.set_no_show_all(True)
+        self.several_button.set_valign(Gtk.Align.CENTER)     # a button's height, not the list's
         self.several_button.connect("clicked", lambda _b: self.pick_several())
         box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         box.pack_start(self.combo, True, True, 0)
@@ -263,8 +265,11 @@ class LanguageRow(Tab):
         checks = {}
         table = Gtk.Grid(column_spacing=18, row_spacing=2)
         per_column = -(-len(languages.LANGUAGES) // 3)
+        even = None
         for i, (code, _name) in enumerate(languages.LANGUAGES):
             check = Gtk.CheckButton(label=languages.language_label(code))
+            even = even or plain_line(check)[0]
+            check.get_child().set_attributes(even)       # Arabic's row no taller than the rest
             check.set_active(code in chosen)
             checks[code] = check
             table.attach(check, i // per_column, i % per_column, 1, 1)

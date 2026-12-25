@@ -87,6 +87,7 @@ class SetupCard(Gtk.Box):
         for code, _name in LANGUAGES:
             combo.append(code, language_label(code))
         combo.set_active_id("")
+        ui_style.even_rows(combo)
         # "and" alone tells a screen reader nothing.
         combo.get_accessible().set_name(tr("Another language you dictate in"))
         combo.connect("changed", lambda _c: self.refresh())
@@ -180,6 +181,7 @@ class SetupCard(Gtk.Box):
             self.lang_combo.append(self.initial_language,
                                    language_label(self.initial_language))
         self.lang_combo.set_active_id(self.initial_language)
+        ui_style.even_rows(self.lang_combo)
         lang_label.set_mnemonic_widget(self.lang_combo)
         self.lang_combo.connect("changed", lambda *_: self.refresh())
         # In a scrolled window: the wheel scrolls it, never changes the language.

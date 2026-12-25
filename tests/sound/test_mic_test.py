@@ -141,8 +141,8 @@ def test_stop_calls_off_a_recording_waiting_to_start(mic):
     """Start again while the last stream is still stopping: Stop stayed
     greyed out while it waited, so the user couldn't call it off, and the
     microphone opened by itself once the close ended."""
-    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)  # kept: freed, it destroys the buttons
-    mic.build(box)
+    grid = Gtk.Grid()               # kept: freed, it destroys the buttons
+    mic.build(grid, 0)
     mic.release.clear()
     mic.start_btn.clicked()
     mic.stop_btn.clicked()

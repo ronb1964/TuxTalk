@@ -221,6 +221,7 @@ class SpeechSection(Tab):
         # Shown or hidden by _update_recommended_row; the window's show_all()
         # would otherwise bring it back next to the tick.
         self.use_recommended_btn.set_no_show_all(True)
+        self.use_recommended_btn.set_valign(Gtk.Align.CENTER)   # beside two lines, as beside one
         rec_row.pack_end(self.use_recommended_btn, False, False, 0)
         grid.attach(rec_row, 0, row + 1, 2, 1)
 

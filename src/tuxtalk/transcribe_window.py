@@ -174,25 +174,7 @@ class TranscribeWindow:
             getattr(box, f"set_margin_{side}")(16)
         self.window.add(box)
 
-        top = Gtk.Box(spacing=12)
-        intro = Gtk.Label(xalign=0)
-        intro.set_line_wrap(True)
-        intro.set_markup(tr("Turn a recording or a video into text. Choose a file, or drop one "
-                            "here. <small>It stays on this computer.</small>"))
-        top.pack_start(intro, True, True, 0)
-        self.choose_btn = Gtk.Button(label=tr("Choose a File…"))
-        self.choose_btn.connect("clicked", self._on_choose)
-        top.pack_end(self.choose_btn, False, False, 0)
-        self.earlier_btn = Gtk.MenuButton()
-        self.earlier_btn.set_label(tr("Earlier Transcripts"))
-        self.earlier_btn.set_tooltip_text(
-            ntr("Your last {count} transcript, to open again and save another way",
-                "Your last {count} transcripts, to open again and save another way",
-                history.MAX_RECENT).format(count=history.MAX_RECENT))
-        self.earlier_menu = Gtk.Menu()
-        self.earlier_btn.set_popup(self.earlier_menu)
-        top.pack_end(self.earlier_btn, False, False, 0)
-        box.pack_start(top, False, False, 0)
+        box.pack_start(self._top_row(), False, False, 0)
 
         self.file_label = Gtk.Label(xalign=0)
         self.file_label.set_ellipsize(Pango.EllipsizeMode.MIDDLE)
@@ -246,6 +228,30 @@ class TranscribeWindow:
         self._refresh_earlier()
         self.progress.hide()
         self.cancel_btn.hide()
+
+    def _top_row(self):
+        """What the window is for, with Earlier Transcripts (self.earlier_btn,
+        its menu self.earlier_menu) and Choose a File… beside it."""
+        top = Gtk.Box(spacing=12)
+        intro = Gtk.Label(xalign=0)
+        intro.set_line_wrap(True)
+        intro.set_markup(tr("Turn a recording or a video into text. Choose a file, or drop one "
+                            "here. <small>It stays on this computer.</small>"))
+        top.pack_start(intro, True, True, 0)
+        self.choose_btn = Gtk.Button(label=tr("Choose a File…"))
+        self.choose_btn.connect("clicked", self._on_choose)
+        self.earlier_btn = Gtk.MenuButton()
+        self.earlier_btn.set_label(tr("Earlier Transcripts"))
+        self.earlier_btn.set_tooltip_text(
+            ntr("Your last {count} transcript, to open again and save another way",
+                "Your last {count} transcripts, to open again and save another way",
+                history.MAX_RECENT).format(count=history.MAX_RECENT))
+        self.earlier_menu = Gtk.Menu()
+        self.earlier_btn.set_popup(self.earlier_menu)
+        for button in (self.choose_btn, self.earlier_btn):
+            button.set_valign(Gtk.Align.CENTER)     # a button's height, not the two lines'
+            top.pack_end(button, False, False, 0)
+        return top
 
     def _text_area(self):
         """The transcript's text (self.view) in a scroller, with the drop hint

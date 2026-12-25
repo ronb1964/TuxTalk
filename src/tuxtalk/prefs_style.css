@@ -141,6 +141,12 @@ window.talktype-prefs, dialog.talktype-prefs {
     color: #d4d4d4;
     border: 1px solid #505050;
     border-radius: 6px;
+    /* The height comes from the words and this padding alone, not from the
+       theme's minimum, which is larger in some (Adwaita): a button is then
+       as tall in every theme, and a dropdown, which is a button with a
+       dropdown row in it, stays a step taller than a button, as a text box
+       and a number box are. */
+    min-height: 0;
     padding: 5px 14px;
     font-weight: 500;
     transition: all 150ms ease;
@@ -217,13 +223,30 @@ window.talktype-prefs, dialog.talktype-prefs {
     padding: 0 4px;
 }
 
+/* A list's column titles (Your Words, Snippets) are headings, not buttons:
+   the button rule above drew each as a rounded button of its own. */
+.talktype-prefs treeview header button,
+.talktype-prefs treeview header button:hover {
+    background: #2d2d2d;
+    border: none;
+    border-bottom: 1px solid #3a3a3a;
+    border-right: 1px solid #3a3a3a;
+    border-radius: 0;
+    padding: 6px 14px;
+    font-weight: 600;
+}
+
 /* Entry fields */
 .talktype-prefs entry {
     background: #2a2a2a;
     color: #d4d4d4;
     border: 1px solid #454545;
     border-radius: 4px;
-    padding: 5px 10px;
+    /* The theme's own minimum and the padding together made a text box a
+       third taller than a dropdown. This padding is a button's plus the 2 px
+       a dropdown's row has above and below its words: the same height. */
+    min-height: 0;
+    padding: 7px 10px;
     transition: all 150ms ease;
 }
 
@@ -242,6 +265,12 @@ window.talktype-prefs, dialog.talktype-prefs {
 .talktype-prefs combobox button {
     background: #2a2a2a;
     border: 1px solid #454545;
+}
+
+/* A gap between the words and the arrow of a dropdown only as wide as its
+   words ("Always", the shortcut keys), where the arrow touched them. */
+.talktype-prefs combobox arrow {
+    margin-left: 8px;
 }
 
 .talktype-prefs combobox button:hover {
@@ -306,9 +335,22 @@ window.talktype-prefs, dialog.talktype-prefs {
     border-color: @theme_selected_bg_color;
 }
 
+/* A number box is one box as tall as a dropdown. The entry rule above drew a
+   second box around the number, and the button rule padded − and +, which
+   made the whole thing 44 px against a dropdown's 35. */
+.talktype-prefs spinbutton entry {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    min-height: 0;
+    padding: 7px 8px;
+}
+
 .talktype-prefs spinbutton button {
     background: transparent;
     border: none;
+    min-height: 0;
+    padding: 0 8px;
     color: mix(@theme_selected_bg_color, #ffffff, 0.6);
 }
 

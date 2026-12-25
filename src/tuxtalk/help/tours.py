@@ -211,6 +211,8 @@ def show_me(name, what):
     """A Show me button opening the tour *name*, for the setting *what*
     (said to a screen reader with it)."""
     button = Gtk.Button(label=tr("Show me"))
+    # A button's height beside a taller number box or line of text.
+    button.set_valign(Gtk.Align.CENTER)
     button.set_tooltip_text(tr("A short practice run, with a box to try it in"))
     button.get_accessible().set_name(tr("Show me {what}").format(what=what))
     button.connect("clicked", lambda _b: show(name))

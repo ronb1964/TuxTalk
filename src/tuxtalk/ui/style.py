@@ -20,7 +20,7 @@ import gi
 gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
 gi.require_version("PangoCairo", "1.0")
-from gi.repository import GLib, Gtk, Gdk, GObject, PangoCairo
+from gi.repository import GLib, Gtk, Gdk, GObject, Pango, PangoCairo
 
 from tuxtalk.ui import window_fit
 from tuxtalk.i18n import tr
@@ -401,6 +401,29 @@ def forward_combo_scroll(combo):
         return True  # never let the combo change its value on scroll
 
     combo.connect("scroll-event", _on_scroll)
+
+
+def plain_line(widget):
+    """Pango attributes that hold text in *widget* to the height of a line
+    of plain text in its font, and that height in pixels. The fonts for
+    Arabic, Thai and Hindi leave far more room above and below their
+    letters, which made a row naming those languages taller than the rest;
+    their letters still fit, centred."""
+    line = widget.create_pango_layout("Ag").get_pixel_size()[1]
+    attributes = Pango.AttrList()
+    attributes.insert(Pango.attr_line_height_new_absolute(line * Pango.SCALE))
+    return attributes, line
+
+
+def even_rows(combo):
+    """Make each row of *combo*, a ComboBoxText, as tall as a line of plain
+    text (plain_line). GTK sizes a dropdown to its tallest row: the language
+    list stood a third taller than every other dropdown."""
+    attributes, line = plain_line(combo)
+    cell = combo.get_cells()[0]
+    cell.props.attributes = attributes
+    # The mix of fonts in one row still passes the line by a few pixels.
+    cell.set_fixed_size(-1, line + 2 * cell.props.ypad)
 
 
 # The amber of TuxTalk's warnings (an unsafe setting, a backup never saved,

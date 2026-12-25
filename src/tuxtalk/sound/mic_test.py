@@ -213,24 +213,23 @@ class MicTest:
         """Whether a recording is under way."""
         return self._take is not None
 
-    def build(self, box):
-        """Add the meter, the grade and the buttons to *box*, a vertical Gtk.Box."""
-        level_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=5)
-        level_label = Gtk.Label(label=tr("Input Level:"))
+    def build(self, grid, row):
+        """Add the meter, the grade under it and the buttons to *grid* from
+        *row*: the meter's label in column 0, the meter and the grade in
+        column 1, lined up with what's above them there."""
+        level_label = Gtk.Label(label=tr("Input Level:"), xalign=0)
         level_label.set_mnemonic_widget(self.meter)     # what a screen reader names it by
-        level_box.pack_start(level_label, False, False, 0)
+        grid.attach(level_label, 0, row, 1, 1)
         self.meter.set_hexpand(True)
         self.meter.set_tooltip_text(
             tr("Green = safe levels, Yellow = getting loud, Red = too loud!\n"
                "Aim to stay mostly in the green with occasional yellow peaks.")
         )
-        level_box.pack_start(self.meter, True, True, 0)
-        box.pack_start(level_box, False, False, 0)
+        grid.attach(self.meter, 1, row, 1, 1)
 
         self.status.set_xalign(0)
-        self.status.set_margin_start(75)  # Align with level bar
         self.status.set_line_wrap(True)
-        box.pack_start(self.status, False, False, 0)
+        grid.attach(self.status, 1, row + 1, 1, 1)
 
         button_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=5)
         for button, clicked in ((self.start_btn, self.start), (self.stop_btn, self.stop),
@@ -240,7 +239,8 @@ class MicTest:
             button_box.pack_start(button, False, False, 0)
         self.stop_btn.set_sensitive(False)
         self.replay_btn.set_sensitive(False)
-        box.pack_start(button_box, False, False, 0)
+        button_box.set_margin_top(4)
+        grid.attach(button_box, 0, row + 2, 2, 1)
 
     def _show_level(self, take, level):
         """Show one block's level on the meter (GTK thread, via GLib.idle_add),
