@@ -17,6 +17,7 @@ import fcntl
 import os
 import select
 import signal
+import stat
 import struct
 import sys
 import time
@@ -70,12 +71,24 @@ def keyboards():
     return found
 
 
+def private_fifo(path):
+    """*path* as a FIFO only the test account (sudo's caller) can write
+    to; anything else there, another account's, is taken away first."""
+    uid, gid = int(os.environ["SUDO_UID"]), int(os.environ["SUDO_GID"])
+    if os.path.lexists(path):
+        found = os.lstat(path)
+        if stat.S_ISFIFO(found.st_mode) and found.st_uid == uid:
+            os.chmod(path, 0o600)
+            return
+        os.remove(path)
+    os.mkfifo(path, 0o600)
+    os.chown(path, uid, gid)
+
+
 def combo(fifo):
     fd = make_device("TT fake keyboard and mouse", mouse=True)
+    private_fifo(fifo)
     print("ready", flush=True)
-    if not os.path.exists(fifo):
-        os.mkfifo(fifo)
-        os.chmod(fifo, 0o666)
     while True:
         with open(fifo) as commands:
             for line in commands:

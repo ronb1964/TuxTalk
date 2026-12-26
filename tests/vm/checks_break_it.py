@@ -3,13 +3,14 @@ around it. Each passes when no words are lost, the user is told what went
 wrong, and the next dictation works without a restart.
 
 The microphone busy or gone, a keyboard plugged in after TuxTalk started (one
-that's a mouse too), a remapper holding every keyboard, a slow desktop, and
-a window or a password box opening while the words are typed. Each puts the
-VM back as it found it.
+that's a mouse too), a remapper holding every keyboard, a slow desktop, a
+window or a password box opening while the words are typed, and the clock
+set back. Each puts the VM back as it found it.
 """
 import ast
 import contextlib
 import functools
+import json
 import re
 import shlex
 import time
@@ -30,6 +31,10 @@ FIFO = f"/tmp/tt-{REMOTE}-keys"
 # kept repeating there is hundreds.
 POPUP_LETTERS = {"gnome": 15, "cinnamon": 15, "cosmic": 25}
 POPUP_LETTERS_ELSEWHERE = 8
+# How long after F8 goes down a card another program holds may take to be
+# said: about 2 s, and the 6 s it took before 0.30 must fail, with the
+# harness's half-second look at the log and SSH's own time on top.
+MIC_HELD_SAID_S = 4.5
 
 
 def written(log):
@@ -106,12 +111,26 @@ def _popup_outcome(run, mode, box):
         problems.append(f"{len(popped)} characters went into the {box}: {popped!r}")
     if typed != text and "Typing stopped partway" not in log:
         problems.append("part of the dictation is missing and the user wasn't told")
+    if typed != text and not _in_recent_dictations(run, text):
+        problems.append("the whole dictation isn't in Recent Dictations")
     detail = "; ".join(problems) or (
         (f"{len(popped)} letters" if popped else "Nothing") + " went into the " + box
         + (" of another app" if other_app else "")
         + (", and typing stopped with a notice" if typed != text else ""))
     return Outcome("fail" if problems else "pass", detail, expected=text, typed=typed,
                    heard=heard, screenshot=shot)
+
+
+def _in_recent_dictations(run, text):
+    """Whether Recent Dictations' list, in the session's runtime folder
+    (service/history.py), holds *text* whole."""
+    listed = run.vm.ssh("cat /run/user/$(id -u)/talktype-history.json", check=False).stdout
+    try:
+        entries = json.loads(listed)
+    except ValueError:
+        return False
+    return isinstance(entries, list) and text.strip() in (
+        entry.strip() for entry in entries if isinstance(entry, str))
 
 
 @break_check("break_window_opens",
@@ -132,12 +151,16 @@ def slow_desktop(run):
     with an update, typing key by key as on X11: key events pile up, and
     too fast they overflow."""
     run.sink_ready(fresh=True)
-    _virsh("schedinfo", run.vm.spec.domain, "--live", "--set", "vcpu_quota=25000")
+    domain = run.vm.spec.domain
+    was = re.search(r"vcpu_quota\s*:\s*(-?\d+)", _virsh("schedinfo", domain, "--live").stdout)
+    # The quota is each virtual processor's: shared out, it's the VM's.
+    processors = int(re.search(r"CPU\(s\):\s*(\d+)", _virsh("dominfo", domain).stdout)[1])
+    _virsh("schedinfo", domain, "--live", "--set", f"vcpu_quota={max(1000, 25000 // processors)}")
     try:
         with logged(run, injection_mode="type"):
             typed, heard, log = run.say(LONG)
     finally:
-        _virsh("schedinfo", run.vm.spec.domain, "--live", "--set", "vcpu_quota=-1")
+        _virsh("schedinfo", domain, "--live", "--set", f"vcpu_quota={was[1] if was else -1}")
     text, typed = written(log), (typed or "").rstrip(" ")
     problems = [] if typed == text else [f"typed {typed!r}, not {text!r}"]
     problems += short_works(run, "the slow spell")
@@ -177,8 +200,10 @@ def mic_unplugged(run):
     problems = [] if ids else ["tt_mic wasn't there to unplug"]
     if "Traceback" in log:
         problems.append("an error in the log")
-    if not (typed or "").strip() and not re.search(r"(?i)microphone", log):
-        problems.append("nothing typed, and nothing said about the microphone")
+    if "didn't stop within" in log:
+        problems.append("the microphone's stream didn't stop")
+    if not (typed or "").strip():
+        problems.append("nothing typed of the 2.5 s said before the unplug")
     problems += short_works(run, "plugging it back in")
     detail = "; ".join(problems) or f"Typed before the unplug: {(typed or '').strip()!r}"
     return Outcome("fail" if problems else "pass", detail, typed=typed, heard=heard_in(log))
@@ -202,13 +227,15 @@ class _NotTaken(Exception):
     """The other program didn't take the card: nothing was tested."""
 
 
-def _dictate_from(run, mic, take):
+def _dictate_from(run, mic, take, free):
     """TuxTalk set to the microphone *mic*, "" for System Default (the
-    service restarts, and lists the card while it's free), then *take*() run, another program taking the
-    card (_NotTaken if it couldn't), then F8 held 2.5 s, and the setting put
-    back: what the log said from the restart on, and how long it took after
-    F8 to say whether it could record. The card hears none of the phrases
-    (they play into tt_mic), so nothing is typed."""
+    service restarts, and lists the card while it's free), then *take*() run,
+    another program taking the card (_NotTaken if it couldn't), F8 held 2.5 s,
+    *free*() run, F8 held again, and the setting put back: what the log said
+    from the restart on, how long it took after F8 went down to say whether
+    it could record, and whether the same service recorded once the card
+    was free. The card hears none of the phrases (they play into tt_mic),
+    so nothing is typed."""
     with run.settings_put_back("mic"):
         mark = run.log_mark()
         if not mic:
@@ -220,13 +247,26 @@ def _dictate_from(run, mic, take):
                 raise _NotTaken(f"TuxTalk didn't list {mic} while it was free "
                                 f"({_mic_lines(run.log_since(mark))})")
         run.sink_ready(fresh=True)
-        take()
-        started = time.monotonic()
-        run.vm.tap("f8", hold=2.5)
-        run.wait_log(mark, "Recording started", "Could not start recording", timeout=20)
-        took = time.monotonic() - started
+        try:
+            take()
+            run.vm.key_down("f8")
+            started = time.monotonic()
+            try:
+                run.wait_log(mark, "Recording started", "Could not start recording", timeout=20)
+                took = time.monotonic() - started
+                time.sleep(max(0.0, 2.5 - took))
+            finally:
+                run.vm.key_up("f8")
+            time.sleep(4)
+        finally:
+            free()
+        time.sleep(1)
+        again = run.log_mark()
+        run.vm.tap("f8", hold=1.5)
+        recovered = run.wait_log(again, "Recording started", "Could not start recording",
+                                 timeout=20)
         time.sleep(4)
-        return run.log_since(mark), took
+        return run.log_since(mark), took, "Recording started" in (recovered or "")
 
 
 def _record_through_pipewire(run, card):
@@ -271,15 +311,18 @@ def _busy_outcome(run, mic, direct):
     found, card = _capture_device(run), _card_source(run)
     if card is None or found is None:
         return Outcome("skip", "This VM has no sound card input, or no arecord to find it")
-    try:
-        log, _took = _dictate_from(run, mic, lambda: _record_through_pipewire(run, card))
-    except _NotTaken as e:
-        return Outcome("error", str(e))
-    finally:
+    def free():
         run.vm.ssh("pkill -f '[p]w-record --target' ; rm -f /tmp/tt-busy.wav /tmp/tt-busy.err ; "
                    "pactl set-default-source tt_mic", check=False)
+    try:
+        log, _took, recovered = _dictate_from(
+            run, mic, lambda: _record_through_pipewire(run, card), free)
+    except _NotTaken as e:
+        return Outcome("error", str(e))
     shared = "in use by another program: recording it through PipeWire" in log
     problems = [] if "Recording started" in log else [f"no recording started ({_mic_lines(log)})"]
+    if not recovered:
+        problems.append("it didn't record again once the card was free")
     how = "recorded through PipeWire, shared" if shared else direct(log, found)
     if how is None:
         problems.append(f"TuxTalk opened the card itself and didn't say it shared it "
@@ -338,32 +381,36 @@ def mic_held(run):
         return Outcome("skip", "This VM has no sound card input, or no arecord to hold it")
     hw, programs = found
     try:
-        log, took = _dictate_from(run, hw, lambda: _hold_with_arecord(run, hw, programs))
+        log, took, recovered = _dictate_from(
+            run, hw, lambda: _hold_with_arecord(run, hw, programs),
+            lambda: run.vm.ssh("pkill -x arecord ; rm -f /tmp/tt-held.err", check=False))
     except _NotTaken as e:
         return Outcome("error", str(e))
-    finally:
-        run.vm.ssh("pkill -x arecord ; rm -f /tmp/tt-held.err", check=False)
     problems = []
     if "Could not start recording" not in log:
         problems.append(f"it didn't say it couldn't record ({_mic_lines(log)})")
-    elif took > 10:
-        problems.append(f"it took {took:.0f} s to say so")
+    elif took > MIC_HELD_SAID_S:
+        problems.append(f"it took {took:.1f} s to say so")
+    if not recovered:
+        problems.append("it didn't record again once the card was free")
     problems += short_works(run, "the card was free again")
     return Outcome("fail" if problems else "pass", "; ".join(problems) or
-                   f"“Could not start recording” within {took:.0f} s (F8 held 2.5 s), "
-                   "and the next dictation worked")
+                   f"“Could not start recording” {took:.1f} s after F8 went down, it "
+                   "recorded again once the card was free, and the next dictation worked")
 
 
 def _fake_keyboard(run, *args):
-    """guest/fake_keyboard.py started as root with *args*; True once ready."""
+    """guest/fake_keyboard.py started as root with *args*: its "ready" line
+    once it says it, else None."""
     line = " ".join(shlex.quote(a) for a in args)
     run.vm.ssh(f"sudo -n setsid -f python3 ~/{REMOTE}/fake_keyboard.py {line} "
                f"> ~/{REMOTE}/fake_keyboard.out 2>&1 < /dev/null")
     for _ in range(20):
-        if "ready" in run.vm.read(f"~/{REMOTE}/fake_keyboard.out"):
-            return True
+        said = run.vm.read(f"~/{REMOTE}/fake_keyboard.out")
+        if "ready" in said:
+            return said
         time.sleep(0.5)
-    return False
+    return None
 
 
 def _unplug_fake_keyboard(run):
@@ -408,9 +455,11 @@ def remapper(run):
     """A remapper grabs each keyboard for itself and sends its keys on from
     a keyboard of its own: TuxTalk has to hear F8 from that one."""
     run.sink_ready(fresh=True)
-    if not _fake_keyboard(run, "remap", "TT remapped keyboard"):
+    ready = _fake_keyboard(run, "remap", "TT remapped keyboard")
+    if not ready or "took 0 " in ready:
         _unplug_fake_keyboard(run)
-        return Outcome("error", "the remapper didn't start")
+        return Outcome("error", "the remapper didn't start" if not ready else
+                       "the remapper took no keyboard: F8 would come straight from QEMU's")
     try:
         time.sleep(3)
         typed, heard, log = run.say(SHORT)
@@ -447,3 +496,24 @@ def german_desktop(run):
         restart_tuxtalk(run)
     return Outcome("fail" if problems else "pass", "; ".join(problems) or
                    "Preferences in German, and English dictation typed right", screenshot=shot)
+
+
+@break_check("break_clock_set_back",
+             "The clock set back an hour, as at a login after Windows, leaves the hotkeys working")
+def clock_set_back(run):
+    """The clock set an hour back, as a computer that also runs Windows has
+    it set right just after login: the hotkey loop, timing its waits by the
+    wall clock, slept the hour away and F8 did nothing. The steps are
+    relative, so the clock ends where it would have been."""
+    ntp = run.vm.ssh("timedatectl show -p NTP --value", check=False).stdout.strip()
+    run.vm.ssh("sudo -n timedatectl set-ntp false", check=False)
+    run.vm.ssh("sudo -n date -s '-1 hour' >/dev/null")
+    try:
+        time.sleep(3)
+        problems = short_works(run, "the clock went back an hour")
+    finally:
+        run.vm.ssh("sudo -n date -s '+1 hour' >/dev/null", check=False)
+        if ntp == "yes":
+            run.vm.ssh("sudo -n timedatectl set-ntp true", check=False)
+    return Outcome("fail" if problems else "pass", "; ".join(problems) or
+                   "F8 dictated with the clock an hour back")

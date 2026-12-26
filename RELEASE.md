@@ -278,10 +278,10 @@ It counts as a flake only if it passes three times alone; say so in the report.
   talking; a keyboard TuxTalk may not read; the internet dropping during a
   download; the graphics card full; a slow desktop; the window changing, or
   a password box opening, while words are typed; a desktop that isn't in
-  English; TuxTalk installed by another app manager. It passes when no words
-  are lost, the user is told what's wrong, and it works again without a
-  restart. What a test computer can't do is tested on Ron's PC. Every bug a
-  user reports adds its situation to this list.
+  English; the clock set back; TuxTalk installed by another app manager. It
+  passes when no words are lost, the user is told what's wrong, and it works
+  again without a restart. What a test computer can't do is tested on Ron's
+  PC. Every bug a user reports adds its situation to this list.
 - Then give Ron only what the VMs can't do (the report's last section: the
   graphics card, the real password, his own voice, real apps, the AI features,
   file dialogs, and how it feels), as a short list.

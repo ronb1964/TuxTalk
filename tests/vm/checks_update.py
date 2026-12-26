@@ -116,8 +116,9 @@ def update_network_drop(run):
     told = run.vm.ui("find", "label", "The download did not finish", timeout=20)
     log = run.log_since(mark)
     problems = [] if failed else ["the download window didn't say it failed"]
-    if failed and "Errno" in failed.get("name", ""):
-        problems.append(f"it said why in programmer's words: {failed['name']!r}")
+    if failed and not any(plain in failed.get("name", "") for plain in
+                          ("No internet connection", "The connection stopped answering")):
+        problems.append(f"it didn't say the connection went: {failed['name']!r}")
     if not told:
         problems.append("no “The download did not finish” message after it")
     if "Traceback" in log:
