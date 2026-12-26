@@ -46,9 +46,9 @@ _RE_LETTER_NUMBER = re.compile(r"(?<![\w'\u2019.-])([B-HJ-Zf])[ -]" + _NUM)
 _RE_A_I_AFTER_PAIR = re.compile(r"(\b[B-HJ-Z]\d{1,2})(,?)(\s+)([AIa])[ -]" + _NUM)
 # A mark before a digit is part of a number ("a 2.5 litre", "a 1,000"); a
 # marker (\xa7) is a spoken line break or key, and a tab a spoken Tab. A
-# straight quote closes only before a mark or the end: 7" before a word is
-# inches.
-_CLAUSE_END = re.compile(r"\s*(?:[,.;:!?](?!\d)|[)\]\u201d\xa7\t]|\"(?=[,.;:!?)\]]|\s*$)|$)")
+# straight quote closes a clause only after one opened (join_letter_numbers):
+# else 7" is inches.
+_CLAUSE_END = re.compile(r"\s*(?:[,.;:!?](?!\d)|[)\]\u201d\xa7\t]|$)")
 _RE_A_I_BEFORE_PAIR = re.compile(r"(?<![\w'\u2019.-])([AI])[ -]" + _NUM + r"(?=\s+[B-HJ-Z]\d)")
 
 
@@ -59,9 +59,13 @@ def _letter_number(letter: str, number: str) -> str:
 def join_letter_numbers(text: str, lang: str) -> str:
     """*text* with each letter and its number joined: "F eight" -> "F8";
     *lang* is the command language."""
+    def ends_clause(m) -> bool:
+        return bool(_CLAUSE_END.match(m.string, m.end())) or (
+            m.string.startswith('"', m.end()) and m.string.count('"', 0, m.start()) % 2 == 1)
+
     def after_pair(m):
         loose = m.group(2) or m.group(4) == "a"      # Parakeet's "B5, a 7"
-        if loose and (lang != "en" or not _CLAUSE_END.match(m.string, m.end())):
+        if loose and (lang != "en" or not ends_clause(m)):
             return m.group(0)
         return m.group(1) + m.group(3) + _letter_number(m.group(4), m.group(5))
     text = _RE_LETTER_NUMBER.sub(lambda m: _letter_number(m.group(1), m.group(2)), text)
