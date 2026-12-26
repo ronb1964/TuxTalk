@@ -119,6 +119,22 @@ def test_another_input_of_the_defaults_card_isnt_shared(appimage, monkeypatch):
     assert microphones.shared_route(1) == 2
 
 
+def test_neither_input_is_shared_where_wpctl_names_only_the_card(appimage, monkeypatch):
+    """The same laptop, wpctl naming the default's card and not its device:
+    either input could be the default, and the other would be swapped in."""
+    laptop = [{"name": "sof-hda-dsp: - (hw:0,0)", "max_input_channels": 2},
+              {"name": "sof-hda-dsp: - (hw:0,6)", "max_input_channels": 4},
+              {"name": "pipewire", "max_input_channels": 64}]
+    monkeypatch.setitem(sys.modules, "sounddevice",
+                        types.SimpleNamespace(query_devices=lambda: laptop))
+    monkeypatch.setattr(mic_volume.subprocess, "run", lambda cmd, **kw: types.SimpleNamespace(
+        returncode=0, stdout='    api.alsa.pcm.card = "0"\n'))
+    appimage.hold("card0/pcm0c")
+    appimage.hold("card0/pcm6c")
+    assert microphones.shared_route(0) is None
+    assert microphones.shared_route(1) is None
+
+
 def test_not_for_a_free_microphone(arch):
     arch.holder = None
     arch.hold()

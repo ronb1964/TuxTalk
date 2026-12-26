@@ -213,12 +213,17 @@ def _is_default_source(devices, idx, source) -> bool:
     wpctl names them, as a PortAudio that lists PipeWire's devices too (the
     AppImage's) matches the default's names to PipeWire's device for the
     card first, and one card can have two inputs (a laptop's headset jack
-    and its microphones); else by name."""
+    and its microphones: where wpctl names no device, only a card with
+    one input); else by name."""
     properties = dict(source or ())
     card, device = properties.get("api.alsa.pcm.card"), properties.get("alsa.device")
     found = _CARD_DEVICE.search(devices[idx].get("name", ""))
     if card is not None and found is not None:
-        return found[1] == card and device in (None, found[2])
+        if device is not None or found[1] != card:
+            return (found[1], found[2]) == (card, device)
+        card_inputs = [m for _, d in _inputs(devices)
+                       if (m := _CARD_DEVICE.search(d.get("name", ""))) and m[1] == card]
+        return len(card_inputs) == 1
     names = _listed_names(source)
     return bool(names) and _default_source_device(devices, names) == idx
 
