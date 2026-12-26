@@ -401,7 +401,7 @@ def test_a_damaged_transcript_an_older_tuxtalk_kept_isnt_deleted(win, tmp_path):
 
 
 @pytest.mark.parametrize("damage", ['"path": 123', '"path": 0', '"path": false', '"path": []',
-                                    '"when": "nan"', '"when": 1e300', '"total": "inf"',
+                                    '"when": "nan"', '"when": 1e300', '"when": 1e12', '"total": "inf"',
                                     '"pieces": [[0, 1e400, "Kept."]]',
                                     '"pieces": [[0, 1' + '0' * 400 + ', "Kept."]]',
                                     '"pieces": [[1e308, 1e308, "Kept."]]',

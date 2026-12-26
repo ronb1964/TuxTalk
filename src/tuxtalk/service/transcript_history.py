@@ -8,6 +8,7 @@ TuxTalk kept (last-transcript.json) comes into the list once. A damaged list
 is set aside, not written over, so the transcripts in it
 aren't lost; Clear This List removes those copies too.
 """
+import datetime
 import json
 import math
 import os
@@ -86,7 +87,7 @@ def _entry(data):
         pieces = [Piece(_seconds(a), _seconds(b), text)
                   for (a, b, _t), text in zip(saved, texts, strict=True)]
         path, when = data.get("path"), _number(data.get("when", 0))
-        time.localtime(when)            # a date Earlier Transcripts can show
+        datetime.datetime.fromtimestamp(when)   # a date Earlier Transcripts can show
         if not pieces or (path is not None and not isinstance(path, str)):
             return None
         return Kept(path, pieces, _seconds(data.get("total", 0)), when,

@@ -166,8 +166,12 @@ def _reason(error) -> str:
 def offline_reason(error) -> str | None:
     """Why *error* failed, in words, where it's the internet connection, or
     None: from it or what it was raised from, as Hugging Face's own error
-    for a model's file wraps the one from the connection, unnamed."""
-    while error is not None:
+    for a model's file wraps the one from the connection, unnamed. An
+    error of the system's own (a full disk) has the say, whatever it was
+    raised while handling."""
+    seen = set()
+    while error is not None and id(error) not in seen:
+        seen.add(id(error))
         reason = getattr(error, "reason", None) or error
         # The download addresses are fixed: a name that can't be looked up
         # is one no server could be asked about.
@@ -175,6 +179,8 @@ def offline_reason(error) -> str | None:
             return tr("No internet connection")
         if isinstance(reason, TimeoutError):
             return tr("The connection stopped answering")
+        if getattr(reason, "errno", None) is not None:
+            return None
         error = error.__cause__ or error.__context__
     return None
 

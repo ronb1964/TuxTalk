@@ -119,6 +119,20 @@ def test_a_model_from_hugging_face_says_it_plainly_too():
     assert said == "Download failed: No internet connection"
 
 
+def test_a_full_disk_while_the_connection_stalled_isnt_called_the_connection():
+    """The disk filled as a slow download was being handled: "The
+    connection stopped answering" would send the user to their router."""
+    from tuxtalk import download_utils
+    try:
+        try:
+            raise TimeoutError("timed out")
+        except TimeoutError:
+            raise OSError(errno.ENOSPC, "No space left on device") from None
+    except OSError as full:
+        assert full.__context__ is not None
+        assert download_utils.offline_reason(full) is None
+
+
 def test_download_file_bad_url(tmp_path):
     dest = tmp_path / "dest.bin"
     assert download_file((tmp_path / "missing.bin").as_uri(), str(dest)) is False
