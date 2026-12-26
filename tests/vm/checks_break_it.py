@@ -90,7 +90,8 @@ def _popup_outcome(run, mode, box):
     if why := run.window_blind():
         return Outcome("skip", why)
     other_app = "cosmic" in run.vm.spec.tags
-    run.vm.ssh(f"rm -f ~/{REMOTE}/popsink.txt.popup*")
+    # Recent Dictations emptied: both checks say the same sentence.
+    run.vm.ssh(f"rm -f ~/{REMOTE}/popsink.txt.popup* /run/user/$(id -u)/talktype-history.json")
     with logged(run, injection_mode="type"):   # typed: a paste can't be interrupted
         run.sink_ready("popsink", "TT Popup Sink", fresh=True,
                        mode=mode + ("-other-app" if other_app else ""))
@@ -101,8 +102,8 @@ def _popup_outcome(run, mode, box):
         shot = run.shot(f"break-{mode}")
         run.close_sink("popsink")
     text, typed = written(log), (typed or "").rstrip(" ")
-    if not opened or text is None:
-        why = "the dialog never took the focus" if text is not None else "TuxTalk made no text"
+    if not opened or not text:
+        why = "the dialog never took the focus" if text else "TuxTalk made no text"
         return Outcome("error", why + ": nothing was tested",
                        typed=typed, heard=heard, screenshot=shot)
     problems = []
@@ -124,8 +125,7 @@ def _popup_outcome(run, mode, box):
 
 def _in_recent_dictations(run, text):
     """Whether the newest of Recent Dictations, in the session's runtime
-    folder (service/history.py, newest first), is *text* whole: the other
-    popup check said the same sentence."""
+    folder (service/history.py, newest first), is *text* whole."""
     listed = run.vm.ssh("cat /run/user/$(id -u)/talktype-history.json", check=False).stdout
     try:
         entries = json.loads(listed)
