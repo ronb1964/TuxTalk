@@ -222,6 +222,21 @@ def test_the_space_owed_after_a_phrase_isnt_typed_in_another_window(desktop, mon
     assert desktop["typed"] == ["very", "Old. "]
 
 
+def test_nor_in_front_of_a_middle_phrase_in_another_window(desktop, monkeypatch):
+    """A phrase between two others reads no cursor, so no window: the
+    space owed in the first window went to the second all the same."""
+    monkeypatch.setattr(live, "chunk_context_marks", False)
+    desktop["class"] = "org.gnome.TextEditor"
+    window = [("tray", "{1}")]
+    monkeypatch.setattr(focused_window, "look",
+                        lambda timeout=None: (desktop["class"], window[0]))
+    cursor_reads(monkeypatch, ("The big ", " dog"), ("", ""))
+    dictate(monkeypatch, "Very.", chunk_role="middle")
+    window[0] = ("tray", "{2}")
+    dictate(monkeypatch, "Old.", chunk_role="middle")
+    assert desktop["typed"][1] == "Old. "
+
+
 def test_a_correction_of_a_fitted_phrase_starts_where_its_backspaces_left_off(desktop,
                                                                                monkeypatch):
     """Punctuation from context off: "meet at three" was fitted mid-line,

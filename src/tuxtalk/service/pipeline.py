@@ -416,11 +416,12 @@ def _fit_to_cursor(words: Words, around: tuple[str, str] | None, read_in, job: J
 
 
 def _owed_here(read_in, job: Job) -> bool:
-    """Whether the window the cursor was read in (*read_in*, None where it
-    wasn't) may be the one the recording's words went to: the space owed
-    after its phrase there doesn't go in front of the next in another."""
+    """Whether the window the cursor was read in (*read_in*; where it
+    wasn't, as for a phrase between two, the focused one now) may be the
+    one the recording's words went to: the space owed after its phrase
+    there doesn't go in front of the next in another."""
     to = job.message.to
-    return read_in is None or to is None or not focused_window.changed(to, read_in)
+    return to is None or not focused_window.changed(to, read_in or focused_window.look())
 
 
 def _fitting_rule(around: tuple[str, str], job: Job):
