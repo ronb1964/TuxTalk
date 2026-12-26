@@ -697,6 +697,9 @@ command_language = "en"   # Voice commands in: "en", "de" for German too, or as 
   System → Show system check and click Fix Typing Permissions
 - If some letters go missing on a slow computer, add `key_delay = 6` (or
   higher) to `~/.config/tuxtalk/config.toml` and restart TuxTalk
+- "Only part of the dictation was typed": another window, a question or a
+  password prompt, took the focus while TuxTalk typed, so it stopped. The
+  whole dictation is in **Recent Dictations** in the tray menu
 
 ### Hotkey not working?
 - Another app may be using F8/F9 - try different keys in Preferences

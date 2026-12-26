@@ -103,7 +103,7 @@
           <li>TuxTalk's windows, messages and Help come in Italian, Brazilian Portuguese, Bulgarian and Russian too, each with voice commands for punctuation, new lines, Enter and Tab as a first try</li>
           <li>While the AI works on what you said, the recording indicator shows three dots, so a pause no longer looks like nothing is happening</li>
           <li>In Dolphin on Plasma 5, "click" and a folder's or file's name opens it</li>
-          <li>On Arch, a microphone another program is recording from no longer stops dictation: TuxTalk shares it through PipeWire</li>
+          <li>On Arch, another program recording from your default microphone no longer stops dictation: TuxTalk shares it through PipeWire</li>
           <li>Preferences, Help and Voice Commands have less empty space, and what a search goes to stays outlined until you click, type or scroll</li>
           <li>Web addresses come out better, above all with Parakeet: "slash", "https colon slash slash" and "localhost colon 8080" are written as they should be</li>
           <li>With Parakeet, a sentence in Russian, Ukrainian or Bulgarian said from a setup for English comes out in its own letters</li>

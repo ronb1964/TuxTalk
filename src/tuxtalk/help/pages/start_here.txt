@@ -23,8 +23,8 @@ The Hands-free section has a way to make it stop by itself when you stop talking
   the Crisp orb (sharp on a scaled screen), a waveform, frequency bars or a
   radial ring.
 • If the microphone heard nothing but silence, TuxTalk says so and types nothing.
-• When the AI takes a moment (fixing a self-correction, a tone word, an edit
-  by voice, laying out a list), the indicator stays up as three dots taking
+• When the AI takes a moment (fixing a self-correction, a tone word or an edit
+  by voice), the indicator stays up as three dots taking
   turns, in a color of their own, while it works. The radial and the orbs
   keep turning around them. With your desktop's animations turned off, they
   hold still.

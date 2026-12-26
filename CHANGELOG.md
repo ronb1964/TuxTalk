@@ -19,10 +19,10 @@ before 0.15.0, so older entries use that name.
   turned off, the dots hold still.
 
 - Where TuxTalk opens the sound card itself (on Arch, or a "(hw:…)" microphone
-  picked in Preferences), a microphone another program is recording from no
-  longer stops dictation until TuxTalk is restarted: TuxTalk records your
-  default microphone through PipeWire, which shares it, and where it can't,
-  it says so in two seconds instead of six (issue #84, thanks to sxe). The
+  picked in Preferences), another program recording from your default
+  microphone no longer stops dictation until TuxTalk is restarted: TuxTalk
+  records it through PipeWire, which shares it, and where it can't, it says
+  so in two seconds instead of six (issue #84, thanks to sxe). The
   microphone tests in Preferences share it the same way.
 
 - Preferences has less empty space: smaller tabs, buttons, boxes and
@@ -98,11 +98,11 @@ before 0.15.0, so older entries use that name.
 
 - A window that opens while TuxTalk types a dictation, a password prompt or a
   question, no longer gets the rest of it: typing stops within a few letters (a
-  couple of words on COSMIC) and says only part was typed, and the whole
+  couple of words on GNOME, Cinnamon and COSMIC) and says only part was typed, and the whole
   dictation is in Recent Dictations.
 
-- A download that fails because the internet went away (Parakeet's update, a
-  graphics card engine, a model) says "No internet connection" or "The connection
+- A download that fails because the internet went away (Parakeet's download
+  or update, the Vulkan graphics engine) says "No internet connection" or "The connection
   stopped answering", instead of "[Errno -3] Temporary failure in name resolution".
 
 - TuxTalk's log now says when it can't open a keyboard (Steam's on a Steam Deck was
