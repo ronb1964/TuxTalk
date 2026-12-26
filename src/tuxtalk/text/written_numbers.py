@@ -44,7 +44,9 @@ _NUM = (r"((?i:" + "|".join(_LETTER_NUMBERS) + r")|\d{1,2})\b"
         r"(?!\s+" + _COUNTED + r"\b)")
 _RE_LETTER_NUMBER = re.compile(r"(?<![\w'\u2019.-])([B-HJ-Zf])[ -]" + _NUM)
 _RE_A_I_AFTER_PAIR = re.compile(r"(\b[B-HJ-Z]\d{1,2})(,?)(\s+)([AIa])[ -]" + _NUM)
-_CLAUSE_END = re.compile(r"\s*(?:[,.;:!?]|$)")
+# A mark before a digit is part of a number ("a 2.5 litre", "a 1,000"); a
+# marker (\xa7) is a spoken line break or key.
+_CLAUSE_END = re.compile(r"\s*(?:[,.;:!?](?!\d)|[)\]\u201d\xa7]|$)")
 _RE_A_I_BEFORE_PAIR = re.compile(r"(?<![\w'\u2019.-])([AI])[ -]" + _NUM + r"(?=\s+[B-HJ-Z]\d)")
 
 
@@ -52,7 +54,7 @@ def _letter_number(letter: str, number: str) -> str:
     return letter.upper() + _LETTER_NUMBERS.get(number.lower(), number)
 
 
-def join_letter_numbers(text: str, lang: str = "en") -> str:
+def join_letter_numbers(text: str, lang: str) -> str:
     """*text* with each letter and its number joined: "F eight" -> "F8";
     *lang* is the command language."""
     def after_pair(m):
