@@ -102,9 +102,9 @@ before 0.15.0, so older entries use that name.
   typed, and the whole dictation is in Recent Dictations. Help's Problems
   page says where it can't tell.
 
-- A dictation started right after a click on KDE's desktop, which goes into
-  the last window you used, no longer sends its line breaks as Enter when
-  that window is a terminal: they become spaces, as in any terminal.
+- A dictation started right after a click on KDE's desktop goes into the last
+  window you used, which TuxTalk can't name yet: its line breaks become spaces
+  and a Tab four spaces, so a terminal there never gets them as Enter.
 
 - A download that fails because the internet went away (a speech or AI
   model, Parakeet's update, the Vulkan graphics engine) says "No internet

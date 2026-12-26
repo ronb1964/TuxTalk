@@ -50,16 +50,16 @@ def line_breaks_for(text: str, window_class) -> str:
     """*text* ready to go into *window_class*. In a terminal every line
     break becomes a space, typed or pasted: typed, Shift+Enter is Enter
     there, and pasted, a newline is text only to programs that ask for
-    bracketed paste. Either way the half-dictated command would run. So
-    on KDE's desktop, as the keys land in the last real window (wl-copy
-    hands the focus back), which may be a terminal."""
+    bracketed paste. Either way the half-dictated command would run. From
+    KDE's desktop line breaks become spaces too: the keys land in the last
+    real window (wl-copy hands the focus back), which may be a terminal."""
     joined = without_line_breaks(text)
     # Only with a line break to change is a window the desktop can't name
     # asked about: that goes over the accessibility bus.
     if joined == text or not (is_desktop_shell(window_class)
                               or focused_window.is_terminal(window_class)):
         return text
-    logger.info("Into a terminal, or a window not known yet: line breaks become spaces")
+    logger.info("Into a terminal, or from KDE's desktop: line breaks become spaces")
     return joined
 
 
@@ -341,7 +341,7 @@ def erase_typed(text: str, what: str = "Correction across a pause", read_in=None
     # keyboard ready, and a Right Ctrl dictation key held makes them wait,
     # time enough to click into another document, whose text they'd delete.
     try:
-        with keyboard_output.delivering(where, where, replacing=True):
+        with keyboard_output.delivering(where, where, replacing=True, erasing=True):
             deleted = output_backends.output_backend().backspaces(len(text))
     except virtual_keyboard.GaveUp as stop:
         logger.info(f"{what} skipped before its backspaces: {stop.reason}")

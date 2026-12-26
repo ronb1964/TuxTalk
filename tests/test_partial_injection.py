@@ -132,6 +132,26 @@ def test_wtype_isnt_run_once_another_window_took_the_dictations_focus(monkeypatc
     assert ran == []
 
 
+def test_wtype_isnt_run_where_a_corrections_window_was_unknown_and_another_opened(
+        monkeypatch, quiet):
+    """The correction's backspaces went where the desktop named no window,
+    so the window its words may go into can't tell another; their own look
+    named one, and another opened before the keys."""
+    from tuxtalk.output import virtual_keyboard
+    ran = []
+    monkeypatch.setattr(virtual_keyboard, "_open", lambda: None)
+    monkeypatch.setattr(keyboard_output, "which", lambda name: name == "wtype" and "/usr/bin/wtype")
+    monkeypatch.setattr(keyboard_output, "is_wayland_session", lambda: True)
+    monkeypatch.setattr(keyboard_output.subprocess, "Popen", lambda *a, **k: ran.append(a) or 1 / 0)
+    monkeypatch.setattr("tuxtalk.output.keyboard_layout.layout_key_events",
+                        lambda t: [(30, 1), (30, 0)])
+    monkeypatch.setattr(focused_window, "is_password", lambda **k: False)
+    looks = iter([("firefox", ("tray", "{11}"))])
+    monkeypatch.setattr(focused_window, "look", lambda *a: next(looks, ("firefox", ("tray", "{12}"))))
+    assert delivery.inject_text("No wait", "type", into=(None, None), replacing=True) == "moved"
+    assert ran == []
+
+
 def test_wtype_waits_while_a_right_ctrl_dictation_key_is_down(monkeypatch, quiet):
     """Typed at a pause with Right Ctrl still held, the letters went out as
     shortcuts (Ctrl+W closes the tab)."""

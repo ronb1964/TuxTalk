@@ -28,7 +28,7 @@ from tuxtalk.commands.key_commands import KEY_CODES
 from tuxtalk.logger import error_without_words, setup_logger
 from tuxtalk.text.normalize import LINE_BREAK
 from tuxtalk.desktop.window_classes import (
-    KDE_EDITOR_CLASSES_LOWER, is_desktop_shell, is_terminal_class)
+    KDE_EDITOR_CLASSES_LOWER, is_terminal_class)
 from tuxtalk.hotkeys.hotkey_keys import MODIFIER_CODES
 
 logger = setup_logger(__name__)
@@ -188,13 +188,13 @@ def _delivery_claim(claim):
     into = this_thread.into if claim is None else None
     into_claim = into and functools.partial(focused_window.claim_into, into,
                                             replacing=this_thread.replacing)
-    password = this_thread.no_password_field
+    password, held = this_thread.no_password_field, this_thread.typing_into
     still = this_thread.only_where_still
     if still is None and into is not None:
-        still = _into_still(into_claim) if password else None
+        still = _looked_again(held, into_claim) if password else None
         claim = None if password else into_claim
-    elif still is None and this_thread.typing_into is not None:     # a dictation's
-        claim = _first(functools.partial(_check_held, this_thread.typing_into), claim)
+    elif still is None and held is not None:
+        still = _looked_again(held)
     if still is not None:
         claim = _first(_still(still, password), claim)
     if password:
@@ -227,27 +227,24 @@ def _still(still, password: bool):
     return check
 
 
-def _check_held(held) -> None:
-    """GaveUp("moved") where the focused window is known to be another than
-    the dictation's (*held*, a focused_window.Held); else the look is held
-    too. After the password field question, which can wait for the
-    accessibility bus: a window opening meanwhile would get a whole paste,
-    or a whole line through wtype or the Flatpak's portal."""
-    now = focused_window.look(focused_window.QUICK_LOOK_S)
-    if held.known_elsewhere(now):
-        logger.warning("Not typed: another window took the focus")
-        raise virtual_keyboard.GaveUp("moved")
-    held.hold(now)
-
-
-def _into_still(claim_into):
-    """The look after the password field question for keys that may only
-    go into one window (only_into), checked by *claim_into*(now):
-    GaveUp("moved") where another has the focus; True where the look was
-    slow, so the field is asked again."""
+def _looked_again(held, claim_into=None):
+    """The look after the password field question, which can wait for the
+    accessibility bus, as a still for _still: GaveUp("moved") where the
+    focused window is known to be another than a dictation's (*held*, a
+    focused_window.Held, which holds the look), or than the one window
+    *claim_into*(now) lets its keys into (only_into); True where the look
+    was slow, so the field is asked again. A window opening meanwhile would
+    get a whole paste, or a whole line through wtype or the Flatpak's
+    portal."""
     def still() -> bool:
         now, slow = focused_window.quick_look()
-        claim_into(now)
+        if claim_into is not None:
+            claim_into(now)
+        if held is not None:
+            if held.known_elsewhere(now):
+                logger.warning("Not typed: another window took the focus")
+                raise virtual_keyboard.GaveUp("moved")
+            held.hold(now)
         return slow
     return still
 
@@ -257,10 +254,11 @@ class _FocusWatch:
     first (modifier_hotkeys.wait_while_held's, or None), and before the
     first key and every WATCH_FOCUS_KEYS or more after it, a look at the
     focused window, held with the delivery's own (this_thread.typing_into):
-    GaveUp("moved") once another window is known to have the focus, its
-    look kept in *took*. A long line takes a second or more to type, and a
-    window that opens meanwhile, a question or a password prompt, took the
-    rest of it. The look runs with the keyboard free."""
+    GaveUp("moved") once another window is known to have the focus, or
+    for a correction's backspaces (erasing) can't be confirmed to be the
+    one, its look kept in *took*. A long line takes a second or more to
+    type, and a window that opens meanwhile, a question or a password
+    prompt, took the rest of it. The look runs with the keyboard free."""
 
     def __init__(self, then):
         self.then = then
@@ -289,13 +287,19 @@ class _FocusWatch:
         took_ms = round((time.monotonic() - started) * 1000)
         self.keys_left = min(WATCH_MOST_KEYS, max(WATCH_FOCUS_KEYS, took_ms))
         held = this_thread.typing_into
-        # Backspaces taking text back go on only where a look confirms the
-        # window (Held.matches, which waits for a confirming look).
-        if held.matches(now) is False if this_thread.replacing else held.known_elsewhere(now):
+        if held.known_elsewhere(now):
             logger.warning("Stopped typing: another window took the focus")
-            self.took = now
-            raise virtual_keyboard.GaveUp("moved")
-        held.hold(now)
+        # A correction's backspaces go on in a window a new source numbers
+        # only once a look confirms it (Held.matches): on Plasma's X11 session
+        # it may be another window of the app.
+        elif this_thread.erasing and focused_window.told_apart(now) \
+                and held.matches(now) is False:
+            logger.warning("Stopped erasing: the window couldn't be confirmed")
+        else:
+            held.hold(now)
+            return
+        self.took = now
+        raise virtual_keyboard.GaveUp("moved")
 
 
 def _end_stray_repeat_later(watch) -> None:
@@ -413,7 +417,8 @@ class _ThisThread(threading.local):
     (over_selection); the wait after each typed key for the app it goes
     into (key_delay_for), else None for the setting's; and the window a
     dictation's keys are watched going into (a focused_window.Held,
-    _FocusWatch), else None, with the sends before its first."""
+    _FocusWatch), else None, with the sends before its first, and whether
+    they take text back (erasing)."""
     sends = 0
     into = None
     replacing = False
@@ -427,6 +432,7 @@ class _ThisThread(threading.local):
     key_delay = None
     typing_into = None
     sends_from = 0
+    erasing = False
 
 
 this_thread = _ThisThread()
@@ -467,19 +473,15 @@ def only_where(check, still=None):
     return _on_this_thread(only_where=check, only_where_still=still)
 
 
-def delivering(into, looked, replacing: bool = False):
+def delivering(into, looked, replacing: bool = False, erasing: bool = False):
     """A dictation's delivery on this thread: none of its keys go into a
     password field (refuse_password_field), nor into another window than
     *looked*, a look taken right before (_FocusWatch); and with *into*, a
     look, only into that window (only_into); *replacing* text taken back
     there, only where it's confirmed by its id (focused_window.confirmed).
-    A click on KDE's desktop reports plasmashell, and the keys land in the
-    last real window (delivery._note_where_it_went): watched from the first
-    look that names one."""
-    if is_desktop_shell(looked[0]):
-        looked = (None, None)
+    *erasing*: backspaces taking a dictation back."""
     return _on_this_thread(into=into, replacing=replacing, no_password_field=True,
-                           typing_into=focused_window.Held(looked),
+                           typing_into=focused_window.Held(looked), erasing=erasing,
                            sends_from=this_thread.sends)
 
 

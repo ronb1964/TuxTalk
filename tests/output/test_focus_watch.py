@@ -78,9 +78,10 @@ def test_where_the_desktop_can_not_say_which_window_it_types_on(desktop, keyboar
 
 
 def test_a_look_that_fails_partway_does_not_stop_it(desktop, keyboard):
-    """A busy tray answers nothing for a moment: not another window."""
+    """A busy tray answers nothing for a moment: not another window. As
+    the dictation passes it (replacing, for words that replace a phrase)."""
     desktop["focus"] = lambda keys: UNKNOWN if 20 <= keys < 40 else EDITOR
-    assert delivery.inject_text(LINE, "type") == "ok"
+    assert delivery.inject_text(LINE, "type", replacing=True) == "ok"
 
 
 def test_the_next_line_stops_when_a_window_opened_after_one(desktop, keyboard):
@@ -195,11 +196,31 @@ def test_after_a_click_on_kdes_desktop_the_words_go_into_the_window_given_back(
     assert delivery.inject_text(LINE, "type") == "ok"
 
 
+def test_after_a_click_on_kdes_desktop_a_late_hand_back_still_types(
+        desktop, keyboard, monkeypatch):
+    """The desktop still had the focus at the look after the password
+    question before the keys, the window given back only at the first key's."""
+    asked, after = [], []
+
+    def is_password(*_a, **_k):
+        asked.append(1)     # the delivery's own question, then the one before the keys
+        return False
+
+    def focus(keys):
+        if len(asked) >= 2:
+            after.append(1)
+        return ("org.kde.kate", ("tray", "{11}")) if len(after) > 1 else (
+            "org.kde.plasmashell", ("tray", "{9}"))
+    monkeypatch.setattr(focused_window, "is_password", is_password)
+    desktop["focus"] = focus
+    assert delivery.inject_text(LINE, "type") == "ok"
+
+
 def test_a_window_opening_during_the_password_question_gets_nothing(
         desktop, keyboard, monkeypatch):
-    """The question can wait a quarter of a second for the accessibility
-    bus, after the look before the first key: a paste then went whole into
-    a window that opened meanwhile."""
+    """The focus can move while the question before the keys waits for the
+    accessibility bus: a paste then went whole into a window that opened
+    meanwhile."""
     asked = []
 
     def popup_opens(*_a, **_k):
@@ -209,6 +230,20 @@ def test_a_window_opening_during_the_password_question_gets_nothing(
         return False
     monkeypatch.setattr(focused_window, "is_password", popup_opens)
     assert delivery.inject_text(LINE, "type") == "moved"
+    assert typed(keyboard) == 0
+
+
+def test_a_slow_look_after_the_password_question_asks_it_again(desktop, keyboard, monkeypatch):
+    """A click into a password field of the same window while that look was
+    answered: the answer before it is stale by then."""
+    field = []
+
+    def slow_look():
+        field.append(1)     # clicked into while the look was answered
+        return EDITOR, True
+    monkeypatch.setattr(focused_window, "quick_look", slow_look)
+    monkeypatch.setattr(focused_window, "is_password", lambda *a, **k: bool(field))
+    assert delivery.inject_text(LINE, "type") == "password_field"
     assert typed(keyboard) == 0
 
 
@@ -228,11 +263,26 @@ def test_a_correction_stops_its_backspaces_where_the_window_is_not_confirmed(
     by_kwin = ("firefox", ("tray", "{11}"))
     monkeypatch.setattr(rs.state, "last_inserted_where", by_kwin)
     monkeypatch.setattr(keyboard_output, "not_where_typed", lambda *a: False)
-    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda *a: None)
     erased = lambda: [c for c, down in keyboard.events if c == ecodes.KEY_BACKSPACE and down]
+    notices = []
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda *a: notices.append(a))
     desktop["focus"] = lambda keys: by_kwin if len(erased()) < 8 else ("firefox", ("compositor", 7))
     assert delivery.erase_typed("We should change the settings. ") is None
-    assert len(erased()) <= 8 + keyboard_output.WATCH_FOCUS_KEYS
+    assert 8 <= len(erased()) <= 8 + keyboard_output.WATCH_FOCUS_KEYS
+    assert notices         # stopped partway: says so
+
+
+def test_a_correction_goes_on_through_a_look_that_names_no_window(desktop, keyboard, monkeypatch):
+    """A busy tray answering nothing for a moment mid-correction left part of
+    the phrase erased."""
+    by_kwin = ("firefox", ("tray", "{11}"))
+    monkeypatch.setattr(rs.state, "last_inserted_where", by_kwin)
+    monkeypatch.setattr(keyboard_output, "not_where_typed", lambda *a: False)
+    text = "We should change the settings. "
+    erased = lambda: [c for c, down in keyboard.events if c == ecodes.KEY_BACKSPACE and down]
+    desktop["focus"] = lambda keys: UNKNOWN if 8 <= len(erased()) < 12 else by_kwin
+    assert delivery.erase_typed(text) == by_kwin
+    assert len(erased()) == len(text)
 
 
 def test_where_only_apps_are_named_another_app_stops_it_after_a_blank_first_look(

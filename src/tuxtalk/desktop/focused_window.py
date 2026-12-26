@@ -42,8 +42,8 @@ from typing import NamedTuple
 from tuxtalk.desktop import compositor_focus
 from tuxtalk.dbus_names import DBUS_INTERFACE, DBUS_NAME, DBUS_PATH
 from tuxtalk.logger import setup_logger
-from tuxtalk.desktop.window_classes import (has_terminal_panel, is_spreadsheet, is_terminal_class,
-                                            may_run_a_line)
+from tuxtalk.desktop.window_classes import (has_terminal_panel, is_desktop_shell, is_spreadsheet,
+                                            is_terminal_class, may_run_a_line)
 
 logger = setup_logger(__name__)
 
@@ -213,10 +213,13 @@ class Held:
     (_same_across), and a look can come from either; by its app until a
     look names it. Once its keys have begun (settle), no new source's id is
     taken: a look by another source then may be a window switched to, which
-    the old source, behind, still calls the held one."""
+    the old source, behind, still calls the held one. A click on KDE's
+    desktop reports plasmashell, and the keys land in the last real window
+    (wl-copy hands the focus back): the desktop is never held."""
 
     def __init__(self, where):
-        self._looks, self._settled = [where], False
+        self._looks = [(None, None) if is_desktop_shell(where[0]) else where]
+        self._settled = False
 
     def settle(self) -> None:
         """The delivery's keys have begun: hold no source not held yet."""
@@ -270,6 +273,8 @@ class Held:
         it unconfirmed, as a confirming look would stop the keys up to a
         second and a half: a switch only the new source has seen yet goes
         unseen until another look tells it."""
+        if is_desktop_shell(now[0]):
+            return
         if not any(where[0] or where[1] for where in self._looks):
             self._looks = [now]
         elif told_apart(now) and all(_source(held) != _source(now) for held in self._looks):
