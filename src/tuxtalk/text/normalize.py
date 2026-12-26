@@ -1273,7 +1273,7 @@ def normalize_text(text: str, auto_period: bool = True, lang: str = "en",
     text = _tidy_punctuation(text)
     # Times before the spacing and capitals, which would otherwise read the
     # "m." of "a. m." as a sentence end ("meet at 9 a. m. Tomorrow").
-    text = join_letter_numbers(format_times(text))
+    text = join_letter_numbers(format_times(text), lang)
     text = _space_sentences(text).replace(_GERMAN_CLOSE, "\u201c")
     text = _tidy_line_spaces(text)
     # Before the capitals, so they see "I'm" already right. Italian's "i" is

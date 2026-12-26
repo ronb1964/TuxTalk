@@ -917,6 +917,8 @@ def test_a_dictated_mark_is_still_typed(said, typed):
     ("go to B five A seven", "Go to B5 A7."),      # A beside another pair
     ("go to B5, a 7, a 5-minute walk", "Go to B5 A7, a 5-minute walk."),  # Parakeet's way
     ("go to B5, a seven", "Go to B5 A7."),
+    ("seat B5, a seven seater", "Seat B5, a seven seater."),   # a quantity after a pair
+    ("it is in room C4, a two bedroom flat", "It is in room C4, a two bedroom flat."),
     ("A seven B five", "A7 B5."),
     ("vitamin B twelve", "Vitamin B12."),
     ("I sat in row E nine", "I sat in row E9."),
@@ -924,6 +926,14 @@ def test_a_dictated_mark_is_still_typed(said, typed):
 ])
 def test_a_letter_and_number_are_written_together(said, typed):
     assert normalize_text(said) == typed
+
+
+@pytest.mark.parametrize("lang", ["en", "es"])
+def test_a_spanish_at_after_a_room_stays_as_said(lang):
+    """"a" is "at" in Spanish, Italian and Portuguese: the room isn't a pair
+    of grid squares, whatever the command language."""
+    said = "Está en la sala B2, a 5 minutos de aquí."
+    assert normalize_text(said, lang=lang) == said
 
 
 @pytest.mark.parametrize("said, typed", [

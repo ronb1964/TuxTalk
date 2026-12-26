@@ -27,7 +27,10 @@ _RE_TIME_FORMAT = re.compile(
 # its own. Parakeet writes "F8" one time and "F eight" the next. "A" and "I"
 # are words too ("A five minute walk"), so they are joined only beside
 # another pair ("B five A seven"); after one, Parakeet may write the A as the
-# word, after a comma of its own ("B5, a 7"). A lowercase "f" counts because
+# word, after a comma of its own ("B5, a 7"), joined only with English
+# commands and where the pair ends the clause: "a" is Spanish, Italian and
+# Portuguese for "at" ("la sala B2, a 5 minutos"), and "a 7 seat car" is a
+# quantity. A lowercase "f" counts because
 # Whisper writes "f eight". A number counting the word after it is a
 # quantity, not part of a name: "plan B two weeks later", "team B one hundred
 # dollars" and "plan B two more days" stay as said.
@@ -40,7 +43,8 @@ _COUNTED = (r"(?i:seconds?|minutes?|hours?|days?|nights?|weeks?|months?|years?|t
 _NUM = (r"((?i:" + "|".join(_LETTER_NUMBERS) + r")|\d{1,2})\b"
         r"(?!\s+" + _COUNTED + r"\b)")
 _RE_LETTER_NUMBER = re.compile(r"(?<![\w'\u2019.-])([B-HJ-Zf])[ -]" + _NUM)
-_RE_A_I_AFTER_PAIR = re.compile(r"(\b[B-HJ-Z]\d{1,2}),?(\s+)([AIa])[ -]" + _NUM)
+_RE_A_I_AFTER_PAIR = re.compile(r"(\b[B-HJ-Z]\d{1,2})(,?)(\s+)([AIa])[ -]" + _NUM)
+_CLAUSE_END = re.compile(r"\s*(?:[,.;:!?]|$)")
 _RE_A_I_BEFORE_PAIR = re.compile(r"(?<![\w'\u2019.-])([AI])[ -]" + _NUM + r"(?=\s+[B-HJ-Z]\d)")
 
 
@@ -48,11 +52,16 @@ def _letter_number(letter: str, number: str) -> str:
     return letter.upper() + _LETTER_NUMBERS.get(number.lower(), number)
 
 
-def join_letter_numbers(text: str) -> str:
-    """*text* with each letter and its number joined: "F eight" -> "F8"."""
+def join_letter_numbers(text: str, lang: str = "en") -> str:
+    """*text* with each letter and its number joined: "F eight" -> "F8";
+    *lang* is the command language."""
+    def after_pair(m):
+        loose = m.group(2) or m.group(4) == "a"      # Parakeet's "B5, a 7"
+        if loose and (lang != "en" or not _CLAUSE_END.match(m.string, m.end())):
+            return m.group(0)
+        return m.group(1) + m.group(3) + _letter_number(m.group(4), m.group(5))
     text = _RE_LETTER_NUMBER.sub(lambda m: _letter_number(m.group(1), m.group(2)), text)
-    text = _RE_A_I_AFTER_PAIR.sub(
-        lambda m: m.group(1) + m.group(2) + _letter_number(m.group(3), m.group(4)), text)
+    text = _RE_A_I_AFTER_PAIR.sub(after_pair, text)
     return _RE_A_I_BEFORE_PAIR.sub(lambda m: _letter_number(m.group(1), m.group(2)), text)
 
 
