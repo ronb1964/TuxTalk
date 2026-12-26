@@ -270,7 +270,7 @@ class Held:
         it unconfirmed, as a confirming look would stop the keys up to a
         second and a half: a switch only the new source has seen yet goes
         unseen until another look tells it."""
-        if not any(where[0] or told_apart(where) for where in self._looks):
+        if not any(where[0] or where[1] for where in self._looks):
             self._looks = [now]
         elif told_apart(now) and all(_source(held) != _source(now) for held in self._looks):
             self._looks.append(now)

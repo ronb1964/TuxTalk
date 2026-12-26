@@ -91,8 +91,8 @@ WL_COPY_READY_TIMEOUT_S = 1.0
 WL_COPY_FOCUS_BACK_S = 0.1
 
 # Shortcuts and single keys (Ctrl+V, Enter, Delete) keep ydotool's pace from
-# before TuxTalk had its own keyboard: they're four key events at most, so
-# speed doesn't show, and every app TuxTalk knows has taken them like this.
+# before TuxTalk had its own keyboard: they're a few key events, so speed
+# doesn't show, and every app TuxTalk knows has taken them like this.
 SHORTCUT_DELAY_MS = 12
 
 
@@ -164,7 +164,7 @@ def send_keys(events, what: str = "keystroke", delay_ms: float = SHORTCUT_DELAY_
             _end_stray_repeat_later(watch)
         if raise_if_partial:
             raise
-        return False        # nothing sent: the key stayed down (logged there)
+        return False        # nothing sent (logged there)
     if not sent:
         logger.error(f"Couldn't send {what}: TuxTalk's virtual keyboard isn't working")
     else:
@@ -193,6 +193,8 @@ def _delivery_claim(claim):
     if still is None and into is not None:
         still = _into_still(into_claim) if password else None
         claim = None if password else into_claim
+    elif still is None and this_thread.typing_into is not None:     # a dictation's
+        claim = _first(functools.partial(_check_held, this_thread.typing_into), claim)
     if still is not None:
         claim = _first(_still(still, password), claim)
     if password:
@@ -223,6 +225,19 @@ def _still(still, password: bool):
         if still() and password:
             refuse_password_field()
     return check
+
+
+def _check_held(held) -> None:
+    """GaveUp("moved") where the focused window is known to be another than
+    the dictation's (*held*, a focused_window.Held); else the look is held
+    too. After the password field question, which can wait for the
+    accessibility bus: a window opening meanwhile would get a whole paste,
+    or a whole line through wtype or the Flatpak's portal."""
+    now = focused_window.look(focused_window.QUICK_LOOK_S)
+    if held.known_elsewhere(now):
+        logger.warning("Not typed: another window took the focus")
+        raise virtual_keyboard.GaveUp("moved")
+    held.hold(now)
 
 
 def _into_still(claim_into):
@@ -273,11 +288,14 @@ class _FocusWatch:
         # keeps a slow one (a busy tray) to a fraction of the typing time.
         took_ms = round((time.monotonic() - started) * 1000)
         self.keys_left = min(WATCH_MOST_KEYS, max(WATCH_FOCUS_KEYS, took_ms))
-        if this_thread.typing_into.known_elsewhere(now):
+        held = this_thread.typing_into
+        # Backspaces taking text back go on only where a look confirms the
+        # window (Held.matches, which waits for a confirming look).
+        if held.matches(now) is False if this_thread.replacing else held.known_elsewhere(now):
             logger.warning("Stopped typing: another window took the focus")
             self.took = now
             raise virtual_keyboard.GaveUp("moved")
-        this_thread.typing_into.hold(now)
+        held.hold(now)
 
 
 def _end_stray_repeat_later(watch) -> None:
@@ -314,6 +332,8 @@ def _end_stray_repeat(took, sent: int) -> None:
         virtual_keyboard.send([(ecodes.KEY_END, 1), (ecodes.KEY_END, 0)], claim=claim)
     except virtual_keyboard.GaveUp as stop:
         logger.info(f"No End after the stopped typing: {stop.reason}")
+    except virtual_keyboard.StoppedPartway:
+        logger.error("End after the stopped typing: the virtual keyboard stopped partway")
 
 
 def refuse_password_field() -> None:
@@ -339,20 +359,11 @@ def refuse_cancelled(message) -> None:
 def checks_before_keys():
     """The delivery's checks on this thread (_delivery_claim) as one call
     that raises GaveUp, for keys that go out another way than send_keys:
-    the Flatpak's portal (output_backends._with_session) and wtype. A
-    dictation's window is looked at once there, before the keys of a line
-    go out, not every few keys (_FocusWatch). None when there are none."""
-    claim, held = _delivery_claim(None), this_thread.typing_into
-    if held is None:
-        return None if claim is None else lambda: claim()()
-
-    def checked():
-        if claim is not None:
-            claim()()
-        if held.known_elsewhere(focused_window.look(focused_window.QUICK_LOOK_S)):
-            logger.warning("Not typed: another window took the focus")
-            raise virtual_keyboard.GaveUp("moved")
-    return checked
+    the Flatpak's portal (output_backends._with_session) and wtype, where a
+    dictation's window is looked at before a line, not every few keys
+    (_FocusWatch). None when there are none."""
+    claim = _delivery_claim(None)
+    return None if claim is None else lambda: claim()()
 
 
 def _then(claim, check):

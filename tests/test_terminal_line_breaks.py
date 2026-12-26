@@ -61,7 +61,9 @@ class TestDeliveryPlan:
 @pytest.mark.parametrize("window, pasted_as", [
     ("org.kde.kwrite", "$45.\n$25. "), ("org.kde.kate", "$45.\n$25. "),
     ("kdevelop", "$45.\n$25. "),                # KDevelop on X11
-    ("org.kde.konsole", "$45. $25. "), ("kitty", "$45. $25. ")])
+    ("org.kde.konsole", "$45. $25. "), ("kitty", "$45. $25. "),
+    # KDE's desktop: the keys land in the last real window, maybe a terminal.
+    ("org.kde.plasmashell", "$45. $25. ")])
 def test_new_line_in_kwrite_is_pasted_and_in_a_terminal_is_a_space(window, pasted_as,
                                                                     monkeypatch):
     """KWrite and Kate take Shift+Enter as Insert Smart Newline, which copies

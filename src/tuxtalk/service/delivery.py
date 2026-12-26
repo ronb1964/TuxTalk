@@ -50,13 +50,16 @@ def line_breaks_for(text: str, window_class) -> str:
     """*text* ready to go into *window_class*. In a terminal every line
     break becomes a space, typed or pasted: typed, Shift+Enter is Enter
     there, and pasted, a newline is text only to programs that ask for
-    bracketed paste. Either way the half-dictated command would run."""
+    bracketed paste. Either way the half-dictated command would run. So
+    on KDE's desktop, as the keys land in the last real window (wl-copy
+    hands the focus back), which may be a terminal."""
     joined = without_line_breaks(text)
     # Only with a line break to change is a window the desktop can't name
     # asked about: that goes over the accessibility bus.
-    if joined == text or not focused_window.is_terminal(window_class):
+    if joined == text or not (is_desktop_shell(window_class)
+                              or focused_window.is_terminal(window_class)):
         return text
-    logger.info("Into a terminal: line breaks become spaces")
+    logger.info("Into a terminal, or a window not known yet: line breaks become spaces")
     return joined
 
 
@@ -264,10 +267,11 @@ def deliver_text(text: str, injection_mode: str, one_block: bool = False, *, whe
     # Which window this text goes into, so select and move by voice only
     # trusts "what I just said" in that same window.
     rs.state.last_inserted_window = focused_class = where.wm_class
-    if tab_may_send(focused_class):
+    if tab_may_send(focused_class) or is_desktop_shell(focused_class):
         # A tab as four spaces, however it goes in: a real Tab moves the
         # focus from Claude Desktop's box to the Send button, and the next
-        # space typed sends the message.
+        # space typed sends the message. On KDE's desktop the keys land in
+        # the last real window, which may be that one.
         text = text.replace("\t", "    ")
     # A line break pasted into a terminal is held as text only where the
     # program there asks for bracketed paste (modern bash and zsh); an older

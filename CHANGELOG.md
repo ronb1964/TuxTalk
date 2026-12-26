@@ -102,6 +102,10 @@ before 0.15.0, so older entries use that name.
   typed, and the whole dictation is in Recent Dictations. Help's Problems
   page says where it can't tell.
 
+- A dictation started right after a click on KDE's desktop, which goes into
+  the last window you used, no longer sends its line breaks as Enter when
+  that window is a terminal: they become spaces, as in any terminal.
+
 - A download that fails because the internet went away (a speech or AI
   model, Parakeet's update, the Vulkan graphics engine) says "No internet
   connection" or "The connection stopped answering", instead of "[Errno -3]

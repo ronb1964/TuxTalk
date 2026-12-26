@@ -92,7 +92,7 @@ def test_the_next_line_stops_when_a_window_opened_after_one(desktop, keyboard):
 
 
 def test_keys_outside_a_dictation_are_not_watched(desktop, keyboard):
-    """A shortcut said by voice, or Paste Last Dictation, switches windows itself."""
+    """A shortcut said by voice switches windows itself."""
     keyboard_output.send_keys([(30, 1), (30, 0)] * 20)
     assert desktop["looks"] == 0
 
@@ -193,6 +193,46 @@ def test_after_a_click_on_kdes_desktop_the_words_go_into_the_window_given_back(
     _looks_in_turn(monkeypatch, ("org.kde.plasmashell", ("tray", "{9}")),
                    ("org.kde.kate", ("tray", "{11}")))
     assert delivery.inject_text(LINE, "type") == "ok"
+
+
+def test_a_window_opening_during_the_password_question_gets_nothing(
+        desktop, keyboard, monkeypatch):
+    """The question can wait a quarter of a second for the accessibility
+    bus, after the look before the first key: a paste then went whole into
+    a window that opened meanwhile."""
+    asked = []
+
+    def popup_opens(*_a, **_k):
+        asked.append(1)
+        if len(asked) == 2:     # the delivery's own question, then the one before the keys
+            desktop["focus"] = lambda keys: POPUP
+        return False
+    monkeypatch.setattr(focused_window, "is_password", popup_opens)
+    assert delivery.inject_text(LINE, "type") == "moved"
+    assert typed(keyboard) == 0
+
+
+def test_tuxtalks_own_window_is_kept_through_a_blank_look():
+    """Words for TuxTalk's own text box: a moment the desktop names nothing
+    doesn't make the next window that has the focus the box's."""
+    own = focused_window.Held((None, ("own", None)))
+    own.hold(UNKNOWN)
+    assert own.known_elsewhere(("com.system76.CosmicTerm", None))
+
+
+def test_a_correction_stops_its_backspaces_where_the_window_is_not_confirmed(
+        desktop, keyboard, monkeypatch):
+    """Plasma's X11 session: the first backspaces went into the phrase's
+    Firefox window; the user switched to another one, which only X11 had
+    numbered while the tray was busy. The rest would take its text."""
+    by_kwin = ("firefox", ("tray", "{11}"))
+    monkeypatch.setattr(rs.state, "last_inserted_where", by_kwin)
+    monkeypatch.setattr(keyboard_output, "not_where_typed", lambda *a: False)
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda *a: None)
+    erased = lambda: [c for c, down in keyboard.events if c == ecodes.KEY_BACKSPACE and down]
+    desktop["focus"] = lambda keys: by_kwin if len(erased()) < 8 else ("firefox", ("compositor", 7))
+    assert delivery.erase_typed("We should change the settings. ") is None
+    assert len(erased()) <= 8 + keyboard_output.WATCH_FOCUS_KEYS
 
 
 def test_where_only_apps_are_named_another_app_stops_it_after_a_blank_first_look(
