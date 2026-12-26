@@ -128,7 +128,7 @@ def _umask():
 
 
 def _when(stamp):
-    """"Oct 15, 2026 at 7:40 PM" for a time.monotonic() stamp; "earlier" without one."""
+    """"Oct 15, 2026 at 7:40 PM" for a time.time() stamp; "earlier" without one."""
     if not stamp:
         return tr("earlier")
     when = datetime.datetime.fromtimestamp(stamp)
