@@ -118,7 +118,8 @@ def look(timeout: float = TRAY_TIMEOUT_S):
     asked = None if asked_id is None else ("compositor", asked_id)
     if is_own_window_class(asked_class):
         return None, ("own", asked)
-    if (wm_class and asked is not None and app_name(asked_class) != app_name(wm_class)
+    if (wm_class and asked is not None and asked_class
+            and app_name(asked_class) != app_name(wm_class)
             and _break_risk(asked_class) >= max(_break_risk(wm_class), 1)):
         # A class alone from the tray (an older GNOME extension) may be a
         # window behind. Where the compositor names by its id another app
@@ -262,13 +263,22 @@ def _same_across(before, after) -> bool | None:
     without its domain ("org.kde.dolphin", "dolphin"), its classes don't
     tell another window, nor can its ids: Plasma's X11 session does. Only
     for holding a delivery's window, which a look by its held id then
-    confirms: an undo or a mark's backspaces still take those for two."""
+    confirms, and watching its typing (known_elsewhere): an undo or a
+    mark's backspaces still take those for two."""
     short, long = sorted((before[0] or "", after[0] or ""), key=len)
     if (told_apart(before) and told_apart(after) and _source(before) != _source(after)
             and short and "." not in short and long.casefold().startswith("org.kde.")
             and short.casefold() == app_name(long)):
         return None
     return same_window(before, after)
+
+
+def known_elsewhere(before, after) -> bool:
+    """Whether the look *after* is known to be of another window than the
+    look *before*, two looks while one delivery types: as changed(), but a
+    KDE app named by the tray and by X11 isn't two windows (_same_across),
+    as a look on Plasma's X11 session can come from either."""
+    return _same_across(before, after) is False
 
 
 def focused_app():

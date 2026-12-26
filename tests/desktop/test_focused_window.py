@@ -100,6 +100,15 @@ def test_an_extension_that_sends_no_id_tells_only_the_app(monkeypatch):
     assert focused_window.look() == ("firefox", None)
 
 
+def test_a_class_from_the_tray_and_an_id_from_the_compositor_make_one_look(monkeypatch):
+    """An extension of 0.18 or older names the class only, and the
+    compositor an X11 window without WM_CLASS by its id alone."""
+    report = _tray_reports(monkeypatch)
+    report(None, "firefox", FRAME)
+    monkeypatch.setattr(compositor_focus, "focused_window", lambda: (None, 0x2a00003))
+    assert focused_window.look() == ("firefox", ("compositor", 0x2a00003))
+
+
 def test_wl_copys_brief_window_takes_no_id(monkeypatch):
     report = _tray_reports(monkeypatch)
     report("4183", "kwrite", KWRITE_MAXIMIZED)

@@ -1,4 +1,4 @@
-"""A window that takes the focus while a dictation is being typed gets none of it.
+"""A window that takes the focus while a dictation is being typed gets a few letters at most.
 
 A long line takes a second or more to type key by key. A question, a
 password prompt or a chat popup that opens meanwhile took the rest of the
@@ -14,6 +14,7 @@ import pytest
 from evdev import ecodes
 
 from tuxtalk.desktop import detect as desktop_detect, focused_window
+from tuxtalk.hotkeys import modifier_hotkeys
 from tuxtalk.output import backends as output_backends
 from tuxtalk.output import keyboard_output
 from tuxtalk.service import delivery
@@ -96,41 +97,75 @@ def test_keys_outside_a_dictation_are_not_watched(desktop, keyboard):
     assert desktop["looks"] == 0
 
 
-def test_a_slow_look_is_asked_less_often(desktop, keyboard, monkeypatch):
-    """A busy tray takes the whole wait for each answer: looking every few
-    keys then made a line take many times as long."""
+def _slow_looks(desktop, keyboard, monkeypatch):
+    """Each look from here on takes the tray's whole wait, 0.15 s."""
     class Clock:
         """The time module, with the keyboard's clock for monotonic."""
         def __getattr__(self, name):
             return getattr(time, name)
 
         monotonic = keyboard.clock.monotonic
-    delivery.inject_text(LINE, "type")
-    fast, desktop["looks"] = desktop["looks"], 0
-    slow = desktop["focus"]
+    focus = desktop["focus"]
 
     def slow_look(keys):
         keyboard.clock.now += 0.15
-        return slow(keys)
+        return focus(keys)
     desktop["focus"] = slow_look
     monkeypatch.setattr(keyboard_output, "time", Clock())
+
+
+def test_a_slow_look_is_asked_less_often(desktop, keyboard, monkeypatch):
+    """A busy tray takes the whole wait for each answer: looking every few
+    keys then made a line take many times as long."""
+    delivery.inject_text(LINE, "type")
+    fast, desktop["looks"] = desktop["looks"], 0
+    _slow_looks(desktop, keyboard, monkeypatch)
     assert delivery.inject_text(LINE, "type") == "ok"
     assert desktop["looks"] < fast / 2
+
+
+def test_however_slow_the_looks_a_popup_gets_a_couple_of_words_at_most(
+        desktop, keyboard, monkeypatch):
+    """A look a key a millisecond let 150 keys go unlooked at after a
+    0.15 s one: a whole line into a password prompt."""
+    desktop["focus"] = lambda keys: EDITOR if keys < 12 else POPUP
+    _slow_looks(desktop, keyboard, monkeypatch)
+    assert delivery.inject_text(LINE, "type") == "partial"
+    assert typed(keyboard) <= 12 + keyboard_output.WATCH_MOST_KEYS
+
+
+def test_a_first_look_that_names_nothing_gives_way_to_the_next(desktop, keyboard):
+    """A busy tray named nothing at the first look: kept, no later window
+    was ever known to be another, and the popup got the whole line."""
+    desktop["focus"] = lambda keys: UNKNOWN if keys < 4 else EDITOR if keys < 12 else POPUP
+    assert delivery.inject_text(LINE, "type") == "partial"
+    assert typed(keyboard) <= 12 + keyboard_output.WATCH_FOCUS_KEYS
+
+
+def test_one_window_named_by_kwin_and_by_x11_goes_on(desktop, keyboard):
+    """Plasma's X11 session: the tray names the app with its domain and its
+    own id, X11 without both, whichever answers the look."""
+    by_kwin = ("org.kde.dolphin", ("tray", "{11}"))
+    by_x11 = ("dolphin", ("compositor", 0x3200007))
+    desktop["focus"] = lambda keys: by_kwin if keys % 8 < 4 else by_x11
+    assert delivery.inject_text(LINE, "type") == "ok"
 
 
 END_PRESSED = [(ecodes.KEY_END, 1), (ecodes.KEY_END, 0)]
 
 
-def _stopped_on(monkeypatch, desktop, keyboard, gnome, focus_after=POPUP):
+def _stopped_on(monkeypatch, desktop, keyboard, gnome, focus_after=POPUP, meanwhile=None):
     """The key events after a dictation that a window opened into stopped,
     and the timer that may press End has run; *focus_after* has the focus
-    by then."""
+    by then, and *meanwhile*() ran before it."""
     monkeypatch.setattr(desktop_detect, "is_gnome", lambda: gnome)
     monkeypatch.setattr(keyboard_output, "STRAY_REPEAT_END_S", 0.2)
     desktop["focus"] = lambda keys: EDITOR if keys < 12 else POPUP
     assert delivery.inject_text(LINE, "type") == "partial"
     typed_events = len(keyboard.events)
     desktop["focus"] = lambda keys: focus_after
+    if meanwhile is not None:
+        meanwhile()
     for timer in [t for t in threading.enumerate() if isinstance(t, threading.Timer)]:
         timer.join(2)
     return keyboard.events[typed_events:]
@@ -154,6 +189,28 @@ def test_no_end_into_tuxtalks_own_window(desktop, keyboard, monkeypatch):
     last tab."""
     own = (None, ("own", ("tray", "{14}")))
     assert _stopped_on(monkeypatch, desktop, keyboard, gnome=True, focus_after=own) == []
+
+
+def test_no_end_into_a_third_window(desktop, keyboard, monkeypatch):
+    """The user clicked on into another app: End would move its cursor or
+    scroll it to the bottom."""
+    assert _stopped_on(monkeypatch, desktop, keyboard, gnome=True, focus_after=OTHER_APP) == []
+
+
+def test_no_end_after_keys_went_out_since(desktop, keyboard, monkeypatch):
+    """A dictation or a command typed since: End would land among its keys."""
+    a = [(ecodes.KEY_A, 1), (ecodes.KEY_A, 0)]
+    after = _stopped_on(monkeypatch, desktop, keyboard, gnome=True,
+                        meanwhile=lambda: keyboard_output.send_keys(a))
+    assert after == a
+
+
+def test_no_end_while_a_dictation_key_is_down(desktop, keyboard, monkeypatch):
+    """A Right Ctrl hotkey held for the next dictation: Ctrl+End would jump
+    to the end of the document."""
+    def held():
+        monkeypatch.setattr(modifier_hotkeys, "wait_while_held", lambda *a, **k: lambda: None)
+    assert _stopped_on(monkeypatch, desktop, keyboard, gnome=True, meanwhile=held) == []
 
 
 def test_no_end_off_gnome(desktop, keyboard, monkeypatch):

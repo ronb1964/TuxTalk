@@ -42,12 +42,16 @@ _tool_cache = {}
 # window that opens gets three letters or so (six let four in on the KDE
 # VM). A look is the tray's answer from its cache, a millisecond or two.
 WATCH_FOCUS_KEYS = 4
+# However slow the looks, no more keys than this go down unlooked at: a
+# couple of words, about what COSMIC's own delay in telling lets in.
+WATCH_MOST_KEYS = 24
 # GNOME Shell can pass a key's press to a window that just took the focus
 # after the key's release (seen in the VMs, through its input method), and
 # that app repeats the key until another one comes: once typing stopped for
 # the window, it filled with one letter. End, pressed and let go after the
-# late press is in, ends the repeat and moves nothing at the end of the
-# letters that went in there (_end_stray_repeat).
+# late press is in, ends the repeat, at the end of the letters that went in
+# there; where none did, it moves the cursor there to its line's end, the
+# lesser harm (_end_stray_repeat).
 STRAY_REPEAT_END_S = 0.3
 
 
@@ -141,17 +145,18 @@ def send_keys(events, what: str = "keystroke", delay_ms: float = SHORTCUT_DELAY_
     if right_before is not None:
         claim = _last(claim, right_before)
     before_press = modifier_hotkeys.wait_while_held(focused_window.destination)
-    if this_thread.watch_focus:
-        before_press = _FocusWatch(before_press)
+    watch = _FocusWatch(before_press) if this_thread.watch_focus else None
     try:
-        sent = virtual_keyboard.send(events, delay_ms, before_press, claim)
+        sent = virtual_keyboard.send(events, delay_ms, watch or before_press, claim)
     except virtual_keyboard.StoppedPartway as stop:
+        _end_stray_repeat_later(watch)
         if stop.reason is None:     # a wait that gave up said why already
             logger.error(f"{what}: the virtual keyboard stopped partway")
         if raise_if_partial:
             raise
         return False
     except virtual_keyboard.GaveUp:
+        _end_stray_repeat_later(watch)
         if raise_if_partial:
             raise
         return False        # nothing sent: the key stayed down (logged there)
@@ -232,14 +237,15 @@ class _FocusWatch:
     first (modifier_hotkeys.wait_while_held's, or None), and before the
     first key and every WATCH_FOCUS_KEYS after it, a look at the focused
     window, the delivery's first kept in this_thread.typing_into:
-    GaveUp("moved") once another window is known to have the focus. A long
-    line takes a second or more to type, and a window that opens meanwhile,
-    a question or a password prompt, took the rest of it. The look runs
-    with the keyboard free."""
+    GaveUp("moved") once another window is known to have the focus, its
+    look kept in *took*. A long line takes a second or more to type, and a
+    window that opens meanwhile, a question or a password prompt, took the
+    rest of it. The look runs with the keyboard free."""
 
     def __init__(self, then):
         self.then = then
         self.keys_left = 0          # before the next look
+        self.took = None            # the look at the window that took the focus
 
     def __call__(self):
         wait = self.then() if self.then is not None else None
@@ -255,25 +261,54 @@ class _FocusWatch:
         now = focused_window.look(focused_window.QUICK_LOOK_S)
         # A key takes a few milliseconds: a key a millisecond of the look
         # keeps a slow one (a busy tray) to a fraction of the typing time.
-        self.keys_left = max(WATCH_FOCUS_KEYS, round((time.monotonic() - started) * 1000))
-        if this_thread.typing_into is None:
+        took_ms = round((time.monotonic() - started) * 1000)
+        self.keys_left = min(WATCH_MOST_KEYS, max(WATCH_FOCUS_KEYS, took_ms))
+        typing_into = this_thread.typing_into
+        if typing_into is None or (
+                not focused_window.told_apart(typing_into)
+                and (focused_window.told_apart(now) or not any(typing_into))
+                and not focused_window.known_elsewhere(typing_into, now)):
+            # The first look, or a fuller one of its window: a busy tray's
+            # first answer may name nothing, and a dialog of the same app
+            # is told from the window only by its id.
             this_thread.typing_into = now
-        elif focused_window.changed(this_thread.typing_into, now):
+        elif focused_window.known_elsewhere(typing_into, now):
             logger.warning("Stopped typing: another window took the focus")
-            if desktop_detect.is_gnome() and is_wayland_session():
-                threading.Timer(STRAY_REPEAT_END_S, _end_stray_repeat,
-                                (this_thread.typing_into,)).start()
+            self.took = now
             raise virtual_keyboard.GaveUp("moved")
 
 
-def _end_stray_repeat(typing_into):
-    """End pressed and let go in the window that took the focus from the
-    dictation typed into *typing_into* (STRAY_REPEAT_END_S), unless the
-    focus went back there meanwhile, or the window is TuxTalk's own (End
-    would turn Preferences to its last tab)."""
-    now = focused_window.look(focused_window.QUICK_LOOK_S)
-    if focused_window.changed(typing_into, now) and not focused_window.is_own(now):
-        virtual_keyboard.send([(ecodes.KEY_END, 1), (ecodes.KEY_END, 0)])
+def _end_stray_repeat_later(watch) -> None:
+    """On GNOME Wayland, once a dictation's keys stopped for a window that
+    took the focus (*watch*, its _FocusWatch, or None) and were let go, End
+    for that window STRAY_REPEAT_END_S later (_end_stray_repeat)."""
+    if (watch is not None and watch.took is not None
+            and desktop_detect.is_gnome() and is_wayland_session()):
+        threading.Timer(STRAY_REPEAT_END_S, _end_stray_repeat,
+                        (watch.took, virtual_keyboard.emitted())).start()
+
+
+def _end_stray_repeat(took, sent: int) -> None:
+    """End pressed and let go in *took*, a look at the window that took the
+    focus, only while that very window has it, no key went out since the
+    stopped dictation's last (*sent*, virtual_keyboard.emitted(): a
+    dictation or a command since), and no dictation key, kept Ctrl or
+    compose is down (End would be part of a shortcut). Never into TuxTalk's
+    own window: End would turn Preferences to its last tab."""
+    if modifier_hotkeys.wait_while_held() is not None:
+        return
+
+    def claim():
+        now = focused_window.look(focused_window.QUICK_LOOK_S)
+        if focused_window.same_window(took, now) is not True or focused_window.is_own(now):
+            raise virtual_keyboard.GaveUp("moved")
+
+        def take():
+            if virtual_keyboard.emitted() != sent:
+                raise virtual_keyboard.GaveUp("typed_meanwhile")
+        return take
+    with contextlib.suppress(virtual_keyboard.GaveUp):
+        virtual_keyboard.send([(ecodes.KEY_END, 1), (ecodes.KEY_END, 0)], claim=claim)
 
 
 def refuse_password_field() -> None:
