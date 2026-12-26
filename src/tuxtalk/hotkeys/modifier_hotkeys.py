@@ -74,12 +74,12 @@ def shift_shown() -> bool:
     return bool(keys_down(noted_keys.keyboards()) & (SHIFT_CODES - noted_keys.hidden_now()))
 
 
-def shortcut_keys_maybe_down() -> bool:
-    """As shortcut_keys_down, for a check made with TuxTalk's keyboard held,
-    right before a key: nothing it asks may wait. The hotkey helper's last
-    word is used (HelperKeyboard.held_now), never asked for again; while
-    the helper isn't connected the keys can't be known, and they may be
-    down."""
+def shortcut_keys_maybe_down(keys=SHORTCUT_MODIFIERS) -> bool:
+    """As shortcut_keys_down, for *keys*, a check made with TuxTalk's
+    keyboard held, right before a key: nothing it asks may wait. The hotkey
+    helper's last word is used (HelperKeyboard.held_now), never asked for
+    again; while the helper isn't connected the keys can't be known, and
+    they may be down."""
     down = set()
     for keyboard in noted_keys.keyboards():
         if not hasattr(keyboard, "held_now"):
@@ -88,7 +88,7 @@ def shortcut_keys_maybe_down() -> bool:
             return True
         else:
             down |= held
-    return bool(down & (SHORTCUT_MODIFIERS - noted_keys.hidden_now()))
+    return bool(down & (keys - noted_keys.hidden_now()))
 
 
 def _held(keyboards, modifiers):

@@ -252,7 +252,8 @@ def test_the_words_go_in_as_heard_where_the_window_the_delivery_first_saw_was_an
 
     def begin(*args, **kwargs):
         nonlocal windows
-        windows = iter([("tray", "{1}")])
+        if kwargs.get("fitted_for"):        # the words as heard find the second there
+            windows = iter([("tray", "{1}")])
         return inject(*args, **kwargs)
     monkeypatch.setattr(delivery, "inject_text", begin)
     monkeypatch.setattr(focused_window, "look",
@@ -270,7 +271,8 @@ def test_the_words_go_in_as_heard_where_another_window_of_the_app_is_clicked_int
     window, inject = [None], delivery.inject_text
 
     def begin(*args, **kwargs):
-        window[0] = ("tray", "{1}")
+        if kwargs.get("fitted_for"):        # the words as heard find the second there
+            window[0] = ("tray", "{1}")
         return inject(*args, **kwargs)
     monkeypatch.setattr(delivery, "inject_text", begin)
     monkeypatch.setattr(focused_window, "look",

@@ -114,6 +114,24 @@ def test_wtype_isnt_run_into_another_window(monkeypatch, quiet):
     assert ran == []
 
 
+def test_wtype_isnt_run_once_another_window_took_the_dictations_focus(monkeypatch, quiet):
+    """Without TuxTalk's keyboard (no access to /dev/uinput), a popup that
+    opened after the dictation looked at its window got the whole line."""
+    from tuxtalk.output import virtual_keyboard
+    ran = []
+    monkeypatch.setattr(virtual_keyboard, "_open", lambda: None)
+    monkeypatch.setattr(keyboard_output, "which", lambda name: name == "wtype" and "/usr/bin/wtype")
+    monkeypatch.setattr(keyboard_output, "is_wayland_session", lambda: True)
+    monkeypatch.setattr(keyboard_output.subprocess, "Popen", lambda *a, **k: ran.append(a) or 1 / 0)
+    monkeypatch.setattr("tuxtalk.output.keyboard_layout.layout_key_events",
+                        lambda t: [(30, 1), (30, 0)])
+    monkeypatch.setattr(focused_window, "is_password", lambda **k: False)
+    looks = iter([("foot", ("tray", "{1}"))])
+    monkeypatch.setattr(focused_window, "look", lambda *a: next(looks, ("foot", ("tray", "{2}"))))
+    assert delivery.inject_text("hello", "type") == "moved"
+    assert ran == []
+
+
 def test_wtype_waits_while_a_right_ctrl_dictation_key_is_down(monkeypatch, quiet):
     """Typed at a pause with Right Ctrl still held, the letters went out as
     shortcuts (Ctrl+W closes the tab)."""
@@ -232,7 +250,8 @@ def test_an_unexpected_typing_error_forgets_the_dictation_before(monkeypatch, qu
     monkeypatch.setattr(rs.state, "nav_context", ("kwrite", "See you at noon. "))
     monkeypatch.setattr(rs.state, "continue_mid_sentence", True)
     monkeypatch.setattr(rs.state.last_message, "shown", "See you at noon. ")
-    monkeypatch.setattr(focused_window, "destination", lambda: ("kwrite", None, False))
+    monkeypatch.setattr(focused_window, "destination",
+                        lambda: focused_window.Destination("kwrite", None))
     monkeypatch.setattr(delivery, "deliver_text", lambda *a, **k: 1 / 0)
     with pytest.raises(ZeroDivisionError):
         delivery.inject_text("How are you?", "type")

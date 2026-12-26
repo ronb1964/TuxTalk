@@ -337,7 +337,7 @@ def erase_typed(text: str, what: str = "Correction across a pause", read_in=None
     # keyboard ready, and a Right Ctrl dictation key held makes them wait,
     # time enough to click into another document, whose text they'd delete.
     try:
-        with keyboard_output.delivering(where, where):
+        with keyboard_output.delivering(where, where, replacing=True):
             deleted = output_backends.output_backend().backspaces(len(text))
     except virtual_keyboard.GaveUp as stop:
         logger.info(f"{what} skipped before its backspaces: {stop.reason}")

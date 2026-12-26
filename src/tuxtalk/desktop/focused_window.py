@@ -265,8 +265,14 @@ class Held:
         return False if False in answers else True if True in answers else None
 
     def hold(self, now) -> None:
-        """Hold *now*, a look by its window's id from a source not held yet."""
-        if told_apart(now) and all(_source(held) != _source(now) for held in self._looks):
+        """Hold *now*, a look: by its window's id from a source not held yet,
+        or in place of looks that named nothing. The watch while typing holds
+        it unconfirmed, as a confirming look would stop the keys up to a
+        second and a half: a switch only the new source has seen yet goes
+        unseen until another look tells it."""
+        if not any(where[0] or told_apart(where) for where in self._looks):
+            self._looks = [now]
+        elif told_apart(now) and all(_source(held) != _source(now) for held in self._looks):
             self._looks.append(now)
 
 
@@ -482,7 +488,7 @@ def _password_prompt_has_focus() -> bool:
     focused = window_class()
     if focused is None or not any(word in focused.lower() for word in ("polkit", "policykit")):
         return False
-    logger.info(f"Password field check: the password prompt {focused} has the focus")
+    logger.info("Password field check: the desktop's password prompt has the focus")
     return True
 
 

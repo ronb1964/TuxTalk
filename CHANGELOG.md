@@ -99,7 +99,8 @@ before 0.15.0, so older entries use that name.
 - A window that opens while TuxTalk types a dictation, a password prompt or a
   question, no longer gets the rest of it: typing stops within a few letters
   (a couple of words on GNOME, Cinnamon and COSMIC) and says only part was
-  typed, and the whole dictation is in Recent Dictations.
+  typed, and the whole dictation is in Recent Dictations. Help's Problems
+  page says where it can't tell.
 
 - A download that fails because the internet went away (a speech or AI
   model, Parakeet's update, the Vulkan graphics engine) says "No internet

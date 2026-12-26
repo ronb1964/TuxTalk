@@ -162,17 +162,62 @@ def test_a_second_window_of_the_app_numbered_by_x11_stops_it(desktop, keyboard):
     assert typed(keyboard) <= 30 + keyboard_output.WATCH_FOCUS_KEYS
 
 
-def test_a_window_open_by_the_first_look_gets_no_key(desktop, keyboard, monkeypatch):
+@pytest.mark.parametrize("gnome", [False, True])
+def test_a_window_open_by_the_first_look_gets_no_key(desktop, keyboard, monkeypatch, gnome):
     """Opened between the delivery's look and its first key: the watch's
-    first look, a popup, isn't the window the delivery looked at."""
+    first look, a popup, isn't the window the delivery looked at. No End
+    either on GNOME: no key went out to repeat there."""
+    monkeypatch.setattr(desktop_detect, "is_gnome", lambda: gnome)
+    monkeypatch.setattr(keyboard_output, "STRAY_REPEAT_END_S", 0.05)
+    _looks_in_turn(monkeypatch, EDITOR, POPUP)
+    delivery.inject_text(LINE, "type")
+    for timer in [t for t in threading.enumerate() if isinstance(t, threading.Timer)]:
+        timer.join(2)
+    assert keyboard.events == []
+
+
+def _looks_in_turn(monkeypatch, first, then):
+    """The delivery's own look says *first*, every look after it *then*."""
     looks = []
 
     def look(*_timeout):
         looks.append(1)
-        return EDITOR if len(looks) == 1 else POPUP
+        return first if len(looks) == 1 else then
     monkeypatch.setattr(focused_window, "look", look)
-    delivery.inject_text(LINE, "type")
-    assert typed(keyboard) == 0
+
+
+def test_after_a_click_on_kdes_desktop_the_words_go_into_the_window_given_back(
+        desktop, keyboard, monkeypatch):
+    """The delivery looked at plasmashell; the keys land in the last real
+    window, which wl-copy's clipboard window hands the focus back to."""
+    _looks_in_turn(monkeypatch, ("org.kde.plasmashell", ("tray", "{9}")),
+                   ("org.kde.kate", ("tray", "{11}")))
+    assert delivery.inject_text(LINE, "type") == "ok"
+
+
+def test_where_only_apps_are_named_another_app_stops_it_after_a_blank_first_look(
+        desktop, keyboard):
+    """COSMIC names the app alone: a delivery whose own look named nothing
+    holds the app the watch first sees, and a switch to another stops it."""
+    desktop["focus"] = lambda keys: (UNKNOWN if keys < 1 else ("com.system76.CosmicEdit", None)
+                                     if keys < 30 else ("com.system76.CosmicTerm", None))
+    assert delivery.inject_text(LINE, "type") == "partial"
+    assert typed(keyboard) <= 30 + keyboard_output.WATCH_FOCUS_KEYS
+
+
+def test_a_correction_never_backspaces_where_the_window_is_not_confirmed(
+        desktop, keyboard, monkeypatch):
+    """Plasma's X11 session: a correction found the phrase's Firefox window
+    by the tray's number, then the user switched to another Firefox window
+    while the tray stopped answering, and X11's number can't say it's
+    another. Backspaces there would delete another page's text."""
+    by_kwin = ("firefox", ("tray", "{11}"))
+    monkeypatch.setattr(rs.state, "last_inserted_where", by_kwin)
+    monkeypatch.setattr(keyboard_output, "not_where_typed", lambda *a: False)
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda *a: None)
+    _looks_in_turn(monkeypatch, by_kwin, ("firefox", ("compositor", 202)))
+    assert delivery.erase_typed("at noon. ") is None
+    assert keyboard.events == []
 
 
 END_PRESSED = [(ecodes.KEY_END, 1), (ecodes.KEY_END, 0)]
@@ -254,6 +299,14 @@ def test_no_end_while_a_dictation_key_is_down(desktop, keyboard, monkeypatch, ri
     end of the document."""
     def held():
         right_ctrl_hotkey.down = [ecodes.KEY_RIGHTCTRL]
+    assert _stopped_on(monkeypatch, desktop, keyboard, gnome=True, meanwhile=held) == []
+
+
+def test_no_end_while_shift_is_down(desktop, keyboard, monkeypatch, right_ctrl_hotkey):
+    """A Shift held for a capital: Shift+End would select the rest of the
+    line, and the next letter would replace it."""
+    def held():
+        right_ctrl_hotkey.down = [ecodes.KEY_LEFTSHIFT]
     assert _stopped_on(monkeypatch, desktop, keyboard, gnome=True, meanwhile=held) == []
 
 

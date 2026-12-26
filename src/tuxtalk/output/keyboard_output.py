@@ -27,7 +27,9 @@ from tuxtalk.service import recording_state as rs
 from tuxtalk.commands.key_commands import KEY_CODES
 from tuxtalk.logger import error_without_words, setup_logger
 from tuxtalk.text.normalize import LINE_BREAK
-from tuxtalk.desktop.window_classes import KDE_EDITOR_CLASSES_LOWER, is_terminal_class
+from tuxtalk.desktop.window_classes import (
+    KDE_EDITOR_CLASSES_LOWER, is_desktop_shell, is_terminal_class)
+from tuxtalk.hotkeys.hotkey_keys import MODIFIER_CODES
 
 logger = setup_logger(__name__)
 
@@ -145,7 +147,7 @@ def send_keys(events, what: str = "keystroke", delay_ms: float = SHORTCUT_DELAY_
     if right_before is not None:
         claim = _last(claim, right_before)
     before_press = modifier_hotkeys.wait_while_held(focused_window.destination)
-    watch = _FocusWatch(before_press) if this_thread.watch_focus else None
+    watch = _FocusWatch(before_press) if this_thread.typing_into is not None else None
     try:
         sent = virtual_keyboard.send(events, delay_ms, watch or before_press, claim)
     except virtual_keyboard.StoppedPartway as stop:
@@ -156,7 +158,10 @@ def send_keys(events, what: str = "keystroke", delay_ms: float = SHORTCUT_DELAY_
             raise
         return False
     except virtual_keyboard.GaveUp:
-        _end_stray_repeat_later(watch)
+        # A stop before its first key repeats none, unless an earlier send
+        # of the dictation's had keys out moments before.
+        if this_thread.sends != this_thread.sends_from:
+            _end_stray_repeat_later(watch)
         if raise_if_partial:
             raise
         return False        # nothing sent: the key stayed down (logged there)
@@ -289,10 +294,10 @@ def _end_stray_repeat(took, sent: int) -> None:
     """End pressed and let go in *took*, a look at the window that took the
     focus, only while that very window has it, no key went out since the
     stopped dictation's last (*sent*, virtual_keyboard.emitted(): a
-    dictation or a command since), and no Alt, Ctrl or Super (a dictation
-    key held for the next one), kept Ctrl or compose is down: End would be
-    part of a shortcut. Never into TuxTalk's own window: End would turn
-    Preferences to its last tab."""
+    dictation or a command since), and no modifier (a dictation key held for
+    the next one, a Shift for a capital), kept Ctrl or compose is down: End
+    would be part of a shortcut, or select. Never into TuxTalk's own window:
+    End would turn Preferences to its last tab."""
     def claim():
         now = focused_window.look(focused_window.QUICK_LOOK_S)
         if focused_window.same_window(took, now) is not True or focused_window.is_own(now):
@@ -301,12 +306,14 @@ def _end_stray_repeat(took, sent: int) -> None:
         def take():
             if virtual_keyboard.emitted() != sent:
                 raise virtual_keyboard.GaveUp("typed_meanwhile")
-            if (modifier_hotkeys.shortcut_keys_maybe_down() or ctrl_kept.pressed()
+            if (modifier_hotkeys.shortcut_keys_maybe_down(MODIFIER_CODES) or ctrl_kept.pressed()
                     or compose_key.compose_press() is not None):
                 raise virtual_keyboard.GaveUp("keys_down")
         return take
-    with contextlib.suppress(virtual_keyboard.GaveUp):
+    try:
         virtual_keyboard.send([(ecodes.KEY_END, 1), (ecodes.KEY_END, 0)], claim=claim)
+    except virtual_keyboard.GaveUp as stop:
+        logger.info(f"No End after the stopped typing: {stop.reason}")
 
 
 def refuse_password_field() -> None:
@@ -332,10 +339,20 @@ def refuse_cancelled(message) -> None:
 def checks_before_keys():
     """The delivery's checks on this thread (_delivery_claim) as one call
     that raises GaveUp, for keys that go out another way than send_keys:
-    the Flatpak's portal (output_backends._with_session). None when there
-    are none."""
-    claim = _delivery_claim(None)
-    return None if claim is None else lambda: claim()()
+    the Flatpak's portal (output_backends._with_session) and wtype. A
+    dictation's window is looked at once there, before the keys of a line
+    go out, not every few keys (_FocusWatch). None when there are none."""
+    claim, held = _delivery_claim(None), this_thread.typing_into
+    if held is None:
+        return None if claim is None else lambda: claim()()
+
+    def checked():
+        if claim is not None:
+            claim()()
+        if held.known_elsewhere(focused_window.look(focused_window.QUICK_LOOK_S)):
+            logger.warning("Not typed: another window took the focus")
+            raise virtual_keyboard.GaveUp("moved")
+    return checked
 
 
 def _then(claim, check):
@@ -383,9 +400,9 @@ class _ThisThread(threading.local):
     may not go out with Alt or a dictation key down:
     send_countdown.give_back_space); whether it replaces a selection
     (over_selection); the wait after each typed key for the app it goes
-    into (key_delay_for), else None for the setting's; and whether the
-    focused window is watched while its keys go out, and the window its
-    first key went into (_FocusWatch)."""
+    into (key_delay_for), else None for the setting's; and the window a
+    dictation's keys are watched going into (a focused_window.Held,
+    _FocusWatch), else None, with the sends before its first."""
     sends = 0
     into = None
     replacing = False
@@ -397,8 +414,8 @@ class _ThisThread(threading.local):
     last_check = None
     over_selection = False
     key_delay = None
-    watch_focus = False
     typing_into = None
+    sends_from = 0
 
 
 this_thread = _ThisThread()
@@ -444,9 +461,15 @@ def delivering(into, looked, replacing: bool = False):
     password field (refuse_password_field), nor into another window than
     *looked*, a look taken right before (_FocusWatch); and with *into*, a
     look, only into that window (only_into); *replacing* text taken back
-    there, only where it's confirmed by its id (focused_window.confirmed)."""
+    there, only where it's confirmed by its id (focused_window.confirmed).
+    A click on KDE's desktop reports plasmashell, and the keys land in the
+    last real window (delivery._note_where_it_went): watched from the first
+    look that names one."""
+    if is_desktop_shell(looked[0]):
+        looked = (None, None)
     return _on_this_thread(into=into, replacing=replacing, no_password_field=True,
-                           watch_focus=True, typing_into=focused_window.Held(looked))
+                           typing_into=focused_window.Held(looked),
+                           sends_from=this_thread.sends)
 
 
 def until_cancelled(message):

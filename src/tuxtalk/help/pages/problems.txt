@@ -194,7 +194,9 @@ A window that opens while TuxTalk is typing, a password prompt or a question, ge
 letters of it at most, up to a couple of words on GNOME, Cinnamon and COSMIC: typing
 stops, "Only part of the dictation was typed" shows, and the whole dictation is in Recent
 Dictations. GNOME without the TuxTalk extension can't tell one window from another, nor
-COSMIC two windows of one app: there, typing goes on.
+COSMIC two windows of one app: there, typing goes on. It goes on to the end of the line
+into the admin password prompt Cinnamon and COSMIC draw over the app, and in the Flatpak
+or where TuxTalk types through wtype, which look at the window once a line.
 
 ### Uninstalling
 {uninstall_text}

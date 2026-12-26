@@ -233,7 +233,7 @@ def test_flatpak_electron_app_types_via_libei_not_the_virtual_keyboard(monkeypat
     monkeypatch.setenv("FLATPAK_ID", "io.github.ronb1964.TuxTalk")
     from tuxtalk.desktop import focused_window
     monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: "Claude")
-    monkeypatch.setattr(focused_window, "look", lambda: ("Claude", None))
+    monkeypatch.setattr(focused_window, "look", lambda *_timeout: ("Claude", None))
     typed = []
     from tuxtalk.output.backends import OutputBackend
 
@@ -519,7 +519,7 @@ def _libei_with_the_focus_moving(monkeypatch, focus_moves_while_the_device_is_aw
                         (away, 2)])            # back, up to 2 s later
     monkeypatch.setattr(libei_ctypes, "load_libei", lambda: libei)
     monkeypatch.setattr(libei_ctypes.time, "sleep", lambda s: None)
-    monkeypatch.setattr(focused_window, "look", lambda: focus[0])
+    monkeypatch.setattr(focused_window, "look", lambda *_timeout: focus[0])
     b = LibeiOutputBackend()
     monkeypatch.setattr(b, "_run_handshake", lambda: (_portal_fd(), None))
     return b, libei.keys
