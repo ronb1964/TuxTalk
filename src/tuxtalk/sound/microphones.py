@@ -199,8 +199,11 @@ def shared_route(device_idx) -> int | None:
     has itself PipeWire can't open either, and a stream from its device sends
     nothing and hangs when stopped."""
     devices = _sound_devices()
-    if devices is None or device_idx is None \
-            or not _is_default_source(devices, device_idx, default_source()):
+    # On System Default its own device records just what was asked for,
+    # whichever input of a card the default's name picked.
+    on_default = _system_default_mic is not None and _system_default_mic[1] == device_idx
+    if devices is None or device_idx is None or not (
+            on_default or _is_default_source(devices, device_idx, default_source())):
         return None
     if not _pipewire_has(devices[device_idx].get("name", "")):
         return None
@@ -213,24 +216,28 @@ def _is_default_source(devices, idx, source) -> bool:
     wpctl names them, as a PortAudio that lists PipeWire's devices too (the
     AppImage's) matches the default's names to PipeWire's device for the
     card first, and one card can have two inputs (a laptop's headset jack
-    and its microphones: where wpctl names no device, a card with one input
-    is the default's, and of one with more, the input the default's name
-    fits alone); else by name."""
+    and its microphones: where wpctl names no device, _named_alone); else
+    by name."""
     properties = dict(source or ())
     card, device = properties.get("api.alsa.pcm.card"), properties.get("alsa.device")
     found = _CARD_DEVICE.search(devices[idx].get("name", ""))
     if card is not None and found is not None:
         if device is not None or found[1] != card:
             return (found[1], found[2]) == (card, device)
-        card_inputs = [d.get("name", "").lower() for _, d in _inputs(devices)
-                       if (m := _CARD_DEVICE.search(d.get("name", ""))) and m[1] == card]
-        if len(card_inputs) == 1:
-            return True
-        mine = devices[idx].get("name", "").lower()
-        return any(name.lower() in mine and sum(name.lower() in n for n in card_inputs) == 1
-                   for name in _listed_names(source))
+        return _named_alone(devices, idx, card, _listed_names(source))
     names = _listed_names(source)
     return bool(names) and _default_source_device(devices, names) == idx
+
+
+def _named_alone(devices, idx, card: str, names) -> bool:
+    """Whether input *idx* is sound card *card*'s only input, or the one
+    every name of *names* that fits a single input of it fits."""
+    card_inputs = [(i, d.get("name", "").lower()) for i, d in _inputs(devices)
+                   if (m := _CARD_DEVICE.search(d.get("name", ""))) and m[1] == card]
+    if len(card_inputs) == 1:
+        return True
+    fits = [[i for i, n in card_inputs if name.lower() in n] for name in names]
+    return {hit[0] for hit in fits if len(hit) == 1} == {idx}
 
 
 def _pipewire_has(device_name: str) -> bool:
