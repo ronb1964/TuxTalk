@@ -923,6 +923,7 @@ def test_a_dictated_mark_is_still_typed(said, typed):
     ("go to B5, a 7 new line then left", f"Go to B5 A7.{LINE_BREAK}Then left."),
     ("(go to B5, a 7)", "(Go to B5 A7)."),
     ('He said "go to B5, a 7"', 'He said "go to B5 A7".'),   # a quote not made curly
+    ('model B5, a 7" tablet', 'Model B5, a 7" tablet.'),     # inches
     ("seat B5, a 7 press tab next", "Seat B5 A7\tnext."),
     ("A seven B five", "A7 B5."),
     ("vitamin B twelve", "Vitamin B12."),

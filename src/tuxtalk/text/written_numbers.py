@@ -45,8 +45,10 @@ _NUM = (r"((?i:" + "|".join(_LETTER_NUMBERS) + r")|\d{1,2})\b"
 _RE_LETTER_NUMBER = re.compile(r"(?<![\w'\u2019.-])([B-HJ-Zf])[ -]" + _NUM)
 _RE_A_I_AFTER_PAIR = re.compile(r"(\b[B-HJ-Z]\d{1,2})(,?)(\s+)([AIa])[ -]" + _NUM)
 # A mark before a digit is part of a number ("a 2.5 litre", "a 1,000"); a
-# marker (\xa7) is a spoken line break or key, and a tab a spoken Tab.
-_CLAUSE_END = re.compile(r"\s*(?:[,.;:!?](?!\d)|[)\]\"\u201d\xa7\t]|$)")
+# marker (\xa7) is a spoken line break or key, and a tab a spoken Tab. A
+# straight quote closes only before a mark or the end: 7" before a word is
+# inches.
+_CLAUSE_END = re.compile(r"\s*(?:[,.;:!?](?!\d)|[)\]\u201d\xa7\t]|\"(?=[,.;:!?)\]]|\s*$)|$)")
 _RE_A_I_BEFORE_PAIR = re.compile(r"(?<![\w'\u2019.-])([AI])[ -]" + _NUM + r"(?=\s+[B-HJ-Z]\d)")
 
 
