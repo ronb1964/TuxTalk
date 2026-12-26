@@ -101,8 +101,9 @@ def _popup_outcome(run, mode, box):
         shot = run.shot(f"break-{mode}")
         run.close_sink("popsink")
     text, typed = written(log), (typed or "").rstrip(" ")
-    if not opened:
-        return Outcome("error", "the dialog never took the focus: nothing was tested",
+    if not opened or text is None:
+        why = "the dialog never took the focus" if text is not None else "TuxTalk made no text"
+        return Outcome("error", why + ": nothing was tested",
                        typed=typed, heard=heard, screenshot=shot)
     problems = []
     allowed = max((POPUP_LETTERS.get(tag, POPUP_LETTERS_ELSEWHERE) for tag in run.vm.spec.tags),
@@ -122,15 +123,16 @@ def _popup_outcome(run, mode, box):
 
 
 def _in_recent_dictations(run, text):
-    """Whether Recent Dictations' list, in the session's runtime folder
-    (service/history.py), holds *text* whole."""
+    """Whether the newest of Recent Dictations, in the session's runtime
+    folder (service/history.py, newest first), is *text* whole: the other
+    popup check said the same sentence."""
     listed = run.vm.ssh("cat /run/user/$(id -u)/talktype-history.json", check=False).stdout
     try:
         entries = json.loads(listed)
     except ValueError:
         return False
-    return isinstance(entries, list) and text.strip() in (
-        entry.strip() for entry in entries if isinstance(entry, str))
+    return (isinstance(entries, list) and bool(entries) and isinstance(entries[0], str)
+            and entries[0].strip() == text.strip())
 
 
 @break_check("break_window_opens",
@@ -152,10 +154,14 @@ def slow_desktop(run):
     too fast they overflow."""
     run.sink_ready(fresh=True)
     domain = run.vm.spec.domain
-    was = re.search(r"vcpu_quota\s*:\s*(-?\d+)", _virsh("schedinfo", domain, "--live").stdout)
-    # The quota is each virtual processor's: shared out, it's the VM's.
+    info = _virsh("schedinfo", domain, "--live").stdout
+    was = re.search(r"vcpu_quota\s*:\s*(-?\d+)", info)
+    period = re.search(r"vcpu_period\s*:\s*(\d+)", info)
+    # The quota is each virtual processor's, a share of its period: shared
+    # out, a quarter of one processor for the VM.
     processors = int(re.search(r"CPU\(s\):\s*(\d+)", _virsh("dominfo", domain).stdout)[1])
-    _virsh("schedinfo", domain, "--live", "--set", f"vcpu_quota={max(1000, 25000 // processors)}")
+    quota = (int(period[1]) if period else 100000) // 4 // processors
+    _virsh("schedinfo", domain, "--live", "--set", f"vcpu_quota={max(1000, quota)}")
     try:
         with logged(run, injection_mode="type"):
             typed, heard, log = run.say(LONG)
@@ -178,8 +184,8 @@ def _module_ids(run, *names):
 @break_check("break_mic_unplugged",
              "The microphone unplugged while talking: what was said goes in, the next one works")
 def mic_unplugged(run):
-    """tt_mic, the default source, taken away a second into the phrase, the
-    dictation key still down; then plugged in again, as a USB microphone
+    """tt_mic, the default source, taken away two and a half seconds into
+    the phrase, the dictation key still down; then plugged in again, as a USB microphone
     pulled out and put back."""
     run.sink_ready(fresh=True)
     wav = run.upload(LONG)
@@ -190,14 +196,15 @@ def mic_unplugged(run):
         run.vm.ssh(f"setsid -f pw-play --target tt_voice ~/{wav} >/dev/null 2>&1 < /dev/null")
         time.sleep(2.5)
         ids = _module_ids(run, "tt_mic", "tt_voice")
-        run.vm.ssh(" && ".join(f"pactl unload-module {i}" for i in ids) or "true", check=False)
+        unplug = " && ".join(f"pactl unload-module {i}" for i in ids)
+        unplugged = len(ids) == 2 and not run.vm.ssh(unplug, check=False).returncode
         time.sleep(1.5)
     finally:
         run.vm.key_up("f8")
     typed = run.wait_dictation(mark)
     log = run.log_since(mark)
     run.vm.ssh(f"~/{REMOTE}/vmic.sh", check=False)
-    problems = [] if ids else ["tt_mic wasn't there to unplug"]
+    problems = [] if unplugged else ["tt_mic wasn't there to unplug, or stayed"]
     if "Traceback" in log:
         problems.append("an error in the log")
     if "didn't stop within" in log:
@@ -232,9 +239,9 @@ def _dictate_from(run, mic, take, free):
     service restarts, and lists the card while it's free), then *take*() run,
     another program taking the card (_NotTaken if it couldn't), F8 held 2.5 s,
     *free*() run, F8 held again, and the setting put back: what the log said
-    from the restart on, how long it took after F8 went down to say whether
-    it could record, and whether the same service recorded once the card
-    was free. The card hears none of the phrases (they play into tt_mic),
+    from the restart to the card's freeing, how long it took after F8 went
+    down to say whether it could record, and whether the same service
+    recorded once the card was free. The card hears none of the phrases (they play into tt_mic),
     so nothing is typed."""
     with run.settings_put_back("mic"):
         mark = run.log_mark()
@@ -258,6 +265,7 @@ def _dictate_from(run, mic, take, free):
             finally:
                 run.vm.key_up("f8")
             time.sleep(4)
+            busy = run.log_since(mark)
         finally:
             free()
         time.sleep(1)
@@ -266,7 +274,7 @@ def _dictate_from(run, mic, take, free):
         recovered = run.wait_log(again, "Recording started", "Could not start recording",
                                  timeout=20)
         time.sleep(4)
-        return run.log_since(mark), took, "Recording started" in (recovered or "")
+        return busy, took, "Recording started" in (recovered or "")
 
 
 def _record_through_pipewire(run, card):
@@ -506,13 +514,16 @@ def clock_set_back(run):
     wall clock, slept the hour away and F8 did nothing. The steps are
     relative, so the clock ends where it would have been."""
     ntp = run.vm.ssh("timedatectl show -p NTP --value", check=False).stdout.strip()
-    run.vm.ssh("sudo -n timedatectl set-ntp false", check=False)
-    run.vm.ssh("sudo -n date -s '-1 hour' >/dev/null")
+    back = False
     try:
+        run.vm.ssh("sudo -n timedatectl set-ntp false", check=False)
+        run.vm.ssh("sudo -n date -s '-1 hour' >/dev/null")
+        back = True
         time.sleep(3)
         problems = short_works(run, "the clock went back an hour")
     finally:
-        run.vm.ssh("sudo -n date -s '+1 hour' >/dev/null", check=False)
+        if back:
+            run.vm.ssh("sudo -n date -s '+1 hour' >/dev/null", check=False)
         if ntp == "yes":
             run.vm.ssh("sudo -n timedatectl set-ntp true", check=False)
     return Outcome("fail" if problems else "pass", "; ".join(problems) or
