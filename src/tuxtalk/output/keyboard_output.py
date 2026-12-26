@@ -257,6 +257,11 @@ class _FocusWatch:
         return None
 
     def _look(self):
+        """One look at the focused window: GaveUp("moved") where it's known
+        to be another than the window typed into. The first look is kept
+        as that window, and so is a fuller one of it: a busy tray's first
+        answer may name nothing, and a dialog of the same app is told from
+        the window only by its id."""
         started = time.monotonic()
         now = focused_window.look(focused_window.QUICK_LOOK_S)
         # A key takes a few milliseconds: a key a millisecond of the look
@@ -264,18 +269,13 @@ class _FocusWatch:
         took_ms = round((time.monotonic() - started) * 1000)
         self.keys_left = min(WATCH_MOST_KEYS, max(WATCH_FOCUS_KEYS, took_ms))
         typing_into = this_thread.typing_into
-        if typing_into is None or (
-                not focused_window.told_apart(typing_into)
-                and (focused_window.told_apart(now) or not any(typing_into))
-                and not focused_window.known_elsewhere(typing_into, now)):
-            # The first look, or a fuller one of its window: a busy tray's
-            # first answer may name nothing, and a dialog of the same app
-            # is told from the window only by its id.
-            this_thread.typing_into = now
-        elif focused_window.known_elsewhere(typing_into, now):
+        if typing_into is not None and focused_window.known_elsewhere(typing_into, now):
             logger.warning("Stopped typing: another window took the focus")
             self.took = now
             raise virtual_keyboard.GaveUp("moved")
+        if typing_into is None or not focused_window.told_apart(typing_into) and (
+                focused_window.told_apart(now) or not any(typing_into)):
+            this_thread.typing_into = now
 
 
 def _end_stray_repeat_later(watch) -> None:

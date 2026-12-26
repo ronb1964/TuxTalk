@@ -118,18 +118,22 @@ def look(timeout: float = TRAY_TIMEOUT_S):
     asked = None if asked_id is None else ("compositor", asked_id)
     if is_own_window_class(asked_class):
         return None, ("own", asked)
-    if (wm_class and asked is not None and asked_class
-            and app_name(asked_class) != app_name(wm_class)
-            and _break_risk(asked_class) >= max(_break_risk(wm_class), 1)):
-        # A class alone from the tray (an older GNOME extension) may be a
-        # window behind. Where the compositor names by its id another app
-        # a line break may do harm in, and no safer one than the tray's (a
-        # terminal over Kate or VS Code, those or a spreadsheet over a
-        # browser), its class goes with its id.
+    if asked is not None and _riskier_named(asked_class, wm_class):
         return asked_class, asked
     wm_class = next((c for c in (wm_class, asked_class)
                      if c and not is_clipboard_tool_class(c)), None)
     return wm_class, asked
+
+
+def _riskier_named(asked_class, wm_class) -> bool:
+    """Whether the compositor's class for the window it names by its id,
+    *asked_class*, goes before the tray's bare *wm_class*: a class alone
+    from the tray (an older GNOME extension) may be a window behind, so
+    another app a line break may do harm in, and no safer one than the
+    tray's (a terminal over Kate or VS Code, those or a spreadsheet over a
+    browser), has the say."""
+    return (bool(wm_class and asked_class) and app_name(asked_class) != app_name(wm_class)
+            and _break_risk(asked_class) >= max(_break_risk(wm_class), 1))
 
 
 def quick_look():
