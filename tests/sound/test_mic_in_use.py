@@ -102,6 +102,23 @@ def test_another_card_than_the_defaults_isnt_shared_there_either(appimage):
     assert microphones.shared_route(BUILT_IN) is None
 
 
+def test_another_input_of_the_defaults_card_isnt_shared(appimage, monkeypatch):
+    """A laptop's card with its headset jack (hw:0,0) and its microphones
+    (hw:0,6), the default: the headset picked and busy would be swapped for
+    the microphones, with no word of it."""
+    laptop = [{"name": "sof-hda-dsp: - (hw:0,0)", "max_input_channels": 2},
+              {"name": "sof-hda-dsp: - (hw:0,6)", "max_input_channels": 4},
+              {"name": "pipewire", "max_input_channels": 64}]
+    monkeypatch.setitem(sys.modules, "sounddevice",
+                        types.SimpleNamespace(query_devices=lambda: laptop))
+    monkeypatch.setattr(mic_volume.subprocess, "run", lambda cmd, **kw: types.SimpleNamespace(
+        returncode=0, stdout='    alsa.device = "6"\n    api.alsa.pcm.card = "0"\n'))
+    appimage.hold("card0/pcm0c")
+    appimage.hold("card0/pcm6c")
+    assert microphones.shared_route(0) is None
+    assert microphones.shared_route(1) == 2
+
+
 def test_not_for_a_free_microphone(arch):
     arch.holder = None
     arch.hold()

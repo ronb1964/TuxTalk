@@ -209,13 +209,16 @@ def shared_route(device_idx) -> int | None:
 
 def _is_default_source(devices, idx, source) -> bool:
     """Whether input *idx* records the default source *source* (a
-    default_source() answer): by its sound card where wpctl names one, as a
-    PortAudio that lists PipeWire's devices too (the AppImage's) matches the
-    default's names to PipeWire's device for the card first; else by name."""
-    card = next((value for key, value in source or () if key == "api.alsa.pcm.card"), None)
+    default_source() answer): by its sound card and the card's device where
+    wpctl names them, as a PortAudio that lists PipeWire's devices too (the
+    AppImage's) matches the default's names to PipeWire's device for the
+    card first, and one card can have two inputs (a laptop's headset jack
+    and its microphones); else by name."""
+    properties = dict(source or ())
+    card, device = properties.get("api.alsa.pcm.card"), properties.get("alsa.device")
     found = _CARD_DEVICE.search(devices[idx].get("name", ""))
     if card is not None and found is not None:
-        return found[1] == card
+        return found[1] == card and device in (None, found[2])
     names = _listed_names(source)
     return bool(names) and _default_source_device(devices, names) == idx
 
