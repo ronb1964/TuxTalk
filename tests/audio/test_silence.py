@@ -169,7 +169,7 @@ def test_the_service_says_why_hands_free_stopped(monkeypatch, caplog):
     assert not any("Auto-stop" in r.getMessage() for r in caplog.records)
     cfg = SimpleNamespace(beeps=False, smart_quotes=True, notify=False, language=None,
                           auto_space=True, auto_period=True, injection_mode="type")
-    service_tick._take_stop_request(cfg, SimpleNamespace(last_activity=0.0), time.time())
+    service_tick._take_stop_request(cfg, SimpleNamespace(last_activity=0.0), time.monotonic())
     assert stopped
     assert any("Auto-stop: speaker went quiet" in r.getMessage() for r in caplog.records)
     rs.state.is_recording = False

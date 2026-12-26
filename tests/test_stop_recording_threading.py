@@ -158,10 +158,10 @@ def test_hands_free_finishing_a_recording_never_stops_the_next_one(streams, monk
     assert recording.start_recording(False, False, None)
     go.set()
     quiet.join(5)
-    service_tick._take_stop_request(cfg, svc, time.time())
+    service_tick._take_stop_request(cfg, svc, time.monotonic())
     assert stopped == [] and rs.state.is_recording
     rs.state.current.went_quiet = True          # the new recording's own hands-free stop
-    service_tick._take_stop_request(cfg, svc, time.time())
+    service_tick._take_stop_request(cfg, svc, time.monotonic())
     assert len(stopped) == 1
 
 

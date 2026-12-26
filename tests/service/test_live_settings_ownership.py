@@ -119,7 +119,7 @@ class TestAutoTimeoutIsLive:
         monkeypatch.setattr(live, "config_file_changed", lambda: False)
         cfg = _cfg(auto_timeout_enabled=True, auto_timeout_minutes=5)
         svc = service_tick.ServiceState(cfg)
-        svc.last_activity = 0.0  # idle since the epoch
+        svc.last_activity = float("-inf")     # idle for ages
 
         cfg.auto_timeout_enabled = False
         loaded = _Engine()
@@ -137,8 +137,8 @@ class TestAutoTimeoutIsLive:
         monkeypatch.setattr(live, "words_file_changed", lambda: False)
         cfg = _cfg(auto_timeout_enabled=False, auto_timeout_minutes=5)
         svc = service_tick.ServiceState(cfg)
-        svc.last_activity = 0.0       # no D-Bus command since the epoch
-        svc.last_config_check = 0.0
+        svc.last_activity = float("-inf")     # no D-Bus command for ages
+        svc.last_config_check = float("-inf")
 
         def reload(c, indicator):
             c.auto_timeout_enabled = True   # what Preferences just saved
@@ -167,7 +167,7 @@ def test_power_saving_rests_the_model_and_keeps_the_service(monkeypatch, idle_se
     monkeypatch.setattr(engine, "model", loaded)
     cfg = _cfg(auto_timeout_enabled=True, auto_timeout_minutes=5)
     svc = service_tick.ServiceState(cfg)
-    svc.last_activity = 0.0
+    svc.last_activity = float("-inf")
     service_tick.tick(cfg, svc)           # no SystemExit: the hotkeys stay
     assert engine.model is None and loaded.closed
     assert shown == []                    # nothing to explain: F8 still works
@@ -182,7 +182,7 @@ def test_power_saving_waits_for_a_transcription_still_running(monkeypatch, idle_
     monkeypatch.setattr(engine, "model", loaded)
     cfg = _cfg(auto_timeout_enabled=True, auto_timeout_minutes=1)
     svc = service_tick.ServiceState(cfg)
-    svc.last_activity = 0.0
+    svc.last_activity = float("-inf")
     busy = types.SimpleNamespace(idle=lambda: False)     # a dictation being transcribed
     monkeypatch.setattr(dictation_worker, "_instance", busy)
     service_tick.tick(cfg, svc)
@@ -265,7 +265,7 @@ def test_settings_wait_to_reload_until_no_dictation_is_typed(monkeypatch):
     monkeypatch.setattr(rs.state, "is_recording", False)
     cfg = _cfg()
     svc = service_tick.ServiceState(cfg)
-    svc.last_config_check = 0.0
+    svc.last_config_check = float("-inf")
     monkeypatch.setattr(dictation_worker, "_instance", types.SimpleNamespace(idle=lambda: False))
     service_tick.tick(cfg, svc)
     assert reloads == []

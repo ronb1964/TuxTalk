@@ -98,8 +98,8 @@ class ServiceState:
         # Held, not copied: _reload_live_settings updates cfg IN PLACE, so
         # reading through it keeps the auto-timeout settings live.
         self._cfg = cfg
-        self.last_activity = time.time()
-        # 0.0 == "never checked", so the first idle tick reloads immediately.
+        self.last_activity = time.monotonic()
+        # Never checked, so the first idle tick reloads immediately.
         self.last_config_check = 0.0
         # The mic is configured by name but recorded from by device number, so
         # the number has to be re-resolved whenever the name changes. Owning it
@@ -166,7 +166,7 @@ def tick(cfg, svc: "ServiceState") -> "hotkey_keys.Hotkeys | None":
     live reload, and a caller holding its own copy would keep the startup one."""
     if service_signals.quit_asked:
         _quit(cfg, svc)
-    now = time.time()
+    now = time.monotonic()
     _take_toggle(svc)
     _take_start_request(cfg, svc, now)
     _take_wake(cfg, svc, now)
@@ -280,7 +280,7 @@ def _quit(cfg, svc: ServiceState) -> None:
     were lost without a word."""
     if rs.state.is_recording:
         service_signals.stop_requested.set()
-        _take_stop_request(cfg, svc, time.time())
+        _take_stop_request(cfg, svc, time.monotonic())
     if not dictation_worker.drain(QUIT_DRAIN_S):
         logger.warning(f"Quitting with dictation work still unfinished after {QUIT_DRAIN_S:g} s")
         # Not when the only work left is a kept dictation heard again: it

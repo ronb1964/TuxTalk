@@ -137,7 +137,7 @@ class _Dictation:
 def tick(now=None):
     """From the service's loop on each pass: start a read when one is due."""
     global _last_read
-    now = time.time() if now is None else now
+    now = time.monotonic() if now is None else now
     rec = rs.state.current
     if not _wanted(rec):
         return

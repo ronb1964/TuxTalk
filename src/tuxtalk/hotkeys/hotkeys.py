@@ -438,7 +438,7 @@ def _on_paste_last(event, combo, held_modifiers, devices, cfg, dictation_keys) -
     pending = rs.state.paste_last
     combo_modifiers = MODIFIER_CODES - set(dictation_keys)
     if pending is not None:
-        if time.time() - pending["at"] > PASTE_LAST_EXPIRY_S:
+        if time.monotonic() - pending["at"] > PASTE_LAST_EXPIRY_S:
             rs.state.paste_last = None
         elif event.value == 0 and (event.code == pending["key"]
                                    or event.code in combo_modifiers):
@@ -462,7 +462,7 @@ def _on_paste_last(event, combo, held_modifiers, devices, cfg, dictation_keys) -
             # into the app while they're held.
             with keyboard_grab.hidden_briefly(devices, {main_key, *held_modifiers}):
                 pass
-            rs.state.paste_last = {"key": main_key, "key_up": False, "at": time.time()}
+            rs.state.paste_last = {"key": main_key, "key_up": False, "at": time.monotonic()}
             return True
     return False
 
@@ -736,7 +736,7 @@ def run(cfg: Settings, input_device_idx, keyboards=None):
 
     use_helper = keyboards is not None
     devices = _open_keyboards(keyboards)
-    last_device_scan = time.time()
+    last_device_scan = time.monotonic()
     # Establish both files' current mtimes so the first poll does not report a
     # spurious change and re-apply what the service just started with.
     # The recheck timer itself lives on ServiceState — service_tick.tick owns it
@@ -759,7 +759,7 @@ def run(cfg: Settings, input_device_idx, keyboards=None):
     held_modifiers: set[int] = set()
     level3_watch = _Level3Watch()
     while True:
-        current_time = time.time()
+        current_time = time.monotonic()
         # Backend-agnostic work: D-Bus/portal start/stop commands, the
         # auto-timeout, and Preferences changes. Not live.config_file_changed()
         # here: that check is edge-triggered, and the tick has consumed it.
@@ -795,7 +795,7 @@ def run(cfg: Settings, input_device_idx, keyboards=None):
         keyboard_grab.release_if_not_recording()
         ctrl_kept.let_go_if_held_too_long()
 
-        pass_time = time.time() - current_time
+        pass_time = time.monotonic() - current_time
         if pass_time < INPUT_MIN_PASS_S:
             time.sleep(INPUT_MIN_PASS_S - pass_time)
 
@@ -901,7 +901,7 @@ class _Level3Watch:
     can take seconds to answer."""
 
     def __init__(self):
-        self.due = time.time() + LAYOUT_RECHECK_S     # _watch has just read them
+        self.due = time.monotonic() + LAYOUT_RECHECK_S     # _watch has just read them
         self.found = None       # set by the reading thread, taken by poll
         self.found_lock = threading.Lock()  # so poll never clears an answer it didn't take
         self.last = None        # the read before, which a new answer must match
