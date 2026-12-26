@@ -322,6 +322,13 @@ def _busy_outcome(run, mic, direct):
     def free():
         run.vm.ssh("pkill -f '[p]w-record --target' ; rm -f /tmp/tt-busy.wav /tmp/tt-busy.err ; "
                    "pactl set-default-source tt_mic", check=False)
+        # PipeWire keeps a card open a while after its last stream ends
+        # (WirePlumber's suspend timeout, 5 s): no program opens it until then.
+        give_up = time.monotonic() + 10
+        while time.monotonic() < give_up and not re.search(
+                rf"{re.escape(card)}\s.*SUSPENDED",
+                run.vm.ssh("pactl list short sources", check=False).stdout):
+            time.sleep(0.5)
     try:
         log, _took, recovered = _dictate_from(
             run, mic, lambda: _record_through_pipewire(run, card), free)
