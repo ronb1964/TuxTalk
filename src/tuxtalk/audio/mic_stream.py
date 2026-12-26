@@ -63,6 +63,8 @@ def input_samplerate(device, preferred):
         own = int(sd.query_devices(device)["default_samplerate"])
         sd.check_input_settings(device=device, samplerate=own, channels=1)
     except Exception as e:
+        if in_use(e):           # taken since the first check
+            raise
         logger.info(f"Microphone {device} takes neither {preferred} Hz nor its own rate: {e}")
         return preferred
     logger.info(f"Microphone {device} doesn't take {preferred} Hz; recording at {own} Hz")

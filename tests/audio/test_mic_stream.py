@@ -315,3 +315,18 @@ def test_a_microphone_another_program_has_is_reported_at_once(monkeypatch):
         mic_stream.input_samplerate(3, 16000)
     assert mic_stream.in_use(raised.value)
     assert checks == [16000]
+
+
+def test_a_microphone_taken_between_the_two_checks_is_reported_busy(monkeypatch):
+    """A hw: device that doesn't take 16 kHz, taken by another program
+    before its own rate was checked: called a rate problem, the
+    Preferences test never tried recording it shared."""
+    class TakenSince(Devices):
+        def check_input_settings(self, device, samplerate, channels):
+            if samplerate == self.own:
+                raise self.PortAudioError("Device unavailable", sd._lib.paDeviceUnavailable)
+            super().check_input_settings(device, samplerate, channels)
+    monkeypatch.setattr(mic_stream, "sd", TakenSince(48000, {48000}))
+    with pytest.raises(OSError) as raised:
+        mic_stream.input_samplerate(3, 16000)
+    assert mic_stream.in_use(raised.value)
