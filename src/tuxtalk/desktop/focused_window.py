@@ -245,9 +245,16 @@ class Held:
         same = self._same(confirming)
         if _same_across(now, confirming) is False or same is False or same is None and ids_held:
             return False
-        self._hold(confirming)
-        self._hold(now)
+        self.hold(confirming)
+        self.hold(now)
         return same
+
+    def known_elsewhere(self, now) -> bool:
+        """Whether *now*, a look, is known to be of another window than the
+        one held, by any look held: watching a delivery's typing, which
+        stops only then, as a look that can't tell (a busy tray, a
+        desktop naming no window) isn't another window."""
+        return self._same(now) is False
 
     def _same(self, now) -> bool | None:
         """same_window of *now* and the looks held, by those with an id where
@@ -257,7 +264,8 @@ class Held:
         answers = {_same_across(where, now) for where in held}
         return False if False in answers else True if True in answers else None
 
-    def _hold(self, now) -> None:
+    def hold(self, now) -> None:
+        """Hold *now*, a look by its window's id from a source not held yet."""
         if told_apart(now) and all(_source(held) != _source(now) for held in self._looks):
             self._looks.append(now)
 
@@ -266,9 +274,9 @@ def _same_across(before, after) -> bool | None:
     """same_window, but where the tray and X11 name one KDE app with and
     without its domain ("org.kde.dolphin", "dolphin"), its classes don't
     tell another window, nor can its ids: Plasma's X11 session does. Only
-    for holding a delivery's window, which a look by its held id then
-    confirms, and watching its typing (known_elsewhere): an undo or a
-    mark's backspaces still take those for two."""
+    for holding a delivery's window (Held), which a look by its held id
+    then confirms, and the space a phrase owes the next (known_elsewhere):
+    an undo or a mark's backspaces still take those for two."""
     short, long = sorted((before[0] or "", after[0] or ""), key=len)
     if (told_apart(before) and told_apart(after) and _source(before) != _source(after)
             and short and "." not in short and long.casefold().startswith("org.kde.")
@@ -279,9 +287,9 @@ def _same_across(before, after) -> bool | None:
 
 def known_elsewhere(before, after) -> bool:
     """Whether the look *after* is known to be of another window than the
-    look *before*, two looks while one delivery types: as changed(), but a
-    KDE app named by the tray and by X11 isn't two windows (_same_across),
-    as a look on Plasma's X11 session can come from either."""
+    look *before*: as changed(), but a KDE app named by the tray and by X11
+    isn't two windows (_same_across), as a look on Plasma's X11 session can
+    come from either."""
     return _same_across(before, after) is False
 
 

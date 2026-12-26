@@ -19,7 +19,7 @@ from typing import NamedTuple
 from evdev import ecodes
 
 from tuxtalk.desktop import atspi_helper, detect as desktop_detect, focused_window
-from tuxtalk.hotkeys import modifier_hotkeys
+from tuxtalk.hotkeys import compose_key, ctrl_kept, modifier_hotkeys
 from tuxtalk.output import virtual_keyboard
 from tuxtalk.text import cursor_language, sentence_fit
 from tuxtalk.service import live_settings as live
@@ -235,8 +235,8 @@ def _into_still(claim_into):
 class _FocusWatch:
     """before_press for a dictation's keys (virtual_keyboard.send): *then*
     first (modifier_hotkeys.wait_while_held's, or None), and before the
-    first key and every WATCH_FOCUS_KEYS after it, a look at the focused
-    window, the delivery's first kept in this_thread.typing_into:
+    first key and every WATCH_FOCUS_KEYS or more after it, a look at the
+    focused window, held with the delivery's own (this_thread.typing_into):
     GaveUp("moved") once another window is known to have the focus, its
     look kept in *took*. A long line takes a second or more to type, and a
     window that opens meanwhile, a question or a password prompt, took the
@@ -258,24 +258,21 @@ class _FocusWatch:
 
     def _look(self):
         """One look at the focused window: GaveUp("moved") where it's known
-        to be another than the window typed into. The first look is kept
-        as that window, and so is a fuller one of it: a busy tray's first
-        answer may name nothing, and a dialog of the same app is told from
-        the window only by its id."""
+        to be another than the window typed into. A look naming it by an id
+        from a source not held yet is held too: the delivery's own look may
+        have named only the app, and on Plasma's X11 session the tray and
+        X11 each number the window their own way."""
         started = time.monotonic()
         now = focused_window.look(focused_window.QUICK_LOOK_S)
         # A key takes a few milliseconds: a key a millisecond of the look
         # keeps a slow one (a busy tray) to a fraction of the typing time.
         took_ms = round((time.monotonic() - started) * 1000)
         self.keys_left = min(WATCH_MOST_KEYS, max(WATCH_FOCUS_KEYS, took_ms))
-        typing_into = this_thread.typing_into
-        if typing_into is not None and focused_window.known_elsewhere(typing_into, now):
+        if this_thread.typing_into.known_elsewhere(now):
             logger.warning("Stopped typing: another window took the focus")
             self.took = now
             raise virtual_keyboard.GaveUp("moved")
-        if typing_into is None or not focused_window.told_apart(typing_into) and (
-                focused_window.told_apart(now) or not any(typing_into)):
-            this_thread.typing_into = now
+        this_thread.typing_into.hold(now)
 
 
 def _end_stray_repeat_later(watch) -> None:
@@ -292,12 +289,10 @@ def _end_stray_repeat(took, sent: int) -> None:
     """End pressed and let go in *took*, a look at the window that took the
     focus, only while that very window has it, no key went out since the
     stopped dictation's last (*sent*, virtual_keyboard.emitted(): a
-    dictation or a command since), and no dictation key, kept Ctrl or
-    compose is down (End would be part of a shortcut). Never into TuxTalk's
-    own window: End would turn Preferences to its last tab."""
-    if modifier_hotkeys.wait_while_held() is not None:
-        return
-
+    dictation or a command since), and no Alt, Ctrl or Super (a dictation
+    key held for the next one), kept Ctrl or compose is down: End would be
+    part of a shortcut. Never into TuxTalk's own window: End would turn
+    Preferences to its last tab."""
     def claim():
         now = focused_window.look(focused_window.QUICK_LOOK_S)
         if focused_window.same_window(took, now) is not True or focused_window.is_own(now):
@@ -306,6 +301,9 @@ def _end_stray_repeat(took, sent: int) -> None:
         def take():
             if virtual_keyboard.emitted() != sent:
                 raise virtual_keyboard.GaveUp("typed_meanwhile")
+            if (modifier_hotkeys.shortcut_keys_maybe_down() or ctrl_kept.pressed()
+                    or compose_key.compose_press() is not None):
+                raise virtual_keyboard.GaveUp("keys_down")
         return take
     with contextlib.suppress(virtual_keyboard.GaveUp):
         virtual_keyboard.send([(ecodes.KEY_END, 1), (ecodes.KEY_END, 0)], claim=claim)
@@ -441,14 +439,14 @@ def only_where(check, still=None):
     return _on_this_thread(only_where=check, only_where_still=still)
 
 
-def delivering(into, replacing: bool = False):
+def delivering(into, looked, replacing: bool = False):
     """A dictation's delivery on this thread: none of its keys go into a
     password field (refuse_password_field), nor into another window than
-    the first went into (_FocusWatch); and with *into*, a look, only into
-    that window (only_into); *replacing* text taken back there, only where
-    it's confirmed by its id (focused_window.confirmed)."""
+    *looked*, a look taken right before (_FocusWatch); and with *into*, a
+    look, only into that window (only_into); *replacing* text taken back
+    there, only where it's confirmed by its id (focused_window.confirmed)."""
     return _on_this_thread(into=into, replacing=replacing, no_password_field=True,
-                           watch_focus=True, typing_into=None)
+                           watch_focus=True, typing_into=focused_window.Held(looked))
 
 
 def until_cancelled(message):

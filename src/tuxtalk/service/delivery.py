@@ -183,7 +183,7 @@ def inject_text(text: str, injection_mode: str, one_block: bool = False, into=No
         # after the waits for the paste (wl-copy) or a dictation key held
         # (keyboard_output.send_keys), and so is the password field.
         kept = _KeptTo(fitted_for, before[:2], text) if fitted_for else None
-        with (keyboard_output.delivering(into, replacing),
+        with (keyboard_output.delivering(into, before[:2], replacing),
               keyboard_output.only_where(kept, still=kept and kept.still)):
             if into is not None:
                 focused_window.claim_into(into, before, replacing)
@@ -337,7 +337,7 @@ def erase_typed(text: str, what: str = "Correction across a pause", read_in=None
     # keyboard ready, and a Right Ctrl dictation key held makes them wait,
     # time enough to click into another document, whose text they'd delete.
     try:
-        with keyboard_output.delivering(where):
+        with keyboard_output.delivering(where, where):
             deleted = output_backends.output_backend().backspaces(len(text))
     except virtual_keyboard.GaveUp as stop:
         logger.info(f"{what} skipped before its backspaces: {stop.reason}")

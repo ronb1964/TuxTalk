@@ -179,7 +179,8 @@ def test_esc_before_the_first_key_keeps_the_window_undo_goes_to(monkeypatch):
     reach into the second (deliver_text takes the window early)."""
     from tuxtalk.desktop import focused_window
     from tuxtalk.output import virtual_keyboard
-    monkeypatch.setattr(focused_window, "destination", lambda: None)
+    monkeypatch.setattr(focused_window, "destination",
+                        lambda: focused_window.Destination("org.kde.konsole", None))
     monkeypatch.setattr(rs.state, "last_inserted_window", "kwrite")
     monkeypatch.setattr(rs.state, "last_inserted_where", ("kwrite", 7))
 

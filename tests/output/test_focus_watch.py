@@ -1,4 +1,4 @@
-"""A window that takes the focus while a dictation is being typed gets a few letters at most.
+"""A window that takes the focus while a dictation is typed gets a couple of words at most.
 
 A long line takes a second or more to type key by key. A question, a
 password prompt or a chat popup that opens meanwhile took the rest of the
@@ -14,7 +14,7 @@ import pytest
 from evdev import ecodes
 
 from tuxtalk.desktop import detect as desktop_detect, focused_window
-from tuxtalk.hotkeys import modifier_hotkeys
+from tuxtalk.hotkeys import noted_keys
 from tuxtalk.output import backends as output_backends
 from tuxtalk.output import keyboard_output
 from tuxtalk.service import delivery
@@ -151,6 +151,30 @@ def test_one_window_named_by_kwin_and_by_x11_goes_on(desktop, keyboard):
     assert delivery.inject_text(LINE, "type") == "ok"
 
 
+def test_a_second_window_of_the_app_numbered_by_x11_stops_it(desktop, keyboard):
+    """Plasma's X11 session, the delivery's look from the tray: X11's own
+    numbers for the window, once one answered, tell a switch to another
+    Kate window, which the tray's number never could."""
+    by_kwin = ("org.kde.kate", ("tray", "{11}"))
+    desktop["focus"] = lambda keys: (by_kwin if keys < 4 else ("kate", ("compositor", 101))
+                                     if keys < 30 else ("kate", ("compositor", 202)))
+    assert delivery.inject_text(LINE, "type") == "partial"
+    assert typed(keyboard) <= 30 + keyboard_output.WATCH_FOCUS_KEYS
+
+
+def test_a_window_open_by_the_first_look_gets_no_key(desktop, keyboard, monkeypatch):
+    """Opened between the delivery's look and its first key: the watch's
+    first look, a popup, isn't the window the delivery looked at."""
+    looks = []
+
+    def look(*_timeout):
+        looks.append(1)
+        return EDITOR if len(looks) == 1 else POPUP
+    monkeypatch.setattr(focused_window, "look", look)
+    delivery.inject_text(LINE, "type")
+    assert typed(keyboard) == 0
+
+
 END_PRESSED = [(ecodes.KEY_END, 1), (ecodes.KEY_END, 0)]
 
 
@@ -205,12 +229,39 @@ def test_no_end_after_keys_went_out_since(desktop, keyboard, monkeypatch):
     assert after == a
 
 
-def test_no_end_while_a_dictation_key_is_down(desktop, keyboard, monkeypatch):
-    """A Right Ctrl hotkey held for the next dictation: Ctrl+End would jump
-    to the end of the document."""
+class UsersKeyboard:
+    """The user's keyboard as evdev reads it, with the keys in *down* down."""
+    def __init__(self):
+        self.down = []
+
+    def active_keys(self):
+        return list(self.down)
+
+    def capabilities(self, *_a, **_k):
+        return {ecodes.EV_KEY: list(range(1, 120))}
+
+
+@pytest.fixture
+def right_ctrl_hotkey(monkeypatch):
+    """Right Ctrl as the dictation key, on the user's keyboard, let go."""
+    users = UsersKeyboard()
+    monkeypatch.setattr(noted_keys, "_noted", ([users], frozenset({ecodes.KEY_RIGHTCTRL})))
+    return users
+
+
+def test_no_end_while_a_dictation_key_is_down(desktop, keyboard, monkeypatch, right_ctrl_hotkey):
+    """Right Ctrl held for the next dictation: Ctrl+End would jump to the
+    end of the document."""
     def held():
-        monkeypatch.setattr(modifier_hotkeys, "wait_while_held", lambda *a, **k: lambda: None)
+        right_ctrl_hotkey.down = [ecodes.KEY_RIGHTCTRL]
     assert _stopped_on(monkeypatch, desktop, keyboard, gnome=True, meanwhile=held) == []
+
+
+def test_a_modifier_dictation_key_let_go_still_gets_end(desktop, keyboard, monkeypatch,
+                                                         right_ctrl_hotkey):
+    """Right Ctrl set up as the dictation key, nothing down: the window that
+    took the focus still needs its lost repeat ended."""
+    assert _stopped_on(monkeypatch, desktop, keyboard, gnome=True) == END_PRESSED
 
 
 def test_no_end_off_gnome(desktop, keyboard, monkeypatch):

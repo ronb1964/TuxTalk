@@ -181,6 +181,23 @@ def test_type_at_pause_phrases_fitted_mid_line_keep_the_space_between_them(deskt
     assert desktop["typed"] == ["very", " old"]
 
 
+def test_one_kde_window_named_by_kwin_then_by_x11_keeps_the_space_between(desktop,
+                                                                          monkeypatch):
+    """Plasma's X11 session: the tray named Kate at the first phrase and X11
+    at the next, one window all the same, and the space it was owed went
+    missing: "The big veryold dog"."""
+    monkeypatch.setattr(live, "chunk_context_marks", False)
+    window = [("org.kde.kate", ("tray", "{1}"))]
+    monkeypatch.setattr(focused_window, "look", lambda timeout=None: window[0])
+    cursor_reads(monkeypatch, ("The big ", " dog"), ("The big very", " dog"))
+    dictate(monkeypatch, "Very.", chunk_role="middle")
+    window[0] = ("kate", ("compositor", 0x3200007))
+    dictate(monkeypatch, "Old.", chunk_role="last")
+    # Not its capital: where the next phrase's words fit, two sources' ids
+    # can't confirm one window (focused_window.same_window).
+    assert [typed.lower() for typed in desktop["typed"]] == ["very", " old"]
+
+
 def test_a_phrase_typed_as_said_after_all_is_owed_no_space(desktop, monkeypatch):
     """Punctuation from context off: "very" was fitted for one window, its
     space taken, but a click sent "Very. " as said, space and all, and the

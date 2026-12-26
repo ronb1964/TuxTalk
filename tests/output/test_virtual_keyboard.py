@@ -303,7 +303,7 @@ def test_a_replacement_stops_for_a_password_field_clicked_into_during_a_slow_loo
     monkeypatch.setattr(focused_window, "look", look)
     monkeypatch.setattr(atspi_helper, "focused_is_password",
                         lambda *_, **__: asked.append(True) or bool(field))
-    with keyboard_output.delivering(window), pytest.raises(virtual_keyboard.GaveUp) as stop:
+    with keyboard_output.delivering(window, window), pytest.raises(virtual_keyboard.GaveUp) as stop:
         keyboard_output.send_keys(keyboard_output.ctrl_keys("v"), raise_if_partial=True)
     assert stop.value.reason == "password_field" and keyboard.events == []
 

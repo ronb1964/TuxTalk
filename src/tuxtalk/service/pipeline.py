@@ -421,7 +421,7 @@ def _owed_here(read_in, job: Job) -> bool:
     one the recording's words went to: the space owed after its phrase
     there doesn't go in front of the next in another."""
     to = job.message.to
-    return to is None or not focused_window.changed(to, read_in or focused_window.look())
+    return to is None or not focused_window.known_elsewhere(to, read_in or focused_window.look())
 
 
 def _fitting_rule(around: tuple[str, str], job: Job):
