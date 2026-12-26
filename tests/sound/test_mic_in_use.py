@@ -135,6 +135,24 @@ def test_neither_input_is_shared_where_wpctl_names_only_the_card(appimage, monke
     assert microphones.shared_route(1) is None
 
 
+def test_system_defaults_own_input_is_shared_on_a_card_with_two(arch, monkeypatch):
+    """A desktop sound card's analog input and its Alt Analog one, wpctl
+    naming the default's card and nick, not its device: System Default's
+    input, picked by that name, is shared (issue #84); the other isn't."""
+    desktop = [{"name": "HDA Intel PCH: ALC892 Analog (hw:0,0)", "max_input_channels": 2},
+               {"name": "HDA Intel PCH: ALC892 Alt Analog (hw:0,2)", "max_input_channels": 2},
+               {"name": "pipewire", "max_input_channels": 64}]
+    monkeypatch.setitem(sys.modules, "sounddevice",
+                        types.SimpleNamespace(query_devices=lambda: desktop))
+    monkeypatch.setattr(mic_volume.subprocess, "run", lambda cmd, **kw: types.SimpleNamespace(
+        returncode=0, stdout=' * node.nick = "ALC892 Analog"\n'
+                             '   api.alsa.pcm.card = "0"\n'))
+    arch.hold("card0/pcm0c")
+    arch.hold("card0/pcm2c")
+    assert microphones.shared_route(0) == 2
+    assert microphones.shared_route(1) is None
+
+
 def test_not_for_a_free_microphone(arch):
     arch.holder = None
     arch.hold()
