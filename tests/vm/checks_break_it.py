@@ -5,7 +5,8 @@ wrong, and the next dictation works without a restart.
 The microphone busy or gone, a keyboard plugged in after TuxTalk started (one
 that's a mouse too), a remapper holding every keyboard, a slow desktop, a
 window or a password box opening while the words are typed, and the clock
-set back. Each puts the VM back as it found it.
+set back. Each puts the VM back as it found it, but for Recent Dictations,
+which the popup checks empty first.
 """
 import ast
 import contextlib
