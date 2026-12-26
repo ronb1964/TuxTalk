@@ -84,7 +84,9 @@ def _hotkey_test_active() -> bool:
         _hotkey_test_flag = service_launcher.hotkey_test_flag_path()
     try:
         age = time.time() - os.path.getmtime(_hotkey_test_flag)
-        on = age < service_launcher.HOTKEY_TEST_LEASE_S
+        # A flag from the future is one from before the clock was set back:
+        # fresh, it's touched again within HOTKEY_TEST_REFRESH_S.
+        on = 0 <= age < service_launcher.HOTKEY_TEST_LEASE_S
     except OSError:
         on = False
     if on != _hotkey_test_was_on:

@@ -90,6 +90,20 @@ def test_a_stale_flag_left_by_a_crashed_preferences_is_ignored(keys):
     assert started == [True], "a dead Preferences left dictation switched off"
 
 
+def test_a_flag_left_before_the_clock_was_set_back_is_ignored(keys):
+    """A crashed Preferences' flag, then the clock set right an hour back
+    (just after login, on a computer that also runs Windows): the hour
+    looked fresh, and F8 did nothing."""
+    reported, started = keys
+    open(flag_path(), "w").close()
+    ahead = time.time() + 3600
+    os.utime(flag_path(), (ahead, ahead))
+
+    press(HOLD)
+
+    assert started == [True]
+
+
 def test_preferences_refreshes_well_within_the_lease():
     assert service_launcher.HOTKEY_TEST_REFRESH_S * 2 < service_launcher.HOTKEY_TEST_LEASE_S
 

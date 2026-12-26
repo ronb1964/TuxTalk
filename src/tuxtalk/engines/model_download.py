@@ -85,9 +85,10 @@ MODEL_DISPLAY_SIZES = {
 
 
 def _failure_text(error):
-    """A download error as the download window's status line: its first
-    line, cut short (the whole error is in the log)."""
-    text = str(error).strip()
+    """A download error as the download window's status line: the
+    connection's trouble in words, else its first line, cut short (the
+    whole error is in the log)."""
+    text = download_utils.offline_reason(error) or str(error).strip()
     first = text.splitlines()[0] if text else type(error).__name__
     return tr("Download failed: {error}").format(
         error=first[:89] + '…' if len(first) > 90 else first)

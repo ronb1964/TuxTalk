@@ -103,6 +103,22 @@ def test_a_connection_gone_away_is_said_plainly(tmp_path, monkeypatch, lost, sai
     assert str(failed.value).endswith(said)
 
 
+def test_a_model_from_hugging_face_says_it_plainly_too():
+    """Hugging Face's error for a model's file names no cause: "An error
+    happened while trying to locate the file on the Hub and we cannot find
+    the reque…", cut short, was all the Whisper model's window said."""
+    from tuxtalk.engines import model_download
+    try:
+        try:
+            raise socket.gaierror(-3, "Temporary failure in name resolution")
+        except OSError as lookup:
+            raise RuntimeError("An error happened while trying to locate the file on "
+                               "the Hub and we cannot find the requested files") from lookup
+    except RuntimeError as hub_error:
+        said = model_download._failure_text(hub_error)
+    assert said == "Download failed: No internet connection"
+
+
 def test_download_file_bad_url(tmp_path):
     dest = tmp_path / "dest.bin"
     assert download_file((tmp_path / "missing.bin").as_uri(), str(dest)) is False

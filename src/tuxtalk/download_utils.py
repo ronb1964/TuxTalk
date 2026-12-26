@@ -160,14 +160,23 @@ def _reason(error) -> str:
     404 Not Found")."""
     if isinstance(error, urllib.error.HTTPError):
         return f"HTTP {error.code} {error.reason}"
-    reason = getattr(error, "reason", None) or error
-    # The download addresses are fixed: a name that can't be looked up is
-    # one no server could be asked about.
-    if isinstance(reason, socket.gaierror) or getattr(reason, "errno", None) in _OFFLINE:
-        return tr("No internet connection")
-    if isinstance(reason, TimeoutError):
-        return tr("The connection stopped answering")
-    return str(reason)
+    return offline_reason(error) or str(getattr(error, "reason", None) or error)
+
+
+def offline_reason(error) -> str | None:
+    """Why *error* failed, in words, where it's the internet connection, or
+    None: from it or what it was raised from, as Hugging Face's own error
+    for a model's file wraps the one from the connection, unnamed."""
+    while error is not None:
+        reason = getattr(error, "reason", None) or error
+        # The download addresses are fixed: a name that can't be looked up
+        # is one no server could be asked about.
+        if isinstance(reason, socket.gaierror) or getattr(reason, "errno", None) in _OFFLINE:
+            return tr("No internet connection")
+        if isinstance(reason, TimeoutError):
+            return tr("The connection stopped answering")
+        error = error.__cause__ or error.__context__
+    return None
 
 
 def _fetch_to_temp(url, dest_path, timeout, cancel_event, progress_hook,
@@ -227,13 +236,17 @@ def file_sha256(path: str, cancel_event=None) -> str:
 
 
 def _remove_quiet(path: str | None) -> None:
-    """Delete *path* if there is one, ignoring errors."""
+    """Delete *path* if there is one: a download's temp file, after it
+    failed. One that can't be deleted is logged, and swept on a later start
+    (remove_stale_files)."""
     if not path:
         return
     try:
         os.remove(path)
-    except OSError:
+    except FileNotFoundError:
         pass
+    except OSError as e:
+        logger.warning(f"Couldn't delete a download's temp file {path}: {e}")
 
 
 def remove_tree(path: str) -> None:
