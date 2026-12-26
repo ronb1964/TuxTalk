@@ -196,6 +196,24 @@ def test_a_click_into_another_window_during_the_password_question_stops_the_word
     assert desktop["typed"] == [FIRST_LINE] and keyboard.typed_keys() == []
 
 
+def test_a_window_opening_during_the_first_password_question_gets_nothing(
+        desktop, monkeypatch, keyboard):
+    """The window was checked right before the question: one that opens
+    while it's asked isn't where the words were going, and would get them
+    all, as heard."""
+    focused, refuse = [("tray", "{1}")], keyboard_output.refuse_password_field
+    monkeypatch.setattr(focused_window, "look",
+                        lambda timeout=None: (desktop["class"], focused[0]))
+
+    def popup_opens():
+        refuse()
+        desktop["class"], focused[0] = "konsole", ("tray", "{2}")
+    monkeypatch.setattr(keyboard_output, "refuse_password_field", popup_opens)
+    pasted(desktop, monkeypatch, readied=lambda: None)
+    dictate(monkeypatch, LINES)
+    assert desktop["typed"] == [] and keyboard.typed_keys() == []
+
+
 def test_a_click_into_a_password_field_while_a_busy_tray_is_waited_for_stops_the_words(
         desktop, monkeypatch, keyboard):
     """After the password field question the window is looked at once

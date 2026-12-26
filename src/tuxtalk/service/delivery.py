@@ -88,6 +88,7 @@ class _KeptTo:
     def __call__(self) -> None:
         self._check(focused_window.quick_look()[0],
                     "Fitted for another window than has the focus now")
+        self._passed = True
 
     def still(self) -> bool:
         """After the password field question: the window must still be the
@@ -102,7 +103,6 @@ class _KeptTo:
         now, slow = focused_window.quick_look()
         self._check(now, "The focus moved while the password field was asked about",
                     confirm=False)
-        self._passed = True
         self._held.settle()
         return slow or self._lines and has_terminal_panel(now[0])
 

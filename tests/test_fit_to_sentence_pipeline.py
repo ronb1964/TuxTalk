@@ -787,11 +787,12 @@ def test_a_spoken_line_break_stays_out_of_a_terminal_panel_clicked_into_meanwhil
     assert desktop["typed"] == ["very."] and keyboard.typed_keys() == []
 
 
-def test_words_refused_as_another_window_may_have_the_focus_go_in_unfitted(desktop, monkeypatch):
+def test_words_whose_window_changed_after_its_check_are_not_typed(desktop, monkeypatch):
     """Plasma's X11 session: fitted for the browser window the tray named,
-    then X11 named it by its number and, asked again, another number, while
-    the tray, behind, still named the first window. The words go in as
-    said, not fitted to a sentence in what may be another window."""
+    then X11 named it by its number and, asked again after the password
+    field question, another number, while the tray, behind, still named the
+    first window. Another window came after the check, as a popup does: the
+    words aren't typed there, fitted or as said."""
     full, tray = focused_window.TRAY_TIMEOUT_S, ("tray", "{1}")
     desktop["class"], desktop["around"] = "firefox", ("the big ", " dog")
     quick, inject, tries = iter([]), delivery.inject_text, []
@@ -808,4 +809,4 @@ def test_words_refused_as_another_window_may_have_the_focus_go_in_unfitted(deskt
     monkeypatch.setattr(focused_window, "look", look)
     monkeypatch.setattr(delivery, "inject_text", begin)
     dictate(monkeypatch, "Very.")
-    assert desktop["typed"] == ["Very. "]
+    assert desktop["typed"] == [] and len(tries) == 1
