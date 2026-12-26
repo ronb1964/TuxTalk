@@ -153,6 +153,22 @@ def test_system_defaults_own_input_is_shared_on_a_card_with_two(arch, monkeypatc
     assert microphones.shared_route(1) is None
 
 
+def test_neither_input_is_shared_where_the_defaults_name_fits_both(appimage, monkeypatch):
+    """The laptop again, wpctl naming the card and a nick both inputs carry:
+    the headset picked would record the built-in microphones."""
+    laptop = [{"name": "sof-hda-dsp: - (hw:0,0)", "max_input_channels": 2},
+              {"name": "sof-hda-dsp: - (hw:0,6)", "max_input_channels": 4},
+              {"name": "pipewire", "max_input_channels": 64}]
+    monkeypatch.setitem(sys.modules, "sounddevice",
+                        types.SimpleNamespace(query_devices=lambda: laptop))
+    monkeypatch.setattr(mic_volume.subprocess, "run", lambda cmd, **kw: types.SimpleNamespace(
+        returncode=0, stdout=' * node.nick = "sof-hda-dsp"\n   api.alsa.pcm.card = "0"\n'))
+    appimage.hold("card0/pcm0c")
+    appimage.hold("card0/pcm6c")
+    assert microphones.shared_route(0) is None
+    assert microphones.shared_route(1) is None
+
+
 def test_not_for_a_free_microphone(arch):
     arch.holder = None
     arch.hold()
