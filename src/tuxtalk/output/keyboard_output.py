@@ -179,7 +179,7 @@ def _delivery_claim(claim):
     that can wait (for the tray twice, the accessibility bus for the
     terminal panel) come before the password field question; after it, a
     quick look that the window is still the one they passed for (still,
-    _into_still): a click into another window, or into a password field of
+    _looked_again): a click into another window, or into a password field of
     this one where that look was slow, which asks again. All are asked in
     the claim, with the keyboard free, after the clipboard and the keyboard
     layout are ready, and for every send: each line, line break and paste
@@ -240,11 +240,10 @@ def _looked_again(held, claim_into=None):
         now, slow = focused_window.quick_look()
         if claim_into is not None:
             claim_into(now)
-        if held is not None:
-            if held.known_elsewhere(now):
-                logger.warning("Not typed: another window took the focus")
-                raise virtual_keyboard.GaveUp("moved")
-            held.hold(now)
+        if held.known_elsewhere(now):
+            logger.warning("Not typed: another window took the focus")
+            raise virtual_keyboard.GaveUp("moved")
+        held.hold(now)
         return slow
     return still
 
@@ -255,8 +254,8 @@ class _FocusWatch:
     first key and every WATCH_FOCUS_KEYS or more after it, a look at the
     focused window, held with the delivery's own (this_thread.typing_into):
     GaveUp("moved") once another window is known to have the focus, or
-    for a correction's backspaces (erasing) can't be confirmed to be the
-    one, its look kept in *took*. A long line takes a second or more to
+    for a correction's backspaces (erasing), a window a new source numbers
+    can't be confirmed to be the one, its look kept in *took*. A long line takes a second or more to
     type, and a window that opens meanwhile, a question or a password
     prompt, took the rest of it. The look runs with the keyboard free."""
 
@@ -279,20 +278,24 @@ class _FocusWatch:
         to be another than the window typed into. A look naming it by an id
         from a source not held yet is held too: the delivery's own look may
         have named only the app, and on Plasma's X11 session the tray and
-        X11 each number the window their own way."""
-        started = time.monotonic()
-        now = focused_window.look(focused_window.QUICK_LOOK_S)
+        X11 each number the window their own way. A correction's backspaces
+        wait for the full look where the quick one named nothing, and go on
+        a few at a time: a switch then would take another document's text."""
+        erasing, started = this_thread.erasing, time.monotonic()
+        now = (focused_window.quick_look()[0] if erasing
+               else focused_window.look(focused_window.QUICK_LOOK_S))
         # A key takes a few milliseconds: a key a millisecond of the look
         # keeps a slow one (a busy tray) to a fraction of the typing time.
         took_ms = round((time.monotonic() - started) * 1000)
-        self.keys_left = min(WATCH_MOST_KEYS, max(WATCH_FOCUS_KEYS, took_ms))
+        self.keys_left = (WATCH_FOCUS_KEYS if erasing
+                          else min(WATCH_MOST_KEYS, max(WATCH_FOCUS_KEYS, took_ms)))
         held = this_thread.typing_into
         if held.known_elsewhere(now):
             logger.warning("Stopped typing: another window took the focus")
         # A correction's backspaces go on in a window a new source numbers
         # only once a look confirms it (Held.matches): on Plasma's X11 session
         # it may be another window of the app.
-        elif this_thread.erasing and focused_window.told_apart(now) \
+        elif erasing and focused_window.told_apart(now) \
                 and held.matches(now) is False:
             logger.warning("Stopped erasing: the window couldn't be confirmed")
         else:

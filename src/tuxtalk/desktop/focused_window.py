@@ -215,7 +215,9 @@ class Held:
     taken: a look by another source then may be a window switched to, which
     the old source, behind, still calls the held one. A click on KDE's
     desktop reports plasmashell, and the keys land in the last real window
-    (wl-copy hands the focus back): the desktop is never held."""
+    (wl-copy hands the focus back): a first look naming the desktop holds
+    nothing. One seen later is held: a window the focus goes to after it
+    is refused, a terminal too, rather than guessed to be the one."""
 
     def __init__(self, where):
         self._looks = [(None, None) if is_desktop_shell(where[0]) else where]
@@ -273,8 +275,6 @@ class Held:
         it unconfirmed, as a confirming look would stop the keys up to a
         second and a half: a switch only the new source has seen yet goes
         unseen until another look tells it."""
-        if is_desktop_shell(now[0]):
-            return
         if not any(where[0] or where[1] for where in self._looks):
             self._looks = [now]
         elif told_apart(now) and all(_source(held) != _source(now) for held in self._looks):

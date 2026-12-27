@@ -196,24 +196,16 @@ def test_after_a_click_on_kdes_desktop_the_words_go_into_the_window_given_back(
     assert delivery.inject_text(LINE, "type") == "ok"
 
 
-def test_after_a_click_on_kdes_desktop_a_late_hand_back_still_types(
-        desktop, keyboard, monkeypatch):
-    """The desktop still had the focus at the look after the password
-    question before the keys, the window given back only at the first key's."""
-    asked, after = [], []
-
-    def is_password(*_a, **_k):
-        asked.append(1)     # the delivery's own question, then the one before the keys
-        return False
-
-    def focus(keys):
-        if len(asked) >= 2:
-            after.append(1)
-        return ("org.kde.kate", ("tray", "{11}")) if len(after) > 1 else (
-            "org.kde.plasmashell", ("tray", "{9}"))
-    monkeypatch.setattr(focused_window, "is_password", is_password)
-    desktop["focus"] = focus
-    assert delivery.inject_text(LINE, "type") == "ok"
+def test_after_a_click_on_kdes_desktop_a_window_taking_the_focus_once_it_was_seen_is_refused(
+        desktop, keyboard):
+    """The desktop seen again by a look after the delivery's own is held:
+    a terminal the line breaks weren't planned for, or a popup, that the
+    focus goes to next gets a few letters at most, not taken for the
+    window given back."""
+    shell, konsole = ("org.kde.plasmashell", ("tray", "{9}")), ("org.kde.konsole", ("tray", "{13}"))
+    desktop["focus"] = lambda keys: shell if keys < 1 else konsole
+    assert delivery.inject_text(LINE, "type") == "partial"
+    assert typed(keyboard) <= keyboard_output.WATCH_FOCUS_KEYS
 
 
 def test_a_window_opening_during_the_password_question_gets_nothing(
@@ -270,6 +262,39 @@ def test_a_correction_stops_its_backspaces_where_the_window_is_not_confirmed(
     assert delivery.erase_typed("We should change the settings. ") is None
     assert 8 <= len(erased()) <= 8 + keyboard_output.WATCH_FOCUS_KEYS
     assert notices         # stopped partway: says so
+
+
+def test_a_correction_stops_where_a_slow_look_named_nothing_and_the_full_one_another(
+        desktop, keyboard, monkeypatch):
+    """The quick look ran out with no answer as the user switched; a slow
+    look let two dozen more keys go, into the other document."""
+    by_kwin = ("firefox", ("tray", "{11}"))
+    monkeypatch.setattr(rs.state, "last_inserted_where", by_kwin)
+    monkeypatch.setattr(keyboard_output, "not_where_typed", lambda *a: False)
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda *a: None)
+    erased = lambda: [c for c, down in keyboard.events if c == ecodes.KEY_BACKSPACE and down]
+
+    def look(timeout=None):
+        if len(erased()) < 11:
+            return by_kwin
+        return UNKNOWN if timeout else ("firefox", ("tray", "{12}"))
+    monkeypatch.setattr(focused_window, "look", look)
+    assert delivery.erase_typed("We should change the settings. ") is None
+    assert len(erased()) <= 11 + keyboard_output.WATCH_FOCUS_KEYS
+
+
+def test_a_correction_goes_on_where_the_tray_and_x11_take_turns_naming_its_window(
+        desktop, keyboard, monkeypatch):
+    """Plasma's X11 session: a quick look X11 answers, the full one the
+    tray, for the one Dolphin window."""
+    by_kwin, text = ("org.kde.dolphin", ("tray", "{11}")), "We should change the settings. "
+    monkeypatch.setattr(rs.state, "last_inserted_where", by_kwin)
+    monkeypatch.setattr(keyboard_output, "not_where_typed", lambda *a: False)
+    erased = lambda: [c for c, down in keyboard.events if c == ecodes.KEY_BACKSPACE and down]
+    monkeypatch.setattr(focused_window, "look", lambda timeout=None: (
+        ("dolphin", ("compositor", 0x3200007)) if timeout and len(erased()) % 8 >= 4 else by_kwin))
+    assert delivery.erase_typed(text) == by_kwin
+    assert len(erased()) == len(text)
 
 
 def test_a_correction_goes_on_through_a_look_that_names_no_window(desktop, keyboard, monkeypatch):
