@@ -527,7 +527,7 @@ def _join_said_mark(text: str, job: Job):
     stop that end the text before it: "Is it ready?", not "Is it ready. ?";
     a full stop said, of a question or exclamation mark there too. The
     window they were taken back in (a look), the only one the mark may go
-    into; None where nothing was. Only that text as the app reports it
+    into, all of them or part; None where nothing was. Only that text as the app reports it
     now, read again right before the keys, so what was typed or clicked
     since counts; where the app doesn't say (a terminal, an app without
     accessibility) or text is selected, nothing is taken back. Inside the
@@ -546,7 +546,8 @@ def _join_said_mark(text: str, job: Job):
     # With text selected, the first Backspace would delete the selection
     # instead: the mark replaces it as typing does.
     if tail and focused_window.has_selection() is False:
-        return delivery.erase_typed(tail, "Fitting the mark", read_in=where)
+        erased = delivery.erase_typed(tail, "Fitting the mark", read_in=where)
+        return erased and erased.where
     return None
 
 

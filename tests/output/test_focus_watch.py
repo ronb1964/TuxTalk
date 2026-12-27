@@ -259,7 +259,7 @@ def test_a_correction_stops_its_backspaces_where_the_window_is_not_confirmed(
     notices = []
     monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda *a: notices.append(a))
     desktop["focus"] = lambda keys: by_kwin if len(erased()) < 8 else ("firefox", ("compositor", 7))
-    assert delivery.erase_typed("We should change the settings. ") is None
+    assert delivery.erase_typed("We should change the settings. ") == (by_kwin, False)
     assert 8 <= len(erased()) <= 8 + keyboard_output.WATCH_FOCUS_KEYS
     assert notices         # stopped partway: says so
 
@@ -279,7 +279,7 @@ def test_a_correction_stops_where_a_slow_look_named_nothing_and_the_full_one_ano
             return by_kwin
         return UNKNOWN if timeout else ("firefox", ("tray", "{12}"))
     monkeypatch.setattr(focused_window, "look", look)
-    assert delivery.erase_typed("We should change the settings. ") is None
+    assert delivery.erase_typed("We should change the settings. ") == (by_kwin, False)
     assert len(erased()) <= 11 + keyboard_output.WATCH_FOCUS_KEYS
 
 
@@ -293,7 +293,7 @@ def test_a_correction_goes_on_where_the_tray_and_x11_take_turns_naming_its_windo
     erased = lambda: [c for c, down in keyboard.events if c == ecodes.KEY_BACKSPACE and down]
     monkeypatch.setattr(focused_window, "look", lambda timeout=None: (
         ("dolphin", ("compositor", 0x3200007)) if timeout and len(erased()) % 8 >= 4 else by_kwin))
-    assert delivery.erase_typed(text) == by_kwin
+    assert delivery.erase_typed(text) == (by_kwin, True)
     assert len(erased()) == len(text)
 
 
@@ -306,7 +306,7 @@ def test_a_correction_goes_on_through_a_look_that_names_no_window(desktop, keybo
     text = "We should change the settings. "
     erased = lambda: [c for c, down in keyboard.events if c == ecodes.KEY_BACKSPACE and down]
     desktop["focus"] = lambda keys: UNKNOWN if 8 <= len(erased()) < 12 else by_kwin
-    assert delivery.erase_typed(text) == by_kwin
+    assert delivery.erase_typed(text) == (by_kwin, True)
     assert len(erased()) == len(text)
 
 

@@ -100,7 +100,7 @@ def test_a_correction_takes_the_fitted_start_of_the_phrase_it_replaces(monkeypat
     from tuxtalk.service import type_at_pause
     monkeypatch.setattr(rs.state, "last_inserted_text", " meet at three. ")
     monkeypatch.setattr(ai_cleanup, "fix_self_corrections", lambda text, engine, keep_um: "Meet at four.")
-    monkeypatch.setattr(delivery, "erase_typed", lambda text, what="": ("gedit", None))
+    monkeypatch.setattr(delivery, "erase_typed", lambda text, what="": delivery.Erased(("gedit", None), True))
     message = types.SimpleNamespace(held_cue="", cancelled=False)
     fixed, taken_back, _ = type_at_pause.correct_across_pause("no wait, four.", message,
                                                               word_cases.lowercased)
@@ -112,7 +112,7 @@ def test_a_corrected_german_noun_keeps_its_capital(monkeypatch):
     from tuxtalk.service import type_at_pause
     monkeypatch.setattr(rs.state, "last_inserted_text", " drei Katzen ")
     monkeypatch.setattr(ai_cleanup, "fix_self_corrections", lambda text, engine, keep_um: "Hunde")
-    monkeypatch.setattr(delivery, "erase_typed", lambda text, what="": ("gedit", None))
+    monkeypatch.setattr(delivery, "erase_typed", lambda text, what="": delivery.Erased(("gedit", None), True))
     message = types.SimpleNamespace(held_cue="", cancelled=False)
     fixed, _, _ = type_at_pause.correct_across_pause("nein, Hunde", message, None)
     assert fixed == " Hunde"
@@ -265,12 +265,41 @@ def test_a_correction_of_a_fitted_phrase_starts_where_its_backspaces_left_off(de
     monkeypatch.setattr(live, "ai_engine", object())
     monkeypatch.setattr(ai_cleanup, "fix_self_corrections", lambda text, engine, keep_um:
                         "Meet at four." if "wait" in text else text)
-    monkeypatch.setattr(delivery, "erase_typed", lambda text, what="": (desktop["class"], None))
+    monkeypatch.setattr(delivery, "erase_typed",
+                        lambda text, what="": delivery.Erased((desktop["class"], None), True))
     cursor_reads(monkeypatch, ("We ", " today"))
     dictate(monkeypatch, "Meet at three.", chunk_role="middle")
     dictate(monkeypatch, "No wait, four.", chunk_role="middle")
     assert desktop["typed"][0] == "meet at three"
     assert not desktop["typed"][-1].startswith(" ")
+
+
+def test_a_correction_whose_backspaces_stopped_at_a_click_goes_into_no_other_window(
+        desktop, monkeypatch):
+    """The backspaces of "no wait, four" stopped as the user clicked into
+    another window: "No wait, four." went in there, and the first window
+    kept part of its phrase. The notice says to check that text."""
+    from tuxtalk.ai import cleanup as ai_cleanup
+    from tuxtalk.output import virtual_keyboard
+    monkeypatch.setattr(live, "chunk_context_marks", False)
+    monkeypatch.setattr(live, "ai_corrections", True)
+    monkeypatch.setattr(live, "ai_engine", object())
+    monkeypatch.setattr(ai_cleanup, "fix_self_corrections", lambda text, engine, keep_um:
+                        "Meet at four." if "wait" in text else text)
+    desktop["class"] = "org.gnome.TextEditor"
+    window = [("tray", "{1}")]
+    monkeypatch.setattr(focused_window, "look",
+                        lambda timeout=None: (desktop["class"], window[0]))
+    keyboard = output_backends.output_backend()
+
+    def clicked_away(count):
+        window[0] = ("tray", "{2}")
+        raise virtual_keyboard.StoppedPartway("backspaces", "moved")
+    keyboard.backspaces = clicked_away
+    monkeypatch.setattr(output_backends, "output_backend", lambda: keyboard)
+    dictate(monkeypatch, "Meet at three.", chunk_role="middle")
+    dictate(monkeypatch, "No wait, four.", chunk_role="middle")
+    assert len(desktop["typed"]) == 1 and "three" in desktop["typed"][0]
 
 
 def test_a_last_phrase_fitted_for_one_window_goes_as_said_into_another(desktop, monkeypatch):

@@ -13,6 +13,7 @@ own)."""
 import os
 import re
 import time
+from typing import NamedTuple
 
 from tuxtalk.service import (
     delivery_notices,
@@ -312,6 +313,14 @@ def forget_typed() -> None:
     last_dictation.forget_shown()
 
 
+class Erased(NamedTuple):
+    """What erase_typed took back: from *where*, a look, the only window
+    what goes in its place may go into, and all of it (*whole*) or only
+    part, where the backspaces stopped (another window took the focus)."""
+    where: tuple
+    whole: bool
+
+
 # The notice when erase_typed stops partway, for each *what* it's given.
 _STOPPED_PARTWAY = {
     "Correction across a pause": tr("Correction across a pause stopped partway"),
@@ -322,9 +331,10 @@ _STOPPED_PARTWAY = {
 def erase_typed(text: str, what: str = "Correction across a pause", read_in=None):
     """Backspace over *text*, the end of the text before the cursor: the
     phrase before the pause, just typed, or what a mark said on its own goes
-    in place of (pipeline._join_said_mark). The window erased in (a look),
-    the only one what takes its place may go into (inject_text's *into*);
-    None when it can't be done safely, and then nothing more is erased.
+    in place of (pipeline._join_said_mark). An Erased, whose window is the
+    only one what takes its place may go into (inject_text's *into*), as
+    said where the backspaces stopped partway; None when it can't be done
+    safely, and then nothing more is erased.
     *what* names the change in the log and the notification. *read_in*: the
     look *text* was read from the app in; then the focus must still be
     there, else in the window the last dictation went to, by its id where
@@ -351,17 +361,17 @@ def erase_typed(text: str, what: str = "Correction across a pause", read_in=None
         logger.info(f"{what} skipped before its backspaces: {stop.reason}")
         return None
     except virtual_keyboard.StoppedPartway:
-        logger.error(f"{what} stopped partway; typing as said")
+        logger.error(f"{what} stopped partway; typing as said, only into that window")
         forget_typed()
         notify_module.notify(_STOPPED_PARTWAY[what], tr("Check the text before it."))
-        return None
+        return Erased(where, False)
     if deleted:
         last_dictation.trim_shown(text, len(text))
         # A voice move's place in the text (nav_context) was in what's gone.
         # Not forget_typed(): the rest on screen is known (trim_shown), and
         # the text typed next continues the sentence as before.
         rs.state.last_inserted_text, rs.state.nav_context = "", None
-    return where if deleted else None
+    return Erased(where, True) if deleted else None
 
 
 def press_key_now(key: str, why: str, claim=None) -> bool:

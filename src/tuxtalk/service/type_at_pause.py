@@ -167,10 +167,11 @@ def correct_across_pause(text: str, message, uncapitalise=None, keep_um=False):
     The AI hears both phrases as one ("Meet at three. No wait, four."). When
     it fixes the correction, the earlier phrase is backspaced and the fixed
     whole is typed in its place ("Meet at four."), in that window only;
-    otherwise the phrase is typed as said, a cue held back from the phrase
-    before included, and nothing is taken back. *uncapitalise*: whether a sentence start's capital
-    may go (word_cases.lowercased; where nouns have capitals, only the capital of a word
-    that is seldom or never a noun; None keeps every capital).
+    otherwise, or where the backspaces stopped partway (only into that
+    window), it's typed as said, with a cue held back from the phrase before.
+    *uncapitalise*: whether a sentence start's capital may go
+    (word_cases.lowercased; where nouns have capitals, only the capital of a
+    word that is seldom or never a noun; None keeps every capital).
     *keep_um*: a plain "um" is a word (cleanup.um_is_a_word)."""
     from tuxtalk.ai import cleanup as ai_cleanup
     prev = rs.state.last_inserted_text
@@ -188,11 +189,13 @@ def correct_across_pause(text: str, message, uncapitalise=None, keep_um=False):
         # Esc while the AI worked: the phrase before stays as it is.
         logger.info("Correction across a pause skipped: the recording was cancelled")
         return said, "", None
-    erased_in = delivery.erase_typed(prev)
-    if erased_in is None:
+    erased = delivery.erase_typed(prev)
+    if erased is None:
         return said, "", None
+    if not erased.whole:
+        return said, "", erased.where
     logger.info("AI cleanup fixed a self-correction across a pause")
-    return _started_like(prev, fixed, uncapitalise), prev, erased_in
+    return _started_like(prev, fixed, uncapitalise), prev, erased.where
 
 
 def _started_like(prev: str, fixed: str, uncapitalise) -> str:
