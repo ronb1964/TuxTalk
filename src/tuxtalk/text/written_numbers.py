@@ -49,6 +49,8 @@ _RE_A_I_AFTER_PAIR = re.compile(r"(\b[B-HJ-Z]\d{1,2})(,?)(\s+)([AIa])[ -]" + _NU
 # straight quote closes a clause only after one opened (join_letter_numbers):
 # else 7" is inches.
 _CLAUSE_END = re.compile(r"\s*(?:[,.;:!?](?!\d)|[)\]\u201d\xa7\t]|$)")
+_CLOSING_QUOTE = re.compile(r'[ \t]?"')
+_OPENING_QUOTE = re.compile(r'(?<!\d)"')    # after a digit it's inches
 _RE_A_I_BEFORE_PAIR = re.compile(r"(?<![\w'\u2019.-])([AI])[ -]" + _NUM + r"(?=\s+[B-HJ-Z]\d)")
 
 
@@ -60,8 +62,9 @@ def join_letter_numbers(text: str, lang: str) -> str:
     """*text* with each letter and its number joined: "F eight" -> "F8";
     *lang* is the command language."""
     def ends_clause(m) -> bool:
-        return bool(_CLAUSE_END.match(m.string, m.end())) or (
-            m.string.startswith('"', m.end()) and m.string.count('"', 0, m.start()) % 2 == 1)
+        return bool(_CLAUSE_END.match(m.string, m.end())) or bool(
+            _CLOSING_QUOTE.match(m.string, m.end())
+            and len(_OPENING_QUOTE.findall(m.string, 0, m.start())) % 2)
 
     def after_pair(m):
         loose = m.group(2) or m.group(4) == "a"      # Parakeet's "B5, a 7"

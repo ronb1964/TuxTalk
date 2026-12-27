@@ -926,6 +926,9 @@ def test_a_dictated_mark_is_still_typed(said, typed):
     ('model B5, a 7" tablet', 'Model B5, a 7" tablet.'),     # inches
     ('He said "go to B5, a 7" and left', 'He said "go to B5 A7" and left.'),
     ('model B5, a 7", the small one', 'Model B5, a 7", the small one.'),
+    ('compare the 9" tablet with model B5, a 7" tablet',
+     'Compare the 9" tablet with model B5, a 7" tablet.'),
+    ('on the 9" tablet he said "go to B5, a 7"', 'On the 9" tablet he said "go to B5 A7".'),
     ("seat B5, a 7 press tab next", "Seat B5 A7\tnext."),
     ("A seven B five", "A7 B5."),
     ("vitamin B twelve", "Vitamin B12."),
