@@ -168,16 +168,6 @@ def test_neither_input_is_shared_where_the_defaults_names_fit_one_each(appimage,
     assert microphones.shared_route(1) is None
 
 
-def test_system_default_is_shared_whichever_input_of_the_card_its_name_picked(
-        appimage, monkeypatch):
-    """On System Default PipeWire's device records just what was asked for:
-    a nick both inputs carry picked the first, and dictation, refused the
-    share, opened that busy input again and failed."""
-    _laptop(appimage, monkeypatch, ' * node.nick = "sof-hda-dsp"\n   api.alsa.pcm.card = "0"\n')
-    assert microphones.pick_input_device(None) == 0
-    assert microphones.shared_route(0) == 2
-
-
 def test_not_for_a_free_microphone(arch):
     arch.holder = None
     arch.hold()

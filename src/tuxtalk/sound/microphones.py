@@ -199,11 +199,8 @@ def shared_route(device_idx) -> int | None:
     has itself PipeWire can't open either, and a stream from its device sends
     nothing and hangs when stopped."""
     devices = _sound_devices()
-    # On System Default its own device records just what was asked for,
-    # whichever input of a card the default's name picked.
-    on_default = _system_default_mic is not None and _system_default_mic[1] == device_idx
-    if devices is None or device_idx is None or not (
-            on_default or _is_default_source(devices, device_idx, default_source())):
+    if devices is None or device_idx is None \
+            or not _is_default_source(devices, device_idx, default_source()):
         return None
     if not _pipewire_has(devices[device_idx].get("name", "")):
         return None
