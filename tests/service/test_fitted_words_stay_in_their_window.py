@@ -214,6 +214,28 @@ def test_a_window_opening_during_the_first_password_question_gets_nothing(
     assert desktop["typed"] == [] and keyboard.typed_keys() == []
 
 
+def test_one_window_only_x11_named_after_the_password_question_gets_the_words_as_heard(
+        desktop, monkeypatch, keyboard):
+    """Plasma's X11 session: the tray slow for the quick look after the
+    question, X11 answered with its own number for the same window. That
+    can't confirm it, nor tell another: the words go in as heard, not lost."""
+    x11, refuse = [False], keyboard_output.refuse_password_field
+
+    def look(timeout=None):
+        if x11[0] and timeout is not None:
+            x11[0] = False
+            return desktop["class"], ("compositor", 7)
+        return desktop["class"], ("tray", "{1}")
+
+    def asked():
+        refuse()
+        x11[0] = True
+    monkeypatch.setattr(focused_window, "look", look)
+    monkeypatch.setattr(keyboard_output, "refuse_password_field", asked)
+    dictate(monkeypatch, SAID)
+    assert typed(desktop) == HEARD and keyboard.typed_keys() == []
+
+
 def test_a_click_into_a_password_field_while_a_busy_tray_is_waited_for_stops_the_words(
         desktop, monkeypatch, keyboard):
     """After the password field question the window is looked at once

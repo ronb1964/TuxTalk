@@ -88,7 +88,6 @@ class _KeptTo:
     def __call__(self) -> None:
         self._check(focused_window.quick_look()[0],
                     "Fitted for another window than has the focus now")
-        self._passed = True
 
     def still(self) -> bool:
         """After the password field question: the window must still be the
@@ -101,8 +100,13 @@ class _KeptTo:
         asked again), so the password field is asked once more
         (keyboard_output). From here the window's sources are settled."""
         now, slow = focused_window.quick_look()
+        # Checked right before the question: a window known to be another
+        # now opened meanwhile (a popup), and gets nothing, not the words as
+        # heard; one only a new source names may be the same.
+        self._passed = self._passed or self._held.known_elsewhere(now)
         self._check(now, "The focus moved while the password field was asked about",
                     confirm=False)
+        self._passed = True
         self._held.settle()
         return slow or self._lines and has_terminal_panel(now[0])
 
