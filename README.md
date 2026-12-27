@@ -79,7 +79,7 @@ Plus speech on the processor is faster (Parakeet takes about half as long on 8 c
 
 ### Set up for your computer
 
-First run looks at your graphics card and your language and picks a setup for you. Speak more than one? Add them right on that screen and the setup handles all of them. On a graphics card, a sentence is typed out in about a fifth of a second. No graphics card is fine too: the default model is fast on an ordinary processor.
+First run looks at your graphics card and your language and picks a setup for you. Speak more than one? Add them right on that screen and the setup handles all of them. On my RTX 4070 Super, a sentence shows up about 0.4 seconds after I let go of the key. No graphics card is fine too: the default model is fast on an ordinary processor.
 
 Want something else? One button shows every choice, with what it costs you in download size and speed. Later on, **Use Recommended** in Preferences gets you back to it, and **What works with what?** shows which models run on which hardware.
 

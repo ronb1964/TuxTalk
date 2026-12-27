@@ -93,11 +93,11 @@
     if (i === 7) { sc.classList.add("p4"); later(finish, 2200); return; }
     if (!t) return;
     var caret = document.createElement("span"); caret.className = "caret";
-    later(function type() {                                          // about a fifth of a second, like the real one
+    later(function type() {                                          // about 0.4 seconds, like the real one
       k = Math.min(sc.full.length, k + 3); t.textContent = sc.full.slice(0, k); t.append(caret);
       if (k < sc.full.length) return later(type, 22);
       if (t.hasAttribute("data-send")) later(function () { sc.classList.add("sent"); }, 420); else later(function () { caret.remove(); }, 900);
-    }, 200);
+    }, 400);
   }
 
   /* ---------- hold F8 at the top of the page ---------- */
