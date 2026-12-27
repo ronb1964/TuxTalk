@@ -99,8 +99,12 @@ class _KeptTo:
         here would leave the password answer stale. True where the look
         took longer than the question may (a busy tray, the terminal panel
         asked again), so the password field is asked once more
-        (keyboard_output). From here the window's sources are settled."""
+        (keyboard_output). Where only a source not held yet names it (X11,
+        for a tray slow just then), a full look tells, and the question is
+        asked again too. From here the window's sources are settled."""
         now, slow = focused_window.quick_look()
+        if self._held.unconfirmed(now):
+            now, slow = focused_window.look(), True
         # Checked right before the question: a window known to be another
         # now opened meanwhile (a popup), and gets nothing, not the words as
         # heard; one only a new source names may be the same.

@@ -254,6 +254,11 @@ class Held:
         self.hold(now)
         return same
 
+    def unconfirmed(self, now) -> bool:
+        """Whether *now*, a look, names a window by the id of a source not
+        held yet, which only a full look can tell to be this one or another."""
+        return told_apart(now) and not self._settled and self._same(now) is None
+
     def known_elsewhere(self, now) -> bool:
         """Whether *now*, a look, is known to be of another window than the
         one held, by any look held: watching a delivery's typing, which
