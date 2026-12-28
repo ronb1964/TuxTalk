@@ -83,6 +83,7 @@ def test_spanish_words_are_words_with_english_commands():
     ("Literal, pulsa intro.", "pulsa intro.", ""),
     ("See you, press enter", "See you", "ENTER"),       # English still works
     ("¿Vienes? Pulsa intro.", "¿Vienes?", "ENTER"),     # after the question
+    ("Escribe «¿». Pulsa intro.", "Escribe «¿».", "ENTER"),
 ])
 def test_pulsa_intro_presses_enter_at_the_end(said, kept, key):
     assert split_key_command(said, "es") == (kept, key)

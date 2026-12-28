@@ -159,11 +159,12 @@ def _held_as_words(raw: str) -> str:
 def _asked_as_words(raw: str, match: re.Match, key: str, lang: str) -> bool:
     """Whether the command *match* found at the end of *raw* is typed as
     words: after German's "wörtlich", which may be the everyday word, or
-    Enter in a Spanish question or exclamation not closed before it
-    ("¿Pulsa intro?", "¿Puedes pulsar intro?"), which may be said to
-    someone. Pressing Enter could send a message."""
+    Enter in a Spanish question or exclamation not closed before it, nor
+    its sentence ended ("¿Pulsa intro?", "¿Puedes pulsar intro?"), which may
+    be said to someone. Pressing Enter could send a message."""
     head = raw[:match.start("key")]
-    asked = head.rfind("¿") > head.rfind("?") or head.rfind("¡") > head.rfind("!")
+    asked = head.rfind("¿") > max(head.rfind("?"), head.rfind(".")) \
+        or head.rfind("¡") > max(head.rfind("!"), head.rfind("."))
     return (lang == "de" and bool(_WOERTLICH_BEFORE.search(raw, 0, match.start()))) \
         or (key == "ENTER" and asked and not match.group("literal"))
 
