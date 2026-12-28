@@ -85,6 +85,9 @@ def test_a_name_never_loses_its_capital(heard, expected):
     ("Am I ", "Will", "Will"),
     ("Wasn't she ", "Sue", "Sue"),
     ("Well, is he ", "Mark", "Mark"),
+    ("  Is he ", "Mark", "Mark"),
+    ("(Is he ", "Mark", "Mark"),
+    ("So is he ", "Mark", "Mark"),
     ("So why is she ", "Hope", "Hope"),
     ("The fact is I ", "Will", "will"),        # "be" first in no question
 ])

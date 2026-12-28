@@ -514,25 +514,23 @@ def _shows_last_dictation(before, where, cancelled):
                                                        where) is False:
         return before
     deadline = time.monotonic() + CATCH_UP_S
-    while before is not None and not cancelled() and not _ends_as(before, typed):
-        if time.monotonic() + _CATCH_UP_STEP_S > deadline:
-            break
+    while before is not None and not cancelled() and not _ends_as(before, typed) \
+            and time.monotonic() + _CATCH_UP_STEP_S <= deadline:
         time.sleep(_CATCH_UP_STEP_S)
-        if time.monotonic() > deadline:     # a busy computer slept longer
-            break
-        before = keyboard_output.text_before_cursor(cancelled)
+        if time.monotonic() <= deadline:    # a busy computer may sleep longer
+            before = keyboard_output.text_before_cursor(cancelled)
     return before
 
 
 def _ends_as(before, typed):
     """Whether *before*, the few characters before the cursor, ends as
-    *typed* does: the same words, and a space after them in both or neither.
-    A box still showing an earlier "example " hasn't caught up with a
-    dictation ending "New example", whose last letter the Backspace for
-    that space would take."""
+    *typed* does: the same words, with the same blanks after them. A box
+    still showing an earlier "example " hasn't caught up with a dictation
+    ending "New example", whose last letter the Backspace for that space
+    would take."""
     shown, words = before.rstrip(), typed.rstrip()
     return bool(shown) and (words.endswith(shown) or shown.endswith(words)) \
-        and before[-1:].isspace() == typed[-1:].isspace()
+        and sentence_fit.blanks_at_end(before) == sentence_fit.blanks_at_end(typed)
 
 
 def _join_said_mark(text: str, job: Job):

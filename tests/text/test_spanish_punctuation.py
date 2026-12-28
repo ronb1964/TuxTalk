@@ -91,10 +91,17 @@ def test_pulsa_intro_presses_enter_at_the_end(said, kept, key):
     ("¿Press tab?", "", "TAB"),
     ("Juan ¿Press tab?", "Juan", "TAB"),
     ("¡Pulsa tabulador!", "", "TAB"),
-    ("¿Pulsa intro?", "¿Pulsa intro?", ""),     # maybe asked of someone: Enter could send it
 ])
 def test_a_tab_said_with_spanish_opening_marks_moves_on(said, kept, key):
     assert split_key_command(said, "es") == (kept, key)
+
+
+@pytest.mark.parametrize("said", ["¿Pulsa intro?", "¿ Pulsa intro?", "¡ Press enter!",
+                                  "literal ¿Press tab?", "la palabra ¿Pulsa tabulador?"])
+def test_no_key_is_pressed_for_enter_asked_or_the_words_asked_for(said):
+    """Enter in a question may be said to someone, and could send a message;
+    "literal" and "la palabra" ask for the words."""
+    assert split_key_command(said, "es")[1] == ""
 
 
 def test_a_spanish_dictation_cut_off_isnt_sent_automatically():

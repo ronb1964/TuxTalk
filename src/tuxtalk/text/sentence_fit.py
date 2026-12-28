@@ -43,9 +43,15 @@ _NOUN_CAPITALS = {"de", "lb"}
 # The marks a dictation can start with when said on its own (dictation_text),
 # which join the text before it as they are (_fit_start).
 MARKS = ".,;:!?"
-_BLANKS_AT_END = re.compile(r"[ \t]*\Z")
+# A web page's box gives a line's last space as a no-break space.
+_BLANKS_AT_END = re.compile(r"[ \t\xa0]*\Z")
 # The word a full stop ends, its own dots with it ("U.S" of "U.S.").
 _WORD_BEFORE_STOP = re.compile(r"[\w.]*(?=\.\Z)")
+
+
+def blanks_at_end(text: str) -> str:
+    """The spaces and Tabs *text* ends with, a no-break space as a space."""
+    return _BLANKS_AT_END.search(text).group().replace("\xa0", " ")
 
 
 def taken_by_mark(before: str, mark: str) -> str:

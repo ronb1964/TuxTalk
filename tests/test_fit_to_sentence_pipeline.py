@@ -5,6 +5,7 @@ import re
 import types
 
 import pytest
+from conftest import FakeClock
 from typing_rig import dictate, fake_desktop
 
 from tuxtalk.service import delivery, pipeline
@@ -382,6 +383,7 @@ def test_a_mark_said_after_a_long_run_of_spaces_takes_none_of_them(desktop, monk
     (" will go today. ", "Willow goes today.", " Willow goes today."),  # another word: a name
     (" will go today. ", "WILL GO tomorrow.", " WILL GO tomorrow."),    # more than a capital
     (" iPhone today. ", "IPhone tomorrow.", " iPhone tomorrow."),       # a capital only
+    (" ßeta today. ", "SSeta tomorrow.", " ßeta tomorrow."),           # a longer capital
 ])
 def test_a_correction_keeps_a_verb_small_after_the_pronoun_before_it(monkeypatch, typed,
                                                                      corrected, fixed):
@@ -474,23 +476,36 @@ def test_a_mark_waits_for_the_app_to_show_the_dictation_just_typed(desktop, monk
     assert desktop["typed"] == [("backspace", 2), "? "]
 
 
-def test_a_mark_waits_for_a_dictation_that_ends_like_the_text_before_it(desktop, monkeypatch):
-    """"Past example " then "New example" with no space after: the box still
-    showing the first ends in the same letters, and the Backspace for its
-    space would take the last "e"."""
-    monkeypatch.setattr(rs.state, "last_inserted_text", " New example")
-    _reported_late(monkeypatch, 2, "Past example ", "Past example New example")
+@pytest.mark.parametrize("typed, late, now, keys", [
+    (" New example", "Past example ", "Past example New example", ["? "]),
+    (" New example ", "Past example  ", "Past example New example ", [("backspace", 1), "? "]),
+])
+def test_a_mark_waits_for_a_dictation_that_ends_like_the_text_before_it(desktop, monkeypatch,
+                                                                       typed, late, now, keys):
+    """"Past example " then "New example" with no space after, or one where
+    there were two: the box still showing the first ends in the same
+    letters, and the Backspaces for its spaces would take the last "e"."""
+    monkeypatch.setattr(rs.state, "last_inserted_text", typed)
+    _reported_late(monkeypatch, 2, late, now)
     dictate(monkeypatch, "Question mark.")
-    assert all(not isinstance(key, tuple) for key in desktop["typed"])
+    assert desktop["typed"] == keys
+
+
+def test_a_mark_takes_back_a_web_page_s_no_break_space(desktop, monkeypatch):
+    """Chrome and Firefox give a box's last space as U+00A0: "Is it
+    ready.\u00a0" is the dictation just typed, and its space goes."""
+    monkeypatch.setattr(rs.state, "last_inserted_text", "Is it ready. ")
+    _reported_late(monkeypatch, 0, "", "Is it ready.\u00a0")
+    dictate(monkeypatch, "Question mark.")
+    assert desktop["typed"] == [("backspace", 2), "? "]
 
 
 def test_a_mark_starts_no_read_past_its_wait_on_a_busy_computer(desktop, monkeypatch):
     """Woken late from its pause, the join doesn't ask the app again: the
     wait is all the mark is held up."""
-    import time
-    busy = types.SimpleNamespace(**vars(time))
-    busy.sleep = lambda seconds: time.sleep(seconds * 3)
-    monkeypatch.setattr(pipeline, "time", busy)
+    clock = FakeClock()
+    clock.sleep = lambda seconds: setattr(clock, "now", clock.now + seconds * 3)
+    monkeypatch.setattr(pipeline, "time", clock)
     monkeypatch.setattr(pipeline, "CATCH_UP_S", 0.25)
     monkeypatch.setattr(rs.state, "last_inserted_text", "Is it ready. ")
     reads = _reported_late(monkeypatch, 99, "Old one. ", "")

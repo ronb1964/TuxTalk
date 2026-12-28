@@ -720,6 +720,7 @@ def test_punctuation_after_a_line_break_command_goes_with_it(said):
     ("New line? .5 kg", "en", f"{_M}.5 kg."),          # the next word's own dot
     ("New line .NET is fine", "en", f"{_M}.NET is fine."),
     ("New line.Next one", "en", f"{_M}Next one."),      # the engine's, run on
+    ("New line..Next", "en", f"{_M}Next."),
     ("Neue Zeile.Über", "de", f"{_M}Über."),
     ("New line .Xauthority file", "en", f"{_M}.Xauthority file."),
     ("New line ...and then", "en", f"{_M}And then."),
