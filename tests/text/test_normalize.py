@@ -1131,6 +1131,52 @@ def test_a_spoken_em_dash_loses_the_engines_pause_commas(said):
     assert normalize_text(said) == "Hello — world."
 
 
+@pytest.mark.parametrize("said, typed", [
+    ("This is a test, em dash. It runs, open parenthesis, hopefully, close parenthesis.",
+     "This is a test — it runs (hopefully)."),
+    ("It works. Em dash. Mostly.", "It works — mostly."),
+    ("A well, hyphen, known problem", "A well-known problem."),
+    ("A well. Hyphen. Known problem", "A well-known problem."),
+    ("Wait, dot dot dot. Okay.", "Wait… Okay."),
+    # The end of a sentence stays where only the words after it carry on.
+    ("See you soon. Em dash Ann", "See you soon. — Ann."),
+    ("Run the tests. Dash dash verbose", "Run the tests. --verbose."),
+    ("Done period em dash. Next one", "Done. — next one."),
+    # A list's own commas stay.
+    ("Open parenthesis a close parenthesis milk, open parenthesis b close parenthesis eggs",
+     "(A) milk, (b) eggs."),
+    ("Open bracket one close bracket, open bracket two close bracket", "[One], [two]."),
+])
+def test_the_engines_pause_marks_beside_a_said_dash_or_bracket(said, typed):
+    assert normalize_text(said, uncapitalise=word_cases.lowercased) == typed
+
+
+@pytest.mark.parametrize("said, typed", [
+    ("Wait, em dash.", "Wait —"),
+    ("I think dot dot dot.", "I think…"),
+])
+def test_with_period_at_the_end_as_heard_a_said_mark_ends_without_the_engines(said, typed):
+    assert normalize_text(said, auto_period=False) == typed
+
+
+@pytest.mark.parametrize("lang, said, typed", [
+    ("es", "Es una prueba, guion, funciona, abre paréntesis, espero, cierra paréntesis",
+     "Es una prueba-funciona (espero)."),
+    ("fr", "C'est un test, tiret, il marche, ouvrez la parenthèse, bien, fermez la parenthèse",
+     "C'est un test-il marche (bien)."),
+    ("it", "È un test, trattino, funziona, apri parentesi, spero, chiudi parentesi",
+     "È un test-funziona (spero)."),
+    ("pt", "É um teste, hífen, funciona, abre parênteses, espero, fecha parênteses",
+     "É um teste-funciona (espero)."),
+    ("bg", "Това е тест, тире, работи, отвори скоба, надявам се, затвори скоба",
+     "Това е тест — работи (надявам се)."),
+    ("ru", "Это проверка, тире, она работает, открыть скобку, надеюсь, закрыть скобку",
+     "Это проверка — она работает (надеюсь)."),
+])
+def test_pause_marks_beside_a_dash_or_bracket_go_in_every_command_language(lang, said, typed):
+    assert normalize_text(said, lang=lang) == typed
+
+
 def test_a_range_with_an_en_dash_keeps_its_numbers_together():
     assert normalize_text("pages 3–5, then the index") == "Pages 3–5, then the index."
 

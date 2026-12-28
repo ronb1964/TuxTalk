@@ -284,22 +284,41 @@ _RE_SAID_BREAK_AT_END = re.compile(r"\b(?:" + "|".join(
 _ENGINE_MARKS_AFTER_BREAK = r"(?:\.(?!\d))*(?:[,:;?!\s]|\.{2,}|\.(?!\w))*"
 def _said_mark(mark: str):
     """The replacement for a said *mark* matched with _ENGINE_MARK_THEN_WORD
-    or _PAUSE_AFTER_OPEN: the engine's period it took leaves _RESTORED, so
+    or _PAUSE_AFTER: the engine's period it took leaves _RESTORED, so
     the capital it gave the next word can go (_uncapitalise_after_restored)."""
     def replace(m):
         return mark + (_RESTORED if m["stop"] else "")
     return replace
 
 
-# A pause beside a said bracket is written as the engine's own mark: a
-# period or comma after an opening one, a comma before a closing one, which
-# stayed inside the brackets ("In (. Fünf)"). A full stop said or written
+# A pause beside a said bracket or dash is written as the engine's own mark: a
+# period or comma after an opening bracket, a comma before a closing one ("In
+# (. Fünf)"), either on both sides of a dash ("Test, –. Er"). A full stop
 # before a closing bracket stays: a sentence can end inside brackets. A dot
 # that starts something is no pause: ".5", ".NET", "...". The space taken
 # around marks is any but a Tab: a said Tab ("press tab") stays.
 _SPACE = r"[^\S\t]"
-_PAUSE_AFTER_OPEN = r"(?:(?P<stop>\.(?=\s+[^\W\d_]))|,|\.(?![\w.]))?"
+_PAUSE_AFTER = r"(?:(?P<stop>\.(?=\s+[^\W\d_]))|,|\.(?![\w.]))?"
 _PAUSE_BEFORE_CLOSE = rf"(?:,|{_SPACE})*"
+
+
+def _opening(said: str, mark: str):
+    """The rule typing the *said* bracket as *mark*, the engine's pause marks
+    beside it taken, but for a comma of a list's own ("(a), (b)", "milk, (b)
+    eggs"): it runs once the closing brackets are marks."""
+    pattern = rf"(?P<comma>(?<=\w),\s+(?={said}\b(?!\s+\w[)\]}}])))?\b{said}\b{_PAUSE_AFTER}"
+    typed = _said_mark(mark)
+    return (re.compile(pattern, re.IGNORECASE),
+            lambda m: (" " if m["comma"] else "") + typed(m))
+
+
+def _dash(said: str, mark: str, after: str = ""):
+    """The rule typing the *said* dash as *mark*, the engine's pause marks on
+    both sides and the spaces *after* it taken. A period before it is a pause
+    only with a mark after it too: "See you soon. Em dash Ann" is a signature."""
+    before = rf",? *(?:{_ENGINE_PERIOD}(?=\b{said}[.,]))?"
+    return (re.compile(rf"{before}\b{said}\b{_PAUSE_AFTER}{after}", re.IGNORECASE),
+            _said_mark(mark))
 
 
 _MULTI_WORD_REPLACEMENTS = [
@@ -331,14 +350,18 @@ _MULTI_WORD_REPLACEMENTS = [
     # space, so "U.S." and an ellipsis keep theirs.
     (re.compile(_ENGINE_PERIOD + rf"\b{_said('!')}\b", re.IGNORECASE), "!"),
     (re.compile(_ENGINE_PERIOD + rf"\b{_said('?')}\b", re.IGNORECASE), "?"),
+    # The dashes before the said full stops and commas are marks, so only the
+    # engine's are taken. A hyphen joins the words beside it ("well dash
+    # known" -> "well-known"); "em dash" runs first, or it would be "em -".
+    _dash(_said("—"), " —"),
+    _dash(_said("-"), "-", " *"),
     # With the engine's own mark after it taken too: "done full stop, it is"
     # typed "done. , it is".
     (re.compile(rf"\b{_said('.')}\b[.,]?", re.IGNORECASE), "."),
-    (re.compile(rf"\b{_said('…')}\b", re.IGNORECASE), "…"),
-    *((re.compile(rf"\b{_said(opening)}\b" + _PAUSE_AFTER_OPEN, re.IGNORECASE),
-       _said_mark(opening)) for opening in "([{"),
+    (re.compile(rf"\b{_said('…')}\b(?:[.,](?!\w))?", re.IGNORECASE), "…"),
     *((re.compile(_PAUSE_BEFORE_CLOSE + rf"\b{_said(closing)}\b", re.IGNORECASE), closing)
       for closing in ")]}"),
+    *(_opening(_said(opening), opening) for opening in "([{"),
 ]
 
 # A pause after a spoken mark is often written as the engine's own mark
@@ -367,13 +390,6 @@ _SINGLE_WORD_REPLACEMENTS = [
                   re.IGNORECASE), _said_mark(mark)) for mark in ",;"),
     (re.compile(rf"\b{_said(':')}\b" + _ENGINE_MARK_AFTER.format(own=":"), re.IGNORECASE), ":"),
     (re.compile(r"\b" + _said("'") + r"\b", re.IGNORECASE), "'"),
-    # "em dash" MUST run before the bare hyphen/dash rule — otherwise
-    # "em dash" is rewritten to "em -" first and this pattern never matches.
-    (re.compile(rf"\b{_said('—')}\b", re.IGNORECASE), "—"),
-    # A spoken hyphen joins the words beside it right away ("well dash
-    # known" -> "well-known"). Only spaces are taken, so a tab stays, and a
-    # " - " the engine wrote for a pause is never mistaken for one.
-    (re.compile(rf" *\b{_said('-')}\b *", re.IGNORECASE), "-"),
 ]
 
 # --- German, when voice commands are said in German (lang "de"): the
@@ -397,18 +413,22 @@ _GERMAN_MARKS = [
                 re.IGNORECASE), LINE_BREAK),
     (re.compile(rf"[,.\s]*\b{german_marks.NEW_PARAGRAPH}\b{_ENGINE_MARKS_AFTER_BREAK}",
                 re.IGNORECASE), LINE_BREAK * 2),
-    (re.compile(rf"\b{german_marks.DOTS}\b|\b{german_marks.ELLIPSIS}\b", re.IGNORECASE), "…"),
+    (re.compile(rf"\b(?:{german_marks.DOTS}|{german_marks.ELLIPSIS})\b(?:[.,](?!\w))?",
+                re.IGNORECASE), "…"),
     (re.compile(_ENGINE_PERIOD + rf"\b{german_marks.EXCLAIM}\b", re.IGNORECASE),
      "!"),
     (re.compile(_ENGINE_PERIOD + rf"\b{german_marks.QUESTION}\b", re.IGNORECASE), "?"),
-    (re.compile(r"\bgeschweifte\s+klammer\s+auf\b" + _PAUSE_AFTER_OPEN, re.IGNORECASE),
-     _said_mark("{")),
     (re.compile(_PAUSE_BEFORE_CLOSE + r"\bgeschweifte\s+klammer\s+zu\b", re.IGNORECASE), "}"),
-    (re.compile(r"\beckige\s+klammer\s+auf\b" + _PAUSE_AFTER_OPEN, re.IGNORECASE),
-     _said_mark("[")),
     (re.compile(_PAUSE_BEFORE_CLOSE + r"\beckige\s+klammer\s+zu\b", re.IGNORECASE), "]"),
-    (re.compile(r"\bklammer\s+auf\b" + _PAUSE_AFTER_OPEN, re.IGNORECASE), _said_mark("(")),
     (re.compile(_PAUSE_BEFORE_CLOSE + r"\bklammer\s+zu\b", re.IGNORECASE), ")"),
+    _opening(r"geschweifte\s+klammer\s+auf", "{"),
+    _opening(r"eckige\s+klammer\s+auf", "["),
+    _opening(r"klammer\s+auf", "("),
+    # German's dash between words is the en dash, with a space each side;
+    # the em dash, rare in German, is the Geviertstrich.
+    _dash(german_marks.EM_DASH, " —"),
+    _dash("gedankenstrich", " –"),
+    _dash(german_marks.HYPHEN, "-", " *"),
     (re.compile(r"\b(?:komma|beistrich)\b" + _ENGINE_MARK_THEN_WORD.format(own=","),
                 re.IGNORECASE), _said_mark(",")),
     (re.compile(r"\b(?:semikolon|strichpunkt)\b" + _ENGINE_MARK_THEN_WORD.format(own=";"),
@@ -418,11 +438,6 @@ _GERMAN_MARKS = [
                 re.IGNORECASE), ":"),
     (re.compile(r"\bpunkt\b[.,]?", re.IGNORECASE), "."),
     (re.compile(r"\b(?:apostroph|hochkomma|hochstrich)\b", re.IGNORECASE), "'"),
-    # German's dash between words is the en dash, with a space each side;
-    # the em dash, rare in German, is the Geviertstrich.
-    (re.compile(rf"\b{german_marks.EM_DASH}\b", re.IGNORECASE), "\u2014"),
-    (re.compile(r" *\bgedankenstrich\b *", re.IGNORECASE), " – "),
-    (re.compile(rf" *\b{german_marks.HYPHEN}\b *", re.IGNORECASE), "-"),
 ]
 
 
@@ -827,7 +842,7 @@ def _spoken_marks_to_symbols(text: str, lang: str, uncapitalise=None,
     return _uncapitalise_after_restored(text, uncapitalise)
 
 
-_RE_RESTORED_WORD = re.compile(_RESTORED + rf"(\s+)({WORD})")
+_RE_RESTORED_WORD = re.compile(_RESTORED + rf"(\s*)({WORD})")
 
 
 def _uncapitalise_after_restored(text: str, uncapitalise) -> str:

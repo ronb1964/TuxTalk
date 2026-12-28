@@ -2,9 +2,12 @@
 (command_language "de"): "Komma", "Punkt", "neue Zeile" and the rest
 become marks, while the same words used in an ordinary German sentence
 ("auf den Punkt", "Punkt 12 Uhr") stay words."""
+import functools
+
 import pytest
 
 from tuxtalk.text.normalize import LINE_BREAK, normalize_text
+from tuxtalk.text.word_cases import lowercased
 
 
 @pytest.mark.parametrize("said, typed", [
@@ -49,6 +52,26 @@ def test_the_engines_pause_mark_beside_a_said_bracket_goes(said, typed):
     """A pause after "Klammer auf" is written as a period or comma there,
     which stayed inside the bracket: "In (. Fünf)" (#68)."""
     assert normalize_text(said, lang="de") == typed
+
+
+@pytest.mark.parametrize("said, typed", [
+    # As Parakeet wrote it for the report (#98).
+    ("Das ist ein Test, Gedankenstrich. Er läuft, Klammer auf hoffentlich Klammer zu. "
+     "Neuer Absatz. Ende.",
+     f"Das ist ein Test – er läuft (hoffentlich).{LINE_BREAK}{LINE_BREAK}Ende."),
+    ("Das ist ein Test. Gedankenstrich. Er läuft.", "Das ist ein Test – er läuft."),
+    ("Das ist ein Test, Geviertstrich. Er läuft.", "Das ist ein Test — er läuft."),
+    ("Max, Bindestrich, Moritz", "Max-Moritz."),
+    # German nouns and names keep their capital.
+    ("Das war knapp, Gedankenstrich. Anna kommt.", "Das war knapp – Anna kommt."),
+    ("Drei Dinge, eckige Klammer auf, Brot, eckige Klammer zu", "Drei Dinge [Brot]."),
+    ("Warte, Punkt Punkt Punkt. Gut.", "Warte… Gut."),
+])
+def test_the_engines_pause_marks_around_a_said_dash_or_bracket_go(said, typed):
+    """A short pause at a command is written as a comma or period on either
+    side of it, which stayed beside the mark: "Test, –. Er läuft, (…)"."""
+    german = functools.partial(lowercased, nouns=True, english=False)
+    assert normalize_text(said, lang="de", uncapitalise=german) == typed
 
 
 @pytest.mark.parametrize("said, typed", [

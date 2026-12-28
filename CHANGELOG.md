@@ -99,6 +99,13 @@ before 0.15.0, so older entries use that name.
   opening mark, moves on to the next field as "Press tab?" does, and Enter
   in a Spanish question ("¿Puedes pulsar intro?") is typed, not pressed.
 
+- A short pause at a said dash, hyphen or "dot dot dot", or before an
+  opening bracket, no longer leaves the speech model's comma or period
+  beside the mark, in every command language: "Das ist ein Test,
+  Gedankenstrich. Er läuft, Klammer auf hoffentlich Klammer zu" typed "Das
+  ist ein Test, –. Er läuft, (hoffentlich)." and now types "Das ist ein
+  Test – er läuft (hoffentlich)." (#98, thanks to moklitz).
+
 - "literal press return" types the words, as "literal press tab" does: it
   typed "Press" and started a new line.
 
