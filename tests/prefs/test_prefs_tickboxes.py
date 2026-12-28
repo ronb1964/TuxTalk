@@ -2,6 +2,7 @@
 line under each one starts under its words. They stood 24 px once everything
 around them got smaller (#84), and the lines under them started at their
 own places: some left of the words, some under the box."""
+import pytest
 from gi.repository import Gdk, Gtk
 
 from gtk_keys import settle
@@ -42,27 +43,47 @@ def _styled(tickbox):
 
 
 def test_a_tickboxs_box_is_16_px():
-    window = _styled(Gtk.CheckButton())
+    tickbox = Gtk.CheckButton()
+    window = _styled(tickbox)
     try:
-        assert window.get_child().get_children()[0].get_allocated_height() == 16
+        assert tickbox.get_allocated_height() == 16
     finally:
         window.destroy()
 
 
-def test_a_themes_own_padding_doesnt_move_a_tickboxs_words():
+def _words_from_leading_edge(tickbox, window):
+    """How far from *tickbox*'s leading edge its words' letters start: from
+    the left in left-to-right text, from the right in right-to-left."""
+    words = tickbox.get_child()
+    start, _ = tickbox.translate_coordinates(window, 0, 0)
+    left = _text_x(words, window) - start
+    if tickbox.get_direction() != Gtk.TextDirection.RTL:
+        return left
+    return tickbox.get_allocated_width() - left - words.get_layout().get_pixel_extents()[1].width
+
+
+@pytest.mark.parametrize("direction", [Gtk.TextDirection.LTR, Gtk.TextDirection.RTL],
+                         ids=["left to right", "right to left"])
+def test_a_themes_own_padding_doesnt_move_a_tickboxs_words(direction):
+    """GTK mirrors the window on an Arabic, Hebrew or Persian desktop, so the
+    words start past the box on its right there."""
     theme = Gtk.CssProvider()
     theme.load_from_data(_PADDING_THEME)
     screen = Gdk.Screen.get_default()
+    was = Gtk.Widget.get_default_direction()
     Gtk.StyleContext.add_provider_for_screen(screen, theme,
                                              Gtk.STYLE_PROVIDER_PRIORITY_SETTINGS)
-    tickbox = Gtk.CheckButton(label="Words")
-    window = _styled(tickbox)
+    Gtk.Widget.set_default_direction(direction)
+    window = None
     try:
-        start, _ = tickbox.translate_coordinates(window, 0, 0)
-        assert _text_x(tickbox.get_child(), window) - start == TICKBOX_INDENT
+        tickbox = Gtk.CheckButton(label="Words")
+        window = _styled(tickbox)
+        assert _words_from_leading_edge(tickbox, window) == TICKBOX_INDENT
     finally:
-        window.destroy()
+        Gtk.Widget.set_default_direction(was)
         Gtk.StyleContext.remove_provider_for_screen(screen, theme)
+        if window is not None:
+            window.destroy()
 
 
 def _described_by(window, text):
