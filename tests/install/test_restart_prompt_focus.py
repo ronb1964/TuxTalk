@@ -33,7 +33,9 @@ def prompt():
         others = toplevels()                # some other tests leave theirs open
         update_ui.installed_restart_prompt(None, take_focus)
         _settle()
-        [box] = [window for window in toplevels() if window not in others]
+        # Of the new ones, not GTK's own hidden tooltip window.
+        [box] = [window for window in toplevels()
+                 if window not in others and isinstance(window, Gtk.Dialog)]
         asked.append(box)
         return writing, box
     yield ask
