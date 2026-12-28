@@ -174,7 +174,7 @@ def index(notebook):
         page = notebook.get_nth_page(number)
         labels = {w.get_mnemonic_widget(): w for w in _all(page)
                   if isinstance(w, Gtk.Label) and w.get_mnemonic_widget() is not None}
-        _read(page, _Place(notebook.get_menu_label_text(page), number), labels, found)
+        _read(page, _Place(notebook.get_tab_label_text(page), number), labels, found)
     return found
 
 

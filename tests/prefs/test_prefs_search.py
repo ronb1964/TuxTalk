@@ -32,7 +32,7 @@ def _search(window, text):
 
 def _tab(window):
     notebook = window.notebook
-    return notebook.get_menu_label_text(notebook.get_nth_page(notebook.get_current_page()))
+    return notebook.get_tab_label_text(notebook.get_nth_page(notebook.get_current_page()))
 
 
 def _has_keyboard(window, control):
@@ -68,7 +68,7 @@ def _shown_controls(window):
         for widget in widgets(page):
             if (isinstance(widget, _CONTROLS) and is_shown(widget)
                     and not _inside_a_control(widget)):
-                yield notebook.get_menu_label_text(page), widget
+                yield notebook.get_tab_label_text(page), widget
 
 
 def _describe(widget):

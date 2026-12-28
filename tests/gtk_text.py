@@ -111,5 +111,5 @@ def on_tab(window, name):
     """Every widget on the Preferences *window*'s tab *name* ("Labs")."""
     notebook = window.notebook
     page = next(notebook.get_nth_page(n) for n in range(notebook.get_n_pages())
-                if notebook.get_menu_label_text(notebook.get_nth_page(n)) == name)
+                if notebook.get_tab_label_text(notebook.get_nth_page(n)) == name)
     return list(widgets(page))

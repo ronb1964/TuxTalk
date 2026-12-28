@@ -360,8 +360,7 @@ class PreferencesWindow:
         self._tab_pages = {}
 
         def add(tab, key, name, page):
-            # The second label is the plain text the search reads.
-            notebook.append_page_menu(page, Gtk.Label(label=name), Gtk.Label(label=name))
+            notebook.append_page(page, Gtk.Label(label=name))
             self._tabs.append((tab, page))
             self._tab_pages[key] = page
 

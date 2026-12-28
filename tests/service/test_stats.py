@@ -367,7 +367,7 @@ def test_a_translated_preferences_opens_the_tab_asked_for(prefs_window, lang):
             assert window.select_tab(asked) is True
             page = window.notebook.get_nth_page(window.notebook.get_current_page())
             assert window._tab_pages[asked] is page
-        assert window.notebook.get_menu_label_text(page) != "Words"     # really translated
+        assert window.notebook.get_tab_label_text(page) != "Words"     # really translated
     finally:
         i18n.use("en")
 
