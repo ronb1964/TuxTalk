@@ -16,19 +16,21 @@ import pytest
 from conftest import FakeClock
 from gi.repository import Gio, GLib
 
-from tuxtalk import (atspi_helper, delivery_notices, focused_window, history,
-                     screen_message, send_countdown)
-from tuxtalk import recording_state as rs
-from tuxtalk import live_settings as live
-from tuxtalk import keyboard_output
-from tuxtalk import engine
-from tuxtalk import gtk_loop
-from tuxtalk import dictation_text
-from tuxtalk import delivery
-from tuxtalk import type_at_pause
-from tuxtalk import pipeline
-from tuxtalk.beeps import CANCEL_BEEP
-from tuxtalk import hotkeys
+from tuxtalk.desktop import atspi_helper, focused_window
+from tuxtalk.ui import screen_message
+from tuxtalk.service import delivery_notices, history, send_countdown
+from tuxtalk.service import recording_state as rs
+from tuxtalk.service import live_settings as live
+from tuxtalk.output import keyboard_output
+from tuxtalk.output import backends as output_backends
+from tuxtalk.service import engine
+from tuxtalk.service import gtk_loop
+from tuxtalk.service import dictation_text
+from tuxtalk.service import delivery
+from tuxtalk.service import type_at_pause
+from tuxtalk.service import pipeline
+from tuxtalk.audio.beeps import CANCEL_BEEP
+from tuxtalk.hotkeys import hotkeys
 
 ACTIVE = 1 << atspi_helper._STATE_ACTIVE
 FOCUSED = 1 << atspi_helper._STATE_FOCUSED
@@ -60,17 +62,17 @@ def desktop(monkeypatch):
             seen["typed"].append(text)
             return True
 
-    monkeypatch.setattr(keyboard_output, "output_backend", lambda: Keyboard())
+    monkeypatch.setattr(output_backends, "output_backend", lambda: Keyboard())
     monkeypatch.setattr(delivery, "determine_injection_method", lambda mode: ("type", "test"))
     monkeypatch.setattr(keyboard_output, "paste_text",
                         lambda text, *a, **k: seen["pasted"].append(text) or True)
     monkeypatch.setattr(history, "add_entry",
-                        lambda text, replaces=None: seen["history"].append(text))
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda title, body: seen["notes"].append(body))
-    monkeypatch.setattr("tuxtalk.beeps.beep", lambda on, *tone, **k: on and seen["beeps"].append(tone))
+                        lambda text, since=None: seen["history"].append(text) or True)
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda title, body: seen["notes"].append(body))
+    monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda on, *tone, **k: on and seen["beeps"].append(tone))
     monkeypatch.setattr(screen_message, "show_over_active_window",
                         lambda text, **k: seen["labels"].append(text))
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: None)
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: None)
     monkeypatch.setattr(live, "usage_stats", False, raising=False)
     monkeypatch.setattr(atspi_helper, "focused_is_password",
                         lambda *a, **k: (seen["answers"].pop(0) if seen["answers"]
@@ -96,6 +98,30 @@ def test_a_dictation_in_a_password_field_is_not_typed_or_kept(desktop, monkeypat
     assert desktop["beeps"] == [CANCEL_BEEP]
     assert desktop["labels"] == [delivery_notices.PASSWORD_FIELD_LABEL]
     assert "password field" in caplog.text and "swordfish" not in caplog.text
+
+
+@pytest.mark.parametrize("password", [True, False])
+@pytest.mark.parametrize("chunk_role", [None, "middle"])
+def test_with_transcripts_logged_a_password_said_stays_out_of_the_log(
+        desktop, monkeypatch, caplog, password, chunk_role):
+    """With transcripts logged (Preferences, a choice with a warning), the
+    engine's raw text, and Type at pause's line for each phrase, went in
+    before the password check: the password itself, in the log."""
+    desktop["password"] = password
+    monkeypatch.setattr(live, "log_transcripts", True)
+    said = "my secret is swordfish"
+
+    def heard(audio, language):
+        engine.logger.info(f"Raw transcription: {live.loggable(said)}")
+        return said
+    monkeypatch.setattr(engine, "transcribe", heard)
+    frames = [(np.ones(engine.SAMPLE_RATE, dtype=np.int16) * 1000).tobytes()]
+    with caplog.at_level(logging.INFO):
+        pipeline.transcribe_and_inject(frames, engine.SAMPLE_RATE, beeps_on=False,
+                                       smart_quotes=False, notify_on=False,
+                                       chunk_role=chunk_role, message=rs.state.current.message)
+    assert "Raw transcription" in caplog.text
+    assert ("swordfish" in caplog.text) is not password
 
 
 def test_a_dictation_anywhere_else_is_typed_and_kept(desktop, monkeypatch):
@@ -140,7 +166,8 @@ def test_type_at_pause_types_nothing_of_its_own_into_a_password_field(desktop, m
 def test_saying_only_press_enter_still_presses_enter_there(desktop, monkeypatch):
     """Type the password by hand, then say "press enter" to log in."""
     pressed = []
-    monkeypatch.setattr(keyboard_output, "press_key", lambda key, why, claim=None: pressed.append(why) or True)
+    monkeypatch.setattr(delivery, "press_key_now",
+                        lambda key, why, claim=None: pressed.append(why) or True)
     desktop["password"] = True
     dictate(monkeypatch, said="press enter")
     assert pressed and desktop["typed"] == [] and desktop["labels"] == []
@@ -149,7 +176,8 @@ def test_saying_only_press_enter_still_presses_enter_there(desktop, monkeypatch)
 def test_saying_only_press_tab_still_presses_tab_there(desktop, monkeypatch):
     """Move from the password box to the next one by voice."""
     pressed = []
-    monkeypatch.setattr(keyboard_output, "press_key", lambda key, why, claim=None: pressed.append(key) or True)
+    monkeypatch.setattr(delivery, "press_key_now",
+                        lambda key, why, claim=None: pressed.append(key) or True)
     desktop["password"] = True
     dictate(monkeypatch, said="Press tab.")
     assert pressed == ["TAB"] and desktop["typed"] == [] and desktop["labels"] == []
@@ -157,7 +185,8 @@ def test_saying_only_press_tab_still_presses_tab_there(desktop, monkeypatch):
 
 def test_words_before_press_tab_are_not_typed_there(desktop, monkeypatch):
     pressed = []
-    monkeypatch.setattr(keyboard_output, "press_key", lambda key, why, claim=None: pressed.append(key) or True)
+    monkeypatch.setattr(delivery, "press_key_now",
+                        lambda key, why, claim=None: pressed.append(key) or True)
     desktop["password"] = True
     dictate(monkeypatch, said="swordfish press tab")
     assert pressed == [] and desktop["typed"] == [] and desktop["history"] == []
@@ -234,8 +263,8 @@ def test_typed_line_by_line_it_stops_there_too(desktop, monkeypatch, keyboard):
     """X11 types every dictation, and its Shift+Enter went into the password
     field before the next line was asked about."""
     from evdev import ecodes
-    from tuxtalk.output_backends import VirtualKeyboardOutputBackend
-    monkeypatch.setattr(keyboard_output, "output_backend", VirtualKeyboardOutputBackend)
+    from tuxtalk.output.backends import VirtualKeyboardOutputBackend
+    monkeypatch.setattr(output_backends, "output_backend", VirtualKeyboardOutputBackend)
     _focus_moves_into_a_password_field_after_the_first_line(desktop, monkeypatch)
     assert delivery.inject_text("ab\ncd", "auto") == "password_field"
     assert keyboard.typed_keys() == [ecodes.KEY_A, ecodes.KEY_B]
@@ -246,8 +275,8 @@ def test_the_first_line_is_refused_when_the_focus_moved_while_it_was_made_ready(
         desktop, monkeypatch, keyboard):
     """Asked before the clipboard and the keys were made ready, then not
     again: the user tabbing into a password box meanwhile got the text."""
-    from tuxtalk.output_backends import VirtualKeyboardOutputBackend
-    monkeypatch.setattr(keyboard_output, "output_backend", VirtualKeyboardOutputBackend)
+    from tuxtalk.output.backends import VirtualKeyboardOutputBackend
+    monkeypatch.setattr(output_backends, "output_backend", VirtualKeyboardOutputBackend)
     desktop["answers"], desktop["password"] = [False], True
     assert delivery.inject_text("swordfish", "auto") == "password_field"
     assert keyboard.events == []
@@ -300,7 +329,7 @@ def test_a_password_field_left_before_the_key_comes_up_gets_nothing(desktop, mon
 
 
 def test_live_text_finding_a_password_field_counts_for_the_dictation(desktop, monkeypatch):
-    from tuxtalk import live_text
+    from tuxtalk.service import live_text
     message = rs.state.current.message
     desktop["password"] = True
     monkeypatch.setattr(live_text, "_stop_reading", lambda dictation: None)
@@ -312,7 +341,7 @@ def test_live_text_shows_nothing_of_a_recording_found_private(desktop, monkeypat
     """The look as the recording started found a password field, and the
     focus moved to an ordinary one before live text's first read: it
     showed the password there."""
-    from tuxtalk import live_text
+    from tuxtalk.service import live_text
     rs.state.current.message.password_seen = True
     desktop["password"] = False
     monkeypatch.setattr(live_text, "_stop_reading", lambda dictation: None)
@@ -324,9 +353,9 @@ def test_a_password_field_found_at_one_phrase_counts_for_the_next(desktop):
     into, then the focus moved on, and the next phrase was typed there."""
     message = rs.state.current.message
     desktop["password"] = True
-    assert pipeline._in_password(message)
+    assert message.in_password_field()
     desktop["password"] = False
-    assert pipeline._in_password(message)
+    assert message.in_password_field()
 
 
 def test_a_field_found_just_before_typing_counts_for_the_next_phrase(desktop, monkeypatch):
@@ -371,7 +400,7 @@ def test_the_quick_check_before_a_line_doesnt_refuse_the_next_phrase(desktop, mo
     monkeypatch.setattr(atspi_helper, "focused_is_password",
                         lambda budget, *a: budget == atspi_helper.RECHECK_BUDGET_S
                         and bool(quick) and quick.pop())
-    typing = keyboard_output.output_backend()
+    typing = output_backends.output_backend()
 
     class CheckedEachLine:
         def typeable(self, text):
@@ -380,7 +409,7 @@ def test_the_quick_check_before_a_line_doesnt_refuse_the_next_phrase(desktop, mo
         def type_text(self, text):
             keyboard_output.refuse_password_field()
             return typing.type_text(text)
-    monkeypatch.setattr(keyboard_output, "output_backend", CheckedEachLine)
+    monkeypatch.setattr(output_backends, "output_backend", CheckedEachLine)
     dictate(monkeypatch, said="first part")
     dictate(monkeypatch, said="second part")
     assert quick == [] and desktop["typed"] == ["Second part. "]
@@ -391,7 +420,7 @@ def test_only_a_typed_dictation_counts_toward_the_languages_question(desktop, mo
                                                                      answers, counted):
     """What a password field refused at the last moment was looked at for
     its language all the same, and could bring the question."""
-    from tuxtalk import language_offer
+    from tuxtalk.service import language_offer
     noticed = []
     monkeypatch.setattr(language_offer, "notice", lambda *args: noticed.append(args))
     desktop["answers"] = answers
@@ -403,13 +432,13 @@ def test_sending_automatically_doesnt_press_enter_in_a_password_field(desktop, m
                                                                      keyboard):
     """Dictate a username, tab into the password box during the wait: Enter
     there would submit the login form."""
-    from tuxtalk.output_backends import VirtualKeyboardOutputBackend
-    monkeypatch.setattr(keyboard_output, "output_backend", VirtualKeyboardOutputBackend)
+    from tuxtalk.output.backends import VirtualKeyboardOutputBackend
+    monkeypatch.setattr(output_backends, "output_backend", VirtualKeyboardOutputBackend)
     monkeypatch.setattr("time.sleep", lambda s: None)
     monkeypatch.setattr(focused_window, "look", lambda: ("firefox", ("tray", "{f1}")))
     pending = {"to": focused_window.look(), "message": rs.Message(),
                "why": "sending automatically", "timer": None, "ticks": [],
-               "press": keyboard_output.press_key}
+               "press": delivery.press_key_now}
     monkeypatch.setattr(send_countdown, "_pending", pending)
     desktop["password"] = True
     send_countdown._send(pending)
@@ -424,11 +453,11 @@ def test_sending_automatically_doesnt_press_enter_in_a_password_field(desktop, m
 def test_no_wait_doesnt_backspace_in_a_password_field(desktop, monkeypatch):
     """The AI behind "no wait" can take seconds after the first check."""
     erased = []
-    monkeypatch.setattr(keyboard_output, "output_backend",
+    monkeypatch.setattr(output_backends, "output_backend",
                         lambda: types.SimpleNamespace(backspaces=lambda n: erased.append(n)))
     monkeypatch.setattr(rs.state, "last_inserted_window", None)
     desktop["password"] = True
-    assert delivery.erase_typed("Meet at three. ") is False
+    assert delivery.erase_typed("Meet at three. ") is None
     assert erased == []
 
 
@@ -436,7 +465,7 @@ def test_fix_a_word_doesnt_touch_a_password_field(desktop, monkeypatch):
     from tuxtalk import fix_word_dialog
     keys = []
     monkeypatch.setattr(fix_word_dialog, "_REFOCUS_S", 0)
-    monkeypatch.setattr(keyboard_output, "output_backend",
+    monkeypatch.setattr(output_backends, "output_backend",
                         lambda: types.SimpleNamespace(press_keys=lambda c: keys.append(c) or True,
                                                       type_text=lambda t: keys.append(t) or True))
     desktop["password"] = True
@@ -458,7 +487,7 @@ def test_fix_a_word_doesnt_touch_a_password_field(desktop, monkeypatch):
 ])
 def test_the_desktops_own_password_prompt_gets_nothing(desktop, monkeypatch, desktop_name,
                                                        focused, waiting, refused):
-    from tuxtalk import desktop_detect
+    from tuxtalk.desktop import detect as desktop_detect
     monkeypatch.setattr(desktop_detect, "get_desktop_environment", lambda: desktop_name)
     monkeypatch.setattr(focused_window, "_polkit_prompt_waiting", lambda: waiting)
     monkeypatch.setattr(focused_window, "window_class", lambda: focused)
@@ -470,10 +499,10 @@ def test_the_log_says_a_waiting_prompt_refused_the_dictation(monkeypatch, caplog
     """A dictation refused on Cinnamon said only "the cursor is in a
     password field", which the accessibility bus and a waiting prompt both
     lead to (issue #40)."""
-    from tuxtalk import desktop_detect
+    from tuxtalk.desktop import detect as desktop_detect
     monkeypatch.setattr(desktop_detect, "get_desktop_environment", lambda: "cinnamon")
     monkeypatch.setattr(focused_window, "_polkit_prompt_waiting", lambda: True)
-    with caplog.at_level(logging.INFO, logger="tuxtalk.focused_window"):
+    with caplog.at_level(logging.INFO, logger="tuxtalk.desktop.focused_window"):
         assert focused_window._password_prompt_has_focus() is True
     assert "password prompt is waiting" in caplog.text
 
@@ -860,7 +889,7 @@ def test_a_look_that_never_answers_doesnt_hold_up_quitting():
     import subprocess
     import sys
     code = ("import threading, time\n"
-            "from tuxtalk import atspi_helper\n"
+            "import tuxtalk.desktop.atspi_helper as atspi_helper\n"
             "never = threading.Event()\n"
             "assert atspi_helper._in_time(never.wait, time.monotonic() + 0.05) is None\n"
             "print('unknown', flush=True)\n")
@@ -1021,7 +1050,7 @@ def test_an_app_not_known_to_be_the_focused_process_cant_clear_a_password_field(
 def test_the_log_says_which_apps_password_field_refused_the_dictation(bus, caplog, focused,
                                                                      said):
     bus.app("Chromium", PASSWORD, pid=3643)
-    with caplog.at_level(logging.INFO, logger="tuxtalk.atspi_helper"):
+    with caplog.at_level(logging.INFO, logger="tuxtalk.desktop.atspi_helper"):
         assert atspi_helper.focused_is_password(focused_app=lambda: focused) is True
     assert f"a password field has the focus in Chromium {said}" in caplog.text
 
@@ -1033,7 +1062,7 @@ def test_the_log_says_which_apps_password_field_refused_the_dictation(bus, caplo
 ])
 def test_the_focused_app_is_told_with_its_process_where_the_compositor_says(
         monkeypatch, look, expected):
-    from tuxtalk import compositor_focus
+    from tuxtalk.desktop import compositor_focus
     monkeypatch.setattr(focused_window, "look", lambda: look)
     monkeypatch.setattr(compositor_focus, "window_pid",
                         lambda window: 4003 if window == 0x5600006 else pytest.fail(window))
@@ -1213,7 +1242,7 @@ def test_every_active_window_is_asked(bus, caplog):
     the app the focus is really in."""
     bus.app("cinnamon", TEXT)
     bus.app("gedit", PASSWORD)
-    with caplog.at_level(logging.INFO, logger="tuxtalk.atspi_helper"):
+    with caplog.at_level(logging.INFO, logger="tuxtalk.desktop.atspi_helper"):
         assert atspi_helper.focused_is_password() is True
     assert "several apps" in caplog.text
 
@@ -1232,7 +1261,7 @@ def test_the_shells_own_prompt_is_logged_without_asking_for_the_focused_app(bus,
     looks = []
     bus.app("gedit", TEXT)
     bus.app("gnome-shell", PASSWORD)
-    with caplog.at_level(logging.INFO, logger="tuxtalk.atspi_helper"):
+    with caplog.at_level(logging.INFO, logger="tuxtalk.desktop.atspi_helper"):
         assert atspi_helper.focused_is_password(focused_app=lambda: looks.append(1)) is True
     assert "gnome-shell's own password prompt has the focus" in caplog.text
     assert looks == []
@@ -1242,7 +1271,7 @@ def test_gnome_shell_beside_an_app_is_not_several_apps(bus, caplog):
     """Its stage always says it's active, which says nothing about the focus."""
     bus.app("gnome-shell", TEXT)
     bus.app("gedit", TEXT)
-    with caplog.at_level(logging.INFO, logger="tuxtalk.atspi_helper"):
+    with caplog.at_level(logging.INFO, logger="tuxtalk.desktop.atspi_helper"):
         assert atspi_helper.focused_is_password() is False
     assert "several apps" not in caplog.text
 
@@ -1285,7 +1314,7 @@ def test_the_first_question_waits_for_a_quick_connection(no_connection_yet, monk
 def test_live_texts_quick_recheck_doesnt_make_the_recording_private(desktop, monkeypatch):
     """Its 50 ms budget can take a background browser's login field for the
     focused one: counted, the whole dictation was dropped."""
-    from tuxtalk import live_text
+    from tuxtalk.service import live_text
     monkeypatch.setattr(atspi_helper, "focused_is_password",
                         lambda budget, *a: budget == atspi_helper.RECHECK_BUDGET_S)
     monkeypatch.setattr(live_text, "_stop_reading", lambda dictation: None)
@@ -1300,7 +1329,7 @@ def test_a_password_field_live_texts_quick_recheck_finds_is_looked_at_fully(desk
     """Moved into a password field mid-recording and out again before
     letting go: the quick recheck hid the words but nothing noted the field,
     and the recording was typed and kept."""
-    from tuxtalk import live_text
+    from tuxtalk.service import live_text
     message = rs.state.current.message
     desktop["password"] = True
     monkeypatch.setattr(live_text, "_stop_reading", lambda dictation: None)

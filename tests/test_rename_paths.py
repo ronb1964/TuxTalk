@@ -1,5 +1,6 @@
 """Folder names, log name and app ID after the rename (TuxTalk, 0.15.0)."""
-from tuxtalk import config, desktop_identity, logger
+from tuxtalk import config, config_folders, logger
+from tuxtalk.desktop import identity as desktop_identity
 
 
 def test_new_folder_names():
@@ -12,12 +13,11 @@ def test_one_app_id_everywhere():
     assert desktop_identity.APP_ID == config.APP_ID
 
 
-def test_log_lives_in_the_new_folder(monkeypatch):
+def test_log_lives_in_the_new_settings_folder_the_dev_versions_its_own(monkeypatch):
     monkeypatch.delenv("TUXTALK_LOG_DIR", raising=False)
-    monkeypatch.delenv("DEV_MODE", raising=False)
-    assert str(logger._log_dir()).endswith("/.config/tuxtalk")
-    monkeypatch.setenv("DEV_MODE", "1")
-    assert str(logger._log_dir()).endswith("/.config/tuxtalk-dev")
+    for folder in ("tuxtalk", "tuxtalk-dev"):
+        monkeypatch.setattr(config_folders, "CONFIG_DIR", folder)
+        assert str(logger.log_folder()).endswith("/.config/" + folder)
     assert logger.LOG_FILE_NAME == "tuxtalk.log"
 
 
@@ -30,7 +30,7 @@ def test_clearing_the_log_empties_it_and_drops_the_backup(tmp_path):
 
 
 def test_help_points_at_the_new_log_and_settings_folder(monkeypatch):
-    from tuxtalk import help_text
+    from tuxtalk.help import text as help_text
     monkeypatch.delenv("FLATPAK_ID", raising=False)
     facts = help_text.install_facts()
     assert facts["cfg_dir"] == "~/.config/tuxtalk/"
@@ -41,10 +41,9 @@ def test_tray_logs_what_the_migration_did(tray_main, monkeypatch):
     # The migration runs at package import, before any logger exists; the
     # tray writes its lines once its logger is up, so a support log shows it.
     import types
-    import tuxtalk
-    from tuxtalk import tray
+    from tuxtalk.tray import tray
     logged = []
-    monkeypatch.setattr(tuxtalk, "MIGRATION_LOG", [".config/talktype -> .config/tuxtalk"])
+    monkeypatch.setattr(tray, "MIGRATION_LOG", [".config/talktype -> .config/tuxtalk"])
     monkeypatch.setattr(tray, "logger", types.SimpleNamespace(
         info=logged.append, warning=logged.append, debug=logged.append, error=logged.append))
     tray_main()
@@ -53,10 +52,9 @@ def test_tray_logs_what_the_migration_did(tray_main, monkeypatch):
 
 def test_tray_logs_a_failed_migration_as_a_warning(tray_main, monkeypatch):
     import types
-    import tuxtalk
-    from tuxtalk import tray
+    from tuxtalk.tray import tray
     warned = []
-    monkeypatch.setattr(tuxtalk, "MIGRATION_LOG", ["could not move .config/talktype: [Errno 13] no"])
+    monkeypatch.setattr(tray, "MIGRATION_LOG", ["could not move .config/talktype: [Errno 13] no"])
     monkeypatch.setattr(tray, "logger", types.SimpleNamespace(
         info=lambda m: None, warning=warned.append, debug=lambda m: None, error=lambda m: None))
     tray_main()

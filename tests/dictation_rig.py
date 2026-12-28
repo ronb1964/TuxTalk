@@ -9,9 +9,10 @@ import numpy as np
 import pytest
 from evdev import ecodes
 
-from tuxtalk import engine, hotkeys, recording
-from tuxtalk import live_settings as live
-from tuxtalk import recording_state as rs
+from tuxtalk.service import engine, recording
+from tuxtalk.hotkeys import hotkeys
+from tuxtalk.service import live_settings as live
+from tuxtalk.service import recording_state as rs
 
 
 class QueuedWorker:
@@ -51,7 +52,7 @@ def esc():
 def let_go(monkeypatch):
     """let_go(): a dictation's key comes up, and its audio goes to the
     dictation worker. Returns its recording."""
-    from tuxtalk import pipeline, tray_link
+    from tuxtalk.service import pipeline, tray_link
     monkeypatch.setattr(rs.state, "is_recording", False)
     monkeypatch.setattr(recording, "indicator", None)
     monkeypatch.setattr(recording, "stop_stream_safely", lambda rec: None)

@@ -7,16 +7,17 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field, fields
 
-from .dictation_keys import same_last_key, problem as dictation_key_problem
-from .i18n import tr
-from .language_codes import swiss_german_locale
-from .logger import setup_logger
-from .wake_words import DEFAULT_PHRASE, NORMAL, PHRASES, SENSITIVITIES
+from tuxtalk.engines.parakeet_name import PARAKEET_MODEL
+from tuxtalk.hotkeys.dictation_keys import same_last_key, problem as dictation_key_problem
+from tuxtalk.i18n import tr
+from tuxtalk.language_codes import swiss_german_locale
+from tuxtalk.logger import setup_logger
+from tuxtalk.wake.words import DEFAULT_PHRASE, NORMAL, PHRASES, SENSITIVITIES
 
 logger = setup_logger(__name__)
 
 # key_delay's default: the wait after each key event the virtual keyboard
-# sends (virtual_keyboard.py). Measured in the test VMs: at 1 ms GTK 3 and 4,
+# sends (output/virtual_keyboard.py). Measured in the test VMs: at 1 ms GTK 3 and 4,
 # Qt, Xwayland, gnome-terminal, Konsole, Firefox and Brave (Chromium, the
 # engine of Electron apps) all got every character of a 200-character text
 # right, also with every processor busy; with no wait the kernel's buffer
@@ -49,9 +50,9 @@ class ConfigError(Exception):
 
 # The models TuxTalk downloads and offers, smallest first: every screen with a
 # model picker builds from this, so their lists can't drift apart. Parakeet
-# comes last: it is a different engine (parakeet_engine.py), not part of
+# comes last: it is a different engine (engines/parakeet_engine.py), not part of
 # Whisper's size ladder.
-VALID_MODELS = ("tiny", "base", "small", "medium", "large-v3", "parakeet-v3")
+VALID_MODELS = ("tiny", "base", "small", "medium", "large-v3", PARAKEET_MODEL)
 # Whisper names TuxTalk neither offers nor downloads, which an older config
 # may hold, as the offered model nearest to each: model_helper can find and
 # fetch only VALID_MODELS.
@@ -59,7 +60,7 @@ OLD_MODEL_NAMES = {"tiny.en": "tiny", "base.en": "base", "small.en": "small",
                    "medium.en": "medium", "large": "large-v3", "large-v1": "large-v3",
                    "large-v2": "large-v3"}
 
-# vulkan: any GPU through whisper.cpp (whisper_vulkan.py)
+# vulkan: any GPU through whisper.cpp (engines/whisper_vulkan.py)
 VALID_DEVICES = {"cpu", "cuda", "vulkan"}
 VALID_MODES = {"hold", "toggle"}
 
@@ -71,10 +72,12 @@ VALID_AI_MODELS = {"auto", "large", "small"}
 # The languages voice commands can be said in, as the setting saves them and
 # Preferences shows them. English is understood in every one of them.
 COMMAND_LANGUAGES = {"en": "English", "de": "Deutsch", "es": tr("Español (first try)"),
-                     "fr": tr("Français (first try)")}
-# The ones first run picks for a setup in that language. Spanish's words were
-# written without a Spanish speaker yet (Discussion #60), and French's not yet
-# checked by one (Discussion #75): someone has to pick them.
+                     "fr": tr("Français (first try)"), "it": tr("Italiano (first try)"),
+                     "pt": tr("Português (first try)"), "bg": tr("Български (first try)"),
+                     "ru": tr("Русский (first try)")}
+# The ones first run picks for a setup in that language. The first tries'
+# words weren't checked by a speaker of each yet (Spanish's Discussion #60,
+# French's #75): someone has to pick them.
 CHECKED_COMMAND_LANGUAGES = ("en", "de")
 
 VALID_INDICATOR_POSITIONS = {
@@ -102,13 +105,13 @@ class Settings:
     """Every setting, with its default. The fields are what config.toml
     holds; a field added here is a new setting that older files don't have
     yet, so they get the default."""
-    model: str = "parakeet-v3"  # parakeet-v3 or tiny/base/small/medium/large-v3 …
-                                # Parakeet is the default: more accurate than large-v3 on
-                                # English (Open ASR Leaderboard) and fast on a processor.
+    model: str = PARAKEET_MODEL  # parakeet-v3 or tiny/base/small/medium/large-v3 …
+                                 # Parakeet is the default: more accurate than large-v3 on
+                                 # English (Open ASR Leaderboard) and fast on a processor.
     # "cpu", "cuda" (NVIDIA via CUDA) or "vulkan" (any GPU via whisper.cpp)
     device: str = "cpu"
     # On a computer with more than one card, the one to use, by name
-    # (graphics_cards.py); empty lets each engine choose
+    # (engines/graphics_cards.py); empty lets each engine choose
     graphics_card: str = ""
     hotkey: str = ""            # hold-to-talk hotkey (empty until user picks during onboarding)
     beeps: bool = True          # beeps on/off
@@ -119,13 +122,13 @@ class Settings:
     numbers_as_digits: bool = False
     # ...but a lone one to nine stays a word ("three cats", "25 chickens")
     numbers_small_as_words: bool = False
-    # TuxTalk Labs: "select the last sentence", "go to the end" (voice_navigation.py)
+    # TuxTalk Labs: "select the last sentence", "go to the end" (commands/voice_navigation.py)
     voice_navigation: bool = False
     # TuxTalk Labs: apps, windows, keys and the mouse by voice ("open Firefox",
     # "close window", "new tab", "mouse grid"); the name is from when it only opened apps
     open_apps: bool = False
     # TuxTalk Labs: what's been said so far, in a box by the indicator
-    # while dictating (live_text.py)
+    # while dictating (service/live_text.py)
     live_text: bool = False
     # No closing period in terminals and code editors, no starting capital in terminals
     adapt_to_app: bool = True
@@ -179,41 +182,46 @@ class Settings:
     preferences_hotkey: str = "Ctrl+Alt+O"
     auto_check_updates: bool = True      # automatically check for updates on startup (once per day)
     last_update_check: str = ""          # ISO timestamp of last update check
+    # install what the check finds by itself, where that's possible (install/auto_update.py)
+    auto_install_updates: bool = False
+    auto_update_tried: str = ""          # the version last tried by itself
+    auto_update_told: str = ""           # the version tried that the user has heard about
     # "auto" (detect language) or "manual" (use `language`); UI state for prefs
     language_mode: str = "auto"
-    # auto-detect only picks from these, "en,es" (language_limit.py); "" = any
+    # auto-detect only picks from these, "en,es" (engines/language_limit.py); "" = any
     auto_languages: str = ""
     # start TuxTalk automatically at login (prefs manages the autostart file)
     launch_at_login: bool = False
     # write full transcribed text to the log (off = redacted); opt-in for troubleshooting only
     log_transcripts: bool = False
-    # drop "um"/"uh" and accidental repeated words (cleanup.py; rules, no download)
+    # drop "um"/"uh" and accidental repeated words (text/cleanup.py; rules, no download)
     remove_fillers: bool = False
-    # fix "3, no wait, 4" with a local AI model (ai_download.py downloads it)
+    # fix "3, no wait, 4" with a local AI model (ai/download.py downloads it)
     ai_corrections: bool = False
     # Shift + dictation key rewrites the selected text with the same AI model
     voice_editing: bool = False
-    # the AI's model: "auto" (by this computer's memory), "large" or "small" (ai_download.py)
+    # the AI's model: "auto" (by this computer's memory), "large" or "small" (ai/download.py)
     ai_model: str = "auto"
-    # offer to remember a word corrected by hand in the last dictation (correction_watch.py)
+    # offer to remember a word corrected by hand in the last dictation (service/correction_watch.py)
     offer_to_remember: bool = True
-    # toggle recordings stop by themselves when you stop talking (silence.py)
+    # toggle recordings stop by themselves when you stop talking (audio/silence.py)
     auto_stop_silence: bool = False
     auto_stop_seconds: float = 2.0       # seconds of silence before an auto-stop (0.5-10)
-    # Type at pause: type each phrase at the pause after it, while still recording (chunking.py)
+    # Type at pause: type each phrase at the pause after it, while still recording
+    # (audio/chunking.py)
     chunked_dictation: bool = False
     # seconds of silence that end a chunk (0.3-3.0; kept below auto_stop_seconds)
     chunk_pause_seconds: float = 0.8
     # decide the mark at a pause by hearing both chunks together
     chunk_context_marks: bool = True
-    # count words/dictations/speaking time per day (stats.py; numbers only, never text)
+    # count words/dictations/speaking time per day (service/stats.py; numbers only, never text)
     usage_stats: bool = True
     # put back what the user had copied after pasting a dictation (clipboard.ClipboardKeeper,
     # issue #7)
     restore_clipboard: bool = False
     # the user's typing speed, for "time saved" on the Stats tab (10-200)
     typing_wpm: int = 40
-    # language picked at first run (recommend.py); "" = system locale
+    # language picked at first run (engines/recommend.py); "" = system locale
     dictation_language: str = ""
     # the language voice commands are said in (COMMAND_LANGUAGES), apart from
     # the dictation language: some give commands in their own language while
@@ -221,21 +229,21 @@ class Settings:
     command_language: str = "en"
     # the one-time "better setup" notice was shown (or not needed)
     recommend_notice_shown: bool = False
-    # the one-time Parakeet Ultra offer was answered (tray.py)
+    # the one-time Parakeet Ultra offer was answered (tray/tray.py)
     parakeet_update_offered: bool = False
-    # the one-time question about a second language heard was answered (language_offer.py)
+    # the one-time question about a second language heard was answered (service/language_offer.py)
     two_languages_asked: bool = False
     # the speed check found the processor faster than the graphics chip
     vulkan_slower: bool = False
-    # pause playing music/videos while dictating, resume after (media_pause.py)
+    # pause playing music/videos while dictating, resume after (sound/media_pause.py)
     pause_media: bool = True
-    # turn other apps' sound down while dictating, back after (audio_duck.py)
+    # turn other apps' sound down while dictating, back after (sound/audio_duck.py)
     duck_audio: bool = False
-    # TuxTalk Labs: a spoken phrase starts a hands-free dictation (wake_listener.py)
+    # TuxTalk Labs: a spoken phrase starts a hands-free dictation (wake/listener.py)
     wake_words: bool = False
     wake_phrase: str = DEFAULT_PHRASE         # a key of wake_words.PHRASES
     wake_sensitivity: str = NORMAL            # "normal" or "strict" (wake_words.Judge)
-    # don't listen while another app plays sound (wake_pauses.py)
+    # don't listen while another app plays sound (wake/pauses.py)
     wake_pause_for_sound: bool = True
     # pauses listening or resumes it ("" = off); held back from apps only
     # while wake words are on (hotkey_claims.wake_mute_hotkey)
@@ -596,6 +604,9 @@ LIVE_APPLIED_KEYS = {
     "typing_wpm",          # only the Stats tab uses it
     "auto_check_updates",
     "last_update_check",
+    "auto_install_updates",
+    "auto_update_tried",
+    "auto_update_told",
     # Read into a module global on each reload, used on each dictation.
     "auto_languages",
     # Read into a module global by the service so toggling transcript logging in
@@ -642,7 +653,7 @@ LIVE_APPLIED_KEYS = {
     "wake_mute_hotkey",
     # Read into a module global on each reload, used by each command's words.
     "command_language",
-    # Read by the tray and first run (recommend.py), never by the service.
+    # Read by the tray and first run (engines/recommend.py), never by the service.
     "recommend_notice_shown",
     "parakeet_update_offered",
     "vulkan_slower",

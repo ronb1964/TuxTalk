@@ -8,7 +8,8 @@ import pytest
 from conftest import FakeClock
 from gi.repository import Gio, GLib
 
-from tuxtalk import atspi_helper
+from tuxtalk.desktop import atspi_helper
+from tuxtalk.sound import microphones
 
 ACTIVE, EDITABLE, FOCUSED, SHOWING = 1 << 1, 1 << 7, 1 << 12, 1 << 25
 # AT-SPI roles (atspi-constants.h)
@@ -160,6 +161,7 @@ def bus(monkeypatch):
     monkeypatch.setattr(atspi_helper, "time", clock)
     fake = TextBus(clock)
     monkeypatch.setattr(atspi_helper, "_a11y_bus", lambda deadline: fake)
+    monkeypatch.setattr(atspi_helper, "_toolkits", {})    # no app's learned yet
     # Its processes are made up: none is a real one's, a Flatpak proxy's.
     monkeypatch.setattr(atspi_helper, "_command_of", lambda pid: None)
     return fake
@@ -227,15 +229,17 @@ def test_an_apps_error_quoting_the_text_stays_out_of_the_log(bus, caplog, monkey
 
 def test_a_dictation_reads_enough_to_tell_its_language_and_waits_longer(monkeypatch):
     """A word or two said into a sentence takes the sentence's language
-    (text_language); on a slow computer Firefox's answer took over 0.1 s now
+    (cursor_language); on a slow computer Firefox's answer took over 0.1 s now
     and then, and the word came out with a capital."""
-    from tuxtalk import focused_window, modifier_hotkeys, text_language
+    from tuxtalk.output import keyboard_output
+    from tuxtalk.hotkeys import modifier_hotkeys
+    from tuxtalk.text import cursor_language
     asked = []
     monkeypatch.setattr(modifier_hotkeys, "wait_until_let_go", lambda cancelled: None)
     monkeypatch.setattr(atspi_helper, "text_around_cursor",
                         lambda chars, budget=None, focused_app=None: asked.append((chars, budget)))
-    focused_window.text_around_cursor(for_dictation=True)
-    assert asked == [(text_language.CHARS, atspi_helper.FIT_BUDGET_S)]
+    keyboard_output.text_around_cursor(for_dictation=True)
+    assert asked == [(cursor_language.CHARS, atspi_helper.FIT_BUDGET_S)]
     assert atspi_helper.FIT_BUDGET_S >= 0.3
 
 
@@ -526,19 +530,20 @@ def test_a_recording_start_wakes_the_app_with_the_focus(monkeypatch):
     """Chrome and Electron apps build their text boxes for the accessibility
     bus only once asked: asked when the recording starts, they're there by
     the time the words are typed."""
-    from tuxtalk import engine, focused_window, recording
-    from tuxtalk import recording_state as rs
+    from tuxtalk.service import engine, recording
+    from tuxtalk.desktop import focused_window
+    from tuxtalk.service import recording_state as rs
     woken = []
     monkeypatch.setattr(focused_window, "wake_text_reading", lambda: woken.append(True))
     monkeypatch.setattr(rs.state, "is_recording", False)
     monkeypatch.setattr(engine, "model", object())
-    monkeypatch.setattr(recording, "follow_system_default", lambda idx: idx)
+    monkeypatch.setattr(microphones, "follow_system_default", lambda idx: idx)
     monkeypatch.setattr(recording, "open_input_stream", lambda rec, idx: None)
     monkeypatch.setattr(recording, "pause_media_players", lambda: None)
     monkeypatch.setattr(recording, "indicator", None)
-    monkeypatch.setattr("tuxtalk.type_at_pause.arm_chunker", lambda *a, **k: None)
-    monkeypatch.setattr("tuxtalk.tray_link.notify_recording_state", lambda *a, **k: None)
-    monkeypatch.setattr("tuxtalk.beeps.beep", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.service.type_at_pause.arm_chunker", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.service.tray_link.notify_recording_state", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a, **k: None)
     assert recording.start_recording(False, False, 0) is not None
     assert woken == [True]
 
@@ -558,5 +563,6 @@ def test_only_a_chromium_window_is_searched_for_every_focused_widget(bus):
     assert around() == ("the big", " dog")
     bus.apps.clear()
     bus.app("Google Chrome", "the big dog", caret=7, toolkit="Chromium")
+    atspi_helper._toolkits[":Google Chrome"] = "Chromium"   # as the recording's wake learns it
     assert around(focus=("google-chrome", None)) == ("the big", " dog")
     assert asked == [(":gedit", 1), (":Google Chrome", 0)]

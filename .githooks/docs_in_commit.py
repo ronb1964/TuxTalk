@@ -7,7 +7,7 @@ of each change.
 A commit that touches src/tuxtalk or the GNOME extension needs a line in
 its message:
 
-    Docs: CHANGELOG.md, help_text.py, README.md
+    Docs: CHANGELOG.md, help/text.py, README.md
 
 naming the user-facing files it updated, each of them in the commit and
 CHANGELOG.md always among them; or, for a change no user can notice (a
@@ -16,20 +16,25 @@ refactor, a test, a comment):
     Docs: none, <why: at least three words>
 
 Merges are let through: what they bring in was checked when it was made.
-Run by .githooks/commit-msg with the message file's path.
+Run by .githooks/commit-msg with the message file's path. It runs
+commit_size.py's check too, for a commit past 20 files or marked
+Moves-only: every copy of the hook runs this file, a worktree the main
+checkout's.
 """
 import fnmatch
-import os
 import re
 import subprocess
 import sys
 
+import commit_size
+
 # Paths that are the app itself: a change here can change what users see.
 CODE = ("src/tuxtalk/*", "gnome-extension/*")
 # What users read, wherever it lives. Changing only these needs no Docs line.
+# Help's pages and examples, not its code, which is in help/ too.
 DOCS = ("CHANGELOG.md", "README.md", "docs/*.html", "io.github.ronb1964.TuxTalk.appdata.xml",
-        "src/tuxtalk/help/*", "src/tuxtalk/help_text.py", "src/tuxtalk/help_pages.py",
-        "src/tuxtalk/commands_reference.py")
+        "src/tuxtalk/help/pages/*", "src/tuxtalk/help/text.py",
+        "src/tuxtalk/help/help_pages.py", "src/tuxtalk/commands/reference.py")
 _DOCS_LINE = re.compile(r"^docs:[ \t]*(.*)$", re.IGNORECASE | re.MULTILINE)
 _NONE = re.compile(r"none\b[\s,:;-]*(.*)", re.IGNORECASE)
 
@@ -82,24 +87,22 @@ def _named_problem(named: list, staged: list) -> str:
     return ""
 
 
-def _git(*args):
-    return subprocess.run(["git", *args], capture_output=True, text=True,
-                          check=True).stdout
-
-
 def main(message_path):
     if subprocess.run(["git", "rev-parse", "-q", "--verify", "MERGE_HEAD"],
                       capture_output=True).returncode == 0:
         return 0
-    # An --amend's commit is everything since the one before it, not only
-    # what was staged for the amend.
-    amending = os.environ.get("GIT_REFLOG_ACTION", "").startswith("commit (amend)")
-    staged = _git("diff", "--cached", "--name-only", *(["HEAD~1"] if amending else [])).split()
+    base = commit_size.parent()
+    staged = commit_size.git("diff", "--cached", "--name-only", base).split()
     with open(message_path, encoding="utf-8") as f:
-        why_not = problem(f.read(), staged)
-    if why_not:
-        print("Commit refused (.githooks/docs_in_commit.py):\n" + why_not, file=sys.stderr)
-        return 1
+        message = f.read()
+    refused, warning = commit_size.check(message, base)
+    for checker, why_not in (("docs_in_commit", problem(message, staged)),
+                             ("commit_size", refused)):
+        if why_not:
+            print(f"Commit refused (.githooks/{checker}.py):\n" + why_not, file=sys.stderr)
+            return 1
+    if warning:
+        print("Warning (.githooks/commit_size.py):\n" + warning, file=sys.stderr)
     return 0
 
 

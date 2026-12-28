@@ -1,11 +1,11 @@
 """Open apps by voice on GNOME: "open Firefox" with Firefox already open asks
-the extension to bring its window forward (app_focus.py). The extension runs
+the extension to bring its window forward (apps/app_focus.py). The extension runs
 under Node with stand-ins for GNOME Shell (gnome_extension_js); its answer
 says whether there was a window, and with none TuxTalk starts the app."""
 import re
 
 from gnome_extension_js import run
-from tuxtalk import app_focus
+from tuxtalk.apps import app_focus
 
 ENABLED = """
 const {extension} = await t.enable();

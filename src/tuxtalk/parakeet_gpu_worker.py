@@ -1,7 +1,7 @@
 """
 The helper process that runs Parakeet on the graphics chip.
 
-Started by parakeet_gpu.py as
+Started by engines/parakeet_gpu.py as
 
     python -m tuxtalk.parakeet_gpu_worker <engine dir> <model> <device> <threads>
 
@@ -17,11 +17,11 @@ Protocol, over stdin and stdout:
                      float32 samples (16 kHz mono)
   helper -> service: one line of JSON, {"text": ...} or {"error": ...}
   service -> helper: WORDS_REQUEST as the count, a 4-byte length and a JSON
-                     list of Your Words (parakeet_bias.py)
+                     list of Your Words (engines/parakeet_bias.py)
   helper -> service: {"words": number of spellings}, or {"words": null} when
                      the engine predates TuxTalk's word-boost patch
   service -> helper: HOLD_REQUEST as the count, a 4-byte length and a JSON
-                     list of alphabets to hold back (parakeet_alphabets.py)
+                     list of alphabets to hold back (engines/parakeet_alphabets.py)
   helper -> service: {"held": number of pieces held}, or {"held": null} when
                      the engine predates parakeet_set_held_pieces
 Once the model is loaded and warmed up the helper sends {"ready": true}, or
@@ -32,6 +32,9 @@ import json
 import os
 import struct
 import sys
+
+from tuxtalk.engines import parakeet_alphabets
+from tuxtalk.engines.parakeet_bias import WordBooster, engine_settings, engine_tables
 
 SAMPLE_RATE = 16000
 WORDS_REQUEST = 0xFFFFFFFF        # in the count's place: a word list follows
@@ -132,19 +135,26 @@ class _FullParams(C.Structure):
                [(f"callback_{i}", C.c_void_p) for i in range(12)]   # 6 callbacks + user data
 
 
-def transcribe_held(run, hold, held, raw):
-    """*run*(*raw*)'s text with the pieces *held* held back (set by *hold*).
-    Holding back can leave nothing for speech in another alphabet (Russian
-    from someone set up for English): then it is run again without, as
-    parakeet_engine.ParakeetModel does, and *held* put back afterwards."""
+def transcribe_held(run, hold, held, alphabets, raw):
+    """*run*(*raw*)'s text with the pieces *held* of *alphabets* held back
+    (set by *hold*). Speech in another alphabet (Russian from someone set up
+    for English) comes out held as a few stray letters or nothing, so then
+    it is run again without (parakeet_alphabets.held_or_own), and *held*
+    put back afterwards. Unlike parakeet_engine.ParakeetModel, which runs it
+    again only once a held piece was the decoder's pick, the engine can't
+    tell, so any text with few letters is: a short recording's second run."""
     text = run(raw)
-    if text or not held:
+    if not held:
         return text
-    hold([])
-    try:
-        return run(raw)
-    finally:
-        hold(held)
+
+    def unheld():
+        hold([])
+        try:
+            return run(raw)
+        finally:
+            hold(held)
+    seconds = len(raw) / 4 / SAMPLE_RATE
+    return parakeet_alphabets.held_or_own(alphabets, text, seconds, unheld)[0]
 
 
 class Engine:
@@ -169,7 +179,6 @@ def _vocabulary(lib, ctx):
 
 def _word_booster(lib, ctx, words):
     """parakeet_bias's spellings of *words* in this engine's vocabulary."""
-    from .parakeet_bias import WordBooster
     vocab = _vocabulary(lib, ctx)
     return WordBooster(vocab, words, len(vocab))
 
@@ -204,6 +213,7 @@ def load_engine(engine_dir, model, device, threads):
     params.n_threads = threads
 
     held = []           # the pieces held back now (set_hold)
+    held_alphabets = set()  # and the alphabets they write
 
     def run(raw):
         count = len(raw) // 4
@@ -228,16 +238,18 @@ def load_engine(engine_dir, model, device, threads):
         return True
 
     def transcribe(raw):
-        return transcribe_held(run, hold, held, raw)
+        return transcribe_held(run, hold, held, held_alphabets, raw)
 
     def set_hold(alphabets):
         """Hold back the pieces of *alphabets*; how many, or None for an
         engine built without parakeet_set_held_pieces."""
-        from .parakeet_alphabets import blocked_pieces
-        pieces = [int(p) for p in blocked_pieces(_vocabulary(lib, ctx), set(alphabets))]
+        pieces = [int(p) for p in parakeet_alphabets.blocked_pieces(_vocabulary(lib, ctx),
+                                                                    set(alphabets))]
         if not hold(pieces):
             return None
         held[:] = pieces
+        held_alphabets.clear()
+        held_alphabets.update(alphabets)
         return len(pieces)
 
     def set_words(words):
@@ -248,7 +260,6 @@ def load_engine(engine_dir, model, device, threads):
             setter = lib.parakeet_set_word_boost
         except AttributeError:
             return None             # an engine without TuxTalk's patch
-        from .parakeet_bias import engine_settings, engine_tables
         booster = _word_booster(lib, ctx, words)
         targets, positions, pids, nexts = engine_tables(booster)
         settings = engine_settings(booster)

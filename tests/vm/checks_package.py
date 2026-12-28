@@ -26,7 +26,7 @@ SRC = Path(__file__).resolve().parents[2] / "src"
 # its log lines would land in the real log.
 PLAN = """
 import json, sys
-from tuxtalk import update_install as u
+import tuxtalk.install.update_install as u
 kind, have = sys.argv[1], set(sys.argv[2:])
 argv = u.package_install_argv(kind, which=lambda c: c if c in have else None)
 print(json.dumps({"argv": argv, "key": u._key_to_import(argv or []),
@@ -56,7 +56,7 @@ def project_folders():
 
 def package_for(run, kind):
     """The .deb or .rpm of the AppImage's version: beside it, or in the
-    project folder where build-deb.sh and build-rpm.sh write them."""
+    project folder where scripts/build-deb.sh and scripts/build-rpm.sh write them."""
     found = re.search(r"TuxTalk-v([\d.]+)-", run.appimage.name)
     if not found:
         return None

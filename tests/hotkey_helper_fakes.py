@@ -1,5 +1,5 @@
-"""What the hotkey helper's tests share (test_hotkey_helper.py,
-test_hotkey_helper_devices.py and test_hotkey_helper_client.py): a keyboard
+"""What the hotkey helper's tests share (hotkeys/test_hotkey_helper.py,
+hotkeys/test_hotkey_helper_devices.py and hotkeys/test_hotkey_helper_client.py): a keyboard
 that is a pipe its events are written into, so no real device or privilege
 is needed, and a helper to connect to."""
 import os
@@ -8,7 +8,7 @@ import time
 
 import pytest
 
-from tuxtalk import hotkey_helper as hh
+from tuxtalk.hotkeys import hotkey_helper as hh
 
 
 class FakeKeyboard(hh.Keyboard):

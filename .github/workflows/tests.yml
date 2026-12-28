@@ -36,14 +36,15 @@ jobs:
           # No token left in .git/config for the steps that run poetry and pytest.
           persist-credentials: false
 
-      - name: System packages (GTK, D-Bus, a virtual screen)
+      # gettext runs packaging/update-translations.sh in test_translations.py.
+      - name: System packages (GTK, D-Bus, a virtual screen, gettext)
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq --no-install-recommends \
             python3-venv python3-dev python3-gi python3-gi-cairo python3-dbus \
             gir1.2-gtk-3.0 gir1.2-ayatanaappindicator3-0.1 gir1.2-notify-0.7 libportaudio2 \
             libxkbregistry0 xkb-data \
-            xvfb xauth dbus dbus-x11 libxtst6
+            xvfb xauth dbus dbus-x11 libxtst6 gettext
 
       # The versions in poetry.lock, the ones the release build installs, so
       # a new release of a dependency can't change a run by itself. Poetry has
@@ -59,13 +60,17 @@ jobs:
           python3 -m venv --system-site-packages venv
           VIRTUAL_ENV="$PWD/venv" poetry-venv/bin/poetry install --no-root --no-interaction
 
+      # The voice detector's model isn't kept in git; its tests need it.
+      - name: Voice detector model
+        run: bash packaging/fetch-voice-detector.sh src/tuxtalk/models/silero_vad.onnx
+
       # A virtual screen for the GTK windows the tests build, and a private
       # D-Bus session bus so no test reaches anything real. Plugins aren't
       # found by themselves, only pytest-xdist is named: the venv also sees the
       # runner's own packages, whose newer platformdirs announces a pytest
       # plugin that the locked one in front of it doesn't have, and pytest
       # stopped before the first test. The tests run a file to a worker
-      # without the warnings plugin, as check-before-build.py runs them.
+      # without the warnings plugin, as scripts/check-before-build.py runs them.
       - name: Run the tests
         env:
           PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
@@ -105,7 +110,7 @@ jobs:
             --only dev --no-root --no-interaction
 
       - name: Python (pyflakes, bugbear and simplify rules)
-        run: lint-venv/bin/ruff check src/tuxtalk tests
+        run: lint-venv/bin/ruff check src/tuxtalk tests scripts .githooks
 
       # Only tracked scripts, so DEV_SETUP.md's copy of this command gives the
       # same answer in a working folder that holds untracked scripts too.

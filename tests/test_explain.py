@@ -4,8 +4,9 @@ explain this again"; then the short label alone. The label made little sense
 on its own, and the notification was gone before it could be read."""
 import pytest
 
-from tuxtalk import edit_notices, explain
-from tuxtalk import notices
+from tuxtalk.commands import edit_notices
+from tuxtalk import explain
+from tuxtalk.service import notices
 
 # The real open_window, before the suite's stand-in replaces it (conftest).
 REAL_OPEN_WINDOW = explain.open_window
@@ -19,9 +20,9 @@ def problems(monkeypatch):
         seen["windows"].append(kind)
         return True
     monkeypatch.setattr(explain, "open_window", open_window)
-    monkeypatch.setattr("tuxtalk.beeps.beep", lambda *a: None)
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda title, msg: seen["notices"].append(msg))
-    from tuxtalk import screen_message
+    monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a: None)
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda title, msg: seen["notices"].append(msg))
+    from tuxtalk.ui import screen_message
     monkeypatch.setattr(screen_message, "show_over_active_window", seen["labels"].append)
     return seen
 
@@ -132,7 +133,7 @@ def test_show_tips_again_brings_everything_back(problems):
 
 
 def test_the_window_is_centred_over_the_app_and_kept_on_its_monitor():
-    from tuxtalk.window_geometry import Rect
+    from tuxtalk.desktop.window_geometry import Rect
     right_monitor = Rect(2560, 0, 2560, 1440)
     # A window over an app on the right-hand monitor.
     assert explain.position_over((500, 240), (3400, 700), right_monitor) == (3150, 580)

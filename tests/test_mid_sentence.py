@@ -16,9 +16,11 @@ Elsewhere the first word carries on small but for I, an acronym and Your Words.
 import pytest
 
 from dictation_jobs import job
-from tuxtalk import dictation_text, keyboard_output, pipeline, word_cases
-from tuxtalk import live_settings as live
-from tuxtalk import recording_state as rs
+from tuxtalk.service import after_words, dictation_text, pipeline
+from tuxtalk.output import keyboard_output
+from tuxtalk.text import word_cases
+from tuxtalk.service import live_settings as live
+from tuxtalk.service import recording_state as rs
 
 
 def _prep(text, continues=True):
@@ -59,7 +61,7 @@ def test_the_dictation_s_language_decides_what_carries_on_small(monkeypatch, lan
     seldom or never a noun ("Dann"); a noun keeps its capital
     (test_a_german_noun_keeps_its_capital_carrying_on)."""
     monkeypatch.setattr(rs.state, "continue_mid_sentence", True)
-    monkeypatch.setattr(pipeline, "_continues_sentence", lambda: True)
+    monkeypatch.setattr(after_words, "continues_sentence", lambda: True)
     monkeypatch.setattr(live, "ai_engine", None)
     assert pipeline._prepared(said, job(language), True, "", ai=False) == typed
 
@@ -75,8 +77,8 @@ def test_a_sentence_carries_on_only_in_the_window_it_was_left_in(
     small letter."""
     monkeypatch.setattr(rs.state, "continue_mid_sentence", True)
     monkeypatch.setattr(keyboard_output, "not_where_typed", lambda focused: elsewhere)
-    monkeypatch.setattr(pipeline.focused_window, "window_class", lambda: "kwrite")
-    assert pipeline._continues_sentence() is carries_on
+    monkeypatch.setattr(after_words.focused_window, "window_class", lambda: "kwrite")
+    assert after_words.continues_sentence() is carries_on
 
 
 @pytest.mark.parametrize("said, still_open", [("The cat sat", False), ("", True)])
@@ -94,7 +96,7 @@ def test_the_window_is_asked_after_the_ai_not_before(monkeypatch):
     asked = []
     monkeypatch.setattr(live, "ai_corrections", True)
     monkeypatch.setattr(live, "ai_engine", object())
-    from tuxtalk import ai_cleanup
+    from tuxtalk.ai import cleanup as ai_cleanup
     monkeypatch.setattr(ai_cleanup, "fix_self_corrections",
                         lambda text, engine, keep_um: asked.append("ai") or text)
     dictation_text.prepare_text("The cat sat", False, True, False, settings=live,
@@ -156,6 +158,6 @@ def test_with_german_among_its_languages_only_a_word_never_a_noun_is_fitted(
         said, before, after, typed):
     """Fitted into a sentence with German possible, every word kept its
     capital: "Thank you Very much" (Thomas, #66)."""
-    from tuxtalk.sentence_fit import fit
+    from tuxtalk.text.sentence_fit import fit
     capitals = pipeline._capitals(frozenset({"en", "de"}))
     assert fit(said, before, after, capitals.fitting) == typed

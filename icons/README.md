@@ -7,7 +7,7 @@
 
 Copies of it live outside this folder:
 - `io.github.ronb1964.TuxTalk.png` at the project root (2606x2563): the
-  AppImage carries it (`container-build.sh`), the AUR package takes it from
+  AppImage carries it (`scripts/container-build.sh`), the AUR package takes it from
   there, the .deb and .rpm put it in `/usr/share/pixmaps`, the updater
   installs it for the desktop's menu, the splash screen falls back to it, and
   the top of the README shows it.

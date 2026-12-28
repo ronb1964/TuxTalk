@@ -3,10 +3,10 @@ engine builds only files with the pinned SHA256: a changed or half-written
 cached tool is downloaded again, and a download that doesn't match stops the
 build without reaching the cache."""
 import hashlib
-import pathlib
 import subprocess
+from places import ROOT
 
-HELPER = pathlib.Path(__file__).resolve().parent.parent / "packaging" / "pinned-download.sh"
+HELPER = ROOT / "packaging" / "pinned-download.sh"
 TOOL = b"the pinned tool"
 SHA = hashlib.sha256(TOOL).hexdigest()
 

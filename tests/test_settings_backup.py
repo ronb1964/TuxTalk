@@ -8,7 +8,8 @@ import zipfile
 
 import pytest
 
-from tuxtalk import config, plain_words, settings_backup as sb, stats
+from tuxtalk import config, plain_words, settings_backup as sb
+from tuxtalk.service import stats
 
 
 CONFIG_TEXT = '# TalkType config\nhotkey = "F8"\nmodel = "parakeet-v3"\ndevice = "vulkan"\n'
@@ -376,7 +377,8 @@ def test_the_daily_update_check_alone_takes_no_new_copy(home, monkeypatch):
     for day in range(1, 4):
         clock[0] += datetime.timedelta(days=1)
         with open(config.CONFIG_PATH, "w") as f:
-            f.write(CONFIG_TEXT + f'last_update_check = "2026-10-0{day + 1}T08:00:00"\n')
+            f.write(CONFIG_TEXT + f'last_update_check = "2026-10-0{day + 1}T08:00:00"\n'
+                    f'auto_update_tried = "0.31.{day}"\nauto_update_told = "0.31.{day}"\n')
         sb.snapshot_if_changed()
     assert len(sb.list_snapshots()) == 1
     with open(config.CONFIG_PATH, "w") as f:
@@ -1141,11 +1143,11 @@ def test_saving_a_backup_makes_its_folder_the_backup_folder(home, monkeypatch):
     next one goes and where Earlier settings looks; the Backup folder row can
     still set it outright."""
     from types import SimpleNamespace
-    from tuxtalk.prefs_system import SystemTab
+    from tuxtalk.prefs.system import SystemTab
     folder = home / "USB stick"
     folder.mkdir()
     shown = []
-    monkeypatch.setattr("tuxtalk.prefs_system.show_message", lambda *a, **k: shown.append(a[2]))
+    monkeypatch.setattr("tuxtalk.prefs.system.show_message", lambda *a, **k: shown.append(a[2]))
     window = SimpleNamespace(
         window=None, _pick_file=lambda title, save_name=None: str(folder / "tuxtalk-backup"),
         _show_last_backup=lambda: None, _fill_restore_list=lambda: None,
@@ -1160,11 +1162,11 @@ def test_the_backup_folder_can_be_chosen_outright(home, monkeypatch):
     """Ron, 2026-10-18: removing the Backup folder row left no way to pick
     the location except by saving a backup there."""
     from types import SimpleNamespace
-    from tuxtalk.prefs_system import SystemTab
+    from tuxtalk.prefs.system import SystemTab
     folder = home / "Backups"
     folder.mkdir()
     refreshed = []
-    monkeypatch.setattr("tuxtalk.prefs_system.show_message", lambda *a, **k: pytest.fail("a message"))
+    monkeypatch.setattr("tuxtalk.prefs.system.show_message", lambda *a, **k: pytest.fail("a message"))
     window = SimpleNamespace(
         _pick_file=lambda title, save_name=None, folder_only=False: str(folder) if folder_only else None,
         window=None,

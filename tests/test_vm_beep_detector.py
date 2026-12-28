@@ -11,7 +11,7 @@ import numpy as np
 import pytest
 from conftest import import_vm_tool
 
-from tuxtalk import beeps
+from tuxtalk.audio import beeps
 
 # The VM harness the detector lives in reads its settings with tomllib, new in
 # Python 3.11; the AppImage's 3.10 (CI's Ubuntu 22.04) never runs the harness.

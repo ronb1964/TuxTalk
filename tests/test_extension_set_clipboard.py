@@ -4,7 +4,7 @@ The extension runs under Node with stand-ins for GNOME Shell (gnome_extension_js
 import re
 
 from gnome_extension_js import run
-from tuxtalk import app_focus
+from tuxtalk.apps import app_focus
 
 ENABLED = """
 const {extension} = await t.enable();

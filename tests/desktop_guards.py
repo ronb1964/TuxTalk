@@ -10,7 +10,7 @@ import threading
 
 import pytest
 
-from tuxtalk import recording_state as rs
+from tuxtalk.service import recording_state as rs
 
 
 @pytest.fixture(autouse=True)
@@ -19,12 +19,14 @@ def _no_real_send_countdown(monkeypatch, request):
     between tests. Sends happen at once, on the test's thread, unless a test
     sets a wait itself.
     test_window_messages tests the label itself, with its own fakes."""
-    from tuxtalk import screen_message, send_countdown
+    from tuxtalk.service import live_settings as live
+    from tuxtalk.ui import screen_message
+    from tuxtalk.service import send_countdown
     if request.module.__name__.rpartition(".")[2] != "test_window_messages":
         monkeypatch.setattr(screen_message, "show_over_active_window", lambda *a, **k: None)
         monkeypatch.setattr(screen_message, "hide", lambda *a, **k: None)
         monkeypatch.setattr(screen_message, "relabel", lambda *a, **k: None)
-    monkeypatch.setattr(send_countdown, "_delay", 0.0)
+    monkeypatch.setattr(live, "press_enter_delay", 0.0)
     # "Right away" on the test's own thread, so a test sees the Enter at once.
     monkeypatch.setattr(send_countdown, "_send_right_away", send_countdown._send)
     monkeypatch.setattr(send_countdown, "_pending", None)
@@ -36,12 +38,12 @@ def _no_real_send_countdown(monkeypatch, request):
     monkeypatch.setattr(rs.state, "sent", None)
     # A recording of its own for each test, and no last dictation. Where an
     # earlier test's text "landed" must not stop this test's send, nor its
-    # held-back mark. A test that fakes the typing has its words in a window
-    # the desktop named, where an automatic Enter may go.
-    from tuxtalk import focused_window
+    # held-back mark. A test that fakes the typing has its words in a browser
+    # window the desktop named, where an automatic Enter may go.
+    from tuxtalk.desktop import focused_window
     monkeypatch.setattr(rs.state, "last_inserted_where", (None, None))
     monkeypatch.setattr(rs.state, "current", rs.Recording(rs.Message(
-        focused_window.Destination(None, ("tray", "{test window}")))))
+        focused_window.Destination("test-browser", ("tray", "{test window}")))))
     monkeypatch.setattr(rs.state, "last_message", rs.Message())
 
 
@@ -53,7 +55,7 @@ def _no_real_password_check(monkeypatch, request):
     test_password_fields fakes them itself. A recording's start wakes the
     focused app on that bus, on a thread that would ask which window has
     the focus at any moment: never here."""
-    from tuxtalk import atspi_helper, focused_window
+    from tuxtalk.desktop import atspi_helper, focused_window
     monkeypatch.setattr(focused_window, "_polkit_prompt_waiting", lambda: False)
     monkeypatch.setattr(focused_window, "wake_text_reading", lambda: None)
     # Where the window is unknown, whether it's a terminal can't be told either.
@@ -104,7 +106,7 @@ def _no_real_gsettings_reads(monkeypatch):
     """GNOME's and IBus's settings read as unset: a test reaching the
     Ctrl+Space or shortcut checks would otherwise go by the computer's own
     shortcuts and input methods. Tests that need answers set their own."""
-    from tuxtalk import gsettings
+    from tuxtalk.desktop import gsettings
     monkeypatch.setattr(gsettings, "read", lambda *args: "")
 
 
@@ -116,7 +118,7 @@ def _no_real_kwin(monkeypatch):
     machine running the suite would hand the dev service's F8 back to whatever
     app has focus. Tests of kwin_hotkeys pass their own fake bus.
     """
-    from tuxtalk import kwin_hotkeys
+    from tuxtalk.shortcuts import kwin_hotkeys
 
     def _refuse():
         raise RuntimeError("tests must not talk to the real KWin")
@@ -128,7 +130,7 @@ def _no_real_kwin(monkeypatch):
 def _no_real_x11_grabs(request, monkeypatch):
     """Never let a test grab keys on the user's X display: in an X11 session
     it would take F8 away from them. test_x11_hotkeys runs its own Xvfb."""
-    from tuxtalk import x11_hotkeys
+    from tuxtalk.shortcuts import x11_hotkeys
     if request.module.__name__.rpartition(".")[2] != "test_x11_hotkeys":
         monkeypatch.setattr(x11_hotkeys, "claim", lambda cfg: False)
 
@@ -141,7 +143,7 @@ def _no_real_tuxtalk(monkeypatch):
     the single-instance lock opened the menu on the developer's desktop;
     --toggle could even start a recording. Tests of control pass a fake bus.
     """
-    from tuxtalk import control
+    from tuxtalk.tray import control
 
     def _refuse():
         raise RuntimeError("tests must not talk to the running TuxTalk")
@@ -268,7 +270,7 @@ def _no_real_sound(request, monkeypatch, _dictation_state_put_back):
     wait, even where the test faked them. Asking for conftest's
     _dictation_state_put_back sets it up first, so it puts the dictation
     state back only once the last callback has run."""
-    from tuxtalk import beeps
+    from tuxtalk.audio import beeps
     submit, wait = beeps._submit, beeps.wait_until_played
     if request.module.__name__.rpartition(".")[2] != "test_beeps":
         monkeypatch.setattr(beeps, "output_device", lambda samplerate: (None, samplerate))
@@ -285,7 +287,7 @@ def _no_real_browser(monkeypatch):
     GTK's own link handler, in C, isn't reached from here: a test that emits
     activate-link connects a last handler of its own (test_web_links)."""
     from gi.repository import Gio, Gtk
-    from tuxtalk.app_finder import DesktopAppInfo
+    from tuxtalk.apps.app_finder import DesktopAppInfo
     def _refuse(*_args, **_kwargs):
         raise AssertionError("tests must not start real apps or open real pages")
     for owner, name in ((DesktopAppInfo, "launch_uris_as_manager"),
@@ -301,7 +303,7 @@ def _no_real_media_players(monkeypatch):
     Tests that run the service's settings reload turn pause_media on, and later
     tests call the real start_recording. Tests of media_pause pass a fake bus.
     """
-    from tuxtalk import media_pause
+    from tuxtalk.sound import media_pause
 
     def _refuse(self):
         raise RuntimeError("tests must not talk to real media players")

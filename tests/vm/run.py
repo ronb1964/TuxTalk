@@ -41,6 +41,7 @@ from datetime import datetime
 from pathlib import Path
 
 import checks_ai  # noqa: F401
+import checks_break_it  # noqa: F401
 import checks_click_by_name  # noqa: F401
 import checks_desktop_commands  # noqa: F401
 import checks_dictation  # noqa: F401  (each module registers its checks in import order)
@@ -71,7 +72,8 @@ SECTION_ORDER = ["First run", "Preferences", "Dictation", "Words and numbers",
                  "AI features", "Send automatically",
                  "Sound and other windows",
                  "With the GNOME extension",
-                 "Hotkeys and keyboard layouts", "Parakeet update", "Uninstall",
+                 "Hotkeys and keyboard layouts", "Break it on purpose", "Parakeet update",
+                 "Uninstall",
                  "Package update"]
 LOG_LINES = 25
 
