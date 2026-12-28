@@ -2,7 +2,7 @@
 
 These settings drive the selectable indicator styles (waveform, bars, radial)
 alongside the orb, plus color and sensitivity. That a change reaches the
-running indicator is tested in test_live_settings_reload.py.
+running indicator is tested in service/test_live_settings_reload.py.
 """
 from tuxtalk import config, settings_schema
 

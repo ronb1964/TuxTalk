@@ -8,8 +8,8 @@ after the model heard it, which Parakeet has no other way to take.
 import pytest
 
 from tuxtalk import config, vocabulary
-from tuxtalk import live_settings as live
-from tuxtalk import dictation_text
+from tuxtalk.service import live_settings as live
+from tuxtalk.service import dictation_text
 
 
 # --- which words were picked -------------------------------------------------

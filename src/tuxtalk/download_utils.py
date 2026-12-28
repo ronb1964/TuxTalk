@@ -11,23 +11,25 @@ interrupted download can never be mistaken for a complete file.
 """
 
 import contextlib
+import errno
 import fnmatch
 import glob
 import hashlib
-import logging
 import os
 import secrets
 import shutil
+import socket
 import tarfile
 import tempfile
 import time
 import urllib.error
 import urllib.request
 
-from .i18n import tr
-from .logger import FailureNotes
+from tuxtalk import single_instance
+from tuxtalk.i18n import tr
+from tuxtalk.logger import FailureNotes, setup_logger
 
-logger = logging.getLogger(__name__)
+logger = setup_logger(__name__)
 # Damaged downloads, logged once each: the presence checks run on every OK.
 _damaged = FailureNotes()
 
@@ -49,6 +51,8 @@ class DownloadError(Exception):
 
 # Pauses before the second and third try of a file.
 RETRY_WAITS = (2.0, 5.0)
+# A connect's errors with no network to reach the server over (_reason).
+_OFFLINE = (errno.ENETUNREACH, errno.EHOSTUNREACH, errno.ENETDOWN)
 
 
 def with_retries(fetch, what, cancel_event=None, give_up_on=(), pause=None):
@@ -150,11 +154,35 @@ def fetch_file(
 
 def _reason(error) -> str:
     """*error* in words for a download window. urllib's read "<urlopen error
-    [Errno -2] Name or service not known>", whose reason alone is what the
-    user can act on; an HTTP error keeps its status ("HTTP 404 Not Found")."""
+    [Errno -3] Temporary failure in name resolution>": its reason alone is
+    what the user can act on, and the usual ones of an internet connection
+    that went away are said plainly. An HTTP error keeps its status ("HTTP
+    404 Not Found")."""
     if isinstance(error, urllib.error.HTTPError):
         return f"HTTP {error.code} {error.reason}"
-    return str(getattr(error, "reason", None) or error)
+    return offline_reason(error) or str(getattr(error, "reason", None) or error)
+
+
+def offline_reason(error) -> str | None:
+    """Why *error* failed, in words, where it's the internet connection, or
+    None: from it or what it was raised from, as Hugging Face's own error
+    for a model's file wraps the one from the connection, unnamed. An
+    error of the system's own (a full disk) has the say, whatever it was
+    raised while handling."""
+    seen = set()
+    while error is not None and id(error) not in seen:
+        seen.add(id(error))
+        reason = getattr(error, "reason", None) or error
+        # The download addresses are fixed: a name that can't be looked up
+        # is one no server could be asked about.
+        if isinstance(reason, socket.gaierror) or getattr(reason, "errno", None) in _OFFLINE:
+            return tr("No internet connection")
+        if isinstance(reason, TimeoutError):
+            return tr("The connection stopped answering")
+        if getattr(reason, "errno", None) is not None:
+            return None
+        error = error.__cause__ or error.__context__
+    return None
 
 
 def _fetch_to_temp(url, dest_path, timeout, cancel_event, progress_hook,
@@ -214,13 +242,17 @@ def file_sha256(path: str, cancel_event=None) -> str:
 
 
 def _remove_quiet(path: str | None) -> None:
-    """Delete *path* if there is one, ignoring errors."""
+    """Delete *path* if there is one: a download's temp file, after it
+    failed. One that can't be deleted is logged, and swept on a later start
+    (remove_stale_files)."""
     if not path:
         return
     try:
         os.remove(path)
-    except OSError:
+    except FileNotFoundError:
         pass
+    except OSError as e:
+        logger.warning(f"Couldn't delete a download's temp file {path}: {e}")
 
 
 def remove_tree(path: str) -> None:
@@ -351,10 +383,42 @@ def install_turn(name: str, what: str, wait_s: float = 120.0):
     both. Whoever comes second should check whether it is there already.
     Raises OSError, naming *what* for the window that shows it, when the
     turn doesn't come within *wait_s*."""
-    from . import single_instance
     with single_instance.open_lock(f"{name}-install.lock") as lock:
         if not single_instance.claim(lock, wait_s=wait_s):
             raise OSError(tr("another install of {what} didn't finish").format(what=what))
+        yield
+
+
+@contextlib.contextmanager
+def fetch_turn(repo: str, filename: str, cancel_event, waiting=lambda: None):
+    """Hold the lock on fetching *filename* from *repo* while it is fetched
+    and checked: the tray and Preferences may download one model together,
+    and the first to finish cleared the check mark the other still owed
+    (set_check_owed). The second waits, calling *waiting*() once, for as
+    long as the other takes, then finds the file there and checked; a
+    cancel meanwhile raises InterruptedError. A lock that can't be opened
+    or taken (a home on a network share may refuse locks) doesn't stop the
+    download."""
+    try:
+        lock = single_instance.open_lock(f"fetch-{repo}-{filename}.lock".replace("/", "%"))
+    except OSError as e:
+        logger.warning(f"Fetching {filename} without its lock: {e}")
+        lock = None
+    if lock is None:
+        yield
+        return
+    with lock:
+        try:
+            free = single_instance.claim(lock)
+        except OSError as e:
+            logger.warning(f"Fetching {filename} without its lock: {e}")
+            free = True
+        if not free:
+            logger.info(f"Waiting for another download of {filename}")
+            waiting()
+            while not single_instance.claim(lock, wait_s=0.5):
+                if cancel_event.is_set():
+                    raise InterruptedError("Download cancelled")
         yield
 
 
@@ -426,7 +490,7 @@ def cached_hub_file(repo: str, filename: str):
     the cache, never the network, for the commit TuxTalk takes *repo* at
     (hub_pins)."""
     from huggingface_hub import hf_hub_download
-    from .hub_pins import revision
+    from tuxtalk.engines.hub_pins import revision
     found = _cached(lambda: hf_hub_download(repo, filename, revision=revision(repo),
                                             local_files_only=True),
                     f"{repo}/{filename}")
@@ -438,7 +502,7 @@ def cached_hub_snapshot(repo: str):
     none. It may hold only some of the files (see is_model_cached_fast).
     The snapshot of the commit TuxTalk takes *repo* at (hub_pins)."""
     from huggingface_hub import snapshot_download
-    from .hub_pins import revision
+    from tuxtalk.engines.hub_pins import revision
     return _cached(lambda: snapshot_download(repo, revision=revision(repo),
                                              local_files_only=True), repo)
 
@@ -473,7 +537,7 @@ def remove_cached_repo(repo: str) -> bool:
     return True
 
 
-# A mark beside a model file whose SHA256 check (model_helper) is still owed.
+# A mark beside a model file whose SHA256 check (model_download) is still owed.
 # Hugging Face puts a file in the cache before it can be checked, so the mark
 # is made before the file is fetched and removed once it passes: a file whose
 # check was cut short (cancelled, a read error, TuxTalk stopped meanwhile)

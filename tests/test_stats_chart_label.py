@@ -20,7 +20,7 @@ class _RecordingCairo:
 
 
 def _draw(words_per_day):
-    from tuxtalk.prefs_stats import StatsTab
+    from tuxtalk.prefs.stats import StatsTab
     start = datetime.date(2026, 10, 1)
     owner = SimpleNamespace(_daily=[(start + datetime.timedelta(days=i), w)
                                     for i, w in enumerate(words_per_day)])

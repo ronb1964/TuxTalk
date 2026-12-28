@@ -3,6 +3,232 @@
 All notable changes to TuxTalk are documented here. It was called TalkType
 before 0.15.0, so older entries use that name.
 
+## [0.30.0] - 2026-12-23
+
+- In Dolphin on Plasma 5, as on Kubuntu 24.04, "click" and a folder's or
+  file's name opens it: TuxTalk types the name, which selects it there,
+  and presses Enter, only once it's sure nothing else is selected. The
+  folder view needs the keyboard for that; the side panel still needs the
+  mouse grid.
+
+- While the AI works on what you said (a self-correction, a tone word or an
+  edit by voice), the recording indicator stays up as three
+  dots taking turns, in a color of its own, so a pause no longer looks like
+  nothing is happening (Discussion #79, thanks to sxe). On GNOME, the
+  TuxTalk extension draws it from version 35. With your desktop's animations
+  turned off, the dots hold still.
+
+- Where TuxTalk opens the sound card itself (on Arch, or a "(hw:…)" microphone
+  picked in Preferences), another program recording from your default
+  microphone no longer stops dictation until TuxTalk is restarted: TuxTalk
+  records it through PipeWire, which shares it, and where it can't, it says
+  so in two seconds instead of six (issue #84, thanks to sxe). The
+  microphone tests in Preferences share it the same way.
+
+- Preferences has less empty space: smaller tabs, buttons, boxes and
+  margins, and the version number beside Help instead of on a row of its
+  own, so more of each tab shows without scrolling. Help and Voice
+  Commands are tightened the same way (#71, thanks to sxe).
+
+- Every dropdown, number box and search box in Preferences and Help is now
+  one height, and every button another. The language list, the number
+  boxes and a few buttons beside them stood taller than the rest. The
+  microphone test's slider and level meter line up too, and the Words
+  lists' column titles look like headings, not buttons.
+
+- The setting or Help card a search goes to now stays outlined until you
+  click, type or scroll, instead of fading after a few seconds, so it's
+  still easy to spot after you look away.
+
+- Installed from source, TuxTalk downloads its voice detector (1.3 MB) on
+  its first start, since the source archive no longer carries it. The
+  AppImage, .deb, .rpm and AUR packages still have it built in.
+
+- With Parakeet, a sentence in Russian, Ukrainian or Bulgarian said from a
+  setup for English comes out in its own letters, not as a few stray Latin
+  letters and digits ("12, 10, 70,."). Ticking the language is still best
+  for a word said on its own.
+
+- With voice commands in French or Italian, a mark said after "a" or "an"
+  is the mark: "il y a un an virgule" typed the English word, "il y a un an
+  comma". "Mot" and "sans tiret" keep working where Whisper leaves two
+  spaces, and Help says "tiret bas" types an underscore in an address.
+
+- With Transcribe a File open, a language changed in Preferences is
+  followed from the next file, in its alphabet, and no longer makes that
+  file wait while the speech model loads again: the model already loaded
+  follows the new language.
+
+- Preferences and the README give Parakeet's download as 668 MB, the size of
+  its files, and the question after a CUDA download names the Whisper models
+  as the Model dropdown does.
+
+- In Chrome and Electron apps like Claude Desktop, "question mark" said on its
+  own right after a dictation joins it ("Is it ready?") instead of coming out
+  as "Is it ready.?": those apps show new text a moment late, and TuxTalk now
+  waits for it.
+
+- On X11, or on GNOME without the TuxTalk extension, the recording
+  indicator could show in the screen's top-left corner after you changed
+  its size while the computer was busy. It now shows where you put it.
+
+- TuxTalk's windows, messages and Help come in Italian, Brazilian
+  Portuguese, Bulgarian and Russian too, and each has voice commands for
+  punctuation, new lines, Enter and Tab as a first try, with its own words
+  for @ and the underscore in an address, and Remove "um" takes out their
+  hesitation sounds ("ehm", "эм", "ъм"). They were written without a speaker
+  of each yet, so corrections in Discussions are welcome.
+
+- In German, the key dropdowns, Preferences, Help and setup name keys the
+  way German keyboards do: Strg rechts, Strg links+Leertaste, Umschalt and
+  Rollen instead of Right Ctrl, Left Ctrl+Space, Shift and Scroll Lock
+  (Discussion #68, thanks to hmsgde). Where a key is picked, the English
+  name stands beside it, "Strg links (Left Ctrl)", for keyboards labelled Ctrl.
+
+- Web addresses come out better, above all with Parakeet: "slash" in an address
+  types a slash ("github dot com slash ronb1964"), "https colon slash slash tuxtalk
+  dot app" types https://tuxtalk.app, and "localhost colon 8080" types
+  localhost:8080. A username after the slash stays in small letters when the
+  speech engine writes it with a capital, like a name. Addresses ending in .app,
+  .ai, .me and .tv stay whole, and "the news at bbc.co.uk" is no longer made an email
+  (issue #61).
+
+- "Go to B five A seven" types "B5 A7" with Parakeet too, which can write it
+  "B5, a 7".
+
+- A window that opens while TuxTalk types a dictation, a password prompt or a
+  question, no longer gets the rest of it: typing stops within a few letters
+  (a couple of words on GNOME, Cinnamon and COSMIC) and says only part was
+  typed, and the whole dictation is in Recent Dictations. Help's Problems
+  page says where it can't tell.
+
+- A dictation that starts while KDE still names its desktop as the focused
+  window, right after a click on it, goes into the last window you used:
+  its line breaks become spaces and a Tab four spaces, as that may be a
+  terminal, where they would run the command.
+
+- A download that fails because the internet went away (a speech or AI
+  model, Parakeet's update, the Vulkan graphics engine) says "No internet
+  connection" or "The connection stopped answering", instead of "[Errno -3]
+  Temporary failure in name resolution".
+
+- TuxTalk's log now says when it can't open a keyboard (Steam's on a Steam Deck was
+  one) and who is allowed to, and it no longer writes down which window has the focus
+  or which app each dictation goes to (Discussion #80).
+
+- System check names a keyboard TuxTalk isn't allowed to open, like the one Steam
+  presses a Steam Deck's back buttons through, and offers the hotkey helper where
+  the helper may read it. It no longer says you're in the 'input' group when your keyboards come
+  through permissions your system gives you for each one (Discussion #80, thanks to
+  rumenpetrov).
+
+- With the Vulkan graphics engine detecting the language and the desktop
+  in a language other than English, TuxTalk lost track of which language
+  it heard, so numbers and capital letters could follow your usual
+  language instead. It now keeps it.
+
+- When a model download fails, its window gives the real reason, such as a
+  dropped connection, instead of blaming a file that model doesn't have,
+  and its bar no longer runs ahead after a file that failed partway.
+
+- On the setup screen, a screen reader names the language each Remove
+  button takes away, instead of "Remove this language" for every one.
+
+- Help says plainly what the hotkey helper reads: the keyboard, passing on
+  only TuxTalk's keys and shortcuts. It said it read the dictation keys and
+  nothing else.
+
+- Help's list of words that hold back an automatic send has French's ("et",
+  "que") too, and says they go by the language you spoke, not only your
+  voice commands'. Help, Preferences and the website promise no automatic
+  Enter in the terminals TuxTalk knows, all the common ones, where they said
+  any terminal, and Help says to turn it off for one it doesn't know.
+
+- With Type at pause on and German ticked with English, a phrase after a
+  pause no longer keeps a capital in the middle of an English sentence
+  ("take Up to 10 seconds"): what the recording typed before it says the
+  sentence is English, as the text at the cursor does for a whole
+  dictation. Thanks to sxe (#83).
+
+- A dictation or voice edit that couldn't be typed and isn't in Recent
+  Dictations either (a full runtime folder, or Clear History meanwhile)
+  says there's no copy there and to say it again, or for an edit refused
+  as the window or selection changed, that nothing was changed. Paste Last
+  is offered only while it's the newest one. The notice sent you to Recent
+  Dictations, and to Paste Last, which typed the dictation before it. Where
+  the list can't be read for a moment, it says it couldn't check.
+
+- A dictation fitted into the sentence at your cursor (no capital in the
+  middle of a sentence, no period before the words after it) goes only into
+  that window. Click into another as you let go, and it gets your words as
+  you said them, capital and period included.
+
+- A correction after a pause ("meet at three", "no wait, four") or a mark
+  said on its own ("question mark") goes only into the window the text it
+  replaces was taken back from. Click into another meanwhile, and it isn't
+  typed there; the notice says where to find it.
+
+- Software centers date 0.29.0 the day it came out, December 21, not the
+  16th.
+
+- Write numbers as digits leaves everyday words alone: Italian "tu sei" (you
+  are) came out "tu 6", and French "quoi de neuf" and German "gib acht"
+  turned into digits too. In Italian and Portuguese, "tre virgola 25" comes
+  out "3,25" and "cinque per cento" keeps its "per cento" (it was "5 per
+  100"), as in French and Spanish.
+
+- A tone at the end of a dictation ("..., make that polite"), or "edit
+  that" with one, keeps a single line on one line. The AI sometimes split
+  it, and a line break nobody said could send a chat message or run a
+  terminal's command.
+
+- VS Code and VSCodium installed from Flathub, VS Code Insiders and Cursor
+  count as code editors now, as VS Code always has: no automatic Enter,
+  and no period at the end and straight quotes with "Plain
+  text in terminals and code editors" on.
+
+- With "Log transcribed text" on, words said into a password field stay out
+  of the log too. The speech engine's line for each dictation still wrote
+  them before TuxTalk knew it was a password field.
+
+- "literal" works before every punctuation and line-break word, brackets,
+  "em dash", "soft break" and the quote commands included (in German,
+  "wörtlich Klammer auf" and "wörtlich Punkt Punkt Punkt" too), and a mark
+  or break talked about stays words: "close the open bracket first", "use an
+  em dash there" and "add a line break" no longer type the mark.
+
+- Start at login works when your config folder is moved with
+  XDG_CONFIG_HOME: TuxTalk puts its entry in that folder's autostart,
+  where the desktop looks, moves one an older version left in
+  ~/.config/autostart, and Uninstall removes it from there too.
+
+- With Period at the end set to Never, a tone word ("..., make that
+  formal") whose rewrite only adds a full stop says the tone wasn't
+  changed, as when the AI has nothing to change.
+
+- The computer's clock being set right while TuxTalk runs (just after login,
+  say, on a computer that also runs Windows) no longer stops the hotkeys for
+  as long as the clock went back, nor makes TuxTalk give up on an AI or
+  graphics engine that is starting.
+
+- Under the hood, TuxTalk's code is sorted into folders by what it does,
+  with its tests grouped the same way, and the build scripts are in
+  scripts/. Nothing changes in how TuxTalk works, but a running 0.29 can't
+  follow the move: after updating the .deb, .rpm or tuxtalk AUR package,
+  quit TuxTalk and open it again right away, as apt, dnf and pacman now
+  say, or its next dictation can fail. Updating through Check for Updates,
+  choose Restart Now.
+
+- When apt, dnf or pacman updates the .deb, .rpm or tuxtalk AUR package
+  while TuxTalk runs, TuxTalk notices and offers to restart into the new
+  version, so it never runs half old and half new. This starts with 0.30,
+  so the update to 0.30 itself still needs the restart above.
+
+- In Preferences, Help and Voice Commands, the control the keyboard is on has
+  a blue ring, also on KDE's Breeze theme, where it looked like every other
+  one. The button Enter presses, such as OK, has a light edge. Tab
+  scrolls far enough that the "more below" fade doesn't hide it.
+
 ## [0.29.0] - 2026-12-21
 
 - TuxTalk's windows come in French, German and Spanish, following the

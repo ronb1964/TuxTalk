@@ -5,9 +5,8 @@ TalkType-*.AppImage.zsync, the GNOME first-run for talktype-gnome-extension.zip,
 pacman for a package replacing talktype-appimage (apt and dnf for one replacing
 talktype: test_native_packages). Each must still be found.
 """
-import pathlib
+from places import ROOT
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 
 def _read(name):
@@ -15,22 +14,23 @@ def _read(name):
 
 
 def test_appimage_is_named_tuxtalk_and_updates_from_the_renamed_repo():
-    s = _read("container-build.sh")
+    s = _read("scripts/container-build.sh")
     assert 'UPDATE_INFO="gh-releases-zsync|ronb1964|TuxTalk|latest|TuxTalk-*x86_64.AppImage.zsync"' in s
     assert 'AppDir "TuxTalk-v${VERSION}-x86_64.AppImage"' in s
 
 
 def test_pre_rename_appimages_get_a_talktype_named_zsync():
-    s = _read("container-build.sh")
+    s = _read("scripts/container-build.sh")
     assert 'COMPAT_ZSYNC="TalkType-v${VERSION}-x86_64.AppImage.zsync"' in s
     assert 'zsyncmake -u "TuxTalk-v${VERSION}-x86_64.AppImage" -o "$COMPAT_ZSYNC"' in s
 
 
 def test_the_extension_zip_ships_under_both_names_with_both_checksums():
-    s = _read("package-extension.sh")
-    assert 'OUTPUT_ZIP="$SCRIPT_DIR/tuxtalk-gnome-extension.zip"' in s
+    s = _read("scripts/package-extension.sh")
+    assert 'OUTPUT_ZIP="$PROJECT_DIR/tuxtalk-gnome-extension.zip"' in s
     assert 'cp "$OUTPUT_ZIP" "$COMPAT_ZIP"' in s
-    assert 'replace_checksums "$SCRIPT_DIR" "tuxtalk-gnome-extension.zip" "talktype-gnome-extension.zip"' in s
+    assert ('replace_checksums "$PROJECT_DIR" "tuxtalk-gnome-extension.zip" '
+            '"talktype-gnome-extension.zip"') in s
     # The folder inside keeps the UUID: a new one is a new extension.
     assert 'zip -r tuxtalk-gnome-extension.zip talktype@ronb1964.github.io' in s
 

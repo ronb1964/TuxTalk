@@ -260,7 +260,7 @@ def ready(run):
     # A problem is kept until the end: the menu window must still be closed
     # below, or every later check's click lands on it.
     # On GNOME without the extension, that fitting needs it is said in the
-    # "Turned on" message after a yes (#66, tests/test_a11y_switch.py), not here.
+    # "Turned on" message after a yes (#66, tests/desktop/test_a11y_switch.py), not here.
     problems, problem_shot = [], None
     if asked:
         run.vm.ui("click", "button", "Not Now", check=True)

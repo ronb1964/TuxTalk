@@ -1,15 +1,16 @@
 """The world around a voice edit, faked, for the voice editing tests
-(test_voice_editing.py, test_spoken_edit.py)."""
-from tuxtalk import clipboard as cb
-from tuxtalk import delivery, history
-from tuxtalk import engine as speech_engine
-from tuxtalk import live_settings as live
+(commands/test_voice_editing.py, test_spoken_edit.py)."""
+from tuxtalk.output import clipboard as cb
+from tuxtalk.service import delivery, history
+from tuxtalk.service import engine as speech_engine
+from tuxtalk.service import live_settings as live
 
 
 def fake_edit_world(monkeypatch):
     """voice_edit.transcribe_and_edit and edit_selection with every outside
     part faked: the AI (seen["engine"]), the selection (seen["selection"]),
-    typing, notices, beeps and Recent Dictations. Returns what they saw."""
+    typing, notices, beeps and Recent Dictations (seen["history"], oldest
+    first). Returns what they saw."""
     seen = {"notices": [], "typed": [], "history": [], "put_back": 0, "beeps": []}
 
     class Engine:
@@ -20,15 +21,16 @@ def fake_edit_world(monkeypatch):
         def is_ready(self):
             return self.ready
 
-        def edit(self, text, instruction):
+        def edit(self, text, instruction, keep_lines):
             self.asked.append((text, instruction))
+            self.kept_lines = keep_lines
             return self.answer
 
     engine = Engine()
     monkeypatch.setattr(live, "ai_engine", engine)
     monkeypatch.setattr(speech_engine, "transcribe",
                         lambda audio, lang: "make it more professional")
-    monkeypatch.setattr("tuxtalk.silence.is_speechless_tap", lambda a, sr: False)
+    monkeypatch.setattr("tuxtalk.audio.silence.is_speechless_tap", lambda a, sr: False)
     selection = {"text": "We finished the electrical today."}
 
     def copy_selection(send_copy, **_):
@@ -39,11 +41,14 @@ def fake_edit_world(monkeypatch):
     monkeypatch.setattr(cb, "copy_selection", copy_selection)
     monkeypatch.setattr(delivery, "inject_text",
                         lambda text, mode, one_block=False, **kw: seen["typed"].append(text) or "ok")
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda title, msg: seen["notices"].append(msg))
-    monkeypatch.setattr("tuxtalk.beeps.beep", lambda on, *a: seen["beeps"].append(a))
-    monkeypatch.setattr(history, "add_entry", lambda text: seen["history"].append(text))
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda title, msg: seen["notices"].append(msg))
+    monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda on, *a: seen["beeps"].append(a))
+    monkeypatch.setattr(history, "add_entry",
+                        lambda text, since=None: seen["history"].append(text) or True)
+    monkeypatch.setattr(history, "position", lambda text: seen["history"][::-1].index(text)
+                        if text in seen["history"] else None)
     monkeypatch.setattr(cb, "put_back_later", put_back_at_once)
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: "org.kde.kwrite")
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: "org.kde.kwrite")
     seen["engine"], seen["selection"] = engine, selection
     return seen
 

@@ -21,8 +21,8 @@
       <li>OpenAI's Whisper for 99 languages, from Tiny up to Large-v3</li>
       <li>Any graphics card through Vulkan (NVIDIA, AMD or Intel), or CUDA on NVIDIA</li>
       <li>First run picks a setup for your computer and language</li>
-      <li>Windows, menus and Help in English, French, German and Spanish, following your desktop's language</li>
-      <li>Voice commands for punctuation, new lines and undo, plus your own phrases, in English or German; Spanish and French have most punctuation, line breaks, Enter and Tab as a first try</li>
+      <li>Windows, menus and Help in English, French, German, Spanish, Italian, Portuguese, Bulgarian and Russian, following your desktop's language</li>
+      <li>Voice commands for punctuation, new lines and undo, plus your own phrases, in English or German; Spanish, French, Italian, Portuguese, Bulgarian and Russian have most punctuation, line breaks, Enter and Tab as a first try</li>
       <li>Optional AI corrections, also on your computer: "three o'clock, no wait, four" types "four o'clock"</li>
       <li>Fix a Word teaches it names and terms it keeps getting wrong</li>
       <li>Hands-free mode that stops by itself when you go quiet</li>
@@ -96,7 +96,21 @@
   </screenshots>
 
   <releases>
-    <release version="0.29.0" date="2026-12-16">
+    <release version="0.30.0" date="2026-12-23">
+      <description>
+        <p>TuxTalk in four more languages</p>
+        <ul>
+          <li>TuxTalk's windows, messages and Help come in Italian, Brazilian Portuguese, Bulgarian and Russian too, each with voice commands for punctuation, new lines, Enter and Tab as a first try</li>
+          <li>While the AI works on what you said, the recording indicator shows three dots, so a pause no longer looks like nothing is happening</li>
+          <li>In Dolphin on Plasma 5, "click" and a folder's or file's name opens it</li>
+          <li>On Arch, another program recording from your default microphone no longer stops dictation: TuxTalk shares it through PipeWire</li>
+          <li>Preferences, Help and Voice Commands have less empty space, and what a search goes to stays outlined until you click, type or scroll</li>
+          <li>Web addresses come out better, above all with Parakeet: "slash", "https colon slash slash" and "localhost colon 8080" are written as they should be</li>
+          <li>With Parakeet, a sentence in Russian, Ukrainian or Bulgarian said from a setup for English comes out in its own letters</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.29.0" date="2026-12-21">
       <description>
         <p>TuxTalk in French, German and Spanish</p>
         <ul>

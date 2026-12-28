@@ -23,8 +23,9 @@ import os
 import subprocess
 import sys
 
-from .i18n import tr
-from .logger import setup_logger
+from tuxtalk.desktop import identity as desktop_identity
+from tuxtalk.i18n import tr
+from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
 
@@ -76,7 +77,7 @@ _window = None      # the explanation window's process, while one is open
 
 
 def _never_path():
-    from .config import CONFIG_PATH
+    from tuxtalk.config import CONFIG_PATH
     return os.path.join(os.path.dirname(CONFIG_PATH), "explained.json")
 
 
@@ -101,7 +102,7 @@ def _never_again():
 def never_again(kind):
     """Remember that *kind* needs no more explaining (the tickbox). Saved
     whole or not at all: a full disk mustn't lose the earlier ticks."""
-    from .config import write_text_atomic
+    from tuxtalk.config import write_text_atomic
     kinds = _never_again() | {kind}
     try:
         write_text_atomic(_never_path(), json.dumps({"never": sorted(kinds)}), keep_backup=False)
@@ -135,7 +136,7 @@ def start_helper_window(module, *args):
     opens over the app being dictated into: on XWayland first, where it may
     be placed (plain Wayland if there's none, centred on the screen). Shared
     by these explanations and "fix that word". Returns the Popen."""
-    from .service_launcher import SERVICE_GDK_BACKEND
+    from tuxtalk.service_launcher import SERVICE_GDK_BACKEND
     env = os.environ.copy()
     env["GDK_BACKEND"] = SERVICE_GDK_BACKEND
     return subprocess.Popen([sys.executable, "-m", module, *args], env=env,
@@ -161,7 +162,7 @@ def build_dialog(kind):
     import gi
     gi.require_version("Gtk", "3.0")
     from gi.repository import Gtk
-    from .message_box import message_dialog
+    from tuxtalk.ui.message_box import message_dialog
 
     title, text = EXPLANATIONS[kind]
     dialog = message_dialog(message_type=Gtk.MessageType.INFO, buttons=Gtk.ButtonsType.NONE,
@@ -180,7 +181,7 @@ def build_dialog(kind):
 def position_over(size, center, monitor):
     """Top-left corner that centres a window of *size* (w, h) on *center*,
     kept on *monitor* (a window_geometry.Rect)."""
-    from .screen_message import place
+    from tuxtalk.ui.screen_message import place
     return place(size[0], size[1], center, monitor)
 
 
@@ -190,7 +191,7 @@ def place_over_active_window(dialog):
     be found."""
     try:
         from gi.repository import Gdk, Gtk
-        from . import window_geometry
+        from tuxtalk.desktop import window_geometry
         center = window_geometry.active_window_center()
         if center is None:
             return
@@ -213,7 +214,7 @@ def main(argv=None):
     if kind not in EXPLANATIONS:
         return 1
     try:
-        from . import desktop_identity, ui_style
+        from tuxtalk.ui import style as ui_style     # Gtk: only the window's own process
         desktop_identity.apply()        # TuxTalk's icon on the window, not a generic one
         ui_style.prepare_windows()   # emoji that show, buttons clear of panels and docks
     except Exception as e:

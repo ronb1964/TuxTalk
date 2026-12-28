@@ -1,4 +1,4 @@
-"""Uninstall TuxTalk (uninstall.py): Preferences -> System ->
+"""Uninstall TuxTalk (install/uninstall.py): Preferences -> System ->
 Uninstall TuxTalk..., and tuxtalk --uninstall with TuxTalk not running. Last
 in a run, since it takes everything away. RELEASE_CHECKLIST.md, the "Uninstall"
 line. The password goes through the pkexec stand-in that first run put in,

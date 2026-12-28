@@ -81,4 +81,4 @@ def run(pauser, *steps):
     gave it."""
     for step in steps:
         step()
-    assert pauser.wait_idle(2), "the media worker never finished"
+    assert pauser.jobs.wait_idle(2), "the media worker never finished"

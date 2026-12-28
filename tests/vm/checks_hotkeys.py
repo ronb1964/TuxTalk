@@ -20,7 +20,7 @@ from vmlib import REMOTE
 # The helper's file alone, by path: importing the tuxtalk package would run
 # its start-up (moving a TalkType install's folders) on this computer.
 VERSION = runpy.run_path(
-    str(Path(__file__).resolve().parents[2] / "src/tuxtalk/hotkey_helper.py"))["VERSION"]
+    str(Path(__file__).resolve().parents[2] / "src/tuxtalk/hotkeys/hotkey_helper.py"))["VERSION"]
 
 SECTION = "Hotkeys and keyboard layouts"
 COSMIC_XKB = "~/.config/cosmic/com.system76.CosmicComp/v1/xkb_config"

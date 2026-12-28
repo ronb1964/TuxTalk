@@ -7,11 +7,13 @@ import types
 import pytest
 from typing_rig import dictate, fake_desktop
 
-from tuxtalk import delivery, focused_window, keyboard_output, pipeline
-from tuxtalk import live_settings as live
-from tuxtalk import recording_state as rs
-from tuxtalk import text_language, word_cases
-from tuxtalk.sentence_fit import WINDOW
+from tuxtalk.service import delivery, pipeline
+from tuxtalk.desktop import atspi_helper, focused_window
+from tuxtalk.output import keyboard_output, backends as output_backends
+from tuxtalk.service import live_settings as live
+from tuxtalk.service import recording_state as rs
+from tuxtalk.text import cursor_language, word_cases
+from tuxtalk.text.sentence_fit import WINDOW
 
 
 @pytest.fixture
@@ -94,28 +96,30 @@ def test_a_type_at_pause_phrase_after_one_it_typed_isnt_read_again(desktop, monk
 def test_a_correction_takes_the_fitted_start_of_the_phrase_it_replaces(monkeypatch):
     """" meet at three" was fitted into "the big|"; "no wait, four" erases
     it, space and all, so the fixed phrase starts the way it did."""
-    from tuxtalk import ai_cleanup, type_at_pause
+    from tuxtalk.ai import cleanup as ai_cleanup
+    from tuxtalk.service import type_at_pause
     monkeypatch.setattr(rs.state, "last_inserted_text", " meet at three. ")
     monkeypatch.setattr(ai_cleanup, "fix_self_corrections", lambda text, engine, keep_um: "Meet at four.")
-    monkeypatch.setattr(delivery, "erase_typed", lambda text, what="": True)
+    monkeypatch.setattr(delivery, "erase_typed", lambda text, what="": delivery.Erased(("gedit", None), True))
     message = types.SimpleNamespace(held_cue="", cancelled=False)
-    fixed, taken_back = type_at_pause.correct_across_pause("no wait, four.", message,
-                                                           word_cases.lowercased)
+    fixed, taken_back, _ = type_at_pause.correct_across_pause("no wait, four.", message,
+                                                              word_cases.lowercased)
     assert (fixed, taken_back) == (" meet at four.", " meet at three. ")
 
 
 def test_a_corrected_german_noun_keeps_its_capital(monkeypatch):
-    from tuxtalk import ai_cleanup, type_at_pause
+    from tuxtalk.ai import cleanup as ai_cleanup
+    from tuxtalk.service import type_at_pause
     monkeypatch.setattr(rs.state, "last_inserted_text", " drei Katzen ")
     monkeypatch.setattr(ai_cleanup, "fix_self_corrections", lambda text, engine, keep_um: "Hunde")
-    monkeypatch.setattr(delivery, "erase_typed", lambda text, what="": True)
+    monkeypatch.setattr(delivery, "erase_typed", lambda text, what="": delivery.Erased(("gedit", None), True))
     message = types.SimpleNamespace(held_cue="", cancelled=False)
-    fixed, _ = type_at_pause.correct_across_pause("nein, Hunde", message, None)
+    fixed, _, _ = type_at_pause.correct_across_pause("nein, Hunde", message, None)
     assert fixed == " Hunde"
 
 
 def test_german_by_the_usual_language_keeps_its_capital(desktop, monkeypatch):
-    monkeypatch.setattr("tuxtalk.recommend.effective_language", lambda cfg: "de")
+    monkeypatch.setattr("tuxtalk.languages.effective_language", lambda cfg: "de")
     desktop["around"] = ("der große", "")
     dictate(monkeypatch, "Hund.")
     assert desktop["typed"] == [" Hund. "]
@@ -124,11 +128,12 @@ def test_german_by_the_usual_language_keeps_its_capital(desktop, monkeypatch):
 def test_a_held_german_cue_doesnt_make_the_noun_after_it_small(monkeypatch):
     """"nein," held from the phrase before, then "Hunde": with the AI
     changing nothing, the noun keeps its capital."""
-    from tuxtalk import ai_cleanup, type_at_pause
+    from tuxtalk.ai import cleanup as ai_cleanup
+    from tuxtalk.service import type_at_pause
     monkeypatch.setattr(rs.state, "last_inserted_text", " drei Katzen ")
     monkeypatch.setattr(ai_cleanup, "fix_self_corrections", lambda text, engine, keep_um: text)
     message = types.SimpleNamespace(held_cue="nein", cancelled=False)
-    said, taken_back = type_at_pause.correct_across_pause("Hunde", message, None)
+    said, taken_back, _ = type_at_pause.correct_across_pause("Hunde", message, None)
     assert (said, taken_back) == ("nein, Hunde", "")
 
 
@@ -136,7 +141,7 @@ def cursor_reads(monkeypatch, *texts):
     """The app's text around the cursor at each read, *texts* (before,
     after) cut to the few characters a real read gets."""
     reads = iter([(before[-WINDOW:], after[:WINDOW]) for before, after in texts])
-    monkeypatch.setattr(focused_window, "text_around_cursor",
+    monkeypatch.setattr(keyboard_output, "text_around_cursor",
                         lambda cancelled, for_dictation=False: next(reads))
 
 
@@ -163,6 +168,161 @@ def test_type_at_pause_let_go_mid_phrase_fits_the_last_phrases_end(desktop, monk
     dictate(monkeypatch, "Very.", chunk_role="middle")
     dictate(monkeypatch, "Old.", chunk_role="last")
     assert desktop["typed"] == ["very", ". ", "Old"]
+
+
+def test_type_at_pause_phrases_fitted_mid_line_keep_the_space_between_them(desktop, monkeypatch):
+    """Punctuation from context off: the first phrase's end was fitted
+    before " dog" as a whole dictation's, its space gone, and the next ran
+    on: "The big veryold dog"."""
+    monkeypatch.setattr(live, "chunk_context_marks", False)
+    cursor_reads(monkeypatch, ("The big ", " dog"), ("The big very", " dog"))
+    dictate(monkeypatch, "Very.", chunk_role="middle")
+    dictate(monkeypatch, "Old.", chunk_role="last")
+    assert desktop["typed"] == ["very", " old"]
+
+
+def test_one_kde_window_named_by_kwin_then_by_x11_keeps_the_space_between(desktop,
+                                                                          monkeypatch):
+    """Plasma's X11 session: the tray named Kate at the first phrase and X11
+    at the next, one window all the same, and the space it was owed went
+    missing: "The big veryold dog"."""
+    monkeypatch.setattr(live, "chunk_context_marks", False)
+    window = [("org.kde.kate", ("tray", "{1}"))]
+    monkeypatch.setattr(focused_window, "look", lambda timeout=None: window[0])
+    cursor_reads(monkeypatch, ("The big ", " dog"), ("The big very", " dog"))
+    dictate(monkeypatch, "Very.", chunk_role="middle")
+    window[0] = ("kate", ("compositor", 0x3200007))
+    dictate(monkeypatch, "Old.", chunk_role="last")
+    # Not its capital: where the next phrase's words fit, two sources' ids
+    # can't confirm one window (focused_window.same_window).
+    assert [typed.lower() for typed in desktop["typed"]] == ["very", " old"]
+
+
+def test_a_phrase_typed_as_said_after_all_is_owed_no_space(desktop, monkeypatch):
+    """Punctuation from context off: "very" was fitted for one window, its
+    space taken, but a click sent "Very. " as said, space and all, and the
+    next phrase went in after two spaces."""
+    monkeypatch.setattr(live, "chunk_context_marks", False)
+    desktop["class"] = "org.gnome.TextEditor"
+    window = [("tray", "{1}")]
+    monkeypatch.setattr(focused_window, "look",
+                        lambda timeout=None: (desktop["class"], window[0]))
+    cursor_reads(monkeypatch, ("The big ", " dog"), ("Very. ", ""))
+    keyboard = output_backends.output_backend()
+    type_text = keyboard.type_text
+
+    def clicked_then_typed(text):
+        if text == "very":
+            window[0] = ("tray", "{2}")     # the click, as its keys were readied
+        return type_text(text)
+    keyboard.type_text = clicked_then_typed
+    monkeypatch.setattr(output_backends, "output_backend", lambda: keyboard)
+    dictate(monkeypatch, "Very.", chunk_role="middle")
+    dictate(monkeypatch, "Old.", chunk_role="last")
+    assert desktop["typed"][0] == "Very. "
+    assert not desktop["typed"][-1].startswith(" ")
+
+
+def test_the_space_owed_after_a_phrase_isnt_typed_in_another_window(desktop, monkeypatch):
+    """Punctuation from context off: "very" was fitted in one window, its
+    space taken; the user clicked into another before the next phrase,
+    which got that space in front: " Old" at the start of a line there."""
+    monkeypatch.setattr(live, "chunk_context_marks", False)
+    desktop["class"] = "org.gnome.TextEditor"
+    window = [("tray", "{1}")]
+    monkeypatch.setattr(focused_window, "look",
+                        lambda timeout=None: (desktop["class"], window[0]))
+    cursor_reads(monkeypatch, ("The big ", " dog"), ("", ""))
+    dictate(monkeypatch, "Very.", chunk_role="middle")
+    window[0] = ("tray", "{2}")
+    dictate(monkeypatch, "Old.", chunk_role="last")
+    assert desktop["typed"] == ["very", "Old. "]
+
+
+def test_nor_in_front_of_a_middle_phrase_in_another_window(desktop, monkeypatch):
+    """A phrase between two others reads no cursor, so no window: the
+    space owed in the first window went to the second all the same."""
+    monkeypatch.setattr(live, "chunk_context_marks", False)
+    desktop["class"] = "org.gnome.TextEditor"
+    window = [("tray", "{1}")]
+    monkeypatch.setattr(focused_window, "look",
+                        lambda timeout=None: (desktop["class"], window[0]))
+    cursor_reads(monkeypatch, ("The big ", " dog"), ("", ""))
+    dictate(monkeypatch, "Very.", chunk_role="middle")
+    window[0] = ("tray", "{2}")
+    dictate(monkeypatch, "Old.", chunk_role="middle")
+    assert desktop["typed"][1] == "Old. "
+
+
+def test_a_correction_of_a_fitted_phrase_starts_where_its_backspaces_left_off(desktop,
+                                                                               monkeypatch):
+    """Punctuation from context off: "meet at three" was fitted mid-line,
+    its space taken; "no wait, four" erases it, and the fixed phrase got
+    the space back in front: "at  meet at four"."""
+    from tuxtalk.ai import cleanup as ai_cleanup
+    monkeypatch.setattr(live, "chunk_context_marks", False)
+    monkeypatch.setattr(live, "ai_corrections", True)
+    monkeypatch.setattr(live, "ai_engine", object())
+    monkeypatch.setattr(ai_cleanup, "fix_self_corrections", lambda text, engine, keep_um:
+                        "Meet at four." if "wait" in text else text)
+    monkeypatch.setattr(delivery, "erase_typed",
+                        lambda text, what="": delivery.Erased((desktop["class"], None), True))
+    cursor_reads(monkeypatch, ("We ", " today"))
+    dictate(monkeypatch, "Meet at three.", chunk_role="middle")
+    dictate(monkeypatch, "No wait, four.", chunk_role="middle")
+    assert desktop["typed"][0] == "meet at three"
+    assert not desktop["typed"][-1].startswith(" ")
+
+
+def test_a_correction_whose_backspaces_stopped_at_a_click_goes_into_no_other_window(
+        desktop, monkeypatch):
+    """The backspaces of "no wait, four" stopped as the user clicked into
+    another window: "No wait, four." went in there, and the first window
+    kept part of its phrase. The notice says to check that text."""
+    from tuxtalk.ai import cleanup as ai_cleanup
+    from tuxtalk.output import virtual_keyboard
+    monkeypatch.setattr(live, "chunk_context_marks", False)
+    monkeypatch.setattr(live, "ai_corrections", True)
+    monkeypatch.setattr(live, "ai_engine", object())
+    monkeypatch.setattr(ai_cleanup, "fix_self_corrections", lambda text, engine, keep_um:
+                        "Meet at four." if "wait" in text else text)
+    desktop["class"] = "org.gnome.TextEditor"
+    window = [("tray", "{1}")]
+    monkeypatch.setattr(focused_window, "look",
+                        lambda timeout=None: (desktop["class"], window[0]))
+    keyboard = output_backends.output_backend()
+
+    def clicked_away(count):
+        window[0] = ("tray", "{2}")
+        raise virtual_keyboard.StoppedPartway("backspaces", "moved")
+    keyboard.backspaces = clicked_away
+    monkeypatch.setattr(output_backends, "output_backend", lambda: keyboard)
+    dictate(monkeypatch, "Meet at three.", chunk_role="middle")
+    dictate(monkeypatch, "No wait, four.", chunk_role="middle")
+    assert len(desktop["typed"]) == 1 and "three" in desktop["typed"][0]
+
+
+def test_a_last_phrase_fitted_for_one_window_goes_as_said_into_another(desktop, monkeypatch):
+    """A click into another window as the last phrase's keys were readied:
+    it got "Old" without its period, fitted to the first window's text."""
+    desktop["class"] = "org.gnome.TextEditor"
+    window = [("tray", "{1}")]
+    monkeypatch.setattr(focused_window, "look",
+                        lambda timeout=None: (desktop["class"], window[0]))
+    cursor_reads(monkeypatch, ("the big ", " dog"), ("the big very", " dog"))
+    dictate(monkeypatch, "Very.", chunk_role="middle")
+    keyboard = output_backends.output_backend()
+    type_text = keyboard.type_text
+
+    def clicked_then_typed(text):
+        if text.strip(". ") == "Old":
+            window[0] = ("tray", "{2}")     # the click, as its keys were readied
+        return type_text(text)
+    keyboard.type_text = clicked_then_typed
+    monkeypatch.setattr(output_backends, "output_backend", lambda: keyboard)
+    dictate(monkeypatch, "Old.", chunk_role="last")
+    assert desktop["typed"][-1].startswith("Old.")
+    assert rs.state.current.message.said.startswith("very. Old.")    # the first phrase kept
 
 
 def test_type_at_pause_never_reads_a_terminal_at_the_end(desktop, monkeypatch):
@@ -207,6 +367,27 @@ def test_where_the_app_doesnt_say_a_mark_takes_nothing_back(desktop, monkeypatch
     assert desktop["typed"] == [", "]
 
 
+def test_a_mark_goes_only_into_the_window_its_text_was_taken_back_in(desktop, monkeypatch):
+    """The full stop and space were backspaced in one window, then the user
+    clicked into another: the mark isn't typed there, away from the text
+    it ends."""
+    desktop["around"], desktop["class"] = ("Is it ready. ", ""), "org.gnome.TextEditor"
+    window = [("tray", "{1}")]
+    monkeypatch.setattr(focused_window, "look",
+                        lambda timeout=None: (desktop["class"], window[0]))
+    keyboard = output_backends.output_backend()
+    erase = keyboard.backspaces
+
+    def backspaces(count):
+        erased = erase(count)
+        window[0] = ("tray", "{2}")     # the click, once they're out
+        return erased
+    keyboard.backspaces = backspaces
+    monkeypatch.setattr(output_backends, "output_backend", lambda: keyboard)
+    dictate(monkeypatch, "Question mark.")
+    assert desktop["typed"] == [("backspace", 2)]
+
+
 def test_a_mark_takes_nothing_back_once_the_focus_moved(desktop, monkeypatch):
     """Read in one window or field, the text before isn't the one in front
     of the cursor now."""
@@ -214,6 +395,50 @@ def test_a_mark_takes_nothing_back_once_the_focus_moved(desktop, monkeypatch):
     monkeypatch.setattr(focused_window, "changed", lambda before, after: True)
     dictate(monkeypatch, "Question mark.")
     assert desktop["typed"] == ["? "]
+
+
+def _reported_late(monkeypatch, late_reads, late, now):
+    """The app reports *late* for the first *late_reads* reads (the fit's
+    and the join's own count), then *now*: Chromium and Electron show
+    the text a moment after it lands. Returns the reads, made so far."""
+    reads = []
+
+    def read(cancelled=lambda: False, for_dictation=False):
+        reads.append(for_dictation)
+        return (late if len(reads) <= late_reads else now), ""
+    monkeypatch.setattr(keyboard_output, "text_around_cursor", read)
+    return reads
+
+
+def test_a_mark_waits_for_the_app_to_show_the_dictation_just_typed(desktop, monkeypatch):
+    """"Is it ready" dictated in Claude Desktop, then "question mark" at
+    once: read before the app had the first, the mark took nothing back and
+    came out "Is it ready.?"."""
+    monkeypatch.setattr(rs.state, "last_inserted_text", "Is it ready. ")
+    _reported_late(monkeypatch, 2, "Earlier ", "Is it ready. ")
+    dictate(monkeypatch, "Question mark.")
+    assert desktop["typed"] == [("backspace", 2), "? "]
+
+
+def test_a_mark_after_the_cursor_moved_waits_only_a_moment(desktop, monkeypatch):
+    """Clicked after another sentence since, the text before never ends as
+    the last dictation did: the mark joins what's there once the short
+    wait is over."""
+    monkeypatch.setattr(pipeline, "CATCH_UP_S", 0.25)
+    monkeypatch.setattr(rs.state, "last_inserted_text", "Is it ready. ")
+    reads = _reported_late(monkeypatch, 99, "Old one. ", "")
+    dictate(monkeypatch, "Question mark.")
+    assert desktop["typed"] == [("backspace", 2), "? "] and len(reads) > 2
+
+
+def test_a_mark_in_another_window_doesnt_wait_for_the_last_dictation(desktop, monkeypatch):
+    monkeypatch.setattr(rs.state, "last_inserted_text", "Is it ready. ")
+    monkeypatch.setattr(rs.state, "last_inserted_window", "kate")
+    monkeypatch.setattr(rs.state, "last_inserted_where", ("kate", ("tray", "1")))
+    monkeypatch.setattr(focused_window, "look", lambda *a, **k: ("firefox", ("tray", "2")))
+    reads = _reported_late(monkeypatch, 99, "Old one. ", "")
+    dictate(monkeypatch, "Question mark.")
+    assert desktop["typed"] == [("backspace", 2), "? "] and len(reads) == 2
 
 
 def test_esc_while_the_text_before_is_read_erases_nothing(desktop, monkeypatch):
@@ -226,7 +451,7 @@ def test_esc_while_the_text_before_is_read_erases_nothing(desktop, monkeypatch):
         if len(reads) > 1:              # the join's own read, after the fit's
             rs.state.current.message.cancelled = True
         return ("Is it ready. ", "")
-    monkeypatch.setattr(focused_window, "text_around_cursor", read_then_cancel)
+    monkeypatch.setattr(keyboard_output, "text_around_cursor", read_then_cancel)
     dictate(monkeypatch, "Question mark.")
     assert all(not isinstance(key, tuple) for key in desktop["typed"])
 
@@ -276,7 +501,7 @@ def english_or_german(desktop, monkeypatch):
     """Auto-detect held to English and German, "um" taken out: by the
     settings alone, a dictation may be German, so "um" is a word and a
     capital may be a noun's."""
-    monkeypatch.setattr(pipeline, "_languages", lambda language: frozenset({"en", "de"}))
+    monkeypatch.setattr(live, "settings", types.SimpleNamespace(auto_languages="en,de"))
     monkeypatch.setattr(live, "remove_fillers", True)
     monkeypatch.setattr(live, "ai_engine", None)
     return desktop
@@ -284,13 +509,13 @@ def english_or_german(desktop, monkeypatch):
 
 def test_english_whisper_heard_loses_its_um_with_german_on_the_list(english_or_german,
                                                                     monkeypatch):
-    from tuxtalk.language_limit import Heard
+    from tuxtalk.engines.language_limit import Heard
     dictate(monkeypatch, Heard("So, um, we should go.", "en"))
     assert english_or_german["typed"] == ["So, we should go. "]
 
 
 def test_german_whisper_heard_keeps_its_um(english_or_german, monkeypatch):
-    from tuxtalk.language_limit import Heard
+    from tuxtalk.engines.language_limit import Heard
     dictate(monkeypatch, Heard("Wir treffen uns um 14 Uhr.", "de"))
     assert english_or_german["typed"] == ["Wir treffen uns um 14 Uhr. "]
 
@@ -298,7 +523,7 @@ def test_german_whisper_heard_keeps_its_um(english_or_german, monkeypatch):
 def test_numbers_follow_the_language_whisper_heard(english_or_german, monkeypatch):
     """English is usual, so numbers were read as English: "um 14 30" became
     "um 1430"."""
-    from tuxtalk.language_limit import Heard
+    from tuxtalk.engines.language_limit import Heard
     monkeypatch.setattr(live, "numbers_mode", "all")
     monkeypatch.setattr(live, "numbers_language", "en")
     dictate(monkeypatch, Heard("Wir treffen uns um vierzehn Uhr dreißig mit drei Leuten.", "de"))
@@ -311,7 +536,7 @@ def test_numbers_follow_the_language_whisper_heard(english_or_german, monkeypatc
 def test_a_language_off_the_pickers_heard_keeps_the_settings_rules(desktop, monkeypatch):
     """Whisper hears a short English word as Welsh now and then; Welsh's
     rules took a name's capital in the middle of a sentence."""
-    from tuxtalk.language_limit import Heard
+    from tuxtalk.engines.language_limit import Heard
     monkeypatch.setattr(pipeline, "_languages", lambda language: frozenset({"en"}))
     desktop["around"] = ("I met ", " today")
     dictate(monkeypatch, Heard("Sarah.", "cy"))
@@ -327,7 +552,7 @@ def test_an_engine_that_doesnt_say_keeps_the_settings_guess(english_or_german, m
 def test_english_whisper_heard_takes_englishs_capitals(english_or_german, monkeypatch):
     """With German possible a capital is left alone (it may be a noun's);
     heard as English, "Hand" in the middle of a sentence goes small."""
-    from tuxtalk.language_limit import Heard
+    from tuxtalk.engines.language_limit import Heard
     english_or_german["around"] = ("give me a ", " now")
     dictate(monkeypatch, "Hand.")
     assert english_or_german["typed"] == ["Hand"]
@@ -348,7 +573,7 @@ def test_a_german_word_put_into_german_text_goes_small_set_up_in_english(desktop
 def test_an_english_word_put_into_english_text_goes_small_set_up_in_german(desktop, monkeypatch):
     """Issue #71: a German desktop, auto-detect, and "very" put into an
     English sentence kept German's capital."""
-    monkeypatch.setattr("tuxtalk.recommend.effective_language", lambda cfg: "de")
+    monkeypatch.setattr("tuxtalk.languages.effective_language", lambda cfg: "de")
     desktop["around"] = ("Thank you ", " much for your support.")
     dictate(monkeypatch, "Very.")
     assert desktop["typed"] == ["very"]
@@ -357,7 +582,7 @@ def test_an_english_word_put_into_english_text_goes_small_set_up_in_german(deskt
 def test_one_word_whisper_heard_wrong_follows_the_text_it_goes_into(desktop, monkeypatch):
     """With English and German ticked, a lone "ganz" heard as English took
     English's rules and kept its capital."""
-    from tuxtalk.language_limit import Heard
+    from tuxtalk.engines.language_limit import Heard
     monkeypatch.setattr(live, "settings", types.SimpleNamespace(auto_languages="en,de"))
     desktop["around"] = ("Okay, das hat ja schon ", " gut funktioniert.")
     dictate(monkeypatch, Heard("Ganz.", "en"))
@@ -454,7 +679,8 @@ def test_a_german_word_said_again_under_an_english_paragraph_fits(desktop, monke
     decides, not the start of the box."""
     monkeypatch.setattr(live, "settings", types.SimpleNamespace(auto_languages="en,de"))
     before, after = said_again(ANDYS_ENGLISH_ABOVE + ANDYS_GERMAN, word)
-    desktop["around"] = before[-text_language.CHARS:], after[:text_language.CHARS]
+    chars = cursor_language.CHARS
+    desktop["around"] = before[-chars:], after[:chars]
     dictate(monkeypatch, word.capitalize() + ".")
     assert desktop["typed"] == [word]
 
@@ -468,3 +694,148 @@ def test_an_english_word_in_a_short_sentence_goes_by_the_english_one_before_it(d
                          "I am sure that it works for them. So ", " today.")
     dictate(monkeypatch, "Happy.")
     assert desktop["typed"] == ["happy"]
+
+
+@pytest.mark.parametrize("phrases", [
+    ["The bigger models are better in quality, but they take", "Up to ten seconds on my system."],
+    ["It would be great to have the fluent", "Voice input."],
+    ["It would be nice to have that for the text model", "As well."],
+    ["We are ready for the meeting. Please speak", "Up now."],
+    ["I am sure that it works. So", "Happy today."],
+    ["We are ready to go. Now take", "Up the slack."],
+])
+def test_english_carried_across_a_pause_goes_small_with_german_ticked(
+        english_or_german, monkeypatch, phrases):
+    """Type at pause with English and German ticked (Discussion #83): a
+    phrase after a pause isn't fitted to the text at the cursor, so the
+    rule for a German noun kept "take Up to 10 seconds". The recording's
+    own English says it's English: its last sentence, or where that has
+    no little word of either language, the text before it."""
+    cursor_reads(monkeypatch, ("", ""))
+    for phrase in phrases:
+        dictate(monkeypatch, phrase, chunk_role="middle")
+    first, second = phrases
+    assert "".join(english_or_german["typed"]) == (
+        first + " " + second[0].lower() + second[1:].rstrip("."))
+
+
+def test_a_german_noun_carried_across_a_pause_keeps_its_capital_with_english_ticked(
+        english_or_german, monkeypatch):
+    cursor_reads(monkeypatch, ("", ""))
+    dictate(monkeypatch, "Ich habe mir gestern die", chunk_role="middle")
+    dictate(monkeypatch, "Hand verletzt.", chunk_role="middle")
+    assert "".join(english_or_german["typed"]) == "Ich habe mir gestern die Hand verletzt"
+
+
+@pytest.mark.parametrize("phrases", [
+    ["We are here for the meeting. Meine", "Hand tut weh."],
+    ["We are here for the meeting. Ich verletzte meine", "Hand beim Sport."],
+    ["Meine", "Hand tut weh."],
+    ["Mit der", "Hand."],
+    ["We are here for the meeting. Mit der", "Hand."],
+])
+def test_a_german_noun_after_english_in_the_same_recording_keeps_its_capital(
+        english_or_german, monkeypatch, phrases):
+    """The sentence carried on counts first: a recording can change
+    language, and a German sentence too short to tell keeps the rule for
+    its nouns."""
+    cursor_reads(monkeypatch, ("", ""))
+    for phrase in phrases:
+        dictate(monkeypatch, phrase, chunk_role="middle")
+    assert "".join(english_or_german["typed"]) == " ".join(phrases).rstrip(".")
+
+
+def test_english_carried_across_a_pause_goes_small_after_a_clear_history(english_or_german,
+                                                                         monkeypatch):
+    """A Clear History empties the recording's entry; what's on screen of
+    it still says it's English, more than its last phrase can."""
+    cursor_reads(monkeypatch, ("", ""))
+    dictate(monkeypatch, "I would like to", chunk_role="middle")
+    dictate(monkeypatch, "try the new", chunk_role="middle")
+    rs.state.current.message.said = ""      # what a Clear History leaves (last_dictation)
+    dictate(monkeypatch, "Voice input.", chunk_role="middle")
+    assert "".join(english_or_german["typed"]) == "I would like to try the new voice input"
+
+
+def test_english_carried_across_a_pause_goes_small_after_a_clear_history_and_a_phrase(
+        english_or_german, monkeypatch):
+    """After the clear a phrase starts the entry afresh, "try the new", too
+    little to tell; the screen copy has the whole sentence."""
+    cursor_reads(monkeypatch, ("", ""))
+    dictate(monkeypatch, "I would like to", chunk_role="middle")
+    rs.state.current.message.said = ""      # what a Clear History leaves (last_dictation)
+    dictate(monkeypatch, "try the new", chunk_role="middle")
+    dictate(monkeypatch, "Voice input.", chunk_role="middle")
+    assert "".join(english_or_german["typed"]) == "I would like to try the new voice input"
+
+
+def test_a_german_word_made_a_noun_by_the_one_before_a_pause_keeps_its_capital(
+        english_or_german, monkeypatch):
+    cursor_reads(monkeypatch, ("", ""))
+    dictate(monkeypatch, "Ich wünsche dir alles", chunk_role="middle")
+    dictate(monkeypatch, "Gute zum Geburtstag.", chunk_role="middle")
+    assert "".join(english_or_german["typed"]) == "Ich wünsche dir alles Gute zum Geburtstag"
+
+
+def test_another_window_by_the_first_key_gets_the_words_unfitted(desktop, monkeypatch):
+    """Fitted to a browser's "I wrote | yesterday.", then another browser
+    window got the focus as the keys were readied: it gets the words as
+    heard, not a small first letter and no period made for that sentence."""
+    desktop.update({"around": ("I wrote ", " yesterday."), "class": "firefox"})
+    window = [("tray", "{a}")]
+    monkeypatch.setattr(focused_window, "look",
+                        lambda timeout=None: (desktop["class"], window[0]))
+    inject = delivery.inject_text
+
+    def switch_then_inject(*args, **kwargs):
+        window[0] = ("tray", "{b}")
+        return inject(*args, **kwargs)
+    monkeypatch.setattr(delivery, "inject_text", switch_then_inject)
+    dictate(monkeypatch, "Very.")
+    assert desktop["typed"] == ["Very. "]
+
+
+def test_a_spoken_line_break_stays_out_of_a_terminal_panel_clicked_into_meanwhile(
+        desktop, monkeypatch, keyboard):
+    """Fitted into Dolphin's text, "very" then a spoken line break went in
+    one at a time, and the user clicked into its terminal panel after the
+    first: the line break would run what's typed there."""
+    desktop["class"], desktop["around"] = "org.kde.dolphin", ("I wrote ", " yesterday.")
+    monkeypatch.setattr(focused_window, "look",
+                        lambda timeout=None: (desktop["class"], ("tray", "{1}")))
+    monkeypatch.setattr(atspi_helper, "focused_is_terminal", lambda **_: bool(desktop["typed"]))
+
+    def paste(text, **_):
+        keyboard_output.checks_before_keys()()
+        desktop["typed"].append(text)
+        keyboard_output.this_thread.sends += 1     # its paste keys, as the real paste counts
+        return True
+    monkeypatch.setattr(delivery, "determine_injection_method", lambda mode: ("paste", "test"))
+    monkeypatch.setattr(keyboard_output, "paste_text", paste)
+    dictate(monkeypatch, "Very new line old.")
+    assert desktop["typed"] == ["very."] and keyboard.typed_keys() == []
+
+
+def test_words_whose_window_changed_after_its_check_are_not_typed(desktop, monkeypatch):
+    """Plasma's X11 session: fitted for the browser window the tray named,
+    then X11 named it by its number and, asked again after the password
+    field question, another number, while the tray, behind, still named the
+    first window. Another window came after the check, as a popup does: the
+    words aren't typed there, fitted or as said."""
+    full, tray = focused_window.TRAY_TIMEOUT_S, ("tray", "{1}")
+    desktop["class"], desktop["around"] = "firefox", ("the big ", " dog")
+    quick, inject, tries = iter([]), delivery.inject_text, []
+
+    def look(timeout=full):
+        return desktop["class"], next(quick, tray) if timeout < full else tray
+
+    def begin(*args, **kwargs):
+        nonlocal quick
+        if not tries:
+            quick = iter([("compositor", 101), ("compositor", 202)])
+        tries.append(args[0])
+        return inject(*args, **kwargs)
+    monkeypatch.setattr(focused_window, "look", look)
+    monkeypatch.setattr(delivery, "inject_text", begin)
+    dictate(monkeypatch, "Very.")
+    assert desktop["typed"] == [] and len(tries) == 1

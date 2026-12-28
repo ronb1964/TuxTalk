@@ -71,8 +71,8 @@ def _refresh(monkeypatch, socket_dir, helpers, *, hello, installed=True, uinput_
     nothing answers, on a socket that's there unless *socket_file* is False); returns (the label's markup,
     how many connections the helper took). Each scan of /dev/input the
     refresh makes goes in *scans*."""
-    from tuxtalk import prefs_system_check as prefs_mod
-    from tuxtalk import secure_input, uinput_helper
+    from tuxtalk.prefs import system_check as prefs_mod
+    from tuxtalk.hotkeys import secure_input, uinput_helper
     scans = [] if scans is None else scans
     path = os.path.join(socket_dir, "helper.sock")
     monkeypatch.setenv("TUXTALK_HOTKEYS_SOCKET", path)

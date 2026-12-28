@@ -40,6 +40,22 @@ for the next release just to ship sooner. What keeps the full battery (Steps
    release, then let's put them in"). 0.28's two #68 points (row 175 b, c)
    were the first.
 
+**New features stop before the reviews.** A new feature is in a release only
+if Ron has used it in his daily version for at least three days before the
+freeze. The final reviews start after that. A feature that isn't ready waits
+for the next release, and Claude doesn't offer to add one once the reviews
+are close.
+
+**Slow down, and let users try it first.** Leave at least two weeks between
+releases, except for an urgent fix. About a week before a release, offer a
+test build to the users who have said they'll test, once Ron OKs the post.
+What they find is fixed before the release. The test build carries a test
+version, `X.Y.0b1` in both `pyproject.toml` and `src/tuxtalk/__init__.py` for
+that build only (never committed), so the updater offers its testers the
+release itself. It's the AppImage alone: apt and dnf would sort a .deb or
+.rpm of 0.30.0b1 after 0.30.0. It goes up as a GitHub **pre-release** tagged
+`vX.Y.0b1`, so it never becomes "latest" and About finds its notes.
+
 ## Step 1: Code Changes
 - Make and test code changes in `/home/ron/Projects/TuxTalk/src/`
 - NEVER edit files in `.claude/worktrees/` — Ron's dev version runs from the main project
@@ -61,7 +77,7 @@ in a report while three releases went out. This procedure closes each gap.
    modules without a docstring and functions or classes of 15+ lines
    without one, comments with names or dates, lines over 100, and test
    files' length. Past 1,400 lines a file is split before it grows
-   (`hotkey_helper.py`, installed on its own, has its own limit). It also
+   (`hotkeys/hotkey_helper.py`, installed on its own, has its own limit). It also
    counts, over all of src/tuxtalk, catch-all excepts, `global` statements,
    imports inside functions with no reason on their line, function
    docstrings over 12 lines and module docstrings over 30, near copies
@@ -87,6 +103,12 @@ in a report while three releases went out. This procedure closes each gap.
    Then record the commit the reviews cover in CODE_HEALTH.md's "Release
    X.Y checked through: reviews <hash>, texts <hash>" line, which the
    pre-build gate (Step 2) reads; a change made after it is reviewed too.
+   **Two tries, then a simpler plan.** When a second check finds a new
+   problem in a part the last round just fixed, stop patching it. Make it
+   simpler, type the words exactly as said, or leave that part out of this
+   release. Ask Ron on a card if he would notice the difference. Any rule
+   that guesses what someone meant leaves the words as said when it isn't
+   sure.
 4. **What can't be fixed now goes in `CODE_HEALTH.md`** (the open list in the
    repository: finding, severity, the release it lands in, status, and the
    commit that closed it), and Ron hears about it. Never only a line in a
@@ -138,8 +160,8 @@ Code reviews read code, not prose; this is its own step, BEFORE the build.
 
 1. After Step 1b, before asking to build: a reviewer (a subagent, read-only)
    reads IN FULL every text a user sees and checks each claim against the
-   code: Help (`src/tuxtalk/help/*.txt`, every page), the Voice Commands lists
-   (`commands_reference.py`), every Preferences and first-run label and
+   code: Help (`src/tuxtalk/help/pages/*.txt`, every page), the Voice Commands lists
+   (`commands/reference.py`), every Preferences and first-run label and
    tooltip the release touched, the README (all of it, not only "New in"),
    the website (`docs/*.html`, comparison and privacy pages included), the
    ROADMAP (what it lists as not done yet must not have shipped), the
@@ -148,7 +170,7 @@ Code reviews read code, not prose; this is its own step, BEFORE the build.
    Help and the README. Grep the old wording of anything renamed or removed.
    It reads the Voice Commands window in every command language (Deutsch
    too), not only English: a command added in English needs its German row,
-   or a reason shown in German (tests/test_commands_reference.py's
+   or a reason shown in German (tests/commands/test_commands_reference.py's
    `test_every_command_has_its_german_or_says_why_not` fails without one;
    0.25 shipped 20 rows with no German and no reason).
 2. Every finding is fixed before the build, or Ron says why not. A text
@@ -165,7 +187,7 @@ just agree it's time to build when it's not." So "Ready to build?" is never
 asked, suggested or offered as a button until the gate says READY:
 ```bash
 cd /home/ron/Projects/TuxTalk
-./check-before-build.py X.Y        # e.g. 0.27; runs the full suite too (~10 min)
+./scripts/check-before-build.py X.Y    # e.g. 0.27; runs the full suite too (~10 min)
 ```
 It checks: everything committed; no CODE_HEALTH row still open for X.Y or
 a release already out; at least one task "done X.Y"; the monthly sweep not
@@ -180,18 +202,18 @@ Ron tried the new features in dev, TuxTalk mail and GitHub read for new
 reports, the owed list raised, every fix-check finding fixed or recorded.
 A leftover moved to the next release is Ron's call, asked, never assumed.
 If Ron asks to build before the gate is READY, say what's missing first.
-- **NEVER run `./build-release.sh` without asking Ron first**
+- **NEVER run `./scripts/build-release.sh` without asking Ron first**
 - Say: "Ready to build the AppImage?" and WAIT for confirmation
 - There may be other fixes needed. Don't assume the work is done.
 - The version bump (`pyproject.toml`, `src/tuxtalk/__init__.py`) moves, in
   the same commit, the README's install-from-source command and
-  `aur/tuxtalk`'s pkgver with its `.SRCINFO` (`sha256sums` stays SKIP until
-  the tag): tests pin all three to pyproject, so the suite passes at the bump.
+  `aur/tuxtalk`'s pkgver with its `.SRCINFO` (the archive's `sha256sums`
+  entry stays SKIP until the tag; the voice detector's keeps its pin): tests pin all three to pyproject, so the suite passes at the bump.
 
 ## Step 3: Build the AppImage
 ```bash
 cd /home/ron/Projects/TuxTalk
-./build-release.sh
+./scripts/build-release.sh
 ```
 
 ## Step 4: Copy to ~/AppImages/
@@ -203,7 +225,7 @@ chmod +x ~/AppImages/TuxTalk-v*.AppImage
 ## Step 4b: The VM Run, BEFORE Ron Is Asked for Anything
 Ron, 2026-10-31: the fresh start with him must not begin until everything
 Claude can test alone is done. First build the .deb and .rpm from the new
-AppImage (`./build-deb.sh; ./build-rpm.sh`): the last check of a run
+AppImage (`./scripts/build-deb.sh; ./scripts/build-rpm.sh`): the last check of a run
 (`package_update`) installs them through Download & Install's root script
 with apt, dnf and zypper, and skips without them. Then run the harness on
 all twelve VMs, four runs side by side (Ron, 2026-12-13 and 2026-12-16).
@@ -251,18 +273,27 @@ It counts as a flake only if it passes three times alone; say so in the report.
   on every VM, not the whole round: the same four lanes with `--sections
   mouse,desktop` (a section name's start), about 15 minutes a VM.
   "Misheard" is the computer voice, not TuxTalk.
+- **Break it on purpose.** Every release is also tested with things going
+  wrong: the microphone in use by another program, or unplugged while
+  talking; a keyboard TuxTalk may not read; the internet dropping during a
+  download; the graphics card full; a slow desktop; the window changing, or
+  a password box opening, while words are typed; a desktop that isn't in
+  English; the clock set back; TuxTalk installed by another app manager. It
+  passes when no words are lost, the user is told what's wrong, and it works
+  again without a restart. What a test computer can't do is tested on Ron's
+  PC. Every bug a user reports adds its situation to this list.
 - Then give Ron only what the VMs can't do (the report's last section: the
   graphics card, the real password, his own voice, real apps, the AI features,
   file dialogs, and how it feels), as a short list.
 
 ## Step 5: Ask Permission for Fresh Start
-- Say: "I need to run `./fresh-start-for-testing.sh` which will kill all TuxTalk processes, remove AppImage config/data, CUDA libs, cached models, and the GNOME extension. Your dev settings and data stay, but the speech and AI models are shared with dev, so dev downloads them again afterwards. Is that okay?"
+- Say: "I need to run `./scripts/fresh-start-for-testing.sh` which will kill all TuxTalk processes, remove AppImage config/data, CUDA libs, cached models, and the GNOME extension. Your dev settings and data stay, but the speech and AI models are shared with dev, so dev downloads them again afterwards. Is that okay?"
 - WAIT for explicit "yes" or "go ahead"
 
 ## Step 6: Run Fresh Start and Verify
 ```bash
 cd /home/ron/Projects/TuxTalk
-./fresh-start-for-testing.sh
+./scripts/fresh-start-for-testing.sh
 ```
 - Check that ALL items show "✓ Removed" in the output, including
   "✓ TuxTalk models removed". Since 0.14.2 the script clears Parakeet, the
@@ -322,7 +353,7 @@ AppImage he is running):
 2. Remove `~/.config/autostart/tuxtalk.desktop`, the start-at-login the
    AppImage's first run makes: with dev's own entry, both start at login and
    Ron gets "TuxTalk is already running".
-3. `./fresh-start-for-testing.sh --restore-dev`, then start dev as in
+3. `./scripts/fresh-start-for-testing.sh --restore-dev`, then start dev as in
    "RON'S DAILY SETUP" (`env -u GDK_BACKEND setsid -f ./run-dev.sh`), and check
    its log says the model loaded (the fresh start took the shared models, so
    dev may download them first).
@@ -332,25 +363,27 @@ If ANY test fails: fix the issue, go back to Step 2, and repeat.
 
 ## Step 10: Package the GNOME Extension and the distro packages
 ```bash
-./package-extension.sh
-./build-deb.sh
-./build-rpm.sh
+./scripts/package-extension.sh
+./scripts/build-deb.sh
+./scripts/build-rpm.sh
 ```
 
-Both `build-deb.sh` and `build-rpm.sh` take no arguments — they read the
+Both `scripts/build-deb.sh` and `scripts/build-rpm.sh` take no arguments — they read the
 version from `pyproject.toml` and repackage the **already-built, already-tested**
-AppImage, so they must run AFTER Step 3 and after Ron approves in Step 8.
+AppImage, so they must run AFTER Step 3, and again here after Ron approves
+in Step 8: Step 4b's are test packages of the same AppImage, and these the
+ones that are released.
 They need `fpm` installed (`gem install --user-install fpm`); the .rpm also
 needs `rpmbuild` and `rpmsign` (`sudo dnf install rpm-build rpm-sign createrepo_c`).
-`build-rpm.sh` signs the .rpm with the package-signing key (GPG, in Ron's
+`scripts/build-rpm.sh` signs the .rpm with the package-signing key (GPG, in Ron's
 keyring, used for nothing else; `packaging/rpm-signing.sh` names it) and stops
-if the key or the signature is missing. Then `./publish-dnf-repo.sh` writes the
+if the key or the signature is missing. Then `./scripts/publish-dnf-repo.sh` writes the
 dnf repository's index for this version into `docs/rpm/repodata` (signed too);
 it's committed and pushed in Step 11 only AFTER `gh release create`, since the
 index points at the release's .rpm.
 
 Order among these three does not matter — each one removes only its OWN line
-from `SHA256SUMS.txt` and appends a fresh one. But `./build-release.sh` DELETES
+from `SHA256SUMS.txt` and appends a fresh one. But `./scripts/build-release.sh` DELETES
 `SHA256SUMS.txt` and regenerates it from scratch, so re-running it (Step 9)
 after this step silently drops the .deb and .rpm checksums. If you go back to
 Step 2 for a fix, re-run all of Step 10 afterwards.
@@ -403,7 +436,7 @@ They are how every Debian/Ubuntu/Mint and Fedora/RHEL user installs. Omitting
 them ships an AppImage-only release and silently strands those users.
 
 **NEVER create a GitHub release without the AppImage's `.zsync` file.**
-`./build-release.sh` writes it next to the AppImage. The AppImage carries
+`./scripts/build-release.sh` writes it next to the AppImage. The AppImage carries
 update information pointing at the `.zsync` in the *latest* release, so a
 release without it breaks AppImageUpdate and similar tools for everyone.
 
@@ -411,7 +444,7 @@ release without it breaks AppImageUpdate and similar tools for everyone.
 The extension is downloaded from GitHub by users — if you forget it, users get a 404 error on first run.
 
 **ALWAYS include SHA256SUMS.txt in the release** (generated automatically by
-`./build-release.sh` and updated by `./package-extension.sh`). The in-app
+`./scripts/build-release.sh` and updated by `./scripts/package-extension.sh`). The in-app
 updater checks the AppImage, .deb or .rpm against it before installing, and
 refuses an update whose release has no SHA256SUMS.txt or doesn't list the file:
 a release without it can't be installed from inside TuxTalk at all.

@@ -28,12 +28,12 @@ def prepared(tmp_path, monkeypatch):
 def test_makepkg_gets_this_checkouts_archive_with_its_checksum(prepared):
     archive = prepared / "aur/tuxtalk" / f"tuxtalk-{flow.VERSION}.tar.gz"
     digest = hashlib.sha256(archive.read_bytes()).hexdigest()
-    assert f"sha256sums=('{digest}')" in (prepared / "aur/tuxtalk/PKGBUILD").read_text()
+    assert f"sha256sums=('{digest}'" in (prepared / "aur/tuxtalk/PKGBUILD").read_text()
     listed = subprocess.run(["tar", "tzf", str(archive)], capture_output=True, text=True,
                             check=True).stdout.split()
     assert f"TuxTalk-{flow.VERSION}/pyproject.toml" in listed
     # The repo's own PKGBUILD keeps the published release's checksum.
-    assert f"sha256sums=('{digest}')" not in (flow.REPO / "aur/tuxtalk/PKGBUILD").read_text()
+    assert f"sha256sums=('{digest}'" not in (flow.REPO / "aur/tuxtalk/PKGBUILD").read_text()
 
 
 def test_a_second_run_the_same_day_gets_the_new_head(prepared):
@@ -54,7 +54,7 @@ def test_the_data_files_listed_are_the_ones_the_repo_ships(prepared):
     listed = (prepared / "data-files.txt").read_text().split()
     assert "fonts/tuxtalk-emoji.ttf" in listed
     assert not [name for name in listed if name.endswith(".py")]
-    # The wake word's models are downloaded on first use (wake_models.py), never shipped.
+    # The wake word's models are downloaded on first use (wake/models.py), never shipped.
     assert not [name for name in listed if name.startswith("models/wake/")]
 
 

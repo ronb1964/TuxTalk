@@ -22,7 +22,7 @@ from voices import squash
 SECTION = "Open apps by voice"
 NO_MATCH = "Open command: no app matched; typed as words"
 # What an AppImage or a venv leaves in TuxTalk's environment, and an app
-# started from the menu must not inherit (launch_env.py). The VMs have no
+# started from the menu must not inherit (apps/launch_env.py). The VMs have no
 # CUDA download, so TuxTalk hides the GPU there with CUDA_VISIBLE_DEVICES;
 # the dictation service runs with GDK_BACKEND=x11.
 LEAKS = ("APPDIR|APPIMAGE|ARGV0|OWD|PYTHONPATH|PYTHONHOME|GI_TYPELIB_PATH|CUDA_VISIBLE_DEVICES"

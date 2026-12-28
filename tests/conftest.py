@@ -19,6 +19,7 @@ import types
 import gi
 import numpy as np
 import pytest
+from places import TESTS
 
 # No program a test starts can reach the speakers, nor this one. Every
 # program inherits this, so a child Python's sounddevice, a player started
@@ -81,7 +82,7 @@ if os.environ.get("PYTEST_XDIST_WORKER") and "xvfb-run" in os.environ.get("XAUTH
     _start(["Xvfb", "-displayfd", "{fd}", "-nolisten", "tcp", "-screen", "0", "640x480x24"],
            "DISPLAY", ":{}")
     _start(["dbus-daemon", "--nofork", "--print-address={fd}",
-            f"--config-file={os.path.dirname(__file__)}/dbus-session.conf"],
+            f"--config-file={TESTS}/dbus-session.conf"],
            "DBUS_SESSION_BUS_ADDRESS", "{}")
 os.environ["GDK_BACKEND"] = "x11"
 gi.require_version("Gdk", "3.0")
@@ -119,9 +120,17 @@ atexit.register(shutil.rmtree, _LOG_DIR, ignore_errors=True)
 
 # Only now: importing tuxtalk makes the log's file handler and runs the
 # rename migration, so the settings above must come first.
-from tuxtalk import engine, hotkeys, keyboard_output, recording  # noqa: E402
 from tuxtalk import i18n  # noqa: E402
-from tuxtalk import live_settings as live  # noqa: E402
+
+# The windows' texts are checked in English, whatever the desktop's
+# language: set before the modules that build texts as they load.
+i18n.use("en")
+from tuxtalk.service import engine, recording  # noqa: E402
+from tuxtalk.hotkeys import hotkeys  # noqa: E402
+from tuxtalk.output import keyboard_output  # noqa: E402
+from tuxtalk.sound import microphones
+from tuxtalk.service import signals as service_signals
+from tuxtalk.service import live_settings as live  # noqa: E402
 # The guards every test runs with (desktop_guards: off the user's desktop,
 # speakers and services), the fixtures the hotkey helper's tests, the hotkey
 # loop's, the window and the voice command tests share, and the stand-ins
@@ -130,10 +139,7 @@ from tuxtalk import live_settings as live  # noqa: E402
 pytest_plugins = ["desktop_guards", "hotkey_helper_fakes", "hotkey_loop_fakes",
                   "desktop_fakes", "voice_command_rig", "graphics_card_fakes",
                   "compositor_fakes"]
-from tuxtalk import recording_state as rs  # noqa: E402
-
-# The windows' texts are checked in English, whatever the desktop's language.
-i18n.use("en")
+from tuxtalk.service import recording_state as rs  # noqa: E402
 
 
 def _not_private(address):
@@ -209,9 +215,9 @@ def _hold_back_notifications():
     """Desktop notifications from tests must never reach the user's desktop.
 
     Patched here, at conftest import, so it covers module-level code too;
-    tests that check a message stub tuxtalk.notify.notify themselves.
+    tests that check a message stub tuxtalk.ui.notify.notify themselves.
     """
-    from tuxtalk import notify
+    from tuxtalk.ui import notify
 
     def _held_back(title, body):
         return None
@@ -266,7 +272,7 @@ def _languages_heard_forgotten(monkeypatch):
     """Each test starts with no dictation counted toward the second-language
     question (language_offer): three German ones over several tests asked it
     in a later one."""
-    from tuxtalk import language_offer
+    from tuxtalk.service import language_offer
     monkeypatch.setattr(language_offer, "_watch", language_offer._Watch())
     monkeypatch.setattr(language_offer._note, "current", None)
 
@@ -300,7 +306,7 @@ def next_recording(samplerate=16000):
     without a microphone: numbered, a Recording of its own, and a pause
     detector when Type at pause is on. The one before keeps its own. Its
     key went down long enough ago to be a dictation, not a tap."""
-    from tuxtalk import send_countdown, type_at_pause
+    from tuxtalk.service import send_countdown, type_at_pause
     serial, _ = send_countdown.recording_begins()
     rec = rs.state.current = rs.Recording(rs.Message(serial=serial),
                                           press_t0=time.monotonic() - 10, samplerate=samplerate)
@@ -330,7 +336,7 @@ def _audio_rngs_from_their_seed():
 @pytest.fixture(autouse=True)
 def _dictation_work_runs_at_once(monkeypatch):
     from inline_worker import InlineWorker
-    from tuxtalk import dictation_worker
+    from tuxtalk.service import dictation_worker
     monkeypatch.setattr(dictation_worker, "_instance", InlineWorker())
 
 
@@ -348,29 +354,32 @@ def _hold_key_release_stops_at_once(monkeypatch):
 def _no_voice_edit_put_back_waiting(monkeypatch):
     """A voice edit's put back a test left waiting would run in a later
     test's quit (clipboard.put_back_now), on that test's clipboard."""
-    from tuxtalk import clipboard
+    from tuxtalk.output import clipboard
     monkeypatch.setattr(clipboard, "_waiting_put_back", None)
 
 
 @pytest.fixture(autouse=True)
 def _no_followed_default_mic(monkeypatch):
     """Start each test without a tracked System Default mic. A test that runs
-    the real _pick_input_device("") records the user's PipeWire default, and
-    start_recording would then record from that instead of the device the
-    next test passes in."""
-    monkeypatch.setattr(recording, "_system_default_mic", None)
+    the real microphones.pick_input_device("") records the user's PipeWire
+    default, and start_recording would then record from that instead of the
+    device the next test passes in."""
+    monkeypatch.setattr(microphones, "_system_default_mic", None)
 
 
 @pytest.fixture(autouse=True)
 def _no_keyboards_an_old_helper_misses(monkeypatch, request):
-    """No keyboard here that an older hotkey helper leaves out, unless a
-    test says so: the scans read this computer's /dev/input, where a
-    Logitech mouse would have every older helper asked to be updated.
+    """No keyboard here that an older hotkey helper leaves out, or that the
+    user can't open, unless a test says so: the scans read this computer's
+    /dev/input, where a Logitech mouse would have every older helper asked
+    to be updated, and a CI runner opens no keyboard.
     test_helper_keyboard_access tests the scans themselves."""
     if request.module.__name__.rpartition(".")[2] != "test_helper_keyboard_access":
-        from tuxtalk import helper_keyboard_access
+        from tuxtalk.hotkeys import helper_keyboard_access
         monkeypatch.setattr(helper_keyboard_access, "read_only_keyboards", lambda: [])
         monkeypatch.setattr(helper_keyboard_access, "keyboards_also_mice", lambda: [])
+        monkeypatch.setattr(helper_keyboard_access, "keyboards_out_of_reach",
+                            lambda *_paths: [])
 
 
 _HOTKEY_TEST_FLAG = os.path.join(_LOG_DIR, ".hotkey_test_mode")
@@ -422,7 +431,7 @@ def _no_real_hotkey_helper_or_pkexec(monkeypatch, tmp_path):
     helper (nor as having it installed) unless a test says otherwise, and
     running anything as root fails the test outright."""
     monkeypatch.setenv("TUXTALK_HOTKEYS_SOCKET", str(tmp_path / "no-helper.sock"))
-    from tuxtalk import secure_input
+    from tuxtalk.hotkeys import secure_input
     monkeypatch.setattr(secure_input, "can_install", lambda: (False, "tests"))
     monkeypatch.setattr(secure_input, "is_installed", lambda: False)
 
@@ -498,7 +507,7 @@ def _no_real_history_or_stats(monkeypatch, tmp_path_factory):
     """Recent Dictations and the usage stats live in a throwaway folder: every
     full run used to put seven test sentences into the user's Recent
     Dictations (it keeps 20) and add to their word count."""
-    from tuxtalk import history, stats
+    from tuxtalk.service import history, stats
     folder = tmp_path_factory.mktemp("history")
     monkeypatch.setattr(history, "history_path", lambda: str(folder / "history.json"))
     monkeypatch.setattr(stats, "stats_path", lambda: str(folder / "stats.json"))
@@ -602,7 +611,8 @@ class FakeClock:
 def keyboard(monkeypatch):
     """A recording keyboard for every test. A real one would type into
     whatever window has the focus on the computer running the tests."""
-    from tuxtalk import ctrl_kept, virtual_keyboard
+    from tuxtalk.hotkeys import ctrl_kept
+    from tuxtalk.output import virtual_keyboard
     fake = FakeKeyboard()
     clock = FakeClock()
     fake.clock = clock
@@ -617,7 +627,7 @@ def keyboard(monkeypatch):
 def pointer(monkeypatch):
     """A recording pointer for every test: a real one would move and click
     on the computer running the tests."""
-    from tuxtalk import virtual_pointer
+    from tuxtalk.pointer import virtual_pointer
     fake = FakePointer()
     fake.clock = FakeClock()
     monkeypatch.setattr(virtual_pointer, "time", fake.clock)
@@ -645,7 +655,7 @@ class _CtypesLoading:
 def old_libxkbcommon(monkeypatch):
     """libxkbcommon before 1.0 for keyboard_layout: no
     xkb_keymap_key_get_mods_for_level, nor any other function it loads."""
-    from tuxtalk import keyboard_layout
+    from tuxtalk.output import keyboard_layout
 
     class OldLibrary:
         pass
@@ -666,7 +676,8 @@ def prefs_window(monkeypatch):
     removed, so a later test that runs the loop never runs them."""
     from dataclasses import asdict
     from gi.repository import GLib
-    from tuxtalk import config, prefs, prefs_words
+    from tuxtalk import config
+    from tuxtalk.prefs import prefs, words as prefs_words
     built, timers = [], []
 
     def scheduled(add):
@@ -705,7 +716,8 @@ def help_pages(monkeypatch):
     """Help as the user reads it, {tab title: its text}, from default settings."""
     from gi.repository import Gtk
     from gtk_text import find, shown_text
-    from tuxtalk import config, help_dialog
+    from tuxtalk import config
+    from tuxtalk.help import dialog as help_dialog
     monkeypatch.setattr(config, "load_config", config.Settings)
     dialog = help_dialog.show_help_dialog()
     try:
@@ -723,7 +735,8 @@ def help_pages(monkeypatch):
 @pytest.fixture
 def tray_menu(monkeypatch):
     """The tray's menu as built from default settings, without starting a tray."""
-    from tuxtalk import config, tray, tray_menu
+    from tuxtalk import config
+    from tuxtalk.tray import tray, menu as tray_menu
     monkeypatch.setattr(config, "load_config", config.Settings)
     menu = tray_menu.TrayMenu(tray.DictationTray.__new__(tray.DictationTray)).widget
     yield menu
@@ -750,7 +763,9 @@ def prefs_main(monkeypatch):
     """Preferences' main(): its window and the tab asked for on the command line."""
     import sys
     import dbus.mainloop.glib
-    from tuxtalk import desktop_identity, prefs, ui_style
+    from tuxtalk.desktop import identity as desktop_identity
+    from tuxtalk.ui import style as ui_style
+    from tuxtalk.prefs import prefs
     done = []
 
     class Window:
@@ -798,10 +813,15 @@ def tray_main(monkeypatch):
     run(first_run=True); *welcome* stands in for the welcome screens."""
     import sys
     import dbus.mainloop.glib
-    from tuxtalk import (autostart, control, cuda_download, cuda_helper, desktop_identity,
-                         desktop_launcher, extension_helper, first_run_marker, first_run_setup,
-                         gnome_keybindings, rename_migration, service_launcher, settings_backup,
-                         tray, ui_style, update_install, ydotoold_leftovers)
+    from tuxtalk.install import autostart, desktop_launcher, rename_migration, update_install
+    from tuxtalk.engines import cuda_download, cuda_helper
+    from tuxtalk.desktop import identity as desktop_identity, extension_helper
+    from tuxtalk import service_launcher, settings_backup
+    from tuxtalk.ui import style as ui_style
+    from tuxtalk.hotkeys import ydotoold_leftovers
+    from tuxtalk.tray import control, tray
+    from tuxtalk.first_run import marker as first_run_marker, setup as first_run_setup
+    from tuxtalk.shortcuts import gnome_keybindings
     done = _Steps()
 
     def step(name, result=None):
@@ -877,10 +897,16 @@ def service_main(monkeypatch):
     """The dictation service's main(): *cached* says whether the speech model
     is already downloaded. The service's own globals are put back afterwards."""
     import types
-    from tuxtalk import (app, config, custom_words, desktop_identity, desktop_zoom, gtk_loop,
-                         input_backends, model_helper, ui_style, virtual_keyboard)
-    import tuxtalk.dbus_service
-    from tuxtalk import audio_duck
+    from tuxtalk import app, config, custom_words
+    from tuxtalk.ui import style as ui_style
+    from tuxtalk.desktop import identity as desktop_identity
+    from tuxtalk.service import gtk_loop
+    from tuxtalk.hotkeys import input_backends
+    from tuxtalk.engines import model_helper
+    from tuxtalk.output import virtual_keyboard
+    from tuxtalk.pointer import desktop_zoom
+    import tuxtalk.tray.dbus_service
+    from tuxtalk.sound import audio_duck
     done = _Steps()
 
     def step(name, result=None):
@@ -917,8 +943,9 @@ def service_main(monkeypatch):
 
     def ready():
         done.append(("says it is ready",
-                     recording.start_requested.is_set() or recording.stop_requested.is_set()
-                     or recording.started_from_toggle_key.is_set()))
+                     service_signals.start_requested.is_set()
+                     or service_signals.stop_requested.is_set()
+                     or service_signals.started_from_toggle_key.is_set()))
 
     monkeypatch.setattr(app, "_acquire_single_instance", step("takes the service lock"))
     monkeypatch.setattr(app, "_install_signal_handlers", lambda: None)
@@ -926,13 +953,13 @@ def service_main(monkeypatch):
     monkeypatch.setattr(live, "apply", lambda cfg, start_ai=True: done.append(
         "applies the settings" if start_ai else "applies the settings, AI held"))
     monkeypatch.setattr(live, "start_ai", step("starts the AI"))
-    monkeypatch.setattr(recording, "pick_input_device", lambda mic: None)
+    monkeypatch.setattr(microphones, "pick_input_device", lambda mic: None)
     monkeypatch.setattr(app, "load_custom_commands", lambda: {})
     monkeypatch.setattr(custom_words, "load", lambda: [])
     monkeypatch.setattr(virtual_keyboard, "start", lambda: None)
     monkeypatch.setattr(audio_duck, "restore_left_over", lambda: None)
     monkeypatch.setattr(desktop_zoom, "restore_left_over", step("puts back a zoom left on"))
-    monkeypatch.setattr(tuxtalk.dbus_service, "TuxTalkDBusService", Bus)
+    monkeypatch.setattr(tuxtalk.tray.dbus_service, "TuxTalkDBusService", Bus)
     monkeypatch.setattr(app, "create_recording_indicator", Indicator)
     monkeypatch.setattr(gtk_loop, "start", step("starts the GTK loop"))
     monkeypatch.setattr(gtk_loop, "call", on_gtk_thread)
@@ -959,7 +986,8 @@ def about_window(monkeypatch):
     """The tray's About window, built for real, without fetching release notes.
     Found through about_dialog, not Gtk.Window.list_toplevels(): asked for its
     title, a window an earlier test destroyed crashed Ubuntu 22.04's GTK."""
-    from tuxtalk import about_dialog, update_checker
+    from tuxtalk.help import about_dialog
+    from tuxtalk.install import update_checker
     monkeypatch.setattr(update_checker, "fetch_release_by_tag", lambda tag: None)
     about_dialog.show_about_dialog()
     window = about_dialog._open_dialog
@@ -974,14 +1002,16 @@ def welcome_screen(monkeypatch):
     work, outside GNOME. *card* (a recommend.Hardware), *language*,
     *typing_ok*, *portaudio* and *gnome* change that. Each screen built is
     closed after the test."""
-    from tuxtalk import recommend, welcome_dialog
+    from tuxtalk import languages
+    from tuxtalk.engines import recommend
+    from tuxtalk.first_run import welcome_dialog
     built = []
 
     nvidia = recommend.Hardware("NVIDIA GeForce RTX 4070 SUPER", True)
 
     def build(card=nvidia, language="en", typing_ok=True, portaudio=True, gnome=False):
         monkeypatch.setattr(recommend, "detect_hardware", lambda cfg=None: card)
-        monkeypatch.setattr(recommend, "system_language", lambda env=None: language)
+        monkeypatch.setattr(languages, "system_language", lambda env=None: language)
         monkeypatch.setattr(welcome_dialog, "check_all_device_permissions",
                             lambda hello: (True, "") if typing_ok else (False, "no access"))
         monkeypatch.setattr(welcome_dialog, "portaudio_installed", lambda: portaudio)
@@ -1009,7 +1039,8 @@ def setup_complete(monkeypatch):
     showed; *click* names a button to press while it is open."""
     from gi.repository import Gtk
     from gtk_text import find, shown_text
-    from tuxtalk import config, setup_complete_dialog
+    from tuxtalk import config
+    from tuxtalk.first_run import setup_complete_dialog
     monkeypatch.setattr(config, "load_config", config.Settings)
 
     def show(click=None, **options):
@@ -1033,7 +1064,8 @@ def first_run(monkeypatch):
     Downloads, with each screen and download faked. Returns the steps it
     took, in order."""
     import types
-    from tuxtalk import appimage_copy, autostart, desktop_launcher, first_run_setup, installation
+    from tuxtalk.install import appimage_copy, autostart, desktop_launcher, installation
+    from tuxtalk.first_run import setup as first_run_setup
     done = _Steps()
 
     class Thread:
@@ -1131,7 +1163,7 @@ def app():
 @pytest.fixture
 def prefs_cls():
     """The Preferences window's class, for calling its methods on a stand-in."""
-    from tuxtalk.prefs import PreferencesWindow
+    from tuxtalk.prefs.prefs import PreferencesWindow
     return PreferencesWindow
 
 
@@ -1139,8 +1171,8 @@ def prefs_cls():
 def idle_service(monkeypatch):
     """A dictation service that is running but not recording, with no start
     or stop asked for."""
-    recording.start_requested.clear()
-    recording.stop_requested.clear()
+    service_signals.start_requested.clear()
+    service_signals.stop_requested.clear()
     monkeypatch.setattr(rs.state, "is_recording", False, raising=False)
 
 
@@ -1156,11 +1188,12 @@ def chat(monkeypatch, keyboard):
     """Dictation into a chat window with "Send each dictation automatically"
     on, sent right away. *focus* is the window that has the focus; typed
     holds (text, window it went into); notices what floated over it."""
-    from tuxtalk import delivery, focused_window, history, send_countdown
+    from tuxtalk.service import delivery, history, send_countdown
+    from tuxtalk.desktop import focused_window
     focus = list(CHAT_WINDOW)
     heard, typed, notices = [], [], []
-    monkeypatch.setattr(focused_window, "look", lambda: tuple(focus))
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: focus[0])
+    monkeypatch.setattr(focused_window, "look", lambda *_timeout: tuple(focus))
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: focus[0])
 
     def deliver(text, mode, one_block=False, *, where):
         typed.append((text, focus[1]))
@@ -1169,11 +1202,11 @@ def chat(monkeypatch, keyboard):
     monkeypatch.setattr(delivery, "deliver_text", deliver)
     monkeypatch.setattr("time.sleep", lambda s: None)
     monkeypatch.setattr(engine, "transcribe", lambda audio, language: heard.pop(0))
-    monkeypatch.setattr("tuxtalk.beeps.beep", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a, **k: None)
     monkeypatch.setattr(live, "press_enter_after", True)
     monkeypatch.setattr(live, "usage_stats", False)
     monkeypatch.setattr(rs.state.current.message, "held_mark", None)
-    monkeypatch.setattr(history, "add_entry", lambda text, replaces=None: None)
+    monkeypatch.setattr(history, "add_entry", lambda text, since=None: False)
     monkeypatch.setattr(send_countdown, "show_notice", notices.append)
     return focus, heard, typed, notices
 
@@ -1187,7 +1220,7 @@ from type_at_pause_rig import recording_on  # noqa: E402,F401
 @pytest.fixture
 def notifications(monkeypatch):
     """Desktop notifications' titles, once the threads sending them are done."""
-    from tuxtalk import notify
+    from tuxtalk.ui import notify
     sent = []
     monkeypatch.setattr(notify, "_send", lambda title, body: sent.append(title))
 
@@ -1251,7 +1284,7 @@ def message_boxes(monkeypatch):
     """message_box.show_message's boxes without a window. Each answers
     .answer (a Gtk.ResponseType, or a function of the box), and .shown keeps
     every box in order: its title, text, buttons, default and so on."""
-    from tuxtalk import message_box
+    from tuxtalk.ui import message_box
     boxes = types.SimpleNamespace(shown=[], answer=None)
     monkeypatch.setattr(message_box, "message_dialog", lambda **k: _MessageBox(boxes, **k))
     return boxes
@@ -1264,9 +1297,8 @@ def import_vm_tool(name):
     them by accident, and a module of the same name loaded before is neither
     used here nor replaced. The module returned keeps its neighbours."""
     import importlib
-    import pathlib
     import sys
-    folder = pathlib.Path(__file__).parent / "vm"
+    folder = TESTS / "vm"
     names = {path.stem for path in folder.glob("*.py")}
     before = {n: sys.modules.pop(n) for n in names if n in sys.modules}
     sys.path.insert(0, str(folder))

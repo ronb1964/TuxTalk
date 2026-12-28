@@ -15,14 +15,14 @@ from gtk_text import find, shown_text  # noqa: E402
 from voice_edit_rig import put_back_at_once  # noqa: E402
 from tuxtalk import config  # noqa: E402
 from tuxtalk import logger as tlog  # noqa: E402
-from tuxtalk import live_settings as live  # noqa: E402
-from tuxtalk import keyboard_output  # noqa: E402
-from tuxtalk import engine as speech_engine  # noqa: E402
-from tuxtalk import dictation_text  # noqa: E402
-from tuxtalk import delivery  # noqa: E402
-from tuxtalk import voice_edit  # noqa: E402
-from tuxtalk import recording_state as rs  # noqa: E402
-from tuxtalk import pipeline  # noqa: E402
+from tuxtalk.service import live_settings as live  # noqa: E402
+from tuxtalk.output import keyboard_output  # noqa: E402
+from tuxtalk.service import engine as speech_engine  # noqa: E402
+from tuxtalk.service import dictation_text  # noqa: E402
+from tuxtalk.service import delivery  # noqa: E402
+from tuxtalk.commands import voice_edit  # noqa: E402
+from tuxtalk.service import recording_state as rs  # noqa: E402
+from tuxtalk.service import pipeline  # noqa: E402
 
 
 # --- config flag -----------------------------------------------------------
@@ -147,8 +147,8 @@ def _fake_check(active):
 
 def test_checking_the_box_without_confirming_does_not_enable_logging(message_boxes):
     import types
-    from tuxtalk import prefs
-    from tuxtalk.prefs_text import TextTab
+    from tuxtalk.prefs import prefs
+    from tuxtalk.prefs.text import TextTab
     message_boxes.answer = prefs.Gtk.ResponseType.CANCEL
     saved = []
     window = object()  # stands in for the real Gtk.Window at self.window
@@ -170,8 +170,8 @@ def test_checking_the_box_without_confirming_does_not_enable_logging(message_box
 
 def test_confirming_the_warning_enables_logging(message_boxes):
     import types
-    from tuxtalk import prefs
-    from tuxtalk.prefs_text import TextTab
+    from tuxtalk.prefs import prefs
+    from tuxtalk.prefs.text import TextTab
     message_boxes.answer = prefs.Gtk.ResponseType.OK
     saved = []
     self = types.SimpleNamespace(update_config=lambda k, v: saved.append((k, v)),
@@ -186,7 +186,7 @@ def test_confirming_the_warning_enables_logging(message_boxes):
 
 def test_unchecking_needs_no_dialog_and_disables(message_boxes):
     import types
-    from tuxtalk.prefs_text import TextTab
+    from tuxtalk.prefs.text import TextTab
     saved = []
     self = types.SimpleNamespace(update_config=lambda k, v: saved.append((k, v)),
                                  _on_log_transcripts_toggled=lambda *a: None)
@@ -200,20 +200,9 @@ def test_unchecking_needs_no_dialog_and_disables(message_boxes):
 
 # --- clearing the log ------------------------------------------------------
 
-def test_the_log_folder_follows_dev_mode(monkeypatch):
-    # The suite redirects logs via TUXTALK_LOG_DIR (tests/conftest.py); this
-    # checks the normal rule, so switch that off. Only paths are computed.
-    monkeypatch.delenv("TUXTALK_LOG_DIR", raising=False)
-    monkeypatch.setenv("DEV_MODE", "1")
-    assert tlog._log_dir().name == "tuxtalk-dev"
-    monkeypatch.delenv("DEV_MODE", raising=False)
-    assert tlog._log_dir().name == "tuxtalk"
-
-
 def test_log_dir_override_sets_the_location(monkeypatch, tmp_path):
-    monkeypatch.setenv("DEV_MODE", "1")
     monkeypatch.setenv("TUXTALK_LOG_DIR", str(tmp_path))
-    assert tlog._log_dir() == tmp_path
+    assert tlog.log_folder() == tmp_path
 
 
 def test_clear_log_empties_main_and_removes_backup(tmp_path):
@@ -277,8 +266,8 @@ def test_a_dictation_never_writes_the_words(monkeypatch, caplog, capsys, keyboar
     monkeypatch.setattr(live, "log_transcripts", False)
     monkeypatch.setattr(speech_engine, "transcribe",
                         lambda audio, language: "zanzibar quokka password hunter two")
-    monkeypatch.setattr("tuxtalk.beeps.beep", lambda *a, **k: None)
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: "org.kde.kwrite")
+    monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: "org.kde.kwrite")
     frames = [(np.ones(speech_engine.SAMPLE_RATE, dtype=np.int16) * 1000).tobytes()]
     _hear_every_level(caplog)
     pipeline.transcribe_and_inject(frames, speech_engine.SAMPLE_RATE, beeps_on=False,
@@ -292,21 +281,22 @@ def test_a_dictation_never_writes_the_words(monkeypatch, caplog, capsys, keyboar
 def test_a_voice_edit_never_writes_the_words(monkeypatch, caplog, capsys):
     """The selection, the spoken instruction and the AI's rewrite."""
     import numpy as np
-    from tuxtalk import clipboard as cb
+    from tuxtalk.output import clipboard as cb
     typed = []
-    engine = type("Engine", (), {"is_ready": lambda self: True,
-                                 "edit": lambda self, text, instruction: "Quokka hunter, formally."})()
+    engine = type("Engine", (), {
+        "is_ready": lambda self: True,
+        "edit": lambda self, text, instruction, keep_lines: "Quokka hunter, formally."})()
     monkeypatch.setattr(live, "log_transcripts", False)
     monkeypatch.setattr(live, "ai_engine", engine)
     monkeypatch.setattr(speech_engine, "transcribe", lambda audio, lang: "make the zanzibar formal")
-    monkeypatch.setattr("tuxtalk.silence.is_speechless_tap", lambda a, sr: False)
+    monkeypatch.setattr("tuxtalk.audio.silence.is_speechless_tap", lambda a, sr: False)
     monkeypatch.setattr(cb, "copy_selection",
                         lambda send_copy, **_: ("zanzibar quokka hunter", lambda also=(): None))
     monkeypatch.setattr(delivery, "inject_text", lambda text, mode, one_block=False, **kw:
                         typed.append(text) or "ok")
-    monkeypatch.setattr("tuxtalk.beeps.beep", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a, **k: None)
     monkeypatch.setattr(cb, "put_back_later", put_back_at_once)
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: "org.kde.kwrite")
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: "org.kde.kwrite")
     monkeypatch.setattr(keyboard_output, "is_wayland_session", lambda: True)
     frames = [np.full(16000, 1000, dtype=np.int16).tobytes()]
     _hear_every_level(caplog)
@@ -324,9 +314,9 @@ def _engine(kind, monkeypatch):
     import json
     import threading
     import types
-    from tuxtalk import whisper_vulkan
-    from tuxtalk.parakeet_engine import ParakeetModel
-    from tuxtalk.parakeet_gpu import ParakeetGpuModel
+    from tuxtalk.engines import whisper_vulkan
+    from tuxtalk.engines.parakeet_engine import ParakeetModel
+    from tuxtalk.engines.parakeet_gpu import ParakeetGpuModel
     heard = "zanzibar quokka password hunter two"
     running = types.SimpleNamespace(poll=lambda: None, stdin=io.BytesIO())
     if kind == "parakeet":
@@ -377,8 +367,8 @@ def test_an_engine_error_never_writes_the_words(monkeypatch, caplog, capsys):
     import numpy as np
     monkeypatch.setattr(live, "log_transcripts", False)
     monkeypatch.setattr(speech_engine, "transcribe", _words_in_an_error)
-    monkeypatch.setattr("tuxtalk.beeps.beep", lambda *a, **k: None)
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda *a, **k: None)
     frames = [(np.ones(speech_engine.SAMPLE_RATE, dtype=np.int16) * 1000).tobytes()]
     _hear_every_level(caplog)
     pipeline.transcribe_and_inject(frames, speech_engine.SAMPLE_RATE, beeps_on=False,
@@ -393,9 +383,9 @@ def test_a_typing_error_never_writes_the_words(monkeypatch, caplog, capsys):
     monkeypatch.setattr(live, "log_transcripts", False)
     monkeypatch.setattr(speech_engine, "transcribe", lambda audio, language: "zanzibar quokka")
     monkeypatch.setattr(delivery, "inject_text", _words_in_an_error)
-    monkeypatch.setattr("tuxtalk.beeps.beep", lambda *a, **k: None)
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda *a, **k: None)
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: "org.kde.kwrite")
+    monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: "org.kde.kwrite")
     frames = [(np.ones(speech_engine.SAMPLE_RATE, dtype=np.int16) * 1000).tobytes()]
     _hear_every_level(caplog)
     pipeline.transcribe_and_inject(frames, speech_engine.SAMPLE_RATE, beeps_on=False,
@@ -408,19 +398,20 @@ def test_a_typing_error_never_writes_the_words(monkeypatch, caplog, capsys):
 def test_a_voice_edit_typing_error_never_writes_the_words(monkeypatch, caplog, capsys):
     """The rewrite typed over the selection is the user's own text, reworded."""
     import numpy as np
-    from tuxtalk import clipboard as cb
-    engine = type("Engine", (), {"is_ready": lambda self: True,
-                                 "edit": lambda self, text, instruction: "Quokka, formally."})()
+    from tuxtalk.output import clipboard as cb
+    engine = type("Engine", (), {
+        "is_ready": lambda self: True,
+        "edit": lambda self, text, instruction, keep_lines: "Quokka, formally."})()
     monkeypatch.setattr(live, "log_transcripts", False)
     monkeypatch.setattr(live, "ai_engine", engine)
     monkeypatch.setattr(speech_engine, "transcribe", lambda audio, lang: "make this formal")
-    monkeypatch.setattr("tuxtalk.silence.is_speechless_tap", lambda a, sr: False)
+    monkeypatch.setattr("tuxtalk.audio.silence.is_speechless_tap", lambda a, sr: False)
     monkeypatch.setattr(cb, "copy_selection", lambda send_copy, **_: ("quokka", lambda also=(): None))
     monkeypatch.setattr(delivery, "inject_text", _words_in_an_error)
-    monkeypatch.setattr("tuxtalk.beeps.beep", lambda *a, **k: None)
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda *a, **k: None)
     monkeypatch.setattr(cb, "put_back_later", put_back_at_once)
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: "org.kde.kwrite")
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: "org.kde.kwrite")
     monkeypatch.setattr(keyboard_output, "is_wayland_session", lambda: True)
     frames = [np.full(16000, 1000, dtype=np.int16).tobytes()]
     _hear_every_level(caplog)
@@ -458,7 +449,7 @@ def test_an_error_s_cause_is_named_without_its_words():
 def test_a_failed_pass_over_a_pause_never_writes_the_words(monkeypatch, caplog, capsys):
     """Type at pause hears the phrase before a pause with the next one."""
     import numpy as np
-    from tuxtalk import type_at_pause
+    from tuxtalk.service import type_at_pause
     monkeypatch.setattr(speech_engine, "transcribe", _words_in_an_error)
     pending = {"mark": ".", "audio": np.zeros(1600, dtype=np.float32), "raw": "zanzibar"}
     _hear_every_level(caplog)
@@ -468,7 +459,7 @@ def test_a_failed_pass_over_a_pause_never_writes_the_words(monkeypatch, caplog, 
 
 
 def test_a_failed_dictation_job_never_writes_the_words(caplog, capsys):
-    from tuxtalk import dictation_worker
+    from tuxtalk.service import dictation_worker
     worker = dictation_worker.DictationWorker()
     _hear_every_level(caplog)
     worker.submit(_words_in_an_error)

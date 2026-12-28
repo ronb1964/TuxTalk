@@ -1,7 +1,7 @@
 """Runs the GNOME extension's code under Node, with stand-ins for GNOME Shell
 (tests/gnome_shell), so its tests check what it does rather than how its
 source reads: a guard broken in effect but kept in form fails here. KDE's
-focus script (kwin_focus.py) runs the same way, against tests/kwin.
+focus script (desktop/kwin_focus.py) runs the same way, against tests/kwin.
 
 A test hands run() JavaScript that drives the extension through gnome.mjs's
 functions (imported as `t`) and ends with t.report(value); run() returns that
@@ -9,16 +9,16 @@ value and what the extension logged."""
 import functools
 import json
 import os
-import pathlib
 import re
 import shutil
 import subprocess
 import textwrap
 
 import pytest
+from places import TESTS
 
-STAND_INS = pathlib.Path(__file__).resolve().parent / "gnome_shell"
-KWIN_STAND_INS = pathlib.Path(__file__).resolve().parent / "kwin" / "workspace.js"
+STAND_INS = TESTS / "gnome_shell"
+KWIN_STAND_INS = TESTS / "kwin" / "workspace.js"
 
 
 @functools.cache

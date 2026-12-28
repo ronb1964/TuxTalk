@@ -13,7 +13,7 @@ from gi.repository import Gtk
 from stand_ins import tabbed_window
 from gtk_text import find, shown_text, tree_text, widgets
 from tuxtalk import custom_words
-from tuxtalk.prefs import PreferencesWindow
+from tuxtalk.prefs.prefs import PreferencesWindow
 
 
 def shown_buttons(root):
@@ -56,7 +56,7 @@ def test_every_old_tab_name_opens_words():
 def test_help_and_quick_reference_say_words(help_pages):
     """Preferences' Words tab was once Snippets, and before that Commands.
     (Help's own Commands tab is a different thing, and named.)"""
-    from tuxtalk import voice_commands_dialog
+    from tuxtalk.help import voice_commands_dialog
     dialog = voice_commands_dialog.show_voice_commands_dialog()
     try:
         window = "\n".join(tree_text(dialog))

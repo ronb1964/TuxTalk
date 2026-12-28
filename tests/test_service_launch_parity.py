@@ -45,7 +45,9 @@ def test_launcher_does_not_inherit_a_stale_backend(monkeypatch):
 def test_the_tray_and_preferences_start_the_service_the_same_way(monkeypatch, tmp_path):
     """A second hand-rolled spawn would let the two paths drift apart."""
     import types
-    from tuxtalk import prefs, service_launcher, tray
+    from tuxtalk.prefs import prefs
+    from tuxtalk import service_launcher
+    from tuxtalk.tray import tray
     started = []
     monkeypatch.delenv("GDK_BACKEND", raising=False)
     class StillRunning:

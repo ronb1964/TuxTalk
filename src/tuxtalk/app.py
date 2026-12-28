@@ -1,27 +1,38 @@
 """The dictation service's shell: one process that loads the speech model,
-reads the hotkeys (hotkeys.py) and runs each dictation through the pipeline
-(pipeline.py). Here are its single-instance lock and signals, the
+reads the hotkeys (hotkeys/hotkeys.py) and runs each dictation through the pipeline
+(service/pipeline.py). Here are its single-instance lock and signals, the
 command-line toggle when no tray runs, and main(); the tick both input
-backends run each pass is service_tick.py's."""
+backends run each pass is service/tick.py's."""
 import os
 
 # Before any engine loads: makes TuxTalk's CUDA download findable.
-from .cuda_preload import preload_cuda_libraries
+from tuxtalk.engines.cuda_preload import preload_cuda_libraries
 preload_cuda_libraries()
 
+import functools
 import signal
 import sys
 import threading
 
-from . import (desktop_zoom, engine, gtk_loop, keyboard_output, recording, single_instance,
-               tray_link, virtual_keyboard, voice_detector, wake_listener)
-from . import live_settings as live
-from . import recording_state as rs
-from .config import load_config, load_custom_commands
-from .logger import setup_logger
-from .recording_indicator import settings_in
-from .service_launcher import QUIT_LIMIT_S, QUIT_WAIT_S
-from .shell_indicator import create_recording_indicator
+from tuxtalk.download_utils import DownloadError, fetch_file, with_retries
+from tuxtalk.indicator import ai_working
+from tuxtalk.indicator import styles as indicator_styles
+from tuxtalk.pointer import desktop_zoom
+from tuxtalk.service import engine, gtk_loop, recording, signals as service_signals, tray_link
+from tuxtalk import custom_words, single_instance
+from tuxtalk.ui import style as ui_style
+from tuxtalk.desktop import identity as desktop_identity
+from tuxtalk.output import keyboard_output, virtual_keyboard
+from tuxtalk.audio import voice_detector
+from tuxtalk.sound import microphones
+from tuxtalk.wake import listener as wake_listener
+from tuxtalk.service import live_settings as live
+from tuxtalk.service import recording_state as rs
+from tuxtalk.config import load_config, load_custom_commands
+from tuxtalk.logger import setup_logger
+from tuxtalk.indicator.recording_indicator import settings_in
+from tuxtalk.service_launcher import QUIT_LIMIT_S, QUIT_WAIT_S
+from tuxtalk.indicator.shell_indicator import create_recording_indicator
 
 logger = setup_logger(__name__)
 
@@ -60,7 +71,7 @@ def _handle_sigusr1(signum, frame):
     Only counted here; the service tick turns it into a start or a stop. An
     Event set in a handler could wait forever on a lock the interrupted
     code holds (Event.clear on the same thread)."""
-    recording.toggles_asked += 1
+    service_signals.toggles_asked += 1
 
 
 def _handle_sigusr2(signum, frame):
@@ -71,7 +82,7 @@ def _handle_sigusr2(signum, frame):
 
 def _handle_sigterm(signum, frame):
     """SIGTERM (Quit, Restart Service, an update): the input loop's next
-    pass (service_tick._quit) finishes what's being typed, then the process
+    pass (service/tick.py's _quit) finishes what's being typed, then the process
     exits. Before the loop runs (waiting for the lock, the model loading)
     there's nothing to finish.
 
@@ -84,9 +95,9 @@ def _handle_sigterm(signum, frame):
     escalates as well (service_launcher.end_dictation_service). A second
     SIGTERM leaves the deadline alone. A plain flag, not an Event: Event.set
     takes a lock the interrupted code may hold."""
-    if recording.quit_asked:
+    if service_signals.quit_asked:
         return
-    recording.quit_asked = True
+    service_signals.quit_asked = True
     signal.alarm(QUIT_LIMIT_S)
     if not _service_ready:
         raise SystemExit(0)
@@ -107,7 +118,7 @@ def _install_signal_handlers():
     signal.pthread_sigmask(signal.SIG_UNBLOCK, {signal.SIGALRM})
 
 
-# tuxtalk --toggle/--start/--stop (control.py). The tray normally answers
+# tuxtalk --toggle/--start/--stop (tray/control.py). The tray normally answers
 # them; these serve a service running without a tray, which then owns the
 # D-Bus name itself.
 _service_ready = False
@@ -117,7 +128,7 @@ _waiting_start = None       # control.WaitingStart, made on first use
 
 def _control_in_service(action):
     """A command-line action for a service with no tray; returns its status."""
-    from . import control
+    from tuxtalk.tray import control
     global _waiting_start
     with _ready_lock:
         if not _service_ready:
@@ -127,9 +138,9 @@ def _control_in_service(action):
     send, status = control.act_now(action, rs.state.is_recording)
     if send:
         if rs.state.is_recording:
-            recording.stop_requested.set()
+            service_signals.stop_requested.set()
         else:
-            recording.start_requested.set()
+            service_signals.start_requested.set()
     return status
 
 
@@ -142,8 +153,8 @@ def _mark_service_ready():
         start = _waiting_start is not None and _waiting_start.take()
     if start:
         logger.info("Starting the recording the command line asked for")
-        recording.start_requested.set()
-    from .service_launcher import write_ready_pid
+        service_signals.start_requested.set()
+    from tuxtalk.service_launcher import write_ready_pid
     write_ready_pid(os.getpid())
     tray_link.call("NotifyServiceReady", os.getpid(), signature="u",
                    what="tell the tray the service is ready")
@@ -169,28 +180,34 @@ def main():
     run the input loop for the life of the process."""
     _dbus_main_loop_first()     # before anything can make the shared bus
     cfg = _load_settings()
-    input_device_idx = recording.pick_input_device(cfg.mic)
+    input_device_idx = microphones.pick_input_device(cfg.mic)
     gtk_ok = _start_gtk(cfg)
     _load_model(cfg, gtk_ok)
     # The AI engine (if on) loads in the background, sized to the graphics
-    # memory the speech model left (live_settings.start_ai).
+    # memory the speech model left (live_settings.start_ai). The indicator
+    # shows it working on a request that takes a while.
+    live.on_ai_busy = ai_working.AIWorking(lambda: recording.indicator).busy
     live.start_ai()
-    # The voice detector hears every recording (silence.py), and Type at
+    # The voice detector hears every recording (audio/silence.py), and Type at
     # pause and hands-free judge it as it arrives: loaded now, the first
     # recording doesn't wait for it.
-    voice_detector.load()
+    if os.path.isfile(voice_detector.MODEL):
+        voice_detector.load()
+    else:
+        threading.Thread(target=_download_voice_detector, name="voice-detector-download",
+                         daemon=True).start()
     # A toggle sent while the model was loading would otherwise start a
     # recording seconds later, out of the blue, when the input loop starts.
-    # One asked for on the command line waits in the tray instead (control.py).
-    recording.start_requested.clear()
-    recording.stop_requested.clear()
-    recording.started_from_toggle_key.clear()
-    recording.toggles_asked = 0
+    # One asked for on the command line waits in the tray instead (tray/control.py).
+    service_signals.start_requested.clear()
+    service_signals.stop_requested.clear()
+    service_signals.started_from_toggle_key.clear()
+    service_signals.toggles_asked = 0
     _mark_service_ready()
 
     # Run the input backend chosen by FLATPAK_ID: evdev everywhere
     # (EvdevInputBackend -> hotkeys.run), portals inside a Flatpak.
-    from .input_backends import get_input_backend
+    from tuxtalk.hotkeys.input_backends import get_input_backend
     get_input_backend(cfg=cfg, input_device_idx=input_device_idx).start()
 
 
@@ -198,7 +215,6 @@ def _load_settings():
     """Take the single-instance lock and the signals, then load the settings
     and everything they switch on: the virtual keyboard, the live options,
     custom commands and Your Words. Returns the settings."""
-    from . import custom_words, desktop_identity, ui_style
     desktop_identity.apply()        # TuxTalk's icon on its windows, not KDE's generic one
     ui_style.prepare_windows()   # emoji that show, buttons clear of panels and docks
     # The signals first: a restart's tray signals this service by its PID
@@ -221,7 +237,7 @@ def _load_settings():
 
     # A service that stopped mid-dictation may have left other apps quiet.
     try:
-        from .audio_duck import restore_left_over
+        from tuxtalk.sound.audio_duck import restore_left_over
         restore_left_over()
     except Exception as e:
         logger.info(f"Could not check for sounds left turned down: {e}")
@@ -241,8 +257,8 @@ def _log_what_runs(cfg) -> None:
     """The version, how it's installed and the hands-free setting, at the top
     of each start in the log: a log sent with a bug report then says what it
     came from."""
-    from . import __version__
-    from .installation import get_install_type
+    from tuxtalk import __version__
+    from tuxtalk.install.installation import get_install_type
     hands_free = (f"stops after {cfg.auto_stop_seconds:g} s of quiet" if cfg.auto_stop_silence
                   else "off")
     logger.info(f"TuxTalk {__version__} ({get_install_type()}) starting; "
@@ -281,7 +297,7 @@ def _make_gtk_parts(cfg) -> None:
         _make_indicator(cfg)
     # Made whether or not live text is on: it's a Labs setting that applies
     # without a restart, and the window costs nothing until it's shown.
-    from . import live_text, live_text_window
+    from tuxtalk.service import live_text, live_text_window
     live_text.window = live_text_window.make(lambda: recording.indicator)
 
 
@@ -289,11 +305,11 @@ def _start_dbus_stand_in(cfg):
     """The service's own D-Bus service, for the GNOME extension when no tray
     runs; None in the normal case, where the tray owns the name."""
     try:
-        from .dbus_service import TuxTalkDBusService
-        from .service_dbus import AppInstance
+        from tuxtalk.tray.dbus_service import TuxTalkDBusService
+        from tuxtalk.service.dbus import AppInstance
 
-        app_instance = AppInstance(cfg, recording.start_requested, recording.stop_requested,
-                                   _control_in_service)
+        app_instance = AppInstance(cfg, service_signals.start_requested,
+                                   service_signals.stop_requested, _control_in_service)
         # A stand-in only: the tray owns the bus name (see
         # TuxTalkDBusService). This succeeds only with no tray running.
         service = TuxTalkDBusService(app_instance, primary=False)
@@ -304,6 +320,10 @@ def _start_dbus_stand_in(cfg):
 
         logger.info("D-Bus service started successfully (no tray running)")
         return service
+    except ImportError as e:
+        # No dbus-python, which _dbus_main_loop_first let go.
+        logger.error(f"D-Bus service initialization failed: {e}")
+        return None
     except Exception as e:
         from dbus.exceptions import NameExistsException     # dbus_service has loaded it
         if isinstance(e, NameExistsException):
@@ -319,19 +339,37 @@ def _make_indicator(cfg) -> None:
     try:
         recording.indicator = create_recording_indicator(**settings_in(cfg))
         # Spectrum processor for the bars style; recording.feed_indicator uses it.
-        from .indicator_dsp import SpectrumProcessor
-        recording.spectrum_processor = SpectrumProcessor(bins=20)
+        from tuxtalk.audio.indicator_dsp import SpectrumProcessor
+        recording.spectrum_processor = SpectrumProcessor(bins=indicator_styles.BARS)
         logger.info(f"Recording indicator initialized at position: {cfg.indicator_position}, "
                     f"size: {cfg.indicator_size}")
     except Exception as e:
         logger.error(f"Recording indicator initialization failed: {e}", exc_info=True)
 
 
+def _download_voice_detector() -> None:
+    """Download the voice detector where the packages carry it, then load it:
+    an install from source and the dev version don't have it, as it isn't
+    kept in git. Until it's in, recordings go on without it, as when it
+    fails to load."""
+    try:
+        with_retries(functools.partial(
+            fetch_file, voice_detector.MODEL_URL, voice_detector.MODEL, timeout=60,
+            expected_sha256=voice_detector.MODEL_SHA256), "the voice detector")
+    except DownloadError as e:
+        logger.error(f"The voice detector couldn't be downloaded ({e}), so Type at pause "
+                     "doesn't type at pauses, hands-free doesn't stop by itself, and no "
+                     "recording is dropped as silent; the service tries again when it starts")
+        return
+    logger.info("Voice detector downloaded")
+    voice_detector.load()
+
+
 def _load_model(cfg, gtk_ok: bool) -> None:
     """Load the speech model. One still to be downloaded is downloaded on
     GTK's thread, which its windows need; one already downloaded (the
     normal case) loads here, while GTK's loop answers D-Bus meanwhile."""
-    from .model_helper import is_model_cached_fast
+    from tuxtalk.engines.model_helper import is_model_cached_fast
     if gtk_ok and not is_model_cached_fast(cfg.model):
         engine.model = gtk_loop.call(engine.build_or_exit, cfg)
     else:

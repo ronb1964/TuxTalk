@@ -15,7 +15,7 @@ export DEV_MODE=1
 
 # NOTE: GDK_BACKEND is deliberately NOT set here. The recording indicator does
 # need XWayland to position itself, but the tray sets that for the dictation
-# service alone (see tray.py _launch_service). Exporting it here would reach the
+# service alone (see tray/service.py _launch_service). Exporting it here would reach the
 # tray, and under XWayland GTK3 dropdowns do not stay open on a plain click —
 # which made the model picker and every Preferences combo unusable.
 
@@ -26,7 +26,7 @@ export PYTHONPATH="$ROOT/src:/usr/lib64/python$PYVER/site-packages:/usr/lib/pyth
 
 # ctranslate2 (faster-whisper's engine) loads its own bundled libraries from
 # this folder; TuxTalk preloads the CUDA libraries it downloaded itself
-# (cuda_preload.py).
+# (engines/cuda_preload.py).
 CT2_LIBS="$ROOT/.venv/lib64/python$PYVER/site-packages/ctranslate2.libs"
 export LD_LIBRARY_PATH="$CT2_LIBS${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 

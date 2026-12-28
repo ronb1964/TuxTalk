@@ -1,5 +1,5 @@
 The wake word's two keyword-spotting models, which TuxTalk downloads the
-first time the wake word is turned on (src/tuxtalk/wake_models.py), come from
+first time the wake word is turned on (src/tuxtalk/wake/models.py), come from
 the sherpa-onnx project (https://github.com/k2-fsa/sherpa-onnx), release
 "kws-models", unchanged but for their file names:
 
