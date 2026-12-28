@@ -54,7 +54,7 @@ def test_where_updates_cant_install_themselves_its_not_offered(choice):
 def test_a_package_says_why_it_cant(monkeypatch, install_type):
     """An .rpm without dnf too, as on openSUSE."""
     monkeypatch.setattr(installation, "get_install_type", lambda: install_type)
-    monkeypatch.setattr(dnf_updates.shutil, "which", lambda name: None)
+    monkeypatch.setattr(dnf_updates, "DNF", "/nonexistent/dnf")
     said = system.how_it_updates_text(install_type)
     assert "with your password" in said and "can't install automatically here" in said
 

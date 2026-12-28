@@ -238,22 +238,26 @@ def test_an_upgrade_says_to_restart_tuxtalk(project, args, says):
     assert ran.returncode == 0 and ("Restart TuxTalk" in ran.stdout) is says
 
 
-@pytest.mark.parametrize("args, removes", [
-    (["1"], True), (["2"], False),                               # rpm: install, upgrade
-    (["configure"], False), (["configure", "0.29.0"], False)])   # dpkg has no such timer
-def test_a_first_install_starts_with_automatic_updates_off(project, tmp_path, args, removes):
+@pytest.mark.parametrize("args, systemctl_fails, runs", [
+    (["1"], 0, ["systemctl"]), (["1"], 1, ["systemctl", "rm"]),        # rpm: install
+    (["2"], 0, []),                                                    # and upgrade
+    (["configure"], 0, []), (["configure", "0.29.0"], 0, [])])         # dpkg has no such timer
+def test_a_first_install_starts_with_automatic_updates_off(
+        project, tmp_path, args, systemctl_fails, runs):
     """Gone back to a version from before the timer with it still on, and
     that one removed: the link stayed, and the next install updated by
-    itself without having asked. An upgrade keeps the choice."""
+    itself without having asked. The timer may run on too, so it's stopped;
+    where systemctl can't, the link still goes. An upgrade keeps the choice."""
     assert _build(project, "scripts/build-rpm.sh").returncode == 0
     fake, ran = tmp_path / "bin", tmp_path / "ran"
     fake.mkdir()
-    recorders(fake, ("rm",), ran)
+    recorders(fake, ("rm", "systemctl"), ran, {"systemctl": systemctl_fails})
     subprocess.run(["/bin/sh", str(project[2] / "postinst.sh"), *args], check=True,
                    env={"PATH": str(fake)}, capture_output=True)
     (timer,) = (ROOT / "packaging/dnf-update").glob("*.timer")
-    link = f"/etc/systemd/system/timers.target.wants/{timer.name}"
-    assert (ran.exists() and f"rm -f {link}" in ran.read_text()) is removes
+    said = {"systemctl": f"systemctl disable --now {timer.name}",
+            "rm": f"rm -f /etc/systemd/system/timers.target.wants/{timer.name}"}
+    assert (ran.read_text().splitlines() if ran.exists() else []) == [said[c] for c in runs]
 
 
 @pytest.mark.parametrize("script", ["scripts/build-deb.sh", "scripts/build-rpm.sh"])

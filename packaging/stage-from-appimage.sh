@@ -119,7 +119,8 @@ finish_stage() {
     # version, rpm the number of copies installed, 2 during an upgrade, 1 on a
     # first install. That one starts with automatic updates off: systemd's link
     # to the timer isn't the package's, and one is left behind where a version
-    # from before the timer, gone back to with it on, was then removed.
+    # from before the timer, gone back to with it on, was then removed. systemd
+    # may still run that timer too; rm is for where it can't be asked.
     cat > "$postinst" <<'POST'
 #!/bin/sh
 set -e
@@ -129,7 +130,8 @@ if { [ "$1" = configure ] && [ -n "$2" ]; } || [ "$1" = 2 ]; then
     echo "Restart TuxTalk to run the new version: Quit it from its menu, then open it again."
 fi
 if [ "$1" = 1 ]; then
-    rm -f /etc/systemd/system/timers.target.wants/tuxtalk-update.timer || true
+    systemctl disable --now tuxtalk-update.timer >/dev/null 2>&1 ||
+        rm -f /etc/systemd/system/timers.target.wants/tuxtalk-update.timer || true
 fi
 exit 0
 POST

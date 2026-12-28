@@ -181,8 +181,8 @@ Turning it off removes the link in `/etc/systemd/system/timers.target.wants`,
 the only thing turning it on adds. Removing the package, with TuxTalk's
 Uninstall or with dnf, does the same (`packaging/before-remove.sh`) and takes
 the other files. A version from before the timer doesn't know the link: gone
-back to with it on, and then removed, it leaves it there, so a first install
-removes one it finds. dnf keeps two things, as it does for any repository: a few
+back to with it on, and then removed, it leaves it there, and systemd may run
+the timer on until the next start. So a first install turns it off. dnf keeps two things, as it does for any repository: a few
 kilobytes in `/var/cache` and TuxTalk's public key among rpm's keys
 (`sudo rpmkeys --list`, then `sudo rpmkeys --delete` with its fingerprint).
 

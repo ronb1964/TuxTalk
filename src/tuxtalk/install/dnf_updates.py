@@ -4,7 +4,6 @@ and the key to check it against (packaging/dnf-update). Here: whether this
 install can have that, whether it's on, and switching it, the only thing
 TuxTalk asks root for. The reasons are in docs/design/automatic-updates.md."""
 import os
-import shutil
 
 from tuxtalk import pkexec_runner
 from tuxtalk.i18n import tr
@@ -21,12 +20,17 @@ SYSTEMD_RUNS = "/run/systemd/system"        # there only when it does (sd_booted
 # By its whole path: pkexec looks a bare name up in the user's own PATH, where
 # ~/.local/bin comes first on Fedora, and runs what it finds there as root.
 SYSTEMCTL = "/usr/bin/systemctl"
+# What tuxtalk-update.service wants there, and not there (its conditions): it
+# skips every run otherwise, and the choice would say it's on for nothing.
+DNF = "/usr/bin/dnf"
+OSTREE_BOOTED = "/run/ostree-booted"
 
 
 def possible() -> bool:
     """Whether dnf can update this TuxTalk by itself."""
     return (installation.get_install_type() == "rpm" and os.path.exists(TIMER_UNIT)
-            and shutil.which("dnf") is not None and os.path.isdir(SYSTEMD_RUNS))
+            and os.path.exists(DNF) and not os.path.exists(OSTREE_BOOTED)
+            and os.path.isdir(SYSTEMD_RUNS))
 
 
 def is_on() -> bool:

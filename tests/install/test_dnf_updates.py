@@ -1,6 +1,8 @@
 """The .rpm's automatic updates by dnf: where they're possible, and turning
 them on and off (install/dnf_updates.py). Nothing here reaches systemd or a
 password prompt."""
+import re
+
 import pytest
 
 from places import ROOT
@@ -17,7 +19,8 @@ def rpm(monkeypatch, tmp_path):
     monkeypatch.setattr(installation, "get_install_type", lambda: "rpm")
     monkeypatch.setattr(dnf_updates, "TIMER_UNIT", str(unit))
     monkeypatch.setattr(dnf_updates, "TIMER_ENABLED", str(enabled))
-    monkeypatch.setattr(dnf_updates.shutil, "which", lambda name: f"/usr/bin/{name}")
+    monkeypatch.setattr(dnf_updates, "DNF", str(unit))
+    monkeypatch.setattr(dnf_updates, "OSTREE_BOOTED", str(tmp_path / "ostree-booted"))
     monkeypatch.setattr(dnf_updates, "SYSTEMD_RUNS", str(tmp_path))
     return enabled
 
@@ -35,16 +38,29 @@ def test_the_timer_looked_for_is_the_one_the_rpm_brings():
     assert (ROOT / "packaging/dnf-update" / dnf_updates.TIMER).is_file()
 
 
-@pytest.mark.parametrize("missing", ["the timer", "dnf", "systemd", "the .rpm"])
+def test_it_is_offered_exactly_where_the_service_would_run():
+    """With a dnf elsewhere on the PATH, or on an OSTree system, Preferences
+    said automatic updates were on while the service skipped every run."""
+    unit = (ROOT / "packaging/dnf-update/tuxtalk-update.service").read_text()
+    assert set(re.findall(r"^Condition(.*)$", unit, re.M)) == {
+        f"PathExists={dnf_updates.DNF}", f"PathExists=!{dnf_updates.OSTREE_BOOTED}"}
+    assert re.findall(r"^Exec\w+=(\S+)", unit, re.M) == [dnf_updates.DNF]
+
+
+@pytest.mark.parametrize("missing", ["the timer", "dnf", "systemd", "the .rpm",
+                                     "a system dnf can change"])
 def test_it_needs_the_rpm_its_timer_dnf_and_systemd(rpm, monkeypatch, missing):
-    """openSUSE's zypper can't read the repository."""
+    """openSUSE's zypper can't read the repository, and an OSTree system
+    (Silverblue) isn't dnf's to change."""
     assert dnf_updates.possible()
     if missing == "the timer":
         monkeypatch.setattr(dnf_updates, "TIMER_UNIT", "/nonexistent.timer")
     elif missing == "dnf":
-        monkeypatch.setattr(dnf_updates.shutil, "which", lambda name: None)
+        monkeypatch.setattr(dnf_updates, "DNF", "/nonexistent/dnf")
     elif missing == "systemd":
         monkeypatch.setattr(dnf_updates, "SYSTEMD_RUNS", "/nonexistent")
+    elif missing == "a system dnf can change":
+        monkeypatch.setattr(dnf_updates, "OSTREE_BOOTED", dnf_updates.TIMER_UNIT)
     else:
         monkeypatch.setattr(installation, "get_install_type", lambda: "deb")
     assert not dnf_updates.possible() and not auto_update.possible()
