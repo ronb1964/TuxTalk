@@ -24,7 +24,8 @@ from tuxtalk.prefs.hotkey_test import run_hotkey_test
 from tuxtalk.prefs.key_capture import refusal_for
 from tuxtalk.prefs.speech import SpeechSection
 from tuxtalk.prefs.system_check import UPDATE_HELPER_LABEL
-from tuxtalk.prefs.tab import Page, Tab, dropdown, fold, scroll_into_view, setting, tip_label
+from tuxtalk.prefs.tab import (Page, Tab, dropdown, fold, follow_choice, scroll_into_view,
+                               setting, tip_label)
 from tuxtalk.ui.style import WARNING_AMBER, one_column
 
 logger = setup_logger(__name__)
@@ -201,7 +202,9 @@ class DictationTab(Tab):
                "that types nothing, or Ctrl, Alt or the Windows key with a letter or\n"
                "an F-key, such as Alt+D."))
         # Last in each list: any other key, or a combination (Alt+D), pressed.
-        hotkeys = [("", tr("None (disabled)")), *dropdown_entries(),
+        entries = dropdown_entries()
+        costs = {key: cost for key, _entry, cost in entries}
+        hotkeys = [("", tr("None (disabled)")), *((key, entry) for key, entry, _cost in entries),
                    (_OTHER_KEY, tr("Other key or combination…"))]
         self.hotkey_combo = self._hotkey_combo(self.hotkey_label, hotkeys)
         row = setting(grid, 0, self.hotkey_label, tr("Hold it, talk, let go: your words are "
@@ -222,6 +225,8 @@ class DictationTab(Tab):
         self.hotkey_combo.connect("changed", self._on_key_picked, "hotkey", self.toggle_combo)
         self.toggle_combo.connect("changed", self._on_key_picked, "toggle_hotkey",
                                   self.hotkey_combo)
+        follow_choice(self.hotkey_combo, self.hotkey_label, costs.get)
+        follow_choice(self.toggle_combo, self.toggle_label, costs.get)
 
         row = self._hands_free_row(grid, row)
 

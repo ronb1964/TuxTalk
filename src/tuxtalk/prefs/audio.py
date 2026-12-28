@@ -12,7 +12,8 @@ from tuxtalk.logger import setup_logger
 from tuxtalk.ui.message_box import show_message
 from tuxtalk.sound.mic_test import MicTest
 from tuxtalk.prefs.indicator import IndicatorSettings
-from tuxtalk.prefs.tab import Page, Tab, dropdown, setting, tip_label
+from tuxtalk.prefs.tab import (Page, Tab, dropdown, follow_choice, setting, shorten_long_names,
+                               tip_label)
 
 logger = setup_logger(__name__)
 
@@ -24,6 +25,10 @@ SOUND_CHOICES = {
     "duck": (tr("Turn everything down"), False, True),
     "leave": (tr("Leave it alone"), False, False),
 }
+
+
+# The dropdown's entry where SOUND_CHOICES' words are too long for one.
+SOUND_ENTRIES = {"pause-duck": tr("Pause, turn the rest down")}
 
 
 def sound_choice(config):
@@ -46,8 +51,10 @@ class AudioTab(Tab):
     def _build_microphone(self, grid):
         """The microphone dropdown, the input volume and the test."""
         mic_label = Gtk.Label(label=tr("Microphone"), xalign=0)
+        mics = self._mic_dropdown()
         row = setting(grid, 0, mic_label, tr("The one TuxTalk listens to. System Default "
-                         "follows your desktop's sound settings."), self._mic_dropdown())
+                         "follows your desktop's sound settings."), mics)
+        shorten_long_names(mics, mic_label)
 
         test_label = Gtk.Label(label=tr("Microphone test"), xalign=0)
         row = setting(grid, row, test_label, tr("Start Recording, say a sentence, and see if "
@@ -202,11 +209,14 @@ class AudioTab(Tab):
                "A volume you change yourself in the meantime is left as you set it."))
         combo = dropdown(Gtk.ComboBoxText())
         for sid, (label, _pause, _duck) in SOUND_CHOICES.items():
-            combo.append(sid, label)
+            combo.append(sid, SOUND_ENTRIES.get(sid, label))
         combo.set_active_id(sound_choice(self.config))
         combo.connect("changed", self._on_sound_changed)
-        return setting(grid, row, sound_label, tr("Music and videos can pause while you talk, "
-                          "so the microphone hears only you."), combo)
+        row = setting(grid, row, sound_label, tr("Music and videos can pause while you talk, "
+                         "so the microphone hears only you."), combo)
+        follow_choice(combo, sound_label, lambda choice: SOUND_CHOICES[choice][0]
+                      if choice in SOUND_ENTRIES else "")
+        return row
 
     def _on_sound_changed(self, combo):
         """Save the two settings behind the Other sound choice."""

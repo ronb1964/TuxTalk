@@ -3239,6 +3239,38 @@ msgstr "; chiede la password una volta"
 msgid "Hands-free needs the Tap-to-start key"
 msgstr "Le mani libere richiedono il tasto avvia/ferma"
 
+#: hotkeys/hotkey_labels.py
+msgid "opens Help"
+msgstr "apre l'aiuto"
+
+#: hotkeys/hotkey_labels.py
+msgid "reloads pages"
+msgstr "ricarica la pagina"
+
+#: hotkeys/hotkey_labels.py
+msgid "full screen"
+msgstr "schermo intero"
+
+#: hotkeys/hotkey_labels.py
+msgid "developer tools"
+msgstr "strumenti web"
+
+#: hotkeys/hotkey_labels.py
+msgid "no longer Ctrl"
+msgstr "non è più Ctrl"
+
+#: hotkeys/hotkey_labels.py
+msgid "no longer Alt"
+msgstr "non è più Alt"
+
+#: hotkeys/hotkey_labels.py
+msgid "apps lose it"
+msgstr "manca nelle app"
+
+#: hotkeys/hotkey_labels.py
+msgid "your Compose key"
+msgstr "il tuo tasto Compose"
+
 #: hotkeys/hotkey_test_dialog.py
 msgid "Push-to-talk"
 msgstr "Premi per parlare"
@@ -4436,6 +4468,10 @@ msgstr "Personalizza l'indicatore di registrazione"
 #: prefs/audio.py
 msgid "A small moving shape on the screen while TuxTalk listens."
 msgstr "Una piccola forma in movimento sullo schermo mentre TuxTalk ascolta."
+
+#: prefs/audio.py
+msgid "Pause, turn the rest down"
+msgstr "Pausa, abbassa il resto"
 
 #: prefs/dictation.py
 msgid "None (disabled)"
@@ -5846,6 +5882,31 @@ msgstr "Impossibile passare a CUDA"
 #: prefs/speech.py
 msgid "CUDA is downloaded, but the setting couldn't be saved. Click Apply to try again."
 msgstr "CUDA è scaricato, ma l'impostazione non si è potuta salvare. Fai clic su Applica per riprovare."
+
+#: prefs/speech.py
+msgid "Parakeet — recommended"
+msgstr "Parakeet — consigliato"
+
+#: prefs/speech.py
+msgid "large-v3 — downloads CUDA"
+msgstr "large-v3 — scarica CUDA"
+
+#: prefs/speech.py
+msgid "large-v3 — can't use CUDA"
+msgstr "large-v3 — CUDA non usabile"
+
+#: prefs/speech.py
+msgid "large-v3 — no graphics card"
+msgstr "large-v3 — nessuna scheda grafica"
+
+#: prefs/speech.py
+msgid "CUDA (Parakeet: processor)"
+msgstr "CUDA (Parakeet: processore)"
+
+#: prefs/speech.py
+#, python-brace-format
+msgid "CUDA ({size}, not Parakeet)"
+msgstr "CUDA ({size}, non per Parakeet)"
 
 #: prefs/stats.py
 msgid "All time"
@@ -7574,6 +7635,19 @@ msgstr ""
 #: prefs/text.py
 msgid "With this off, end any dictation with “press enter” to send just that one."
 msgstr "Con questa opzione spenta, finisci una dettatura con «premi invio» per inviare solo quella."
+
+#: prefs/text.py
+msgid "As digits"
+msgstr "In cifre"
+
+#: prefs/text.py
+msgid "Digits from 10 up"
+msgstr "Cifre da 10 in su"
+
+#: prefs/text.py
+#, python-brace-format
+msgid "Automatic ({model})"
+msgstr "Automatico ({model})"
 
 #: prefs/type_at_pause.py
 msgid "The test can't run: TuxTalk's voice detector didn't load, so Type at pause can't hear pauses either. The log says why."

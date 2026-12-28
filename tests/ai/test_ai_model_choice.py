@@ -247,7 +247,8 @@ def test_fine_tuning_offers_automatic_and_both_models(prefs_window, memory):
     assert combo_ids(combo) == ["auto", "large", "small"]
     assert combo.get_active_id() == "auto"
     # Automatic says what it picks here: someone deciding needn't guess.
-    assert "Qwen2.5-1.5B for this computer" in combo.get_model()[0][0]
+    assert combo.get_model()[0][0] == "Automatic (Qwen2.5-1.5B)"
+    assert "Qwen2.5-1.5B for this computer" in combo.get_accessible().get_description()
 
 
 def test_picking_a_model_with_the_ai_off_just_saves_it(prefs_window, monkeypatch):

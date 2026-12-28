@@ -15,7 +15,7 @@ from gi.repository import Gtk
 from tuxtalk import languages
 from tuxtalk.i18n import tr
 from tuxtalk.engines.parakeet_name import is_parakeet
-from tuxtalk.prefs.tab import Tab, dropdown, setting, tip_label
+from tuxtalk.prefs.tab import Tab, dropdown, setting, shorten_long_names, tip_label
 from tuxtalk.settings_schema import COMMAND_LANGUAGES
 from tuxtalk.ui.style import WARNING_AMBER, even_rows, plain_line
 
@@ -109,13 +109,16 @@ class LanguageRow(Tab):
             tr("Tick the languages you dictate in: Whisper picks only from them,\n"
                "Parakeet keeps to their alphabets."))
         self.several_button.set_no_show_all(True)
-        self.several_button.set_valign(Gtk.Align.CENTER)     # a button's height, not the list's
+        self.several_button.set_halign(Gtk.Align.END)
         self.several_button.connect("clicked", lambda _b: self.pick_several())
-        box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-        box.pack_start(self.combo, True, True, 0)
+        # Under the list, not beside it: the list lines up with the others.
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        box.pack_start(self.combo, False, False, 0)
         box.pack_start(self.several_button, False, False, 0)
-        return setting(grid, row, label, tr("Dictate in more than one? Pick \u201cTwo or more "
-                          "languages\u201d and tick yours."), box)
+        row = setting(grid, row, label, tr("Dictate in more than one? Pick \u201cTwo or more "
+                         "languages\u201d and tick yours."), box)
+        shorten_long_names(self.combo, label)
+        return row
 
     def show_list_button(self):
         """Show Change… with Two or more languages."""

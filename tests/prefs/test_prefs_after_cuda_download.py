@@ -233,7 +233,7 @@ def test_keep_parakeet_after_the_download_changes_nothing(nvidia, monkeypatch):
     assert "restart" not in nvidia.happened
     assert _end_state(section) == ("parakeet-v3", "cpu", None, None)
     assert section.config["device"] == "cpu"
-    assert _device_labels(section)["cuda"] == "CUDA (Parakeet runs on the processor)"
+    assert _device_labels(section)["cuda"] == "CUDA (Parakeet: processor)"
 
 
 def test_a_refused_cuda_download_puts_the_device_back(nvidia, monkeypatch):

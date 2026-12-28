@@ -10,7 +10,7 @@ from gi.repository import GLib, Gtk
 from tuxtalk.engines import graphics_cards, whisper_vulkan
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
-from tuxtalk.prefs.tab import Tab, dropdown, tip_label
+from tuxtalk.prefs.tab import Tab, dropdown, setting, shorten_long_names, tip_label
 
 logger = setup_logger(__name__)
 
@@ -72,12 +72,13 @@ class GraphicsCardRow(Tab):
                "restarts dictation."))
         self.combo = dropdown(Gtk.ComboBoxText())
         self.label.set_mnemonic_widget(self.combo)
-        for widget in (self.label, self.combo):
+        setting(grid, row, self.label, "", self.combo)
+        shorten_long_names(self.combo, self.label)
+        self.row = self.label.get_parent()
+        for widget in (self.row, self.label, self.combo):
             widget.set_no_show_all(True)    # shown only by _show
         self.combo.connect("changed", self._on_changed)
         self.combo.connect("destroy", lambda _w: setattr(self, "_closed", True))
-        grid.attach(self.label, 0, row, 1, 1)
-        grid.attach(self.combo, 1, row, 1, 1)
         self.follow_device(device)
 
     def follow_device(self, device):
@@ -117,6 +118,7 @@ class GraphicsCardRow(Tab):
         shown = graphics_cards.worth_choosing(cards)
         if shown:
             self._fill(cards)
+        self.row.set_visible(shown)
         self.label.set_visible(shown)
         self.combo.set_visible(shown)
 

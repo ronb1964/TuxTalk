@@ -3241,6 +3241,38 @@ msgstr "; иска паролата ви веднъж"
 msgid "Hands-free needs the Tap-to-start key"
 msgstr "За свободни ръце трябва клавишът вкл./изкл."
 
+#: hotkeys/hotkey_labels.py
+msgid "opens Help"
+msgstr "отваря помощта"
+
+#: hotkeys/hotkey_labels.py
+msgid "reloads pages"
+msgstr "презарежда страници"
+
+#: hotkeys/hotkey_labels.py
+msgid "full screen"
+msgstr "цял екран"
+
+#: hotkeys/hotkey_labels.py
+msgid "developer tools"
+msgstr "DevTools"
+
+#: hotkeys/hotkey_labels.py
+msgid "no longer Ctrl"
+msgstr "вече не е Ctrl"
+
+#: hotkeys/hotkey_labels.py
+msgid "no longer Alt"
+msgstr "вече не е Alt"
+
+#: hotkeys/hotkey_labels.py
+msgid "apps lose it"
+msgstr "липсва в приложения"
+
+#: hotkeys/hotkey_labels.py
+msgid "your Compose key"
+msgstr "клавиша ви Compose"
+
 #: hotkeys/hotkey_test_dialog.py
 msgid "Push-to-talk"
 msgstr "Натисни и говори"
@@ -4438,6 +4470,10 @@ msgstr "Персонализиране на индикатора за запис
 #: prefs/audio.py
 msgid "A small moving shape on the screen while TuxTalk listens."
 msgstr "Малка движеща се фигура на екрана, докато TuxTalk слуша."
+
+#: prefs/audio.py
+msgid "Pause, turn the rest down"
+msgstr "Пауза, останалото по-тихо"
 
 #: prefs/dictation.py
 msgid "None (disabled)"
@@ -5848,6 +5884,31 @@ msgstr "Превключването към CUDA не успя"
 #: prefs/speech.py
 msgid "CUDA is downloaded, but the setting couldn't be saved. Click Apply to try again."
 msgstr "CUDA е изтеглен, но настройката не можа да се запази. Щракнете Прилагане, за да опитате отново."
+
+#: prefs/speech.py
+msgid "Parakeet — recommended"
+msgstr "Parakeet — препоръчан"
+
+#: prefs/speech.py
+msgid "large-v3 — downloads CUDA"
+msgstr "large-v3 — изтегля CUDA"
+
+#: prefs/speech.py
+msgid "large-v3 — can't use CUDA"
+msgstr "large-v3 — CUDA не работи"
+
+#: prefs/speech.py
+msgid "large-v3 — no graphics card"
+msgstr "large-v3 — няма графична карта"
+
+#: prefs/speech.py
+msgid "CUDA (Parakeet: processor)"
+msgstr "CUDA (Parakeet: процесор)"
+
+#: prefs/speech.py
+#, python-brace-format
+msgid "CUDA ({size}, not Parakeet)"
+msgstr "CUDA ({size}, не за Parakeet)"
 
 #: prefs/stats.py
 msgid "All time"
@@ -7576,6 +7637,19 @@ msgstr ""
 #: prefs/text.py
 msgid "With this off, end any dictation with “press enter” to send just that one."
 msgstr "Когато това е изключено, завършете диктовка с „натисни ентър“, за да изпратите само нея."
+
+#: prefs/text.py
+msgid "As digits"
+msgstr "С цифри"
+
+#: prefs/text.py
+msgid "Digits from 10 up"
+msgstr "Цифри от 10 нагоре"
+
+#: prefs/text.py
+#, python-brace-format
+msgid "Automatic ({model})"
+msgstr "Автоматично ({model})"
 
 #: prefs/type_at_pause.py
 msgid "The test can't run: TuxTalk's voice detector didn't load, so Type at pause can't hear pauses either. The log says why."

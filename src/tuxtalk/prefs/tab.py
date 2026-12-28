@@ -6,7 +6,7 @@ with the tray."""
 import gi
 gi.require_version("Gdk", "3.0")
 gi.require_version("Gtk", "3.0")
-from gi.repository import Gdk, GLib, Gtk
+from gi.repository import Gdk, GLib, Gtk, Pango
 
 from tuxtalk.ui.style import Fold, forward_combo_scroll
 
@@ -17,6 +17,10 @@ _PICKING_KEYS = {getattr(Gdk, f"KEY_{name}") for name in (
 # With these held the key is someone else's: Ctrl+Page Down changes tab,
 # Alt+Down is GTK's own way to open the list.
 _PASSED_ON_MODIFIERS = Gdk.ModifierType.CONTROL_MASK | Gdk.ModifierType.MOD1_MASK
+# Every dropdown is one width, so their left edges line up: this, or the widest
+# entry in the window's language, shared through the size group.
+DROPDOWN_WIDTH = 300
+_ONE_WIDTH = Gtk.SizeGroup(mode=Gtk.SizeGroupMode.HORIZONTAL)
 
 
 class Page(Gtk.Box):
@@ -66,7 +70,14 @@ def described(widget, text, control=None):
     box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
     widget.get_style_context().add_class("setting-name")
     box.pack_start(widget, False, False, 0)
-    line = Gtk.Label(label=text, xalign=0)
+    _add_line(box, widget).set_text(text)
+    (control or widget).get_accessible().set_description(text)
+    return box
+
+
+def _add_line(box, widget):
+    """The dim line under *widget* in *box*, empty, kept as box.description."""
+    line = Gtk.Label(xalign=0)
     line.set_line_wrap(True)
     line.set_max_width_chars(58)
     line.get_style_context().add_class("setting-description")
@@ -74,8 +85,7 @@ def described(widget, text, control=None):
         line.set_margin_start(28)       # under the tickbox's words, not its box
     box.pack_start(line, False, False, 0)
     box.description = line      # for a setting whose line follows its choice
-    (control or widget).get_accessible().set_description(text)
-    return box
+    return line
 
 
 def setting(grid, row, name, text, control=None):
@@ -164,11 +174,67 @@ def dropdown(combo):
     gives it the keyboard focus, the mouse wheel over it scrolls the page
     instead of changing the choice (ui_style.forward_combo_scroll), and the
     arrow keys open its list instead (_open_on_arrow)."""
+    combo.set_size_request(DROPDOWN_WIDTH, -1)
+    combo.set_halign(Gtk.Align.END)
+    _ONE_WIDTH.add_widget(combo)
     combo.set_can_focus(True)
     combo.connect("button-press-event", _focus_on_press)
     combo.connect("key-press-event", _open_on_arrow)
     forward_combo_scroll(combo)
     return combo
+
+
+def follow_choice(combo, name, more):
+    """Under the setting *name* (as setting() took it), after its own line,
+    what more(id) says about the entry picked in *combo*: the list's entries
+    are short, so what a choice costs is said in full here. A screen reader
+    hears it with the dropdown. Search finds the setting by what more() says
+    about any entry. Returns the update, for what else changes the line."""
+    box = name.get_parent()
+    line = getattr(box, "description", None)
+    base = line.get_text() if line else ""
+    if line is None:
+        line = _add_line(box, name)
+    line.set_no_show_all(True)
+
+    def update(*_args):
+        text = "\n".join(filter(None, (base, more(combo.get_active_id()))))
+        line.set_text(text)
+        line.set_visible(bool(text))
+        combo.get_accessible().set_description(text)
+        column = combo.get_id_column()
+        combo.search_words = " ".join(filter(None, (more(row[column])
+                                                    for row in combo.get_model())))
+    combo.connect("changed", update)
+    combo.get_model().connect("row-changed", update)    # an entry retold
+    update()
+    return update
+
+
+def shorten_long_names(combo, name):
+    """For a dropdown listing names from outside TuxTalk (microphones,
+    graphics cards, languages picked): a long one is cut in its middle, which
+    keeps the state at its end ("not plugged in") and what tells two devices
+    apart, instead of making every dropdown, and the window, as wide as it
+    is. Cut, it's written whole under the setting *name*."""
+    for renderer in combo.get_cells():
+        renderer.set_property("ellipsize", Pango.EllipsizeMode.MIDDLE)
+        renderer.set_property("max-width-chars", 28)
+
+    def whole(_id):
+        text = combo.get_active_text() or ""
+        room = combo.get_child().get_allocated_width()
+        for renderer in combo.get_cells():
+            room -= 2 * renderer.get_padding()[0]
+        return text if combo.create_pango_layout(text).get_pixel_size()[0] > room else ""
+    update = follow_choice(combo, name, whole)
+    widths = [0]
+
+    def placed(_shown, allocation):
+        if allocation.width != widths[-1]:      # say() would ask for another allocation
+            widths.append(allocation.width)
+            update()
+    combo.get_child().connect("size-allocate", placed)
 
 
 def _open_on_arrow(combo, event):

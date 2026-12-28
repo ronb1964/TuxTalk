@@ -83,3 +83,64 @@ def test_boxes_share_one_height_and_buttons_another(prefs_window, monkeypatch, s
     assert len(found["button"]) == 1, found["button"]
     (box,), (button,) = found["box"], found["button"]
     assert box > button
+
+
+def test_every_dropdown_is_one_width(prefs_window):
+    """Their left edges line up: Preferences' dropdowns came in 14 widths."""
+    window = prefs_window(auto_languages="en,ar", hotkey="F5", toggle_hotkey="Right Ctrl").window
+    window.show_all()
+    widths = {}
+    for widget in widgets(window):
+        if isinstance(widget, Fold):
+            widget.revealer.set_transition_duration(0)
+            widget.set_open(True)
+    notebook = find(window, Gtk.Notebook)
+    for number in range(notebook.get_n_pages()):
+        notebook.set_current_page(number)
+        _settle()
+        for widget in widgets(notebook.get_nth_page(number)):
+            if isinstance(widget, Gtk.ComboBox) and widget.get_mapped():
+                widths.setdefault(widget.get_allocated_width(), []).append(
+                    widget.get_accessible().get_name())
+    assert len(widths) == 1, widths
+
+
+@pytest.mark.parametrize("key, in_list, under", [
+    ("F5", "F5 (reloads pages)", "F5 — reloads the page in browsers."),
+    ("Right Ctrl", "Right Ctrl (no longer Ctrl)", "Right Ctrl — stops working as Ctrl."),
+    ("F8", "F8", None),
+])
+def test_a_key_names_its_cost_in_the_list_and_in_full_once_picked(prefs_window, key,
+                                                                  in_list, under):
+    """Nobody picks a key blind: the list says in a few words what else it
+    does, the line under the setting all of it."""
+    from tuxtalk.prefs.tab import description
+    combo = prefs_window(hotkey=key).dictation_tab.hotkey_combo
+    assert combo.get_active_text() == in_list
+    lines = description(combo).split("\n")
+    assert lines[1:] == ([under] if under else [])
+
+
+@pytest.mark.parametrize("mic, whole", [
+    ("Blue Microphones Yeti Stereo Microphone Analog Stereo", True),
+    ("USB Mic", False),
+])
+def test_a_name_cut_in_the_list_is_written_whole_under_it(prefs_window, mic, whole):
+    """With its state: the end of a long name is where "not plugged in" is."""
+    from tuxtalk.prefs.tab import description
+    window = prefs_window(mic=mic)
+    window.window.show_all()
+    window.notebook.set_current_page(1)
+    _settle()
+    combo = next(w for w in widgets(window.notebook.get_nth_page(1))
+                 if isinstance(w, Gtk.ComboBox))
+    assert combo.get_active_text() == f"{mic} (not plugged in)"
+    assert (combo.get_active_text() in description(combo)) is whole
+
+
+def test_search_finds_a_key_list_by_what_a_key_costs_in_full(prefs_window):
+    """"reloads the page in browsers" is no longer an entry, only F5's cost."""
+    from tuxtalk.prefs import search
+    window = prefs_window()
+    found = [s.name for s in search.search(search.index(window.notebook), "browsers")]
+    assert {"Hold-to-talk key", "Tap-to-start key"} <= set(found), found

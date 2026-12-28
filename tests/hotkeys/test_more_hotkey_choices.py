@@ -1266,10 +1266,12 @@ def test_the_dropdown_names_a_right_ctrl_that_is_compose(monkeypatch):
     monkeypatch.setattr(keyboard_layout, "compose_keys",
                         lambda: frozenset({(RCTRL, False), (RCTRL, True), (RALT, True)}))
     monkeypatch.setattr(keyboard_layout, "altgr_characters", lambda: None)
-    labels = dict(hotkey_labels.dropdown_entries())
-    assert labels["Right Ctrl"] == "Right Ctrl (your Compose key: stops working as Compose)"
-    assert labels["Right Alt"] == "Right Alt (stops working as Alt)"
-    assert hotkey_labels.layout_label("Right Ctrl") == labels["Right Ctrl"]
+    entries = {key: (entry, cost) for key, entry, cost in hotkey_labels.dropdown_entries()}
+    full = "Right Ctrl (your Compose key: stops working as Compose)"
+    assert entries["Right Ctrl"] == ("Right Ctrl (your Compose key)",
+                                     "Right Ctrl — your Compose key: stops working as Compose.")
+    assert entries["Right Alt"][0] == "Right Alt (no longer Alt)"
+    assert hotkey_labels.layout_label("Right Ctrl") == full
 
 
 def test_a_screen_reader_names_each_hotkey_dropdown_by_its_label(prefs_window):

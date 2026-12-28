@@ -112,6 +112,8 @@ def _words(control, label):
     as Hands-free's does), and a dropdown's entries ("digits" finds Numbers)."""
     words = [description(control)]
     words += [w.get_tooltip_text() or "" for w in (*_around(control), label) if w is not None]
+    # What each entry of a dropdown costs, in full (tab.follow_choice).
+    words.append(getattr(control, "search_words", ""))
     if isinstance(control, Gtk.ComboBoxText):
         words += [row[0] or "" for row in control.get_model()]
     return " ".join(words)

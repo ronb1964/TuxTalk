@@ -25,7 +25,7 @@ from tuxtalk.engines.parakeet_alphabets import PARAKEET_LANGUAGES
 from tuxtalk.engines.parakeet_name import PARAKEET_MODEL, is_parakeet
 from tuxtalk.prefs.graphics_card import GraphicsCardRow
 from tuxtalk.prefs.language import CommandLanguageRow, LanguageRow, language_summary
-from tuxtalk.prefs.tab import Tab, dropdown, fold, tip_label
+from tuxtalk.prefs.tab import Tab, dropdown, fold, follow_choice, setting, tip_label
 from tuxtalk.ui.style import WARNING_AMBER
 from tuxtalk.engines.cuda_download import DOWNLOAD_SIZE_TEXT as CUDA_SIZE_TEXT
 from tuxtalk.engines.model_download import MODEL_DISPLAY_SIZES
@@ -43,6 +43,22 @@ MODEL_TEXT = {
     "large-v3": tr("large-v3 — best accuracy"),
     PARAKEET_MODEL: tr("Parakeet — recommended: most accurate, English + 24 European languages"),
 }
+
+
+def model_entry(full):
+    """The Model dropdown's entry for *full*, a MODEL_TEXT or large-v3's words:
+    shorter where *full* is too long for a list, and the line under the setting
+    says the rest."""
+    best = MODEL_TEXT["large-v3"]
+    return {
+        MODEL_TEXT[PARAKEET_MODEL]: tr("Parakeet — recommended"),
+        tr("large-v3 — click to download required CUDA libraries"):
+            tr("large-v3 — downloads CUDA"),
+        tr("large-v3 — Whisper's best, on your graphics card (Vulkan)"): best,
+        tr("large-v3 — needs CUDA, which the speech library installed here can't use"):
+            tr("large-v3 — can't use CUDA"),
+        tr("large-v3 — needs a graphics card (none found)"): tr("large-v3 — no graphics card"),
+    }.get(full, full)
 
 
 def model_setting_warning(model, device, language_mode, language, language_name="",
@@ -79,8 +95,9 @@ def model_setting_warning(model, device, language_mode, language, language_name=
     return "\n".join(notes)
 
 
-def device_label(device, model, cuda_ready):
-    """What the Device dropdown calls *device* with *model* selected.
+def device_label(device, model, cuda_ready, entry=False):
+    """What the Device dropdown calls *device* with *model* selected; *entry*,
+    in the fewer words of its list.
 
     CUDA is listed on every NVIDIA computer, so until its files are
     downloaded the label says how big they are. Parakeet can't use CUDA and
@@ -93,6 +110,9 @@ def device_label(device, model, cuda_ready):
     if device != "cuda":
         return "CPU"
     if is_parakeet(model):
+        if entry:
+            return (tr("CUDA (Parakeet: processor)") if cuda_ready
+                    else tr("CUDA ({size}, not Parakeet)").format(size=CUDA_SIZE_TEXT))
         return (tr("CUDA (Parakeet runs on the processor)") if cuda_ready
                 else tr("CUDA ({size} download, Parakeet runs on the processor)").format(
                     size=CUDA_SIZE_TEXT))
@@ -272,12 +292,10 @@ class SpeechSection(Tab):
                "• Improved punctuation and context awareness\n"
                "• Better handling of accents and background noise")
         )
-        setup.attach(label, 0, row, 1, 1)
         # Rows: [model id, what the dropdown says].
         self.model_store = Gtk.ListStore(str, str)
         for model in VALID_MODELS:
-            text = self._large_v3_text() if model == "large-v3" else MODEL_TEXT[model]
-            self.model_store.append([model, text])
+            self.model_store.append([model, model_entry(self._model_full(model))])
         combo = self.model_combo = Gtk.ComboBox.new_with_model(self.model_store)
         # Column 0 holds the model id: without this, set_active_id() is a
         # silent no-op (plain ComboBox has no id column by default).
@@ -290,10 +308,11 @@ class SpeechSection(Tab):
         if not combo.set_active_id(self.config.get("model", Settings.model)):
             combo.set_active_id(Settings.model)
         combo.connect("changed", self._on_model_changed)
-        setup.attach(combo, 1, row, 1, 1)
+        setting(setup, row, label, "", combo)
+        follow_choice(combo, label, self._model_line)
 
     def _large_v3_text(self):
-        """What the large-v3 entry says: what running it on this computer takes."""
+        """What large-v3 takes to run on this computer, in full."""
         if self.win.cuda_ready():
             return MODEL_TEXT["large-v3"]
         if self.win.cuda_offered():
@@ -306,6 +325,16 @@ class SpeechSection(Tab):
             return tr("large-v3 — needs CUDA, which the speech library installed here can't use")
         return tr("large-v3 — needs a graphics card (none found)")
 
+    def _model_full(self, model):
+        """What *model* is and takes, in full."""
+        return self._large_v3_text() if model == "large-v3" else MODEL_TEXT.get(model, "")
+
+    def _model_line(self, model):
+        """What the line under Model says about *model*: nothing its entry
+        already says."""
+        full = self._model_full(model)
+        return "" if full == model_entry(full) else full
+
     def _relabel_large_v3(self):
         """CUDA is here now: large-v3 no longer needs its download note."""
         for row in self.model_store:
@@ -315,14 +344,22 @@ class SpeechSection(Tab):
     def _build_device_row(self, setup, row):
         """The Device label and dropdown at *row* of the fold."""
         label = Gtk.Label(label=tr("Device:"), xalign=0)
-        setup.attach(label, 0, row, 1, 1)
         self.device_combo = dropdown(Gtk.ComboBoxText())
         label.set_mnemonic_widget(self.device_combo)
         self._fill_device_options()
         # What _on_device_changed falls back to when a setup is refused.
         self._device_before = self.config.get("device", "cpu")
         self.device_combo.connect("changed", self._on_device_changed)
-        setup.attach(self.device_combo, 1, row, 1, 1)
+        setting(setup, row, label, "", self.device_combo)
+        follow_choice(self.device_combo, label, self._device_line)
+
+    def _device_line(self, device):
+        """The CUDA entry in full, where the list's says less."""
+        if device != "cuda":
+            return ""
+        model = self.selected_model()
+        full = device_label("cuda", model, self._cuda_ready)
+        return "" if full == device_label("cuda", model, self._cuda_ready, entry=True) else full
 
     def _card_device(self):
         """The device the Graphics card row lists cards for: the one the
@@ -680,7 +717,8 @@ class SpeechSection(Tab):
 
         self._cuda_ready = self.win.cuda_ready()
         if self.win.cuda_offered():
-            combo.append("cuda", device_label("cuda", self.config.get("model"), self._cuda_ready))
+            combo.append("cuda", device_label("cuda", self.config.get("model"), self._cuda_ready,
+                                              entry=True))
             tooltip += "\n" + tr("• CUDA (NVIDIA): much faster for the Whisper models, a "
                                  "one-time {size} download. Parakeet can't use it").format(
                                      size=CUDA_SIZE_TEXT)
@@ -723,7 +761,7 @@ class SpeechSection(Tab):
         brings this back here: writing only a label that differs ends that
         (it looped until Preferences crashed)."""
         combo = self.device_combo
-        label = device_label("cuda", model, self._cuda_ready)
+        label = device_label("cuda", model, self._cuda_ready, entry=True)
         # Nor may the new label read as picking CUDA: with Parakeet that asks
         # which Whisper model to use on CUDA, unasked.
         combo.handler_block_by_func(self._on_device_changed)

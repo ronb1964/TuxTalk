@@ -1,11 +1,13 @@
 """How Preferences and the first-run hotkey test name the dictation keys:
-the hotkey dropdowns' entries, each saying what else its key does, and the
-hands-free tickbox's words."""
+the hotkey dropdowns' entries, each saying in a few words what else its key
+does, the same in full for the line under the setting, and the hands-free
+tickbox's words."""
 
 import os
 
 from tuxtalk.hotkeys import secure_input
-from tuxtalk.hotkeys.dictation_keys import CTRL_SPACE, HOTKEY_CHOICES, shown_name
+from tuxtalk.hotkeys.dictation_keys import (CTRL_SPACE, HOTKEY_CHOICES, picked_name,
+                                          shown_name)
 from tuxtalk.i18n import tr
 from tuxtalk.plain_words import listed
 
@@ -21,6 +23,17 @@ HOTKEY_CLASHES = {
     "Right Ctrl": tr("stops working as Ctrl"),
     "Right Alt": tr("stops working as Alt"),
     CTRL_SPACE: tr("Ctrl+Space stops working in apps while dictation is on"),
+}
+# The same in fewer words, for the Preferences dropdowns, where the longest
+# entry sets the width of every dropdown.
+SHORT_CLASHES = {
+    "F1": tr("opens Help"),
+    "F5": tr("reloads pages"),
+    "F11": tr("full screen"),
+    "F12": tr("developer tools"),
+    "Right Ctrl": tr("no longer Ctrl"),
+    "Right Alt": tr("no longer Alt"),
+    CTRL_SPACE: tr("apps lose it"),
 }
 
 
@@ -43,6 +56,14 @@ def hotkey_label(key, altgr_types=None, compose=False, password=False):
     *compose*: the keyboard options make *key* the Compose key. *password*:
     the running hotkey helper is too old for *key*, so picking it asks for
     the password once, to update the helper."""
+    clash = _clash(key, altgr_types, compose, password)
+    shown = shown_name(key)
+    notes = "; ".join(note for note in (key if shown != key else "", clash) if note)
+    return f"{shown} ({notes})" if notes else shown
+
+
+def _clash(key, altgr_types, compose, password):
+    """What else *key* does, in full (hotkey_label's arguments), or None."""
     clash = HOTKEY_CLASHES.get(key)
     if key == "Right Alt" and altgr_types is not None:
         clash = (tr("your AltGr key: stops typing {characters}").format(
@@ -52,9 +73,24 @@ def hotkey_label(key, altgr_types=None, compose=False, password=False):
         clash = tr("your Compose key: stops working as Compose")
     if clash and password:
         clash += tr("; asks for your password once")
-    shown = shown_name(key)
-    notes = "; ".join(note for note in (key if shown != key else "", clash) if note)
-    return f"{shown} ({notes})" if notes else shown
+    return clash
+
+
+def _entry_and_cost(key, altgr_types, compose, password):
+    """(*key*'s dropdown entry, the sentence for the line under it once it's
+    picked, "" for a key that costs nothing)."""
+    clash = _clash(key, altgr_types, compose, password)
+    if not clash:
+        return picked_name(key), ""
+    if key == "Right Alt" and altgr_types is not None:
+        short = tr("your AltGr key")
+    elif compose:
+        short = tr("your Compose key")
+    else:
+        short = SHORT_CLASHES[key]
+    # The English name goes with the full sentence: with both, a translated
+    # entry would be the widest in the window.
+    return f"{shown_name(key)} ({short})", f"{picked_name(key)} — {clash}."
 
 
 def _needs_password(key):
@@ -83,13 +119,13 @@ def layout_label(key):
 
 
 def dropdown_entries():
-    """[(key, label)] for the hold and toggle dropdowns, in the order
-    dictation_keys.HOTKEY_CHOICES gives, with Right Alt and Right Ctrl
+    """[(key, entry, cost in full)] for the hold and toggle dropdowns, in the
+    order dictation_keys.HOTKEY_CHOICES gives, with Right Alt and Right Ctrl
     saying what the active keyboard layout loses with them."""
     from tuxtalk.output.keyboard_layout import altgr_characters
     altgr_types = altgr_characters()
     compose = _compose_names()
     password = _needs_password(CTRL_SPACE)
-    return [(key, hotkey_label(key, altgr_types, key in compose,
-                               password and key == CTRL_SPACE))
+    return [(key, *_entry_and_cost(key, altgr_types, key in compose,
+                                   password and key == CTRL_SPACE))
             for key in HOTKEY_CHOICES]

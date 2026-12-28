@@ -16,7 +16,8 @@ from tuxtalk.tray import startup_notices
 from tuxtalk.i18n import ntr, tr
 from tuxtalk.ui.message_box import show_message
 from tuxtalk.prefs.ai import ai_model
-from tuxtalk.prefs.tab import Page, Tab, dropdown, fold, setting, subheading, tip_label
+from tuxtalk.prefs.tab import (Page, Tab, dropdown, fold, follow_choice, setting, subheading,
+                               tip_label)
 
 # Period at the end: one question over two settings, so old configs keep
 # their meaning (auto_period alone was the checkbox).
@@ -37,6 +38,11 @@ NUMBER_CHOICES = {
     "digits": (tr("As digits (3 cats, 25 chickens)"), True, False),
     "from-ten": (tr("Digits from 10 up (three cats, 25 chickens)"), True, True),
 }
+
+
+# The dropdown's entries where NUMBER_CHOICES' words, with their examples, are
+# too long for one; the line under the setting has the examples.
+NUMBER_ENTRIES = {"digits": tr("As digits"), "from-ten": tr("Digits from 10 up")}
 
 
 def number_choice(config):
@@ -371,15 +377,15 @@ class TextTab(Tab):
         combo = dropdown(Gtk.ComboBoxText())
         label.set_mnemonic_widget(combo)
         automatic = ai_download.chosen_model("auto").name
-        combo.append("auto", tr("Automatic ({model} for this computer)").format(model=automatic))
+        combo.append("auto", tr("Automatic ({model})").format(model=automatic))
         combo.append(ai_download.LARGE, tr("{model}, better").format(model=large.name))
         combo.append(ai_download.SMALL, tr("{model}, lighter").format(model=small.name))
         combo.set_active_id(self.config.get("ai_model", "auto"))
         combo.connect("changed", self._on_ai_model_changed)
-        line = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-        line.pack_start(label, False, False, 0)
-        line.pack_start(combo, False, False, 0)
-        fine.attach(line, 0, frow, 2, 1)
+        setting(fine, frow, label, "", combo)
+        follow_choice(combo, label, lambda choice: tr(
+            "Automatic ({model} for this computer)").format(model=automatic)
+            if choice == "auto" else "")
         return frow + 1
 
     def _on_ai_model_changed(self, combo):
@@ -490,7 +496,7 @@ class TextTab(Tab):
         Returns the next row."""
         combo = dropdown(Gtk.ComboBoxText())
         for nid, (nlabel, _digits, _small) in NUMBER_CHOICES.items():
-            combo.append(nid, nlabel)
+            combo.append(nid, NUMBER_ENTRIES.get(nid, nlabel))
         combo.set_active_id(number_choice(self.config))
 
         def changed(c):
@@ -512,8 +518,11 @@ class TextTab(Tab):
             "and so do fractions.\n"
             "Many writing styles spell out one to nine and use digits from 10 up.\n"
             "Works in English, German, Spanish, French, Italian, Portuguese, Dutch and Danish."))
-        return setting(grid, row, label, tr("\u201ctwenty-five\u201d as 25, or as the speech "
-                          "model writes it."), combo)
+        row = setting(grid, row, label, tr("\u201ctwenty-five\u201d as 25, or as the speech "
+                         "model writes it."), combo)
+        follow_choice(combo, label, lambda choice: NUMBER_CHOICES[choice][0]
+                      if choice in NUMBER_ENTRIES else "")
+        return row
 
     def show_keys(self):
         """Word the tooltip of "Send each dictation automatically" for the
