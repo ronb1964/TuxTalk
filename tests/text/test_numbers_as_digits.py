@@ -642,6 +642,11 @@ def test_a_list_numbered_in_words_keeps_its_commas_as_digits(monkeypatch, raw, t
     assert _prepare(monkeypatch, "all", raw) == typed
 
 
+def test_small_numbers_either_side_of_a_said_tab_are_digits(monkeypatch):
+    """Each read with its neighbours, as when the Tab was a space."""
+    assert _prepare(monkeypatch, "all", "one press tab two") == "1\t2."
+
+
 def test_dictation_is_unchanged_when_off(monkeypatch):
     assert "three" in _prepare(monkeypatch, None)
 

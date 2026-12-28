@@ -811,7 +811,7 @@ def append_auto_punct(text: str, auto_period: bool, auto_space: bool) -> str:
         if auto_period and not _ends_punctuated(core) and not core.rstrip().endswith(","):
             core = _with_full_stop(core)
         return core + trailing
-    if auto_period and not _ends_punctuated(text):
+    if auto_period and not _ends_punctuated(text) and not text.rstrip().endswith(","):
         text = _with_full_stop(text)
     if auto_space and not text.endswith((" ", "\n", "\t")):
         text = text + " "

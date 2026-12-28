@@ -1,7 +1,7 @@
 """A spoken comma put back over the speech engine's period at a pause
 ("See you tomorrow comma. Bring snacks"): the capital the engine gave the
-next word goes, but in English not a name's (word_cases, normalize,
-dictation_text)."""
+next word goes, but in English not a name outside the list of everyday
+words (word_cases, normalize, dictation_text)."""
 import functools
 import gzip
 
@@ -60,7 +60,7 @@ def test_the_engines_capital_after_a_said_comma_goes(heard, expected):
     ("Hi comma. Anika says hello.", "Hi, Anika says hello."),      # a name it doesn't know
     ("Dear Anna comma. New line. How are you?", "Dear Anna,\nHow are you?"),
 ])
-def test_in_english_a_name_keeps_its_capital(heard, expected):
+def test_in_english_a_name_not_an_everyday_word_keeps_its_capital(heard, expected):
     """A first name, a family word, an app, a day, "I", an acronym, a word
     the list doesn't hold, and a new line where a sentence does begin. A
     name that is also an everyday word ("Rain") goes small: Your Words
@@ -111,7 +111,7 @@ def test_a_verb_that_is_also_a_name_goes_small_after_a_pronoun_with_german_ticke
     assert word_cases.lowercased("Hope", nouns=True, before="so I ") == "hope"
 
 
-@pytest.mark.parametrize("word", ["Bring", "Check-in", "New York"])
+@pytest.mark.parametrize("word", ["Bring", "Rain", "Check-in", "New York"])
 def test_one_of_your_words_keeps_its_capital(monkeypatch, word):
     """A name that's also an everyday word, as one of Your Words, stays as
     the user wrote it ("Bring" stands for any word the list holds), a

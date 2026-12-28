@@ -438,9 +438,17 @@ def test_auto_punct_plain_text():
     assert append_auto_punct("Hello", False, False) == "Hello"
 
 
-def test_the_full_stop_at_the_end_goes_before_a_said_tab():
-    assert append_auto_punct("Name\t", True, False) == "Name.\t"
-    assert append_auto_punct(f"Name\t{LINE_BREAK}", True, False) == f"Name.\t{LINE_BREAK}"
+@pytest.mark.parametrize("auto_space", [False, True])
+def test_the_full_stop_at_the_end_goes_before_a_said_tab(auto_space):
+    """No space after the Tab either: the next field starts clean."""
+    assert append_auto_punct("Name\t", True, auto_space) == "Name.\t"
+    assert append_auto_punct("Name\t\t", True, auto_space) == "Name.\t\t"
+    assert append_auto_punct(f"Name\t{LINE_BREAK}", True, auto_space) == f"Name.\t{LINE_BREAK}"
+
+
+def test_a_comma_at_the_end_gets_no_full_stop_after_it():
+    assert append_auto_punct("Name,", True, False) == "Name,"
+    assert append_auto_punct("Name,\t", True, False) == "Name,\t"
 
 
 def test_auto_punct_no_orphan_period_after_trailing_break():

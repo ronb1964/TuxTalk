@@ -110,9 +110,10 @@ before 0.15.0, so older entries use that name.
   capital, and where TuxTalk can't tell English from German (both ticked,
   and the speech model doesn't say which it heard) every capital stays.
 
-- A said Tab ("press tab") is no longer lost before a said dash, colon,
-  question mark or exclamation mark, at the start of a dictation, or
-  before "new line": "Name. Press tab question mark" typed "Name?".
+- A said Tab ("press tab") is no longer lost before a dash, colon,
+  question mark or exclamation mark said in English, at the start of a
+  dictation, or before "new line": "Name. Press tab question mark" typed
+  "Name?". A snippet ending in a comma no longer gets ",." at the end.
 
 - "literal press return" types the words, as "literal press tab" does: it
   typed "Press" and started a new line.
