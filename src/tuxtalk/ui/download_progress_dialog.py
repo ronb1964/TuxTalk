@@ -39,6 +39,7 @@ _STYLE_CLASS = "tuxtalk-download-dialog"
 _CSS = b"""
     .tuxtalk-download-dialog {
         background-color: #2b2b2b;
+        color: #eeeeec;   /* with its own background: GTK_THEME may be light */
     }
     .tuxtalk-download-dialog .task-box {
         background-color: #363636;
@@ -57,6 +58,9 @@ _CSS = b"""
     }
     .tuxtalk-download-dialog progressbar {
         min-height: 20px;
+    }
+    .tuxtalk-download-dialog progressbar > text {
+        color: #eeeeec;
     }
     .tuxtalk-download-dialog progressbar progress {
         background-color: #4285f4;

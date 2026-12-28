@@ -5,6 +5,12 @@ before 0.15.0, so older entries use that name.
 
 ## [0.30.0] - 2026-12-23
 
+- Headings and other text are readable with a light desktop theme, also
+  after the desktop switches to light while TuxTalk runs. Where the theme
+  stayed light they were dark on dark, as in the download window; TuxTalk's
+  windows now keep their dark look there too, Fix a Word, Transcribe a File
+  and the message boxes included.
+
 - In Dolphin on Plasma 5, as on Kubuntu 24.04, "click" and a folder's or
   file's name opens it: TuxTalk types the name, which selects it there,
   and presses Enter, only once it's sure nothing else is selected. The

@@ -162,8 +162,6 @@ class PreferencesWindow:
 
     def __init__(self):
         """Read the settings, build the window and show it."""
-        ui_style.prefer_dark_theme()
-
         self.window = Gtk.Window(title=tr("TuxTalk Preferences"))
         self.window.set_name("preferences_window")
         # Size is set in create_ui (_fit_to_screen), once the content can be measured.

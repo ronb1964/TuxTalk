@@ -4,8 +4,8 @@ Preferences, the dictation service's floating labels):
 - stylesheets on the screen (add_screen_css), the dropdowns' and Preferences'
   own look, the desktop's accent colour;
 - the floating labels' painting and click-through windows;
-- the emoji font, and prepare_windows() that loads it and turns on the
-  window fitting (ui/window_fit.py);
+- prepare_windows(): the dark theme, the emoji font and the window
+  fitting (ui/window_fit.py);
 - the Fold button.
 
 One place, because no process inherits another's CSS or hooks, and a rule
@@ -88,8 +88,8 @@ def add_screen_css(css: bytes, priority=Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
     """Put the stylesheet *css* on the default screen, once per process for
     each sheet. On the screen, as a provider on a window's own style context
     never reaches the widgets inside it. A sheet's rules reach every window
-    of the process, so most scope theirs with a class of their own; the
-    tray menu's doesn't, and styles every menu in the tray's process. False
+    of the process, so most scope theirs with a class of their own. The tray
+    menu's and the dark theme's (_DARK_CSS) don't, on purpose. False
     when there is no screen (a headless run) or the sheet didn't load
     (logged): the window then opens in the theme's look rather than not at
     all."""
@@ -337,8 +337,12 @@ def desktop_accent_rgb():
     """The desktop theme's accent color as (r, g, b) in 0..1: what the
     recording indicator paints in "System accent" mode, and what
     Preferences' swatch shows for it."""
-    found, rgba = Gtk.Label().get_style_context().lookup_color("theme_selected_bg_color")
-    return (rgba.red, rgba.green, rgba.blue) if found else FALLBACK_ACCENT
+    accent = _accent_rgb()
+    if accent is None:
+        return FALLBACK_ACCENT
+    of_dark_theme, desktops = _dark.accent or (None, None)
+    # A theme that names no accent of its own has none to go back to.
+    return (desktops or FALLBACK_ACCENT) if accent == of_dark_theme else accent
 
 
 def apply_dropdown_list_style():
@@ -479,18 +483,120 @@ def animations_on() -> bool:
     return settings is None or bool(settings.get_property("gtk-enable-animations"))
 
 
+# What GTK's dark themes leave under 4.5:1 on their own window grey: the link
+# blue (3.3:1) and the text over a progress bar.
+_DARK_CSS = b"""
+*:link,
+*:visited,
+button.link > label {
+    color: #78aeed;
+}
+progressbar > text {
+    color: @theme_fg_color;
+}
+"""
+
+
+class _Darkening:
+    """What this process has done to stay dark."""
+
+    swapped = False     # the theme was replaced: once is all there is to try
+    accent = None       # (what asking for dark made of it, the desktop's own)
+    hook = None         # the emission hook watching for new windows
+
+
+_dark = _Darkening()
+
+
+def _theme_color(name):
+    """The theme's named color *name* as a Gdk.RGBA, or None."""
+    found, rgba = Gtk.Label().get_style_context().lookup_color(name)
+    return rgba if found else None
+
+
+def _accent_rgb():
+    """The theme's accent color as (r, g, b), or None."""
+    color = _theme_color("theme_selected_bg_color")
+    return None if color is None else (color.red, color.green, color.blue)
+
+
+def _theme_is_light():
+    """Whether the windows of this process would be drawn light. A theme
+    that doesn't say counts as light: GTK's own dark one is safe to use."""
+    bg = _theme_color("theme_bg_color")
+    return bg is None or 0.299 * bg.red + 0.587 * bg.green + 0.114 * bg.blue > 0.5
+
+
 def prefer_dark_theme():
-    """Draw this process's windows dark, from the next one built on: TuxTalk
-    is a dark-themed app (the tray's windows, Preferences, onboarding and the
-    service's start-up download)."""
+    """Draw this process's windows dark: TuxTalk is a dark-themed app, and its
+    own backgrounds and text colors are picked for that.
+
+    Asking the theme for its dark variant isn't enough everywhere: a theme may
+    have none, and KDE's light color scheme recolors Breeze's dark one light.
+    Dark backgrounds then got the theme's dark text. GTK's own theme is used
+    instead. TuxTalk's stylesheets keep the desktop's accent color; GTK's
+    widgets then show their own blue. A GTK_THEME set by the user still wins
+    over both.
+    """
     settings = Gtk.Settings.get_default()
-    if settings is not None:
-        settings.set_property("gtk-application-prefer-dark-theme", True)
+    if settings is None:
+        return
+    accent = _accent_rgb()
+    settings.set_property("gtk-application-prefer-dark-theme", True)
+    if not _dark.swapped and _theme_is_light():
+        _use_gtk_dark_theme(settings)
+        _dark.swapped = True
+    if not _theme_is_light():
+        add_screen_css(_DARK_CSS)
+    # The recording indicator paints the accent the desktop shows, which the
+    # dark variant may darken until it's hard to see.
+    if _dark.accent is None and accent != _accent_rgb():
+        _dark.accent = (_accent_rgb(), accent)
+
+
+def _stay_dark():
+    """Look again: KDE can switch to light colors while TuxTalk runs, and
+    loads them over the theme. The other way round needs nothing, as GTK's
+    dark theme stays until TuxTalk restarts."""
+    if not _dark.swapped and _theme_is_light():
+        prefer_dark_theme()
+
+
+def _on_window_realize(widget, *_args):
+    """Emission hook for every widget's "realize": a new window is checked
+    before it shows, and again whenever its style changes while it's open
+    (later, since a theme can't be swapped from inside that signal). True
+    keeps the hook installed."""
+    if isinstance(widget, Gtk.Window) and widget.get_window_type() == Gtk.WindowType.TOPLEVEL:
+        _stay_dark()
+        widget.connect("style-updated", lambda _window: GLib.idle_add(_stay_dark))
+    return True
+
+
+def keep_windows_dark():
+    """prefer_dark_theme() now, and again for a desktop that turns light
+    later. Safe to call again."""
+    prefer_dark_theme()
+    if _dark.hook is None:
+        _dark.hook = GObject.add_emission_hook(Gtk.Widget, "realize", _on_window_realize)
+
+
+def _use_gtk_dark_theme(settings):
+    """Swap the theme for GTK's own dark one, or its dark high-contrast one."""
+    if settings.get_property("gtk-theme-name").startswith("HighContrast"):
+        settings.set_property("gtk-theme-name", "HighContrastInverse")
+        return
+    accent = {name: _theme_color(name)
+              for name in ("theme_selected_bg_color", "theme_selected_fg_color")}
+    settings.set_property("gtk-theme-name", "Adwaita")
+    add_screen_css("".join(f"@define-color {name} {color.to_string()};\n"
+                           for name, color in accent.items() if color).encode())
 
 
 def prepare_windows():
-    """What every TuxTalk process does before its first window: emoji that
-    show everywhere, and windows that fit the screen."""
+    """What every TuxTalk process does before its first window: the dark
+    theme, emoji that show everywhere, and windows that fit the screen."""
+    keep_windows_dark()
     load_emoji_font()
     window_fit.fit_windows_to_screen()
 

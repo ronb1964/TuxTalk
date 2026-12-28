@@ -62,10 +62,6 @@ class DictationTray(ServiceLifecycle, Presets):
     def __init__(self):
         """Make the icon and its menu, offer the D-Bus service and start the
         status poll; the dictation service is started by main()."""
-        # Before any tray window is built, so About and the update results
-        # match Preferences and onboarding.
-        ui_style.prefer_dark_theme()
-
         # The pre-rename id, kept: KDE remembers by it where the user put the
         # icon (shown always, or hidden in the tray's arrow).
         self.indicator = AppIndicator3.Indicator.new(

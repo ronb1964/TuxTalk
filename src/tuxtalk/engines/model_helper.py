@@ -213,8 +213,6 @@ def download_model_with_progress(model_name, device="cpu", compute_type="int8", 
         return None
 
     logger.info(f"Model {model_name} NOT cached - showing download progress dialog")
-    from tuxtalk.ui.style import prefer_dark_theme
-    prefer_dark_theme()     # for this window and the ones after it
     if show_confirmation and not _confirm_download(parent, model_name):
         return None
     return _download_and_load(model_name, cached, parent, {
