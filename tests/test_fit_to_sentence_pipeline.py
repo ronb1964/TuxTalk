@@ -350,6 +350,29 @@ def test_a_mark_said_on_its_own_joins_the_text_before(desktop, monkeypatch, befo
     assert desktop["typed"] == typed
 
 
+def test_a_mark_waits_for_a_slow_box_as_long_as_a_dictation_does(desktop, monkeypatch):
+    """"period" said after a dictation with Period at the end on Never: a web
+    page's box that answers a dictation's read, given longer, but not a
+    quick look left the space before it, "the last word ." (#84)."""
+    monkeypatch.setattr(live, "no_final_period", True)
+    monkeypatch.setattr(rs.state, "last_inserted_text", "the last word ")
+    monkeypatch.setattr(keyboard_output, "text_around_cursor",
+                        lambda cancelled, for_dictation=False:
+                        ("the last word ", "") if for_dictation else None)
+    monkeypatch.setattr(focused_window, "has_selection",
+                        lambda for_dictation=False: False if for_dictation else None)
+    dictate(monkeypatch, "Period.", auto_period=False)
+    assert desktop["typed"] == [("backspace", 1), ". "]
+
+
+def test_a_mark_said_after_a_long_run_of_spaces_takes_none_of_them(desktop, monkeypatch):
+    """Spaces lining up a table or code are the user's, not a dictation's:
+    only the few right before the cursor count, so none are taken back."""
+    desktop["around"] = ("total" + " " * 20, "")
+    dictate(monkeypatch, "Period.")
+    assert desktop["typed"] == [". "]
+
+
 def test_a_correction_keeps_a_verb_small_after_the_pronoun_before_it(monkeypatch):
     """" will go today" went in small after "so I"; corrected to "Will go
     tomorrow", the same first word stays as it was typed."""

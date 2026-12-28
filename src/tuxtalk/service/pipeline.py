@@ -498,7 +498,8 @@ def _final_period_as_set(words: Words, job: Job) -> str:
 
 # Chromium and Electron report their text a moment after it lands, so a
 # mark said right after a dictation read the text from before it and took
-# nothing back ("Is it ready.?"). The join reads again, this long at most.
+# nothing back ("Is it ready.?"). The join starts a read again for this long
+# at most.
 CATCH_UP_S = 0.6
 _CATCH_UP_STEP_S = 0.1
 
@@ -517,7 +518,7 @@ def _shows_last_dictation(around, where, cancelled):
         if shown and (typed.endswith(shown) or shown.endswith(typed)):
             break
         time.sleep(_CATCH_UP_STEP_S)
-        around = keyboard_output.text_around_cursor(cancelled)
+        around = keyboard_output.text_around_cursor(cancelled, for_dictation=True)
     return around
 
 
@@ -527,11 +528,13 @@ def _join_said_mark(text: str, job: Job):
     stop that end the text before it: "Is it ready?", not "Is it ready. ?";
     a full stop said, of a question or exclamation mark there too. The
     window they were taken back in (a look), the only one the mark may go
-    into, all of them or part; None where nothing was. Only that text as the app reports it
-    now, read again right before the keys, so what was typed or clicked
-    since counts; where the app doesn't say (a terminal, an app without
-    accessibility) or text is selected, nothing is taken back. Inside the
-    recording's Esc (_deliver): nothing is erased once it's cancelled."""
+    into, all of them or part; None where nothing was. Only that text as
+    the app reports it now, read again right before the keys (given as long
+    as a dictation's read: a web page's box can be slow), so what was typed
+    or clicked since counts; where the app doesn't say (a terminal, an app
+    without accessibility, no answer in time) or text is selected, nothing
+    is taken back. Inside the recording's Esc (_deliver): nothing is erased
+    once it's cancelled."""
     if job.chunk_role is not None or not sentence_fit.starts_with_said_mark(text) \
             or job.message.cancelled:
         return None
@@ -539,13 +542,15 @@ def _join_said_mark(text: str, job: Job):
     if app_kind(focused_window.acts_as(where[0])) == "terminal":
         return None     # its "text" is the prompt and what scrolled by
     around = _shows_last_dictation(keyboard_output.text_around_cursor(
-        lambda: job.message.cancelled), where, lambda: job.message.cancelled)
+        lambda: job.message.cancelled, for_dictation=True), where, lambda: job.message.cancelled)
     if around is None or job.message.cancelled:
         return None
-    tail = sentence_fit.taken_by_mark(around[0], text[0])
+    # Only the few characters before the cursor: a long run of spaces there
+    # is the user's layout, not a dictation's space.
+    tail = sentence_fit.taken_by_mark(around[0][-sentence_fit.WINDOW:], text[0])
     # With text selected, the first Backspace would delete the selection
     # instead: the mark replaces it as typing does.
-    if tail and focused_window.has_selection() is False:
+    if tail and focused_window.has_selection(for_dictation=True) is False:
         erased = delivery.erase_typed(tail, "Fitting the mark", read_in=where)
         return erased and erased.where
     return None

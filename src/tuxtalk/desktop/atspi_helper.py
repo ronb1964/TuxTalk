@@ -44,13 +44,14 @@ CALL_TIMEOUT_MS = 100
 # before typing; whether anything is selected, before a voice edit): a
 # little longer than a line's recheck, as it walks to the widget first.
 CONTEXT_BUDGET_S = 0.1
-# The read a dictation is fitted by (keyboard_output.text_around_cursor): with
-# no answer in time it's typed with a capital, a period and a space. A web
+# The reads a dictation is fitted by and a mark said on its own joined by
+# (keyboard_output.text_around_cursor, focused_window.has_selection): with no
+# answer in time a dictation is typed as heard, and a mark after the space. A web
 # page's box needs a walk to the paragraph the cursor is in, a dozen calls
 # or more, and 0.1 s for all of them is tight on a slower computer, where a
 # word said again came out capitalised one try and not the next (issue
-# #71). An app that never answers holds a dictation up this long, after the
-# seconds it took to hear it.
+# #71). An app that never answers holds a dictation up this long (a mark
+# said on its own, twice), after the seconds it took to hear it.
 FIT_BUDGET_S = 0.4
 # The wake-up question when a recording starts (wake): on a thread of its
 # own, nothing waits for it.

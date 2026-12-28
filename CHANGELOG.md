@@ -72,6 +72,11 @@ before 0.15.0, so older entries use that name.
   as "Is it ready.?": those apps show new text a moment late, and TuxTalk now
   waits for it.
 
+- A mark said on its own ("period") gives the text box as long to answer as a
+  dictation does. A web page's box on a slower computer could answer the
+  dictation but not the mark, which then went in after the space: "the last
+  word ." (#84, thanks to sxe).
+
 - "New line" or "new paragraph" said like a question no longer starts the new
   line with a question mark: the speech model's question or exclamation mark
   after it goes, as its period always did (#84, thanks to sxe).
