@@ -7,9 +7,11 @@ and fallback paths are all exercised through a real process and real pipes.
 """
 import hashlib
 import io
+import os
 import sys
 import textwrap
 import threading
+import types
 
 import numpy as np
 import pytest
@@ -508,3 +510,32 @@ def test_the_real_helper_starts_through_the_engine_launcher(monkeypatch):
     assert command[1] == parakeet_gpu.engine_process.engine_launcher.__file__
     assert command[command.index("--") + 1:][1:3] == ["-m", "tuxtalk.parakeet_gpu_worker"]
     assert "preexec_fn" not in kwargs
+
+
+def test_the_processors_helper_loads_only_the_best_processor_backend(monkeypatch, tmp_path):
+    """Loading the Vulkan backend opens the graphics driver, which a full or
+    broken card can take the helper down with."""
+    scores = {"libggml-cpu-x64.so": 1, "libggml-cpu-haswell.so": 40,
+              "libggml-cpu-zen4.so": 0, "libggml-vulkan.so": 99}
+    for name in scores:
+        (tmp_path / name).touch()
+    loaded = []
+
+    class Function:
+        def __init__(self, call):
+            self.call = call
+
+        def __call__(self, *args):
+            return self.call(*args)
+
+    ggml = types.SimpleNamespace(ggml_backend_load=Function(
+        lambda path: loaded.append(path.decode().rsplit("/", 1)[1])))
+
+    def library(path, **kwargs):
+        score = scores[path.rsplit("/", 1)[1]]
+        return types.SimpleNamespace(ggml_backend_score=Function(lambda: score))
+    monkeypatch.setattr(worker.C, "CDLL", library)
+    monkeypatch.delenv("OMP_WAIT_POLICY", raising=False)
+    worker.load_backends(ggml, str(tmp_path), worker.PROCESSOR)
+    assert loaded == ["libggml-cpu-haswell.so"]
+    assert os.environ["OMP_WAIT_POLICY"] == "passive"      # spinning threads fight a game
