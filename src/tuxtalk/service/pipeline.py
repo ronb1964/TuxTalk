@@ -105,6 +105,18 @@ def _small_as_heard():
     return functools.partial(word_cases.lowercased, your_words=tuple(live.words), english=False)
 
 
+def _as_heard(raw: str, rule):
+    """*rule* for the capital of the first word typed for *raw*, but that the
+    word Parakeet started small goes small (_small_as_heard). Only that word:
+    after "uh, Mozart" the first one typed is another, and so may a
+    snippet's be."""
+    heard = type_at_pause.heard_small(raw)
+
+    def uncapitalise(word: str, **where) -> str:
+        return (_small_as_heard() if word.lower() == heard else rule)(word, **where)
+    return uncapitalise if heard else rule
+
+
 def transcribe_and_inject(frames, rec_sr, beeps_on, smart_quotes, notify_on,
                           language=None, auto_space=True, auto_period=True,
                           injection_mode="type", chunk_role=None, *, message):
@@ -837,7 +849,8 @@ def _prepared(raw, job: Job, auto_period: bool, kind: str, ai: bool) -> str:
                                        app_kind=kind, ai=ai, whole=job.chunk_role is None,
                                        settings=live, continues=after_words.continues_sentence,
                                        after_comma=job.capitals.after_comma,
-                                       carry_on=carried.carrying_on, carried=sentence,
+                                       carry_on=_as_heard(raw, carried.carrying_on),
+                                       carried=sentence,
                                        languages=job.languages, heard=job.heard,
                                        quote_open=job.message.quote_open)
     if job.chunk_role is not None:
@@ -880,7 +893,7 @@ def _shape_text(raw: str, said: str, key, job: Job):
         text = carry_question(text)
     held_mark = None
     if job.chunk_role == "middle" and live.chunk_context_marks and not said:
-        text, held_mark = hold_back_boundary(text, raw)
+        text, held_mark = hold_back_boundary(text, raw, comma=engine.is_parakeet())
     space_left_off = ""
     if press:
         # No auto-space before Enter or Tab: it would end up in the sent

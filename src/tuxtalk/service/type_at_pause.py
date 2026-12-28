@@ -296,7 +296,7 @@ def resolve_boundary(message, audio_f32, language, injection_mode, raw="",
         message.sentence_audio = []     # its sentence ended there
         return raw
     found, joint = heard_in_context(pending, audio_f32, language)
-    mark = pending["mark"] if found is None else found
+    mark = _mark_not_heard(pending["mark"], raw) if found is None else found
     enter = (raw and len(raw.split()) <= ENTER_IN_CONTEXT_MAX_WORDS
              and not _key_said(raw) and _key_said(joint) == "ENTER")
     if enter:
@@ -435,10 +435,19 @@ def heard_in_context(pending: dict, audio_f32, language):
     return found, joint
 
 
+def _mark_not_heard(held: str, raw: str) -> str:
+    """The mark between two phrases that hearing them together didn't tell:
+    the one the engine ended the first with (*held*), but no period before a
+    phrase (*raw*) it heard as the middle of a sentence (heard_small)."""
+    return "" if held == "." and heard_small(raw) else held
+
+
 def _mark_at_the_end(mark: str, auto_period: bool) -> str:
-    """The mark ending a sentence nothing follows: *mark*, or the auto-period
-    for none."""
-    return mark or ("." if auto_period else "")
+    """The mark ending a sentence nothing follows: *mark*, with the
+    auto-period for none, or for a comma Parakeet put at the pause, as at
+    the end of a whole dictation."""
+    unfinished = not mark or mark == "," and engine.is_parakeet()
+    return "." if auto_period and unfinished else mark
 
 
 def _short_phrase_in_context(raw: str, before: str, joint: str) -> str:

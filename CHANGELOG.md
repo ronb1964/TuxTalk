@@ -11,6 +11,11 @@ before 0.15.0, so older entries use that name.
   TuxTalk hears both parts together and puts a comma or only a space where
   the period was, in apps that tell it the text before the cursor.
 
+- Type at pause no longer starts a phrase with a capital after a comma the
+  speech model put at a pause ("he says, That it works"), and that comma
+  now waits for your next words like every other mark, so it's left out
+  where the sentence just goes on.
+
 - What you type right as "question mark" said on its own goes in isn't
   deleted any more: TuxTalk looks at the text before the cursor once more
   right before it takes the period back. Chrome and Electron apps show it

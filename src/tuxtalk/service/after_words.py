@@ -7,6 +7,7 @@ from tuxtalk.audio import beeps
 from tuxtalk.service import (
     delivery,
     delivery_notices,
+    engine,
     notices,
     send_countdown,
     type_at_pause,
@@ -154,9 +155,12 @@ def carry_on_after(words: Words, text: str, audio_f32, job: Job) -> None:
     next begin in lowercase."""
     if words.cut_off:
         rs.state.continue_mid_sentence = True
-    if job.chunk_role == "middle" and not live.chunk_context_marks and not words.press:
+    said_comma = engine.is_parakeet() and text.rstrip().endswith(",")
+    if job.chunk_role == "middle" and not words.press and (
+            not live.chunk_context_marks or said_comma):
         # Without the context pass the engine's own mark decides: after
-        # a comma or none, the next chunk carries on lowercase.
+        # a comma or none, the next chunk carries on lowercase. With it,
+        # Parakeet's own comma is held back: one typed here was said.
         rs.state.continue_mid_sentence = not text.rstrip().endswith(type_at_pause.SENTENCE_ENDS)
     if job.chunk_role != "middle":
         type_at_pause.keep_heard_last(job.message, words.raw, audio_f32)
@@ -168,6 +172,7 @@ def carry_on_after(words: Words, text: str, audio_f32, job: Job) -> None:
                                  "audio": audio_f32[-type_at_pause.context_samples():].copy(),
                                  "raw": words.raw, "typed": rs.state.last_inserted_text,
                                  "where": rs.state.last_inserted_where,
-                                 # No mark held: the period, if any, is the auto-period.
-                                 "may_change": (not words.held_mark or engine_period(
+                                 # No period held: one typed for it is the auto-period
+                                 # or the engine's, from hearing both.
+                                 "may_change": (words.held_mark in ("", ",") or engine_period(
                                      words.text + words.held_mark, words.raw))}

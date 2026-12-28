@@ -100,17 +100,18 @@ def _last_word(text: str) -> str:
     return words[-1] if words else ""
 
 
-def hold_back_boundary(text: str, raw: str):
+def hold_back_boundary(text: str, raw: str, comma: bool = False):
     """Split a middle chunk's text into what to type now and the final mark to
     hold back: (text, mark), or (text, None) when nothing is held back.
 
-    The engine heard the chunk alone, so its final period or question mark is
-    a guess; the next chunk decides it (type_at_pause.resolve_boundary). The trailing
-    space waits too, so whatever comes next lands right after the last word."""
+    The engine heard the chunk alone, so its final period or question mark
+    (and with *comma*, a comma) is a guess; the next chunk decides it
+    (type_at_pause.resolve_boundary). The trailing space waits too, so
+    whatever comes next lands right after the last word."""
     core = text.rstrip(" ")
     if not core:
         return text, None
-    m = re.search(r"[.?!…]+$", core)
+    m = re.search(r"(?:[.?!…]+|,)$" if comma else r"[.?!…]+$", core)
     mark = m.group() if m else ""
     if mark:
         core = core[:m.start()].rstrip()
