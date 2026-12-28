@@ -29,7 +29,8 @@ def _button(*classes, flat=False):
 def _notebook():
     from gi.repository import Gtk
     notebook = Gtk.Notebook()
-    notebook.append_page(Gtk.Label(label="page"), Gtk.Label(label="Tab"))
+    for name in ("Open tab", "Second", "Third"):
+        notebook.append_page(Gtk.Label(label="page"), Gtk.Label(label=name))
     return notebook
 
 
@@ -102,9 +103,9 @@ def _takes_keyboard(widget):
     raise AssertionError("the dropdown has no button")
 
 
-def _pixels(widget, colour):
-    """How many pixels in and just around *widget* are *colour*, give or take
-    a rounding step."""
+def _places(widget, colour):
+    """Where in and just around *widget*, in its window, pixels are *colour*,
+    give or take a rounding step."""
     window = widget.get_toplevel()
     surface = cairo.ImageSurface(cairo.FORMAT_ARGB32, window.get_allocated_width(),
                                  window.get_allocated_height())
@@ -112,12 +113,17 @@ def _pixels(widget, colour):
     surface.flush()
     data, stride = surface.get_data(), surface.get_stride()
     x, y = widget.translate_coordinates(window, 0, 0)
-    found = 0
+    found = []
     for row in range(y - 4, y + widget.get_allocated_height() + 4):
         for column in range(x - 4, x + widget.get_allocated_width() + 4):
             blue, green, red = data[row * stride + column * 4:row * stride + column * 4 + 3]
-            found += all(abs(a - b) <= 2 for a, b in zip((red, green, blue), colour, strict=True))
+            if all(abs(a - b) <= 2 for a, b in zip((red, green, blue), colour, strict=True)):
+                found.append((column, row))
     return found
+
+
+def _pixels(widget, colour):
+    return len(_places(widget, colour))
 
 
 @pytest.fixture
@@ -179,6 +185,16 @@ def test_the_keyboard_is_ringed_and_nothing_moves(show, kind):
     assert _pixels(widget, RING) >= before[0] + 50
     assert (after.x, after.y, after.width, after.height) == (
         before[1].x, before[1].y, before[1].width, before[1].height)
+
+
+def test_only_the_open_tab_is_ringed(show):
+    notebook = _notebook()
+    window = show(notebook)
+    _keyboard_on(window, notebook)
+    second = notebook.get_tab_label(notebook.get_nth_page(1))
+    next_tab = second.translate_coordinates(window, 0, 0)[0]
+    ringed = _places(notebook, RING)
+    assert len(ringed) >= 50 and max(x for x, _y in ringed) < next_tab
 
 
 def test_a_link_in_a_text_is_ringed_when_tab_reaches_it(show):

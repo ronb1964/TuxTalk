@@ -221,7 +221,7 @@ window.talktype-prefs, dialog.talktype-prefs {
 .talktype-prefs checkbutton:focus,
 .talktype-prefs radiobutton:focus,
 .talktype-prefs scale:focus trough,
-.talktype-prefs notebook:focus tab,
+.talktype-prefs notebook:focus tab:checked,
 .talktype-prefs treeview.view:focus,
 .talktype-prefs label:focus {
     outline: 2px solid #8ab4f8;
