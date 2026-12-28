@@ -253,7 +253,8 @@ def prepare_text(raw: str, smart_quotes: bool, auto_period: bool, auto_space: bo
     *after_comma* and *carry_on* (word_cases.lowercased, set up for the
     dictation's language and Your Words; None to keep every capital) answer
     whether the capital the engine gave a word only for a sentence start may
-    go: after a said comma, and carrying on an unfinished sentence,
+    go: after a said mark that took the engine's period (a comma, a dash, a
+    bracket), and carrying on an unfinished sentence,
     *carried*, where known.
     *languages*: those the dictation may be in (language_limit.possible_languages),
     so Remove "um" keeps a plain "um" where it's a word ("um 14 Uhr").

@@ -6,6 +6,7 @@ import re
 
 from tuxtalk.text import german_marks, said_marks
 from tuxtalk.text.bulgarian_marks import BULGARIAN
+from tuxtalk.text.cleanup import is_number_word
 from tuxtalk.text.french_marks import FRENCH
 from tuxtalk.text.italian_marks import ITALIAN
 from tuxtalk.text.marks_heard_as_names import marks_heard_as_names
@@ -102,14 +103,18 @@ SAID = {
     SOFT_BREAK: ("soft break", "soft line"),
 }
 _BREAKS = (LINE_BREAK, LINE_BREAK * 2, "\t", SOFT_BREAK)
+# The space between a mark's words and the space taken around a mark: any but
+# a Tab, so a said Tab ("press tab") stays where it was said.
+_SPACE = r"[^\S\t]"
 # How the engine also writes some: "fullstop" and "emdash" joined, and a
 # pause after "press" as a comma, which is still the command.
-_WRITTEN = {"full stop": r"full\s*stop", "em dash": r"em\s*dash", "press tab": r"press,?\s+tab"}
+_WRITTEN = {"full stop": rf"full{_SPACE}*stop", "em dash": rf"em{_SPACE}*dash",
+            "press tab": rf"press,?{_SPACE}+tab"}
 
 
 def _pattern(name: str) -> str:
     """The pattern for the mark word *name*, as the engine writes it."""
-    return _WRITTEN.get(name) or name.replace(" ", r"\s+")
+    return _WRITTEN.get(name) or name.replace(" ", _SPACE + "+")
 
 
 def _said(mark: str) -> str:
@@ -249,7 +254,7 @@ _CONTEXT_PROTECT_PATTERNS = [
     # "dash of [word]"
     (re.compile(r"\bdash(\s+of\b)", re.IGNORECASE), LITERAL_REPLACEMENTS["dash"] + r"\1"),
     # The verb, leaving: "I must dash", "we have to dash" (but "dash dash").
-    (re.compile(r"\b(must|gotta|gonna|let'?s|(?:have|has|had|need|needs|got|going|want|wants)"
+    (re.compile(r"\b(must|gotta|gonna|let['’]?s|(?:have|has|had|need|needs|got|going|want|wants)"
                 r"\s+to)\s+dash\b(?!\s+dash\b)", re.IGNORECASE),
      r"\1 " + LITERAL_REPLACEMENTS["dash"]),
 
@@ -272,6 +277,14 @@ _CONTEXT_PROTECT_PATTERNS = [
 # space after it (see "question mark" below). Not one in "U.S." or "3.5".
 _AFTER_A_WORD = r"(?<=[^\W\d_])(?<!\.[^\W\d_])"
 _ENGINE_PERIOD = rf"(?:{_AFTER_A_WORD}\.\s+)?"
+# The engine's period after a said mark, before the word it gave a capital
+# for the sentence it began ("See you tomorrow comma. Bring snacks"): the
+# said mark is followed by _RESTORED to find that word again
+# (_uncapitalise_after_restored).
+_STOP_BEFORE_WORD = r"(?P<stop>\.(?=\s+[^\W\d_]))"
+# A period that is no more than a pause: not one that starts something
+# (".5", ".NET", "...").
+_PAUSE_PERIOD = r"\.(?![\w.])"
 
 # --- _spoken_marks_to_symbols: phrases, first ---
 _EN_NEW_LINE = _said(LINE_BREAK)
@@ -299,20 +312,25 @@ def _said_mark(mark: str):
 # A pause beside a said bracket or dash is written as the engine's own mark: a
 # period or comma after an opening bracket, a comma before a closing one ("In
 # (. Fünf)"), either on both sides of a dash ("Test, –. Er"). A full stop
-# before a closing bracket stays: a sentence can end inside brackets. A dot
-# that starts something is no pause: ".5", ".NET", "...". The space taken
-# around marks is any but a Tab: a said Tab ("press tab") stays.
-_SPACE = r"[^\S\t]"
-_PAUSE_AFTER = r"(?:(?P<stop>\.(?=\s+[^\W\d_]))|,|\.(?![\w.]))?"
+# before a closing bracket stays: a sentence can end inside brackets.
+_PAUSE_AFTER = rf"(?:{_STOP_BEFORE_WORD}|,|{_PAUSE_PERIOD})?"
 _PAUSE_BEFORE_CLOSE = rf"(?:,|{_SPACE})*"
 # After a said ellipsis, its own capital stays: only the mark goes.
 _PAUSE_AFTER_ELLIPSIS = r"(?:[.,](?![\w.]))?"
-# A list's item in brackets: one letter or a number ("(b)", "(10)"), the
-# engine's pause mark after the opening bracket allowed.
-_LIST_ITEM = rf"(?:{_SPACE}*[,.])?{_SPACE}+(?:\d+|[^\W\d_])[)\]}}]"
-# An opening bracket, said (in English or German) or already a mark.
-_RE_OPENING = re.compile(r"[(\[{]|\b(?:" + "|".join(_said(opening) for opening in "([{")
-                         + r"|klammer\s+auf)\b", re.IGNORECASE)
+# One word in brackets, the engine's pause mark after the opening one
+# allowed: a list's item when it's one letter or a number ("(b)", "(10)",
+# "(nine)"; _is_list_item).
+_ONE_WORD_IN_BRACKETS = rf"(?:{_SPACE}*[,.])?{_SPACE}+(?P<label>[^\W_]+)[)\]}}]"
+_GERMAN_OPENINGS = {"{": r"geschweifte\s+klammer\s+auf", "[": r"eckige\s+klammer\s+auf",
+                    "(": r"klammer\s+auf"}
+_GERMAN_CLOSINGS = {"}": r"geschweifte\s+klammer\s+zu", "]": r"eckige\s+klammer\s+zu",
+                    ")": r"klammer\s+zu"}
+# A bracket, said (in English or German) or already a mark: an opening one,
+# else a closing one.
+_RE_BRACKET = re.compile(
+    r"(?P<open>[(\[{]|\b(?:" + "|".join([*map(_said, "([{"), *_GERMAN_OPENINGS.values()])
+    + r")\b)|[)\]}]|\b(?:" + "|".join([*map(_said, ")]}"), *_GERMAN_CLOSINGS.values()])
+    + r")\b", re.IGNORECASE)
 
 
 def _opening(said: str, mark: str):
@@ -321,22 +339,32 @@ def _opening(said: str, mark: str):
     after a closing bracket ("(a), (b)", the closing ones being marks by
     now), before a list's item ("milk, (b) eggs") or inside a bracket
     ("[1, [2, 3]]")."""
-    rule = re.compile(rf"(?P<comma>(?<=\w),{_SPACE}+)?\b{said}\b(?P<item>(?={_LIST_ITEM}))?"
+    rule = re.compile(rf"(?P<comma>(?<=\w),{_SPACE}+)?\b{said}\b(?:(?={_ONE_WORD_IN_BRACKETS}))?"
                       + _PAUSE_AFTER, re.IGNORECASE)
     typed = _said_mark(mark)
 
     def replace(m):
         comma = m["comma"] or ""
-        if comma and m["item"] is None and not _inside_brackets(m.string, m.start()):
+        if comma and not _is_list_item(m["label"]) and not _inside_brackets(m.string, m.start()):
             comma = " "
         return comma + typed(m)
     return rule, replace
 
 
+def _is_list_item(label: str | None) -> bool:
+    """Whether *label*, the one word in brackets, is a list's: a letter or a
+    number, in digits or said (spoken_numbers makes it digits later)."""
+    return label is not None and (len(label) == 1 or label.isdigit()
+                                  or is_number_word(label.lower()))
+
+
 def _inside_brackets(text: str, end: int) -> bool:
-    """Whether a bracket, said or a mark, is still open at *end* in *text*."""
-    closed = sum(text.count(closing, 0, end) for closing in ")]}")
-    return len(_RE_OPENING.findall(text, 0, end)) > closed
+    """Whether a bracket, said or a mark, is still open at *end* in *text*; a
+    closing one with none open, a list's ("1) [1, [2, 3]]"), closes nothing."""
+    depth = 0
+    for m in _RE_BRACKET.finditer(text, 0, end):
+        depth = depth + 1 if m["open"] else max(depth - 1, 0)
+    return depth > 0
 
 
 def _dash(said: str, mark: str):
@@ -347,7 +375,7 @@ def _dash(said: str, mark: str):
     known" -> "well-known"); a dash keeps the spaces as said, which the
     spacing steps even out. A said Tab beside either stays."""
     joins = mark == "-"
-    period = rf"{_AFTER_A_WORD}\.(?={_SPACE}+{said}\b\.)"
+    period = rf"{_AFTER_A_WORD}\.(?={_SPACE}+{said}\b{_PAUSE_PERIOD})"
     rule = re.compile(rf"(?:,|{period})?(?P<space>{_SPACE}*)\b{said}\b{_PAUSE_AFTER}"
                       + (rf"(?:{_SPACE}+(?=\w))?" if joins else ""), re.IGNORECASE)
     typed = _said_mark(mark)
@@ -414,7 +442,7 @@ _ENGINE_MARK_AFTER = r"(?:" + _ENGINE_MARK + r")?"
 # Bring snacks"). The said mark is followed by _RESTORED to find it again
 # (_uncapitalise_after_restored); the word itself isn't taken, so a mark said
 # next ("comma. Comma and then") is still read.
-_ENGINE_MARK_THEN_WORD = r"(?:(?P<stop>\.(?=\s+[^\W\d_]))|" + _ENGINE_MARK + r")?"
+_ENGINE_MARK_THEN_WORD = rf"(?:{_STOP_BEFORE_WORD}|{_ENGINE_MARK})?"
 _RESTORED = "\ue000"       # a private-use character: never in dictated text
 
 
@@ -452,12 +480,9 @@ _GERMAN_MARKS = [
     (re.compile(_ENGINE_PERIOD + rf"\b{german_marks.EXCLAIM}\b", re.IGNORECASE),
      "!"),
     (re.compile(_ENGINE_PERIOD + rf"\b{german_marks.QUESTION}\b", re.IGNORECASE), "?"),
-    (re.compile(_PAUSE_BEFORE_CLOSE + r"\bgeschweifte\s+klammer\s+zu\b", re.IGNORECASE), "}"),
-    (re.compile(_PAUSE_BEFORE_CLOSE + r"\beckige\s+klammer\s+zu\b", re.IGNORECASE), "]"),
-    (re.compile(_PAUSE_BEFORE_CLOSE + r"\bklammer\s+zu\b", re.IGNORECASE), ")"),
-    _opening(r"geschweifte\s+klammer\s+auf", "{"),
-    _opening(r"eckige\s+klammer\s+auf", "["),
-    _opening(r"klammer\s+auf", "("),
+    *((re.compile(_PAUSE_BEFORE_CLOSE + rf"\b{said}\b", re.IGNORECASE), closing)
+      for closing, said in _GERMAN_CLOSINGS.items()),
+    *(_opening(said, opening) for opening, said in _GERMAN_OPENINGS.items()),
     # German's dash between words is the en dash, with a space each side;
     # the em dash, rare in German, is the Geviertstrich.
     _dash(german_marks.EM_DASH, "—"),
@@ -542,20 +567,21 @@ _PUNCTUATION_TIDY = [
     (re.compile(rf"{_SPACE}+(\)|\]|\}})"), r"\1"),
     (re.compile(rf"(\u201c){_SPACE}+"), r"\1"),
     (re.compile(rf"{_SPACE}+(\u201d)"), r"\1"),
-    (re.compile(r"\u201c\s*,+"), "\u201c"),
-    (re.compile(r",+\s*\u201d"), "\u201d"),
+    (re.compile(rf"\u201c{_SPACE}*,+"), "\u201c"),
+    (re.compile(rf",+{_SPACE}*\u201d"), "\u201d"),
     # No space before a mark, but before a word that starts with a dot
     # (".NET", ".env", ".5"). The em dash's spaces are _RE_EM_DASH_SPACE's.
     (re.compile(rf"{_SPACE}+([,;:?!…]|\.(?!\w))"), r"\1"),
-    # One mark where the engine and the speaker each wrote one.
-    (re.compile(r"[,;:]\s*([.?!…])"), r"\1"),
-    (re.compile(r"([!?])\s*\."), r"\1"),
-    (re.compile(r"([!?])\s*,"), r"\1"),
-    (re.compile(r",+\s*([!?])"), r"\1"),
-    (re.compile(r",\s*\."), "."),
-    (re.compile(r",\s*,+"), ","),
-    (re.compile(r"-\s*:"), ":"),
-    (re.compile(r":\s*-"), _colon_after_dash),
+    # One mark where the engine and the speaker each wrote one, but either
+    # side of a said Tab.
+    (re.compile(rf"[,;:]{_SPACE}*([.?!…])"), r"\1"),
+    (re.compile(rf"([!?]){_SPACE}*\."), r"\1"),
+    (re.compile(rf"([!?]){_SPACE}*,"), r"\1"),
+    (re.compile(rf",+{_SPACE}*([!?])"), r"\1"),
+    (re.compile(rf",{_SPACE}*\."), "."),
+    (re.compile(rf",{_SPACE}*,+"), ","),
+    (re.compile(rf"-{_SPACE}*:"), ":"),
+    (re.compile(rf":{_SPACE}*-"), _colon_after_dash),
     # Runs of marks: four dots or more are an ellipsis, two are one dot.
     (re.compile(r"\.{4,}"), "…"),
     (re.compile(r"(?<!\.)\.\.(?!\.)"), "."),
@@ -876,7 +902,8 @@ def _spoken_marks_to_symbols(text: str, lang: str, uncapitalise=None,
     return _uncapitalise_after_restored(text, uncapitalise)
 
 
-_RE_RESTORED_WORD = re.compile(_RESTORED + rf"(\s*)({WORD})")
+# Not across a said Tab: the word after it starts the next field.
+_RE_RESTORED_WORD = re.compile(_RESTORED + rf"({_SPACE}*)({WORD})")
 
 
 def _uncapitalise_after_restored(text: str, uncapitalise) -> str:

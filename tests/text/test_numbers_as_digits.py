@@ -631,6 +631,15 @@ def test_dictation_keeps_small_numbers_as_words_when_asked(monkeypatch):
     assert _prepare(monkeypatch, "small_as_words") == "I have three cats and 25 chickens."
 
 
+@pytest.mark.parametrize("raw, typed", [
+    ("Open parenthesis nine close parenthesis milk, open parenthesis ten close parenthesis eggs",
+     "(9) milk, (10) eggs."),
+    ("Milk, open parenthesis ten close parenthesis eggs", "Milk, (10) eggs."),
+])
+def test_a_list_numbered_in_words_keeps_its_commas_as_digits(monkeypatch, raw, typed):
+    assert _prepare(monkeypatch, "all", raw) == typed
+
+
 def test_dictation_is_unchanged_when_off(monkeypatch):
     assert "three" in _prepare(monkeypatch, None)
 

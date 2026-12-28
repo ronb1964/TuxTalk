@@ -1155,16 +1155,26 @@ def test_the_engines_pause_marks_beside_a_said_dash_or_bracket(said, typed):
     # A said Tab beside a dash stays: it moves to the next field.
     ("Name. Press tab em dash, Smith", "Name.\t— Smith."),
     ("First. Press tab press tab em dash, next", "First.\t\t— next."),
+    ("Name colon press tab dash Smith", "Name:\t-Smith."),
+    ("Name hyphen press tab colon Smith", "Name-\t: Smith."),
+    ("Name em press tab dash Smith", "Name em\t-Smith."),
+    # Nor does the word after it lose the capital the engine's period gave it.
+    ("Name em dash. Press tab Bring snacks", "Name —\tBring snacks."),
+    ("Name comma. Press tab Bring snacks", "Name,\tBring snacks."),
     # A list's comma before a bracket stays, a pause mark after the bracket or not.
     ("Milk, open parenthesis, b close parenthesis eggs", "Milk, (b) eggs."),
     ("Open parenthesis 9 close parenthesis milk, open parenthesis 10 close parenthesis eggs",
      "(9) milk, (10) eggs."),
     ("Open bracket 1, open bracket 2, 3 close bracket close bracket", "[1, [2, 3]]."),
+    ("1) Open bracket 1, open bracket 2, 3 close bracket close bracket", "1) [1, [2, 3]]."),
+    ("Milk, open parenthesis ten close parenthesis eggs", "Milk, (ten) eggs."),
     # A signature, the pause after the dash or not.
     ("See you soon. Em dash, Ann", "See you soon. — Ann."),
+    ("Hello. Em dash... Ann", "Hello. — … Ann."),
     # The verb.
     ("I must dash. See you tomorrow", "I must dash. See you tomorrow."),
     ("We have to dash, bye", "We have to dash, bye."),
+    ("Let’s dash. See you", "Let’s dash. See you."),
     # The engine's own ellipsis after a said one, and a dot that starts a name.
     ("Wait dot dot dot... Next", "Wait… … Next."),
     ("Save dash. .env", "Save- .env."),

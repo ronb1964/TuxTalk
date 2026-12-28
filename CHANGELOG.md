@@ -105,8 +105,9 @@ before 0.15.0, so older entries use that name.
   Gedankenstrich. Er läuft, Klammer auf hoffentlich Klammer zu" typed "Das
   ist ein Test, –. Er läuft, (hoffentlich)." and now types "Das ist ein
   Test – er läuft (hoffentlich)." (#98, thanks to moklitz). With German
-  ticked, a word that is never a noun goes small there and after a said
-  comma ("Komma. Dann" types ", dann"), and a noun keeps its capital.
+  ticked, a word German seldom writes as a noun goes small there and after
+  a said comma ("Komma. Dann" types ", dann"); other words keep their
+  capital.
 
 - "literal press return" types the words, as "literal press tab" does: it
   typed "Press" and started a new line.

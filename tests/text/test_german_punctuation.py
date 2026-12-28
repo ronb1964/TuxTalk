@@ -74,6 +74,17 @@ def test_the_engines_pause_marks_around_a_said_dash_or_bracket_go(said, typed):
     assert normalize_text(said, lang="de", uncapitalise=german) == typed
 
 
+@pytest.mark.parametrize("said, typed", [
+    ("Liste, eckige Klammer auf 1, eckige Klammer auf 2, 3 eckige Klammer zu eckige Klammer zu",
+     "Liste [1, [2, 3]]."),
+    ("Milch, Klammer auf zwei Klammer zu Eier", "Milch, (zwei) Eier."),
+    ("Name Gedankenstrich. Press tab Dann", "Name –\tDann."),
+])
+def test_a_list_comma_and_a_said_tab_beside_a_german_bracket_or_dash_stay(said, typed):
+    german = functools.partial(lowercased, nouns=True, english=False)
+    assert normalize_text(said, lang="de", uncapitalise=german) == typed
+
+
 def test_a_dash_on_a_line_of_its_own_starts_it():
     assert normalize_text("Erste neue Zeile Gedankenstrich neue Zeile Zweite", lang="de",
                           auto_period=False) == f"Erste{LINE_BREAK}–{LINE_BREAK}Zweite"

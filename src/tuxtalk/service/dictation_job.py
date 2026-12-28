@@ -15,7 +15,7 @@ class Capitals(NamedTuple):
     after_comma: the word after a said mark that took the engine's period (a
     comma, a dash, a bracket); the English list answers in any language that
     doesn't give nouns capitals, so a name keeps its own; where nouns have
-    capitals, as fitting does ("Komma. Er" is ", er", "Komma. Hand" keeps it).
+    capitals, as for fitting ("Komma. Er" is ", er", "Komma. Hand" keeps it).
     fitting: the first word fitted into the sentence at the cursor, or
     carried on across a pause (Type at pause): the list where the dictation
     may be English, else any word but I, an acronym and Your Words; where
