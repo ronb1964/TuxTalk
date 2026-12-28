@@ -167,7 +167,7 @@ def apply(cfg, start_ai=True):
     no_final_period = bool(cfg.no_final_period)
     press_enter_after = bool(cfg.press_enter_after)
     press_enter_delay = float(cfg.press_enter_delay)
-    hotkey_name = shown_name(cfg.hotkey) or tr("the hotkey")
+    hotkey_name = shown_name(cfg.hotkey or cfg.toggle_hotkey) or tr("the hotkey")
     from tuxtalk.engines import language_limit
     auto_languages = language_limit.parse(cfg.auto_languages)
     if cfg.numbers_as_digits:

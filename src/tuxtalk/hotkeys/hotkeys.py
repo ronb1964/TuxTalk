@@ -363,7 +363,8 @@ def _start_hold_recording(hold_key, held_modifiers, devices, cfg, input_device_i
 def _handle_key_event(event, hold_key, toggle_key, voice_cmds_combo, held_modifiers,
                       devices, cfg, input_device_idx, paste_last_combo=None, prefs_combo=None,
                       wake_mute_combo=None):
-    """Handle a single keyboard event. Both hold (F8) and toggle (F9) are always active.
+    """Handle a single keyboard event. The hold and toggle keys work side by side;
+    either is None when switched off.
 
     Grabbed devices are tracked in module state (see keyboard_grab), not
     returned, so that every way recording can end — release, toggle, ESC, or an
@@ -732,7 +733,7 @@ def run(cfg: Settings, input_device_idx, keyboards=None):
     logger.info(f"Session type: {os.environ.get('XDG_SESSION_TYPE') or 'not set'}, "
                 f"X11: {desktop_detect.is_x11_session(os.environ)}")
     # Both hotkeys work whatever the mode setting says.
-    logger.info(f"Hold key: {cfg.hotkey}, Toggle key: {cfg.toggle_hotkey or 'none'}")
+    logger.info(f"Hold key: {cfg.hotkey or 'none'}, Toggle key: {cfg.toggle_hotkey or 'none'}")
     svc = service_tick.ServiceState(cfg, input_device_idx)
     logger.info(f"Auto-timeout: enabled={svc.timeout_enabled}, minutes={svc.timeout_minutes}")
 
@@ -816,7 +817,7 @@ def _open_keyboards(keyboards) -> list:
 
 def _keys_to_watch(cfg: Settings, devices):
     """The hotkeys to watch; None when there are none yet: first-run setup
-    isn't finished, or no hold key is chosen."""
+    isn't finished, or no dictation key is chosen."""
     if first_run_marker.is_first_run():
         logger.info("First run detected - onboarding not complete")
         # Also on stderr: started from a terminal, that's where the user looks.
@@ -825,7 +826,7 @@ def _keys_to_watch(cfg: Settings, devices):
         return None
 
     keys = hotkey_keys.Hotkeys.from_settings(cfg)
-    if keys.hold_key is None:
+    if keys.hold_key is None and keys.toggle_key is None:
         logger.info("No hotkey configured - service will not monitor any keys")
         print("No hotkey configured. Complete onboarding to activate dictation.",
               file=sys.stderr)
@@ -834,7 +835,7 @@ def _keys_to_watch(cfg: Settings, devices):
     # A hotkey is configured and onboarding is done, so from here on every
     # keypress is supposed to reach us. If none can, say so now rather than
     # running a poll loop that hears nothing, forever.
-    problem = _why_no_hotkey_reaches_us(cfg.hotkey, devices)
+    problem = _why_no_hotkey_reaches_us(cfg.hotkey or cfg.toggle_hotkey, devices)
     if problem is not None:
         for_log, for_user = problem
         logger.error(for_log)
@@ -847,7 +848,7 @@ def _keys_to_watch(cfg: Settings, devices):
     return keys
 
 
-def _why_no_hotkey_reaches_us(hold_key: str, devices):
+def _why_no_hotkey_reaches_us(key: str, devices):
     """(for the log, for the user) when no keyboard reaches the service at
     start, or None: the hotkey helper isn't answering, or it or this
     service reads no keyboard while one is plugged in. With none plugged
@@ -871,7 +872,7 @@ def _why_no_hotkey_reaches_us(hold_key: str, devices):
         return _from_system_check(uinput_helper.HELPER_SEES_NO_KEYBOARD)
     advice = uinput_helper.input_access_advice()
     return (f"No readable keyboard found, so the hotkeys can't work. {advice}",
-            tr("{key} won't start dictation yet.").format(key=hold_key) + " " + advice)
+            tr("{key} won't start dictation yet.").format(key=key) + " " + advice)
 
 
 def _from_system_check(state: str):

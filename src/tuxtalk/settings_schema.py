@@ -113,7 +113,7 @@ class Settings:
     # On a computer with more than one card, the one to use, by name
     # (engines/graphics_cards.py); empty lets each engine choose
     graphics_card: str = ""
-    hotkey: str = ""            # hold-to-talk hotkey (empty until user picks during onboarding)
+    hotkey: str = ""            # hold-to-talk; blank: off, or not set up yet if both are
     beeps: bool = True          # beeps on/off
     smart_quotes: bool = True   # "smart quotes"
     # ß -> ss in the finished text (Swiss Standard German); on by default on Swiss German systems
@@ -391,6 +391,8 @@ def _repair_invalid_fields(s: Settings, error: ConfigError) -> Settings:
             # F8, as the hotkey test saves it: a blank one starts nothing,
             # while Help says hold F8.
             default = "F9" if same_last_key(s.toggle_hotkey, "F8") else "F8"
+        elif name == "toggle_hotkey" and not s.hotkey:
+            default = "F9"      # it was the only key on
         logger.warning(f"Resetting invalid setting {name!r} to default {default!r}")
         setattr(s, name, default)
     return s
