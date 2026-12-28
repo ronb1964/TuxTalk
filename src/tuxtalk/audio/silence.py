@@ -195,6 +195,9 @@ class SilenceDetector:
 # one; knocks and breaths 5 to 20%; laughs up to 40%; coughs 45 to 70% and
 # sneezes 52 to 80%, voiced as they are. TuxTalk's start beep, which the
 # microphone may pick up before a double-tap's second tap, never counts.
+# These were measured before the voice detector turned quiet audio up, which
+# lets more quiet sounds count: of ESC-50's in 0.5 s taps at -40 dBFS, sneezes
+# 40% (18% without), coughs 15% (12%), laughs 2% (none).
 
 TAP_MAX_S = 0.6             # longer recordings are always transcribed, silent or not
 # A word's worth of speech: three of the voice detector's frames (the loudness

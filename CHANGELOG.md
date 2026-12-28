@@ -5,6 +5,11 @@ before 0.15.0, so older entries use that name.
 
 ## [0.30.0] - 2026-12-23
 
+- A quiet voice, from a microphone too far away or turned far down, is less
+  often taken for silence: a short word said with a tap of the key is more
+  often typed, and speech close to the room's noise is better heard by
+  hands-free and Type at pause.
+
 - In Dolphin on Plasma 5, as on Kubuntu 24.04, "click" and a folder's or
   file's name opens it: TuxTalk types the name, which selects it there,
   and presses Enter, only once it's sure nothing else is selected. The

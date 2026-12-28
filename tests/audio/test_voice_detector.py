@@ -19,7 +19,7 @@ import pytest
 
 from conftest import next_recording
 from tuxtalk.service import live_settings, recording, type_at_pause
-from tuxtalk.audio import resampling, silence, voice_detector
+from tuxtalk.audio import beeps, resampling, silence, voice_detector
 from tuxtalk.service import recording_state as rs
 from tuxtalk.audio.chunk_meter import PauseTest
 from tuxtalk.audio.voice_detector import FRAME_S, VoiceDetector, speech_seconds
@@ -115,6 +115,65 @@ def test_speech_in_a_dryer_20_db_under_it_is_still_heard():
     sentence = _sentence()
     dryer = _dryer(len(sentence) / SR, rng) * (1750 / 32768) * 10 ** (-20 / 20)
     assert speech_seconds(sentence + dryer, SR) >= speech_seconds(sentence, SR) - 0.2
+
+
+# --- A microphone too far away, or turned far down ------------------------------
+
+def _tapped(name, int16_rms, before=None):
+    """The word "ask" or "not" at *int16_rms* in a quiet room, as a short tap
+    of the key records it; *before* is a sound just ahead of it."""
+    word = _at_rms(_read(f"jfk-{name}.wav"), int16_rms)
+    heard = np.random.default_rng(1).normal(0, 4 / 32768, len(word) + SR // 2).astype(np.float32)
+    heard[SR // 4:SR // 4 + len(word)] += word
+    if before is not None:
+        heard[SR // 50:SR // 50 + len(before)] += before
+    return heard
+
+
+@pytest.mark.parametrize("name", ["ask", "not"])
+@pytest.mark.parametrize("int16_rms", [330, 230])
+def test_a_quiet_short_word_is_heard(name, int16_rms):
+    """40 and 43 dB under full scale: the tap was dropped as silent."""
+    assert silence.has_a_word(_tapped(name, int16_rms), SR)
+
+
+@pytest.mark.parametrize("sound", ["click", "start beep"])
+def test_a_loud_sound_before_a_quiet_word_doesnt_hide_it(sound):
+    click = np.random.default_rng(2).normal(0, 0.3, 400) * np.exp(-np.arange(400) / 60)
+    before = click if sound == "click" else beeps.tone(*beeps.START_BEEP, SR)
+    assert silence.has_a_word(_tapped("ask", 330, before.astype(np.float32)), SR)
+
+
+@pytest.mark.parametrize("int16_rms", [6, 30, 300])
+@pytest.mark.parametrize("kind", ["hiss", "dryer"])
+def test_a_quiet_rooms_noise_turned_up_is_still_not_speech(kind, int16_rms):
+    rng = np.random.default_rng(1)
+    noise = (rng.normal(0, 1, 5 * SR).astype(np.float32) if kind == "hiss" else _dryer(5.0, rng))
+    assert speech_seconds(noise * (int16_rms / 32768), SR) <= 2 * FRAME_S
+
+
+@pytest.mark.parametrize("int16_rms", [6000, 1750])
+def test_a_normal_recording_is_judged_much_as_before(monkeypatch, int16_rms):
+    sentence = _sentence(int16_rms)
+    turned_up = speech_seconds(sentence, SR)
+    monkeypatch.setattr(voice_detector, "_MOST_GAIN", 1.0)
+    assert turned_up <= speech_seconds(sentence, SR) + 3 * FRAME_S
+
+
+def test_after_a_voice_of_normal_loudness_a_fainter_one_isnt_brought_closer(monkeypatch):
+    """The gain follows the speaker: a television 25 dB under a voice of
+    normal loudness counts no more than before."""
+    heard = np.concatenate([_sentence(), _sentence(100.0)])
+    turned_up = speech_seconds(heard, SR)
+    monkeypatch.setattr(voice_detector, "_MOST_GAIN", 1.0)
+    assert turned_up <= speech_seconds(heard, SR) + FRAME_S
+
+
+def test_after_a_quiet_speaker_a_fainter_voice_counts_too():
+    """The other side of hearing a quiet speaker: the gain stays up, and a
+    voice 25 dB under them is taken for speech, which it wasn't before."""
+    speaker, both = _sentence(200.0), np.concatenate([_sentence(200.0), _sentence(11.3)])
+    assert speech_seconds(both, SR) >= speech_seconds(speaker, SR) + 1.5
 
 
 @pytest.mark.parametrize("rate", [44100, 48000])

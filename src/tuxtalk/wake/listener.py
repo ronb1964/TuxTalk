@@ -8,7 +8,8 @@ speaker goes quiet, with nothing typed when nothing is said after the beep.
 
 It doesn't listen while a dictation is recorded or typed, nor for
 wake_pauses' reasons. The spotters hear only speech: the voice detector
-costs a tenth of what they do, so a quiet room costs almost nothing, and
+costs a fraction of what they do (a tenth, twice that on quiet audio, which
+it judges twice), so a quiet room costs almost nothing, and
 a dishwasher or a keyboard never reaches them. "Hey" often begins before
 the detector is sure it's speech, so they're handed the moment before too.
 
