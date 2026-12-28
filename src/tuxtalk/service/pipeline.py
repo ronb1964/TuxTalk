@@ -498,28 +498,29 @@ def _final_period_as_set(words: Words, job: Job) -> str:
 
 # Chromium and Electron report their text a moment after it lands, so a
 # mark said right after a dictation read the text from before it and took
-# nothing back ("Is it ready.?"). The join starts a read again for this long
-# at most.
+# nothing back ("Is it ready.?"). The join starts no read again past this.
 CATCH_UP_S = 0.6
 _CATCH_UP_STEP_S = 0.1
 
 
-def _shows_last_dictation(around, where, cancelled):
-    """*around*, or the text read again until the app shows the end of the
-    last dictation before the cursor, where it went to this window (*where*,
-    a look). After CATCH_UP_S, the last read: the user may have moved the
-    cursor or typed since. None when the app stops saying or *cancelled*."""
+def _shows_last_dictation(before, where, cancelled):
+    """*before*, the text before the cursor, or that read again until the
+    app shows the end of the last dictation there, where it went to this
+    window (*where*, a look). After CATCH_UP_S, the last read: the user may
+    have moved the cursor or typed since. None when the app stops saying,
+    text is selected, or *cancelled*."""
     typed = last_dictation.on_screen().replace(LINE_BREAK, "\n").rstrip()
     if not typed or focused_window.same_window(last_dictation.where_typed(), where) is False:
-        return around
+        return before
     deadline = time.monotonic() + CATCH_UP_S
-    while around is not None and not cancelled() and time.monotonic() < deadline:
-        shown = around[0].rstrip()
-        if shown and (typed.endswith(shown) or shown.endswith(typed)):
+    while before is not None and not cancelled():
+        shown = before.rstrip()
+        if (shown and (typed.endswith(shown) or shown.endswith(typed))) \
+                or time.monotonic() + _CATCH_UP_STEP_S > deadline:
             break
         time.sleep(_CATCH_UP_STEP_S)
-        around = keyboard_output.text_around_cursor(cancelled, for_dictation=True)
-    return around
+        before = keyboard_output.text_before_cursor(cancelled)
+    return before
 
 
 def _join_said_mark(text: str, job: Job):
@@ -529,9 +530,9 @@ def _join_said_mark(text: str, job: Job):
     a full stop said, of a question or exclamation mark there too. The
     window they were taken back in (a look), the only one the mark may go
     into, all of them or part; None where nothing was. Only that text as
-    the app reports it now, read again right before the keys (given as long
-    as a dictation's read: a web page's box can be slow), so what was typed
-    or clicked since counts; where the app doesn't say (a terminal, an app
+    the app reports it now, read with whether text is selected right before
+    the keys (keyboard_output.text_before_cursor), so what was typed or
+    clicked since counts; where the app doesn't say (a terminal, an app
     without accessibility, no answer in time) or text is selected, nothing
     is taken back. Inside the recording's Esc (_deliver): nothing is erased
     once it's cancelled."""
@@ -541,19 +542,15 @@ def _join_said_mark(text: str, job: Job):
     where = focused_window.look()
     if app_kind(focused_window.acts_as(where[0])) == "terminal":
         return None     # its "text" is the prompt and what scrolled by
-    around = _shows_last_dictation(keyboard_output.text_around_cursor(
-        lambda: job.message.cancelled, for_dictation=True), where, lambda: job.message.cancelled)
-    if around is None or job.message.cancelled:
+    before = _shows_last_dictation(keyboard_output.text_before_cursor(
+        lambda: job.message.cancelled), where, lambda: job.message.cancelled)
+    if before is None or job.message.cancelled:
         return None
-    # Only the few characters before the cursor: a long run of spaces there
-    # is the user's layout, not a dictation's space.
-    tail = sentence_fit.taken_by_mark(around[0][-sentence_fit.WINDOW:], text[0])
-    # With text selected, the first Backspace would delete the selection
-    # instead: the mark replaces it as typing does.
-    if tail and focused_window.has_selection(for_dictation=True) is False:
-        erased = delivery.erase_typed(tail, "Fitting the mark", read_in=where)
-        return erased and erased.where
-    return None
+    tail = sentence_fit.taken_by_mark(before, text[0])
+    if not tail:
+        return None
+    erased = delivery.erase_typed(tail, "Fitting the mark", read_in=where)
+    return erased and erased.where
 
 
 def _still_wanted(words, job: Job) -> bool:

@@ -61,8 +61,10 @@ def fake_desktop(monkeypatch):
     monkeypatch.setattr(focused_window, "window_class", lambda: seen["class"])
     monkeypatch.setattr(focused_window, "look", lambda timeout=None: (seen["class"], None))
     monkeypatch.setattr(keyboard_output, "text_around_cursor", read)
-    monkeypatch.setattr(focused_window, "has_selection",
-                        lambda for_dictation=False: seen["selected"])
+    monkeypatch.setattr(keyboard_output, "text_before_cursor", lambda cancelled=lambda: False:
+                        None if (around := read(cancelled)) is None or seen["selected"]
+                        else around[0])
+    monkeypatch.setattr(focused_window, "has_selection", lambda: seen["selected"])
     monkeypatch.setattr(atspi_helper, "focused_is_password", lambda *a, **k: False)
     monkeypatch.setattr(live, "usage_stats", False, raising=False)
     monkeypatch.setattr(live, "words", [], raising=False)

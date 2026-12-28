@@ -45,8 +45,8 @@ CALL_TIMEOUT_MS = 100
 # little longer than a line's recheck, as it walks to the widget first.
 CONTEXT_BUDGET_S = 0.1
 # The reads a dictation is fitted by and a mark said on its own joined by
-# (keyboard_output.text_around_cursor, focused_window.has_selection): with no
-# answer in time a dictation is typed as heard, and a mark after the space. A web
+# (keyboard_output.text_around_cursor, text_before_cursor): with no answer
+# in time a dictation is typed as heard, and a mark after the space. A web
 # page's box needs a walk to the paragraph the cursor is in, a dozen calls
 # or more, and 0.1 s for all of them is tight on a slower computer, where a
 # word said again came out capitalised one try and not the next (issue
@@ -223,9 +223,22 @@ def text_around_cursor(chars: int, budget: float = CONTEXT_BUDGET_S,
     a widget that isn't text, or no telling which app has the focus
     (*focused_app*, as for focused_is_password). Never logged: it's
     whatever the user wrote."""
-    return _ask_focused_text(
-        "Text around the cursor", budget, focused_app,
-        lambda bus, widget, deadline: _around(bus, widget, chars, deadline))
+    def read(bus, widget, deadline):
+        around = _around(bus, widget, chars, deadline)
+        return around and around[:2]
+    return _ask_focused_text("Text around the cursor", budget, focused_app, read)
+
+
+def text_before_cursor(chars: int, budget: float = CONTEXT_BUDGET_S,
+                       focused_app=lambda: None) -> str | None:
+    """Up to *chars* characters before the cursor in the focused text
+    widget, read in the same walk as whether text is selected there: None
+    where it is, so Backspaces would take the selection, or where that
+    can't be told (as text_around_cursor). Never logged."""
+    def read(bus, widget, deadline):
+        around = _around(bus, widget, chars, deadline)
+        return None if around is None or around[2] else around[0]
+    return _ask_focused_text("Text before the cursor", budget, focused_app, read)
 
 
 def has_selection(budget: float = CONTEXT_BUDGET_S, focused_app=lambda: None) -> bool | None:
@@ -539,7 +552,8 @@ def wake(focused_app) -> None:
 
 def _around(bus, widget, chars, deadline, depth=0):
     """*widget*'s text, up to *chars* characters each side of its cursor or
-    of its first selection. A web page's rich text box (Gmail and the like,
+    of its first selection, and whether text is selected (the widget read,
+    the paragraph or the box). A web page's rich text box (Gmail and the like,
     in Firefox) gives each paragraph or list as one U+FFFC, an object of
     its own: where the cursor is in one, that one is read (_holder). Past
     one beside the cursor counts as another line, which leaves that side
@@ -569,7 +583,7 @@ def _around(bus, widget, chars, deadline, depth=0):
         # more than one, whose two ends can't both be read.
         return _inside(bus, widget, chars, deadline, depth) if chosen == _PLACEHOLDER else None
     return (text[:start - low].replace(_PLACEHOLDER, "\n"),
-            text[end - low:].replace(_PLACEHOLDER, "\n"))
+            text[end - low:].replace(_PLACEHOLDER, "\n"), start != end)
 
 
 def _inside(bus, widget, chars, deadline, depth):

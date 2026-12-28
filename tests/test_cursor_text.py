@@ -357,6 +357,17 @@ def test_a_selection_inside_one_paragraph_is_read_there(bus):
     assert around(focus=("firefox", None)) == ("the big ", " dog")
 
 
+@pytest.mark.parametrize("selection, before", [(None, "the big "), ((8, 11), None)])
+def test_a_mark_reads_the_selection_where_it_reads_the_text(bus, selection, before):
+    """A mark said on its own takes back what's before the cursor only with
+    nothing selected, told by the paragraph it reads: the box around it
+    selects nothing of its own."""
+    bus.web_editor("Firefox", dict(text="\ufffc", children=[
+        paragraph("the big red dog", 8, selection=selection)]))
+    focus = ("firefox", None)
+    assert atspi_helper.text_before_cursor(8, focused_app=lambda: focus) == before
+
+
 def test_a_selection_across_paragraphs_says_nothing(bus):
     """Its two ends are in two paragraphs, and what's beside them can't
     both be read."""

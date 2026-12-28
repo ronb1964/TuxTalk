@@ -452,13 +452,11 @@ def wake_text_reading() -> None:
                      name="a11y-wake").start()
 
 
-def has_selection(for_dictation: bool = False) -> bool | None:
+def has_selection() -> bool | None:
     """Whether text is selected in the app with the focus
-    (atspi_helper.has_selection), or None when it can't be told; given as
-    long as a dictation's read of the text there *for_dictation*."""
+    (atspi_helper.has_selection), or None when it can't be told."""
     from tuxtalk.desktop import atspi_helper
-    budget = atspi_helper.FIT_BUDGET_S if for_dictation else atspi_helper.CONTEXT_BUDGET_S
-    return atspi_helper.has_selection(budget, focused_app=focused_app)
+    return atspi_helper.has_selection(focused_app=focused_app)
 
 
 def unknown_is_terminal() -> bool | None:

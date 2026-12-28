@@ -10,10 +10,14 @@ from typing_rig import dictate, fake_desktop
 from tuxtalk.service import delivery, pipeline
 from tuxtalk.desktop import atspi_helper, focused_window
 from tuxtalk.output import keyboard_output, backends as output_backends
+from tuxtalk.hotkeys import modifier_hotkeys
 from tuxtalk.service import live_settings as live
 from tuxtalk.service import recording_state as rs
 from tuxtalk.text import cursor_language, word_cases
 from tuxtalk.text.sentence_fit import WINDOW
+
+# Before typing_rig's fixture puts its own in: the join's read, by budget.
+_REAL_TEXT_BEFORE_CURSOR = keyboard_output.text_before_cursor
 
 
 @pytest.fixture
@@ -356,11 +360,11 @@ def test_a_mark_waits_for_a_slow_box_as_long_as_a_dictation_does(desktop, monkey
     quick look left the space before it, "the last word ." (#84)."""
     monkeypatch.setattr(live, "no_final_period", True)
     monkeypatch.setattr(rs.state, "last_inserted_text", "the last word ")
-    monkeypatch.setattr(keyboard_output, "text_around_cursor",
-                        lambda cancelled, for_dictation=False:
-                        ("the last word ", "") if for_dictation else None)
-    monkeypatch.setattr(focused_window, "has_selection",
-                        lambda for_dictation=False: False if for_dictation else None)
+    monkeypatch.setattr(keyboard_output, "text_before_cursor", _REAL_TEXT_BEFORE_CURSOR)
+    monkeypatch.setattr(modifier_hotkeys, "wait_until_let_go", lambda cancelled: None)
+    monkeypatch.setattr(atspi_helper, "text_before_cursor",
+                        lambda chars, budget, focused_app:
+                        "the last word "[-chars:] if budget >= atspi_helper.FIT_BUDGET_S else None)
     dictate(monkeypatch, "Period.", auto_period=False)
     assert desktop["typed"] == [("backspace", 1), ". "]
 
@@ -447,10 +451,13 @@ def _reported_late(monkeypatch, late_reads, late, now):
     the text a moment after it lands. Returns the reads, made so far."""
     reads = []
 
-    def read(cancelled=lambda: False, for_dictation=False):
-        reads.append(for_dictation)
-        return (late if len(reads) <= late_reads else now), ""
-    monkeypatch.setattr(keyboard_output, "text_around_cursor", read)
+    def before(cancelled=lambda: False):
+        reads.append(True)
+        return late if len(reads) <= late_reads else now
+    monkeypatch.setattr(keyboard_output, "text_around_cursor",
+                        lambda cancelled=lambda: False, for_dictation=False:
+                        (before(cancelled), ""))
+    monkeypatch.setattr(keyboard_output, "text_before_cursor", before)
     return reads
 
 
@@ -490,12 +497,15 @@ def test_esc_while_the_text_before_is_read_erases_nothing(desktop, monkeypatch):
     stay too."""
     reads = []
 
-    def read_then_cancel(cancelled=lambda: False, for_dictation=False):
+    def read_then_cancel(cancelled=lambda: False):
         reads.append(True)
         if len(reads) > 1:              # the join's own read, after the fit's
             rs.state.current.message.cancelled = True
-        return ("Is it ready. ", "")
-    monkeypatch.setattr(keyboard_output, "text_around_cursor", read_then_cancel)
+        return "Is it ready. "
+    monkeypatch.setattr(keyboard_output, "text_around_cursor",
+                        lambda cancelled=lambda: False, for_dictation=False:
+                        (read_then_cancel(cancelled), ""))
+    monkeypatch.setattr(keyboard_output, "text_before_cursor", read_then_cancel)
     dictate(monkeypatch, "Question mark.")
     assert all(not isinstance(key, tuple) for key in desktop["typed"])
 

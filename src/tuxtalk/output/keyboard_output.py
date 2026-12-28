@@ -551,9 +551,8 @@ def text_around_cursor(cancelled=lambda: False, for_dictation: bool = False) \
     """Wait while a dictation modifier is down, then read the few characters
     (sentence_fit.WINDOW) on either side of the cursor in the app with the
     focus (atspi_helper.text_around_cursor); *for_dictation*, a read a
-    dictation is fitted or a said mark joined by, takes enough to tell its
-    language (cursor_language.CHARS) and longer to answer
-    (atspi_helper.FIT_BUDGET_S).
+    dictation is fitted by, takes enough to tell its language
+    (cursor_language.CHARS) and longer to answer (atspi_helper.FIT_BUDGET_S).
     None when that can't be told, or when *cancelled* says the dictation was
     cancelled meanwhile. While the key is down the user may still be changing
     the text (modifier_hotkeys.wait_until_let_go), and typing waits for it
@@ -566,6 +565,19 @@ def text_around_cursor(cancelled=lambda: False, for_dictation: bool = False) \
         return atspi_helper.text_around_cursor(cursor_language.CHARS, atspi_helper.FIT_BUDGET_S,
                                                focused_app=focused_app)
     return atspi_helper.text_around_cursor(sentence_fit.WINDOW, focused_app=focused_app)
+
+
+def text_before_cursor(cancelled=lambda: False) -> str | None:
+    """For a mark said on its own, once a dictation modifier is let go (as
+    text_around_cursor): the few characters before the cursor where nothing
+    is selected (atspi_helper.text_before_cursor), given as long to answer
+    as a dictation's read. None where text is selected, that can't be told,
+    or *cancelled* says the dictation was cancelled meanwhile."""
+    modifier_hotkeys.wait_until_let_go(cancelled)
+    if cancelled():
+        return None
+    return atspi_helper.text_before_cursor(sentence_fit.WINDOW, atspi_helper.FIT_BUDGET_S,
+                                           focused_app=focused_window.focused_app)
 
 
 def send_shift_enter():
