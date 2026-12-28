@@ -110,6 +110,11 @@ before 0.15.0, so older entries use that name.
   capital, and where TuxTalk can't tell English from German (both ticked,
   and the speech model doesn't say which it heard) every capital stays.
 
+- A said Tab ("press tab") is no longer lost: with Numbers as digits,
+  numbers either side of it stay apart ("twenty press tab three" typed
+  "23"), and it stays before a said dash, colon, question mark or German
+  mark, at the start of a dictation and before "new line".
+
 - "literal press return" types the words, as "literal press tab" does: it
   typed "Press" and started a new line.
 
