@@ -7,8 +7,10 @@ wouldn't change and another app's mic would get turned down.
 from types import SimpleNamespace
 
 import pytest
+import sounddevice
 from gi.repository import Gdk, GLib, Gtk
 
+from gtk_text import beside, find
 from tuxtalk.sound import mic_volume as V
 from tuxtalk.prefs.audio import AudioTab
 
@@ -175,50 +177,62 @@ def test_a_volume_set_just_before_switching_mics_stays_with_its_mic(monkeypatch)
     assert calls == [(15, "alsa_input.usb")]
 
 
+USB_MIC = "Sennheiser Profile: USB Audio (hw:3,0)"
+
+
 @pytest.fixture
 def volume_tab(prefs_window, monkeypatch):
-    """The Sound tab with its mic at 42, and each volume it sets."""
+    """Preferences with System Default and a USB mic to pick, both at 42,
+    and each volume it sets. A timer still waiting at the end is dropped."""
+    monkeypatch.setattr(sounddevice, "query_devices",
+                        lambda: [{"name": USB_MIC, "max_input_channels": 1}])
+    monkeypatch.setattr(V, "list_sources", lambda: SOURCES)
     monkeypatch.setattr(V, "get_volume", lambda source: 42)
     sets = []
     monkeypatch.setattr(V, "set_volume", lambda v, src: sets.append((v, src)) or True)
-    tab = prefs_window().audio_tab
-    return tab, sets
+    window = prefs_window(mic="")
+    yield window, sets
+    if window.audio_tab._volume_timer is not None:
+        GLib.source_remove(window.audio_tab._volume_timer)
 
 
-def _timer_runs_out(tab):
+def _run_volume_timer(tab):
     assert tab._volume_timer is not None
     GLib.source_remove(tab._volume_timer)
+    tab._volume_timer = None
     tab._apply_pending_volume()
 
 
 def test_a_volume_still_waiting_is_set_when_another_mic_is_picked(volume_tab):
     """Change one mic's volume and the next one's quickly: both are set,
     not only the second."""
-    tab, sets = volume_tab
-    first = tab._volume_source
+    window, sets = volume_tab
+    tab = window.audio_tab
     tab.volume_scale.set_value(50)
-    tab._on_mic_changed(SimpleNamespace(get_active_id=lambda: ""))
-    assert sets == [(50, first)] and tab._volume_timer is None
+    beside(find(window.window, Gtk.Label, "Microphone")).set_active_id(USB_MIC)
+    assert sets == [(50, V.DEFAULT_SOURCE)]
     tab.volume_scale.set_value(60)
-    _timer_runs_out(tab)
-    assert sets == [(50, first), (60, tab._volume_source)]
+    _run_volume_timer(tab)
+    assert sets == [(50, V.DEFAULT_SOURCE), (60, "alsa_input.usb-Sennheiser-00.mono-fallback")]
 
 
-def test_a_volume_still_waiting_is_set_when_preferences_closes(volume_tab):
-    tab, sets = volume_tab
-    tab.volume_scale.set_value(50)
-    tab.stop(closing=True)
-    assert sets == [(50, tab._volume_source)] and tab._volume_timer is None
+def test_a_volume_still_waiting_is_set_when_preferences_closes(volume_tab, monkeypatch):
+    window, sets = volume_tab
+    monkeypatch.setattr(Gtk, "main_quit", lambda: None)
+    window.audio_tab.volume_scale.set_value(50)
+    window.on_cancel(None)
+    assert sets == [(50, V.DEFAULT_SOURCE)]
 
 
 # GTK 3 moves a level slider right with Down and Page Down, as in its other apps.
 @pytest.mark.parametrize("key, volume", [(Gdk.KEY_Right, 43), (Gdk.KEY_Page_Down, 52)])
 def test_the_keys_move_the_volume(volume_tab, key, volume):
     """GTK's own steps are 0, so a keyboard user couldn't move it at all."""
-    tab, sets = volume_tab
+    window, sets = volume_tab
+    tab = window.audio_tab
     assert Gtk.bindings_activate(tab.volume_scale, key, Gdk.ModifierType(0))
-    _timer_runs_out(tab)
-    assert sets == [(volume, tab._volume_source)]
+    _run_volume_timer(tab)
+    assert sets == [(volume, V.DEFAULT_SOURCE)]
 
 
 def test_a_volume_that_cant_be_read_disables_the_slider(monkeypatch):
