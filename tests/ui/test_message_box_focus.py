@@ -39,7 +39,9 @@ def test_a_box_nobody_waits_for_takes_the_keyboard_only_when_told_to(writing, ta
     show_message(None, Gtk.MessageType.INFO, "The update didn't start", wait=False,
                  take_focus=take_focus)
     _settle()
-    [box] = [window for window in toplevels() if window not in others]
+    # Of the new ones, not GTK's own hidden tooltip window.
+    [box] = [window for window in toplevels()
+             if window not in others and isinstance(window, Gtk.MessageDialog)]
     try:
         assert box.get_visible()
         assert (box.is_active(), writing.is_active()) == (take_focus, not take_focus)
