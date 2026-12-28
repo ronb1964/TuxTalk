@@ -1,5 +1,6 @@
 """Updates that install themselves (tray/self_update.py), from the daily
 check to the restart, and never a restart that gets in somebody's way."""
+import gc
 import math
 from types import SimpleNamespace
 
@@ -309,6 +310,17 @@ def test_the_trays_own_menu_and_icon_arent_windows(tray_menu, no_windows, monkey
     assert any(window.get_visible() for window in Gtk.Window.list_toplevels())
     assert not self_update.window_open()
     icon.set_visible(False)
+
+
+def test_the_look_at_the_windows_pauses_the_garbage_collector(no_windows, monkeypatch):
+    """It runs every few seconds while an update waits: a window collected in
+    the middle of it crashed the test run (pygobject#544)."""
+    collecting = []
+    monkeypatch.setattr(self_update, "own_pids", lambda: [])
+    monkeypatch.setattr(self_update.Gtk.Window, "list_toplevels",
+                        lambda: collecting.append(gc.isenabled()) or [])
+    assert not self_update.window_open()
+    assert collecting == [False] and gc.isenabled()
 
 
 def test_a_window_of_the_trays_or_of_another_program_of_tuxtalks_counts(

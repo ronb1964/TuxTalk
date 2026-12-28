@@ -1,6 +1,7 @@
 """The tray's automatic updates (a mixin of tray.DictationTray): an AppImage
 fetched, put in place and restarted into once TuxTalk is left alone.
 install/auto_update.py says which installs have them."""
+import gc
 import threading
 
 import gi
@@ -29,11 +30,24 @@ WINDOWLESS = ("tuxtalk.tray", "tuxtalk.app", "tuxtalk.parakeet_gpu_worker")
 TRAY_ICON = "GtkTrayIcon"
 
 
+def _own_windows():
+    """The tray's windows, open or not, with the garbage collector paused
+    while PyGObject wraps the list: GTK's list doesn't hold them, and one
+    freed meanwhile crashes TuxTalk (pygobject#544)."""
+    collects = gc.isenabled()
+    gc.disable()
+    try:
+        return Gtk.Window.list_toplevels()
+    finally:
+        if collects:
+            gc.enable()
+
+
 def window_open() -> bool:
     """Whether a TuxTalk window is open: the tray's own, or one that is a
     process of its own (Preferences, Transcribe a File)."""
     if any(window.get_visible() and window.__gtype__.name != TRAY_ICON
-           for window in Gtk.Window.list_toplevels()):
+           for window in _own_windows()):
         return True
     for pid in own_pids():
         target = interpreter_target(read_argv(pid) or [])
