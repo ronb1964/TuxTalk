@@ -342,8 +342,17 @@ def _show_update_complete_once():
     """What's new in this release, once after an update to it, however it
     was installed (whats_new); else "Update Complete!", once, when the
     updater's marker says this start is the first of a new version
-    (update_install.check_just_updated)."""
+    (update_install.check_just_updated), or that the new one didn't start."""
+    update_install.drop_previous_appimage()
     just_updated = update_install.check_just_updated()     # read once: it's deleted
+    if just_updated == __version__:
+        logger.error(f"The update didn't start; back on {__version__}")
+        show_message(None, Gtk.MessageType.ERROR, tr("The update didn't start"),
+                     tr("TuxTalk's new version didn't start on this computer, so TuxTalk went "
+                        "back to {version}. Check for Updates still offers the new one.").format(
+                            version=__version__),
+                     keep_above=True, wait=False, take_focus=False)
+        return
     if whats_new.show_once() or not just_updated:
         return
     show_message(None, Gtk.MessageType.INFO, tr("Update Complete!"),

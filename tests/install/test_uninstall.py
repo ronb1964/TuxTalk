@@ -455,7 +455,7 @@ def test_the_downloaded_appimage_in_appimages_goes_after_a_login_start(home):
     2026-10-20). Other apps' AppImages stay."""
     apps = home / "AppImages"
     for name in ("TuxTalk-v0.17.0-x86_64.AppImage", "TalkType-v0.14.6-x86_64.AppImage",
-                 "BambuStudio.AppImage"):
+                 ".TuxTalk.AppImage.previous", "BambuStudio.AppImage"):
         (apps / name).write_text("program")
     plan = _find(home, appimage=str(apps / "TuxTalk.AppImage"))
     # Kept to go back to, maybe: the question says they go.

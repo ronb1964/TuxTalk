@@ -4,8 +4,10 @@ the .deb or .rpm through the package manager, and a fresh TuxTalk started
 once this one has quit. First run's copy into ~/AppImages goes through the
 same safe copy."""
 
+import contextlib
 import os
 import secrets
+import shlex
 import subprocess
 import threading
 from typing import Callable, NamedTuple, Optional, Tuple
@@ -366,7 +368,6 @@ def restart_via_launcher(target: Optional[str] = None) -> Tuple[bool, str]:
     target: the AppImage to start (its AppRun opens the tray with no
     arguments). Without one, the package launcher is used: /usr/bin/tuxtalk,
     or /usr/bin/talktype on packages from before 0.15.0."""
-    import shlex
     if target:
         command = shlex.quote(target)
         if not os.access(target, os.X_OK):
@@ -380,7 +381,7 @@ def restart_via_launcher(target: Optional[str] = None) -> Tuple[bool, str]:
                               "manually.").format(file=launcher))
         command = f"{shlex.quote(launcher)} tray"
     # start_new_session detaches it so it survives this process exiting.
-    script = handover_script(os.getpid(), command)
+    script = handover_script(os.getpid(), command, previous_appimage() if target else None)
     try:
         subprocess.Popen(["/bin/sh", "-c", script],
                          start_new_session=True, close_fds=True)
@@ -389,12 +390,22 @@ def restart_via_launcher(target: Optional[str] = None) -> Tuple[bool, str]:
     return (True, "restarting")
 
 
-def handover_script(oldpid: int, command: str) -> str:
+def handover_script(oldpid: int, command: str, previous: Optional[str] = None) -> str:
     """The shell script that starts *command* once process *oldpid* (the old
     tray, waiting for its service to type what it holds, or for the first-run
     copy) has exited, however long that takes. Never while it runs: the new
-    tray would find its lock, exit, and nothing would be left running."""
-    return f"while kill -0 {oldpid} 2>/dev/null; do sleep 0.5; done; exec {command}"
+    tray would find its lock, exit, and nothing would be left running.
+    With *previous* (previous_appimage), *command* is the AppImage just
+    updated. If it fails with that file still there it never came up:
+    *previous* goes back in its place and is started instead. Told by the
+    file's inode, as an update since keeps another under the same name."""
+    wait = f"while kill -0 {oldpid} 2>/dev/null; do sleep 0.5; done; "
+    if previous is None or not os.path.exists(previous):
+        return f"{wait}exec {command}"
+    kept = shlex.quote(previous)
+    # Not after an exit without an error: it found TuxTalk opened by hand.
+    return (f"{wait}{command} || {{ [ \"$(stat -c %i {kept} 2>/dev/null)\" = "
+            f"{os.stat(previous).st_ino} ] && mv -f {kept} {command} && exec {command}; }}")
 
 
 def _not_enough_space(src: str, dest_dir: str) -> Optional[str]:
@@ -419,10 +430,10 @@ INSTALL_WAIT_S = 300
 
 def _install_appimage_file(src: str, dest: str, sha256: str | None = None) -> None:
     """Copy src onto dest so that dest is always either the old file or the
-    complete new one, and, given its *sha256*, only that file. Copies take
-    turns, in the order they began: an update installed while the first-run
-    copy ran was replaced by that older copy when it finished. Raises on
-    failure."""
+    complete new one, and, given its *sha256* (an update), only that file,
+    with the old one kept (_keep_previous). Copies take turns, in the order
+    they began: an update installed while the first-run copy ran was
+    replaced by that older copy when it finished. Raises on failure."""
     from tuxtalk import single_instance
     # No private folder for the lock (a hostile /tmp) raises: copying anyway
     # could put the older file last.
@@ -454,6 +465,8 @@ def _copy_into_place(src: str, dest: str, sha256: str | None) -> None:
         if sha256 and file_sha256(staging_path) != sha256.strip().lower():
             raise ValueError(tr("the update changed after TuxTalk checked it"))
         os.chmod(staging_path, 0o755)
+        if sha256:
+            _keep_previous(dest)
         os.replace(staging_path, dest)
     except BaseException:
         try:
@@ -461,6 +474,35 @@ def _copy_into_place(src: str, dest: str, sha256: str | None) -> None:
         except OSError as e:    # the copy's own error is the one to raise
             logger.warning(f"Couldn't remove the partial copy {staging_path}: {e}")
         raise
+
+
+def previous_appimage() -> str:
+    """Where the version an update replaced is kept until the new one is up."""
+    return os.path.join(installation.APPIMAGE_DIR, f".{installation.APPIMAGE_NAME}.previous")
+
+
+def _keep_previous(dest: str) -> None:
+    """Keep the AppImage at *dest*, about to be replaced, as
+    previous_appimage(), by a second name for the same file: no copy, and no
+    moment without a TuxTalk at *dest*. One kept already stays: the version
+    at *dest* then never came up. Where the disk can't do it the update goes
+    in without one to go back to."""
+    try:
+        os.link(dest, previous_appimage())
+    except (FileNotFoundError, FileExistsError):
+        pass        # nothing there yet, or an older one that did start
+    except OSError as e:
+        logger.warning(f"Couldn't keep the version before the update: {e}")
+
+
+def drop_previous_appimage() -> None:
+    """This version came up, so the one an update replaced isn't needed any
+    more: handover_script starts nothing else from here on."""
+    try:
+        with contextlib.suppress(FileNotFoundError):
+            os.remove(previous_appimage())
+    except OSError as e:
+        logger.warning(f"Couldn't remove the version before the update: {e}")
 
 
 def install_appimage_update(
@@ -542,8 +584,9 @@ def copy_appimage_to_standard_location() -> Tuple[bool, str]:
 
 def check_just_updated() -> Optional[str]:
     """The version before an update just installed, for its notice, or
-    None. install_appimage_update leaves a marker file saying it before the
-    restart; it's deleted once read."""
+    None; this very version when the new one didn't start and
+    handover_script came back to it. install_appimage_update leaves a marker
+    file saying it before the restart; it's deleted once read."""
     # A 0.14.x (TalkType) updater leaves the marker under the old name.
     for marker in (".tuxtalk_just_updated", ".talktype_just_updated"):
         just_updated_file = os.path.join(installation.APPIMAGE_DIR, marker)

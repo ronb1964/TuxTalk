@@ -15,14 +15,17 @@ import io
 import os
 import pathlib
 import shutil
+import subprocess
 import time
 import types
 
 import pytest
 
 from stand_ins import progress_in_place
+from tuxtalk import __version__
 from tuxtalk.install import desktop_launcher
 from tuxtalk.install import installation, update_install
+from tuxtalk.tray import startup_notices
 
 # What a checked AppImage download hands on, for tests that skip the download.
 APPIMAGE_DOWNLOAD = update_install.Downloaded("/updates/TuxTalk.AppImage", "a" * 64, 7)
@@ -104,7 +107,7 @@ def test_install_puts_the_update_in_place_without_restarting(tmp_path, appimages
     assert os.access(dest, os.X_OK)
     assert (appimages / ".tuxtalk_just_updated").exists()
     assert sorted(p.name for p in appimages.iterdir()) == [
-        ".tuxtalk_just_updated", "TuxTalk.AppImage"]
+        ".TuxTalk.AppImage.previous", ".tuxtalk_just_updated", "TuxTalk.AppImage"]
     assert not os.path.exists(downloaded.path), "the download was left behind"
     assert other.exists(), "a download going on in the same folder was deleted"
 
@@ -388,7 +391,6 @@ def test_the_new_copy_starts_only_once_the_old_tray_has_gone(tmp_path):
     lock, exited, and left nothing running. Run for real, against a stand-in
     old tray that stays until the test lets it go, with a sleep that only
     counts: 25 half-second waits are 12.5 s of the script's own time."""
-    import subprocess
     stubs = tmp_path / "bin"
     stubs.mkdir()
     waits = tmp_path / "waits"
@@ -416,7 +418,6 @@ def test_the_new_copy_starts_only_once_the_old_tray_has_gone(tmp_path):
 
 
 def test_restart_starts_the_appimage_after_this_process_exits(tmp_path, monkeypatch):
-    import subprocess
     appimage = tmp_path / "TuxTalk.AppImage"
     appimage.write_bytes(b"")
     appimage.chmod(0o755)
@@ -431,6 +432,99 @@ def test_restart_starts_the_appimage_after_this_process_exits(tmp_path, monkeypa
     assert f"kill -0 {os.getpid()}" in script
     assert script.endswith(f"exec {appimage}")
     assert kwargs["start_new_session"] is True
+
+
+def _updated(tmp_path, appimages, new):
+    """~/AppImages after an update from a version that says "old started" to
+    the shell script *new*, with the real restart run: what each said. *new*
+    gets {said} to say it in and {kept}, the version before it."""
+    said = tmp_path / "said"
+    kept = f'"{appimages}/.TuxTalk.AppImage.previous"'
+    appimages.mkdir()
+    dest = appimages / "TuxTalk.AppImage"
+    dest.write_text(f"#!/bin/sh\necho old started >> {said}\n")
+    dest.chmod(0o755)
+    download = _download(tmp_path, f"#!/bin/sh\n{new.format(said=said, kept=kept)}\n".encode())
+    assert update_install.install_appimage_update(download)[0]
+    gone = subprocess.Popen(["/bin/true"])
+    gone.wait()                             # the old tray has quit
+    subprocess.run(["/bin/sh", "-c", update_install.handover_script(
+        gone.pid, str(dest), update_install.previous_appimage())], timeout=20)
+    return said.read_text().splitlines()
+
+
+def test_an_update_that_doesnt_start_goes_back_to_the_version_before(tmp_path, appimages):
+    """An AppImage built against a newer system ended before its tray came
+    up, and with the old file replaced no TuxTalk was left to start."""
+    assert _updated(tmp_path, appimages, "echo new failed >> {said}; exit 127") == [
+        "new failed", "old started"]
+    assert "old started" in (appimages / "TuxTalk.AppImage").read_text()
+    assert not os.path.exists(update_install.previous_appimage())
+    assert update_install.check_just_updated() == __version__       # what the notice goes by
+
+
+def test_an_update_that_came_up_stays_when_it_quits(tmp_path, appimages):
+    """Quit a day later, or crashed: the version before was let go once the
+    new tray was up, and nothing starts by itself."""
+    assert _updated(tmp_path, appimages, "echo new started >> {said}; rm {kept}; exit 1") == [
+        "new started"]
+    assert "new started" in (appimages / "TuxTalk.AppImage").read_text()
+
+
+def test_a_later_update_isnt_undone_when_the_version_running_crashes(tmp_path, appimages):
+    """The shell waits as long as TuxTalk runs. The next update had gone in
+    under it, keeping the version that ran, which then ended with an error:
+    that one was put back over the newer."""
+    newest = "echo '#!/bin/sh' > newest; mv newest"
+    assert _updated(tmp_path, appimages, "echo ran >> {said}; rm {kept}; ln \"$0\" {kept}; "
+                    + newest + " \"$0\"; exit 1") == ["ran"]
+    assert (appimages / "TuxTalk.AppImage").read_text() == "#!/bin/sh\n"
+
+
+def test_opened_by_hand_during_the_restart_the_update_stays(tmp_path, appimages):
+    """The new version opened from the menu while the old one still quit was
+    first. The restart's own start found it running and ended, before the
+    other had let the version before it go."""
+    assert _updated(tmp_path, appimages, "echo already running >> {said}; exit 0") == [
+        "already running"]
+    assert "already running" in (appimages / "TuxTalk.AppImage").read_text()
+
+
+def test_the_version_that_last_came_up_is_the_one_kept(tmp_path, appimages):
+    """Two updates with no start between them: the first was never seen to
+    work, so it mustn't be what TuxTalk goes back to."""
+    appimages.mkdir()
+    (appimages / "TuxTalk.AppImage").write_bytes(b"worked")
+    kept = pathlib.Path(update_install.previous_appimage())
+    for data in (b"never started", b"the newest"):
+        assert update_install.install_appimage_update(_download(tmp_path, data))[0]
+        shutil.rmtree(tmp_path / "updates")
+        assert kept.read_bytes() == b"worked"
+    update_install.drop_previous_appimage()
+    assert not kept.exists()
+    update_install.drop_previous_appimage()     # most starts have none
+
+
+def test_a_disk_without_second_names_still_takes_the_update(tmp_path, appimages, monkeypatch):
+    def refused(src, dst):
+        raise PermissionError(1, "Operation not permitted")
+    monkeypatch.setattr(os, "link", refused)
+    appimages.mkdir()
+    (appimages / "TuxTalk.AppImage").write_bytes(b"old version")
+    assert update_install.install_appimage_update(_download(tmp_path))[0]
+    assert (appimages / "TuxTalk.AppImage").read_bytes() == b"new version"
+
+
+def test_going_back_is_said_and_leaves_the_keyboard_alone(monkeypatch, message_boxes, appimages):
+    """It comes up right after a restart, maybe one nobody was waiting for."""
+    monkeypatch.setattr(startup_notices.whats_new, "show_once",
+                        lambda: pytest.fail("there's nothing new"))
+    appimages.mkdir()
+    (appimages / ".tuxtalk_just_updated").write_text(__version__)
+    startup_notices._show_update_complete_once()
+    (box,) = message_boxes.shown
+    assert box.title == "The update didn't start" and __version__ in box.text
+    assert not box.takes_focus
 
 
 def test_restart_refuses_a_missing_appimage(tmp_path):

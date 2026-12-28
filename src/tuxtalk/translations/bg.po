@@ -3076,6 +3076,14 @@ msgstr ""
 "     версия."
 
 #: help/text.py
+msgid ""
+"   – <b>AppImage, an update that fails to start:</b> when TuxTalk can't come up in the\n"
+"     version it just restarted into, the one before it comes back and says so."
+msgstr ""
+"   – <b>AppImage, обновление, което не тръгва:</b> ако TuxTalk не може да се стартира\n"
+"     във версията, с която току-що се е рестартирал, предишната се връща и го казва."
+
+#: help/text.py
 #, python-brace-format
 msgid ""
 "### Changed your mind as you let go\n"
@@ -8920,6 +8928,15 @@ msgstr "Включване"
 #: tray/startup_notices.py
 msgid "Update Complete!"
 msgstr "Обновяването е завършено!"
+
+#: tray/startup_notices.py
+msgid "The update didn't start"
+msgstr "Обновлението не тръгна"
+
+#: tray/startup_notices.py
+#, python-brace-format
+msgid "TuxTalk's new version didn't start on this computer, so TuxTalk went back to {version}. Check for Updates still offers the new one."
+msgstr "Новата версия на TuxTalk не тръгна на този компютър, затова TuxTalk се върна към {version}. Проверка за обновления още предлага новата."
 
 #: tray/startup_notices.py
 #, python-brace-format

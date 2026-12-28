@@ -224,6 +224,10 @@ before 0.15.0, so older entries use that name.
   version, so it never runs half old and half new. This starts with 0.30,
   so the update to 0.30 itself still needs the restart above.
 
+- When an AppImage restarts into an update that fails before TuxTalk is up,
+  the version before it comes back and says so, instead of no TuxTalk at all.
+  This starts with 0.30, so it covers the updates after it.
+
 ## [0.29.0] - 2026-12-21
 
 - TuxTalk's windows come in French, German and Spanish, following the

@@ -308,7 +308,8 @@ def _program_files(home, install_type, appimage, environ):
                   *sorted(apps.glob("TuxTalk-*.AppImage")),
                   *sorted(apps.glob("TalkType-*.AppImage")),
                   apps / ".tuxtalk_just_updated", apps / ".talktype_just_updated",
-                  *sorted(apps.glob(".TuxTalk.AppImage.*.part"))]
+                  *sorted(apps.glob(".TuxTalk.AppImage.*.part")),
+                  apps / ".TuxTalk.AppImage.previous"]
     if appimage and install_type == "appimage":
         candidates.insert(0, Path(appimage))
     # The README's link to a source install's command. A tuxtalk of the
