@@ -157,36 +157,20 @@ def _shown_on(widget):
     raise AssertionError("nothing under it has a background")
 
 
-def _accent_texts(window):
-    """(what, its colour, the background it's on) for text drawn in the
-    accent: a section title, a subheading, a frame's label."""
-    from gi.repository import Gtk
-    widgets = list(_all_widgets(window))
-    for what in ("section-title", "subheading"):
-        label = next(w for w in widgets if isinstance(w, Gtk.Label)
-                     and w.get_style_context().has_class(what))
-        yield what, label.get_style_context().get_color(Gtk.StateFlags.NORMAL), _shown_on(label)
-    frame = next(w for w in widgets if isinstance(w, Gtk.Frame) and w.get_label_widget())
-    label = frame.get_label_widget()
-    yield "frame label", label.get_style_context().get_color(Gtk.StateFlags.NORMAL), \
-        _shown_on(label)
-
-
 # Desktop accents from black through dark ones to the light yellow.
 ACCENTS = ["#000000", "#000080", "#1c2b5a", "#613583", "#a51d2d", "#3daee9", "#f6d32d"]
 
 
 @pytest.mark.parametrize("accent", ACCENTS)
-def test_text_in_the_accent_colour_is_readable_wherever_it_sits(prefs_window, accent):
-    """A navy or dark purple desktop accent, darkened as the headings had
-    it, was 1.2:1 to 2.3:1 on Preferences' background: hard to read. WCAG
-    asks 4.5:1 for text."""
+def test_links_are_readable_whatever_the_accent(prefs_window, accent):
+    """A navy or dark purple desktop accent was 1.2:1 to 2.3:1 on
+    Preferences' background: hard to read. WCAG asks 4.5:1 for text."""
+    from gi.repository import Gtk
     window = prefs_window().window
+    link = next(w for w in _all_widgets(window) if isinstance(w, Gtk.LinkButton)).get_child()
     with _theme(window, f"@define-color theme_selected_bg_color {accent};"):
-        for what, color, background in _accent_texts(window):
-            ratio = _contrast((color.red, color.green, color.blue),
-                              (background.red, background.green, background.blue))
-            assert ratio >= 4.5, f"{accent}, {what}: {ratio:.1f}:1"
+        text = link.get_style_context().get_color(Gtk.StateFlags.NORMAL)
+        assert _contrast(_rgb(text), _rgb(_shown_on(link))) >= 4.5
 
 
 @pytest.mark.parametrize("accent", ACCENTS)
@@ -198,6 +182,18 @@ def test_the_line_under_the_open_tab_shows_whatever_the_accent(prefs_window, acc
     with _theme(prefs.window, f"@define-color theme_selected_bg_color {accent};"):
         line = _tab(prefs.notebook, opened).get_property("border-bottom-color", opened)
         assert _contrast(_rgb(line), _rgb(_shown_on(prefs.notebook))) >= 3
+
+
+@pytest.mark.parametrize("state", ["NORMAL", "PRELIGHT"])
+def test_the_scrollbars_slider_shows_on_the_dark_page_and_on_a_white_list(prefs_window, state):
+    """A light theme draws the lists of Words white."""
+    from gi.repository import Gtk
+    window = prefs_window().window
+    state = getattr(Gtk.StateFlags, state)
+    slider = _node(window, ("scrollbar", "trough", "slider"), state).get_property(
+        "background-color", state)
+    for page in (_rgb(_shown_on(window)), (1, 1, 1)):
+        assert slider.alpha == 1 and _contrast(_rgb(slider), page) >= 3
 
 
 def test_a_light_themes_shadows_leave_no_white_edges(prefs_window):

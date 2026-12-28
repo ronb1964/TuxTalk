@@ -2,11 +2,12 @@
  *
  * Accent colours come from the desktop theme via @theme_selected_bg_color,
  * so TuxTalk follows the user's system accent instead of imposing its own.
- * Text in the accent is mixed 60 % with white: shade(…, 1.4) of a dark
- * accent (navy, dark purple) stayed too dark to read on this background, as
- * low as 1.2:1. The mix keeps even a black accent above 4.5:1 (WCAG AA) on
- * every background here, #1e1e1e to #303030. The line under the open tab
- * needs 3:1, which 45 % white gives.
+ * The accent marks what is chosen, focused or clickable, never a title.
+ * Text in it is mixed 60 % with white: shade(…, 1.4) of a dark accent (navy,
+ * dark purple) stayed too dark to read on this background, as low as 1.2:1.
+ * The mix keeps even a black accent above 4.5:1 (WCAG AA) on every
+ * background here, #1e1e1e to #303030. The line under the open tab needs
+ * 3:1, which 45 % white gives.
  *
  * Every selector below is scoped to .talktype-prefs. That is required, not
  * cosmetic: this sheet must be installed screen-wide to reach child widgets
@@ -88,9 +89,9 @@ window.talktype-prefs, dialog.talktype-prefs {
 
 /* Section frames */
 .talktype-prefs frame {
-    border: 1px solid #3a3a3a;
+    border: none;
     border-radius: 8px;
-    background: #252525;
+    background: #303030;
     padding: 16px;
     margin: 8px 0;
 }
@@ -101,7 +102,7 @@ window.talktype-prefs, dialog.talktype-prefs {
 
 /* Frame labels (section headers) */
 .talktype-prefs frame > label {
-    color: mix(@theme_selected_bg_color, #ffffff, 0.6);
+    color: #f0f0f0;
     font-weight: 600;
     font-size: 110%;
     padding: 0 8px;
@@ -113,31 +114,30 @@ window.talktype-prefs, dialog.talktype-prefs {
 }
 
 /* A section's title (prefs.tab.section_title), over its card: the largest
-   words on the page, in the accent colour, with room above it, so the eye
-   finds the sections before reading any setting. */
+   words on the page, bold, with room above it, so the eye finds the sections
+   before reading any setting. */
 .talktype-prefs label.section-title {
-    color: mix(@theme_selected_bg_color, #ffffff, 0.6);
+    color: #f0f0f0;
     font-weight: 700;
-    font-size: 130%;
-    margin: 16px 0 6px 2px;
+    font-size: 110%;
+    margin: 18px 0 6px 2px;
 }
 
 /* A card (prefs.tab.Page.card): the settings of one section in a panel of
-   their own, a shade lighter than the page. */
+   their own, a shade lighter than the page, which is all its edge. */
 .talktype-prefs frame.prefs-card {
-    background: #262626;
-    border: 1px solid #3d3d3d;
+    background: #282828;
     border-radius: 10px;
     padding: 12px 16px;
     margin: 0 0 4px 0;
 }
 
 /* A setting's name, brighter and bolder than the line under it that says
-   what it does (prefs.tab.described). */
+   what it does (prefs.tab.described), lighter than a title. */
 .talktype-prefs .setting-name,
 .talktype-prefs checkbutton.setting-name > label {
     color: #f0f0f0;
-    font-weight: 600;
+    font-weight: 500;
 }
 
 .talktype-prefs label.setting-description {
@@ -145,12 +145,11 @@ window.talktype-prefs, dialog.talktype-prefs {
     font-size: 92%;
 }
 
-/* A heading inside a section or fold (prefs.tab.subheading): the frame
-   titles' accent colour and a line under it, so groups stand apart. */
+/* A heading inside a section or fold (prefs.tab.subheading): bold as a
+   title, with a line under it, so groups stand apart. */
 .talktype-prefs label.subheading {
-    color: mix(@theme_selected_bg_color, #ffffff, 0.6);
+    color: #f0f0f0;
     font-weight: 700;
-    font-size: 105%;
     border-bottom: 1px solid #3a3a3a;
     padding-bottom: 4px;
 }
@@ -221,11 +220,10 @@ window.talktype-prefs, dialog.talktype-prefs {
 .talktype-prefs button.flat {
     background: transparent;
     border: 1px solid #505050;
-    color: mix(@theme_selected_bg_color, #ffffff, 0.6);
 }
 
 .talktype-prefs button.flat:hover {
-    background: rgba(90, 143, 184, 0.15);
+    background: rgba(255, 255, 255, 0.06);
     border-color: @theme_selected_bg_color;
 }
 
@@ -375,11 +373,10 @@ window.talktype-prefs, dialog.talktype-prefs {
     border: none;
     min-height: 0;
     padding: 0 8px;
-    color: mix(@theme_selected_bg_color, #ffffff, 0.6);
 }
 
 .talktype-prefs spinbutton button:hover {
-    background: rgba(90, 143, 184, 0.2);
+    background: rgba(255, 255, 255, 0.06);
 }
 
 /* Progress bar */
@@ -395,21 +392,36 @@ window.talktype-prefs, dialog.talktype-prefs {
     border-radius: 4px;
 }
 
-/* Scrollbars */
-.talktype-prefs scrollbar {
+/* Scrollbars: thin, and a grey that shows on this window and on a list a
+   light theme draws white. The clear border is part of the slider to the
+   mouse, so it's no harder to catch than a wide one. */
+.talktype-prefs scrollbar,
+.talktype-prefs scrollbar trough {
     background: transparent;
     border: none;
+    margin: 0;
 }
 
 .talktype-prefs scrollbar slider {
-    background: rgba(90, 143, 184, 0.3);
-    border-radius: 8px;
-    min-width: 12px;
+    background: #808080;
+    background-clip: padding-box;
+    border: 3px solid transparent;
+    border-radius: 6px;
+    margin: 0;
+    min-width: 6px;
+    min-height: 6px;
+}
+
+.talktype-prefs scrollbar.vertical slider {
     min-height: 40px;
 }
 
+.talktype-prefs scrollbar.horizontal slider {
+    min-width: 40px;
+}
+
 .talktype-prefs scrollbar slider:hover {
-    background: rgba(90, 143, 184, 0.5);
+    background-color: #949494;
 }
 
 /* Separator */
@@ -464,8 +476,10 @@ window.talktype-prefs, dialog.talktype-prefs {
    colour per group of commands, which each Help tab borrows (help.help_pages.TAB_LOOK:
    some tabs share one), so each heading stands out from what's under it. */
 .talktype-prefs .tt-card {
-    background: #252525;
-    border: 1px solid #3a3a3a;
+    background: #282828;
+    background-clip: padding-box;
+    /* Clear, and coloured below for a card with the focus or just found. */
+    border: 1px solid transparent;
     border-radius: 10px;
     margin-bottom: 12px;
 }
@@ -496,11 +510,16 @@ window.talktype-prefs .prefs-found {
     box-shadow: 0 0 0 2px #8ab4f8;
 }
 
-/* Preferences' search results (prefs.search_box): the one the arrows are
-   on, which Enter opens, lit clearly; the one under the pointer only
+/* Preferences' search results (prefs.search_box), each a card: the one the
+   arrows are on, which Enter opens, lit clearly; the one under the pointer only
    faintly, so a pointer resting on the list never looks like the choice. */
+.talktype-prefs button.prefs-result {
+    background: #282828;
+    border-color: transparent;
+}
+
 .talktype-prefs button.prefs-result:hover {
-    background-color: alpha(#8ab4f8, 0.07);
+    background-color: mix(#282828, #8ab4f8, 0.07);
     border-radius: 6px;
 }
 

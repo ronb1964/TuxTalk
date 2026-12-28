@@ -8,9 +8,7 @@ prefs_style.css colours and sizes.
 """
 
 from gi.repository import Gtk
-from places import SRC
-
-CSS = (SRC / "prefs_style.css").read_text()
+from gtk_text import widgets
 
 SECTION_TITLES = ("Dictation keys", "Language", "Speech model", "Start-up and power",
                   "Microphone", "While you dictate", "Typing your words", "Fine-tuning",
@@ -45,30 +43,52 @@ def test_every_section_title_and_small_heading_has_its_style(prefs_window, monke
     assert [h for h in SUBHEADINGS if h not in subheadings] == []
 
 
-def _rule(style):
-    return CSS.split(f".talktype-prefs label.{style} {{")[1].split("}")[0]
+def _first(window, style):
+    return next(w for w in widgets(window) if w.get_style_context().has_class(style))
 
 
-def test_both_heading_styles_are_coloured_and_set_apart():
-    for style in ("section-title", "subheading"):
-        rule = _rule(style)
-        assert "@theme_selected_bg_color" in rule and "font-weight: 700" in rule
-    assert "font-size: 130%" in _rule("section-title")
-    assert "border-bottom: 1px solid" in _rule("subheading")
+def _font(widget):
+    """The size and weight *widget*'s words are drawn in."""
+    font = widget.get_style_context().get_property("font", Gtk.StateFlags.NORMAL)
+    return font.get_size(), font.get_weight()
 
 
-def test_each_card_is_a_framed_box_and_each_description_dimmer_than_its_name():
-    card = CSS.split("frame.prefs-card {")[1].split("}")[0]
-    assert "border-radius" in card and "background:" in card
-    assert "font-weight: 600" in CSS.split("checkbutton.setting-name > label {")[1].split("}")[0]
-    assert "#a0a0a0" in _rule("setting-description")
+def _color(widget, name="color"):
+    return widget.get_style_context().get_property(name, Gtk.StateFlags.NORMAL)
+
+
+def test_a_title_is_larger_and_bolder_than_the_settings_under_it(prefs_window):
+    window = prefs_window().window
+    title, name, line = (_first(window, style) for style in (
+        "section-title", "setting-name", "setting-description"))
+    size, weight = _font(title)
+    assert size > _font(name)[0] and weight > _font(name)[1]
+    assert _font(name)[0] > _font(line)[0] and _font(name)[1] > _font(line)[1]
+    assert _color(name).red > _color(line).red
+
+
+def test_a_small_heading_is_bolder_than_the_settings_and_has_a_line_under_it(prefs_window):
+    """Bold alone ran together with the settings around it."""
+    heading = _first(prefs_window().window, "subheading")
+    beside = Gtk.Label(label="Period at the end")
+    heading.get_parent().add(beside)
+    assert _font(heading)[1] > _font(beside)[1]
+    assert _color(heading).red > _color(beside).red
+    assert heading.get_style_context().get_border(Gtk.StateFlags.NORMAL).bottom >= 1
+
+
+def test_a_card_is_set_apart_by_its_background_alone(prefs_window):
+    window = prefs_window().window
+    card = _first(window, "prefs-card")
+    assert _color(card, "background-color").red > _color(window, "background-color").red
+    edge = card.get_style_context().get_border(Gtk.StateFlags.NORMAL)
+    assert (edge.top, edge.right, edge.bottom, edge.left) == (0, 0, 0, 0)
 
 
 def test_every_setting_in_a_card_says_what_it_does(prefs_window, monkeypatch):
     """The line under each setting is what makes a tab readable at a glance."""
     from tuxtalk.desktop import a11y_switch
     monkeypatch.setattr(a11y_switch, "is_on", lambda: False)
-    from gtk_text import widgets
     window = prefs_window().window
     names = [w for w in widgets(window) if w.get_style_context().has_class("setting-name")]
     lines = _labels_with(window, "setting-description")

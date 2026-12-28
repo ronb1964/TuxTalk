@@ -49,7 +49,7 @@ class Page(Gtk.Box):
 
 
 def section_title(text, icon=""):
-    """A section's title, large and bright (prefs_style.css), with *icon*
+    """A section's title, bold and bright (prefs_style.css), with *icon*
     before it. A screen reader, and Preferences' search, get the title
     alone: an emoji is read out by its name."""
     label = Gtk.Label(label=f"{icon}  {text}" if icon else text, xalign=0)
@@ -201,9 +201,9 @@ def tip_label(name, tooltip):
 
 
 def subheading(text):
-    """A small heading inside a section or fold, in the accent colour with a
-    line under it (prefs_style.css), so the groups in a long fold such as
-    Fine-tuning stand apart instead of running together."""
+    """A small heading inside a section or fold, bold with a line under it
+    (prefs_style.css), so the groups in a long fold such as Fine-tuning
+    stand apart instead of running together."""
     label = Gtk.Label(label=text, xalign=0)
     label.get_style_context().add_class("subheading")
     label.set_margin_top(14)

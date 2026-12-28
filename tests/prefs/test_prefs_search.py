@@ -343,8 +343,11 @@ def test_a_result_under_the_pointer_is_faintly_tinted_and_the_rest_not_at_all(pr
     search_for(window.search.box, "hotkey")
     under_pointer = _drawn(window.search.buttons[0], Gtk.StateFlags.PRELIGHT)
     assert _OUTLINE not in under_pointer
-    assert _tinted(under_pointer[len(under_pointer) // 2], 0.07)
-    assert set(_drawn(window.search.buttons[1], Gtk.StateFlags.NORMAL)) == {(0, 0, 0, 0)}
+    card, = set(_drawn(window.search.buttons[1], Gtk.StateFlags.NORMAL))
+    red, green, blue, alpha = card
+    assert red == green == blue and alpha == 255
+    tinted = [part + 0.07 * (lit - part) for part, lit in zip(card, _OUTLINE, strict=True)]
+    assert under_pointer[len(under_pointer) // 2] == pytest.approx(tinted, abs=1)
 
 
 def test_ctrl_f_puts_the_keyboard_in_the_box(prefs_window):
