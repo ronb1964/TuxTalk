@@ -62,7 +62,7 @@ def test_the_engines_pause_mark_beside_a_said_bracket_goes(said, typed):
     ("Das ist ein Test. Gedankenstrich. Er läuft.", "Das ist ein Test – er läuft."),
     ("Das ist ein Test, Geviertstrich. Er läuft.", "Das ist ein Test — er läuft."),
     ("Max, Bindestrich, Moritz", "Max-Moritz."),
-    # German nouns and names keep their capital.
+    # A noun and a name ("Anna") keep their capital.
     ("Das war knapp, Gedankenstrich. Anna kommt.", "Das war knapp – Anna kommt."),
     ("Drei Dinge, eckige Klammer auf, Brot, eckige Klammer zu", "Drei Dinge [Brot]."),
     ("Warte, Punkt Punkt Punkt. Gut.", "Warte… Gut."),

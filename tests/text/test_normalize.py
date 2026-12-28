@@ -1158,6 +1158,9 @@ def test_the_engines_pause_marks_beside_a_said_dash_or_bracket(said, typed):
     ("Name colon press tab dash Smith", "Name:\t-Smith."),
     ("Name hyphen press tab colon Smith", "Name-\t: Smith."),
     ("Name em press tab dash Smith", "Name em\t-Smith."),
+    ("Name. Press tab question mark next", "Name.\t? Next."),
+    ("Name. Press tab press tab exclamation mark next", "Name.\t\t! Next."),
+    ("Press tab colon Smith", "\t: Smith."),
     # Nor does the word after it lose the capital the engine's period gave it.
     ("Name em dash. Press tab Bring snacks", "Name —\tBring snacks."),
     ("Name comma. Press tab Bring snacks", "Name,\tBring snacks."),
@@ -1168,6 +1171,10 @@ def test_the_engines_pause_marks_beside_a_said_dash_or_bracket(said, typed):
     ("Open bracket 1, open bracket 2, 3 close bracket close bracket", "[1, [2, 3]]."),
     ("1) Open bracket 1, open bracket 2, 3 close bracket close bracket", "1) [1, [2, 3]]."),
     ("Milk, open parenthesis ten close parenthesis eggs", "Milk, (ten) eggs."),
+    ("Milk, open parenthesis twenty-one close parenthesis eggs", "Milk, (twenty-one) eggs."),
+    ("Milk, open parenthesis twenty one close parenthesis eggs", "Milk, (twenty one) eggs."),
+    # Unsure, a number in another language ("due", Italian's two): it stays.
+    ("The payment, open parenthesis due close parenthesis arrives", "The payment, (due) arrives."),
     # A signature, the pause after the dash or not.
     ("See you soon. Em dash, Ann", "See you soon. — Ann."),
     ("Hello. Em dash... Ann", "Hello. — … Ann."),

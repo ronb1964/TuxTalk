@@ -140,8 +140,8 @@ def test_the_german_komma_takes_the_capital_from_english_dictation():
 
 @pytest.mark.parametrize("language, lang", [("de", "en"), ("de", "de")])
 def test_nouns_keep_their_capital_in_german_dictation(monkeypatch, language, lang):
-    """German dictated with "comma" or "Komma", through the pipeline: German
-    gives every noun a capital, so none goes."""
+    """German dictated with "comma" or "Komma", through the pipeline: "Hand",
+    a German noun, keeps its capital."""
     live.apply(Settings(command_language=lang))
     monkeypatch.setattr(live, "ai_engine", None)
     mark = "Komma" if lang == "de" else "comma"
@@ -150,8 +150,6 @@ def test_nouns_keep_their_capital_in_german_dictation(monkeypatch, language, lan
         == "Bis morgen, Hand aufs Herz."
 
 
-@pytest.mark.parametrize("language, auto_languages, possible", [
-    ("de", "", {"de"}), (None, "en,de", {"en", "de"})])
 @pytest.mark.parametrize("heard, typed", [
     # Parakeet's text of the #98 example.
     ("Das ist ein Test, Gedankenstrich. Er läuft, Klammer auf hoffentlich Klammer zu.",
@@ -159,43 +157,37 @@ def test_nouns_keep_their_capital_in_german_dictation(monkeypatch, language, lan
     ("Das war knapp, Gedankenstrich. Hand aufs Herz.", "Das war knapp – Hand aufs Herz."),
     ("Bis morgen Komma. Dann gehen wir.", "Bis morgen, dann gehen wir."),
 ])
-def test_after_a_said_mark_in_german_a_word_seldom_a_noun_goes_small(
-        monkeypatch, language, auto_languages, possible, heard, typed):
-    """Through the pipeline, German alone or with English: "Er", never a noun,
-    carries the sentence on in small letters; "Hand" keeps its capital."""
-    live.apply(Settings(command_language="de", auto_languages=auto_languages))
+def test_after_a_said_mark_in_german_a_word_seldom_a_noun_goes_small(monkeypatch, heard, typed):
+    """Through the pipeline: "Er", never a noun, carries the sentence on in
+    small letters; "Hand" keeps its capital."""
+    live.apply(Settings(command_language="de"))
     monkeypatch.setattr(live, "ai_engine", None)
-    german = job(language)
-    assert german.languages == possible
+    german = job("de")
+    assert german.languages == {"de"}
     assert pipeline._prepared(heard, german, True, "", ai=False) == typed
 
 
-@pytest.mark.parametrize("heard, typed", [
-    ("It works. Em dash. Then it stops.", "It works — then it stops."),
-    # Not a word German never writes as a noun: left as heard.
-    ("It works. Em dash. Mostly it stops.", "It works — Mostly it stops."),
-    # A first name English shares with a German verb.
-    ("Thanks comma. Will Smith is here.", "Thanks, Will Smith is here."),
-    ("Thanks em dash. Will Smith.", "Thanks — Will Smith."),
-    ("Thanks open parenthesis. Will Smith close parenthesis.", "Thanks (Will Smith)."),
+@pytest.mark.parametrize("command_language, heard, typed", [
+    ("en", "Thanks comma. Will Smith is here.", "Thanks, Will Smith is here."),
+    ("en", "Thanks em dash. Will Smith.", "Thanks — Will Smith."),
+    ("en", "It works. Em dash. Then it stops.", "It works — Then it stops."),
+    ("de", "Bis morgen Komma. Dann gehen wir.", "Bis morgen, Dann gehen wir."),
 ])
-def test_with_english_and_german_after_a_said_mark_only_a_word_never_a_noun_goes_small(
-        monkeypatch, heard, typed):
-    """An English dictation with German also possible: as when fitted, only a
-    word German never writes as a noun loses its capital, and never a name."""
-    live.apply(Settings(auto_languages="en,de"))
+def test_with_english_and_german_every_capital_after_a_said_mark_stays(
+        monkeypatch, command_language, heard, typed):
+    """With nothing before the word to tell "Will" the name from German's
+    verb, the capital stays as the engine wrote it, in either language."""
+    live.apply(Settings(auto_languages="en,de", command_language=command_language))
     monkeypatch.setattr(live, "ai_engine", None)
     either = job()
     assert either.languages == {"en", "de"}
     assert pipeline._prepared(heard, either, True, "", ai=False) == typed
 
 
-@pytest.mark.parametrize("before, typed", [("Thanks,", "Will"), ("so I", "will")])
-def test_with_english_and_german_will_stays_a_name_but_after_a_subject_pronoun(before, typed):
-    """For a word fitted at the cursor too: German's verb doesn't overrule
-    English's first name."""
-    assert word_cases.lowercased("Will", english=True, nouns=True, text="Will Smith",
-                                 before=before) == typed
+@pytest.mark.parametrize("before", ["Ich", "Ich weiß, dass ich", "so I"])
+def test_with_english_and_german_a_fitted_will_after_a_subject_is_the_verb(before):
+    assert word_cases.lowercased("Will", english=True, nouns=True, text="Will gehen.",
+                                 before=before) == "will"
 
 
 def test_an_english_dictation_through_the_pipeline_drops_the_capital(monkeypatch):

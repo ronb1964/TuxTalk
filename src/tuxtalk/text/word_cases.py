@@ -172,12 +172,8 @@ def lowercased(word: str, your_words=(), english: bool = True, text: str = "",
     if key == "i" or key.startswith("i'") or starts_with_word(context, your_words):
         return word
     if nouns:
-        if english and key in _VERBS_ALSO_NAMES:
-            # English's first name before German's verb: "Will" is "will" only
-            # right after a subject pronoun.
-            small = _verb_after_subject(key, before)
-        else:
-            small = _small_in_german(key, before) or english and key in _ENGLISH_NEVER_NOUNS
+        small = _small_in_german(key, before) \
+            or english and (key in _ENGLISH_NEVER_NOUNS or _verb_after_subject(key, before))
         return word[0].lower() + word[1:] if small else word
     if english and not _small_in_english(key, before):
         return word

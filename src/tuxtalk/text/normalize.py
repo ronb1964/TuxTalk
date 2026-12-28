@@ -82,7 +82,7 @@ def _restore_quoted(text: str, sections) -> str:
 # Every way to say each, by what it makes: the rules below, "literal" and
 # "the word" before one, one talked about ("add a comma", "remove this colon
 # from it"), a greeting's name and the Voice Commands list all read these.
-# A name's spaces are any space. Quotes are spoken_quotes'.
+# A name's spaces are any space but a Tab (_pattern). Quotes are spoken_quotes'.
 SAID = {
     ",": ("comma",),
     ".": ("period", "full stop"),
@@ -276,7 +276,7 @@ _CONTEXT_PROTECT_PATTERNS = [
 # A period the engine put after a word, just before a spoken mark, and the
 # space after it (see "question mark" below). Not one in "U.S." or "3.5".
 _AFTER_A_WORD = r"(?<=[^\W\d_])(?<!\.[^\W\d_])"
-_ENGINE_PERIOD = rf"(?:{_AFTER_A_WORD}\.\s+)?"
+_ENGINE_PERIOD = rf"(?:{_AFTER_A_WORD}\.{_SPACE}+)?"
 # The engine's period after a said mark, before the word it gave a capital
 # for the sentence it began ("See you tomorrow comma. Bring snacks"): the
 # said mark is followed by _RESTORED to find that word again
@@ -317,10 +317,11 @@ _PAUSE_AFTER = rf"(?:{_STOP_BEFORE_WORD}|,|{_PAUSE_PERIOD})?"
 _PAUSE_BEFORE_CLOSE = rf"(?:,|{_SPACE})*"
 # After a said ellipsis, its own capital stays: only the mark goes.
 _PAUSE_AFTER_ELLIPSIS = r"(?:[.,](?![\w.]))?"
-# One word in brackets, the engine's pause mark after the opening one
+# A few words in brackets, the engine's pause mark after the opening one
 # allowed: a list's item when it's one letter or a number ("(b)", "(10)",
-# "(nine)"; _is_list_item).
-_ONE_WORD_IN_BRACKETS = rf"(?:{_SPACE}*[,.])?{_SPACE}+(?P<label>[^\W_]+)[)\]}}]"
+# "(twenty-one)"; _is_list_item).
+_FEW_WORDS_IN_BRACKETS = (rf"(?:{_SPACE}*[,.])?{_SPACE}+(?P<label>[^\W_]+(?:[ -][^\W_]+){{0,3}})"
+                          r"[)\]}]")
 _GERMAN_OPENINGS = {"{": r"geschweifte\s+klammer\s+auf", "[": r"eckige\s+klammer\s+auf",
                     "(": r"klammer\s+auf"}
 _GERMAN_CLOSINGS = {"}": r"geschweifte\s+klammer\s+zu", "]": r"eckige\s+klammer\s+zu",
@@ -339,7 +340,7 @@ def _opening(said: str, mark: str):
     after a closing bracket ("(a), (b)", the closing ones being marks by
     now), before a list's item ("milk, (b) eggs") or inside a bracket
     ("[1, [2, 3]]")."""
-    rule = re.compile(rf"(?P<comma>(?<=\w),{_SPACE}+)?\b{said}\b(?:(?={_ONE_WORD_IN_BRACKETS}))?"
+    rule = re.compile(rf"(?P<comma>(?<=\w),{_SPACE}+)?\b{said}\b(?:(?={_FEW_WORDS_IN_BRACKETS}))?"
                       + _PAUSE_AFTER, re.IGNORECASE)
     typed = _said_mark(mark)
 
@@ -352,10 +353,11 @@ def _opening(said: str, mark: str):
 
 
 def _is_list_item(label: str | None) -> bool:
-    """Whether *label*, the one word in brackets, is a list's: a letter or a
-    number, in digits or said (spoken_numbers makes it digits later)."""
-    return label is not None and (len(label) == 1 or label.isdigit()
-                                  or is_number_word(label.lower()))
+    """Whether *label*, the words in brackets, is a list's: a letter or a
+    number, in digits or said (spoken_numbers makes it digits later). Unsure
+    ("due", Italian's two), the comma stays."""
+    return label is not None and (len(label) == 1 or label.isdigit() or all(
+        is_number_word(word) for word in re.split("[ -]", label.lower())))
 
 
 def _inside_brackets(text: str, end: int) -> bool:
@@ -572,8 +574,8 @@ _PUNCTUATION_TIDY = [
     # No space before a mark, but before a word that starts with a dot
     # (".NET", ".env", ".5"). The em dash's spaces are _RE_EM_DASH_SPACE's.
     (re.compile(rf"{_SPACE}+([,;:?!…]|\.(?!\w))"), r"\1"),
-    # One mark where the engine and the speaker each wrote one, but either
-    # side of a said Tab.
+    # One mark where the engine and the speaker each wrote one; marks with a
+    # said Tab between them are in different fields, and both stay.
     (re.compile(rf"[,;:]{_SPACE}*([.?!…])"), r"\1"),
     (re.compile(rf"([!?]){_SPACE}*\."), r"\1"),
     (re.compile(rf"([!?]){_SPACE}*,"), r"\1"),
@@ -605,7 +607,7 @@ _RE_DASH_PAUSES = re.compile(r"(^|[\t\n\xa7])? *,? *([—–])(?: *, *| +)")
 _RE_SPACE_BEFORE_NEWLINE = re.compile(r"[ \t]+\n")
 _RE_SPACE_AFTER_NEWLINE = re.compile(r"\n[ ]+")
 # Not a dot that starts a word (".NET is great").
-_RE_LEADING_PUNCT = re.compile(r"^[\s]*(?:[,;:!?]|\.(?!\w))+(?!…)")
+_RE_LEADING_PUNCT = re.compile(rf"^{_SPACE}*(?:[,;:!?]|\.(?!\w))+(?!…)")
 _RE_MULTI_SPACE = re.compile(r"[ ]{2,}")
 
 # --- _capitalize_and_end_lines ---

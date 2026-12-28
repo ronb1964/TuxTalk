@@ -106,8 +106,8 @@ before 0.15.0, so older entries use that name.
   ist ein Test, –. Er läuft, (hoffentlich)." and now types "Das ist ein
   Test – er läuft (hoffentlich)." (#98, thanks to moklitz). With German
   ticked, a word German seldom writes as a noun goes small there and after
-  a said comma ("Komma. Dann" types ", dann"); other words keep their
-  capital.
+  a said comma ("Komma. Dann" types ", dann"), other words keep their
+  capital, and with English ticked too every capital stays.
 
 - "literal press return" types the words, as "literal press tab" does: it
   typed "Press" and started a new line.
