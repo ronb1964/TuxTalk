@@ -205,6 +205,13 @@ window.talktype-prefs, dialog.talktype-prefs {
     border-color: @theme_selected_bg_color;
 }
 
+/* The button Enter presses: GTK gives the default button this class. A light
+   edge just inside it, unlike the blue focus ring around a control. */
+.talktype-prefs button.default {
+    border-color: #d4d4d4;
+    box-shadow: inset 0 0 0 1px #d4d4d4;
+}
+
 /* Where the keyboard is, in the blue of a focused Help card: it stands out on
    every background here, whatever the desktop's accent. Breeze marks focus
    with a border, which the rules above paint over. An outline takes no room,

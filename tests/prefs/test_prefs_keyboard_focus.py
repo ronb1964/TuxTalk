@@ -1,7 +1,7 @@
 """Whoever moves through TuxTalk's windows with the keyboard sees where they
-are.
+are, and which button Enter presses.
 
-KDE's Breeze marks focus with a border colour, which
+KDE's Breeze marks focus and the default button with a border colour, which
 prefs_style.css's own borders painted over: a focused button looked like every
 other one. Each kind of control is drawn with and without the keyboard on it,
 and the pixels are compared, so a later rule can't paint over the ring.
@@ -13,6 +13,7 @@ import pytest
 from gtk_keys import settle
 
 RING = (0x8a, 0xb4, 0xf8)        # the focus ring, as on a focused Help card
+DEFAULT_EDGE = (0xd4, 0xd4, 0xd4)
 
 
 def _button(*classes, flat=False):
@@ -193,3 +194,18 @@ def test_a_link_in_a_text_is_ringed_when_tab_reaches_it(show):
     _next_frames()
     assert text.get_current_uri() == "https://tuxtalk.app"
     assert _pixels(text, RING) >= before + 50
+
+
+def test_the_default_button_is_marked_and_a_focused_one_looks_different(show):
+    ok, other = _button(), _button()
+    ok.set_can_default(True)
+    window = show(ok, other)
+    ok.grab_default()
+    _keyboard_on(window, None)
+    assert _pixels(ok, DEFAULT_EDGE) >= _pixels(other, DEFAULT_EDGE) + 50
+    assert _pixels(ok, RING) == 0
+    # With the keyboard on another button Enter presses that one: it has the
+    # ring, and OK gives up its mark.
+    _keyboard_on(window, other)
+    assert _pixels(other, RING) >= 50
+    assert _pixels(ok, DEFAULT_EDGE) < 50
