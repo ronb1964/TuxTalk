@@ -3172,6 +3172,14 @@ msgstr ""
 "Halten Sie während des Wartens <b>{key}</b>, um weiterzusprechen. Es wird\n"
 "    nach einem Leerzeichen angefügt und gesendet, wenn Sie fertig sind."
 
+#: help/text.py
+msgid ""
+"Use only one of the two keys? Switch the other off: pick <b>None</b> for it in\n"
+"<b>Preferences → Dictation</b>."
+msgstr ""
+"Nur eine der beiden Tasten? Schalten Sie die andere aus: wählen Sie dafür <b>Keins</b> unter\n"
+"<b>Einstellungen → Diktat</b>."
+
 #: service/history.py
 msgid "Recent Dictations not cleared"
 msgstr "Letzte Diktate nicht gelöscht"

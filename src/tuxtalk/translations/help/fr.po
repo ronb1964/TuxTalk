@@ -1282,6 +1282,10 @@ msgstr ""
 "  Entrée, et les Préférences ouvrent son onglet et sa section et l'éclairent. Échap vide\n"
 "  la zone, et Chercher … dans l'aide emporte les mêmes mots dans l'aide.{prefs_open}"
 
+#: help/pages/start_here.txt
+msgid "{one_key_tip}"
+msgstr "{one_key_tip}"
+
 #: help/pages/terminals.txt
 msgid "# Terminals and Code Editors"
 msgstr "# Terminaux et éditeurs de code"

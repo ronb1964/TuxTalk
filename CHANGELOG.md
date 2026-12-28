@@ -7,7 +7,7 @@ before 0.15.0, so older entries use that name.
 
 - Either dictation key can be switched off, if you only use one: pick None
   for it in Preferences → Dictation. Help, the hotkey test and hands-free
-  follow, and one of the two stays on.
+  follow, one of the two stays on, and Help's Start Here says how.
 
 - In Dolphin on Plasma 5, as on Kubuntu 24.04, "click" and a folder's or
   file's name opens it: TuxTalk types the name, which selects it there,

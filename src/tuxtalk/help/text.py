@@ -135,6 +135,15 @@ def _keep_talking(key) -> str:
               "    and sent when you're done.").format(key=key)
 
 
+def _one_key_tip(is_flatpak) -> str:
+    """Start Here's line on switching a dictation key off; none on the
+    Flatpak, where Preferences has no dropdowns for the keys."""
+    if is_flatpak:
+        return ""
+    return tr("Use only one of the two keys? Switch the other off: pick <b>None</b> for it in\n"
+              "<b>Preferences → Dictation</b>.")
+
+
 def _no_hotkey_tips(is_flatpak, keys_where):
     """What to try when no dictation key works, as Problems lists it. It
     differs completely by format: on the Flatpak the desktop assigns the keys.
@@ -337,6 +346,7 @@ def _values():
 
     return {"hold": hold, "toggle": toggle, **_key_lines(hold, paste_key, prefs_key, is_flatpak),
             "ctrl_space_line": _ctrl_space_line(keys), "keep_talking": _keep_talking(hold),
+            "one_key_tip": _one_key_tip(is_flatpak),
             "key_choice_tip": _key_choice_tip(is_flatpak, keys_where),
             "mouse_tip": _mouse_tip(hold, is_flatpak),
             "shortcut_line": shortcut_line, "typing_para": _typing_para(is_flatpak),

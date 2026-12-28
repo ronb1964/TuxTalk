@@ -1281,6 +1281,10 @@ msgstr ""
 "  e la sua sezione e la evidenziano. Esc svuota la casella, e Cerca … nell'aiuto porta\n"
 "  le stesse parole nell'aiuto.{prefs_open}"
 
+#: help/pages/start_here.txt
+msgid "{one_key_tip}"
+msgstr "{one_key_tip}"
+
 #: help/pages/terminals.txt
 msgid "# Terminals and Code Editors"
 msgstr "# Terminali ed editor di codice"

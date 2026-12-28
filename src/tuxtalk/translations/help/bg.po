@@ -1263,6 +1263,10 @@ msgstr ""
 "  или със стрелките и Enter, и Настройки отварят раздела и секцията ѝ и я осветяват. Esc\n"
 "  изпразва полето, а Търсене на … в Помощ отнася същите думи в Помощ.{prefs_open}"
 
+#: help/pages/start_here.txt
+msgid "{one_key_tip}"
+msgstr "{one_key_tip}"
+
 #: help/pages/terminals.txt
 msgid "# Terminals and Code Editors"
 msgstr "# Терминали и редактори на код"

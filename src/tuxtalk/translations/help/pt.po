@@ -1269,6 +1269,10 @@ msgstr ""
 "  dela e a destacam. Esc esvazia a caixa, e Pesquisar … na Ajuda leva as mesmas palavras\n"
 "  para a Ajuda.{prefs_open}"
 
+#: help/pages/start_here.txt
+msgid "{one_key_tip}"
+msgstr "{one_key_tip}"
+
 #: help/pages/terminals.txt
 msgid "# Terminals and Code Editors"
 msgstr "# Terminais e editores de código"

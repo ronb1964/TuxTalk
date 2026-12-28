@@ -240,3 +240,14 @@ def test_commands_say_how_to_dictate_them_with_holding_off(monkeypatch):
         assert note in " ".join(tree_text(window))
     finally:
         window.destroy()
+
+
+def test_on_the_flatpak_help_sends_nobody_to_dropdowns_that_are_hidden(monkeypatch):
+    """The desktop holds the keys there, and calls the tap one Toggle."""
+    said = "Switch the other off"
+    assert said in dict(help_text.tabs())["Start Here"]
+    monkeypatch.setenv("FLATPAK_ID", "io.github.ronb1964.TuxTalk")
+    pages = dict(help_text.tabs())
+    assert said not in pages["Start Here"] and "{one_key_tip}" not in pages["Start Here"]
+    assert "your Toggle key" in pages["Start Here"]
+    assert "your Tap-to-start key" not in str(pages)

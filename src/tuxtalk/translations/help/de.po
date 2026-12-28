@@ -1284,6 +1284,10 @@ msgstr ""
 "  leert das Feld, und In der Hilfe nach … suchen nimmt dieselben Wörter mit in die\n"
 "  Hilfe.{prefs_open}"
 
+#: help/pages/start_here.txt
+msgid "{one_key_tip}"
+msgstr "{one_key_tip}"
+
 #: help/pages/terminals.txt
 msgid "# Terminals and Code Editors"
 msgstr "# Terminals und Code-Editoren"

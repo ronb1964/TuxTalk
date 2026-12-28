@@ -1271,6 +1271,10 @@ msgstr ""
 "  стрелками и Enter, и «Параметры» откроют её вкладку и раздел и подсветят её. Esc\n"
 "  очищает поле, а «Искать … в справке» переносит те же слова в справку.{prefs_open}"
 
+#: help/pages/start_here.txt
+msgid "{one_key_tip}"
+msgstr "{one_key_tip}"
+
 #: help/pages/terminals.txt
 msgid "# Terminals and Code Editors"
 msgstr "# Терминалы и редакторы кода"

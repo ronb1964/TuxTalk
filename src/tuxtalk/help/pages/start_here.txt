@@ -16,6 +16,8 @@ for your words.
 Tap <b>{toggle}</b> to start, talk as long as you like, and tap it again to stop.
 The Hands-free section has a way to make it stop by itself when you stop talking.
 
+{one_key_tip}
+
 ### How you know it's listening
 • A beep when it starts and when it stops.
 • The recording indicator, an orb on the screen while it records. Change its

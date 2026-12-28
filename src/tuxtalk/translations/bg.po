@@ -3167,6 +3167,14 @@ msgstr ""
 "Задръжте <b>{key}</b> по време на изчакването, за да продължите да говорите.\n"
 "    Казаното се добавя след интервал и се изпраща, когато приключите."
 
+#: help/text.py
+msgid ""
+"Use only one of the two keys? Switch the other off: pick <b>None</b> for it in\n"
+"<b>Preferences → Dictation</b>."
+msgstr ""
+"Ползвате само един от двата клавиша? Изключете другия: изберете <b>Няма</b> за него в\n"
+"<b>Настройки → Диктовка</b>."
+
 #: service/history.py
 msgid "Recent Dictations not cleared"
 msgstr "Скорошните диктовки не са изчистени"
