@@ -260,7 +260,7 @@ def test_the_move_is_told_once_after_the_dictations_text_is_in_hand(fake):
     lock, it held up the dictation that found the fallback, and the next."""
     told = []
     model = parakeet_gpu.ParakeetGpuModel(
-        0, command=fake("die"), on_fallback=lambda: told.append(model._lock.locked()))
+        0, command=fake("die"), on_move=lambda _: told.append(model._lock.locked()))
     try:
         model.recognize(_audio())
         model.recognize(_audio())
@@ -286,7 +286,7 @@ def test_the_card_is_used_again_once_it_is_free(card, monkeypatch):
     monkeypatch.setattr(parakeet_gpu, "CARD_RETRY_MAX_S", 0.2)
     back = threading.Event()
     card.taken.touch()
-    model = parakeet_gpu.ParakeetGpuModel(0, command=card.command, on_return=back.set)
+    model = parakeet_gpu.ParakeetGpuModel(0, command=card.command, on_move=lambda _: back.set())
     try:
         assert not back.wait(0.5)
         assert model._retry_wait == 0.2
@@ -306,7 +306,7 @@ def test_a_closed_model_stops_trying_the_card(card, monkeypatch):
     monkeypatch.setattr(parakeet_gpu, "CARD_RETRY_S", 0.2)
     card.taken.touch()
     back = threading.Event()
-    model = parakeet_gpu.ParakeetGpuModel(0, command=card.command, on_return=back.set)
+    model = parakeet_gpu.ParakeetGpuModel(0, command=card.command, on_move=lambda _: back.set())
     model.close()
     card.taken.unlink()
     assert not back.wait(1)
@@ -331,7 +331,7 @@ def test_a_dictation_does_not_wait_for_a_try_of_the_card(card, monkeypatch):
     monkeypatch.setattr(parakeet_gpu, "CARD_RETRY_S", 0.2)
     card.taken.touch()
     back = threading.Event()
-    model = parakeet_gpu.ParakeetGpuModel(0, command=card.command, on_return=back.set)
+    model = parakeet_gpu.ParakeetGpuModel(0, command=card.command, on_move=lambda _: back.set())
     try:
         _wait_for_a_try(model, card, monkeypatch, "slow")
         assert model.recognize(_audio()) == "processor: 16000 samples"
@@ -353,7 +353,7 @@ def test_closing_during_a_try_of_the_card_leaves_no_helper(card, monkeypatch):
     monkeypatch.setattr(parakeet_gpu.subprocess, "Popen", popen)
     card.taken.touch()
     back = threading.Event()
-    model = parakeet_gpu.ParakeetGpuModel(0, command=card.command, on_return=back.set)
+    model = parakeet_gpu.ParakeetGpuModel(0, command=card.command, on_move=lambda _: back.set())
     _wait_for_a_try(model, card, monkeypatch, "slow")
     model.close()
     assert not back.wait(3)
@@ -368,8 +368,7 @@ def test_with_both_helpers_failing_the_next_dictation_tries_the_card_first(card)
     taken over, as it never did."""
     told = []
     model = parakeet_gpu.ParakeetGpuModel(0, command=card.without_processor,
-                                          on_fallback=lambda: told.append("processor"),
-                                          on_return=lambda: told.append("card"))
+                                          on_move=told.append)
     try:
         card.taken.touch()
         with pytest.raises(RuntimeError, match="graphics card.*Restart Service") as raised:
@@ -387,7 +386,7 @@ def test_a_processor_helper_that_dies_is_not_said_to_have_taken_over(fake):
     """It starts, then fails on the recording, as the card's did."""
     told = []
     model = parakeet_gpu.ParakeetGpuModel(0, command=fake("broken"),
-                                          on_fallback=lambda: told.append(True))
+                                          on_move=told.append)
     try:
         with pytest.raises(RuntimeError, match="Restart Service"):
             model.recognize(_audio())
@@ -421,7 +420,7 @@ def test_a_card_that_works_after_the_processor_gave_up_is_told_to_the_menus(card
     told = []
     card.taken.touch()
     model = parakeet_gpu.ParakeetGpuModel(0, command=card.command,
-                                          on_return=lambda: told.append("card"))
+                                          on_move=lambda m: told.append(m.settled_on_processor))
     try:
         model._helper.stop()
         model._command = card.without_processor
@@ -429,7 +428,7 @@ def test_a_card_that_works_after_the_processor_gave_up_is_told_to_the_menus(card
             model.recognize(_audio())
         card.taken.unlink()
         assert model.recognize(_audio()) == "16000 samples"
-        assert told == ["card"]
+        assert told == [False]
     finally:
         model.close()
 
@@ -452,40 +451,82 @@ def test_a_try_with_the_model_file_gone_is_tried_again(card, monkeypatch):
         model.close()
 
 
-def test_the_menus_and_live_text_follow_parakeet_to_the_processor(monkeypatch):
-    """What runs changes at once; the tray is told without the dictation
-    waiting for it."""
+def _moved_to(on_processor):
+    return types.SimpleNamespace(settled_on_processor=on_processor)
+
+
+def _wait_for_the_tray():
+    for thread in threading.enumerate():
+        if thread.name == "tell-tray-parakeet":
+            thread.join(5)
+
+
+@pytest.fixture
+def service(monkeypatch):
+    """The service with Parakeet on the card; .told is what the tray heard."""
     from tuxtalk.service import engine
     from tuxtalk.engines.parakeet_name import PARAKEET_MODEL
     monkeypatch.setattr(engine, "_running_engine", (PARAKEET_MODEL, "vulkan"))
     monkeypatch.setattr(engine, "model", object())
-    tray_answers, told = threading.Event(), []
+    monkeypatch.setattr(engine.notify_module, "notify", lambda title, body: None)
+    engine.told = []
+    monkeypatch.setattr(engine, "notify_tray", lambda: engine.told.append(engine.running()[1]))
+    yield engine
+    _wait_for_the_tray()
+    del engine.told
+
+
+def test_the_menus_and_live_text_follow_parakeet_to_the_processor(service, monkeypatch):
+    """What runs changes at once; the tray is told without the dictation
+    waiting for it."""
+    tray_answers = threading.Event()
 
     def slow_tray():
         tray_answers.wait(5)
-        told.append(engine.running())
-    monkeypatch.setattr(engine, "notify_tray", slow_tray)
-    engine.processor_took_over()
-    assert not engine.on_graphics_card() and told == []      # returned before the tray answered
+        service.told.append(service.running()[1])
+    monkeypatch.setattr(service, "notify_tray", slow_tray)
+    service.parakeet_moved(_moved_to(True))
+    assert not service.on_graphics_card() and service.told == []
     tray_answers.set()
-    for thread in threading.enumerate():
-        if thread.name == "tell-tray-processor":
-            thread.join(5)
-    assert told == [(PARAKEET_MODEL, "cpu")]
+    _wait_for_the_tray()
+    assert service.told == ["cpu"]
 
 
-def test_a_card_that_takes_over_is_told_to_the_menus_and_live_text(monkeypatch):
-    from tuxtalk.service import engine
-    from tuxtalk.engines.parakeet_name import PARAKEET_MODEL
-    monkeypatch.setattr(engine, "_running_engine", (PARAKEET_MODEL, "cpu"))
-    monkeypatch.setattr(engine, "model", object())
-    told = []
-    monkeypatch.setattr(engine, "notify_tray", lambda: told.append(engine.running()))
-    engine.card_took_back()
-    for thread in threading.enumerate():
-        if thread.name == "tell-tray-card":
-            thread.join(5)
-    assert engine.on_graphics_card() and told == [(PARAKEET_MODEL, "vulkan")]
+def test_a_card_that_takes_over_is_told_to_the_menus_and_live_text(service, monkeypatch):
+    monkeypatch.setattr(service, "_running_engine", (service.running()[0], "cpu"))
+    service.parakeet_moved(_moved_to(False))
+    _wait_for_the_tray()
+    assert service.on_graphics_card() and service.told == ["vulkan"]
+
+
+def test_a_late_word_of_the_cards_return_does_not_undo_a_newer_move(card, service, monkeypatch):
+    """The retry's thread can be overtaken between taking over and saying so,
+    by a dictation that fails on the card again."""
+    monkeypatch.setattr(parakeet_gpu, "CARD_RETRY_S", 0.2)
+    monkeypatch.setattr(service, "_running_engine", (service.running()[0], "cpu"))
+    returned, moved_again, said = (threading.Event() for _ in range(3))
+
+    def on_move(model):
+        late = threading.current_thread() is not threading.main_thread()
+        if late:
+            returned.set()
+            moved_again.wait(10)
+        service.parakeet_moved(model)
+        if late:
+            said.set()
+    card.taken.touch()
+    model = parakeet_gpu.ParakeetGpuModel(0, command=card.command, on_move=on_move)
+    try:
+        card.taken.unlink()
+        assert returned.wait(10)
+        card.taken.touch()
+        assert model.recognize(_audio()) == "processor: 16000 samples"
+        moved_again.set()
+        assert said.wait(10)
+        assert model.on_processor and service.running()[1] == "cpu"
+    finally:
+        moved_again.set()
+        model.close()
 
 
 def test_a_model_started_on_the_processor_says_so_in_the_menus_and_once(monkeypatch):

@@ -40,6 +40,10 @@ built_from = None
 _wake_failed = False
 
 _model_lock = threading.Lock()
+# Parakeet's moves between the card and the processor come from the dictation
+# and from its retry timer: one records at a time, and one tells the tray.
+_move_lock = threading.Lock()
+_tray_lock = threading.Lock()
 
 
 def _strip_hallucinations(text: str, no_speech_prob: float = 0.0) -> str:
@@ -433,8 +437,7 @@ def _build_parakeet_gpu_model(settings: Settings):
         if device_index is None:
             reason = "no graphics chip was found"
         else:
-            model = parakeet_gpu.ParakeetGpuModel(device_index, on_fallback=processor_took_over,
-                                                  on_return=card_took_back)
+            model = parakeet_gpu.ParakeetGpuModel(device_index, on_move=parakeet_moved)
     except Exception as e:          # any failure here falls back to the processor
         logger.warning(f"Parakeet's graphics helper failed to start: {e}")
         reason = "the graphics helper failed to start"
@@ -473,29 +476,24 @@ def running():
     return _running_engine
 
 
-def processor_took_over():
-    """The model moved to the processor partway through the session
-    (Parakeet after the graphics chip failed twice): the menus and live
-    text go by what really runs, and the user is told. That's done on a
-    thread of its own: the tray's D-Bus call can take over a second, and the
-    dictation that found the fallback is waiting to be typed."""
-    if _running_engine is None or _running_engine[1] == "cpu":
-        return
-    _record_engine(_running_engine[0], "cpu")
+def parakeet_moved(parakeet):
+    """*parakeet* (ParakeetGpuModel) moved between the graphics card and the
+    processor: the menus and live text go by where it is now, and the user is
+    told of a move to the processor. The tray is told on a thread of its own:
+    its D-Bus call can take over a second, and a dictation may be waiting to
+    be typed."""
+    with _move_lock:
+        where = "cpu" if parakeet.settled_on_processor else "vulkan"
+        if _running_engine is None or _running_engine[1] == where:
+            return
+        _record_engine(_running_engine[0], where)
 
     def tell():
-        notify_tray()
-        _say_processor_for_now()
-    threading.Thread(target=tell, name="tell-tray-processor", daemon=True).start()
-
-
-def card_took_back():
-    """Parakeet is on the graphics card again: the menus and live text follow.
-    The tray is told on a thread of its own, as a dictation can be the one
-    to find the card working."""
-    if _running_engine is not None and _running_engine[1] == "cpu":
-        _record_engine(_running_engine[0], "vulkan")
-        threading.Thread(target=notify_tray, name="tell-tray-card", daemon=True).start()
+        with _tray_lock:        # it sends what runs when its turn comes
+            notify_tray()
+        if where == "cpu":
+            _say_processor_for_now()
+    threading.Thread(target=tell, name="tell-tray-parakeet", daemon=True).start()
 
 
 def _say_processor_for_now():

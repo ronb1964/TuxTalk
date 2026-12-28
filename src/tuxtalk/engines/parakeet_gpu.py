@@ -152,19 +152,21 @@ class ParakeetGpuModel:
     Offers recognize(), like the processor's ParakeetModel, so the dictation
     code treats the two the same."""
 
-    def __init__(self, device_index, threads=None, command=None, on_fallback=None,
-                 on_return=None):
+    def __init__(self, device_index, threads=None, command=None, on_move=None):
         """Start Parakeet's helper on *device_index* with *threads* processor
         threads, on the processor when the card's doesn't come up. *command*
         replaces the helper (the tests' stand-in, given the device as its
-        last argument). *on_fallback* is called once a dictation has been
-        transcribed on the processor instead, *on_return* once the work is
-        back on the card.
+        last argument). *on_move* is called with this model once a dictation
+        has been transcribed on the processor instead, and once the work is
+        back on the card; it reads which from settled_on_processor, as a
+        later move's call can overtake an earlier one.
         Raises when neither helper comes up."""
         self.device_index = device_index
         self.on_processor = False
-        self._on_fallback = on_fallback
-        self._on_return = on_return
+        self._on_move = on_move
+        # Where the last work that succeeded ran, or the helper that loaded:
+        # what the menus should say. on_processor also changes mid-dictation.
+        self.settled_on_processor = False
         self._threads = threads or physical_cores()
         self._command = command
         self._helper = None
@@ -172,7 +174,6 @@ class ParakeetGpuModel:
         self._held = frozenset()    # the alphabets to hold back (parakeet_alphabets)
         self._retry = None          # the timer of the next try of the card
         self._retry_wait = CARD_RETRY_S
-        self._said_processor = False    # what the callbacks or the loader last heard
         self._lock = threading.Lock()
         self._launcher = engine_process.Launcher("parakeet-gpu")
         try:
@@ -184,7 +185,7 @@ class ParakeetGpuModel:
             except HELPER_ERRORS as e:
                 self._launcher.close()
                 raise card_error from e
-            self.on_processor = self._said_processor = True
+            self.on_processor = self.settled_on_processor = True
             self._schedule_card_retry()
 
     # --- the helper process ---------------------------------------------------
@@ -253,18 +254,21 @@ class ParakeetGpuModel:
             self._stop()
             self._helper = helper
             self.on_processor = False
-            tell = self._news()
+            moved = self._settle()
         logger.info("Parakeet is back on the graphics card")
-        if tell is not None:
-            tell()
+        self._tell(moved)
 
-    def _news(self):
-        """The callback to run when the work is no longer where the callbacks
-        or the loader last heard it was, else None."""
-        if self.on_processor == self._said_processor:
-            return None
-        self._said_processor = self.on_processor
-        return self._on_fallback if self.on_processor else self._on_return
+    def _settle(self) -> bool:
+        """Note where the work runs now; whether that's a move."""
+        moved = self.settled_on_processor != self.on_processor
+        self.settled_on_processor = self.on_processor
+        return moved
+
+    def _tell(self, moved):
+        """Call *on_move* after a move. Outside the lock, so the menus' update
+        holds up no dictation."""
+        if moved and self._on_move is not None:
+            self._on_move(self)
 
     def _send_words(self):
         """Give the helper Your Words when they changed since it last had them.
@@ -349,11 +353,8 @@ class ParakeetGpuModel:
             text = None if self.on_processor else self._recognize_on_card(audio)
             if text is None:
                 text = self._recognize_on_processor(audio)
-            tell = self._news()
-        # Outside the lock, once this dictation's text is in hand, so the
-        # menus' update holds up neither it nor the next.
-        if tell is not None:
-            tell()
+            moved = self._settle()
+        self._tell(moved)
         return text
 
     def _recognize_on_card(self, audio):

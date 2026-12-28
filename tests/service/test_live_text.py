@@ -382,7 +382,7 @@ def test_parakeet_moving_to_the_processor_ends_the_reads(talking, monkeypatch):
     _rec, window, heard = talking
     monkeypatch.setattr(engine, "on_graphics_card", ON_GRAPHICS_CARD)
     monkeypatch.setattr(engine, "notify_tray", lambda: None)
-    engine.processor_took_over()
+    engine.parakeet_moved(SimpleNamespace(settled_on_processor=True))
     live_text.tick(now=100.0)
     assert heard == [] and engine.running() == ("parakeet", "cpu")
 

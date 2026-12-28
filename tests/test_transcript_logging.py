@@ -325,7 +325,7 @@ def _engine(kind, monkeypatch):
     elif kind == "parakeet on the graphics chip":
         engine = ParakeetGpuModel.__new__(ParakeetGpuModel)
         engine._lock, engine.on_processor = threading.Lock(), False
-        engine._said_processor = False
+        engine.settled_on_processor, engine._on_move = False, None
         engine._words, engine._held = (), frozenset()
         engine._helper = types.SimpleNamespace(
             alive=lambda: True, sent_words=(), sent_held=frozenset(),
