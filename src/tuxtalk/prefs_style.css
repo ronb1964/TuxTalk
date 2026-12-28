@@ -5,8 +5,8 @@
  * Text in the accent is mixed 60 % with white: shade(…, 1.4) of a dark
  * accent (navy, dark purple) stayed too dark to read on this background, as
  * low as 1.2:1. The mix keeps even a black accent above 4.5:1 (WCAG AA) on
- * every background accent text sits on here, #1e1e1e to #303030; half and
- * half left navy at 3.8:1 on a selected tab's #2d2d2d.
+ * every background here, #1e1e1e to #303030. The line under the open tab
+ * needs 3:1, which 45 % white gives.
  *
  * Every selector below is scoped to .talktype-prefs. That is required, not
  * cosmetic: this sheet must be installed screen-wide to reach child widgets
@@ -37,40 +37,47 @@ window.talktype-prefs, dialog.talktype-prefs {
     -gtk-icon-shadow: none;
 }
 
-/* Notebook tabs */
+/* Tabs: plain words, with the page's background behind them. */
+.talktype-prefs notebook,
 .talktype-prefs notebook > header {
-    background: #252525;
-    border-bottom: 1px solid #3a3a3a;
-    padding: 4px 6px 0;
+    background: transparent;
+    border: none;
+}
+
+.talktype-prefs notebook > header {
+    padding: 0 12px;
 }
 
 .talktype-prefs notebook > header > tabs > tab {
     background: transparent;
     color: #ababab;
-    /* A faint outline, so the tabs read as tabs, not a row of words run
-       together (on Breeze dark especially). The header's own grey; no bottom
-       edge, the header's line is there. */
-    border: 1px solid #3a3a3a;
-    border-bottom-width: 0;
+    /* Each tab has a line of its own under it, with a gap to the next, so
+       the row reads as tabs, not as words run together (on Breeze dark
+       especially). */
+    border: none;
+    border-bottom: 2px solid #4a4a4a;
+    border-radius: 0;
     padding: 7px 14px;
-    margin: 0 3px;
-    border-radius: 6px 6px 0 0;
+    margin: 0 2px;
     /* No transition here: Preferences picks its tab (--tab, tray -> Your
        Stats) before the first frame, and on KDE a transition started then
        never runs, leaving "General" highlighted over the Stats page. */
     font-weight: 500;
 }
 
+/* The words take their tab's colour, not the one every label has. */
+.talktype-prefs notebook > header > tabs > tab label {
+    color: inherit;
+}
+
 .talktype-prefs notebook > header > tabs > tab:hover {
-    background: rgba(80, 140, 200, 0.15);
+    background: rgba(255, 255, 255, 0.06);
     color: #d4d4d4;
 }
 
 .talktype-prefs notebook > header > tabs > tab:checked {
-    background: #2d2d2d;
-    color: mix(@theme_selected_bg_color, #ffffff, 0.6);
-    border-bottom: 2px solid @theme_selected_bg_color;
-    font-weight: 600;
+    color: #f0f0f0;
+    border-bottom-color: mix(@theme_selected_bg_color, #ffffff, 0.45);
 }
 
 /* Notebook content area */
