@@ -13,12 +13,12 @@ set -euo pipefail
 # inside an f-string goes unseen, so those texts drop out of the template and
 # msgmerge marks their translations obsolete (Ubuntu 24.04 has 0.21). Exit 3
 # says so, for the test that runs this script.
-version="$(xgettext --version)"
-version="${version%%$'\n'*}"
-version="${version##* }"
-if ! [[ $version =~ ^([0-9]+)\.([0-9]+) ]] \
-        || (( BASH_REMATCH[1] == 0 && BASH_REMATCH[2] < 23 )); then
-    echo "This needs GNU gettext 0.23 or newer, which reads Python 3; this is $version." >&2
+# The version follows the program's name: "xgettext (GNU gettext-tools) 0.21".
+banner="$(xgettext --version)"
+banner="${banner%%$'\n'*}"
+if ! [[ $banner =~ \)[[:space:]]+([0-9]+)\.([0-9]+) ]] \
+        || (( 10#${BASH_REMATCH[1]} == 0 && 10#${BASH_REMATCH[2]} < 23 )); then
+    echo "This needs GNU gettext 0.23 or newer, which reads Python 3; this is: $banner" >&2
     exit 3
 fi
 # So ./**/*.py reaches the modules in subfolders: a text xgettext misses

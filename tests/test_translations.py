@@ -146,11 +146,9 @@ def test_a_po_file_is_read_as_gettext_reads_it(tmp_path):
 _GETTEXT_TOO_OLD = 3
 
 
-@pytest.mark.parametrize("version", ["0.21", "0.22.5", "0.21-4ubuntu4"])
-def test_an_older_gettext_is_refused_before_a_translation_is_touched(tmp_path, version):
-    r"""An xgettext before 0.23 misses texts written with "\u201c" or inside an
-    f-string, and msgmerge would mark their translations obsolete: the script
-    stops before any gettext program reads the code."""
+def _with_gettext(tmp_path, version):
+    """update-translations.sh run with fakes of the gettext programs that
+    give *version*, and leave a mark if they're asked anything more."""
     (tmp_path / "packaging").mkdir()
     shutil.copy(SRC.parent.parent / "packaging" / "update-translations.sh", tmp_path / "packaging")
     (tmp_path / "bin").mkdir()
@@ -159,12 +157,30 @@ def test_an_older_gettext_is_refused_before_a_translation_is_touched(tmp_path, v
         fake.write_text(f'#!/bin/sh\n[ "$1" = --version ] && echo "{program} (GNU gettext-tools) '
                         f'{version}" && exit\ntouch "$0.ran"\n')
         fake.chmod(0o755)
-    run = subprocess.run(["bash", tmp_path / "packaging" / "update-translations.sh"],
-                         capture_output=True, text=True, check=False,
-                         env={**os.environ, "PATH": f"{tmp_path / 'bin'}:{os.environ['PATH']}"})
+    return subprocess.run(["bash", tmp_path / "packaging" / "update-translations.sh"],
+                          capture_output=True, text=True, check=False,
+                          env={**os.environ, "PATH": f"{tmp_path / 'bin'}:{os.environ['PATH']}"})
+
+
+@pytest.mark.parametrize("version", ["0.21", "0.22.5", "0.21-4ubuntu4", "0.21 (Ubuntu) 24.04",
+                                     "0.09"])
+def test_an_older_gettext_is_refused_before_a_translation_is_touched(tmp_path, version):
+    r"""An xgettext before 0.23 misses texts written with "\u201c" or inside an
+    f-string, and msgmerge would mark their translations obsolete: the script
+    stops before any gettext program reads the code."""
+    run = _with_gettext(tmp_path, version)
     assert run.returncode == _GETTEXT_TOO_OLD
-    assert f"gettext 0.23 or newer, which reads Python 3; this is {version}." in run.stderr
+    assert f"0.23 or newer, which reads Python 3; this is: xgettext (GNU gettext-tools) " \
+        f"{version}\n" in run.stderr
     assert list((tmp_path / "bin").glob("*.ran")) == []
+
+
+@pytest.mark.parametrize("version", ["0.23", "0.23.1", "0.26 ", "1.0"])
+def test_gettext_0_23_or_newer_goes_on_to_read_the_code(tmp_path, version):
+    (tmp_path / "src" / "tuxtalk").mkdir(parents=True)
+    run = _with_gettext(tmp_path, version)
+    assert "0.23 or newer" not in run.stderr
+    assert (tmp_path / "bin" / "xgettext.ran").exists()
 
 
 @pytest.mark.skipif(not (shutil.which("xgettext") and shutil.which("msgmerge"))
