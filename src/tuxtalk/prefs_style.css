@@ -205,6 +205,42 @@ window.talktype-prefs, dialog.talktype-prefs {
     border-color: @theme_selected_bg_color;
 }
 
+/* Where the keyboard is, in the blue of a focused Help card: it stands out on
+   every background here, whatever the desktop's accent. Breeze marks focus
+   with a border, which the rules above paint over. An outline takes no room,
+   so nothing moves, and GTK draws none until the keyboard is used. A label
+   draws it around the link the keyboard is on, never around itself. */
+.talktype-prefs button:focus,
+.talktype-prefs checkbutton:focus,
+.talktype-prefs radiobutton:focus,
+.talktype-prefs scale:focus trough,
+.talktype-prefs notebook:focus tab,
+.talktype-prefs treeview.view:focus,
+.talktype-prefs label:focus {
+    outline: 2px solid #8ab4f8;
+    outline-offset: 1px;
+    -gtk-outline-radius: 7px;
+}
+
+/* A list outlines the row the keyboard is on, inside it: outside the row
+   would be outside the list. */
+.talktype-prefs treeview.view:focus {
+    outline-offset: -2px;
+}
+
+/* Search results light up in a way of their own (below), with no second ring. */
+.talktype-prefs button.prefs-result:focus,
+.talktype-prefs button.tt-result:focus {
+    outline-style: none;
+}
+
+/* A paragraph between the cards takes the keyboard too, and GTK draws no
+   outline around a label. */
+.talktype-prefs label.tt-intro:focus {
+    border-radius: 6px;
+    box-shadow: 0 0 0 2px #8ab4f8;
+}
+
 /* Links, in Help's text and as buttons: the theme's link blue was nearly
    invisible on these dark backgrounds (Help's feedback link). */
 .talktype-prefs *:link,
@@ -252,7 +288,8 @@ window.talktype-prefs, dialog.talktype-prefs {
 
 .talktype-prefs entry:focus {
     background: #303030;
-    border-color: @theme_selected_bg_color;
+    border-color: #8ab4f8;
+    box-shadow: 0 0 0 1px #8ab4f8;
 }
 
 .talktype-prefs entry:disabled {
@@ -332,7 +369,8 @@ window.talktype-prefs, dialog.talktype-prefs {
 }
 
 .talktype-prefs spinbutton:focus {
-    border-color: @theme_selected_bg_color;
+    border-color: #8ab4f8;
+    box-shadow: 0 0 0 1px #8ab4f8;
 }
 
 /* A number box is one box as tall as a dropdown. The entry rule above drew a
@@ -344,6 +382,11 @@ window.talktype-prefs, dialog.talktype-prefs {
     box-shadow: none;
     min-height: 0;
     padding: 7px 8px;
+}
+
+/* The box around it shows the focus, not the number inside as well. */
+.talktype-prefs spinbutton entry:focus {
+    box-shadow: none;
 }
 
 .talktype-prefs spinbutton button {
