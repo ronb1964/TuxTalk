@@ -279,6 +279,14 @@ before 0.15.0, so older entries use that name.
   version, so it never runs half old and half new. This starts with 0.30,
   so the update to 0.30 itself still needs the restart above.
 
+- Known issues, fixed in 0.31: a said Tab ("press tab") in the middle of
+  a dictation is still lost in a few places, as in 0.29. With Numbers as
+  digits, "twenty press tab three" types 23; a time said right after it
+  ("Meet at press tab seven thirty") loses it; "press tab press tab" at
+  the very end types one Tab; and with German voice commands, a mark said
+  right after it ("press tab Fragezeichen") is lost. With Type at pause, a
+  dash said on its own between two pauses can still get a stray period.
+
 ## [0.29.0] - 2026-12-21
 
 - TuxTalk's windows come in French, German and Spanish, following the
