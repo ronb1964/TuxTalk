@@ -80,7 +80,7 @@ class StatsTab(Tab):
         # it takes only a whole number between MIN and MAX.
         speed_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         speed_row.set_margin_top(4)
-        speed_label = Gtk.Label(label=tr("Your typing speed:"))
+        speed_label = Gtk.Label(label=tr("Your typing speed"))
         speed_row.pack_start(speed_label, False, False, 0)
         self.typing_wpm_spin = Gtk.SpinButton.new_with_range(
             stats_module.MIN_TYPING_WPM, stats_module.MAX_TYPING_WPM, 1)

@@ -176,7 +176,7 @@ def test_the_tickbox_sits_under_position_and_goes_grey_with_it(prefs_window, mon
     assert box.get_sensitive()
     from gi.repository import Gtk
     from gtk_text import find
-    position = find(grid, Gtk.Label, "Position:")
+    position = find(grid, Gtk.Label, "Position")
     assert grid.child_get_property(box, "top-attach") == \
         grid.child_get_property(position, "top-attach") + 1
 

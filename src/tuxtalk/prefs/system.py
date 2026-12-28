@@ -108,7 +108,7 @@ class SystemTab(Tab):
 
         # Picked here, or taken from wherever a backup was last saved.
         row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-        row.pack_start(Gtk.Label(label=tr("Backup folder:"), xalign=0), False, False, 0)
+        row.pack_start(Gtk.Label(label=tr("Backup folder"), xalign=0), False, False, 0)
         self.backup_folder_label = Gtk.Label(xalign=0)
         self.backup_folder_label.set_ellipsize(Pango.EllipsizeMode.MIDDLE)
         row.pack_start(self.backup_folder_label, True, True, 0)

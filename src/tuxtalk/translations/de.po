@@ -3689,10 +3689,6 @@ msgid "Replay the test recording"
 msgstr "Die Testaufnahme wiedergeben"
 
 #: sound/mic_test.py
-msgid "Input Level:"
-msgstr "Eingangspegel:"
-
-#: sound/mic_test.py
 msgid ""
 "Green = safe levels, Yellow = getting loud, Red = too loud!\n"
 "Aim to stay mostly in the green with occasional yellow peaks."
@@ -3739,6 +3735,10 @@ msgstr "die Tonausgabe antwortet nicht"
 #: sound/mic_test.py
 msgid "Playback failed!"
 msgstr "Wiedergabe fehlgeschlagen!"
+
+#: sound/mic_test.py
+msgid "Input Level"
+msgstr "Eingangspegel"
 
 #: engines/model_download.py
 #, python-brace-format
@@ -4379,10 +4379,6 @@ msgid "{microphone} (not plugged in)"
 msgstr "{microphone} (nicht angeschlossen)"
 
 #: prefs/audio.py
-msgid "Input Volume:"
-msgstr "Eingangslautstärke:"
-
-#: prefs/audio.py
 msgid "Input volume of the microphone chosen above (PipeWire/PulseAudio)"
 msgstr "Eingangslautstärke des oben gewählten Mikrofons (PipeWire/PulseAudio)"
 
@@ -4479,6 +4475,10 @@ msgstr "Eine kleine bewegte Form auf dem Bildschirm, während TuxTalk zuhört."
 #: prefs/audio.py
 msgid "Pause, turn the rest down"
 msgstr "Pause, Rest leiser"
+
+#: prefs/audio.py
+msgid "Input Volume"
+msgstr "Eingangslautstärke"
 
 #: prefs/dictation.py
 msgid "None (disabled)"
@@ -4707,10 +4707,6 @@ msgid "More shortcuts"
 msgstr "Weitere Tastenkürzel"
 
 #: prefs/dictation.py
-msgid "Commands cheat sheet:"
-msgstr "Befehlsübersicht:"
-
-#: prefs/dictation.py
 msgid ""
 "Press this key combo to pop up a quick reference of all voice commands.\n"
 "Leave set to 'None' to disable the shortcut.\n"
@@ -4719,10 +4715,6 @@ msgstr ""
 "Drücken Sie diese Kombination, um eine Übersicht aller Sprachbefehle zu öffnen.\n"
 "Lassen Sie „Keins“ stehen, um das Kürzel auszuschalten.\n"
 "Die Übersicht gibt es auch im Menü des Infobereichs."
-
-#: prefs/dictation.py
-msgid "Paste Last Dictation:"
-msgstr "Letztes Diktat einfügen:"
 
 #: prefs/dictation.py
 msgid ""
@@ -4735,10 +4727,6 @@ msgstr ""
 "Lassen Sie „Keins“ stehen, um es auszuschalten."
 
 #: prefs/dictation.py
-msgid "Open Preferences:"
-msgstr "Einstellungen öffnen:"
-
-#: prefs/dictation.py
 msgid ""
 "Press this key combo to open Preferences, ready to type in its search box.\n"
 "With Preferences open behind other windows, it brings it to the front.\n"
@@ -4747,10 +4735,6 @@ msgstr ""
 "Drücken Sie diese Kombination, um die Einstellungen zu öffnen, bereit für die Suche.\n"
 "Sind die Einstellungen hinter anderen Fenstern offen, holt sie sie nach vorn.\n"
 "Lassen Sie „Keins“ stehen, um es auszuschalten."
-
-#: prefs/dictation.py
-msgid "Pause wake word:"
-msgstr "Aktivierungswort pausieren:"
 
 #: prefs/dictation.py
 msgid ""
@@ -4912,6 +4896,18 @@ msgstr "Eine Diktiertaste muss aktiv bleiben"
 #: prefs/dictation.py
 msgid "Turn the other one on first, then you can switch this one off."
 msgstr "Schalten Sie zuerst die andere ein, dann können Sie diese ausschalten."
+
+#: prefs/dictation.py
+msgid "Commands cheat sheet"
+msgstr "Befehlsübersicht"
+
+#: prefs/dictation.py
+msgid "Paste Last Dictation"
+msgstr "Letztes Diktat einfügen"
+
+#: prefs/dictation.py
+msgid "Pause wake word"
+msgstr "Aktivierungswort pausieren"
 
 #: prefs/graphics_card.py prefs/system_check.py
 msgid "Graphics card"
@@ -5079,14 +5075,6 @@ msgid "Use system accent color"
 msgstr "Akzentfarbe des Systems"
 
 #: prefs/indicator.py
-msgid "Color:"
-msgstr "Farbe:"
-
-#: prefs/indicator.py
-msgid "Custom color:"
-msgstr "Eigene Farbe:"
-
-#: prefs/indicator.py
 msgid "Click to choose a custom color"
 msgstr "Klicken, um eine Farbe zu wählen"
 
@@ -5103,20 +5091,12 @@ msgid "Set the color back to TuxTalk's original cyan"
 msgstr "Die Farbe auf das ursprüngliche Cyan von TuxTalk zurücksetzen"
 
 #: prefs/indicator.py
-msgid "Animation response:"
-msgstr "Reaktion der Animation:"
-
-#: prefs/indicator.py
 msgid ""
 "How strongly the indicator's animation moves with your voice.\n"
 "It doesn't change what the microphone hears."
 msgstr ""
 "Wie stark sich die Animation der Anzeige mit Ihrer Stimme bewegt.\n"
 "Es ändert nicht, was das Mikrofon hört."
-
-#: prefs/indicator.py
-msgid "Position:"
-msgstr "Position:"
 
 #: prefs/indicator.py
 msgid "Choose where the recording indicator appears on screen."
@@ -5163,16 +5143,8 @@ msgid "Hide fine position"
 msgstr "Feinposition ausblenden"
 
 #: prefs/indicator.py
-msgid "Horizontal offset (pixels):"
-msgstr "Waagerechter Versatz (Pixel):"
-
-#: prefs/indicator.py
 msgid "+ moves it right, − moves it left"
 msgstr "+ verschiebt sie nach rechts, − nach links"
-
-#: prefs/indicator.py
-msgid "Vertical offset (pixels):"
-msgstr "Senkrechter Versatz (Pixel):"
 
 #: prefs/indicator.py
 msgid "+ moves it up, − moves it down"
@@ -5209,6 +5181,26 @@ msgstr "{count} px nach oben"
 #: prefs/indicator.py
 msgid "not moved"
 msgstr "nicht verschoben"
+
+#: prefs/indicator.py
+msgid "Color"
+msgstr "Farbe"
+
+#: prefs/indicator.py
+msgid "Animation response"
+msgstr "Reaktion der Animation"
+
+#: prefs/indicator.py
+msgid "Position"
+msgstr "Position"
+
+#: prefs/indicator.py
+msgid "Horizontal offset (pixels)"
+msgstr "Waagerechter Versatz (Pixel)"
+
+#: prefs/indicator.py
+msgid "Vertical offset (pixels)"
+msgstr "Senkrechter Versatz (Pixel)"
 
 #: prefs/key_capture.py
 msgid "cheat sheet"
@@ -5726,10 +5718,6 @@ msgid "large-v3 — needs a graphics card (none found)"
 msgstr "large-v3 – braucht eine Grafikkarte (keine gefunden)"
 
 #: prefs/speech.py
-msgid "Device:"
-msgstr "Gerät:"
-
-#: prefs/speech.py
 msgid "Couldn't look at this computer's hardware"
 msgstr "Die Hardware dieses Computers konnte nicht geprüft werden"
 
@@ -5917,6 +5905,10 @@ msgstr "CUDA (Parakeet: Prozessor)"
 msgid "CUDA ({size}, not Parakeet)"
 msgstr "CUDA ({size}, nicht für Parakeet)"
 
+#: prefs/speech.py
+msgid "Device"
+msgstr "Gerät"
+
 #: prefs/stats.py
 msgid "All time"
 msgstr "Insgesamt"
@@ -5948,10 +5940,6 @@ msgstr "Ihre Diktat-Statistik"
 #: prefs/stats.py
 msgid "Words per day, last 2 weeks"
 msgstr "Wörter pro Tag, letzte 2 Wochen"
-
-#: prefs/stats.py
-msgid "Your typing speed:"
-msgstr "Ihre Tippgeschwindigkeit:"
 
 #: prefs/stats.py
 msgid "Most people type 35 to 45 words a minute. A free online typing test will tell you yours. Used only to work out time saved."
@@ -6052,6 +6040,10 @@ msgstr "Ihre Statistik konnte nicht zurückgesetzt werden"
 msgid "A stats file couldn't be deleted, or a dictation was being counted. Try again; the log says why."
 msgstr "Eine Statistikdatei konnte nicht gelöscht werden, oder ein Diktat wurde gerade gezählt. Versuchen Sie es erneut; das Protokoll sagt, warum."
 
+#: prefs/stats.py
+msgid "Your typing speed"
+msgstr "Ihre Tippgeschwindigkeit"
+
 #: prefs/system.py
 msgid "Check for Updates installs the new .deb or .rpm through your package manager, with your password."
 msgstr "Nach Updates suchen installiert das neue .deb oder .rpm über Ihre Paketverwaltung, mit Ihrem Passwort."
@@ -6112,10 +6104,6 @@ msgstr "Sicherung speichern…"
 #: prefs/system.py
 msgid "Load Backup…"
 msgstr "Sicherung laden…"
-
-#: prefs/system.py
-msgid "Backup folder:"
-msgstr "Sicherungsordner:"
 
 #: prefs/system.py
 msgid "Change Folder…"
@@ -6456,6 +6444,10 @@ msgstr ""
 #: prefs/system.py
 msgid "Updating Extension"
 msgstr "Erweiterung wird aktualisiert"
+
+#: prefs/system.py
+msgid "Backup folder"
+msgstr "Sicherungsordner"
 
 #: prefs/system_check.py
 msgid "Switch to Hotkey Helper"
@@ -7554,10 +7546,6 @@ msgid "Right away"
 msgstr "Sofort"
 
 #: prefs/text.py
-msgid "Send:"
-msgstr "Senden:"
-
-#: prefs/text.py
 msgid "When to send"
 msgstr "Wann senden"
 
@@ -7658,6 +7646,10 @@ msgstr "Ziffern ab 10"
 msgid "Automatic ({model})"
 msgstr "Automatisch ({model})"
 
+#: prefs/text.py
+msgid "Send"
+msgstr "Senden"
+
 #: prefs/type_at_pause.py
 msgid "The test can't run: TuxTalk's voice detector didn't load, so Type at pause can't hear pauses either. The log says why."
 msgstr "Der Test kann nicht laufen: Die Spracherkennung von TuxTalk wurde nicht geladen, daher hört auch Bei Pause schreiben keine Pausen. Das Protokoll sagt, warum."
@@ -7727,10 +7719,6 @@ msgid "Punctuation from context: decide the mark at a pause by hearing both side
 msgstr "Satzzeichen aus dem Zusammenhang: das Zeichen an einer Pause entscheiden, indem beide Seiten gehört werden (langsamer auf einem schwachen Grafikchip)"
 
 #: prefs/type_at_pause.py
-msgid "Pause length:"
-msgstr "Pausenlänge:"
-
-#: prefs/type_at_pause.py
 msgid ""
 "How long you stay quiet before the phrase so far is typed.\n"
 "It's always kept shorter than the hands-free stop."
@@ -7780,6 +7768,10 @@ msgstr "Stopp"
 #: prefs/type_at_pause.py
 msgid "Listening… talk, then pause."
 msgstr "Hört zu… sprechen Sie, dann eine Pause."
+
+#: prefs/type_at_pause.py
+msgid "Pause length"
+msgstr "Pausenlänge"
 
 #: prefs/wake_words.py
 msgid "Rarely starts by mistake: few everyday words sound like it."
@@ -11297,3 +11289,54 @@ msgstr "der Geschwindigkeitstest ist fehlgeschlagen (Exit-Code {code})"
 #: commands/window_actions.py
 msgid "Nothing was done."
 msgstr "Nichts wurde getan."
+
+#~ msgid "Commands cheat sheet:"
+#~ msgstr "Befehlsübersicht:"
+
+#~ msgid "Paste Last Dictation:"
+#~ msgstr "Letztes Diktat einfügen:"
+
+#~ msgid "Open Preferences:"
+#~ msgstr "Einstellungen öffnen:"
+
+#~ msgid "Pause wake word:"
+#~ msgstr "Aktivierungswort pausieren:"
+
+#~ msgid "Device:"
+#~ msgstr "Gerät:"
+
+#~ msgid "Send:"
+#~ msgstr "Senden:"
+
+#~ msgid "Pause length:"
+#~ msgstr "Pausenlänge:"
+
+#~ msgid "Color:"
+#~ msgstr "Farbe:"
+
+#~ msgid "Custom color:"
+#~ msgstr "Eigene Farbe:"
+
+#~ msgid "Animation response:"
+#~ msgstr "Reaktion der Animation:"
+
+#~ msgid "Position:"
+#~ msgstr "Position:"
+
+#~ msgid "Horizontal offset (pixels):"
+#~ msgstr "Waagerechter Versatz (Pixel):"
+
+#~ msgid "Vertical offset (pixels):"
+#~ msgstr "Senkrechter Versatz (Pixel):"
+
+#~ msgid "Backup folder:"
+#~ msgstr "Sicherungsordner:"
+
+#~ msgid "Your typing speed:"
+#~ msgstr "Ihre Tippgeschwindigkeit:"
+
+#~ msgid "Input Volume:"
+#~ msgstr "Eingangslautstärke:"
+
+#~ msgid "Input Level:"
+#~ msgstr "Eingangspegel:"

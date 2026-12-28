@@ -98,7 +98,7 @@ class AudioTab(Tab):
         """The Input Volume slider in the first row of *grid*, and under it
         the note shown when the microphone's volume can't be set from here."""
         self._volume_timer = None
-        volume_label = Gtk.Label(label=tr("Input Volume:"), xalign=0)
+        volume_label = Gtk.Label(label=tr("Input Volume"), xalign=0)
         self.volume_scale = Gtk.Scale(orientation=Gtk.Orientation.HORIZONTAL)
         volume_label.set_mnemonic_widget(self.volume_scale)
         self.volume_scale.set_range(0, 100)

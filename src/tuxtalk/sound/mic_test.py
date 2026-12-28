@@ -217,7 +217,7 @@ class MicTest:
         """Add the meter, the grade under it and the buttons to *grid* from
         *row*: the meter's label in column 0, the meter and the grade in
         column 1, lined up with what's above them there."""
-        level_label = Gtk.Label(label=tr("Input Level:"), xalign=0)
+        level_label = Gtk.Label(label=tr("Input Level"), xalign=0)
         level_label.set_mnemonic_widget(self.meter)     # what a screen reader names it by
         grid.attach(level_label, 0, row, 1, 1)
         self.meter.set_hexpand(True)

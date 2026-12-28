@@ -10,6 +10,8 @@ before 0.15.0, so older entries use that name.
   a download) is still named in the list, and said in full under the setting
   once picked.
 
+- Names in Preferences carry no colon.
+
 - Either dictation key can be switched off, if you only use one: pick None
   for it in Preferences → Dictation. Help, the hotkey test and hands-free
   follow, one of the two stays on, and Help's Start Here says how.

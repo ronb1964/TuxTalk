@@ -180,7 +180,7 @@ class TypeAtPause(Tab):
         fine.attach(self.tap_context_check, 0, r, 2, 1)
         r += 1
 
-        pause_label = Gtk.Label(label=tr("Pause length:"), xalign=0)
+        pause_label = Gtk.Label(label=tr("Pause length"), xalign=0)
         fine.attach(pause_label, 0, r, 1, 1)
         self.tap_pause_spin = Gtk.SpinButton(
             adjustment=Gtk.Adjustment(value=float(self.config.get("chunk_pause_seconds", 0.8)),

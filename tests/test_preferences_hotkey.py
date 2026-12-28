@@ -204,7 +204,7 @@ def test_preferences_offers_it(prefs_window):
     from gi.repository import Gtk
     from gtk_text import beside, find
     window = prefs_window()
-    keys = beside(find(window.window, Gtk.Label, "Open Preferences:"))
+    keys = beside(find(window.window, Gtk.Label, "Open Preferences"))
     assert keys.get_active_id() == "Ctrl+Alt+O"
     keys.set_active_id("Ctrl+Super+O")
     assert window.config["preferences_hotkey"] == "Ctrl+Super+O"
@@ -216,7 +216,7 @@ def test_a_hand_edited_key_shows_and_none_turns_it_off(prefs_window):
     from gi.repository import Gtk
     from gtk_text import beside, find
     window = prefs_window(preferences_hotkey="Ctrl+Shift+O")
-    keys = beside(find(window.window, Gtk.Label, "Open Preferences:"))
+    keys = beside(find(window.window, Gtk.Label, "Open Preferences"))
     assert keys.get_active_id() == "Ctrl+Shift+O"
     keys.set_active_id("")
     assert window.config["preferences_hotkey"] == ""

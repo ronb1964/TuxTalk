@@ -343,7 +343,7 @@ class SpeechSection(Tab):
 
     def _build_device_row(self, setup, row):
         """The Device label and dropdown at *row* of the fold."""
-        label = Gtk.Label(label=tr("Device:"), xalign=0)
+        label = Gtk.Label(label=tr("Device"), xalign=0)
         self.device_combo = dropdown(Gtk.ComboBoxText())
         label.set_mnemonic_widget(self.device_combo)
         self._fill_device_options()

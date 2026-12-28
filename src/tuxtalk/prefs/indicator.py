@@ -133,7 +133,7 @@ class IndicatorSettings(Tab):
         self._color_mode_combo = self._dropdown(
             (("system", tr("Use system accent color")), ("custom", tr("Custom color"))),
             mode if mode in ("system", "custom") else "custom")
-        _row_label(grid, row, tr("Color:"), self._color_mode_combo)
+        _row_label(grid, row, tr("Color"), self._color_mode_combo)
         grid.attach(self._color_mode_combo, 1, row, 1, 1)
 
         # The swatch is always shown: in Custom mode the chosen color, in
@@ -142,7 +142,7 @@ class IndicatorSettings(Tab):
         # changing color is one click without the dropdown.
         color_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
         self._color_btn = Gtk.ColorButton()
-        _row_label(grid, row + 1, tr("Custom color:"), self._color_btn)
+        _row_label(grid, row + 1, tr("Custom color"), self._color_btn)
         self._color_btn.set_halign(Gtk.Align.START)
         self._color_btn.set_size_request(64, 30)
         self._color_btn.set_tooltip_text(tr("Click to choose a custom color"))
@@ -221,7 +221,7 @@ class IndicatorSettings(Tab):
     def _build_response(self, grid, row):
         """How strongly the animation follows the voice. Returns the next row."""
         scale = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 0.5, 2.0, 0.1)
-        _row_label(grid, row, tr("Animation response:"), scale,
+        _row_label(grid, row, tr("Animation response"), scale,
                    tr("How strongly the indicator's animation moves with your voice.\n"
                       "It doesn't change what the microphone hears."))
         scale.set_value(self.config.get("indicator_sensitivity", 1.0))
@@ -235,7 +235,7 @@ class IndicatorSettings(Tab):
         """Position, greyed with a warning where the indicator can't be moved.
         Returns the next row."""
         combo = self._setting_dropdown("indicator_position", "center", _POSITIONS)
-        _row_label(grid, row, tr("Position:"), combo)
+        _row_label(grid, row, tr("Position"), combo)
         if can_move:
             combo.set_tooltip_text(tr("Choose where the recording indicator appears on screen."))
         else:
@@ -279,9 +279,9 @@ class IndicatorSettings(Tab):
         self.position_fold = fold(grid, row, tr("Show fine position"),
                                             tr("Hide fine position"), tr("Fine position"))
         fine = self.position_fold.content
-        across = self._offset_row(fine, 0, tr("Horizontal offset (pixels):"),
+        across = self._offset_row(fine, 0, tr("Horizontal offset (pixels)"),
                                   "indicator_offset_x", tr("+ moves it right, − moves it left"))
-        up = self._offset_row(fine, 1, tr("Vertical offset (pixels):"),
+        up = self._offset_row(fine, 1, tr("Vertical offset (pixels)"),
                               "indicator_offset_y", tr("+ moves it up, − moves it down"))
         for spin in (across, up):
             spin.set_sensitive(can_move)

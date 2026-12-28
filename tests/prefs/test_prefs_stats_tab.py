@@ -63,8 +63,8 @@ def test_a_reset_that_cannot_delete_the_file_says_so(tab, monkeypatch, message_b
 
 
 def test_the_typing_speed_box_is_named_by_its_label(tab):
-    """A screen reader reads "Your typing speed:" on the number box."""
+    """A screen reader reads "Your typing speed" on the number box."""
     t, _ = tab
     labels = [w for w in t.typing_wpm_spin.get_parent().get_children()
-              if isinstance(w, Gtk.Label) and w.get_text() == "Your typing speed:"]
+              if isinstance(w, Gtk.Label) and w.get_text() == "Your typing speed"]
     assert labels and labels[0].get_mnemonic_widget() is t.typing_wpm_spin

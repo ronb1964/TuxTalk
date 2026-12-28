@@ -575,7 +575,7 @@ class TextTab(Tab):
             "press_enter_delay", float(c.get_active_id())) if c.get_active_id() else None)
 
         choice = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-        send_label = Gtk.Label(label=tr("Send:"), xalign=0)
+        send_label = Gtk.Label(label=tr("Send"), xalign=0)
         send_label.set_mnemonic_widget(waits)     # a screen reader names the list by it
         send_label.get_accessible().set_name(tr("When to send"))
         choice.pack_start(send_label, False, False, 0)

@@ -145,7 +145,7 @@ def test_preferences_offers_it(prefs_window):
     from gi.repository import Gtk
     from gtk_text import beside, find
     window = prefs_window()
-    keys = beside(find(window.window, Gtk.Label, "Paste Last Dictation:"))
+    keys = beside(find(window.window, Gtk.Label, "Paste Last Dictation"))
     keys.set_active_id("Ctrl+Super+P")
     assert window.config["paste_last_hotkey"] == "Ctrl+Super+P"
     keys.set_active_id("")
@@ -158,7 +158,7 @@ def test_a_hand_edited_key_shows_and_none_turns_it_off(prefs_window):
     from gi.repository import Gtk
     from gtk_text import beside, find
     window = prefs_window(paste_last_hotkey="Ctrl+Shift+V")
-    keys = beside(find(window.window, Gtk.Label, "Paste Last Dictation:"))
+    keys = beside(find(window.window, Gtk.Label, "Paste Last Dictation"))
     assert keys.get_active_id() == "Ctrl+Shift+V"
     keys.set_active_id("")
     assert window.config["paste_last_hotkey"] == ""

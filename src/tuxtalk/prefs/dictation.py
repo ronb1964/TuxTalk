@@ -342,7 +342,7 @@ class DictationTab(Tab):
                                              tr("Hide more shortcuts"), tr("More shortcuts"))
         shortcuts = self.shortcuts_fold.content
 
-        label = Gtk.Label(label=tr("Commands cheat sheet:"), xalign=0)
+        label = Gtk.Label(label=tr("Commands cheat sheet"), xalign=0)
         label.set_tooltip_text(
             tr("Press this key combo to pop up a quick reference of all voice commands.\n"
                "Leave set to 'None' to disable the shortcut.\n"
@@ -354,7 +354,7 @@ class DictationTab(Tab):
 
         # Types the last dictation again, for when it went to the wrong window
         # (hotkeys._paste_last_dictation).
-        label = Gtk.Label(label=tr("Paste Last Dictation:"), xalign=0)
+        label = Gtk.Label(label=tr("Paste Last Dictation"), xalign=0)
         label.set_tooltip_text(
             tr("Press this key combo to type your last dictation again where the cursor is,\n"
                "for when it went to the wrong window. It types once you let go of the keys.\n"
@@ -363,7 +363,7 @@ class DictationTab(Tab):
         self.pl_hotkey_combo = self._shortcut_combo(label, PASTE_LAST_KEYS, "paste_last_hotkey")
         shortcuts.attach(self.pl_hotkey_combo, 1, 1, 1, 1)
 
-        label = Gtk.Label(label=tr("Open Preferences:"), xalign=0)
+        label = Gtk.Label(label=tr("Open Preferences"), xalign=0)
         label.set_tooltip_text(
             tr("Press this key combo to open Preferences, ready to type in its search box.\n"
                "With Preferences open behind other windows, it brings it to the front.\n"
@@ -374,7 +374,7 @@ class DictationTab(Tab):
         shortcuts.attach(self.prefs_hotkey_combo, 1, 2, 1, 1)
 
         # Wake words (TuxTalk Labs): kept from apps only while they're on.
-        label = Gtk.Label(label=tr("Pause wake word:"), xalign=0)
+        label = Gtk.Label(label=tr("Pause wake word"), xalign=0)
         label.set_tooltip_text(
             tr("With the wake word on (TuxTalk Labs), press this key combo to stop\n"
                "listening for it, and again to listen again. The tray menu does the same.\n"
