@@ -1909,6 +1909,36 @@ msgstr ""
 "    englisches Wort wie „very“ oder „so“ trotzdem klein."
 
 #: help/pages/writing.txt
+msgid "### Carrying on where you left off"
+msgstr "### Weitermachen, wo Sie aufgehört haben"
+
+#: help/pages/writing.txt
+msgid ""
+"Let go of <b>{hold}</b> to think, then go on with the same sentence: \"I went to the.\" and\n"
+"\"store and bought milk\" become \"I went to the store and bought milk.\" With Parakeet,\n"
+"TuxTalk hears when a dictation starts in the middle of a sentence, listens to it together\n"
+"with the end of the one before, and puts a comma or only a space where the period was.\n"
+"  • It needs an app that tells TuxTalk the text before the cursor, as above, and the last\n"
+"    dictation still there: click somewhere else, type something or send it, and the next\n"
+"    one starts a sentence of its own.\n"
+"  • A period you said stays, and so does one before a name or a German noun, whose\n"
+"    capital could just as well start a sentence.\n"
+"  • <b>delete last sentence</b> then takes the whole sentence, and <b>edit that</b> changes\n"
+"    both dictations."
+msgstr ""
+"Lassen Sie <b>{hold}</b> zum Nachdenken los und sprechen Sie dann im selben Satz weiter: Aus\n"
+"„Ich glaube.“ und „dass das funktioniert“ wird „Ich glaube, dass das funktioniert.“ Mit\n"
+"Parakeet erkennt TuxTalk, wenn ein Diktat mitten im Satz beginnt, hört es zusammen mit dem\n"
+"Ende des vorigen an und setzt ein Komma oder nur ein Leerzeichen, wo der Punkt war.\n"
+"  • Dafür muss die App TuxTalk den Text vor dem Cursor nennen, wie oben, und das letzte\n"
+"    Diktat muss noch dort stehen: Klicken Sie woandershin, tippen Sie etwas oder senden Sie\n"
+"    es ab, beginnt das nächste einen eigenen Satz.\n"
+"  • Ein gesprochener Punkt bleibt, und auch einer vor einem Namen oder Nomen: Dessen\n"
+"    Großbuchstabe könnte genauso gut einen Satz beginnen.\n"
+"  • <b>delete last sentence</b> löscht danach den ganzen Satz, und <b>edit that</b> ändert\n"
+"    beide Diktate."
+
+#: help/pages/writing.txt
 msgid "### Numbers"
 msgstr "### Zahlen"
 

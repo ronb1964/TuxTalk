@@ -1898,6 +1898,37 @@ msgstr ""
 "    ou « so » passe quand même en minuscule."
 
 #: help/pages/writing.txt
+msgid "### Carrying on where you left off"
+msgstr "### Reprendre là où vous vous êtes arrêté"
+
+#: help/pages/writing.txt
+msgid ""
+"Let go of <b>{hold}</b> to think, then go on with the same sentence: \"I went to the.\" and\n"
+"\"store and bought milk\" become \"I went to the store and bought milk.\" With Parakeet,\n"
+"TuxTalk hears when a dictation starts in the middle of a sentence, listens to it together\n"
+"with the end of the one before, and puts a comma or only a space where the period was.\n"
+"  • It needs an app that tells TuxTalk the text before the cursor, as above, and the last\n"
+"    dictation still there: click somewhere else, type something or send it, and the next\n"
+"    one starts a sentence of its own.\n"
+"  • A period you said stays, and so does one before a name or a German noun, whose\n"
+"    capital could just as well start a sentence.\n"
+"  • <b>delete last sentence</b> then takes the whole sentence, and <b>edit that</b> changes\n"
+"    both dictations."
+msgstr ""
+"Relâchez <b>{hold}</b> pour réfléchir, puis continuez la même phrase : « I went to\n"
+"the. » et « store and bought milk » deviennent « I went to the store and bought\n"
+"milk. » Avec Parakeet, TuxTalk entend quand une dictée commence au milieu d'une phrase,\n"
+"l'écoute avec la fin de la précédente et met une virgule ou seulement une espace à la place\n"
+"du point.\n"
+"  • Il faut une application qui indique à TuxTalk le texte avant le curseur, comme\n"
+"    ci-dessus, et que la dernière dictée y soit encore : si vous cliquez ailleurs, tapez\n"
+"    quelque chose ou l'envoyez, la suivante commence sa propre phrase.\n"
+"  • Un point que vous avez dit reste, tout comme celui devant un nom propre ou un nom\n"
+"    allemand, dont la majuscule pourrait aussi bien commencer une phrase.\n"
+"  • Ensuite, <b>delete last sentence</b> efface la phrase entière et <b>edit that</b> modifie\n"
+"    les deux dictées."
+
+#: help/pages/writing.txt
 msgid "### Numbers"
 msgstr "### Nombres"
 

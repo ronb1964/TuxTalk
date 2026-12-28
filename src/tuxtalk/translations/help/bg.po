@@ -1875,6 +1875,36 @@ msgstr ""
 "    малка буква."
 
 #: help/pages/writing.txt
+msgid "### Carrying on where you left off"
+msgstr "### Продължаване оттам, където спряхте"
+
+#: help/pages/writing.txt
+msgid ""
+"Let go of <b>{hold}</b> to think, then go on with the same sentence: \"I went to the.\" and\n"
+"\"store and bought milk\" become \"I went to the store and bought milk.\" With Parakeet,\n"
+"TuxTalk hears when a dictation starts in the middle of a sentence, listens to it together\n"
+"with the end of the one before, and puts a comma or only a space where the period was.\n"
+"  • It needs an app that tells TuxTalk the text before the cursor, as above, and the last\n"
+"    dictation still there: click somewhere else, type something or send it, and the next\n"
+"    one starts a sentence of its own.\n"
+"  • A period you said stays, and so does one before a name or a German noun, whose\n"
+"    capital could just as well start a sentence.\n"
+"  • <b>delete last sentence</b> then takes the whole sentence, and <b>edit that</b> changes\n"
+"    both dictations."
+msgstr ""
+"Пуснете <b>{hold}</b>, за да помислите, и после продължете същото изречение: „I went to\n"
+"the.“ и „store and bought milk“ стават „I went to the store and bought milk.“ С Parakeet\n"
+"TuxTalk чува кога една диктовка започва по средата на изречение, изслушва я заедно с края на\n"
+"предишната и поставя запетая или само интервал там, където е била точката.\n"
+"  • Нужно е приложение, което казва на TuxTalk текста преди курсора, както по-горе, и\n"
+"    последната диктовка още да е там: ако щракнете другаде, напишете нещо или я изпратите,\n"
+"    следващата започва свое изречение.\n"
+"  • Точка, която сте казали, остава, както и точка пред име или немско съществително,\n"
+"    чиято главна буква може да започва и изречение.\n"
+"  • След това <b>delete last sentence</b> изтрива цялото изречение, а <b>edit that</b> променя\n"
+"    и двете диктовки."
+
+#: help/pages/writing.txt
 msgid "### Numbers"
 msgstr "### Числа"
 

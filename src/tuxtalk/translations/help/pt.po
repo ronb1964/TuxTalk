@@ -1884,6 +1884,36 @@ msgstr ""
 "    “very” ou “so” fica minúscula mesmo assim."
 
 #: help/pages/writing.txt
+msgid "### Carrying on where you left off"
+msgstr "### Continuar de onde você parou"
+
+#: help/pages/writing.txt
+msgid ""
+"Let go of <b>{hold}</b> to think, then go on with the same sentence: \"I went to the.\" and\n"
+"\"store and bought milk\" become \"I went to the store and bought milk.\" With Parakeet,\n"
+"TuxTalk hears when a dictation starts in the middle of a sentence, listens to it together\n"
+"with the end of the one before, and puts a comma or only a space where the period was.\n"
+"  • It needs an app that tells TuxTalk the text before the cursor, as above, and the last\n"
+"    dictation still there: click somewhere else, type something or send it, and the next\n"
+"    one starts a sentence of its own.\n"
+"  • A period you said stays, and so does one before a name or a German noun, whose\n"
+"    capital could just as well start a sentence.\n"
+"  • <b>delete last sentence</b> then takes the whole sentence, and <b>edit that</b> changes\n"
+"    both dictations."
+msgstr ""
+"Solte <b>{hold}</b> para pensar e depois continue a mesma frase: “I went to the.” e “store\n"
+"and bought milk” viram “I went to the store and bought milk.” Com o Parakeet, o TuxTalk\n"
+"percebe quando um ditado começa no meio de uma frase, ouve-o junto com o fim do anterior e\n"
+"coloca uma vírgula ou só um espaço onde estava o ponto.\n"
+"  • É preciso um aplicativo que diga ao TuxTalk o texto antes do cursor, como acima, e que\n"
+"    o último ditado ainda esteja lá: se você clicar em outro lugar, digitar algo ou\n"
+"    enviá-lo, o próximo começa uma frase própria.\n"
+"  • Um ponto que você falou fica, e também um antes de um nome próprio ou de um\n"
+"    substantivo alemão, cuja maiúscula também poderia começar uma frase.\n"
+"  • Depois, <b>delete last sentence</b> apaga a frase inteira e <b>edit that</b> muda os dois\n"
+"    ditados."
+
+#: help/pages/writing.txt
 msgid "### Numbers"
 msgstr "### Números"
 

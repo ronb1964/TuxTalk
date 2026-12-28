@@ -15,6 +15,7 @@ from tuxtalk.service import (
     dictation_worker,
     engine,
     failed_dictations,
+    last_dictation,
     live_text,
     pipeline,
     recording,
@@ -185,6 +186,7 @@ def tick(cfg, svc: "ServiceState") -> "hotkey_keys.Hotkeys | None":
     # correction across a pause is using.
     if (not rs.state.is_recording and dictation_worker.idle()
             and now - svc.last_config_check >= CONFIG_RECHECK_SECONDS):
+        last_dictation.let_go_once_cleared()
         return _reload_if_changed(cfg, svc, now)
     return None
 

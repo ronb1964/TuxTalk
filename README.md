@@ -70,7 +70,7 @@ Plus speech on the processor is faster (Parakeet takes about half as long on 8 c
 
 **Commands and addresses come out right.** Say "comma", "new paragraph" or "question mark" and you get the punctuation. Say an email or a web address the way you'd say it out loud and it's written the way it should be.
 
-**It fits into the sentence you're in.** Click into the middle of a sentence and dictate, and it carries the sentence on: no capital (a name keeps its own, and so does a German noun), a space where one's missing, and no period stuck in front of the next word. It works in apps that tell TuxTalk the text around the cursor, and TuxTalk asks once before turning on your desktop's accessibility so that KDE apps, Firefox, Chrome and apps built on Chrome (Claude Desktop, for one) do too. It stays on until you turn it off in Preferences, Text, Fine-tuning, and Chrome and apps built on it have to be closed and opened once after it goes on.
+**It fits into the sentence you're in.** Click into the middle of a sentence and dictate, and it carries the sentence on: no capital (a name keeps its own, and so does a German noun), a space where one's missing, and no period stuck in front of the next word. Let go of the key to think and carry on with the next dictation, and with Parakeet it stays one sentence too. It works in apps that tell TuxTalk the text around the cursor, and TuxTalk asks once before turning on your desktop's accessibility so that KDE apps, Firefox, Chrome and apps built on Chrome (Claude Desktop, for one) do too. It stays on until you turn it off in Preferences, Text, Fine-tuning, and Chrome and apps built on it have to be closed and opened once after it goes on.
 
 <table>
 <tr>

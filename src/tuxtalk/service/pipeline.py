@@ -22,6 +22,7 @@ from tuxtalk.service import (
     notices,
     recording,
     send_countdown,
+    sentence_join,
     type_at_pause,
 )
 from tuxtalk.hotkeys import compose_key
@@ -96,6 +97,12 @@ def _capitals(languages: frozenset[str]) -> Capitals:
         seldom_nouns = functools.partial(english, nouns=True)
         return Capitals(after_comma=None, fitting=seldom_nouns, carrying_on=seldom_nouns)
     return Capitals(after_comma=rule, fitting=english, carrying_on=english)
+
+
+def _small_as_heard():
+    """The rule for the capital of a first word the engine wrote small: it
+    goes in any language, but for "I" and Your Words."""
+    return functools.partial(word_cases.lowercased, your_words=tuple(live.words), english=False)
 
 
 def transcribe_and_inject(frames, rec_sr, beeps_on, smart_quotes, notify_on,
@@ -293,13 +300,16 @@ def _type_the_words(as_words: str, in_password: bool, audio_f32, job: Job) -> bo
         as_said = ""
         if tone and not on_screen:
             words, as_said = _restyled(words, tone, job)
-        # Before _still_wanted: hearing the whole sentence takes a moment too.
+        # Before _still_wanted: hearing the whole sentence takes a moment too,
+        # and so does hearing the last dictation's end with this one.
         words = _end_of_sentence(words, audio_f32, job)
         # Last, once a question carried across a pause or a rewrite has the end.
         words = words._replace(text=_final_period_as_set(words, job))
+        mark = sentence_join.mark_between(words, audio_f32, around, read_in, job)
         if not _still_wanted(words, job):
             return False
-        words = _fit_to_cursor(words, around, read_in, job)
+        words = (_fit_to_cursor(words, around, read_in, job) if mark is None
+                 else _carry_on_last(words, mark, around, read_in, job))
         _tell_done(words.text, job)
         typed = _typed(words, as_said, audio_f32, job)
         if on_screen:
@@ -413,6 +423,27 @@ def _fit_to_cursor(words: Words, around: tuple[str, str] | None, read_in, job: J
         return words
     # As heard, for another window by the first key.
     return words._replace(text=fitted, as_said=AsSaid(words.text, read_in))
+
+
+def _carry_on_last(words: Words, mark: str, around: tuple[str, str], read_in, job: Job) -> Words:
+    """*words* fitted to go on with the last dictation's sentence: *mark*
+    ("" or ",") in place of the full stop it ended with, which is taken back
+    here, and their first letter small, as the engine heard it. Where that
+    isn't taken back, or only part of it, they're fitted as a sentence of
+    their own, to the text at the cursor now: it may be another."""
+    stop = sentence_join.take_stop_back(around, read_in, job)
+    if stop is None or not stop.text:
+        around, read_in = _read_cursor(job)
+        job.message.edges = _edges(around)
+        words = words._replace(erased_in=stop and stop.where)
+        return _fit_to_cursor(words, around, read_in, job)
+    # Its screen copy starts with the last dictation (sentence_join.settle).
+    job.message.edges = None
+    words = words._replace(text=word_cases.first_lowercased(words.text, _small_as_heard()),
+                           erased_in=stop.where, onto=stop)
+    words = _fit_to_cursor(words, (around[0].removesuffix(stop.text), around[1]), read_in, job)
+    # Never as heard: they go nowhere but after the word before them.
+    return words._replace(text=mark + words.text, as_said=None)
 
 
 def _owed_here(read_in, job: Job) -> bool:
@@ -928,7 +959,9 @@ def _deliver(words: Words, audio_f32, job: Job) -> str:
     send_countdown.type_owed_space(before=words.text)
     text = tried = words.text
     chunked = job.chunk_role is not None
-    said_before = last_dictation.remember_said(text, chunked, job.message, words.taken_back)
+    # A comma that joins them to the last dictation isn't theirs.
+    said = text.removeprefix(",") if words.onto else text
+    said_before = last_dictation.remember_said(said, chunked, job.message, words.taken_back)
     instead = None
     try:
         # Up to its first key: Esc can come while the delivery looks at the
@@ -958,6 +991,8 @@ def _deliver(words: Words, audio_f32, job: Job) -> str:
         logger.error(f"Injection error: {error_without_words(e)}")
         outcome = "failed"
         job.message.add(outcome, None)
+    if words.onto:
+        sentence_join.settle(words.onto, outcome, job)
     _keep_what_landed(outcome, text, tried, instead, said_before, job)
     job.message.ends_on = ends_unfinished(words.raw, after_words.ending_language(job))
     if outcome == "ok":

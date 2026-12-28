@@ -156,6 +156,19 @@ you said).
     ganz gut". Where it can't tell, an English word like "very" or "so" still goes
     small.
 
+### Carrying on where you left off
+Let go of <b>{hold}</b> to think, then go on with the same sentence: "I went to the." and
+"store and bought milk" become "I went to the store and bought milk." With Parakeet,
+TuxTalk hears when a dictation starts in the middle of a sentence, listens to it together
+with the end of the one before, and puts a comma or only a space where the period was.
+  • It needs an app that tells TuxTalk the text before the cursor, as above, and the last
+    dictation still there: click somewhere else, type something or send it, and the next
+    one starts a sentence of its own.
+  • A period you said stays, and so does one before a name or a German noun, whose
+    capital could just as well start a sentence.
+  • <b>delete last sentence</b> then takes the whole sentence, and <b>edit that</b> changes
+    both dictations.
+
 ### Numbers
 <b>Preferences → Text → Numbers</b>: as the speech model writes them, as digits
 ("twenty-five chickens" → 25 chickens), or digits from 10 up ("three cats",

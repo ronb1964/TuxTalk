@@ -19,13 +19,18 @@ def remember_said(text: str, chunked: bool, message, takes_back: str = "") -> st
     where when it began can't be read), and earlier ones never saved where
     it can't be told they weren't (_unsure_of). *takes_back* is the end of
     that entry a correction across a pause replaced ("Meet at three. " for
-    "Meet at four"). Returns the entry as it was before, for unsay."""
+    "Meet at four"), with words of the last dictation before it where the
+    recording carried its sentence on: those stay in that one's entry.
+    Returns the entry as it was before, for unsay."""
     text = text.replace(LINE_BREAK, "\n")
     seen = history.cleared_at()     # a clear from here on keeps this phrase out too
     old = message.said if chunked else ""
     if not old:
         _begin_entry(message, seen)
-    base = old[:len(old) - len(takes_back)] if takes_back and old.endswith(takes_back) else old
+    if takes_back.endswith(old):
+        base, text = "", text.removeprefix(takes_back.removesuffix(old))
+    else:
+        base = old.removesuffix(takes_back)
     message.said = base + text
     unsure = bool(old) and _unsure_of(message)
     if not unsure and _keep_unless_cleared(message):
@@ -51,6 +56,22 @@ def remember_boundary(tail: str, message) -> None:
     message.said += tail.replace(LINE_BREAK, "\n")
     if _unsure_of(message) or not _keep_unless_cleared(message):
         message.said = ""
+
+
+def becomes_last(message) -> None:
+    """*message*'s words went in, or may have: it's the last dictation now.
+    The audio of the one before was kept for this one only."""
+    if message is not rs.state.last_message:
+        rs.state.last_message.heard_last = None
+    rs.state.last_message = message
+
+
+def let_go_once_cleared() -> None:
+    """Clear History, which the tray's process runs, takes the last
+    dictation's audio too (Message.heard_last)."""
+    last = rs.state.last_message
+    if last.heard_last is not None and history.cleared_at() != last.clear_seen:
+        last.heard_last = None
 
 
 def unsay(message, before: str) -> None:

@@ -1886,6 +1886,36 @@ msgstr ""
 "    всё равно становится строчным."
 
 #: help/pages/writing.txt
+msgid "### Carrying on where you left off"
+msgstr "### Продолжить с того места, где остановились"
+
+#: help/pages/writing.txt
+msgid ""
+"Let go of <b>{hold}</b> to think, then go on with the same sentence: \"I went to the.\" and\n"
+"\"store and bought milk\" become \"I went to the store and bought milk.\" With Parakeet,\n"
+"TuxTalk hears when a dictation starts in the middle of a sentence, listens to it together\n"
+"with the end of the one before, and puts a comma or only a space where the period was.\n"
+"  • It needs an app that tells TuxTalk the text before the cursor, as above, and the last\n"
+"    dictation still there: click somewhere else, type something or send it, and the next\n"
+"    one starts a sentence of its own.\n"
+"  • A period you said stays, and so does one before a name or a German noun, whose\n"
+"    capital could just as well start a sentence.\n"
+"  • <b>delete last sentence</b> then takes the whole sentence, and <b>edit that</b> changes\n"
+"    both dictations."
+msgstr ""
+"Отпустите <b>{hold}</b>, чтобы подумать, а потом продолжите то же предложение: «I went to\n"
+"the.» и «store and bought milk» станут «I went to the store and bought milk.» С Parakeet\n"
+"TuxTalk слышит, что диктовка начинается с середины предложения, слушает её вместе с концом\n"
+"предыдущей и ставит запятую или только пробел там, где была точка.\n"
+"  • Нужно приложение, которое сообщает TuxTalk текст перед курсором, как выше, и последняя\n"
+"    диктовка ещё должна быть на месте: если щёлкнуть в другом месте, что-то напечатать или\n"
+"    отправить её, следующая начнёт своё предложение.\n"
+"  • Точка, которую вы произнесли, остаётся, как и точка перед именем или немецким\n"
+"    существительным: их заглавная буква могла бы начинать и предложение.\n"
+"  • После этого <b>delete last sentence</b> удаляет всё предложение, а <b>edit that</b> меняет\n"
+"    обе диктовки."
+
+#: help/pages/writing.txt
 msgid "### Numbers"
 msgstr "### Числа"
 

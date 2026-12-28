@@ -158,6 +158,8 @@ def carry_on_after(words: Words, text: str, audio_f32, job: Job) -> None:
         # Without the context pass the engine's own mark decides: after
         # a comma or none, the next chunk carries on lowercase.
         rs.state.continue_mid_sentence = not text.rstrip().endswith(type_at_pause.SENTENCE_ENDS)
+    if job.chunk_role != "middle":
+        type_at_pause.keep_heard_last(job.message, words.raw, audio_f32)
     if words.held_mark is not None:
         # Only the end of the phrase is kept, a copy, so the rest of it
         # can go: the engine hears it with the start of the next one to

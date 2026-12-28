@@ -1876,6 +1876,36 @@ msgstr ""
 "    minúscula."
 
 #: help/pages/writing.txt
+msgid "### Carrying on where you left off"
+msgstr "### Seguir donde lo dejaste"
+
+#: help/pages/writing.txt
+msgid ""
+"Let go of <b>{hold}</b> to think, then go on with the same sentence: \"I went to the.\" and\n"
+"\"store and bought milk\" become \"I went to the store and bought milk.\" With Parakeet,\n"
+"TuxTalk hears when a dictation starts in the middle of a sentence, listens to it together\n"
+"with the end of the one before, and puts a comma or only a space where the period was.\n"
+"  • It needs an app that tells TuxTalk the text before the cursor, as above, and the last\n"
+"    dictation still there: click somewhere else, type something or send it, and the next\n"
+"    one starts a sentence of its own.\n"
+"  • A period you said stays, and so does one before a name or a German noun, whose\n"
+"    capital could just as well start a sentence.\n"
+"  • <b>delete last sentence</b> then takes the whole sentence, and <b>edit that</b> changes\n"
+"    both dictations."
+msgstr ""
+"Suelta <b>{hold}</b> para pensar y sigue luego con la misma frase: \"I went to the.\" y\n"
+"\"store and bought milk\" pasan a ser \"I went to the store and bought milk.\" Con Parakeet,\n"
+"TuxTalk nota cuándo un dictado empieza en mitad de una frase, lo escucha junto con el final\n"
+"del anterior y pone una coma o solo un espacio donde estaba el punto.\n"
+"  • Hace falta una aplicación que le diga a TuxTalk el texto que hay antes del cursor, como\n"
+"    arriba, y que el último dictado siga ahí: si haces clic en otro sitio, escribes algo o\n"
+"    lo envías, el siguiente empieza una frase propia.\n"
+"  • Un punto que has dicho se queda, y también uno ante un nombre propio o un sustantivo\n"
+"    alemán, cuya mayúscula también podría empezar una frase.\n"
+"  • Después, <b>delete last sentence</b> borra la frase entera y <b>edit that</b> cambia los\n"
+"    dos dictados."
+
+#: help/pages/writing.txt
 msgid "### Numbers"
 msgstr "### Números"
 

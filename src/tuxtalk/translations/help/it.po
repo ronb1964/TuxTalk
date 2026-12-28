@@ -1896,6 +1896,36 @@ msgstr ""
 "    minuscola."
 
 #: help/pages/writing.txt
+msgid "### Carrying on where you left off"
+msgstr "### Riprendere da dove avevi lasciato"
+
+#: help/pages/writing.txt
+msgid ""
+"Let go of <b>{hold}</b> to think, then go on with the same sentence: \"I went to the.\" and\n"
+"\"store and bought milk\" become \"I went to the store and bought milk.\" With Parakeet,\n"
+"TuxTalk hears when a dictation starts in the middle of a sentence, listens to it together\n"
+"with the end of the one before, and puts a comma or only a space where the period was.\n"
+"  • It needs an app that tells TuxTalk the text before the cursor, as above, and the last\n"
+"    dictation still there: click somewhere else, type something or send it, and the next\n"
+"    one starts a sentence of its own.\n"
+"  • A period you said stays, and so does one before a name or a German noun, whose\n"
+"    capital could just as well start a sentence.\n"
+"  • <b>delete last sentence</b> then takes the whole sentence, and <b>edit that</b> changes\n"
+"    both dictations."
+msgstr ""
+"Lascia <b>{hold}</b> per pensare, poi continua la stessa frase: «I went to the.» e «store\n"
+"and bought milk» diventano «I went to the store and bought milk.» Con Parakeet, TuxTalk\n"
+"sente quando una dettatura comincia a metà frase, la ascolta insieme alla fine della\n"
+"precedente e mette una virgola o solo uno spazio dove c'era il punto.\n"
+"  • Serve un'app che dica a TuxTalk il testo prima del cursore, come sopra, e l'ultima\n"
+"    dettatura dev'essere ancora lì: se clicchi altrove, scrivi qualcosa o la invii, la\n"
+"    successiva comincia una frase tutta sua.\n"
+"  • Un punto che hai detto resta, e anche uno davanti a un nome proprio o a un sostantivo\n"
+"    tedesco, la cui maiuscola potrebbe anche iniziare una frase.\n"
+"  • Poi <b>delete last sentence</b> cancella la frase intera e <b>edit that</b> modifica\n"
+"    entrambe le dettature."
+
+#: help/pages/writing.txt
 msgid "### Numbers"
 msgstr "### Numeri"
 

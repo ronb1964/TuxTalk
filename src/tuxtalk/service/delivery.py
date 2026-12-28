@@ -223,7 +223,7 @@ def inject_text(text: str, injection_mode: str, one_block: bool = False, into=No
         # dictation before stays the last.
         if outcome not in GAVE_UP_UNTYPED and not (outcome == "password_field"
                                                     and before.password):
-            rs.state.last_message = message
+            last_dictation.becomes_last(message)
         message.add(outcome, landed)
     return outcome
 

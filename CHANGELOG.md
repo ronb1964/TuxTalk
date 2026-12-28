@@ -5,6 +5,12 @@ before 0.15.0, so older entries use that name.
 
 ## [0.30.0] - 2026-12-23
 
+- Let go of the key in the middle of a sentence and carry on with the next
+  dictation, and it stays one sentence: "I went to the. Store and bought
+  milk." is now "I went to the store and bought milk." With Parakeet,
+  TuxTalk hears both parts together and puts a comma or only a space where
+  the period was, in apps that tell it the text before the cursor.
+
 - What you type right as "question mark" said on its own goes in isn't
   deleted any more: TuxTalk looks at the text before the cursor once more
   right before it takes the period back. Chrome and Electron apps show it

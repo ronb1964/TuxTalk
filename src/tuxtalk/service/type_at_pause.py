@@ -36,7 +36,14 @@ from tuxtalk.text import (
 from tuxtalk.service import live_settings as live
 from tuxtalk.service import recording_state as rs
 from tuxtalk.audio.beeps import READY_BEEP
-from tuxtalk.text.chunk_text import boundary_mark, engine_period, word_count, words_in_context
+from tuxtalk.text.chunk_text import (
+    boundary_mark,
+    engine_mark,
+    engine_period,
+    small_first_word,
+    word_count,
+    words_in_context,
+)
 from tuxtalk.commands.key_commands import log_held_back, split_key_command
 from tuxtalk.logger import error_without_words, setup_logger
 from tuxtalk.desktop.window_classes import app_kind, why_no_automatic_enter
@@ -141,6 +148,21 @@ WHOLE_SENTENCE_S = 30.0
 
 def context_samples() -> int:
     return int(CONTEXT_S * engine.SAMPLE_RATE)
+
+
+def keep_heard_last(message, raw: str, audio_f32) -> None:
+    """*message* ended on the words *raw*, heard in *audio_f32*: keep their
+    end, a copy, for the next dictation (Message.heard_last)."""
+    if engine.is_parakeet():
+        message.heard_last = {"mark": engine_mark(raw), "raw": raw,
+                              "audio": audio_f32[-context_samples():].copy()}
+
+
+def heard_small(raw: str) -> str:
+    """The word *raw* starts with where the engine heard the middle of a
+    sentence (chunk_text.small_first_word); "" otherwise, and on Whisper,
+    whose small letters weren't measured."""
+    return small_first_word(raw) if engine.is_parakeet() else ""
 
 
 def corrects_across_pause(raw: str, chunk_role, message) -> bool:
@@ -471,6 +493,7 @@ def flush_boundary(message, auto_period: bool, auto_space: bool, injection_mode:
         if around is not None:
             tail = sentence_fit.fit_end(tail, around[1])
     _type_boundary(message, pending, tail, injection_mode)
+    keep_heard_last(message, pending["raw"], pending["audio"])
 
 
 def start_afresh(message, ended=True) -> None:
