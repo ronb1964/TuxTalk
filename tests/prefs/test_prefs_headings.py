@@ -8,6 +8,7 @@ prefs_style.css colours and sizes.
 """
 
 from gi.repository import Gtk
+from gtk_colors import font, shown_on
 from gtk_text import widgets
 
 SECTION_TITLES = ("Dictation keys", "Language", "Speech model", "Start-up and power",
@@ -47,24 +48,18 @@ def _first(window, style):
     return next(w for w in widgets(window) if w.get_style_context().has_class(style))
 
 
-def _font(widget):
-    """The size and weight *widget*'s words are drawn in."""
-    font = widget.get_style_context().get_property("font", Gtk.StateFlags.NORMAL)
-    return font.get_size(), font.get_weight()
-
-
-def _color(widget, name="color"):
-    return widget.get_style_context().get_property(name, Gtk.StateFlags.NORMAL)
+def _brightness(widget):
+    return widget.get_style_context().get_color(Gtk.StateFlags.NORMAL).red
 
 
 def test_a_title_is_larger_and_bolder_than_the_settings_under_it(prefs_window):
     window = prefs_window().window
     title, name, line = (_first(window, style) for style in (
         "section-title", "setting-name", "setting-description"))
-    size, weight = _font(title)
-    assert size > _font(name)[0] and weight > _font(name)[1]
-    assert _font(name)[0] > _font(line)[0] and _font(name)[1] > _font(line)[1]
-    assert _color(name).red > _color(line).red
+    size, weight = font(title)
+    assert size > font(name)[0] and weight > font(name)[1]
+    assert font(name)[0] > font(line)[0] and font(name)[1] > font(line)[1]
+    assert _brightness(name) > _brightness(line)
 
 
 def test_a_small_heading_is_bolder_than_the_settings_and_has_a_line_under_it(prefs_window):
@@ -72,15 +67,15 @@ def test_a_small_heading_is_bolder_than_the_settings_and_has_a_line_under_it(pre
     heading = _first(prefs_window().window, "subheading")
     beside = Gtk.Label(label="Period at the end")
     heading.get_parent().add(beside)
-    assert _font(heading)[1] > _font(beside)[1]
-    assert _color(heading).red > _color(beside).red
+    assert font(heading)[1] > font(beside)[1]
+    assert _brightness(heading) > _brightness(beside)
     assert heading.get_style_context().get_border(Gtk.StateFlags.NORMAL).bottom >= 1
 
 
 def test_a_card_is_set_apart_by_its_background_alone(prefs_window):
     window = prefs_window().window
     card = _first(window, "prefs-card")
-    assert _color(card, "background-color").red > _color(window, "background-color").red
+    assert shown_on(card).red > shown_on(window).red
     edge = card.get_style_context().get_border(Gtk.StateFlags.NORMAL)
     assert (edge.top, edge.right, edge.bottom, edge.left) == (0, 0, 0, 0)
 

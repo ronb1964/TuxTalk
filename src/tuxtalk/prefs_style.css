@@ -23,14 +23,15 @@ window.talktype-prefs, dialog.talktype-prefs {
 
 /* A theme's shadows are drawn for the theme's own colours: under these, a
    light one showed as a white edge on every control and beside the tabs.
-   Not on a control with the keyboard focus, which some mark with a shadow. */
+   Not on a control with the keyboard focus, which some mark with a shadow,
+   but on the tabs all the same: they have it whenever Preferences opens. */
 .talktype-prefs notebook,
 .talktype-prefs notebook > header,
 .talktype-prefs notebook > header > tabs > tab,
 .talktype-prefs button:not(:focus),
 .talktype-prefs entry:not(:focus),
 .talktype-prefs spinbutton:not(:focus),
-.talktype-prefs checkbutton check,
+.talktype-prefs checkbutton check:not(:focus),
 .talktype-prefs trough,
 .talktype-prefs scrollbar slider {
     box-shadow: none;

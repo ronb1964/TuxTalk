@@ -21,6 +21,7 @@ from contextlib import contextmanager
 
 import pytest
 from conftest import unscoped_selectors
+from gtk_colors import background, contrast, drawn, font, shown_on
 from places import SRC
 
 CSS = SRC / "prefs_style.css"
@@ -102,8 +103,8 @@ def test_every_tab_has_a_line_of_its_own_not_only_the_open_one(prefs_window):
     for state in (Gtk.StateFlags.NORMAL, Gtk.StateFlags.CHECKED):
         tab = _tab(notebook, state)
         assert tab.get_border(state).bottom >= 1
-        line = tab.get_property("border-bottom-color", state)
-        assert line.alpha == 1 and _contrast(_rgb(line), _rgb(_shown_on(notebook))) >= 1.5
+        line = drawn(tab, state, 30, 29)
+        assert line.alpha == 1 and contrast(line, shown_on(notebook)) >= 1.5
         assert tab.get_margin(state).left + tab.get_margin(state).right >= 2
 
 
@@ -115,10 +116,11 @@ def test_the_words_of_the_tabs_keep_their_place_when_another_is_opened(prefs_win
     def room(state):
         tab = _tab(notebook, state)
         sides = [getattr(tab, f"get_{part}")(state) for part in ("margin", "border", "padding")]
-        return tab.get_property("font", state).to_string(), [
-            (side.top, side.right, side.bottom, side.left) for side in sides]
+        return [(side.top, side.right, side.bottom, side.left) for side in sides]
     notebook = prefs_window().notebook
     assert room(Gtk.StateFlags.NORMAL) == room(Gtk.StateFlags.CHECKED)
+    opened, closed = (notebook.get_tab_label(notebook.get_nth_page(number)) for number in (0, 1))
+    assert font(opened) == font(closed)
 
 
 def test_the_open_tabs_words_are_brighter_than_the_others(prefs_window):
@@ -129,32 +131,6 @@ def test_the_open_tabs_words_are_brighter_than_the_others(prefs_window):
         for number in (0, 1))
     assert opened.get_color(Gtk.StateFlags.NORMAL).red > closed.get_color(
         Gtk.StateFlags.NORMAL).red
-
-
-def _contrast(rgb, background):
-    """WCAG's contrast ratio of two (r, g, b) colours in 0..1."""
-    def luminance(colour):
-        lin = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in colour]
-        return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
-    light, dark = sorted((luminance(rgb), luminance(background)), reverse=True)
-    return (light + 0.05) / (dark + 0.05)
-
-
-def _rgb(color):
-    return color.red, color.green, color.blue
-
-
-def _shown_on(widget):
-    """The background *widget*'s text is drawn on: its own, or the nearest
-    widget's around it that has one."""
-    from gi.repository import Gtk
-    while widget is not None:
-        background = widget.get_style_context().get_property("background-color",
-                                                             Gtk.StateFlags.NORMAL)
-        if background.alpha > 0:
-            return background
-        widget = widget.get_parent()
-    raise AssertionError("nothing under it has a background")
 
 
 # Desktop accents from black through dark ones to the light yellow.
@@ -170,7 +146,7 @@ def test_links_are_readable_whatever_the_accent(prefs_window, accent):
     link = next(w for w in _all_widgets(window) if isinstance(w, Gtk.LinkButton)).get_child()
     with _theme(window, f"@define-color theme_selected_bg_color {accent};"):
         text = link.get_style_context().get_color(Gtk.StateFlags.NORMAL)
-        assert _contrast(_rgb(text), _rgb(_shown_on(link))) >= 4.5
+        assert contrast(text, shown_on(link)) >= 4.5
 
 
 @pytest.mark.parametrize("accent", ACCENTS)
@@ -180,20 +156,19 @@ def test_the_line_under_the_open_tab_shows_whatever_the_accent(prefs_window, acc
     prefs = prefs_window()
     opened = Gtk.StateFlags.CHECKED
     with _theme(prefs.window, f"@define-color theme_selected_bg_color {accent};"):
-        line = _tab(prefs.notebook, opened).get_property("border-bottom-color", opened)
-        assert _contrast(_rgb(line), _rgb(_shown_on(prefs.notebook))) >= 3
+        line = drawn(_tab(prefs.notebook, opened), opened, 30, 29)
+        assert contrast(line, shown_on(prefs.notebook)) >= 3
 
 
 @pytest.mark.parametrize("state", ["NORMAL", "PRELIGHT"])
 def test_the_scrollbars_slider_shows_on_the_dark_page_and_on_a_white_list(prefs_window, state):
     """A light theme draws the lists of Words white."""
-    from gi.repository import Gtk
+    from gi.repository import Gdk, Gtk
     window = prefs_window().window
     state = getattr(Gtk.StateFlags, state)
-    slider = _node(window, ("scrollbar", "trough", "slider"), state).get_property(
-        "background-color", state)
-    for page in (_rgb(_shown_on(window)), (1, 1, 1)):
-        assert slider.alpha == 1 and _contrast(_rgb(slider), page) >= 3
+    slider = background(_node(window, ("scrollbar", "trough", "slider"), state), state)
+    for page in (shown_on(window), Gdk.RGBA(1, 1, 1, 1)):
+        assert slider.alpha == 1 and contrast(slider, page) >= 3
 
 
 def test_a_light_themes_shadows_leave_no_white_edges(prefs_window):
@@ -210,33 +185,24 @@ def test_a_light_themes_shadows_leave_no_white_edges(prefs_window):
             assert _picture(prefs.window) == plain, tab
 
 
-def _pixel(widget, state, x):
-    """The colour *x* pixels from *widget*'s left edge, halfway down, as GTK
-    draws its background in *state*; outside it below 0."""
-    import cairo
-    from gi.repository import Gtk
-    style = widget.get_style_context()
-    surface = cairo.ImageSurface(cairo.FORMAT_RGB24, 80, 40)
-    style.save()
-    style.set_state(state)
-    Gtk.render_background(style, cairo.Context(surface), 10, 5, 60, 30)
-    style.restore()
-    surface.flush()
-    blue, green, red = bytes(surface.get_data())[surface.get_stride() * 20 + 4 * (10 + x):][:3]
-    return red, green, blue
-
-
 def test_a_shadow_that_marks_the_keyboard_focus_or_a_found_setting_stays(prefs_window):
     """Fluent marks a focused button with nothing else, and the search's
     outline is one too, on a control that has lost the focus as well."""
-    from gi.repository import Gtk
+    from gi.repository import Gdk, Gtk
     window = prefs_window().window
-    with _theme(window, "*:focus { box-shadow: inset 0 0 0 2px red; }"):
+    focused, red = Gtk.StateFlags.FOCUSED, Gdk.RGBA(1, 0, 0, 1)
+
+    def first(kind):
+        return next(w for w in _all_widgets(window) if isinstance(w, kind))
+    with _theme(window, "*:focus { box-shadow: inset 0 0 0 9px red; }"):
+        tick = _node(first(Gtk.CheckButton), ("check",), focused)
+        assert drawn(tick, focused, 5, 15).equal(red)
         for kind in (Gtk.Button, Gtk.Entry, Gtk.SpinButton):
-            control = next(w for w in _all_widgets(window) if isinstance(w, kind))
-            assert _pixel(control, Gtk.StateFlags.FOCUSED, 1) == (255, 0, 0), kind
-            control.get_style_context().add_class("prefs-found")
-            assert _pixel(control, Gtk.StateFlags.NORMAL, -1) == (0x8a, 0xb4, 0xf8), kind
+            style = first(kind).get_style_context()
+            assert drawn(style, focused, 5, 15).equal(red), kind
+            style.add_class("prefs-found")
+            outline = drawn(style, Gtk.StateFlags.NORMAL, -1, 15)
+            assert outline.equal(Gdk.RGBA(0x8a / 255, 0xb4 / 255, 0xf8 / 255, 1)), kind
 
 
 @contextmanager
