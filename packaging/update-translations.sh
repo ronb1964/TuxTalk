@@ -9,6 +9,14 @@
 # or paragraph an entry (help-template.py).
 # "./packaging/update-translations.sh it" starts an Italian one too.
 set -euo pipefail
+# An older xgettext reads Python 2: "\u201c" stays six letters and a tr()
+# inside an f-string goes unseen, so those texts drop out of the template and
+# msgmerge marks their translations obsolete (Ubuntu 24.04 has 0.21).
+version="$(xgettext --version | head -1 | grep -o '[0-9][0-9.]*$')"
+if [ "$(printf '%s\n' 0.23 "$version" | sort -V | head -1)" != 0.23 ]; then
+    echo "This needs GNU gettext 0.23 or newer, which reads Python 3; this is $version." >&2
+    exit 1
+fi
 # So ./**/*.py reaches the modules in subfolders: a text xgettext misses
 # drops out of the template, and msgmerge marks its translations obsolete.
 shopt -s globstar
