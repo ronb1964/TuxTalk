@@ -17,7 +17,6 @@ from tuxtalk.logger import setup_logger
 from tuxtalk.text.normalize import (
     LINE_BREAK,
     SAID_MARKS,
-    address_alone,
     append_auto_punct,
     leading_line_breaks,
     normalize_text,
@@ -27,6 +26,7 @@ from tuxtalk.text.normalize import (
     without_french_spaces,
 )
 from tuxtalk.text.sentence_fit import MARKS, is_abbreviation_stop
+from tuxtalk.text.spoken_addresses import address_alone
 
 logger = setup_logger(__name__)
 

@@ -120,7 +120,7 @@ def address_joiner(at: str, dot: str, name_marks: dict[str, str], not_names: str
     unless the word before the mark is one of *not_names*, which make it a
     word ("un tiret", "sans tiret bas", "littéral tiret bas").
     Each of *endings* must be one the English rules know, written in small
-    letters (normalize._EMAIL_TLDS_ALL), or the address is taken apart again
+    letters (spoken_addresses._EMAIL_TLDS_ALL), or the address is taken apart again
     after; "punto com'è" is no ending. *end_only* is an ending that is also
     an everyday word ("es", "is"): without *at*, it ends an address only at
     the end of what's said (by default none, "(?!)" never matching). An

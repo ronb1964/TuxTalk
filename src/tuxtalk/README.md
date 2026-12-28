@@ -48,7 +48,7 @@ each module's docstring what it is for.
   media paused (those two on one worker thread each, `job_queue.py`).
 - `text/`: the text rules: punctuation and spoken marks (`normalize.py`, each
   mark's words once in `SAID`), the marks of each language, numbers, quotes,
-  Your Words' spellings, undo.
+  addresses (`spoken_addresses.py`), Your Words' spellings, undo.
 - `tray/`: the tray icon (`tray.py`, `python -m tuxtalk.tray`), its menu
   (`menu.py`), the D-Bus service the GNOME extension calls, `tuxtalk
   --toggle`.

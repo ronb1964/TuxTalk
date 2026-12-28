@@ -8,9 +8,6 @@
  "src/tuxtalk/engines/file_transcribe.py": {
   "B905": 1
  },
- "src/tuxtalk/text/normalize.py": {
-  "SIM905": 1
- },
  "src/tuxtalk/help/notes_text.py": {
   "SIM102": 1
  },

@@ -86,7 +86,6 @@ ban-relative-imports = "all"
 "src/tuxtalk/ai/cleanup.py" = ["B905"]
 "src/tuxtalk/sound/audio_duck.py" = ["SIM114"]
 "src/tuxtalk/engines/file_transcribe.py" = ["B905"]
-"src/tuxtalk/text/normalize.py" = ["SIM905"]
 "src/tuxtalk/help/notes_text.py" = ["SIM102"]
 "src/tuxtalk/output/virtual_keyboard.py" = ["B904", "SIM300"]
 "src/tuxtalk/vocabulary.py" = ["SIM905"]
