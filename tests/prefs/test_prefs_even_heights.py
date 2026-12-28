@@ -93,7 +93,7 @@ def font(request):
 
 
 @pytest.mark.parametrize("settings, font", [({}, None), ({"auto_languages": "en,ar"}, None),
-                                            ({"auto_languages": "en,ar"}, "Sans 8")],
+                                            ({"auto_languages": "en,ar"}, "DejaVu Sans 8")],
                          ids=["detect", "two languages", "two languages, small font"],
                          indirect=["font"])
 def test_boxes_share_one_height_and_buttons_another(prefs_window, monkeypatch, settings, font):

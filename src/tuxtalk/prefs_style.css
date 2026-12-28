@@ -244,8 +244,10 @@ window.talktype-prefs, dialog.talktype-prefs {
     border-radius: 4px;
     /* The theme's own minimum and the padding together made a text box a
        third taller than a dropdown. This padding is a button's plus the 2 px
-       a dropdown's row has above and below its words: the same height. */
-    min-height: 0;
+       a dropdown's row has above and below its words: the same height. The
+       16 px is the search box's icon: with a font smaller than that, every
+       box stops at the search box's height. */
+    min-height: 16px;
     padding: 7px 10px;
     transition: all 150ms ease;
 }
@@ -261,10 +263,12 @@ window.talktype-prefs, dialog.talktype-prefs {
     border-color: #353535;
 }
 
-/* ComboBox / Dropdown */
+/* ComboBox / Dropdown. A row is its words and 2 px above and below them:
+   at least the 16 px of a text box's (entry, above). */
 .talktype-prefs combobox button {
     background: #2a2a2a;
     border: 1px solid #454545;
+    min-height: 20px;
 }
 
 /* A gap between the words and the arrow of a dropdown only as wide as its
@@ -363,7 +367,7 @@ window.talktype-prefs, dialog.talktype-prefs {
     background: transparent;
     border: none;
     box-shadow: none;
-    min-height: 0;
+    min-height: 16px;
     padding: 7px 8px;
 }
 
