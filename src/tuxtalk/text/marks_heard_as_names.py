@@ -1,7 +1,8 @@
 """
 A said "question mark" or "exclamation mark" that Parakeet wrote as a word
-and a name ("Is that right question, Mark?"), back to the mark, unless the
-words before make it a question put to Mark ("a quick question, Mark?").
+and a name ("Is that right question, Mark?"), back to the words said, which
+normalize turns into the mark as it does any said mark, unless the words
+before make it a question put to Mark ("a quick question, Mark?").
 """
 import re
 
@@ -82,8 +83,10 @@ def _points_at_one(prior):
 
 
 def _mark_heard_as_a_name(m):
-    """The said mark for "right question, Mark?" or "done exclamation,
-    Mark!", or the words as written when the engine's own mark isn't the one
+    """The words said for "right question, Mark?" ("right question mark")
+    or "done exclamation, Mark!": a said mark, not the engine's, which a
+    line break said before it would take ("new line question mark"). Or
+    the words as written when the engine's own mark isn't the one
     said ("Good question, Mark!") or they ask someone: after a word of
     _ASKS_SOMEONE_AFTER, a possessive ("Sarah's question") or a number ("1
     question"), or in a noun phrase unless the word before ends a clause. A
@@ -96,12 +99,12 @@ def _mark_heard_as_a_name(m):
     prior = m.string[:m.start(1)].split()
     noun_phrase = _begins_noun_phrase(prior)
     if not noun_phrase and _says_what_it_is(prior, before.lower()):
-        return before + mark
+        return f"{before} {said} mark"
     if (before.isdigit() or before.lower() in _ASKS_SOMEONE_AFTER
             or m.string[:m.end(1)].lower().endswith(("'s", "\u2019s"))
             or (noun_phrase and before.lower() not in _ENDS_A_CLAUSE)):
         return m[0]
-    return before + mark
+    return f"{before} {said} mark"
 
 
 # Parakeet often hears a said mark as a word and a name ("Is that right

@@ -2,6 +2,9 @@
 the same words left alone where they are ordinary English."""
 import pytest
 
+from tuxtalk.config import Settings
+from tuxtalk.service import live_settings as live
+from tuxtalk.service.dictation_text import prepare_text
 from tuxtalk.text import word_cases
 from tuxtalk.text.normalize import LINE_BREAK, normalize_text
 
@@ -701,6 +704,45 @@ def test_auto_period_off_still_normalizes_everything_else():
 def test_punctuation_after_a_line_break_command_goes_with_it(said):
     out = normalize_text(said)
     assert out.replace("§SHIFT_ENTER§", "") == "Go to the shop."
+
+
+@pytest.mark.parametrize("said, lang, expected", [
+    ("New line?", "en", _M),
+    ("New line!", "en", _M),
+    ("New paragraph?", "en", _M * 2),
+    ("Is it ready new line?", "en", f"Is it ready.{_M}"),
+    ("Hello new line? What is next", "en", f"Hello.{_M}What is next."),
+    ("Neue Zeile?", "de", _M),
+    ("Neuer Absatz!", "de", _M * 2),
+    ("¿Nueva línea?", "es", _M),
+    ("Nouvelle ligne ?", "fr", _M),
+    ("New line question mark", "en", f"{_M}?"),     # said after it: the user's own
+    ("New line? .5 kg", "en", f"{_M}.5 kg."),          # the next word's own dot
+    ("New line .NET is fine", "en", f"{_M}.NET is fine."),
+    ("Name press tab? Address", "en", "Name\tAddress."),
+])
+def test_a_line_break_said_in_a_questioning_tone_starts_a_clean_line(said, lang, expected):
+    """"New line" said like a question left the engine's "?" at the start of
+    the new line (#84), as its period never was. A question mark said
+    after the break is still typed."""
+    assert normalize_text(said, lang=lang) == expected
+
+
+@pytest.mark.parametrize("whole", [True, False], ids=["a dictation", "a phrase after a pause"])
+def test_a_line_break_said_like_a_question_types_only_the_break(monkeypatch, whole):
+    monkeypatch.setattr(live, "ai_engine", None)
+    live.apply(Settings())
+    assert prepare_text("New line?", True, True, True, ai=False, whole=whole,
+                        settings=live) == _M
+
+
+def test_an_address_said_after_a_questioning_line_break_gets_no_period(monkeypatch):
+    """An address on its own line is typed as it is, however "new line"
+    before it was said."""
+    monkeypatch.setattr(live, "ai_engine", None)
+    live.apply(Settings())
+    assert prepare_text("New line? John at gmail dot com.", True, True, True, ai=False,
+                        settings=live) == f"{_M}john@gmail.com "
 
 
 # --- hour and minutes run together ("641 p.m.") --------------------------------

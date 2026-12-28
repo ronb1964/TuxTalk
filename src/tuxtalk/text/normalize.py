@@ -263,6 +263,9 @@ _ENGINE_PERIOD = r"(?:(?<=[^\W\d_])(?<!\.[^\W\d_])\.\s+)?"
 # --- _spoken_marks_to_symbols: phrases, first ---
 _EN_NEW_LINE = _said(LINE_BREAK)
 _EN_NEW_PARAGRAPH = _said(LINE_BREAK * 2)
+# The engine's marks and spaces after a said line break: not a dot that
+# starts the next word (".5", ".NET").
+_ENGINE_MARKS_AFTER_BREAK = r"(?:[,:;?!\s]|\.(?!\w))*"
 def _said_mark(mark: str):
     """The replacement for a said *mark* matched with _ENGINE_MARK_THEN_WORD
     or _PAUSE_AFTER_OPEN: the engine's period it took leaves _RESTORED, so
@@ -286,17 +289,24 @@ _PAUSE_BEFORE_CLOSE = rf"(?:,|{_SPACE})*"
 _MULTI_WORD_REPLACEMENTS = [
     # A spoken "comma" is still a word here, so a comma written just before
     # the command is the engine's pause and goes, as it does for paragraphs.
-    (re.compile(rf"[,\s]*\b{_EN_NEW_LINE}\b[,.:;\s]*", re.IGNORECASE),
+    # The marks the engine writes after it go too: its period, and the
+    # question or exclamation mark of a "new line" said in that tone, which
+    # started the new line ("?"). So does a Spanish opening mark right
+    # before it, which would open nothing on its line. "question mark" said
+    # in English is still words here.
+    (re.compile(rf"[,¿¡\s]*\b{_EN_NEW_LINE}\b{_ENGINE_MARKS_AFTER_BREAK}", re.IGNORECASE),
      LINE_BREAK),
-    (re.compile(rf"[,.\s]*\b{_EN_NEW_PARAGRAPH}\b[,.:;\s]*", re.IGNORECASE), LINE_BREAK * 2),
-    (re.compile(rf"[,.\s]*\b{_said(SOFT_BREAK)}\b[,.\s]*", re.IGNORECASE), SOFT_BREAK),
+    (re.compile(rf"[,.¿¡\s]*\b{_EN_NEW_PARAGRAPH}\b{_ENGINE_MARKS_AFTER_BREAK}",
+                re.IGNORECASE), LINE_BREAK * 2),
+    (re.compile(rf"[,.¿¡\s]*\b{_said(SOFT_BREAK)}\b{_ENGINE_MARKS_AFTER_BREAK}",
+                re.IGNORECASE), SOFT_BREAK),
     # Only "press tab" is a Tab: a bare "tab" is far more often the word ("every
     # tab shows"). Like "new line", it takes the spaces and punctuation the
     # engine wrote around it, so the next field doesn't start with a space.
     # "press tab key" and "press the tab key" are someone talking about the key.
     # A comma after "press" is a short pause there, not a second sentence. A
     # dot joined to the word after it is that word's (".net", said "dot net").
-    (re.compile(r"[, ]*\b" + _said("\t") + r"\b(?!\s+key\b)(?:[,:; ]|\.(?!\w))*",
+    (re.compile(r"[, ]*\b" + _said("\t") + r"\b(?!\s+key\b)(?:[,:;?! ]|\.(?!\w))*",
                 re.IGNORECASE), "\t"),
     # The engine often ends the sentence itself before a spoken mark ("Send
     # it. Question mark."): the spoken mark replaces that period, or the text
@@ -366,10 +376,10 @@ _GERMAN_MARKS = [
     (re.compile(rf"[,\s]*\b{german_marks.QUOTES}\s+(?:zu|oben)\b",
                 re.IGNORECASE),
      _GERMAN_CLOSE),
-    (re.compile(rf"[,\s]*\b{german_marks.NEW_LINE}\b[,.:;\s]*", re.IGNORECASE),
-     LINE_BREAK),
-    (re.compile(rf"[,.\s]*\b{german_marks.NEW_PARAGRAPH}\b[,.:;\s]*", re.IGNORECASE),
-     LINE_BREAK * 2),
+    (re.compile(rf"[,\s]*\b{german_marks.NEW_LINE}\b{_ENGINE_MARKS_AFTER_BREAK}",
+                re.IGNORECASE), LINE_BREAK),
+    (re.compile(rf"[,.\s]*\b{german_marks.NEW_PARAGRAPH}\b{_ENGINE_MARKS_AFTER_BREAK}",
+                re.IGNORECASE), LINE_BREAK * 2),
     (re.compile(rf"\b{german_marks.DOTS}\b|\b{german_marks.ELLIPSIS}\b", re.IGNORECASE), "…"),
     (re.compile(_ENGINE_PERIOD + rf"\b{german_marks.EXCLAIM}\b", re.IGNORECASE),
      "!"),
@@ -802,12 +812,12 @@ _NOT_NAME_WORDS = _NOT_EMAIL_NAMES | {"i", "we", "they", "he", "she", "the", "a"
 # the address after them still stands alone. A command word counts only
 # with a space or the end after it, so "return.example.com" is an address.
 # German ones with German commands.
-_BREAK_END = r"\b(?=[,.:;]?(?:\s|$))[,.:;\s]*"
+_BREAK_END = r"\b(?=[,.:;?!]?(?:\s|$))" + _ENGINE_MARKS_AFTER_BREAK
 
 
 def _leading_break(new_line: str, new_paragraph: str) -> re.Pattern:
     """A line break said first: group 1 is a new line, else a new paragraph."""
-    return re.compile(rf"\s*(?:({new_line})|{new_paragraph}){_BREAK_END}", re.IGNORECASE)
+    return re.compile(rf"[\s¿¡]*(?:({new_line})|{new_paragraph}){_BREAK_END}", re.IGNORECASE)
 
 
 def _said_breaks(marks: said_marks.MarkWords) -> re.Pattern:
@@ -934,8 +944,10 @@ def _dot_between(prev: str, prev2: str, after: str) -> bool:
         return True     # a decimal, a price, a version
     if prev.isalpha() and not prev2.isalpha() and nxt.isalpha() and nxt2 == ".":
         return True     # single letters with dots: e.g., U.S., a.m.
-    # .NET, .env, .5, and in a path or brackets: ~/.config, (.env), [.5]
-    return (not prev or prev.isspace() or prev in "/~([{") and nxt.isalnum()
+    # .NET, .env, .5, in a path or brackets (~/.config, (.env), [.5]), on a
+    # new line and after a quoted snippet (LINE_BREAK and its placeholder
+    # both end in "\xa7")
+    return (not prev or prev.isspace() or prev in "/~([{\xa7") and nxt.isalnum()
 
 
 def _dot_binds(s: str, i: int) -> bool:

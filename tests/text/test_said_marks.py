@@ -173,3 +173,9 @@ def test_a_said_tab_before_question_mark_heard_as_a_name_stays(monkeypatch):
     monkeypatch.setattr(live, "ai_engine", None)
     assert typed("Start press tab question, Mark?") == "Start\t?"
 
+
+def test_a_question_mark_heard_as_a_name_after_a_said_line_break_stays(monkeypatch):
+    """Said, so not the engine's "?" after "new line", which goes (#84)."""
+    monkeypatch.setattr(live, "ai_engine", None)
+    assert typed("Start new line question, Mark?") == "Start.§SHIFT_ENTER§?"
+
