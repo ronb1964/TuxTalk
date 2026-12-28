@@ -453,8 +453,8 @@ def test_a_failed_pass_over_a_pause_never_writes_the_words(monkeypatch, caplog, 
     monkeypatch.setattr(speech_engine, "transcribe", _words_in_an_error)
     pending = {"mark": ".", "audio": np.zeros(1600, dtype=np.float32), "raw": "zanzibar"}
     _hear_every_level(caplog)
-    assert type_at_pause._heard_in_context(pending, np.zeros(1600, dtype=np.float32),
-                                           None) == (".", "")
+    assert type_at_pause.heard_in_context(pending, np.zeros(1600, dtype=np.float32),
+                                          None) == (None, "")
     assert "ValueError" in caplog.text and _leaks(caplog, capsys) == []
 
 

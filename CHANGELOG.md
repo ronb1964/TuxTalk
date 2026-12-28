@@ -5,6 +5,11 @@ before 0.15.0, so older entries use that name.
 
 ## [0.30.0] - 2026-12-23
 
+- What you type right as "question mark" said on its own goes in isn't
+  deleted any more: TuxTalk looks at the text before the cursor once more
+  right before it takes the period back. Chrome and Electron apps show it
+  their text a moment late, so there it can still happen.
+
 - In Dolphin on Plasma 5, as on Kubuntu 24.04, "click" and a folder's or
   file's name opens it: TuxTalk types the name, which selects it there,
   and presses Enter, only once it's sure nothing else is selected. The

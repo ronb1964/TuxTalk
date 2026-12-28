@@ -538,17 +538,14 @@ def _join_said_mark(text: str, job: Job):
     where = focused_window.look()
     if app_kind(focused_window.acts_as(where[0])) == "terminal":
         return None     # its "text" is the prompt and what scrolled by
-    around = _shows_last_dictation(keyboard_output.text_around_cursor(
-        lambda: job.message.cancelled), where, lambda: job.message.cancelled)
+    def read():
+        return keyboard_output.text_around_cursor(lambda: job.message.cancelled)
+    around = _shows_last_dictation(read(), where, lambda: job.message.cancelled)
     if around is None or job.message.cancelled:
         return None
-    tail = sentence_fit.taken_by_mark(around[0], text[0])
-    # With text selected, the first Backspace would delete the selection
-    # instead: the mark replaces it as typing does.
-    if tail and focused_window.has_selection() is False:
-        erased = delivery.erase_typed(tail, "Fitting the mark", read_in=where)
-        return erased and erased.where
-    return None
+    erased = delivery.erase_before_mark(sentence_fit.taken_by_mark(around[0], text[0]), where,
+                                        as_read=lambda: read() == around)
+    return erased and erased.where
 
 
 def _still_wanted(words, job: Job) -> bool:

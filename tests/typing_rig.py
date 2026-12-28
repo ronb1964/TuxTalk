@@ -34,6 +34,9 @@ def fake_desktop(monkeypatch):
             return True
 
         def backspaces(self, count):
+            check = keyboard_output.checks_before_keys()
+            if check is not None:
+                check()
             seen["typed"].append(("backspace", count))
             return True
 

@@ -378,6 +378,27 @@ def erase_typed(text: str, what: str = "Correction across a pause", read_in=None
     return Erased(where, True) if deleted else None
 
 
+def erase_before_mark(tail: str, read_in, as_read):
+    """Backspace over *tail*, the end of the text before the cursor as read
+    in the window *read_in* (a look), for the mark that goes in its place:
+    erase_typed's answer, or None with text selected, or where the app
+    doesn't say. The first Backspace would delete the selection instead:
+    typing replaces it. *as_read*(), whether the text at the cursor is still
+    the one read, is asked last, right before the first Backspace: what the
+    user typed while the selection and the password field were asked about
+    would go instead of *tail*."""
+    if not tail or focused_window.has_selection() is not False:
+        return None
+
+    def still() -> bool:
+        if not as_read():
+            logger.info("The text before the cursor changed: nothing is taken back")
+            raise virtual_keyboard.GaveUp("text_changed")
+        return False        # asking the password field again would take that time again
+    with keyboard_output.only_where(None, still=still):
+        return erase_typed(tail, "Fitting the mark", read_in=read_in)
+
+
 def press_key_now(key: str, why: str, claim=None) -> bool:
     """A real "ENTER" or "TAB" after a dictation (commands/key_commands.py): Enter
     sends a chat message, runs a command or submits a form; Tab moves on to

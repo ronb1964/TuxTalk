@@ -5,6 +5,7 @@ import re
 import types
 
 import pytest
+from evdev import ecodes
 from typing_rig import dictate, fake_desktop
 
 from tuxtalk.service import delivery, pipeline
@@ -358,6 +359,47 @@ def test_a_mark_said_with_text_selected_takes_nothing_back(desktop, monkeypatch)
     assert desktop["typed"] == ["? "]
 
 
+@pytest.mark.parametrize("asked", ["has_selection", "is_password"])
+def test_what_is_typed_while_a_mark_asks_its_questions_isnt_deleted(desktop, monkeypatch, asked):
+    """"ok" typed after the text before the cursor was read, while the
+    selection or the password field was asked about: the two backspaces took
+    it, and "Is it ready. ?" was left."""
+    desktop["around"] = ("Is it ready. ", "")
+    reads, real_read = [], keyboard_output.text_around_cursor
+
+    def read(*args, **kwargs):
+        reads.append(real_read(*args, **kwargs))
+        return reads[-1]
+
+    def ask(**_):
+        if len(reads) > 1:          # after the join's own read
+            desktop["around"] = ("Is it ready. ok", "")
+        return False
+    monkeypatch.setattr(keyboard_output, "text_around_cursor", read)
+    monkeypatch.setattr(focused_window, asked, ask)
+    dictate(monkeypatch, "Question mark.")
+    assert desktop["typed"] == ["? "]
+
+
+@pytest.mark.parametrize("unchanged", [True, False])
+def test_the_text_is_read_after_every_other_check_before_the_backspaces(
+        monkeypatch, keyboard, unchanged):
+    """Through TuxTalk's own keyboard, on a recording device: whatever takes
+    time (the window, the selection, the password field) is asked first."""
+    asked, where = [], ("org.kde.kate", ("tray", "1"))
+
+    def answer(question, value):
+        return lambda *a, **k: asked.append(question) or value
+    monkeypatch.setattr(focused_window, "look", answer("window", where))
+    monkeypatch.setattr(focused_window, "quick_look", answer("window", (where, False)))
+    monkeypatch.setattr(focused_window, "has_selection", answer("selection", False))
+    monkeypatch.setattr(focused_window, "is_password", answer("password", False))
+    erased = delivery.erase_before_mark(". ", where, answer("text", unchanged))
+    assert asked[-1] == "text" and {"window", "selection", "password"} < set(asked)
+    assert keyboard.typed_keys() == ([ecodes.KEY_BACKSPACE] * 2 if unchanged else [])
+    assert bool(erased) is unchanged
+
+
 def test_where_the_app_doesnt_say_a_mark_takes_nothing_back(desktop, monkeypatch):
     """The last dictation's text isn't enough: the user may have typed or
     clicked since, and backspaces there would delete their text."""
@@ -438,7 +480,8 @@ def test_a_mark_in_another_window_doesnt_wait_for_the_last_dictation(desktop, mo
     monkeypatch.setattr(focused_window, "look", lambda *a, **k: ("firefox", ("tray", "2")))
     reads = _reported_late(monkeypatch, 99, "Old one. ", "")
     dictate(monkeypatch, "Question mark.")
-    assert desktop["typed"] == [("backspace", 2), "? "] and len(reads) == 2
+    # One for the fit, one for the join, one right before the backspaces.
+    assert desktop["typed"] == [("backspace", 2), "? "] and len(reads) == 3
 
 
 def test_esc_while_the_text_before_is_read_erases_nothing(desktop, monkeypatch):
