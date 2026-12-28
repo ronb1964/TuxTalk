@@ -4,6 +4,7 @@ Never a dictation's last full stop is left off (dictation_text
 .without_final_period), one said is typed, and a Type at pause recording's
 last mark is left off too."""
 import pytest
+from gi.repository import Gtk
 from typing_rig import dictate, fake_desktop
 
 from tuxtalk.service.dictation_text import without_final_period
@@ -88,8 +89,9 @@ def test_the_dropdown_sets_both_settings():
         def update_config(self, key, value):
             changes.append((key, value))
 
-    row = TextTab._period_row(Stub())
-    label, combo = row.get_children()
+    grid = Gtk.Grid()
+    TextTab._period_row(Stub(), grid, 0)
+    combo = grid.get_child_at(1, 0)
     assert combo.get_active_id() == "always"
     combo.set_active_id("never")
     assert changes == [("auto_period", False), ("no_final_period", True)]

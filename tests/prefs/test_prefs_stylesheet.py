@@ -54,7 +54,7 @@ def test_stylesheet_reaches_the_widgets_inside_the_window(prefs_window):
     keep the theme's colour instead of the sheet's #d4d4d4."""
     from gi.repository import Gtk
     from gtk_text import find
-    label = find(prefs_window().window, Gtk.Label, "Paste Last Dictation")
+    label = find(prefs_window().window, Gtk.Label, "Stop after")
     color = label.get_style_context().get_color(Gtk.StateFlags.NORMAL)
     assert [round(c * 255) for c in (color.red, color.green, color.blue)] == [0xd4] * 3
 

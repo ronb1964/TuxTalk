@@ -9,6 +9,7 @@ prefs_style.css colours and sizes.
 
 from gi.repository import Gtk
 from places import SRC
+from tuxtalk.ui.style import Fold
 
 CSS = (SRC / "prefs_style.css").read_text()
 
@@ -70,6 +71,10 @@ def test_every_setting_in_a_card_says_what_it_does(prefs_window, monkeypatch):
     monkeypatch.setattr(a11y_switch, "is_on", lambda: False)
     from gtk_text import widgets
     window = prefs_window().window
-    names = [w for w in widgets(window) if w.get_style_context().has_class("setting-name")]
-    lines = _labels_with(window, "setting-description")
-    assert len(names) >= 15 and len(lines) >= len(names)
+    # Outside the folds: in one, a name is often all a setting needs.
+    names = [w for w in widgets(window) if w.get_style_context().has_class("setting-name")
+             and w.get_ancestor(Fold) is None]
+    assert len(names) >= 15
+    for name in names:
+        line = name.get_parent().description
+        assert line.get_text(), name

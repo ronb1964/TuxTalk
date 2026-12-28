@@ -175,13 +175,11 @@ class TypeAtPause(Tab):
         self.tap_context_check = Gtk.CheckButton(
             label=tr("Punctuation from context: decide the mark at a pause by hearing "
                      "both sides (slower on a weak graphics chip)"))
-        self.tap_context_check.get_child().set_line_wrap(True)
         self.tap_context_check.set_active(bool(self.config.get("chunk_context_marks", True)))
-        fine.attach(self.tap_context_check, 0, r, 2, 1)
+        setting(fine, r, self.tap_context_check, "")
         r += 1
 
         pause_label = Gtk.Label(label=tr("Pause length"), xalign=0)
-        fine.attach(pause_label, 0, r, 1, 1)
         self.tap_pause_spin = Gtk.SpinButton(
             adjustment=Gtk.Adjustment(value=float(self.config.get("chunk_pause_seconds", 0.8)),
                                       lower=0.3, upper=3.0, step_increment=0.1,
@@ -195,7 +193,7 @@ class TypeAtPause(Tab):
         pause_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
         pause_box.pack_start(self.tap_pause_spin, False, False, 0)
         pause_box.pack_start(Gtk.Label(label="s"), False, False, 0)
-        fine.attach(pause_box, 1, r, 1, 1)
+        setting(fine, r, pause_label, "", pause_box)
         return r + 1
 
     def _build_test(self, fine, r):

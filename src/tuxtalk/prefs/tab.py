@@ -69,28 +69,52 @@ def described(widget, text, control=None):
     and Preferences' search shows it under the setting's name."""
     box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
     widget.get_style_context().add_class("setting-name")
+    if isinstance(widget, Gtk.CheckButton):
+        widget.get_child().set_line_wrap(True)      # a long name must not widen the window
     box.pack_start(widget, False, False, 0)
-    _add_line(box, widget).set_text(text)
-    (control or widget).get_accessible().set_description(text)
+    _add_line(box, widget)
+    say(box, control or widget, text)
     return box
 
 
+def say(box, control, text):
+    """Show *text* in the line under the setting *box* (described), hidden
+    for "", and let a screen reader hear it with *control*."""
+    box.description.set_text(text)
+    box.description.set_visible(bool(text))
+    control.get_accessible().set_description(text)
+
+
 def _add_line(box, widget):
-    """The dim line under *widget* in *box*, empty, kept as box.description."""
+    """The dim line under *widget* in *box*, kept as box.description; say()
+    fills it."""
     line = Gtk.Label(xalign=0)
     line.set_line_wrap(True)
     line.set_max_width_chars(58)
     line.get_style_context().add_class("setting-description")
     if isinstance(widget, Gtk.CheckButton):
-        line.set_margin_start(28)       # under the tickbox's words, not its box
+        under_label(widget, line)
+    line.set_no_show_all(True)      # say() shows it once it says something
     box.pack_start(line, False, False, 0)
-    box.description = line      # for a setting whose line follows its choice
-    return line
+    box.description = line
+
+
+def under_label(check, widget):
+    """Start *widget* where the words of tickbox *check* start: how far in
+    that is depends on the theme's box, so it's read once GTK has placed it."""
+    def place(_label, allocation):
+        # Both are placed in the same parent's coordinates, as the tickbox
+        # draws into its parent's window.
+        start = allocation.x - check.get_allocation().x
+        if start >= 0 and widget.get_margin_start() != start:
+            widget.set_margin_start(start)
+    check.get_child().connect("size-allocate", place)
 
 
 def setting(grid, row, name, text, control=None):
-    """One setting on a card, at *row* of *grid*: *name* (a label, or the
-    tickbox that is the setting) with *text* under it, and *control*, when
+    """One setting on a card or in a fold, at *row* of *grid*: *name* (a
+    label, or the tickbox that is the setting) with *text* under it (none
+    for "", as in most folds), and *control*, when
     there is one, at the card's right edge, where the eye finds every
     setting's value in one column. Returns the next row."""
     if control is None:
@@ -104,6 +128,8 @@ def setting(grid, row, name, text, control=None):
     else:
         shown = described(name, text)       # a tickbox, and a button beside it
     shown.set_hexpand(True)
+    if not text:
+        shown.set_valign(Gtk.Align.CENTER)      # a name alone, level with its control
     grid.attach(shown, 0, row, 1, 1)
     control.set_halign(Gtk.Align.END)
     control.set_valign(Gtk.Align.CENTER)
@@ -191,17 +217,10 @@ def follow_choice(combo, name, more):
     hears it with the dropdown. Search finds the setting by what more() says
     about any entry. Returns the update, for what else changes the line."""
     box = name.get_parent()
-    line = getattr(box, "description", None)
-    base = line.get_text() if line else ""
-    if line is None:
-        line = _add_line(box, name)
-    line.set_no_show_all(True)
+    base = box.description.get_text()
 
     def update(*_args):
-        text = "\n".join(filter(None, (base, more(combo.get_active_id()))))
-        line.set_text(text)
-        line.set_visible(bool(text))
-        combo.get_accessible().set_description(text)
+        say(box, combo, "\n".join(filter(None, (base, more(combo.get_active_id())))))
         column = combo.get_id_column()
         combo.search_words = " ".join(filter(None, (more(row[column])
                                                     for row in combo.get_model())))
@@ -272,6 +291,7 @@ def subheading(text):
     Fine-tuning stand apart instead of running together."""
     label = Gtk.Label(label=text, xalign=0)
     label.get_style_context().add_class("subheading")
+    label.set_hexpand(True)         # its line runs the width of the fold
     label.set_margin_top(14)
     label.set_margin_bottom(2)
     return label

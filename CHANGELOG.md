@@ -12,6 +12,10 @@ before 0.15.0, so older entries use that name.
 
 - Names in Preferences carry no colon.
 
+- Preferences' rows line up, in the folds too: controls end at the same edge,
+  the text under a tickbox starts where its name does, "Stop after … seconds
+  of silence" stands under Hands-free, and long tickbox names wrap.
+
 - Either dictation key can be switched off, if you only use one: pick None
   for it in Preferences → Dictation. Help, the hotkey test and hands-free
   follow, one of the two stays on, and Help's Start Here says how.

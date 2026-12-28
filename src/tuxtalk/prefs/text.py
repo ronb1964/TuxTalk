@@ -17,7 +17,7 @@ from tuxtalk.i18n import ntr, tr
 from tuxtalk.ui.message_box import show_message
 from tuxtalk.prefs.ai import ai_model
 from tuxtalk.prefs.tab import (Page, Tab, dropdown, fold, follow_choice, setting, subheading,
-                               tip_label)
+                               tip_label, under_label)
 
 # Period at the end: one question over two settings, so old configs keep
 # their meaning (auto_period alone was the checkbox).
@@ -180,11 +180,11 @@ class TextTab(Tab):
         quotes_check.set_tooltip_text(
             tr("Convert spoken quotes to curved 'smart quotes' instead of straight \"quotes\".\n"
                "Say 'open quote' and 'close quote' when dictating."))
-        fine.attach(quotes_check, 0, frow, 2, 1)
+        setting(fine, frow, quotes_check, "")
         frow += 1
 
         if swiss_spelling_offered(self.config):
-            fine.attach(self._swiss_spelling_check(), 0, frow, 2, 1)
+            setting(fine, frow, self._swiss_spelling_check(), "")
             frow += 1
 
         space_check = Gtk.CheckButton(label=tr("Auto-space between utterances"))
@@ -196,11 +196,10 @@ class TextTab(Tab):
                "front of a dictation too when one is missing; elsewhere, text you type\n"
                "yourself before dictating needs its own space.\n"
                "Turn off if you want to control the space after each dictation yourself."))
-        fine.attach(space_check, 0, frow, 2, 1)
+        setting(fine, frow, space_check, "")
         frow += 1
 
-        fine.attach(self._period_row(), 0, frow, 2, 1)
-        frow += 1
+        frow = self._period_row(fine, frow)
 
         # No closing period in terminals and code editors, no starting capital
         # in terminals (window_classes.app_kind, normalize.plain_for_app).
@@ -212,7 +211,7 @@ class TextTab(Tab):
             "so \u201cgit status\u201d is typed as git status, not Git status.\n"
             "In code editors (VS Code, Zed, JetBrains IDEs...) no period is added at the end.\n\n"
             "Everywhere else, including chat apps, punctuation is as usual."))
-        fine.attach(plain_check, 0, frow, 2, 1)
+        setting(fine, frow, plain_check, "")
         frow += 1
         return frow
 
@@ -260,12 +259,7 @@ class TextTab(Tab):
         if not os.environ.get("FLATPAK_ID"):
             fine.attach(subheading(tr("Inserting text")), 0, frow, 2, 1)
             frow += 1
-            # The dropdown sits right beside its label at its own width, so
-            # the two read as one setting.
-            inject_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-            inject_row.pack_start(inject_label, False, False, 0)
-            inject_row.pack_start(inject_combo, False, False, 0)
-            fine.attach(inject_row, 0, frow, 2, 1)
+            setting(fine, frow, inject_label, "", inject_combo)
             frow += 1
 
             # Paste puts the dictation on the clipboard, replacing whatever was
@@ -287,7 +281,7 @@ class TextTab(Tab):
                 "CopyQ and most GNOME clipboard extensions honour (on Wayland that needs\n"
                 "wl-clipboard 2.3 or newer). On GNOME, with this on, a window flashes at\n"
                 "each paste."))
-            fine.attach(restore_check, 0, frow, 2, 1)
+            setting(fine, frow, restore_check, "")
             frow += 1
         return frow
 
@@ -309,10 +303,11 @@ class TextTab(Tab):
                "with a capital, and what's in\ntheir windows, so \u201cclick Save\u201d can "
                "press a button by its name. On GNOME it needs TuxTalk's GNOME extension "
                "on too.\nApps use a little more memory."))
-        fine.attach(check, 0, frow + 1, 2, 1)
+        setting(fine, frow + 1, check, "")
         self._a11y_note = Gtk.Label(label=A11Y_DESKTOPS_NOTE, xalign=0, wrap=True)
         self._a11y_note.get_style_context().add_class("dim-label")
         self._a11y_note.set_no_show_all(True)
+        under_label(check, self._a11y_note)
         fine.attach(self._a11y_note, 0, frow + 2, 2, 1)
         check.connect("toggled", self._on_a11y_switch_toggled)
         if on and not a11y_switch.turned_on_by_tuxtalk():
@@ -434,7 +429,7 @@ class TextTab(Tab):
                "off\nstops that; what's logged stays until you click Clear log now.")
         )
         self.log_transcripts_check.connect("toggled", self._on_log_transcripts_toggled)
-        fine.attach(self.log_transcripts_check, 0, frow, 2, 1)
+        setting(fine, frow, self.log_transcripts_check, "")
         frow += 1
 
         # Clear whatever is already on disk — the log holds past transcriptions
@@ -450,9 +445,9 @@ class TextTab(Tab):
         frow += 1
         return frow
 
-    def _period_row(self):
+    def _period_row(self, fine, frow):
         """Period at the end: one dropdown over auto_period and
-        no_final_period, beside its label."""
+        no_final_period. Returns the next row."""
         label = tip_label(
             tr("Period at the end"),
             tr("How a dictation ends.\n"
@@ -466,11 +461,7 @@ class TextTab(Tab):
             combo.append(choice, text)
         combo.set_active_id(period_choice(self.config))
         combo.connect("changed", self._period_changed)
-        label.set_mnemonic_widget(combo)
-        row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-        row.pack_start(label, False, False, 0)
-        row.pack_start(combo, False, False, 0)
-        return row
+        return setting(fine, frow, label, "", combo)
 
     def _period_changed(self, combo):
         choice = combo.get_active_id()

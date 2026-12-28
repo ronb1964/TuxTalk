@@ -9,7 +9,7 @@ from tuxtalk.wake import models as wake_models, spotter as wake_spotter
 from tuxtalk.ui.download_progress_dialog import DownloadTask, run_downloads
 from tuxtalk.i18n import tr
 from tuxtalk.ui.message_box import show_message
-from tuxtalk.prefs.tab import Tab, dropdown, fold, setting, show_all_of, tip_label
+from tuxtalk.prefs.tab import Tab, dropdown, fold, say, setting, show_all_of, tip_label
 from tuxtalk.wake.words import DEFAULT_PHRASE, NORMAL, PHRASES, STRICT
 
 # Under the phrase dropdown: what to expect of each.
@@ -82,7 +82,7 @@ class WakeWords(Tab):
         for key, label in SENSITIVITY_LABELS.items():
             self.sensitivity.append(key, label)
         self.sensitivity_note = self._choice_row(
-            fine, 2, tr("How strict"), self.sensitivity,
+            fine, 1, tr("How strict"), self.sensitivity,
             self.config.get("wake_sensitivity", NORMAL), "wake_sensitivity",
             SENSITIVITY_NOTES,
             tr("Normal starts when either of its two listeners hears the wake word,\n"
@@ -92,45 +92,39 @@ class WakeWords(Tab):
         self.sound_check.set_active(bool(self.config.get("wake_pause_for_sound", True)))
         self.sound_check.set_tooltip_text(
             tr("Untick it to keep listening over music, if your speakers aren't loud."))
-        self.sound_check.get_accessible().set_description(SOUND_NOTE)
         self.sound_check.connect("toggled", lambda c: (
             self.update_config("wake_pause_for_sound", c.get_active()),
             self._update_summary()))
-        fine.attach(self.sound_check, 0, 4, 2, 1)
+        setting(fine, 2, self.sound_check, SOUND_NOTE)
 
-        for r, text in ((5, SOUND_NOTE), (6, WHEN_IT_WAITS)):
-            note = Gtk.Label(label=text, xalign=0)
-            note.set_line_wrap(True)
-            note.set_opacity(0.7)
-            fine.attach(note, 0, r, 2, 1)
+        note = Gtk.Label(label=WHEN_IT_WAITS, xalign=0)
+        note.set_line_wrap(True)
+        note.set_max_width_chars(58)
+        note.get_style_context().add_class("setting-description")
+        fine.attach(note, 0, 3, 2, 1)
         self._update_summary()
 
-    def _choice_row(self, fine, r, name, combo, current, setting, notes, tooltip):
-        """A dropdown for *setting* with its name at row *r* of *fine*, and
-        the line under it saying what the choice does (*notes*), also to a
-        screen reader on the dropdown itself; returns that line."""
+    def _choice_row(self, fine, r, name, combo, current, key, notes, tooltip):
+        """A dropdown for setting *key* with its name at row *r* of *fine*,
+        and the line under it saying what the choice does (*notes*), also to
+        a screen reader on the dropdown itself; returns that line."""
         label = tip_label(name, tooltip)
         label.set_mnemonic_widget(combo)
-        fine.attach(label, 0, r, 1, 1)
-        fine.attach(combo, 1, r, 1, 1)
-        note = Gtk.Label(xalign=0)
-        note.set_line_wrap(True)
-        note.set_opacity(0.7)
-        fine.attach(note, 0, r + 1, 2, 1)
+        setting(fine, r, label, "", combo)
+        box = label.get_parent()
 
         def show(_combo=None):
             choice = combo.get_active_id()
             if choice is None:
                 return
-            note.set_text(notes[choice])
-            combo.get_accessible().set_description(notes[choice])
+            say(box, combo, notes[choice])
             if _combo is not None:
-                self.update_config(setting, choice)
+                self.update_config(key, choice)
                 self._update_summary()
         combo.set_active_id(current if current in notes else next(iter(notes)))
         show()
         combo.connect("changed", show)
-        return note
+        return box.description
 
     def _update_summary(self):
         """The settings beside the Adjust wake word button, as they are now."""

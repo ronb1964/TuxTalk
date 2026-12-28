@@ -25,7 +25,7 @@ from tuxtalk.prefs.key_capture import refusal_for
 from tuxtalk.prefs.speech import SpeechSection
 from tuxtalk.prefs.system_check import UPDATE_HELPER_LABEL
 from tuxtalk.prefs.tab import (Page, Tab, dropdown, fold, follow_choice, scroll_into_view,
-                               setting, tip_label)
+                               setting, tip_label, under_label)
 from tuxtalk.ui.style import WARNING_AMBER, one_column
 
 logger = setup_logger(__name__)
@@ -276,7 +276,8 @@ class DictationTab(Tab):
         box.pack_start(Gtk.Label(label=tr("Stop after")), False, False, 0)
         box.pack_start(spin, False, False, 0)
         box.pack_start(seconds, False, False, 0)
-        box.pack_start(tours.show_me("hands_free", tr("hands-free")), False, False, 6)
+        # At the card's right edge, where every other control ends.
+        box.pack_end(tours.show_me("hands_free", tr("hands-free")), False, False, 0)
         tip = (
             tr("Double-tap your toggle key (two quick taps), talk, and when you stop\n"
                "talking the recording ends and your text is typed by itself. With beeps\n"
@@ -287,8 +288,13 @@ class DictationTab(Tab):
                "Hold-to-talk is not affected."))
         check.set_tooltip_text(tip)
         box.set_tooltip_text(tip)
-        return setting(grid, row, check, tr("Double-tap the key and talk: the recording stops "
-                          "by itself when you go quiet."), box)
+        row = setting(grid, row, check, tr("Double-tap the key and talk: the recording stops "
+                         "by itself when you go quiet."))
+        # Under the tickbox, as Power Saving's minutes are: beside it, it took
+        # the room of every text in the card.
+        under_label(check, box)
+        grid.attach(box, 0, row, 2, 1)
+        return row + 1
 
     def _build_flatpak_note(self, grid, row, test_btn):
         """On the Flatpak the dictation keys belong to the desktop's
@@ -347,10 +353,9 @@ class DictationTab(Tab):
             tr("Press this key combo to pop up a quick reference of all voice commands.\n"
                "Leave set to 'None' to disable the shortcut.\n"
                "The reference is also available from the tray menu."))
-        shortcuts.attach(label, 0, 0, 1, 1)
         self.vc_hotkey_combo = self._shortcut_combo(label, CHEAT_SHEET_KEYS,
                                                     "voice_commands_hotkey")
-        shortcuts.attach(self.vc_hotkey_combo, 1, 0, 1, 1)
+        setting(shortcuts, 0, label, "", self.vc_hotkey_combo)
 
         # Types the last dictation again, for when it went to the wrong window
         # (hotkeys._paste_last_dictation).
@@ -359,19 +364,17 @@ class DictationTab(Tab):
             tr("Press this key combo to type your last dictation again where the cursor is,\n"
                "for when it went to the wrong window. It types once you let go of the keys.\n"
                "Leave set to 'None' to turn it off."))
-        shortcuts.attach(label, 0, 1, 1, 1)
         self.pl_hotkey_combo = self._shortcut_combo(label, PASTE_LAST_KEYS, "paste_last_hotkey")
-        shortcuts.attach(self.pl_hotkey_combo, 1, 1, 1, 1)
+        setting(shortcuts, 1, label, "", self.pl_hotkey_combo)
 
         label = Gtk.Label(label=tr("Open Preferences"), xalign=0)
         label.set_tooltip_text(
             tr("Press this key combo to open Preferences, ready to type in its search box.\n"
                "With Preferences open behind other windows, it brings it to the front.\n"
                "Leave set to 'None' to turn it off."))
-        shortcuts.attach(label, 0, 2, 1, 1)
         self.prefs_hotkey_combo = self._shortcut_combo(label, PREFERENCES_KEYS,
                                                        "preferences_hotkey")
-        shortcuts.attach(self.prefs_hotkey_combo, 1, 2, 1, 1)
+        setting(shortcuts, 2, label, "", self.prefs_hotkey_combo)
 
         # Wake words (TuxTalk Labs): kept from apps only while they're on.
         label = Gtk.Label(label=tr("Pause wake word"), xalign=0)
@@ -380,12 +383,11 @@ class DictationTab(Tab):
                "listening for it, and again to listen again. The tray menu does the same.\n"
                "With the wake word off the combo does nothing and stays the apps'.\n"
                "Leave set to 'None' to turn it off."))
-        shortcuts.attach(label, 0, 3, 1, 1)
         self.wake_mute_combo = self._shortcut_combo(label, WAKE_MUTE_KEYS,
                                                     "wake_mute_hotkey")
-        shortcuts.attach(self.wake_mute_combo, 1, 3, 1, 1)
+        setting(shortcuts, 3, label, "", self.wake_mute_combo)
         if not wake_words.offered():
-            for widget in (label, self.wake_mute_combo):
+            for widget in (label.get_parent(), self.wake_mute_combo):
                 widget.set_no_show_all(True)
         self._update_shortcuts_summary()
 
@@ -441,7 +443,7 @@ class DictationTab(Tab):
         self.timeout_minutes_label = Gtk.Label(label=tr("minutes without dictating"), xalign=0)
         self.timeout_minutes_label.set_mnemonic_widget(self.timeout_spin)
         minutes = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-        minutes.set_margin_start(28)
+        under_label(check, minutes)
         minutes.pack_start(self.timeout_label, False, False, 0)
         minutes.pack_start(self.timeout_spin, False, False, 0)
         minutes.pack_start(self.timeout_minutes_label, False, False, 0)
@@ -454,7 +456,7 @@ class DictationTab(Tab):
         self.timeout_note.set_line_wrap(True)
         self.timeout_note.set_max_width_chars(70)
         self.timeout_note.set_opacity(0.7)
-        self.timeout_note.set_margin_start(28)
+        under_label(check, self.timeout_note)
         grid.attach(self.timeout_note, 0, row + 1, 2, 1)
 
     def _hotkey_combo(self, label, entries):

@@ -7,7 +7,7 @@ gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
 from gi.repository import Gdk, Gtk  # noqa: E402
 
-from gtk_text import combo_ids, find, toplevels, tree_text, widgets  # noqa: E402
+from gtk_text import beside, combo_ids, find, toplevels, tree_text, widgets  # noqa: E402
 from tuxtalk.settings_schema import CLASSIC_CYAN_HEX  # noqa: E402
 
 
@@ -145,9 +145,8 @@ def test_style_options_present(window):
 
 
 def _offset_box(window, hint):
-    """The number box written *hint* sits under."""
-    label = find(window.audio_tab.indicator.grid, Gtk.Label, hint)
-    return find(label.get_parent(), Gtk.SpinButton)
+    """The number box of the row *hint* is written in."""
+    return beside(find(window.audio_tab.indicator.grid, Gtk.Label, hint))
 
 
 def test_offset_direction_is_shown_beside_the_boxes_with_a_reset(prefs_window):

@@ -448,7 +448,7 @@ def test_a_stream_that_wont_start_is_closed(win):
 
 
 def test_punctuation_from_context_comes_first(win):
-    assert win.tap_fine.get_child_at(0, 0) is win.tap_context_check
+    assert win.tap_context_check.get_parent() is win.tap_fine.get_child_at(0, 0)
 
 
 def test_the_title_follows_the_settings(win):

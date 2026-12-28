@@ -603,7 +603,7 @@ class Fold(Gtk.Box):
         self.revealer = Gtk.Revealer()
         self.revealer.set_transition_type(Gtk.RevealerTransitionType.SLIDE_DOWN)
         self.revealer.set_transition_duration(150)
-        self.content = Gtk.Grid(column_spacing=10, row_spacing=10)
+        self.content = Gtk.Grid(column_spacing=16, row_spacing=10)   # as the cards' grids
         self.content.set_margin_top(10)
         self.content.set_margin_start(20)
         self.revealer.add(self.content)

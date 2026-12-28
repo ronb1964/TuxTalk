@@ -53,6 +53,6 @@ def test_the_line_saying_what_a_setting_does_is_read_with_it(prefs_window):
     assert len(named) >= 15
     for widget in named:
         control = widget.get_mnemonic_widget() if isinstance(widget, Gtk.Label) else widget
-        line = next(w for w in widget.get_parent().get_children()
-                    if w.get_style_context().has_class("setting-description"))
-        assert description(control or widget) == line.get_text()
+        line = next((w for w in widget.get_parent().get_children()
+                     if w.get_style_context().has_class("setting-description")), None)
+        assert description(control or widget) == (line.get_text() if line else "")

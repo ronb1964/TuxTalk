@@ -15,7 +15,7 @@ from tuxtalk.help.text import hold_off_note
 from tuxtalk.hotkeys.dictation_keys import named_dictation_key, shown_name
 from tuxtalk.i18n import tr
 from tuxtalk.prefs.ai import ai_model
-from tuxtalk.prefs.tab import Page, Tab, setting
+from tuxtalk.prefs.tab import Page, Tab, say, setting
 from tuxtalk.prefs.type_at_pause import TypeAtPause
 from tuxtalk.prefs.wake_words import WakeWords
 from tuxtalk.ui.web_links import follow_links
@@ -139,8 +139,7 @@ class LabsTab(Tab):
         line = tr(
             "Select some text, hold Shift and {key}, and say how to change it: "
             "\u201cmake it shorter\u201d, \u201cmore formal\u201d.").format(key=hold)
-        self._edit_check.get_parent().description.set_text(line)
-        self._edit_check.get_accessible().set_description(line)
+        say(self._edit_check.get_parent(), self._edit_check, line)
         self._nav_check.set_tooltip_text(tr(
             "When a dictation is only one of these commands, TuxTalk does it instead of\n"
             "typing it. Inside a longer sentence the words are typed as usual.\n\n"
