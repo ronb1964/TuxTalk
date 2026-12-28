@@ -1,27 +1,27 @@
 {
- "src/tuxtalk/ai_cleanup.py": {
+ "src/tuxtalk/ai/cleanup.py": {
   "B905": 2
  },
- "src/tuxtalk/audio_duck.py": {
+ "src/tuxtalk/sound/audio_duck.py": {
   "SIM114": 1
  },
- "src/tuxtalk/file_transcribe.py": {
+ "src/tuxtalk/engines/file_transcribe.py": {
   "B905": 1
  },
- "src/tuxtalk/normalize.py": {
-  "SIM905": 2
+ "src/tuxtalk/text/normalize.py": {
+  "SIM905": 1
  },
- "src/tuxtalk/notes_text.py": {
+ "src/tuxtalk/help/notes_text.py": {
   "SIM102": 1
  },
- "src/tuxtalk/virtual_keyboard.py": {
+ "src/tuxtalk/output/virtual_keyboard.py": {
   "B904": 1,
   "SIM300": 1
  },
  "src/tuxtalk/vocabulary.py": {
   "SIM905": 1
  },
- "src/tuxtalk/voice_edit_rules.py": {
+ "src/tuxtalk/commands/voice_edit_rules.py": {
   "SIM905": 2
  }
 }

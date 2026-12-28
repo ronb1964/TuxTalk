@@ -576,7 +576,7 @@ def test_the_interface_is_tuxtalks():
     GNOME and pass every test that runs the extension."""
     import re
     from gnome_extension_js import STAND_INS
-    from tuxtalk.dbus_service import TuxTalkDBusService
+    from tuxtalk.tray.dbus_service import TuxTalkDBusService
     source = (STAND_INS.parent.parent / "gnome-extension" / "talktype@ronb1964.github.io"
               / "extension.js").read_text()
     declared = _interface(re.search(r"const TuxTalkIface = `(.*?)`;", source, re.S)[1])
@@ -785,6 +785,51 @@ def test_shell_repaints_the_recording_style(style, command, expected):
             op === {json.dumps(command)}).slice(1), area.commands.at(-1)]);
     """)
     assert result == ["TuxTalk Recording", expected, ["$dispose"]]
+
+
+@pytest.mark.parametrize("look, crisp", [
+    ("orb", False), ("orb", True), ("bars", False), ("waveform", False), ("radial", False)])
+def test_shell_draws_the_ai_working_in_each_look(look, crisp):
+    """The three dots in the look of the style the user chose, faded in:
+    the drawing these Shows start had no test, and an error in it would
+    leave the indicator blank while the AI works."""
+    commands, logs = run(f"""
+        await t.enable();
+        const indicator = t.shell.exported.find(item =>
+            item.path === '/io/github/ronb1964/TuxTalk/Indicator').object;
+        indicator.Show({{style: t.variant('working'), look: t.variant({json.dumps(look)}),
+                         crisp: t.variant({json.dumps(crisp)})}});
+        indicator.Update(0, []);
+        t.shell.timeouts.at(-1).callback();
+        const area = t.shell.uiGroup[0];
+        t.report([area.accessible_name, ...area.commands.map(([op]) => op)]);
+    """)
+    name, *commands = commands
+    assert name == "TuxTalk Working"
+    assert "pushGroup" in commands and "paintWithAlpha" in commands
+    assert commands.count("arc") >= 3       # the dots
+    assert commands[-1] == "$dispose" and not logs
+
+
+@pytest.mark.parametrize("animations", [True, False])
+def test_shell_holds_the_ai_working_still_with_animations_off(animations):
+    """GNOME's reduced motion: the arc and the dots held at rest."""
+    same, _logs = run(f"""
+        await t.enable();
+        t.shell.animations = {json.dumps(animations)};
+        const indicator = t.shell.exported.find(item =>
+            item.path === '/io/github/ronb1964/TuxTalk/Indicator').object;
+        indicator.Show({{style: t.variant('working'), look: t.variant('radial')}});
+        const frame = () => {{
+            indicator.Update(0, []);
+            t.shell.timeouts.at(-1).callback();
+            return JSON.stringify(t.shell.uiGroup[0].commands);
+        }};
+        const first = frame();
+        await new Promise(resolve => setTimeout(resolve, 150));
+        t.report(first === frame());
+    """)
+    assert same is not animations
 
 
 @pytest.mark.parametrize("crisp", [True, False])

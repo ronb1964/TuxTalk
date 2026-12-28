@@ -18,10 +18,11 @@ import pytest
 from gi.repository import GLib
 
 from stand_ins import progress_in_place
-from tuxtalk import service_launcher, single_instance, tray_instance
-from tuxtalk.control import WaitingStart
-from tuxtalk import tray as tray_mod
-from tuxtalk import tray_service
+from tuxtalk import service_launcher, single_instance
+from tuxtalk.tray import instance as tray_instance
+from tuxtalk.tray.control import WaitingStart
+from tuxtalk.tray import tray as tray_mod
+from tuxtalk.tray import service as tray_service
 
 
 class Processes:
@@ -244,7 +245,7 @@ def _hold_tray_lock(tmp_path, seconds):
             "print('held', flush=True)\n"
             "time.sleep(float(sys.argv[2]))\n")
     holder = subprocess.Popen([sys.executable, "-c", code,
-                               str(tmp_path / tray_instance.TRAY_LOCK), str(seconds)],
+                               str(tmp_path / single_instance.TRAY_LOCK), str(seconds)],
                               stdout=subprocess.PIPE, text=True)
     assert holder.stdout.readline() == "held\n"
     return holder
@@ -254,7 +255,7 @@ def _hold_tray_lock(tmp_path, seconds):
 def quitting_tray(tmp_path, monkeypatch):
     monkeypatch.setattr(single_instance, "runtime_dir", lambda: str(tmp_path))
     monkeypatch.setattr("tuxtalk.service_launcher.pre_rename_tray_pids", lambda: [])
-    monkeypatch.setattr("tuxtalk.control.open_in_running", lambda *a, **k: False)
+    monkeypatch.setattr("tuxtalk.tray.control.open_in_running", lambda *a, **k: False)
     told = []
     monkeypatch.setattr(tray_instance, "_show_already_running", lambda **k: told.append(k))
     return told
@@ -264,7 +265,7 @@ def test_opened_again_while_quitting_it_starts_once_the_old_one_is_gone(tmp_path
     """It said "already running" with no icon anywhere: the old one had
     let go of its D-Bus service and was waiting for its service to finish."""
     holder = _hold_tray_lock(tmp_path, 0.5)
-    lockfile = single_instance.open_lock(tray_instance.TRAY_LOCK)
+    lockfile = single_instance.open_lock(single_instance.TRAY_LOCK)
     try:
         tray_instance._give_way_or_exit(lockfile)    # returns: this tray goes on starting
         assert quitting_tray == []
@@ -277,7 +278,7 @@ def test_a_tray_that_doesnt_go_is_still_reported_running(tmp_path, quitting_tray
     monkeypatch.setattr(tray_instance, "_TRAY_QUIT_EXTRA_S", 0.0)
     monkeypatch.setattr("tuxtalk.service_launcher.QUIT_WAIT_S", 0.3)
     holder = _hold_tray_lock(tmp_path, 30)
-    lockfile = single_instance.open_lock(tray_instance.TRAY_LOCK)
+    lockfile = single_instance.open_lock(single_instance.TRAY_LOCK)
     try:
         with pytest.raises(SystemExit):
             tray_instance._give_way_or_exit(lockfile)
@@ -294,7 +295,7 @@ def test_a_tray_that_doesnt_go_is_still_reported_running(tmp_path, quitting_tray
 def test_with_no_tray_the_service_stops_itself(action, monkeypatch):
     """Dictation off from the GNOME extension with no tray running asked
     every *other* service to stop, and this one went on."""
-    from tuxtalk import service_dbus
+    from tuxtalk.service import dbus as service_dbus
     sent = []
     monkeypatch.setattr(service_dbus.os, "kill", lambda pid, sig: sent.append((pid, sig)))
     instance = service_dbus.AppInstance.__new__(service_dbus.AppInstance)
@@ -307,7 +308,7 @@ def test_with_no_tray_the_service_stops_itself(action, monkeypatch):
 def test_uninstall_waits_for_the_service_while_its_window_draws(slow_service, monkeypatch):
     """It waited on GTK's thread (the "Uninstalling" window couldn't draw)
     and killed the service after 3 s, mid-dictation."""
-    from tuxtalk import uninstall
+    from tuxtalk.install import uninstall
     monkeypatch.setattr(uninstall, "_end_service",
                         lambda: service_launcher.end_dictation_service())
     monkeypatch.setattr(uninstall, "_tuxtalk_pids", lambda engines: [])
@@ -334,7 +335,7 @@ def test_uninstall_stops_the_tray_and_service_before_the_root_step(monkeypatch, 
     was being removed; cancelled at the password prompt, everything is as
     it was, dictation included. A service still typing after Dictation off
     isn't started again: that turned Dictation back on."""
-    from tuxtalk import uninstall
+    from tuxtalk.install import uninstall
     order = []
     monkeypatch.setattr(uninstall.installation, "get_install_type", lambda: "deb")
     monkeypatch.setattr(uninstall, "find", lambda *a, **k: types.SimpleNamespace(needs_root=True))
@@ -397,8 +398,8 @@ def test_restart_service_with_dictation_off_turns_it_on(slow_service):
 
 def _tray_with_dbus(slow_service):
     """A bare tray and the D-Bus service Preferences reaches it through."""
-    from tuxtalk.dbus_service import TuxTalkDBusService
-    from tuxtalk.tray_dbus_app import TrayAppInstance
+    from tuxtalk.tray.dbus_service import TuxTalkDBusService
+    from tuxtalk.tray.dbus_app import TrayAppInstance
     launched = []
     t = _bare_tray(_launch_service=lambda: launched.append(True),
                    update_status_and_menu=lambda repeat=True: False)
@@ -417,7 +418,7 @@ def _tray_with_dbus(slow_service):
 ])
 def test_restart_request_fails_without_available_tray(app):
     import dbus
-    from tuxtalk.dbus_service import TuxTalkDBusService
+    from tuxtalk.tray.dbus_service import TuxTalkDBusService
 
     service = TuxTalkDBusService.__new__(TuxTalkDBusService)
     service.app = app
@@ -431,7 +432,7 @@ def test_an_automatic_restart_while_the_stopped_service_types_leaves_dictation_o
     then a Performance preset or a Preferences change: the restart saw that
     service still running, waited for it and started a new one, so Dictation
     came back on by itself."""
-    from tuxtalk.dbus_service import TuxTalkDBusService
+    from tuxtalk.tray.dbus_service import TuxTalkDBusService
     t, bus_side, launched = _tray_with_dbus(slow_service)
     t.stop_service(None)                    # PID 42 is still typing
     t.restart_if_on()                       # a Performance preset
@@ -444,7 +445,7 @@ def test_an_automatic_restart_while_the_stopped_service_types_leaves_dictation_o
 
 
 def test_preferences_restart_restarts_while_dictation_is_on(slow_service):
-    from tuxtalk.dbus_service import TuxTalkDBusService
+    from tuxtalk.tray.dbus_service import TuxTalkDBusService
     t, bus_side, launched = _tray_with_dbus(slow_service)
     TuxTalkDBusService.RestartIfOn(bus_side)
     _run_main_loop_until(lambda: slow_service.waited_on, timeout=2)
@@ -466,7 +467,7 @@ def test_restart_service_after_dictation_off_turns_it_on_again(slow_service):
 def test_dictation_turned_on_again_takes_the_next_automatic_restart(slow_service):
     """Dictation off and on again, then a Preferences change: the restart
     must still happen, or the service runs on the old settings."""
-    from tuxtalk.dbus_service import TuxTalkDBusService
+    from tuxtalk.tray.dbus_service import TuxTalkDBusService
     t, bus_side, launched = _tray_with_dbus(slow_service)
     t.stop_service(None)
     slow_service.gone.set()
@@ -515,8 +516,8 @@ def test_a_restart_queued_after_dictation_off(slow_service, second, starts):
 def test_an_action_queued_before_quit_does_nothing_after_it(monkeypatch):
     """Quit and Open Preferences together from the GNOME extension:
     Preferences opened over a TuxTalk that was going away."""
-    from tuxtalk.dbus_service import TuxTalkDBusService
-    from tuxtalk.tray_dbus_app import TrayAppInstance
+    from tuxtalk.tray.dbus_service import TuxTalkDBusService
+    from tuxtalk.tray.dbus_app import TrayAppInstance
     opened = []
     t = _bare_tray(open_preferences=lambda _: opened.append(True))
     bus_side = TuxTalkDBusService.__new__(TuxTalkDBusService)
@@ -530,7 +531,7 @@ def test_an_action_queued_before_quit_does_nothing_after_it(monkeypatch):
 def test_quitting_refuses_the_menu_and_the_command_line(monkeypatch):
     """TuxTalk opened again while quitting waits for it to go, and
     tuxtalk --toggle says it's quitting instead of starting a service."""
-    from tuxtalk.dbus_service import TuxTalkDBusService
+    from tuxtalk.tray.dbus_service import TuxTalkDBusService
     app = types.SimpleNamespace(quitting=True, show_menu=lambda: None)
     service = TuxTalkDBusService.__new__(TuxTalkDBusService)
     service.app = app
@@ -605,7 +606,7 @@ def test_setup_isnt_started_when_the_running_service_wont_stop(monkeypatch):
 def test_quit_inside_a_dialog_waits_for_the_first_run_copy(monkeypatch):
     """The fallback exit for a Quit made inside a dialog cut the first-run
     copy into ~/AppImages off."""
-    from tuxtalk import appimage_copy
+    from tuxtalk.install import appimage_copy
     timers, exits = [], []
     monkeypatch.setattr(tray_service, "GLib", types.SimpleNamespace(
         timeout_add=lambda ms, fn: timers.append(fn)))
@@ -624,7 +625,7 @@ def test_quit_inside_a_dialog_waits_for_the_first_run_copy(monkeypatch):
 def test_quit_inside_a_dialog_waits_for_an_update_going_in(monkeypatch):
     """Download & Install, then Quit inside a dialog: the fallback exit cut
     the update the user asked for off halfway."""
-    from tuxtalk import appimage_copy
+    from tuxtalk.install import appimage_copy
     timers = []
     monkeypatch.setattr(tray_service, "GLib", types.SimpleNamespace(
         timeout_add=lambda ms, fn: timers.append(fn)))
@@ -637,7 +638,7 @@ def test_quit_inside_a_dialog_waits_for_an_update_going_in(monkeypatch):
 
 
 def test_an_update_that_goes_in_after_quit_doesnt_start_tuxtalk_again(monkeypatch):
-    from tuxtalk import update_install
+    from tuxtalk.install import update_install
     started = []
     monkeypatch.setattr(update_install, "restart_via_launcher",
                         lambda target=None: started.append(target) or (True, ""))
@@ -650,7 +651,7 @@ def test_an_uninstall_without_the_tray_holds_its_lock(tmp_path, monkeypatch):
     """With no tray (the command line, or Preferences with none running),
     Preferences restarting the service on Apply started a new one while the
     package was removed. Both hold the tray's lock while they work."""
-    from tuxtalk import uninstall
+    from tuxtalk.install import uninstall
     monkeypatch.setattr(single_instance, "runtime_dir", lambda: str(tmp_path))
     monkeypatch.setattr(uninstall.installation, "get_install_type", lambda: "deb")
     monkeypatch.setattr(uninstall, "find", lambda *a, **k: types.SimpleNamespace(needs_root=True))
@@ -659,7 +660,7 @@ def test_an_uninstall_without_the_tray_holds_its_lock(tmp_path, monkeypatch):
                         lambda: types.SimpleNamespace(destroy=lambda: None))
     held = []
     monkeypatch.setattr(uninstall, "_remove_root_part", lambda plan, leave, tray: held.append(
-        single_instance.held_elsewhere(tray_instance.TRAY_LOCK)))
+        single_instance.held_elsewhere(single_instance.TRAY_LOCK)))
     uninstall.run()
     assert held == [True]       # flock is per open file: this process's other one sees it
 
@@ -667,14 +668,14 @@ def test_an_uninstall_without_the_tray_holds_its_lock(tmp_path, monkeypatch):
 def test_preferences_restart_waits_for_an_uninstall(tmp_path, monkeypatch, started):
     """The other half: a restart from Preferences with no tray waits for the
     lock, and starts nothing while an uninstall holds it."""
-    from tuxtalk import prefs
+    from tuxtalk.prefs import prefs
     monkeypatch.setattr(single_instance, "runtime_dir", lambda: str(tmp_path))
     monkeypatch.setattr(service_launcher, "QUIT_WAIT_S", 0.2)
     launched = []
     monkeypatch.setattr(service_launcher, "end_dictation_service", lambda: True)
     monkeypatch.setattr(service_launcher, "launch_dictation_service",
                         lambda: launched.append(1) or started["now"])
-    with single_instance.open_lock(tray_instance.TRAY_LOCK) as uninstalling:
+    with single_instance.open_lock(single_instance.TRAY_LOCK) as uninstalling:
         assert single_instance.claim(uninstalling)
         assert prefs._restart_without_tray() is False    # owed: a tray keeps the old one
     assert launched == []
@@ -711,7 +712,7 @@ class _Started:
 def started(monkeypatch):
     """What launching the service gives, with the ready file it writes,
     and a Preferences window still open (another test may have closed one)."""
-    from tuxtalk import prefs
+    from tuxtalk.prefs import prefs
     monkeypatch.setattr(prefs, "_window_closed", threading.Event())
     service = {"now": _Started()}
     monkeypatch.setattr(service_launcher, "launch_dictation_service", lambda: service["now"])
@@ -727,7 +728,7 @@ def started(monkeypatch):
     (False, True, 0, False)])       # the old one wouldn't go
 def test_preferences_restart_says_whether_it_worked(tmp_path, monkeypatch, started, ended,
                                                     ready, checks, restarted):
-    from tuxtalk import prefs
+    from tuxtalk.prefs import prefs
     monkeypatch.setattr(single_instance, "runtime_dir", lambda: str(tmp_path))
     monkeypatch.setattr(prefs, "_READY_WAIT_S", 2)
     monkeypatch.setattr(service_launcher, "end_dictation_service", lambda: ended)
@@ -739,7 +740,7 @@ def test_a_closed_preferences_stops_waiting_for_the_service(tmp_path, monkeypatc
     """No one is left to tell, and a process still waiting looked to an
     uninstall like an open Preferences window with changes in it."""
     import threading
-    from tuxtalk import prefs
+    from tuxtalk.prefs import prefs
     monkeypatch.setattr(single_instance, "runtime_dir", lambda: str(tmp_path))
     monkeypatch.setattr(service_launcher, "end_dictation_service", lambda: True)
     closed = threading.Event()
@@ -756,7 +757,7 @@ def test_a_closed_preferences_stops_waiting_for_the_service(tmp_path, monkeypatc
 def test_uninstall_asks_about_changes_not_applied(answer, goes_ahead, saved):
     """An edited snippet, not applied yet, vanished when the uninstall closed
     Preferences (settings kept): it asks first, as closing the window does."""
-    from tuxtalk.prefs_system import SystemTab
+    from tuxtalk.prefs.system import SystemTab
     done = []
     win = types.SimpleNamespace(
         has_unapplied_changes=lambda: True, ask_apply_before_closing=lambda: answer,
@@ -769,7 +770,7 @@ def test_uninstall_asks_about_changes_not_applied(answer, goes_ahead, saved):
 
 def _uninstall_up_to_the_root_step(monkeypatch, told):
     """uninstall.run with its question answered and its windows stood in for."""
-    from tuxtalk import uninstall
+    from tuxtalk.install import uninstall
     monkeypatch.setattr(uninstall.installation, "get_install_type", lambda: "deb")
     monkeypatch.setattr(uninstall, "find", lambda *a, **k: types.SimpleNamespace(needs_root=True))
     monkeypatch.setattr(uninstall, "_ask", lambda plan: (False, False, False))
@@ -797,7 +798,7 @@ def test_an_uninstall_removes_nothing_while_preferences_stays_open(monkeypatch):
     told = []
     uninstall = _uninstall_up_to_the_root_step(monkeypatch, told)
     monkeypatch.setattr(uninstall, "_hold_tray_lock", lambda: None)
-    monkeypatch.setattr("tuxtalk.prefs_ipc.ask_to_close", lambda wait_s: False)     # Keep Editing
+    monkeypatch.setattr("tuxtalk.prefs.ipc.ask_to_close", lambda wait_s: False)     # Keep Editing
     assert uninstall.run() is False and told == ["Uninstall stopped"]
 
 
@@ -834,7 +835,7 @@ def test_preferences_is_asked_to_close_and_waited_for(on_close, advertised, clos
                                                       tmp_path, monkeypatch):
     """An older Preferences (no "close" in its pidfile) is never sent CLOSE,
     which would end it with its changes: the uninstall stops instead."""
-    from tuxtalk import prefs_ipc
+    from tuxtalk.prefs import ipc as prefs_ipc
     monkeypatch.setattr(single_instance, "runtime_dir", lambda: str(tmp_path))
     window = _stand_in_preferences(on_close)
     try:
@@ -854,8 +855,9 @@ def test_preferences_is_asked_to_close_and_waited_for(on_close, advertised, clos
 def test_preferences_that_runs_the_uninstall_takes_no_edits_meanwhile(monkeypatch):
     """With no tray, Preferences runs the uninstall itself; an edit made
     while it waited for the password was thrown away at the end."""
-    from tuxtalk import control, uninstall
-    from tuxtalk.prefs_system import SystemTab
+    from tuxtalk.tray import control
+    from tuxtalk.install import uninstall
+    from tuxtalk.prefs.system import SystemTab
     states = []
 
     class Window:
@@ -893,7 +895,8 @@ def test_an_uninstall_stops_while_a_preferences_window_it_couldnt_reach_is_open(
     """An older Preferences, or one whose pidfile couldn't be written: the
     close request never reached it, and the sweep after the package was
     removed ended it with its changes."""
-    from tuxtalk import prefs_ipc, uninstall
+    from tuxtalk.prefs import ipc as prefs_ipc
+    from tuxtalk.install import uninstall
     monkeypatch.setattr(prefs_ipc, "ask_to_close", lambda wait_s: True)   # no pidfile
     monkeypatch.setattr(prefs_ipc, "open_windows", lambda: [4242])
     monkeypatch.setattr(uninstall, "_is_dev", lambda pid: False)
@@ -905,7 +908,7 @@ def test_an_uninstall_stops_while_a_preferences_window_it_couldnt_reach_is_open(
 def test_a_package_update_installs_nothing_after_quit(monkeypatch):
     """Downloaded while the last dictation was typed after Quit: it started
     the password prompt and the installer anyway, and showed its result."""
-    from tuxtalk import update_ui
+    from tuxtalk.install import update_ui
     installed, shown = [], []
     monkeypatch.setattr(update_ui.update_install, "get_package_asset",
                         lambda release, kind: ("https://x/tuxtalk.deb", "tuxtalk.deb"))
@@ -913,7 +916,7 @@ def test_a_package_update_installs_nothing_after_quit(monkeypatch):
                         lambda *a, **k: update_ui.update_install.Downloaded("/tmp/x.deb", "a" * 64, 7))
     monkeypatch.setattr(update_ui.update_install, "install_package_update",
                         lambda path, kind, exited: installed.append(path) or (True, ""))
-    monkeypatch.setattr(update_ui, "_installed_restart_prompt", lambda cb=None: shown.append(1))
+    monkeypatch.setattr(update_ui, "installed_restart_prompt", lambda cb=None: shown.append(1))
     monkeypatch.setattr(update_ui, "_error", lambda message: shown.append(message))
     progress_in_place(monkeypatch)
     update_ui.run_package_update({}, "deb", quitting=lambda: True)
@@ -925,7 +928,9 @@ def test_preferences_closes_on_the_uninstalls_request_as_its_own_close_does(monk
     not applied), and is handled before the pidfile tells anyone where to
     send it."""
     import dbus.mainloop.glib
-    from tuxtalk import desktop_identity, prefs, prefs_ipc, ui_style
+    from tuxtalk.desktop import identity as desktop_identity
+    from tuxtalk.ui import style as ui_style
+    from tuxtalk.prefs import prefs, ipc as prefs_ipc
     handlers, steps = {}, []
 
     class Window:
@@ -952,7 +957,7 @@ def test_preferences_closes_on_the_uninstalls_request_as_its_own_close_does(monk
 def test_every_preferences_window_of_the_users_is_found_whatever_the_pidfile(monkeypatch):
     """Found in /proc: an older window, or one that couldn't write its
     pidfile, is never ended by an uninstall without its changes asked about."""
-    from tuxtalk import prefs_ipc
+    from tuxtalk.prefs import ipc as prefs_ipc
     me = os.getuid()
     # Made-up PIDs above the kernel's highest (2**22): 42 to 45 were the
     # tests' own PID now and then in a container, which numbers from 1.
@@ -1007,7 +1012,7 @@ def test_voice_commands_asked_of_the_service_stand_in_is_refused():
     window: the call was taken and nothing opened, so "what can I say"
     beeped ready instead of saying why."""
     import dbus
-    from tuxtalk.dbus_service import TuxTalkDBusService
+    from tuxtalk.tray.dbus_service import TuxTalkDBusService
     service = TuxTalkDBusService.__new__(TuxTalkDBusService)
     service.app = object()
     with pytest.raises(dbus.exceptions.DBusException, match="No Voice Commands window"):

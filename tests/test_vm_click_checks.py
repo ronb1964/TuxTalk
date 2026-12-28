@@ -11,8 +11,9 @@ import types
 import pytest
 from conftest import import_vm_tool
 
-from tuxtalk import click_match, command_phrases
-from tuxtalk.click_phrases import ClickRequest, NumbersRequest
+from tuxtalk.pointer import click_match
+from tuxtalk.commands import command_phrases
+from tuxtalk.pointer.click_phrases import ClickRequest, NumbersRequest
 
 pytest.importorskip("tomllib", reason="the VM harness needs Python 3.11 or newer")
 clicks = import_vm_tool("checks_click_by_name")
@@ -76,15 +77,13 @@ class FakeVM:
     which a quit in the session closes if *quits*, and pkill if *killable*.
     *windows* are open before; *folder_there*: ~/Recipes or a bookmark to
     it already is; *selected_in*: the process whose list has Recipes
-    selected after the click (the file manager's by default); *plasma*:
-    what plasmashell --version says."""
+    selected after the click (the file manager's by default)."""
 
     PID = 300
 
     def __init__(self, tags, quits=True, killable=True, windows=(), folder_there=False,
-                 selected_in=PID, plasma="plasmashell 6.5.4"):
+                 selected_in=PID):
         self.spec = types.SimpleNamespace(tags=tags)
-        self.plasma = plasma
         self.home, self.quits, self.killable = "/home/ron", quits, killable
         self.others, self.files, self.folder_there = list(windows), [], folder_there
         self.session_calls, self.ssh_calls, self.answers = [], [], True
@@ -98,8 +97,6 @@ class FakeVM:
 
     def ssh(self, command, check=True):
         self.ssh_calls.append(command)
-        if "plasmashell --version" in command:
-            return types.SimpleNamespace(returncode=0, stdout=self.plasma, stderr="")
         if command.startswith("pgrep"):
             running = any(w["app"] == self.files_window["app"] for w in self.windows)
             return types.SimpleNamespace(returncode=0 if running else 1, stderr="")
@@ -219,6 +216,14 @@ def test_the_file_manager_is_quit_inside_the_desktop_session(said):
     assert run.vm.session_calls == [("nautilus", "-q")] and run.vm.windows == []
 
 
+def test_dolphin_selecting_a_folder_whose_name_was_typed_fails_the_check(said):
+    """Typed to, the folder is opened with Enter: selected alone, Enter
+    never reached it."""
+    said["click_recipes"] = f"INFO - {clicks.TYPED_TO}\n"
+    outcome = clicks.click_folder_by_name(FakeRun())
+    assert outcome.status == "fail" and "only selected" in outcome.detail
+
+
 def test_a_file_manager_that_stays_open_fails_the_check(said):
     said["click_recipes"] = CLICKED
     outcome = clicks.click_folder_by_name(FakeRun(quits=False, killable=False))
@@ -292,17 +297,6 @@ def test_a_file_manager_already_running_is_left_alone(said, tags, app):
     assert outcome.status == "skip" and "already running" in outcome.detail
     assert run.vm.windows == [theirs] and run.vm.session_calls == []
     assert not any(c.startswith("pkill") or "mkdir" in c for c in run.vm.ssh_calls)
-
-
-def test_plasma_5s_dolphin_is_skipped_as_help_says(said):
-    """Dolphin in Plasma 5 (Kubuntu 24.04) doesn't say its folders can be
-    selected, which Help tells users: the check skips there, saying so,
-    and opens nothing."""
-    said["click_recipes"] = CLICKED
-    run = FakeRun(plasma="plasmashell 5.27.12")
-    outcome = clicks.click_folder_by_name(run)
-    assert outcome.status == "skip" and "Plasma 5" in outcome.detail
-    assert run.vm.session_calls == [] and run.vm.files == []
 
 
 def test_a_window_without_a_process_id_is_searched_in_its_own_app_alone(said):

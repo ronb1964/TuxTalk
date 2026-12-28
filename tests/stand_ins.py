@@ -57,7 +57,7 @@ class Microphone:
 def progress_in_place(monkeypatch):
     """progress_window.run_with_progress with no window, its work run at
     once on this thread."""
-    from tuxtalk import progress_window
+    from tuxtalk.ui import progress_window
     monkeypatch.setattr(progress_window, "_progress_window", lambda *a: (
         types.SimpleNamespace(destroy=lambda: None),
         types.SimpleNamespace(set_text=lambda t: None),

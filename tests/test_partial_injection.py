@@ -8,11 +8,12 @@ is really in the document, or "undo that" deletes the user's own writing.
 
 import pytest
 
-from tuxtalk import focused_window
-from tuxtalk import delivery
-from tuxtalk import keyboard_output
-from tuxtalk import recording_state as rs
-from tuxtalk import virtual_keyboard
+from tuxtalk.desktop import focused_window
+from tuxtalk.service import delivery
+from tuxtalk.output import keyboard_output
+from tuxtalk.output import backends as output_backends
+from tuxtalk.service import recording_state as rs
+from tuxtalk.output import virtual_keyboard
 
 MARKER = "\xa7SHIFT_ENTER\xa7"
 
@@ -24,6 +25,20 @@ def quiet(monkeypatch):
     rs.state.last_inserted_text = ""
     yield
     rs.state.last_inserted_text = ""
+
+
+@pytest.fixture
+def wtype_runs(monkeypatch):
+    """Without TuxTalk's keyboard (no access to /dev/uinput), typing goes
+    through wtype: the runs it would have had, none of which start."""
+    ran = []
+    monkeypatch.setattr(virtual_keyboard, "_open", lambda: None)
+    monkeypatch.setattr(keyboard_output, "which", lambda name: name == "wtype" and "/usr/bin/wtype")
+    monkeypatch.setattr(keyboard_output, "is_wayland_session", lambda: True)
+    monkeypatch.setattr(keyboard_output.subprocess, "Popen", lambda *a, **k: ran.append(a) or 1 / 0)
+    monkeypatch.setattr("tuxtalk.output.keyboard_layout.layout_key_events",
+                        lambda t: [(30, 1), (30, 0)])
+    return ran
 
 
 # --- typing stops at the first failure ---------------------------------------
@@ -77,49 +92,58 @@ def test_a_dictation_starting_with_a_line_break_that_fails_was_not_typed_at_all(
     assert typed == []
 
 
-def test_wtype_isnt_run_into_a_password_field(monkeypatch, quiet):
+def test_wtype_isnt_run_into_a_password_field(monkeypatch, quiet, wtype_runs):
     """Without TuxTalk's keyboard, wtype types the dictation, and no claim
     of the virtual keyboard's asks about the password field first."""
-    from tuxtalk import virtual_keyboard
-    ran = []
-    monkeypatch.setattr(virtual_keyboard, "_open", lambda: None)
-    monkeypatch.setattr(keyboard_output, "which", lambda name: name == "wtype" and "/usr/bin/wtype")
-    monkeypatch.setattr(keyboard_output, "is_wayland_session", lambda: True)
-    monkeypatch.setattr(keyboard_output.subprocess, "Popen", lambda *a, **k: ran.append(a) or 1 / 0)
-    monkeypatch.setattr("tuxtalk.keyboard_layout.layout_key_events", lambda t: [(30, 1), (30, 0)])
     monkeypatch.setattr(focused_window, "look", lambda: ("org.kde.kwrite", None))
     answers = iter([False])                 # a text box when the dictation was made
     monkeypatch.setattr(focused_window, "is_password", lambda **k: next(answers, True))
     assert delivery.inject_text("swordfish", "type") == "password_field"
-    assert ran == []
+    assert wtype_runs == []
 
 
-def test_wtype_isnt_run_into_another_window(monkeypatch, quiet):
+def test_wtype_isnt_run_into_another_window(monkeypatch, quiet, wtype_runs):
     """A voice edit's rewrite, a held mark or an owed space may only go into
     the window it belongs to; wtype typed into whatever had the focus."""
-    from tuxtalk import virtual_keyboard
-    ran = []
-    monkeypatch.setattr(virtual_keyboard, "_open", lambda: None)
-    monkeypatch.setattr(keyboard_output, "which", lambda name: name == "wtype" and "/usr/bin/wtype")
-    monkeypatch.setattr(keyboard_output, "is_wayland_session", lambda: True)
-    monkeypatch.setattr(keyboard_output.subprocess, "Popen", lambda *a, **k: ran.append(a) or 1 / 0)
-    monkeypatch.setattr("tuxtalk.keyboard_layout.layout_key_events", lambda t: [(30, 1), (30, 0)])
     monkeypatch.setattr(focused_window, "is_password", lambda **k: False)
     looks = iter([("org.kde.kwrite", None)])
     monkeypatch.setattr(focused_window, "look", lambda: next(looks, ("firefox", None)))
     assert delivery.inject_text("hello", "type", into=("org.kde.kwrite", None)) == "moved"
-    assert ran == []
+    assert wtype_runs == []
+
+
+def test_wtype_isnt_run_once_another_window_took_the_dictations_focus(monkeypatch, quiet, wtype_runs):
+    """Without TuxTalk's keyboard (no access to /dev/uinput), a popup that
+    opened after the dictation looked at its window got the whole line."""
+    monkeypatch.setattr(focused_window, "is_password", lambda **k: False)
+    looks = iter([("foot", ("tray", "{1}"))])
+    monkeypatch.setattr(focused_window, "look", lambda *a: next(looks, ("foot", ("tray", "{2}"))))
+    assert delivery.inject_text("hello", "type") == "moved"
+    assert wtype_runs == []
+
+
+def test_wtype_isnt_run_where_a_corrections_window_was_unknown_and_another_opened(
+        monkeypatch, quiet, wtype_runs):
+    """The correction's backspaces went where the desktop named no window,
+    so the window its words may go into can't tell another; their own look
+    named one, and another opened before the keys."""
+    monkeypatch.setattr(focused_window, "is_password", lambda **k: False)
+    looks = iter([("firefox", ("tray", "{11}"))])
+    monkeypatch.setattr(focused_window, "look", lambda *a: next(looks, ("firefox", ("tray", "{12}"))))
+    assert delivery.inject_text("No wait", "type", into=(None, None), replacing=True) == "moved"
+    assert wtype_runs == []
 
 
 def test_wtype_waits_while_a_right_ctrl_dictation_key_is_down(monkeypatch, quiet):
     """Typed at a pause with Right Ctrl still held, the letters went out as
     shortcuts (Ctrl+W closes the tab)."""
-    from tuxtalk import modifier_hotkeys, virtual_keyboard
+    from tuxtalk.hotkeys import modifier_hotkeys
     order = []
     monkeypatch.setattr(virtual_keyboard, "_open", lambda: None)
     monkeypatch.setattr(keyboard_output, "which", lambda name: name == "wtype" and "/usr/bin/wtype")
     monkeypatch.setattr(keyboard_output, "is_wayland_session", lambda: True)
-    monkeypatch.setattr("tuxtalk.keyboard_layout.layout_key_events", lambda t: [(30, 1), (30, 0)])
+    monkeypatch.setattr("tuxtalk.output.keyboard_layout.layout_key_events",
+                        lambda t: [(30, 1), (30, 0)])
     # wait_while_held's before_press: the wait while the key is down, then
     # nothing once it's up.
     asked = iter([lambda: order.append("waited"), None])
@@ -145,7 +169,7 @@ def test_terminal_remainder_never_presses_a_plain_enter(monkeypatch, quiet):
     would run the command, and terminals such as gnome-terminal treat
     Shift+Enter as Enter."""
     monkeypatch.setattr(delivery, "determine_injection_method", lambda m: ("paste", "test"))
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: "konsole")
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: "konsole")
     monkeypatch.setattr(keyboard_output, "paste_text", lambda t: False)
     typed, shift_enters = [], []
     monkeypatch.setattr(keyboard_output, "type_text_raw", lambda t: typed.append(t) or True)
@@ -168,7 +192,7 @@ def test_typed_snippet_newline_is_shift_enter_on_x11(monkeypatch, quiet):
     """A snippet keeps real newlines. Typed as a plain Enter, the first line of
     a signature would send a chat message or run a terminal command."""
     monkeypatch.delenv("WAYLAND_DISPLAY", raising=False)
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: "discord")
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: "discord")
     keys = []
     monkeypatch.setattr(keyboard_output, "type_text_raw", lambda t: keys.append(t) or True)
     monkeypatch.setattr(keyboard_output, "send_shift_enter", lambda: keys.append("SHIFT+ENTER") or True)
@@ -184,7 +208,7 @@ def test_typed_snippet_newline_is_shift_enter_on_x11(monkeypatch, quiet):
 
 def test_failed_typing_empties_the_undo_buffer(monkeypatch, quiet):
     monkeypatch.setattr(delivery, "determine_injection_method", lambda m: ("type", "test"))
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: None)
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: None)
     monkeypatch.setattr(keyboard_output, "type_text", lambda t: False)
     rs.state.last_inserted_text = "the previous dictation"
 
@@ -196,7 +220,7 @@ def test_smart_paste_records_the_line_break_that_landed(monkeypatch, quiet):
     """Part 1 and the break after it land, then part 2's paste fails. The
     buffer must include that break, or an undo leaves a stray blank line."""
     monkeypatch.setattr(delivery, "determine_injection_method", lambda m: ("paste", "test"))
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: None)
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: None)
     monkeypatch.setattr(keyboard_output, "paste_text", lambda t: t == "first")
     monkeypatch.setattr(keyboard_output, "send_shift_enter", lambda: True)
     monkeypatch.setattr(keyboard_output, "type_text", lambda t: False)
@@ -209,7 +233,7 @@ def test_smart_paste_records_the_line_break_that_landed(monkeypatch, quiet):
 
 def test_smart_paste_leaves_out_a_line_break_that_failed(monkeypatch, quiet):
     monkeypatch.setattr(delivery, "determine_injection_method", lambda m: ("paste", "test"))
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: None)
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: None)
     monkeypatch.setattr(keyboard_output, "paste_text", lambda t: True)
     monkeypatch.setattr(keyboard_output, "send_shift_enter", lambda: False)
     monkeypatch.setattr(keyboard_output, "type_text", lambda t: False)
@@ -227,7 +251,8 @@ def test_an_unexpected_typing_error_forgets_the_dictation_before(monkeypatch, qu
     monkeypatch.setattr(rs.state, "nav_context", ("kwrite", "See you at noon. "))
     monkeypatch.setattr(rs.state, "continue_mid_sentence", True)
     monkeypatch.setattr(rs.state.last_message, "shown", "See you at noon. ")
-    monkeypatch.setattr(focused_window, "destination", lambda: ("kwrite", None, False))
+    monkeypatch.setattr(focused_window, "destination",
+                        lambda: focused_window.Destination("kwrite", None))
     monkeypatch.setattr(delivery, "deliver_text", lambda *a, **k: 1 / 0)
     with pytest.raises(ZeroDivisionError):
         delivery.inject_text("How are you?", "type")
@@ -259,13 +284,13 @@ def test_backspacing_over_a_phrase_forgets_where_a_voice_move_left_the_cursor(
     monkeypatch.setattr(focused_window, "look", lambda: ("kwrite", None))
     monkeypatch.setattr(keyboard_output, "not_where_typed", lambda *a: False)
     monkeypatch.setattr(focused_window, "is_password", lambda: False)
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda *a: None)
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda *a: None)
 
     def backspaces(count):
         if stopped:
             raise virtual_keyboard.StoppedPartway("backspaces")
         return True
-    monkeypatch.setattr(keyboard_output, "output_backend",
+    monkeypatch.setattr(output_backends, "output_backend",
                         lambda: types.SimpleNamespace(backspaces=backspaces))
     monkeypatch.setattr(rs.state, "last_inserted_text", "")
     monkeypatch.setattr(rs.state, "nav_context", ("See you ", "at noon. "))

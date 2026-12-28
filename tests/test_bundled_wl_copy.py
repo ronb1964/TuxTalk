@@ -6,10 +6,10 @@ quietly. A wl-copy built without it (Ubuntu 22.04's wayland-protocols is
 take the keyboard focus, and TuxTalk's Ctrl+V then lands there: dictations
 were lost in the AppImage, .deb and .rpm on KDE (Ron, 2026-10-18).
 """
-import pathlib
 import re
+from places import ROOT
 
-SCRIPT = (pathlib.Path(__file__).resolve().parent.parent / "container-build.sh").read_text()
+SCRIPT = (ROOT / "scripts/container-build.sh").read_text()
 
 
 def test_wayland_protocols_is_new_enough_and_pinned():

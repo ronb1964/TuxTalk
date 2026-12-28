@@ -1,4 +1,7 @@
-"""Lightweight logging setup for TuxTalk."""
+"""TuxTalk's log: one file in the settings folder that every process
+writes to and only the user may read, the dictated words kept out of it
+(redact_text) unless "Log transcribed text" is on, and setup_logger for
+each module's logger."""
 import contextlib
 import logging
 import logging.handlers
@@ -6,6 +9,8 @@ import os
 import threading
 import traceback
 from pathlib import Path
+
+from tuxtalk.config_folders import settings_folder
 
 # The log file in the config folder.
 LOG_FILE_NAME = "tuxtalk.log"
@@ -27,27 +32,12 @@ _PACKAGE = "tuxtalk"
 _handler = None
 
 
-def _log_dir() -> Path:
-    """The dev or production config directory that holds the log.
-
-    DEV_MODE=1 (the dev build) logs to ~/.config/tuxtalk-dev/, the
-    AppImage to ~/.config/tuxtalk/ — matching config.py's split so the two
-    never interleave.
-    """
-    # TUXTALK_LOG_DIR overrides everything. The test suite sets it (see
-    # tests/conftest.py) so its fake entries never reach the user's real log.
-    override = os.environ.get("TUXTALK_LOG_DIR")
-    if override:
-        return Path(override)
-    config_dir = "tuxtalk-dev" if os.environ.get("DEV_MODE") == "1" else "tuxtalk"
-    # Inside a Flatpak use the private per-app XDG_CONFIG_HOME so logs don't land
-    # in (or read from) a HOST install when --filesystem=home is granted.
-    # Mirrors config._config_home().
-    if os.environ.get("FLATPAK_ID"):
-        base = Path(os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config"))
-    else:
-        base = Path.home() / ".config"
-    return base / config_dir
+def log_folder() -> Path:
+    """The folder that holds the log: the settings folder, the dev version's
+    for the dev version (config_folders), or TUXTALK_LOG_DIR, which the test
+    suite sets (tests/conftest.py) so its fake entries never reach the
+    user's real log."""
+    return Path(os.environ.get("TUXTALK_LOG_DIR") or settings_folder())
 
 
 def clear_log(log_dir: Path = None) -> bool:
@@ -59,7 +49,7 @@ def clear_log(log_dir: Path = None) -> bool:
     real end of file, so after a truncate-to-zero the service simply continues
     at offset 0 instead of leaving a sparse, null-padded file behind.
     """
-    d = log_dir or _log_dir()
+    d = log_dir or log_folder()
     cleared = True
     try:
         main = d / LOG_FILE_NAME
@@ -90,7 +80,7 @@ def redact_text(text, reveal: bool = False) -> str:
     text (as `repr`) when the user has
     explicitly opted in via the log_transcripts setting.
     """
-    if reveal:
+    if reveal and not _words_hidden():
         return repr(text)
     if isinstance(text, str):
         return f"[hidden, {len(text)} chars]"
@@ -161,6 +151,28 @@ def quietly():
         _quiet.depth -= 1
 
 
+# The check words_hidden_if() set for this thread's block.
+_hidden = threading.local()
+
+
+@contextlib.contextmanager
+def words_hidden_if(check):
+    """Run the block with what was said left out of its log lines once
+    *check*() is true, log_transcripts or not: a dictation into a password
+    field, which its looks tell while the engine is still hearing it."""
+    _hidden.check = check
+    try:
+        yield
+    finally:
+        _hidden.check = None
+
+
+def _words_hidden() -> bool:
+    """Whether this thread's words_hidden_if() check is true."""
+    check = getattr(_hidden, "check", None)
+    return check is not None and check()
+
+
 def _private_open(path, flags):
     """os.open for the log: a new file only this user can read."""
     return os.open(path, flags, 0o600)
@@ -203,8 +215,7 @@ def _shared_handler() -> logging.Handler:
     if _handler is not None:
         return _handler
 
-    # Match config.py's dev/prod directory split
-    log_dir = _log_dir()
+    log_dir = log_folder()
     log_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
     log_file = log_dir / LOG_FILE_NAME
     _make_private(log_dir)
@@ -252,9 +263,9 @@ def setup_logger(name: str, level: int = logging.INFO) -> logging.Logger:
     they never interleave into one shared file.
 
     The file handler sits on the "tuxtalk" package logger, so every module
-    logger under it, including plain logging.getLogger(__name__) ones, reaches
-    the log through propagation, once per line. A logger outside the package
-    (the tray and the service run as "__main__") gets the same handler itself.
+    logger under it reaches the log through propagation, once per line. A
+    logger outside the package (a module run with python -m, as the service
+    is, is "__main__") gets the same handler itself.
     """
     logger = logging.getLogger(name)
     logger.setLevel(level)

@@ -1,36 +1,36 @@
 """The repository must be able to build and release itself from a clean clone.
 
-The scripts build-release.sh calls are the release toolchain, not dev scripts.
+The scripts that scripts/build-release.sh calls are the release toolchain,
+not dev scripts.
 If any of them is left untracked (a .gitignore pattern can catch them), a fresh
 clone dies immediately with "No such file or directory", and the ability to
 ship lives only as untracked files on one machine.
 """
 
-import pathlib
 import re
 import subprocess
 
 import pytest
+from places import ROOT
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 # Everything the documented release process in RELEASE.md needs in order to run.
 REQUIRED_IN_GIT = [
-    "build-release.sh",        # step 3
-    "container-build.sh",      # called by build-release.sh
-    "package-extension.sh",    # step 10
-    "build-deb.sh",            # step 10
-    "build-rpm.sh",            # step 10
-    "publish-dnf-repo.sh",     # step 10, pushed in step 11
-    "packaging/rpm-signing.sh",  # sourced by build-rpm.sh and publish-dnf-repo.sh
+    "scripts/build-release.sh",        # step 3
+    "scripts/container-build.sh",      # called by scripts/build-release.sh
+    "scripts/package-extension.sh",    # step 10
+    "scripts/build-deb.sh",            # step 10
+    "scripts/build-rpm.sh",            # step 10
+    "scripts/publish-dnf-repo.sh",     # step 10, pushed in step 11
+    "packaging/rpm-signing.sh",  # sourced by scripts/build-rpm.sh and scripts/publish-dnf-repo.sh
     "packaging/checksums.sh",  # sourced by the three step 10 scripts
-    "packaging/pinned-download.sh",  # sourced by container-build.sh
-    "packaging/collect-licenses.sh",  # run by container-build.sh
-    "packaging/stage-from-appimage.sh",  # sourced by build-deb.sh, build-rpm.sh and
-                                         # publish-dnf-repo.sh
-    "packaging/before-remove.sh",  # handed to fpm by build-deb.sh and build-rpm.sh
-    "vulkan-engine-container.sh",  # run by build-vulkan-engine.sh (the Vulkan engine)
-    "fresh-start-for-testing.sh",  # step 6
+    "packaging/pinned-download.sh",  # sourced by scripts/container-build.sh
+    "packaging/collect-licenses.sh",  # run by scripts/container-build.sh
+    "packaging/stage-from-appimage.sh",  # sourced by scripts/build-deb.sh, scripts/build-rpm.sh and
+                                         # scripts/publish-dnf-repo.sh
+    "packaging/before-remove.sh",  # handed to fpm by scripts/build-deb.sh and scripts/build-rpm.sh
+    "scripts/vulkan-engine-container.sh",  # run by scripts/build-vulkan-engine.sh
+    "scripts/fresh-start-for-testing.sh",  # step 6
 ]
 
 
@@ -49,13 +49,14 @@ def test_release_toolchain_is_tracked(path):
 
 # A script another one runs: "bash x.sh", "source x.sh" or ". x.sh", with
 # /build/ (the project inside the build container), a variable holding the
-# project's folder ($PROJECT_DIR/, $SCRIPT_DIR/) or ./ in front, and
-# "./x.sh" anywhere, all from the project root.
+# project's folder ($PROJECT_DIR/) or ./ in front, and "./x.sh" or
+# "./scripts/x.sh" anywhere, all from the project root.
 _RUNS = re.compile(r'(?:\bbash|\bsource|^\s*\.)\s+"?(?:\$\{?\w+\}?/|/build/|\./)?'
-                   r'([\w./-]+\.(?:sh|py))|(?<![\w/.])\./([\w-]+\.(?:sh|py))', re.M)
+                   r'([\w./-]+\.(?:sh|py))|(?<![\w/.])\./([\w/-]+\.(?:sh|py))', re.M)
 
-BUILD_SCRIPTS = ["build-release.sh", "container-build.sh", "build-deb.sh", "build-rpm.sh",
-                 "publish-dnf-repo.sh", "package-extension.sh"]
+BUILD_SCRIPTS = ["scripts/" + name for name in (
+    "build-release.sh", "container-build.sh", "build-deb.sh", "build-rpm.sh",
+    "publish-dnf-repo.sh", "package-extension.sh")]
 
 
 @pytest.mark.parametrize("script", BUILD_SCRIPTS)

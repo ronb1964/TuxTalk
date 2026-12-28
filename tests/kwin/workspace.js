@@ -1,5 +1,5 @@
-// Stand-ins for what KWin gives TuxTalk's scripts (kwin_focus.py,
-// kwin_activate.py), and the controls a test drives them with: windows,
+// Stand-ins for what KWin gives TuxTalk's scripts (desktop/kwin_focus.py,
+// desktop/kwin_activate.py), and the controls a test drives them with: windows,
 // focus moving between them, drags and resizes. Each callDBus a script makes
 // is kept in dbusCalls.
 // Only as much of KWin's scripting API as the script uses, as Plasma 6 has it;

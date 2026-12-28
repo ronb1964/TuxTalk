@@ -6,9 +6,9 @@ from evdev import ecodes
 
 from conftest import CHAT_WINDOW, QueuedWorker, esc
 from type_at_pause_rig import fake_pipeline, frames_of, speech, type_chunk
-from tuxtalk import (delivery, dictation_worker, keyboard_output, pipeline,
-                     send_countdown, type_at_pause)
-from tuxtalk import recording_state as rs
+from tuxtalk.service import after_words, delivery, dictation_worker, send_countdown, type_at_pause
+from tuxtalk.output import keyboard_output
+from tuxtalk.service import recording_state as rs
 
 
 def test_esc_before_the_words_are_heard_types_nothing(chat, keyboard, let_go, monkeypatch):
@@ -28,7 +28,7 @@ def test_esc_while_the_typing_gets_ready_types_nothing(chat, keyboard, let_go, m
     at the focused window and picks how to type, stops the words as well as
     the send (the words used to go in). Its first key is the last moment to
     stop it."""
-    from tuxtalk import focused_window
+    from tuxtalk.desktop import focused_window
     focus, heard, typed, notices = chat
     destination = focused_window.destination
 
@@ -71,12 +71,12 @@ def test_esc_while_a_spoken_enter_waits_its_turn_sends_nothing(chat, keyboard, l
     """"see you at noon, press enter", then Esc while the Enter waits for
     the app to take in the words: the message stays unsent."""
     focus, heard, typed, notices = chat
-    press = keyboard_output.press_key
+    press = delivery.press_key_now
 
     def esc_then_press(*a, **k):
         esc()
         return press(*a, **k)
-    monkeypatch.setattr(keyboard_output, "press_key", esc_then_press)
+    monkeypatch.setattr(delivery, "press_key_now", esc_then_press)
     heard.append("see you at noon, press enter")
     let_go()
     assert typed == [("See you at noon.", CHAT_WINDOW[1])]
@@ -86,7 +86,7 @@ def test_esc_while_a_spoken_enter_waits_its_turn_sends_nothing(chat, keyboard, l
 def test_esc_once_the_dictation_is_in_cancels_nothing(chat, keyboard, let_go, monkeypatch):
     focus, heard, typed, notices = chat
     beeped = []
-    monkeypatch.setattr("tuxtalk.beeps.beep", lambda *a, **k: beeped.append(a))
+    monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a, **k: beeped.append(a))
     heard.append("see you at noon")
     rec = let_go()
     sent = keyboard.typed_keys()
@@ -111,19 +111,19 @@ def test_esc_before_a_type_at_pause_recording_ends_types_no_held_cue(monkeypatch
 def test_esc_partway_through_a_dictation_brings_no_paste_it_notice(monkeypatch):
     """Esc while the first of two lines goes in: the second stays out, and
     no "only part of it was typed, paste it" notice argues with the Esc."""
-    from tuxtalk import notices
+    from tuxtalk.service import notices
     told = []
-    monkeypatch.setattr(notices, "report_undelivered", lambda *a: told.append(a))
+    monkeypatch.setattr(notices, "report_undelivered", lambda *a, **k: told.append(a))
     message = rs.Message()
     message.cancelled = True
-    pipeline._after_the_words("partial", "", "ENTER", " ", None, False, "type", message)
+    after_words.after_delivery("partial", "", "ENTER", " ", None, False, "type", message)
     assert told == []
 
 
 def test_esc_before_the_first_key_keeps_what_undo_knows(monkeypatch):
     """The dictation before is still in the app as it was: "delete last
     sentence" must still find it."""
-    from tuxtalk import virtual_keyboard
+    from tuxtalk.output import virtual_keyboard
     monkeypatch.setattr(rs.state, "last_inserted_text", "Meet at noon. ")
     outcome = delivery._delivery_stopped(virtual_keyboard.GaveUp("cancelled"), typed_some=False)
     assert outcome == "cancelled" and rs.state.last_inserted_text == "Meet at noon. "
@@ -132,7 +132,7 @@ def test_esc_before_the_first_key_keeps_what_undo_knows(monkeypatch):
 def test_a_line_typed_through_wtype_counts_as_typed(monkeypatch):
     """Esc before the next line after one went in through wtype is partway,
     not "nothing typed": that line is in the app."""
-    from tuxtalk import keyboard_layout
+    from tuxtalk.output import keyboard_layout
 
     def no_layout(text):
         raise OSError("no libxkbcommon")
@@ -157,7 +157,8 @@ def test_a_line_typed_through_wtype_counts_as_typed(monkeypatch):
 def test_a_voice_edit_esc_stops_at_its_first_key_and_says_nothing_more(monkeypatch):
     """Esc while the rewrite got ready to go in: the same check as for a
     dictation, and no notice or beep after Esc's own."""
-    from tuxtalk import notices, voice_edit
+    from tuxtalk.service import notices
+    from tuxtalk.commands import voice_edit
     message = rs.Message()
     watched, told = [], []
 
@@ -165,9 +166,9 @@ def test_a_voice_edit_esc_stops_at_its_first_key_and_says_nothing_more(monkeypat
         watched.append(keyboard_output.this_thread.cancel_with)
         return "cancelled"
     monkeypatch.setattr(delivery, "inject_text", inject)
-    monkeypatch.setattr(notices, "report_undelivered", lambda *a: told.append(a))
+    monkeypatch.setattr(notices, "report_undelivered", lambda *a, **k: told.append(a))
     monkeypatch.setattr(notices, "edit_problem", lambda *a: told.append(a))
-    monkeypatch.setattr("tuxtalk.beeps.beep", lambda *a, **k: told.append(a))
+    monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a, **k: told.append(a))
     assert voice_edit._type_rewrite("Rewritten.", "type", message, True, None) == "cancelled"
     assert watched == [message] and told == []
 
@@ -176,8 +177,10 @@ def test_esc_before_the_first_key_keeps_the_window_undo_goes_to(monkeypatch):
     """Dictated into one app, then Esc on the next in another before its
     first key: undo of the first must still point at the first app, not
     reach into the second (deliver_text takes the window early)."""
-    from tuxtalk import focused_window, virtual_keyboard
-    monkeypatch.setattr(focused_window, "destination", lambda: None)
+    from tuxtalk.desktop import focused_window
+    from tuxtalk.output import virtual_keyboard
+    monkeypatch.setattr(focused_window, "destination",
+                        lambda: focused_window.Destination("org.kde.konsole", None))
     monkeypatch.setattr(rs.state, "last_inserted_window", "kwrite")
     monkeypatch.setattr(rs.state, "last_inserted_where", ("kwrite", 7))
 
@@ -197,14 +200,14 @@ def test_esc_before_a_press_enter_said_alone_presses_nothing(chat, keyboard, let
     all that's said, even with a key down that a refused key would blame."""
     focus, heard, typed, notices = chat
     told = []
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda *a, **k: told.append(a))
-    monkeypatch.setattr("tuxtalk.modifier_hotkeys.stuck", lambda: True)
-    press = keyboard_output.press_key
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda *a, **k: told.append(a))
+    monkeypatch.setattr("tuxtalk.hotkeys.modifier_hotkeys.stuck", lambda: True)
+    press = delivery.press_key_now
 
     def esc_then_press(*a, **k):
         esc()
         return press(*a, **k)
-    monkeypatch.setattr(keyboard_output, "press_key", esc_then_press)
+    monkeypatch.setattr(delivery, "press_key_now", esc_then_press)
     heard.append("press enter")
     let_go()
     assert keyboard.events == [] and notices == [] and told == []
@@ -213,7 +216,7 @@ def test_esc_before_a_press_enter_said_alone_presses_nothing(chat, keyboard, let
 def test_esc_before_a_press_tab_said_alone_types_no_spaces(chat, keyboard, let_go, monkeypatch):
     """Claude Desktop gets four spaces for "press tab": Esc while they get
     ready to go in, and none go in (they used to)."""
-    from tuxtalk import focused_window
+    from tuxtalk.desktop import focused_window
     focus, heard, typed, notices = chat
     focus[0] = "com.anthropic.Claude"
     destination = focused_window.destination
@@ -238,7 +241,7 @@ def test_esc_on_a_dictation_cut_off_on_and_leaves_the_next_one_capitalised(chat,
     """"meet me at noon and", then Esc before its first key: nothing went in,
     yet the next dictation began in lowercase, carrying on a sentence that
     isn't on the screen."""
-    from tuxtalk import focused_window
+    from tuxtalk.desktop import focused_window
     focus, heard, typed, notices = chat
     destination = focused_window.destination
     escs = [esc]
@@ -271,7 +274,7 @@ def _esc_before_send(monkeypatch, nth):
         if len(sends) == nth:
             esc()
         return lambda: None
-    monkeypatch.setattr("tuxtalk.modifier_hotkeys.wait_while_held", wait_while_held)
+    monkeypatch.setattr("tuxtalk.hotkeys.modifier_hotkeys.wait_while_held", wait_while_held)
 
 
 def test_esc_before_clear_everything_clears_nothing(chat, keyboard, let_go, monkeypatch):
@@ -279,7 +282,7 @@ def test_esc_before_clear_everything_clears_nothing(chat, keyboard, let_go, monk
     was deleted all the same, and only Esc's own beep says anything."""
     focus, heard, typed, notices = chat
     told = []
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda *a, **k: told.append(a))
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda *a, **k: told.append(a))
     _esc_before_send(monkeypatch, 1)
     heard.append("clear everything")
     let_go()

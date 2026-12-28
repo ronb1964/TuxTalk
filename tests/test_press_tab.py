@@ -1,22 +1,23 @@
-"""Ending a dictation with "press tab" presses the real Tab key (key_commands.py),
+"""Ending a dictation with "press tab" presses the real Tab key (commands/key_commands.py),
 except in Claude Desktop, where it types four spaces.
 
 Forms are filled one box at a time ("John, press tab"). A tab character at
 the end of the text would be stripped with the trailing space, and pasted
 into a web form it stays in the box instead of moving to the next one.
-Mid-sentence "press tab" still types a tab character (normalize.py).
+Mid-sentence "press tab" still types a tab character (text/normalize.py).
 """
 import numpy as np
 import pytest
 
-from tuxtalk import libei_ctypes
-from tuxtalk import pipeline
-from tuxtalk import engine
-from tuxtalk import keyboard_output
-from tuxtalk import recording_state as rs
-from tuxtalk.key_commands import split_key_command
-from tuxtalk import live_settings as live
-from tuxtalk import delivery
+from tuxtalk.output import libei_ctypes
+from tuxtalk.service import after_words, pipeline
+from tuxtalk.service import engine
+from tuxtalk.output import keyboard_output
+from tuxtalk.output import backends as output_backends
+from tuxtalk.service import recording_state as rs
+from tuxtalk.commands.key_commands import split_key_command
+from tuxtalk.service import live_settings as live
+from tuxtalk.service import delivery
 
 
 @pytest.mark.parametrize("raw, expected", [
@@ -31,7 +32,7 @@ from tuxtalk import delivery
     ("See you at noon. Press, enter.", ("See you at noon.", "ENTER")),
     ("press tab", ("", "TAB")),
     ("Press the tab key.", ("", "TAB")),
-    # Not at the end: normalize.py makes a tab character of it.
+    # Not at the end: text/normalize.py makes a tab character of it.
     ("name press tab address", ("name press tab address", "")),
     ("every tab shows", ("every tab shows", "")),
 ])
@@ -54,7 +55,7 @@ def test_an_escaped_tab_command_types_its_words_and_presses_nothing(lang, said, 
     """In French or Spanish the words asked for were lost ("le mot press
     tab" typed "Le mot."), or the escape word itself was typed."""
     from tuxtalk.config import Settings
-    from tuxtalk.dictation_text import prepare_text
+    from tuxtalk.service.dictation_text import prepare_text
     live.apply(Settings(command_language=lang))
     words, key = split_key_command(said, lang)
     assert key == ""
@@ -67,11 +68,11 @@ def _dictate(monkeypatch, raw, window="brave-browser"):
     cleanup; what was typed and which keys were pressed, in order."""
     events = []
     monkeypatch.setattr(engine, "transcribe", lambda audio, language: raw)
-    monkeypatch.setattr("tuxtalk.beeps.beep", lambda *a, **k: None)
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: window)
+    monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: window)
     monkeypatch.setattr(delivery, "inject_text",
                         lambda text, mode, **kw: events.append(("typed", text)) or "ok")
-    monkeypatch.setattr(keyboard_output, "press_key",
+    monkeypatch.setattr(delivery, "press_key_now",
                         lambda key, why, claim=None: events.append((key, why)) or True)
     frames = [(np.ones(engine.SAMPLE_RATE, dtype=np.int16) * 1000).tobytes()]
     pipeline.transcribe_and_inject(frames, engine.SAMPLE_RATE, beeps_on=False,
@@ -150,7 +151,7 @@ def test_pressing_tab_goes_through_the_output_backend_and_forgets_undo(monkeypat
         def press_keys(self, chords, claim=None):
             pressed.append(chords)
             return True
-    monkeypatch.setattr(keyboard_output, "output_backend", lambda: Backend())
+    monkeypatch.setattr(output_backends, "output_backend", lambda: Backend())
     monkeypatch.setattr("time.sleep", lambda s: None)
     monkeypatch.setattr(rs.state, "last_inserted_text", "John")
     monkeypatch.setattr(rs.state, "sent", None)
@@ -166,7 +167,7 @@ def test_a_key_that_couldnt_be_pressed_leaves_undo_and_no_send(monkeypatch, key)
     class Backend:
         def press_keys(self, chords, claim=None):
             return False
-    monkeypatch.setattr(keyboard_output, "output_backend", lambda: Backend())
+    monkeypatch.setattr(output_backends, "output_backend", lambda: Backend())
     monkeypatch.setattr("time.sleep", lambda s: None)
     monkeypatch.setattr(rs.state, "last_inserted_text", "John")
     monkeypatch.setattr(rs.state, "sent", None)
@@ -194,7 +195,8 @@ def test_help_on_forms_says_what_happens(monkeypatch, no_auto_send, raw, done):
 
 
 def test_help_explains_forms_with_your_own_key(monkeypatch):
-    from tuxtalk import config, help_outline, help_text
+    from tuxtalk import config
+    from tuxtalk.help import outline as help_outline, text as help_text
     monkeypatch.setattr(config, "load_config", lambda: config.Settings(hotkey="F6"))
     writing = next(text for title, text in help_text.tabs() if "Writing" in title)
     form = next(s.body for part in help_outline.parse(writing).parts for s in part.sections
@@ -209,7 +211,7 @@ def test_press_tab_alone_in_a_claude_desktop_password_box_presses_the_key(monkey
                                                                           no_auto_send):
     """Spaces would be refused there, so the Tab is the real key, as in any
     password field."""
-    from tuxtalk import focused_window
+    from tuxtalk.desktop import focused_window
     monkeypatch.setattr(focused_window, "is_password", lambda **k: True)
     assert _dictate(monkeypatch, "Press tab.", window="com.anthropic.Claude") == [
         ("TAB", 'said "press tab"')]
@@ -218,12 +220,13 @@ def test_press_tab_alone_in_a_claude_desktop_password_box_presses_the_key(monkey
 def test_four_spaces_kept_back_by_a_stuck_key_say_so(monkeypatch):
     """A real Tab kept back says so; the four spaces Claude Desktop gets
     instead must too, or the box looks as if nothing was heard."""
-    from tuxtalk import delivery_notices
+    from tuxtalk.service import delivery_notices
     notes = []
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: "com.anthropic.Claude")
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class",
+                        lambda: "com.anthropic.Claude")
     monkeypatch.setattr(delivery, "inject_text", lambda text, mode, **kw: "key_held")
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda title, body: notes.append((title, body)))
-    pipeline.press_said("TAB", None)
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda title, body: notes.append((title, body)))
+    after_words.press_said("TAB", None)
     assert notes == [delivery_notices.key_not_pressed("TAB")]
 
 
@@ -231,7 +234,7 @@ def test_four_spaces_said_alone_are_their_own_undo_record(monkeypatch):
     """Dictate into Firefox, switch to Claude Desktop and say only "press
     tab": the spaces joined the Firefox dictation's undo record, and "undo
     that" in Claude Desktop pressed Backspace 17 times for 4 spaces."""
-    from tuxtalk import focused_window
+    from tuxtalk.desktop import focused_window
     monkeypatch.setattr(rs.state, "last_inserted_text", "Hello world. ")
     monkeypatch.setattr(rs.state, "last_inserted_window", "firefox")
     monkeypatch.setattr(focused_window, "window_class", lambda: "com.anthropic.Claude")
@@ -244,6 +247,6 @@ def test_four_spaces_said_alone_are_their_own_undo_record(monkeypatch):
     monkeypatch.setattr(focused_window, "destination",
                         lambda: focused_window.Destination("com.anthropic.Claude", None, False))
     monkeypatch.setattr(focused_window, "look", lambda: ("com.anthropic.Claude", None))
-    pipeline.press_said("TAB", None)
+    after_words.press_said("TAB", None)
     assert rs.state.last_inserted_text == "    "
     assert rs.state.last_inserted_window == "com.anthropic.Claude"

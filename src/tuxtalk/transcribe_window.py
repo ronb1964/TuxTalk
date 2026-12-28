@@ -2,7 +2,7 @@
 
 Pick or drop an audio or video file and its words come up in the window, to
 copy, or to save as text or as subtitles (.srt). The work is done by
-file_transcribe.py, and transcript_history.py keeps the transcripts for next
+engines/file_transcribe.py, and service/transcript_history.py keeps the transcripts for next
 time; this is only the window around them.
 
 It runs as its own process, like Preferences, with its own copy of the
@@ -21,7 +21,7 @@ import time
 
 # Before any engine loads, as in the dictation service: makes TuxTalk's CUDA
 # download findable for a Whisper model on CUDA.
-from .cuda_preload import preload_cuda_libraries
+from tuxtalk.engines.cuda_preload import preload_cuda_libraries
 preload_cuda_libraries()
 
 import gi
@@ -30,12 +30,14 @@ gi.require_version("Gdk", "3.0")
 gi.require_version("Pango", "1.0")
 from gi.repository import Gdk, GLib, Gtk, Pango  # noqa: E402
 
-from . import file_transcribe as ft  # noqa: E402
-from . import transcript_history as history  # noqa: E402
-from .language_limit import possible_languages  # noqa: E402
-from .i18n import tr  # noqa: E402
-from .logger import error_without_words, setup_logger  # noqa: E402
-from .plain_words import clock_said, date_said  # noqa: E402
+from tuxtalk.engines import file_transcribe as ft  # noqa: E402
+from tuxtalk.service import transcript_history as history  # noqa: E402
+from tuxtalk.engines.language_limit import possible_languages  # noqa: E402
+from tuxtalk.desktop import identity as desktop_identity  # noqa: E402
+from tuxtalk.ui import style as ui_style  # noqa: E402
+from tuxtalk.i18n import ntr, tr  # noqa: E402
+from tuxtalk.logger import error_without_words, setup_logger  # noqa: E402
+from tuxtalk.plain_words import clock_said, date_said  # noqa: E402
 
 logger = setup_logger(__name__)
 
@@ -52,7 +54,7 @@ def pidfile_path():
     """Where the open window keeps its pid: beside its lock, in the private
     runtime folder or its fallback (single_instance). Raises OSError when
     there's neither."""
-    from .single_instance import runtime_dir
+    from tuxtalk.single_instance import runtime_dir
     return os.path.join(runtime_dir(), "tuxtalk-transcribe.pid")
 
 
@@ -61,7 +63,7 @@ def _running_pid():
     must run the window (service_launcher.interpreter_target, as for
     Preferences): a pidfile left by a crash can name a pid another program
     has since, and FRONT would end it."""
-    from .service_launcher import interpreter_target, read_argv
+    from tuxtalk.service_launcher import interpreter_target, read_argv
     try:
         with open(pidfile_path()) as f:
             pid = int(f.read().strip())
@@ -76,7 +78,7 @@ def _running_pid():
 def _brought_forward(wait_s):
     """Whether an open window took the signal to come to the front, waiting
     up to *wait_s* seconds for one still starting (single_instance.wait_for_pid)."""
-    from .single_instance import wait_for_pid
+    from tuxtalk.single_instance import wait_for_pid
     other = wait_for_pid(_running_pid, wait_s)
     if other is None:
         return False
@@ -98,7 +100,7 @@ _CLEAN_TIP = (
 def _languages_now():
     """The languages a transcript may be in, by the settings now
     (language_limit.possible_languages): some keep "um" as a word."""
-    from .config import load_config
+    from tuxtalk.config import load_config
     cfg = load_config()
     return possible_languages(cfg, cfg.language)
 
@@ -148,7 +150,7 @@ class TranscribeWindow:
         """Build and show the window, empty, with its buttons and the text
         area, which takes a dropped file as the window does."""
         self.engine = None            # loaded on the first file, kept for the next
-        self.engine_key = None        # the settings it was loaded with (engine_settings)
+        self.engine_key = None        # the settings it was loaded by (engine_settings)
         self.pieces = []
         self.languages = frozenset()  # the transcript's languages (_on_done), for cleanup
         self.path = None
@@ -172,24 +174,7 @@ class TranscribeWindow:
             getattr(box, f"set_margin_{side}")(16)
         self.window.add(box)
 
-        top = Gtk.Box(spacing=12)
-        intro = Gtk.Label(xalign=0)
-        intro.set_line_wrap(True)
-        intro.set_markup(tr("Turn a recording or a video into text. Choose a file, or drop one "
-                            "here. <small>It stays on this computer.</small>"))
-        top.pack_start(intro, True, True, 0)
-        self.choose_btn = Gtk.Button(label=tr("Choose a File…"))
-        self.choose_btn.connect("clicked", self._on_choose)
-        top.pack_end(self.choose_btn, False, False, 0)
-        self.earlier_btn = Gtk.MenuButton()
-        self.earlier_btn.set_label(tr("Earlier Transcripts"))
-        self.earlier_btn.set_tooltip_text(
-            tr("Your last {count} transcripts, to open again and save another way").format(
-                count=history.MAX_RECENT))
-        self.earlier_menu = Gtk.Menu()
-        self.earlier_btn.set_popup(self.earlier_menu)
-        top.pack_end(self.earlier_btn, False, False, 0)
-        box.pack_start(top, False, False, 0)
+        box.pack_start(self._top_row(), False, False, 0)
 
         self.file_label = Gtk.Label(xalign=0)
         self.file_label.set_ellipsize(Pango.EllipsizeMode.MIDDLE)
@@ -243,6 +228,30 @@ class TranscribeWindow:
         self._refresh_earlier()
         self.progress.hide()
         self.cancel_btn.hide()
+
+    def _top_row(self):
+        """What the window is for, with Earlier Transcripts (self.earlier_btn,
+        its menu self.earlier_menu) and Choose a File… beside it."""
+        top = Gtk.Box(spacing=12)
+        intro = Gtk.Label(xalign=0)
+        intro.set_line_wrap(True)
+        intro.set_markup(tr("Turn a recording or a video into text. Choose a file, or drop one "
+                            "here. <small>It stays on this computer.</small>"))
+        top.pack_start(intro, True, True, 0)
+        self.choose_btn = Gtk.Button(label=tr("Choose a File…"))
+        self.choose_btn.connect("clicked", self._on_choose)
+        self.earlier_btn = Gtk.MenuButton()
+        self.earlier_btn.set_label(tr("Earlier Transcripts"))
+        self.earlier_btn.set_tooltip_text(
+            ntr("Your last {count} transcript, to open again and save another way",
+                "Your last {count} transcripts, to open again and save another way",
+                history.MAX_RECENT).format(count=history.MAX_RECENT))
+        self.earlier_menu = Gtk.Menu()
+        self.earlier_btn.set_popup(self.earlier_menu)
+        for button in (self.choose_btn, self.earlier_btn):
+            button.set_valign(Gtk.Align.CENTER)     # a button's height, not the two lines'
+            top.pack_end(button, False, False, 0)
+        return top
 
     def _text_area(self):
         """The transcript's text (self.view) in a scroller, with the drop hint
@@ -392,17 +401,18 @@ class TranscribeWindow:
         """Decode and transcribe *path* on the worker thread, loading the
         engine for the current settings when they changed, and report
         progress, the result or the failure back on GTK's thread."""
-        started = time.time()
+        started = time.monotonic()
         try:
             sound = ft.decode(path)
             audio = sound.audio
             total = len(audio) / ft.SAMPLE_RATE
             if self._cancel.is_set():
-                GLib.idle_add(self._on_done, [], total, time.time() - started, True)
+                GLib.idle_add(self._on_done, [], total, time.monotonic() - started, True)
                 return
-            # Settings are read for every file: a model or language changed in
-            # Preferences since the last one loads afresh.
-            from .config import load_config
+            # Settings are read for every file: a model changed in Preferences
+            # since the last one loads afresh, a language is followed by the
+            # one loaded.
+            from tuxtalk.config import load_config
             cfg = load_config()
             if self.engine is None or self.engine_key != ft.engine_settings(cfg):
                 if self.engine is not None:
@@ -411,9 +421,9 @@ class TranscribeWindow:
                 GLib.idle_add(self.status.set_text, tr("Loading the speech model…"))
                 self.engine = ft.load_engine(cfg)
                 self.engine_key = ft.engine_settings(cfg)
-            self.engine.reload_words()
+            self.engine.follow(cfg)
             if self._cancel.is_set():
-                GLib.idle_add(self._on_done, [], total, time.time() - started, True)
+                GLib.idle_add(self._on_done, [], total, time.monotonic() - started, True)
                 return
             describe = self.engine.describe
             GLib.idle_add(self.status.set_text, tr("Transcribing {length} with {engine}…").format(
@@ -430,7 +440,7 @@ class TranscribeWindow:
                 logger.error("File transcription failed partway: "
                              f"{error_without_words(e.__cause__ or e)}")
                 pieces, problem = e.pieces, tr("Something went wrong: {error}").format(error=e)
-            GLib.idle_add(self._on_done, pieces, total, time.time() - started,
+            GLib.idle_add(self._on_done, pieces, total, time.monotonic() - started,
                           self._cancel.is_set() or problem is not None,
                           possible_languages(cfg, cfg.language), sound.damaged, problem)
         except (ft.NotDownloaded, ft.NoSound) as e:
@@ -539,9 +549,13 @@ class TranscribeWindow:
         self.earlier_btn.set_sensitive(not self.busy and kept)
 
     def _on_clear_earlier(self):
+        """Clear earlier transcripts: asks first, deletes the kept copies (never
+        the files saved from them), and says if any couldn't be deleted."""
         if self._ask(tr("Clear earlier transcripts?"),
-                     tr("The last {count} transcripts kept here are deleted. Files you saved "
-                        "aren't touched.").format(count=history.MAX_RECENT),
+                     ntr("The last {count} transcript kept here is deleted. Files you saved "
+                         "aren't touched.",
+                         "The last {count} transcripts kept here are deleted. Files you saved "
+                         "aren't touched.", history.MAX_RECENT).format(count=history.MAX_RECENT),
                      [(tr("Cancel"), Gtk.ResponseType.CANCEL),
                       (tr("Clear"), Gtk.ResponseType.ACCEPT)]) != Gtk.ResponseType.ACCEPT:
             return
@@ -561,9 +575,9 @@ class TranscribeWindow:
     # --- copy and save --------------------------------------------------------------------
 
     def _on_copy(self, _button):
-        # clipboard.py's copy outlives this window, which is a process of
+        # output/clipboard.py's copy outlives this window, which is a process of
         # its own: GTK's alone went with it where no clipboard manager runs.
-        from .clipboard import copy_text
+        from tuxtalk.output.clipboard import copy_text
         buf = self.view.get_buffer()
         if not copy_text(buf.get_text(buf.get_start_iter(), buf.get_end_iter(), False)):
             self.status.set_text(tr("Couldn't copy it. Save it as text instead."))
@@ -591,7 +605,7 @@ class TranscribeWindow:
             return
         try:
             # A full disk mustn't cost the file being replaced.
-            from .config import write_text_atomic
+            from tuxtalk.config import write_text_atomic
             write_text_atomic(target, content, keep_backup=False, mode=_saved_file_mode(target))
             self.kept = True
             self.status.set_text(tr("Saved {file}.").format(file=os.path.basename(target)))
@@ -603,7 +617,7 @@ class TranscribeWindow:
     def _ask(self, title, text, buttons):
         """A question over the window; the response of the button clicked.
         *buttons*: (label, response) pairs, the last one the default."""
-        from .message_box import show_message
+        from tuxtalk.ui.message_box import show_message
         return show_message(self.window, Gtk.MessageType.QUESTION, title, text, buttons,
                             default=buttons[-1][1])
 
@@ -680,12 +694,11 @@ def main(argv=None):
     """Open the window, or bring the open one to the front. A file given on
     the command line starts at once."""
     argv = sys.argv[1:] if argv is None else argv
-    from .single_instance import claim_window
+    from tuxtalk.single_instance import claim_window
     go_on, lock = claim_window(WINDOW_LOCK, _brought_forward, TITLE)
     if not go_on:
         return 0
     try:
-        from . import desktop_identity, ui_style
         desktop_identity.apply()        # TuxTalk's icon on the window
         ui_style.prepare_windows()   # emoji that show, buttons clear of panels and docks
     except Exception as e:

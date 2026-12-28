@@ -1,0 +1,1379 @@
+"""
+Spoken punctuation and commands to text: "comma" becomes ",", "new line" a
+line-break marker, and the result gets tidy punctuation, spacing and capitals.
+"""
+import re
+
+from tuxtalk.text import german_marks, said_marks
+from tuxtalk.text.bulgarian_marks import BULGARIAN
+from tuxtalk.text.french_marks import FRENCH
+from tuxtalk.text.italian_marks import ITALIAN
+from tuxtalk.text.marks_heard_as_names import marks_heard_as_names
+from tuxtalk.text.portuguese_marks import PORTUGUESE
+from tuxtalk.text.russian_marks import RUSSIAN
+from tuxtalk.text.spanish_marks import SPANISH
+from tuxtalk.text.spoken_quotes import CLOSING, COMMANDS, OPENING, mark_spoken_quotes
+from tuxtalk.text.word_cases import WORD
+from tuxtalk.text.written_numbers import format_times, join_letter_numbers
+
+# A line break in a dictation ("new line"). Typed, it's a Shift+Enter: a plain
+# Enter would send a chat message or run a terminal's half-typed command.
+LINE_BREAK = "\xa7SHIFT_ENTER\xa7"
+# "soft break": three spaces, held as this until the space tidy is over,
+# which would make them one.
+SOFT_BREAK = "\xa7SOFT_BREAK\xa7"
+# Any of these markers, and the literal commands' ("press tab"); its group
+# keeps them in a split.
+MARKER = re.compile(r"(\xa7[A-Z_0-9]+\xa7)")
+
+# Typographic marks and their plain look-alikes: TuxTalk's smart quotes and
+# ellipsis, and the ones an app's autocorrect puts in (LibreOffice Writer's).
+# Where only plain ASCII can be typed (the Flatpak's keyboard), and where text
+# is compared for its words (voice editing's "edit that").
+PLAIN_LOOKALIKES = str.maketrans({
+    "\u2018": "'", "\u2019": "'", "\u201a": "'", "\u2032": "'",
+    "\u201c": '"', "\u201d": '"', "\u201e": '"', "\u2033": '"',
+    "\u2013": "-", "\u2014": "-", "\u00a0": " ", "\u2026": "...",
+    "\u00ab": '"', "\u00bb": '"',
+})
+
+# =====================================================================
+# The patterns, each under the step of normalize_text that uses it.
+# =====================================================================
+
+# --- _hold_quoted: "open quote ... close quote" kept as said ---
+# Also "begin quote" ... "end quote" or "unquote", but not a bare "quote",
+# which can be the word.
+_RE_QUOTED_TEXT = re.compile(
+    rf'\b{OPENING}[,.\s]+(.*?)[,.\s]+{CLOSING}\b',
+    re.IGNORECASE
+)
+
+def _hold_quoted(text: str):
+    """*text* with each "open quote ... close quote" section swapped for a
+    placeholder, so no command inside it applies, and the sections."""
+    sections = []
+
+    def hold(match):
+        sections.append(match.group(1))
+        return f"__QUOTED_{len(sections) - 1}__"
+    return _RE_QUOTED_TEXT.sub(hold, text), sections
+
+
+def _restore_quoted(text: str, sections) -> str:
+    """The held sections back, in smart quotes (prepare_text makes them
+    straight when that's off), to be capitalised and punctuated like any
+    quote: "he said open quote hello close quote" is He said “hello.”"""
+    for i, quoted in enumerate(sections):
+        text = text.replace(f"__QUOTED_{i}__", f"\u201c{quoted}\u201d")
+    return text
+
+
+# --- The English mark and break words, each once ---
+# Every way to say each, by what it makes: the rules below, "literal" and
+# "the word" before one, one talked about ("add a comma", "remove this colon
+# from it"), a greeting's name and the Voice Commands list all read these.
+# A name's spaces are any space. Quotes are spoken_quotes'.
+SAID = {
+    ",": ("comma",),
+    ".": ("period", "full stop"),
+    "?": ("question mark",),
+    "!": ("exclamation point", "exclamation mark"),
+    ";": ("semicolon",),
+    ":": ("colon",),
+    "'": ("apostrophe",),
+    "-": ("hyphen", "dash"),
+    "\u2014": ("em dash",),
+    "\u2026": ("dot dot dot", "ellipsis"),
+    "(": ("open parenthesis",), ")": ("close parenthesis",),
+    "[": ("open bracket",), "]": ("close bracket",),
+    "{": ("open brace",), "}": ("close brace",),
+    LINE_BREAK: ("new line", "newline", "return", "line break"),
+    LINE_BREAK * 2: ("new paragraph", "paragraph break"),
+    "\t": ("press tab",),
+    SOFT_BREAK: ("soft break", "soft line"),
+}
+_BREAKS = (LINE_BREAK, LINE_BREAK * 2, "\t", SOFT_BREAK)
+# How the engine also writes some: "fullstop" and "emdash" joined, and a
+# pause after "press" as a comma, which is still the command.
+_WRITTEN = {"full stop": r"full\s*stop", "em dash": r"em\s*dash", "press tab": r"press,?\s+tab"}
+
+
+def _pattern(name: str) -> str:
+    """The pattern for the mark word *name*, as the engine writes it."""
+    return _WRITTEN.get(name) or name.replace(" ", r"\s+")
+
+
+def _said(mark: str) -> str:
+    """The pattern for every way of saying *mark* (SAID)."""
+    return "(?:" + "|".join(map(_pattern, SAID[mark])) + ")"
+
+
+_PARTNER = {"(": ")", "[": "]", "{": "}"}
+_PARTNER.update({close: opening for opening, close in _PARTNER.items()})
+
+
+def _talked_about(m, mark: str, word: str) -> str:
+    """The mark *word* after an article or a pointer held as words, unless it
+    is a bracket whose partner is said too: "the open parenthesis new close
+    parenthesis design" is "the (new) design", "close the open bracket" words."""
+    partner = _PARTNER.get(mark)
+    if partner:
+        rest = m.string[m.end():] if mark in "([{" else m.string[:m.start()]
+        if re.search(rf"\b{_said(partner)}\b", rest, re.IGNORECASE):
+            return m.group(0)
+    return f"{m.group(1) or m.group(2)} {LITERAL_REPLACEMENTS[word]}"
+
+
+# --- _protect_command_words: "literal <word>" ---
+# What "literal" types instead of the mark, each held as a placeholder until
+# the rules have run: every mark word and quote command.
+LITERAL_REPLACEMENTS = {name: "__LIT_" + name.upper().replace(" ", "_") + "__"
+                        for name in (*(n for names in SAID.values() for n in names),
+                                     *COMMANDS)}
+LITERAL_RESTORE = {ph: word for word, ph in LITERAL_REPLACEMENTS.items()}
+
+# "literal <word>" types the word alone, "the word <word>" the word with
+# "the word" before it, as said ("I don't like the word comma"). The engine
+# writes a pause after "literal" as a comma ("literal, comma"), which is
+# still the command; a comma in a mark's words is a real one ("the word
+# question, Mark"), but for "press, tab" (_WRITTEN).
+def _literal(word: str):
+    """The pattern of "literal *word*" and "the word *word*", and what it becomes."""
+    return (re.compile(rf"\b(?:literal,?\s+|(the\s+words?\s+)){_pattern(word)}\b",
+                       re.IGNORECASE), r"\g<1>" + LITERAL_REPLACEMENTS[word])
+
+
+# The quote commands' run before _hold_quoted, which would take a literal one
+# for the quotation's start or end; the rest with the other held words.
+_LITERAL_QUOTE_PATTERNS = [_literal(word) for word in COMMANDS]
+_LITERAL_PATTERNS = [_literal(word) for word in LITERAL_REPLACEMENTS if word not in COMMANDS]
+
+# An article before a mark word makes it a thing talked about. A capital A
+# counts only where a sentence, a line (a dictated line break, LINE_BREAK, ends
+# in §) or a quotation starts: elsewhere it's
+# a letter ("Part A colon introduction" is "Part A: introduction").
+_ARTICLE = (r"\b(?:a|an|the|another|An|The|Another)"
+            r"|(?:^|(?<=[.!?:]\s)|(?<=\n)|(?<=\xa7)|(?<=[\u201c\"]))A")
+# "this", "that", "no" or "one" before a mark makes it a thing talked about
+# when more of the sentence follows ("remove this comma from it", "that comma
+# is wrong"); at the end of a phrase, or before a word that starts a new
+# clause, it's said for the mark ("is it this question mark", "first do this
+# comma then that", "I'll take that one comma thanks"). After "one", a
+# number next is a list being counted out ("one comma two comma three"),
+# unless a plural follows it ("one comma two commas").
+_POINTER = r"\b(?i:this|that|no|(?P<one>one))"
+_TALKED_ABOUT = (r"(?=\s+(?!(?i:then|and|but|so|or|thanks|thank|please|i|we|you|he|she|they|"
+                 r"it|(?:is|was|are|were|do|does|did|can|could|will|would|should)\s+"
+                 r"(?:that|this|it|he|she|they|we|you|i))\b)"
+                 r"(?!(?(one)(?i:two|three|four|five|six|seven|eight|nine|ten|\d+)\b"
+                 r"(?!\s+\w+s\b)|(?!)))\w)")
+
+# --- _protect_command_words: command words used as English nouns ---
+# Words like "period", "comma", "return" and "dash" are command triggers
+# in dictation, but they are also normal English nouns in phrases like "period
+# of time", "in return", "a dash of salt", "the comma operator". Without this
+# pass, those phrases get corrupted: "period of time" → "period. Of time".
+#
+# Each pattern captures surrounding context and substitutes a placeholder for
+# just the protected word. Same mechanism as _LITERAL_PATTERNS — placeholders
+# are restored to their original words by _restore_protected_words.
+# "ended with a question mark", "add a semicolon", "came to a full stop",
+# "we need a new line": with an article the mark or break is being talked
+# about, not dictated. Nobody dictates "a question mark" to end a sentence
+# (without this, "ended with a question mark" typed "ended with a?"). A
+# break after "this" or "that" is said for itself, as one ends a whole
+# thought ("I love that new line next").
+_TALKED_ABOUT_PATTERNS = [
+    (re.compile(rf"({_ARTICLE})\s+(?i:{_pattern(word)})\b"
+                + (rf"|({_POINTER})\s+(?i:{_pattern(word)})\b" + _TALKED_ABOUT
+                   if mark not in _BREAKS else "")),
+     lambda m, mark=mark, word=word: _talked_about(m, mark, word))
+    for mark, names in SAID.items() for word in names]
+
+_CONTEXT_PROTECT_PATTERNS = [
+    # "[article/adj/possessive] period" — strong noun signal
+    (re.compile(
+        r"\b(a|an|the|this|that|these|those|my|his|her|its|our|their|your|"
+        r"any|some|each|every|long|short|brief|extended|lengthy|given|"
+        r"certain|trial|grace|menstrual|test|same|full|half|specific|"
+        r"particular|entire|whole|two-week|three-month|24-hour)\s+period\b",
+        re.IGNORECASE,
+    ), r"\1 " + LITERAL_REPLACEMENTS["period"]),
+    # "period of [word]" — fixed noun phrase: "period of time", "period of mourning"
+    (re.compile(r"\bperiod(\s+of\b)", re.IGNORECASE), LITERAL_REPLACEMENTS["period"] + r"\1"),
+
+    # "[prep/article/possessive/adj/modal] return" — noun/verb usage.
+    # Modals ("will/can return") and infinitive "to return" are always the
+    # verb. Subject pronouns are deliberately NOT protected: "thank you
+    # return" is a very common command usage and must keep working.
+    (re.compile(
+        r"\b(in|on|at|the|a|an|my|his|her|its|our|their|your|tax|safe|"
+        r"swift|prompt|early|late|partial|full|complete|annual|monthly|"
+        r"yearly|first|second|third|grand|major|sudden|big|home|no|any|carriage|"
+        r"every|each|some|triumphant|long-awaited|"
+        r"to|will|would|can|could|shall|should|may|might|must|never|not|"
+        r"ll|just|please)\s+return\b",
+        re.IGNORECASE,
+    ), r"\1 " + LITERAL_REPLACEMENTS["return"]),
+    # "return [to/of/from/home/...]" — verb or noun-of-X usage
+    (re.compile(
+        r"\breturn(\s+(?:to|of|from|home|the|on|by|policy|address|trip|"
+        r"flight|ticket|date|window|policy|customer|item))\b",
+        re.IGNORECASE,
+    ), LITERAL_REPLACEMENTS["return"] + r"\1"),
+    # "return it/this/that TO/FOR/..." — pronoun object plus a second signal
+    # word. Bare "return this ..." is NOT protected: "this/it/a" are the most
+    # common sentence starters after a line-break command.
+    (re.compile(
+        r"\breturn(\s+(?:it|this|that|them|these|those)\s+"
+        r"(?:to|from|for|by|at|in|on|before|after|tomorrow|today|soon|"
+        r"later|now|please|immediately))\b",
+        re.IGNORECASE,
+    ), LITERAL_REPLACEMENTS["return"] + r"\1"),
+
+    # "[article/adj] dash"
+    (re.compile(
+        r"\b(a|an|the|this|that|my|his|her|every|each|any|some|"
+        r"quick|sudden|mad|small|tiny|little|big|huge)\s+dash\b",
+        re.IGNORECASE,
+    ), r"\1 " + LITERAL_REPLACEMENTS["dash"]),
+    # "dash of [word]"
+    (re.compile(r"\bdash(\s+of\b)", re.IGNORECASE), LITERAL_REPLACEMENTS["dash"] + r"\1"),
+
+    *_TALKED_ABOUT_PATTERNS,
+    (re.compile(r"\bnew\s+line(\s+of\b)", re.IGNORECASE), LITERAL_REPLACEMENTS["new line"] + r"\1"),
+    # The body part: "colon cancer", "colon surgery".
+    (re.compile(r"\bcolon(\s+(?:cancer|surgery|polyps?|health|cleanse|screening|"
+                r"exam|biopsy))\b", re.IGNORECASE), LITERAL_REPLACEMENTS["colon"] + r"\1"),
+
+    # "comma operator/splice/key", "comma separated values": programming
+    # and writing terminology
+    (re.compile(r"\bcomma\s+(operator|splice|key|separated|delimited)\b", re.IGNORECASE),
+     LITERAL_REPLACEMENTS["comma"] + r" \1"),
+    # "Oxford/serial comma" — writing style
+    (re.compile(r"\b(oxford|serial)\s+comma\b", re.IGNORECASE),
+     r"\1 " + LITERAL_REPLACEMENTS["comma"]),
+]
+
+# A period the engine put after a word, just before a spoken mark, and the
+# space after it (see "question mark" below).
+_ENGINE_PERIOD = r"(?:(?<=[^\W\d_])(?<!\.[^\W\d_])\.\s+)?"
+
+# --- _spoken_marks_to_symbols: phrases, first ---
+_EN_NEW_LINE = _said(LINE_BREAK)
+_EN_NEW_PARAGRAPH = _said(LINE_BREAK * 2)
+def _said_mark(mark: str):
+    """The replacement for a said *mark* matched with _ENGINE_MARK_THEN_WORD
+    or _PAUSE_AFTER_OPEN: the engine's period it took leaves _RESTORED, so
+    the capital it gave the next word can go (_uncapitalise_after_restored)."""
+    def replace(m):
+        return mark + (_RESTORED if m["stop"] else "")
+    return replace
+
+
+# A pause beside a said bracket is written as the engine's own mark: a
+# period or comma after an opening one, a comma before a closing one, which
+# stayed inside the brackets ("In (. Fünf)"). A full stop said or written
+# before a closing bracket stays: a sentence can end inside brackets. A dot
+# that starts something is no pause: ".5", ".NET", "...". The space taken
+# around marks is any but a Tab: a said Tab ("press tab") stays.
+_SPACE = r"[^\S\t]"
+_PAUSE_AFTER_OPEN = r"(?:(?P<stop>\.(?=\s+[^\W\d_]))|,|\.(?![\w.]))?"
+_PAUSE_BEFORE_CLOSE = rf"(?:,|{_SPACE})*"
+
+
+_MULTI_WORD_REPLACEMENTS = [
+    # A spoken "comma" is still a word here, so a comma written just before
+    # the command is the engine's pause and goes, as it does for paragraphs.
+    (re.compile(rf"[,\s]*\b{_EN_NEW_LINE}\b[,.:;\s]*", re.IGNORECASE),
+     LINE_BREAK),
+    (re.compile(rf"[,.\s]*\b{_EN_NEW_PARAGRAPH}\b[,.:;\s]*", re.IGNORECASE), LINE_BREAK * 2),
+    (re.compile(rf"[,.\s]*\b{_said(SOFT_BREAK)}\b[,.\s]*", re.IGNORECASE), SOFT_BREAK),
+    # Only "press tab" is a Tab: a bare "tab" is far more often the word ("every
+    # tab shows"). Like "new line", it takes the spaces and punctuation the
+    # engine wrote around it, so the next field doesn't start with a space.
+    # "press tab key" and "press the tab key" are someone talking about the key.
+    # A comma after "press" is a short pause there, not a second sentence. A
+    # dot joined to the word after it is that word's (".net", said "dot net").
+    (re.compile(r"[, ]*\b" + _said("\t") + r"\b(?!\s+key\b)(?:[,:; ]|\.(?!\w))*",
+                re.IGNORECASE), "\t"),
+    # The engine often ends the sentence itself before a spoken mark ("Send
+    # it. Question mark."): the spoken mark replaces that period, or the text
+    # came out as "Send it. ?". Only a period right after a word and before a
+    # space, so "U.S." and an ellipsis keep theirs.
+    (re.compile(_ENGINE_PERIOD + rf"\b{_said('!')}\b", re.IGNORECASE), "!"),
+    (re.compile(_ENGINE_PERIOD + rf"\b{_said('?')}\b", re.IGNORECASE), "?"),
+    # With the engine's own mark after it taken too: "done full stop, it is"
+    # typed "done. , it is".
+    (re.compile(rf"\b{_said('.')}\b[.,]?", re.IGNORECASE), "."),
+    (re.compile(rf"\b{_said('…')}\b", re.IGNORECASE), "…"),
+    *((re.compile(rf"\b{_said(opening)}\b" + _PAUSE_AFTER_OPEN, re.IGNORECASE),
+       _said_mark(opening)) for opening in "([{"),
+    *((re.compile(_PAUSE_BEFORE_CLOSE + rf"\b{_said(closing)}\b", re.IGNORECASE), closing)
+      for closing in ")]}"),
+]
+
+# A pause after a spoken mark is often written as the engine's own mark
+# right after it ("Dear Anna comma. New line"). The said mark takes it when
+# more follows, words or a spoken line break (converted before these):
+# tidied, the engine's period would win and the comma be lost ("Dear Anna.").
+# Ending the dictation, the period stays the engine's.
+# What opens what follows: a word, a quote of any language, a bracket. Not
+# » or ›: after a space they close a French quotation more often than
+# they open a German one.
+_OPENER = r"[\w\"\u201c\u201e'\u2018\u201a\u00ab\u2039(\[{{]"
+_ENGINE_MARK = r"{own}|\.(?=\s+" + _OPENER + r"|\s*" + re.escape(LINE_BREAK) + r")"
+_ENGINE_MARK_AFTER = r"(?:" + _ENGINE_MARK + r")?"
+# The same, where the engine's period stands before a word: the engine gave
+# that word a capital for the sentence it began ("See you tomorrow comma.
+# Bring snacks"). The said mark is followed by _RESTORED to find it again
+# (_uncapitalise_after_restored); the word itself isn't taken, so a mark said
+# next ("comma. Comma and then") is still read.
+_ENGINE_MARK_THEN_WORD = r"(?:(?P<stop>\.(?=\s+[^\W\d_]))|" + _ENGINE_MARK + r")?"
+_RESTORED = "\ue000"       # a private-use character: never in dictated text
+
+
+# --- _spoken_marks_to_symbols: single words ---
+_SINGLE_WORD_REPLACEMENTS = [
+    *((re.compile(rf"\b{_said(mark)}\b" + _ENGINE_MARK_THEN_WORD.format(own=mark),
+                  re.IGNORECASE), _said_mark(mark)) for mark in ",;"),
+    (re.compile(rf"\b{_said(':')}\b" + _ENGINE_MARK_AFTER.format(own=":"), re.IGNORECASE), ":"),
+    (re.compile(r"\b" + _said("'") + r"\b", re.IGNORECASE), "'"),
+    # "em dash" MUST run before the bare hyphen/dash rule — otherwise
+    # "em dash" is rewritten to "em -" first and this pattern never matches.
+    (re.compile(rf"\b{_said('—')}\b", re.IGNORECASE), "—"),
+    # A spoken hyphen joins the words beside it right away ("well dash
+    # known" -> "well-known"). Only spaces are taken, so a tab stays, and a
+    # " - " the engine wrote for a pause is never mistaken for one.
+    (re.compile(rf" *\b{_said('-')}\b *", re.IGNORECASE), "-"),
+]
+
+# --- German, when voice commands are said in German (lang "de"): the
+#     words are german_marks' ---
+# A German closing quote, “, is English's opening one, which the spacing
+# rules treat as one: it stands in as this until they have run, for a
+# spoken one and for one the engine wrote after its „ ("„Hallo“ und").
+_GERMAN_CLOSE = "\x02"
+_RE_GERMAN_PAIR = re.compile("\u201e([^\u201e\u201c\u201d]*)\u201c")
+
+# Phrases first, as in English: "Punkt Punkt Punkt" before "Punkt",
+# "eckige Klammer auf" before "Klammer auf". German quotes are „…“, each
+# taking the spaces and the engine's pause comma on its inner side.
+_GERMAN_MARKS = [
+    (re.compile(rf"\b{german_marks.QUOTES}\s+(?:auf|unten)\b[,.]?\s*",
+                re.IGNORECASE), "\u201e"),
+    (re.compile(rf"[,\s]*\b{german_marks.QUOTES}\s+(?:zu|oben)\b",
+                re.IGNORECASE),
+     _GERMAN_CLOSE),
+    (re.compile(rf"[,\s]*\b{german_marks.NEW_LINE}\b[,.:;\s]*", re.IGNORECASE),
+     LINE_BREAK),
+    (re.compile(rf"[,.\s]*\b{german_marks.NEW_PARAGRAPH}\b[,.:;\s]*", re.IGNORECASE),
+     LINE_BREAK * 2),
+    (re.compile(rf"\b{german_marks.DOTS}\b|\b{german_marks.ELLIPSIS}\b", re.IGNORECASE), "…"),
+    (re.compile(_ENGINE_PERIOD + rf"\b{german_marks.EXCLAIM}\b", re.IGNORECASE),
+     "!"),
+    (re.compile(_ENGINE_PERIOD + rf"\b{german_marks.QUESTION}\b", re.IGNORECASE), "?"),
+    (re.compile(r"\bgeschweifte\s+klammer\s+auf\b" + _PAUSE_AFTER_OPEN, re.IGNORECASE),
+     _said_mark("{")),
+    (re.compile(_PAUSE_BEFORE_CLOSE + r"\bgeschweifte\s+klammer\s+zu\b", re.IGNORECASE), "}"),
+    (re.compile(r"\beckige\s+klammer\s+auf\b" + _PAUSE_AFTER_OPEN, re.IGNORECASE),
+     _said_mark("[")),
+    (re.compile(_PAUSE_BEFORE_CLOSE + r"\beckige\s+klammer\s+zu\b", re.IGNORECASE), "]"),
+    (re.compile(r"\bklammer\s+auf\b" + _PAUSE_AFTER_OPEN, re.IGNORECASE), _said_mark("(")),
+    (re.compile(_PAUSE_BEFORE_CLOSE + r"\bklammer\s+zu\b", re.IGNORECASE), ")"),
+    (re.compile(r"\b(?:komma|beistrich)\b" + _ENGINE_MARK_THEN_WORD.format(own=","),
+                re.IGNORECASE), _said_mark(",")),
+    (re.compile(r"\b(?:semikolon|strichpunkt)\b" + _ENGINE_MARK_THEN_WORD.format(own=";"),
+                re.IGNORECASE), _said_mark(";")),
+    # "Doppel Punkt" ending a dictation is "doubles" and a full stop.
+    (re.compile(r"\bdoppel(?:punkt|\s+punkt(?!\W*$))\b" + _ENGINE_MARK_AFTER.format(own=":"),
+                re.IGNORECASE), ":"),
+    (re.compile(r"\bpunkt\b[.,]?", re.IGNORECASE), "."),
+    (re.compile(r"\b(?:apostroph|hochkomma|hochstrich)\b", re.IGNORECASE), "'"),
+    # German's dash between words is the en dash, with a space each side;
+    # the em dash, rare in German, is the Geviertstrich.
+    (re.compile(rf"\b{german_marks.EM_DASH}\b", re.IGNORECASE), "\u2014"),
+    (re.compile(r" *\bgedankenstrich\b *", re.IGNORECASE), " – "),
+    (re.compile(rf" *\b{german_marks.HYPHEN}\b *", re.IGNORECASE), "-"),
+]
+
+
+# --- Spanish, French and the other first tries, when voice commands are
+#     said in one (said_marks) ---
+SAID_MARKS = {"es": SPANISH, "fr": FRENCH, "it": ITALIAN, "pt": PORTUGUESE, "bg": BULGARIAN,
+              "ru": RUSSIAN}
+# The quotes each of these writes, a mark after a closing one staying where
+# it was said: Bulgarian's „…“, Russian's «…», Italian's and Portuguese's “…”.
+_OWN_QUOTES = {lang: str.maketrans("\u201c\u201d", quotes) for lang, quotes in
+               (("it", "\u201c\u201d"), ("pt", "\u201c\u201d"), ("bg", "\u201e\u201c"),
+                ("ru", "\u00ab\u00bb"))}
+# An opening ¿ or ¡ takes the word after it, which starts its sentence.
+_RE_SPANISH_OPENER = re.compile(r"([¿¡])[\s,]*([^\W\d_]?)")
+
+
+_RE_SPACES = re.compile(" {2,}")
+
+
+def _said_as_english(text: str, words: said_marks.MarkWords) -> str:
+    """*text* with the marks and breaks of *words*' language said as English
+    command words. What's between its open and close quote stays as said,
+    as English keeps a quotation's words (_hold_quoted): "coma" in it
+    isn't "comma"."""
+    # Whisper's pieces each start with a space, so two can meet where they
+    # join; the languages' holds read one between words ("un  mot virgule").
+    text = words.held_and_quoted(_RE_SPACES.sub(" ", text))
+    parts, last = [], 0
+    for quoted in _RE_QUOTED_TEXT.finditer(text):
+        parts += [words.english(text[last:quoted.start()]), quoted.group(0)]
+        last = quoted.end()
+    return "".join([*parts, words.english(text[last:])])
+
+
+def _spanish_openers(text: str) -> str:
+    """¿ and ¡ joined to the word after them, a capital on it where it starts
+    a sentence."""
+    def join(m):
+        before = m.string[:m.start()].rstrip(" ")
+        starts = not before or before.endswith((".", "!", "?", "…", "\n", LINE_BREAK))
+        return m.group(1) + (m.group(2).upper() if starts else m.group(2))
+    return _RE_SPANISH_OPENER.sub(join, text)
+
+
+# French spacing: a no-break space before ; : ! and ? when they follow a
+# word ("14:30", "https://" and ":)" are left alone), and inside « », the
+# engine's own too.
+_RE_FRENCH_HIGH_MARK = re.compile(r"(?<=\S)[ \u00a0]*([;:!?]+)(?=\s|$|\xa7|\))")
+
+
+def _french_typography(text: str) -> str:
+    """*text* spaced and quoted as French writes it: "Il a dit : « oui » !"."""
+    text = re.sub(r"[\u201c\u00ab]\s*", "\u00ab\u00a0", text)
+    text = re.sub(r"\s*[\u201d\u00bb]", "\u00a0\u00bb", text)
+    return _RE_FRENCH_HIGH_MARK.sub("\u00a0\\1", text)
+
+
+# --- _tidy_punctuation: spaces inside brackets and quotes, before marks,
+#     and runs of marks, in this order ---
+def _colon_after_dash(m: re.Match) -> str:
+    """The spoken dash took the space after it, so a colon gets one back."""
+    return ": " if m.string[m.end():m.end() + 1].isalnum() else ":"
+
+
+_PUNCTUATION_TIDY = [
+    # Spaces inside brackets and quotes go; a said Tab stays (_SPACE).
+    (re.compile(rf"(\(|\[|\{{){_SPACE}+"), r"\1"),
+    (re.compile(rf"{_SPACE}+(\)|\]|\}})"), r"\1"),
+    (re.compile(rf"(\u201c){_SPACE}+"), r"\1"),
+    (re.compile(rf"{_SPACE}+(\u201d)"), r"\1"),
+    (re.compile(r"\u201c\s*,+"), "\u201c"),
+    (re.compile(r",+\s*\u201d"), "\u201d"),
+    # No space before a mark, but before a word that starts with a dot
+    # (".NET", ".env", ".5"). The em dash's spaces are _RE_EM_DASH_SPACE's.
+    (re.compile(rf"{_SPACE}+([,;:?!…]|\.(?!\w))"), r"\1"),
+    # One mark where the engine and the speaker each wrote one.
+    (re.compile(r"[,;:]\s*([.?!…])"), r"\1"),
+    (re.compile(r"([!?])\s*\."), r"\1"),
+    (re.compile(r"([!?])\s*,"), r"\1"),
+    (re.compile(r",+\s*([!?])"), r"\1"),
+    (re.compile(r",\s*\."), "."),
+    (re.compile(r",\s*,+"), ","),
+    (re.compile(r"-\s*:"), ":"),
+    (re.compile(r":\s*-"), _colon_after_dash),
+    # Runs of marks: four dots or more are an ellipsis, two are one dot.
+    (re.compile(r"\.{4,}"), "…"),
+    (re.compile(r"(?<!\.)\.\.(?!\.)"), "."),
+    (re.compile(r"([!?])\1+"), r"\1"),
+]
+
+# --- _space_sentences ---
+# A straight quote right after an ender closes the quotation ('"How are
+# you?"'), like the curly one: a space there made it look unfinished.
+# Nor before a line break said after it ("done period new paragraph").
+_RE_SPACE_AFTER_ENDER = re.compile(r"([.?!…])(?!\s|$|[\u201d\u00bb\x02\)\]\}\"']|"
+                                   + re.escape(LINE_BREAK) + ")")
+# One space each side of an em dash, but a tab or line break beside it stays.
+_RE_EM_DASH_SPACE = re.compile(r"(^|[\t\n\xa7])? *(—) *")
+# The engine's pause commas around a spoken dash ("Hello, — , world."): a
+# dash with a space or a comma after it (so not a range, "3–5"). Spaces
+# only: a tab or line break said beside the dash stays, and gets no space.
+_RE_DASH_PAUSES = re.compile(r"(^|[\t\n\xa7])? *,? *([—–])(?: *, *| +)")
+
+# --- _tidy_line_spaces ---
+_RE_SPACE_BEFORE_NEWLINE = re.compile(r"[ \t]+\n")
+_RE_SPACE_AFTER_NEWLINE = re.compile(r"\n[ ]+")
+# Not a dot that starts a word (".NET is great").
+_RE_LEADING_PUNCT = re.compile(r"^[\s]*(?:[,;:!?]|\.(?!\w))+(?!…)")
+_RE_MULTI_SPACE = re.compile(r"[ ]{2,}")
+
+# --- _capitalize_and_end_lines ---
+_RE_TRAILING_COMMA = re.compile(r",$")
+# What counts as "this line is already punctuated". Colon and semicolon are
+# included: a dictated "colon" is deliberate punctuation and must not get a
+# full stop straight after it ("the plan:."). Closing quotes and brackets
+# after the mark are stepped over, since the full stop is later moved inside
+# a closing quote ("Hello.”" is finished, not "Hello.”.", nor «Да!» «Да!».).
+_RE_ENDS_PUNCTUATED = re.compile(r"[.?!…:;][\"'”“’»)\]}]*$")
+# Negative lookbehind: don't capitalize after single-letter abbreviations
+# ("e.g. that" / "U.S. economy" must not become "e.g. That" / "U.S. Economy").
+_RE_CAP_AFTER_ENDER = re.compile(r"(?<![A-Za-z]\.[A-Za-z])([.?!…]\s+)([^\W\d_])")
+# Standalone lowercase "i" → "I" (also catches "i'll", "i'm", "i've", "i'd"
+# because the apostrophe is a word boundary). Case-sensitive: an existing
+# "I" is left alone. Words like "in", "it", "iPad" are not matched because
+# they have no word boundary on the right side of the "i".
+# The negative lookahead keeps "i.e." intact: the dot is a word boundary, so
+# \bi\b alone would match its first letter and write "I.e." mid-sentence.
+_RE_STANDALONE_I = re.compile(r"\bi\b(?!\.\s*e\.)")
+
+# --- Sentence punctuation moved inside a closing smart quote ---
+_RE_PUNCT_OUTSIDE_QUOTE = re.compile(r"\u201d( ?)([!?,;:.])")
+# The quotation's last word, to tell an address ("ron@example.com") from words.
+_RE_LAST_WORD = re.compile(r"(\S+)$")
+
+
+def _mark_inside_quote(m: re.Match) -> str:
+    """The mark after a closing quote, moved inside it (American style), but
+    not after an email or web address: \u201cron@example.com.\u201d types the
+    period as part of it."""
+    last = _RE_LAST_WORD.search(m.string, 0, m.start())
+    if last and ("@" in last.group(1) or "://" in last.group(1)
+                 or _RE_JOINED_TLD.search(last.group(1))):
+        return m.group()
+    # A quotation that ends a question or an exclamation needs no full stop
+    # as well ("How are you?.").
+    if m.group(2) in ".?!" and m.string[m.start() - 1:m.start()] in ("?", "!", ".", "…"):
+        return "\u201d"
+    return m.group(2) + "\u201d"
+
+# --- _join_spoken_addresses and _finish_addresses ---
+# Country endings (.no .it .my .in .us ...) are also words that start
+# sentences, so they only count written joined to the domain ("example.de");
+# with spaces around the dot ("gmail. com") only endings that can't be words
+# do. Otherwise "Look at this. My car" would become "Look@this.My car".
+_EMAIL_TLDS_SAFE = "com|org|net|edu|gov|io"
+_EMAIL_TLDS_ALL = (_EMAIL_TLDS_SAFE + "|co|uk|ca|de|fr|us|au|jp|cn|in|br|mx|ru|kr|es|it|nl|se|"
+                   "no|fi|pl|cz|hu|ro|gr|pt|ie|nz|za|ae|il|tr|th|vn|ph|id|my|sg|hk|tw|"
+                   "ar|cl|pe|info|dev|be|ch|eu|bg|app|ai|me|tv|at|dk")
+# The same endings make "go to" a web address (command_phrases.address).
+ADDRESS_ENDINGS = frozenset(_EMAIL_TLDS_ALL.split("|"))
+# A name may be said with its marks between two of its words: "john dot doe",
+# "jane underscore smith", "john no space doe" (as in Dragon). The speech
+# model writes "no space" as one word as often ("Nospace", "no-space"), so
+# the marks are looked up with spaces and hyphens taken out.
+_SPOKEN_NAME_MARKS = {"dot": ".", "underscore": "_", "dash": "-", "hyphen": "-", "nospace": ""}
+_NAME_MARK = r"\s+(?i:dot|underscore|dash|hyphen|no[\s-]*space)\s+"
+_RE_NAME_MARK = re.compile(_NAME_MARK)
+_EMAIL_NAME = r"(?<![\w'’])((?:[a-zA-Z0-9._-]+" + _NAME_MARK + r")*[a-zA-Z0-9._-]+)"
+# Case-sensitive: endings are lowercase, and "three.No" is a missed space.
+_RE_EMAIL_JOINED = re.compile(
+    _EMAIL_NAME + r"\s+at\s+([a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*\.(?:" + _EMAIL_TLDS_ALL + r"))\b"
+)
+_RE_EMAIL_AT_WORD = re.compile(
+    _EMAIL_NAME + r"\s+at\s+([a-zA-Z0-9.-]+?)\s*\.\s*(" + _EMAIL_TLDS_SAFE + r")\b",
+    re.IGNORECASE
+)
+# A gap the punctuation passes opened inside an address ("john@gmail. Com").
+# Space is required next to the dot (a joined ending is already part of the
+# address), and the ending must be one that can't start a sentence, so
+# "john@gmail.com. It was great" keeps its full stop. "co" counts only before
+# "uk". The ending alone ignores case: the capitalization pass wrote "Com".
+_RE_EMAIL_SPLIT_TLD = re.compile(
+    r"(@[\w-]+(?:\.[\w-]+)*)(?:\s+\.\s*|\.\s+)"
+    r"((?i:" + _EMAIL_TLDS_SAFE + r"|uk|co(?=\s*\.\s*uk\b)))\b"
+)
+_RE_EMAIL_AT_SPACE = re.compile(r"@\s+")
+_RE_ENDS_IN_TLD = re.compile(r"\.(?:" + _EMAIL_TLDS_ALL + r")$")
+# A dot in an email address's name ("john.doe@gmail.com").
+_RE_IN_MAILBOX = re.compile(r"\.[\w.+-]*@")
+# A dot written joined to a lowercase web ending is part of an address, and
+# so is one followed by more lowercase parts that end in one ("www.example.org").
+_RE_JOINED_TLD = re.compile(r"\.(?:[a-z0-9-]+\.)*(?:" + _EMAIL_TLDS_ALL + r")\b")
+
+# Words that come before "at" in ordinary speech ("look at github.com", "we
+# arrived at example.com") and are never the mailbox name of a spoken address.
+_NOT_EMAIL_NAMES = frozenset("""
+    look looks looked looking arrive arrives arrived arriving be is are was were
+    am been it here there online live lives lived posted hosted available found
+    located based meet met stay stays stayed staying visit visited work works
+    worked working sign signed log logged up in on out me us you him her them
+""".split())
+_DETERMINERS = frozenset({"the", "a", "an", "this", "that", "these", "those", "my", "your", "our",
+                          "their", "his", "her", "its"})
+
+
+# A spoken "dot" inside an address: "gmail dot com", "www dot example dot
+# org". Parakeet writes the word about one time in three; this makes it come
+# out the same as "gmail.com". Only before an ending that can't be a word, and
+# only where it reads as an address: after "at" (an email), with two dots, or
+# at the end of a clause. "Dot com" is also a description ("a dot com
+# company", "the dot com days"), and those stay words.
+_RE_SPOKEN_DOT_DOMAIN = re.compile(
+    r"(?<![\w'’])((?!dot\b)[a-z0-9][a-z0-9-]*(?:\s+dot\s+(?!dot\b)[a-z0-9][a-z0-9-]*)*)"
+    r"\s+dot\s+(" + _EMAIL_TLDS_SAFE + r")\b",
+    re.IGNORECASE
+)
+# A "www" Parakeet left half-joined: "www dot youtube.com", with the "dot"
+# glued on ("www dotyoutube.com"), cut to its "d" after a fourth w
+# ("wwwwdgoogle.com"; after three, "wwwdropbox.com" is the address's own d)
+# or a fourth w ("wwww dot youtube.com"), the rest already written as an address.
+# Only before one, so "www" alone stays. After "www dot" the name may be two
+# words, as Parakeet writes "you tube" ("www dot you tube dot com").
+_RE_WWW_HALF_JOINED = re.compile(
+    r"(?<![\w'’])(?:[wW]{3,4}(?![wW])(?:\s*(?i:dot)\s*|\.\s+)((?i:[a-z0-9-]+)\s+)?|[wW]{4}d)"
+    r"((?i:[a-z0-9-]+(?:\.[a-z0-9-]+)*)\.(?:" + _EMAIL_TLDS_ALL + r"))\b")
+_NOT_DOMAIN_WORDS = _DETERMINERS | {"and", "or", "of"}
+_RE_AFTER_AT = re.compile(r"(?i)\bat\s+$")
+_RE_CLAUSE_GOES_ON = re.compile(
+    r"(?i)\s*($|[.,!?;:)\]\"'”’§]|(for|to|and|or|if|when|so|but|please|today|"
+    r"tomorrow|now|instead|too|as|with|from|slash|forward\s+slash|colon)\b)")
+# A scheme, port or path said with an address: "https colon slash slash
+# github.com", "localhost colon 8080", "github.com slash ronb1964". Parakeet
+# writes these words as said. A path part is one word, and a host comes
+# before it, so "and slash or" stays words. With a scheme, port or path said,
+# a host counts in any case ("Localhost colon 8080" starting a dictation) and
+# is written in lower case; the path keeps its own.
+_HOST_NAME = (r"(?i:localhost|\d{1,3}(?:\.\d{1,3}){3}|[\w-]+(?:\.[\w-]+)*\.(?:"
+              + _EMAIL_TLDS_ALL + r"))\b")
+_HOST = r"(?<![\w.@-])" + _HOST_NAME
+_SLASH = r"\s+(?i:(?:forward\s+)?slash)\s+"
+_RE_SPOKEN_SCHEME = re.compile(r"(?<![\w'’])((?i:https?))\s+(?i:colon)" + _SLASH
+                               + r"(?i:(?:forward\s+)?slash)\s+(?=" + _HOST_NAME + ")")
+# After a spoken scheme the host is an address whatever its ending, so a
+# spoken "dot" joins before one that is also a word: "https colon slash slash
+# tuxtalk dot app", where "tuxtalk dot app" alone stays words.
+_RE_SPOKEN_DOTS_AFTER_SCHEME = re.compile(
+    r"(?<![\w'’])((?i:https?)\s+(?i:colon)" + _SLASH + r"(?i:(?:forward\s+)?slash)\s+)"
+    r"((?i:[a-z0-9-]+(?:\s+dot\s+[a-z0-9-]+)*\s+dot\s+(?:" + _EMAIL_TLDS_ALL + r")))\b")
+_RE_SPOKEN_DOT = re.compile(r"(?i)\s+dot\s+")
+_RE_SPOKEN_PORT = re.compile("(" + _HOST + r")\s+(?i:colon)\s+(\d{1,5})\b")
+_RE_SPOKEN_PATH = re.compile("(" + _HOST + r")((?::\d+)?(?:/[\w.-]+)*)((?:" + _SLASH
+                             + r"[\w-]+(?:\.[\w-]+)*)+)")
+_RE_SAID_SLASH = re.compile(_SLASH)
+_RE_PATH_PART = re.compile(r"(?<=/)[^/]+")
+_HIGHEST_PORT = 65535
+# A web address with a scheme, port or path, written by the engine or joined
+# above: held whole while the mark rules run (_hold_web_addresses), so a
+# path's "comma" or "period" stays part of it.
+_RE_WEB_ADDRESS = re.compile(r"(?<![\w.@/-])(?:(?i:https?)://)?" + _HOST_NAME
+                             + r"(?::\d+)?(?:/[\w-]+(?:\.[\w-]+)*)*/?")
+
+
+def _join_spoken_web(text: str) -> str:
+    """Spoken dots in *text*'s addresses written as dots ("gmail dot com"),
+    a half-joined "www" joined to the address after it, then a spoken
+    scheme, port and path ("https://", ":8080", "/downloads")."""
+    text = _RE_SPOKEN_DOTS_AFTER_SCHEME.sub(
+        lambda m: m.group(1) + _RE_SPOKEN_DOT.sub(".", m.group(2)).lower(), text)
+    text = _RE_SPOKEN_DOT_DOMAIN.sub(_join_spoken_dots, text)
+    text = _RE_WWW_HALF_JOINED.sub(_join_www, text)
+    text = _RE_SPOKEN_SCHEME.sub(lambda m: m.group(1).lower() + "://", text)
+    text = _RE_SPOKEN_PORT.sub(_join_port, text)
+    return _RE_SPOKEN_PATH.sub(lambda m: m.group(1).lower() + m.group(2)
+                               + _path_case(_RE_SAID_SLASH.sub("/", m.group(3))), text)
+
+
+def _path_case(path: str) -> str:
+    """*path*, joined from a spoken "slash" ("/Ronb1964/TuxTalk"), with each
+    part whose one capital is its first letter written small. Speech has no
+    capitals: that one is the engine's, writing a username as a name or a
+    sentence start. A part with more ("TuxTalk", "FAQ") was spelled so on
+    purpose, by the engine or by Your Words, and is kept, as is a path the
+    engine or a snippet wrote with its slashes: a link may need its case."""
+    return _RE_PATH_PART.sub(
+        lambda m: m.group().lower() if m.group()[1:] == m.group()[1:].lower() else m.group(),
+        path)
+
+
+def _join_port(m):
+    """"localhost colon 8080" -> "localhost:8080"; a number no port can
+    have stays as said."""
+    host, port = m.groups()
+    return f"{host.lower()}:{port}" if int(port) <= _HIGHEST_PORT else m.group(0)
+
+
+def _held_web(i: int) -> str:
+    """The placeholder for the *i*th held address: letters only, which no
+    rule for numbers or times reads."""
+    return "__WEB" + "".join(chr(ord("A") + int(d)) for d in str(i)) + "__"
+
+
+def _hold_web_addresses(text: str):
+    """*text* with each web address that has a scheme, port or path swapped
+    for a placeholder, and the addresses. A bare host is left: "Wait.No" is
+    a missed space as often as "example.com" is an address."""
+    held = []
+
+    def hold(m):
+        if not re.search("[:/]", m.group()):
+            return m.group()
+        held.append(m.group())
+        return _held_web(len(held) - 1)
+    return _RE_WEB_ADDRESS.sub(hold, text), held
+
+
+def _restore_web_addresses(text: str, held) -> str:
+    """The addresses _hold_web_addresses held, back in their places."""
+    for i, address in enumerate(held):
+        text = text.replace(_held_web(i), address)
+    return text
+
+
+def _join_www(m):
+    """"www dot you tube.com" -> "www.youtube.com"; one with an ordinary
+    word before the name ("www dot and example.com") stays as it is."""
+    first, address = m.groups()
+    first = (first or "").strip().lower()
+    if first in _NOT_DOMAIN_WORDS:
+        return m.group(0)
+    return "www." + first + address.lower()
+
+
+def _join_spoken_dots(m):
+    """"gmail dot com" -> "gmail.com" where it reads as an address."""
+    labels, tld = m.groups()
+    words = labels.split()
+    if words[0].lower() in _NOT_DOMAIN_WORDS:
+        return m.group(0)
+    s = m.string
+    if not (_RE_AFTER_AT.search(s, 0, m.start()) or len(words) > 1
+            or _RE_CLAUSE_GOES_ON.match(s, m.end())):
+        return m.group(0)
+    return re.sub(r"\s+dot\s+", ".", labels, flags=re.IGNORECASE).lower() + "." + tld.lower()
+
+
+def _join_email(m):
+    """"ron at example.de" -> "ron@example.de", unless "ron" is an ordinary word.
+    Lower case, as addresses are written: Parakeet capitalizes names ("John")."""
+    name, domain = m.groups()
+    return _email_or_said(m, name, domain)
+
+
+def _join_spaced_email(m):
+    """"ron at gmail. com" -> "ron@gmail.com", unless "ron" is an ordinary word."""
+    name, domain, tld = m.groups()
+    return _email_or_said(m, name, f"{domain}.{tld}")
+
+
+def _email_or_said(m, name, domain):
+    """*m*, "name at domain", as the email it says: the name with its
+    spoken marks written out (_spoken_name), or only its last word when
+    another word in it is an ordinary one ("put a dot here at ..."); as it
+    was said when that word is ordinary too, or follows "the", "my" and
+    the like ("the news at bbc.co.uk", "my team at example.com")."""
+    head = ""
+    if any(word.lower() in _NOT_NAME_WORDS for word in _RE_NAME_MARK.split(name)[:-1]):
+        head, _, name = name.rpartition(" ")
+        head += " "
+    before = (m.string[:m.start()] + head).split()
+    if name.lower() in _NOT_EMAIL_NAMES or (before and before[-1].lower() in _DETERMINERS):
+        return m.group(0)
+    return head + f"{_spoken_name(name)}@{domain}".lower()
+
+
+def _spoken_name(name):
+    """A mailbox name as said, written out: "john dot doe" -> "john.doe"."""
+    return _RE_NAME_MARK.sub(
+        lambda m: _SPOKEN_NAME_MARKS[re.sub(r"[\s-]", "", m.group().lower())], name)
+
+
+# A dictation that is only an address goes into a To: box or an address bar
+# (issue #44): it's typed as the address alone, with no full stop after it.
+# Its name is one word, or words joined by spoken marks: "john doe at ..."
+# could as well be "ssh john at ..." or "it's john at ...". A country ending
+# counts in lower case only, as in the passes above: "Wait.No." is a missed
+# space, not an address.
+_ADDRESS_ENDING = r"(?:(?i:" + _EMAIL_TLDS_SAFE + r")|" + _EMAIL_TLDS_ALL + r")"
+_RE_EMAIL_ALONE = re.compile(
+    r"((?:[\w.+-]+" + _NAME_MARK + r")*[\w.+-]+)\s+(?i:at)\s+"
+    r"([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\." + _ADDRESS_ENDING + r")")
+_RE_EMAIL_WRITTEN = re.compile(
+    r"[\w.+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\." + _ADDRESS_ENDING)
+# A local host only with a scheme, port or path: "localhost" alone is a word.
+_LOCAL_HOST = r"(?:localhost|\d{1,3}(?:\.\d{1,3}){3})"
+_RE_WEB_ALONE = re.compile(
+    r"(?:(?i:https?://)" + _LOCAL_HOST + "|" + _LOCAL_HOST + r"(?=:\d|/\w)"
+    r"|(?:(?i:https?://))?[\w-]+(?:\.[\w-]+)*\." + _ADDRESS_ENDING + r")(?::\d+)?(?:/\S*)?")
+_RE_SPACED_ENDING = re.compile(r"\.\s+((?i:" + _EMAIL_TLDS_SAFE + r"))\b")
+_NOT_NAME_WORDS = _NOT_EMAIL_NAMES | {"i", "we", "they", "he", "she", "the", "a", "an", "to", "and",
+                                        "my", "our"}
+
+
+# Line breaks said before an address ("New line, John at gmail dot com"):
+# the address after them still stands alone. A command word counts only
+# with a space or the end after it, so "return.example.com" is an address.
+# German ones with German commands.
+_BREAK_END = r"\b(?=[,.:;]?(?:\s|$))[,.:;\s]*"
+
+
+def _leading_break(new_line: str, new_paragraph: str) -> re.Pattern:
+    """A line break said first: group 1 is a new line, else a new paragraph."""
+    return re.compile(rf"\s*(?:({new_line})|{new_paragraph}){_BREAK_END}", re.IGNORECASE)
+
+
+def _said_breaks(marks: said_marks.MarkWords) -> re.Pattern:
+    """A said-mark language's line breaks, read from the phrases it turns
+    into English, so the two can't disagree."""
+    said = {english: pattern.pattern for pattern, english in marks.to_english}
+    return _leading_break(said["new line"], said["new paragraph"])
+
+
+# English is understood in every command language.
+_RE_LEADING_BREAK = _leading_break(_EN_NEW_LINE, _EN_NEW_PARAGRAPH)
+_LEADING_BREAKS = {"de": [_RE_LEADING_BREAK,
+                          _leading_break(german_marks.NEW_LINE, german_marks.NEW_PARAGRAPH)],
+                   **{lang: [_RE_LEADING_BREAK, _said_breaks(marks)]
+                      for lang, marks in SAID_MARKS.items()}}
+
+
+def leading_line_breaks(text: str, lang: str) -> tuple[str, str]:
+    """(the line breaks *text* starts with, said as commands, as LINE_BREAK
+    marks; the rest of *text*), so an address after them can be found."""
+    patterns = _LEADING_BREAKS.get(lang, [_RE_LEADING_BREAK])
+    breaks = ""
+    while True:
+        for pattern in patterns:
+            m = pattern.match(text)
+            if m:
+                breaks += LINE_BREAK if m.group(1) else LINE_BREAK * 2
+                text = text[m.end():]
+                break
+        else:
+            return breaks, text
+
+
+def address_alone(text: str) -> str | None:
+    """*text*, a whole dictation as the engine wrote it, as the one address
+    it says ("Doe at gmail dot com." -> "doe@gmail.com", "github dot com."
+    -> "github.com"), or None when it says anything else. A web address
+    keeps its case: a path may need it."""
+    said = _join_spoken_web(text.strip())
+    said = _RE_SPACED_ENDING.sub(r".\1", said).rstrip(".").rstrip()
+    web = said
+    said = said.rstrip("!?")     # an email's; a web address's may be its path's
+    m = _RE_EMAIL_ALONE.fullmatch(said)
+    if m:
+        name = m.group(1)
+        if any(word.lower() in _NOT_NAME_WORDS for word in _RE_NAME_MARK.split(name)):
+            return None
+        return f"{_spoken_name(name)}@{m.group(2)}".lower()
+    if _RE_EMAIL_WRITTEN.fullmatch(said):
+        return said.lower()     # written with its @ by the engine, or a snippet
+    return web if _RE_WEB_ALONE.fullmatch(web) else None
+
+
+def _close_tld_gap(m):
+    """Join the ending to the address, unless the address is already complete
+    and the "ending" is capitalized: that is a new sentence ("bob@work.com.
+    Net profit was up"), not a split address ("john@gmail. Net"). "Uk" after
+    ".co" is still the address: the "co." before it got it capitalized."""
+    address, tld = m.groups()
+    if (tld != tld.lower() and _RE_ENDS_IN_TLD.search(address)
+            and not (tld.lower() == "uk" and address.lower().endswith(".co"))):
+        return m.group(0)
+    return f"{address}.{tld.lower()}"
+
+
+def _fix_email_spacing(text: str) -> str:
+    """Close the gaps the punctuation passes open inside an address:
+    "john@gmail. Com" -> "john@gmail.com", "a@b. co. uk" -> "a@b.co.uk"."""
+    text = _RE_EMAIL_AT_SPACE.sub("@", text)
+    while True:
+        fixed = _RE_EMAIL_SPLIT_TLD.sub(_close_tld_gap, text)
+        if fixed == text:
+            return text
+        text = fixed
+
+
+# --- Guards for _space_sentences and _cap_first ---
+# Characters that can precede the first word of a line without being the word:
+# straight and smart quotes, and opening brackets.
+_LINE_OPENERS = "\"'“„‘([{"
+
+# An email address, URL, or bare domain at the start of a line. These are
+# written the way the user said them, so sentence capitalization leaves them be.
+# A bare domain may have a space after its dot: the space-after-period pass runs
+# first and can split a domain it doesn't recognise ("Example. Com").
+_RE_ADDRESSY = re.compile(
+    r'(?:'
+    r'[\w.-]*@'                                                 # email
+    r'|https?://'                                               # explicit URL
+    r'|www\.'                                                   # www host
+    r'|localhost:\d'                                            # local server
+    r'|[\w-]+\.\s*(?:com|org|net|edu|gov|io|dev|co|uk)\b'       # bare domain
+    r')',
+    re.IGNORECASE
+)
+
+# File extensions the space-after-period pass must not split. Kept to formats
+# a person plausibly dictates the name of; the guard also requires a word
+# character immediately before the dot, so ordinary sentences are unaffected.
+_FILE_EXTENSIONS = (
+    "pdf|docx?|xlsx?|pptx?|odt|ods|odp|rtf|tex|csv|tsv|txt|md|log|conf|ini|cfg"
+    "|toml|ya?ml|json|xml|html?|css|js|ts|py|sh|rb|go|rs|java|c|cpp|h"
+    "|png|jpe?g|gif|bmp|svg|webp|ico|tiff?"
+    "|mp3|mp4|m4a|wav|flac|ogg|mov|avi|mkv|webm"
+    "|zip|tar|gz|bz2|xz|7z|rar|iso|deb|rpm|appimage|exe|dmg|apk"
+)
+_RE_FILE_EXT = re.compile(rf"\.(?:{_FILE_EXTENSIONS})\b", re.IGNORECASE)
+
+def _space_after_ender_repl(m: re.Match) -> str:
+    """Insert a space after a sentence ender, except a period that belongs
+    to the token around it (_dot_binds)."""
+    ch = m.group(1)
+    if ch == "." and _dot_binds(m.string, m.start(1)):
+        return ch
+    return ch + " "
+
+
+def _dot_between(prev: str, prev2: str, after: str) -> bool:
+    """Whether a period between *prev* (with *prev2* before it) and the two
+    characters *after* it is inside a short token: a decimal, single letters
+    with dots, or a word that starts with one."""
+    nxt, nxt2 = after[:1], after[1:2]
+    if prev.isdigit() and nxt.isdigit():
+        return True     # a decimal, a price, a version
+    if prev.isalpha() and not prev2.isalpha() and nxt.isalpha() and nxt2 == ".":
+        return True     # single letters with dots: e.g., U.S., a.m.
+    # .NET, .env, .5, and in a path or brackets: ~/.config, (.env), [.5]
+    return (not prev or prev.isspace() or prev in "/~([{") and nxt.isalnum()
+
+
+def _dot_binds(s: str, i: int) -> bool:
+    """Whether the period at *i* in *s* is part of a token, not a sentence's
+    end: '3.5', '$19.99', 'U.S.', 'e.g.', 'a.m.', 'report.pdf',
+    'example.com', 'john.doe@gmail.com' must not be split apart. Split, the
+    capitalization pass would then upper-case the rest ("report. Pdf")."""
+    prev = s[i - 1] if i > 0 else ""
+    if _dot_between(prev, s[i - 2:i - 1] if i > 1 else "", s[i + 1:i + 3]):
+        return True
+    if not (prev.isalnum() or prev in "_-"):
+        return False
+    # A file's extension, a domain written joined, an email address's name.
+    return bool(_RE_FILE_EXT.match(s, i) or _RE_JOINED_TLD.match(s, i)
+                or _RE_IN_MAILBOX.match(s, i))
+
+
+# Trailing line-break markers (possibly repeated) at the end of an utterance.
+_RE_TRAILING_BREAKS = re.compile(r"(?:\s*(?:" + re.escape(LINE_BREAK) + r"))+\s*$")
+
+
+# A line of code said line by line: one that ends in an opening bracket, or
+# holds only closing ones ("}" under a block). Never the end of a sentence,
+# where "Ask {name}" is.
+_RE_CODE_LINE_END = re.compile(r"[{\[(]$|(?:^|\n|" + re.escape(LINE_BREAK) + r")[^\S\n]*[)\]}]+$")
+
+
+def _ends_punctuated(text: str) -> bool:
+    """True when *text* already ends a sentence (or a "colon"), or ends a
+    line of code (_RE_CODE_LINE_END), which takes no full stop: the one rule
+    for normalize_text and append_auto_punct."""
+    text = text.rstrip()
+    return bool(_RE_ENDS_PUNCTUATED.search(text) or _RE_CODE_LINE_END.search(text))
+
+
+def append_auto_punct(text: str, auto_period: bool, auto_space: bool) -> str:
+    """Append the automatic period/space to a finished utterance.
+
+    When the utterance ends with line-break markers ("hello new line"),
+    the period goes BEFORE the break; after it, it would start the next line
+    with an orphan ". ". No trailing space is added after a line break (the
+    cursor is already on a fresh line).
+    """
+    # Whitespace alone is not an utterance: punctuating it would type a lone
+    # "." out of a recording that captured nothing.
+    if not text or not text.strip():
+        return text
+    m = _RE_TRAILING_BREAKS.search(text)
+    if m:
+        core, trailing = text[:m.start()], text[m.start():]
+        if not core.strip():
+            return text  # utterance is only line breaks — nothing to punctuate
+        # A comma before the break is the user's ("Dear John," new line).
+        if auto_period and not _ends_punctuated(core) and not core.rstrip().endswith(","):
+            core = core.rstrip() + "."
+        return core + trailing
+    if auto_period and not _ends_punctuated(text):
+        text = text.rstrip() + "."
+    if auto_space and not text.endswith((" ", "\n", "\t")):
+        text = text + " "
+    return text
+
+
+def _join_spoken_addresses(text: str) -> str:
+    """A spoken address joined ("gmail dot com", "ron at example.de"), before
+    the space-after-period pass can split it. Spoken dots go first."""
+    text = _join_spoken_web(text)
+    return _RE_EMAIL_JOINED.sub(_join_email, text)
+
+
+# In Spanish, French, Italian and Portuguese, "a", "an" and "no" are their
+# own words ("il y a un an", "lui a"), not the article or "no" that makes
+# the mark after it one talked about: "un an virgule" typed "un an comma".
+# Each language's own holds have already run. A character no rule reads as
+# a space keeps them from the English ones. Bulgarian and Russian have no
+# such words, so English said with their commands keeps its rule. English
+# said with their commands keeps it too: before their words become English
+# ones, a mark name after "a" is one said in English (_english_talked_about).
+_NOT_ENGLISH = "\ue001"
+_RE_OWN_WORD = re.compile(r"\b(an?|no)(?= )", re.IGNORECASE)
+_OWN_WORD_LANGUAGES = frozenset({"es", "fr", "it", "pt"})
+
+
+def _english_talked_about(text: str) -> str:
+    """*text*'s English marks after an article or pointer held as words,
+    before another language's marks become English ones: "add a comma"."""
+    for pat, placeholder in _TALKED_ABOUT_PATTERNS:
+        text = pat.sub(placeholder, text)
+    return text
+
+
+def _protect_command_words(text: str, lang: str) -> str:
+    """Placeholders for command words that are meant as words: "literal
+    period", and nouns such as "period of time" or "a dash of salt"; with
+    *lang* "de" the German ones too ("auf den Punkt")."""
+    if lang == "de":
+        text = german_marks.hold_words(text)
+    own_words = lang in _OWN_WORD_LANGUAGES
+    if own_words:
+        text = _RE_OWN_WORD.sub(r"\1" + _NOT_ENGLISH, text)
+    for pat, placeholder in (*_LITERAL_PATTERNS, *_CONTEXT_PROTECT_PATTERNS):
+        text = pat.sub(placeholder, text)
+    return text.replace(_NOT_ENGLISH, "") if own_words else text
+
+
+# A greeting keeps its comma before a spoken line break ("Dear Anna, new
+# line"): a letter's greeting line ends in one, said or only paused for. The
+# engine can write a spoken "comma" as "," itself, which the line-break rule
+# would take for its pause comma and drop. The greeting starts its line: the
+# dictation, a sentence or a line break before it; a few words of name follow.
+# The English mark words, as a greeting's name can't hold them.
+_EN_MARK_WORDS = "|".join(map(_said, SAID))
+_GREETINGS = {
+    "en": (r"dear|hi|hello|hey|good\s+(?:morning|afternoon|evening)",
+           rf"{_EN_NEW_LINE}|{_EN_NEW_PARAGRAPH}"),
+    "de": (r"liebe[rs]?|hallo|hi|hey|sehr\s+geehrte[rs]?|guten\s+(?:tag|morgen|abend)",
+           rf"{german_marks.NEW_LINE}|{german_marks.NEW_PARAGRAPH}|"
+           rf"{_EN_NEW_LINE}|{_EN_NEW_PARAGRAPH}"),
+    # The said-mark languages' breaks are English words by then (_said_as_english).
+    "es": (r"hola|querid[oa]s?|estimad[oa]s?|buen(?:os|as)\s+(?:d[ií]as|tardes|noches)",
+           rf"{_EN_NEW_LINE}|{_EN_NEW_PARAGRAPH}"),
+    "fr": (r"bonjour|bonsoir|salut|coucou|cher|chère|chers|chères|madame|monsieur",
+           rf"{_EN_NEW_LINE}|{_EN_NEW_PARAGRAPH}"),
+    "it": (r"ciao|car[oaie]|gentile|gentili|egregi[oa]|buongiorno|buonasera|salve",
+           rf"{_EN_NEW_LINE}|{_EN_NEW_PARAGRAPH}"),
+    "pt": (r"ol[áa]|oi|querid[oa]s?|prezad[oa]s?|car[oa]s?|bom\s+dia|boa\s+(?:tarde|noite)",
+           rf"{_EN_NEW_LINE}|{_EN_NEW_PARAGRAPH}"),
+    "bg": (r"здравей(?:те)?|здрасти|скъп(?:а|и|ия)|уважаем(?:а|и|ия)|добро\s+утро|"
+           r"добър\s+(?:ден|вечер)", rf"{_EN_NEW_LINE}|{_EN_NEW_PARAGRAPH}"),
+    "ru": (r"привет|здравствуй(?:те)?|дорог(?:ой|ая|ие)|уважаем(?:ый|ая|ые)|"
+           r"добр(?:ый\s+(?:день|вечер)|ое\s+утро)", rf"{_EN_NEW_LINE}|{_EN_NEW_PARAGRAPH}"),
+}
+
+
+def _greeting_comma(lang: str):
+    """The pattern for *lang*'s greeting, its comma and the line break after it."""
+    greeting, breaks = _GREETINGS.get(lang, _GREETINGS["en"])
+    # The name's words are any but a spoken mark: "Hi Bob semicolon, new
+    # line" has its mark already, and a comma after it would make two.
+    name_word = rf"(?!(?:{_EN_MARK_WORDS}|{german_marks.PUNCTUATION_WORDS})\b)"
+    return re.compile(rf"(^\W*|[.!?]\s+|\b(?:{breaks})\b[,.]?\s+)"
+                      rf"((?:{greeting})\b(?:\s+{name_word}[^\s,.!?]+){{0,4}})\s*,\s*"
+                      rf"(?=(?:{breaks})\b)", re.IGNORECASE)
+
+
+_GREETING_COMMA = {lang: _greeting_comma(lang) for lang in _GREETINGS}
+
+
+def _spoken_marks_to_symbols(text: str, lang: str, uncapitalise=None,
+                             quote_open: bool = False) -> str:
+    """Spoken punctuation and breaks as symbols: "comma" is ",", "new line"
+    LINE_BREAK, and with *lang* "de" "Komma" too. Quotes first, each a mark
+    or the word (spoken_quotes), then the phrases before single words
+    ("question mark" before "mark"). A greeting's comma before a line break
+    is said as a word first, so it stays (_GREETINGS). *uncapitalise*: see
+    _uncapitalise_after_restored. *quote_open*: see normalize_text."""
+    text = _GREETING_COMMA.get(lang, _GREETING_COMMA["en"]).sub(r"\1\2 comma ", text)
+    text = mark_spoken_quotes(text, quote_open)
+    german = _GERMAN_MARKS if lang == "de" else ()
+    text = marks_heard_as_names(text)
+    for pat, repl in (*german, *_MULTI_WORD_REPLACEMENTS, *_SINGLE_WORD_REPLACEMENTS):
+        text = pat.sub(repl, text)
+    return _uncapitalise_after_restored(text, uncapitalise)
+
+
+_RE_RESTORED_WORD = re.compile(_RESTORED + rf"(\s+)({WORD})")
+
+
+def _uncapitalise_after_restored(text: str, uncapitalise) -> str:
+    """*text* with the word after each said comma or semicolon that took the
+    engine's period given *uncapitalise*'s answer (word_cases.lowercased, from
+    the caller, who knows the dictation's language and the user's Your
+    Words), or left as it is without one."""
+    if uncapitalise:
+        text = _RE_RESTORED_WORD.sub(
+            lambda m: m[1] + uncapitalise(m[2], text=m.string[m.start(2):]), text)
+    return text.replace(_RESTORED, "")
+
+
+def _tidy_punctuation(text: str) -> str:
+    """Spaces around brackets, quotes and marks, and doubled marks:
+    "( hi )" is "(hi)", "yes ,." is "yes.", "wait!!" is "wait!"."""
+    for pat, repl in _PUNCTUATION_TIDY:
+        text = pat.sub(repl, text)
+    return text.replace("...", "…")
+
+
+def _space_sentences(text: str) -> str:
+    """One space after a sentence ender (not inside "3.5", "U.S." or
+    "report.pdf"), and one each side of an em dash, or a spaced en dash,
+    without the engine's pause commas."""
+    text = _RE_SPACE_AFTER_ENDER.sub(_space_after_ender_repl, text)
+    text = _RE_DASH_PAUSES.sub(_dash_spaced, text)
+    return _RE_EM_DASH_SPACE.sub(_dash_spaced, text)
+
+
+def _dash_spaced(m: re.Match) -> str:
+    """The dash of *m* (_RE_DASH_PAUSES or _RE_EM_DASH_SPACE) with a space
+    each side, but none on a side with a tab or line break, or the start."""
+    before = m.group(1) if m.group(1) is not None else " "
+    after = "" if m.string[m.end():m.end() + 1] in ("\t", "\n", "\xa7") else " "
+    return f"{before}{m.group(2)}{after}"
+
+
+def _tidy_line(line: str) -> str:
+    """One line without stray punctuation at its start, runs of spaces, or
+    trailing space. Leading tabs stay; a soft break at the end goes, since
+    nothing follows it."""
+    line = _RE_LEADING_PUNCT.sub("", line)
+    leading_tabs = len(line) - len(line.lstrip("\t"))
+    core = _RE_MULTI_SPACE.sub(" ", line.lstrip("\t").lstrip(" "))
+    return ("\t" * leading_tabs + core).rstrip().removesuffix(SOFT_BREAK).rstrip()
+
+
+def _tidy_line_spaces(text: str) -> str:
+    """No spaces at either side of a newline, and each line tidied."""
+    text = _RE_SPACE_BEFORE_NEWLINE.sub("\n", text)
+    text = _RE_SPACE_AFTER_NEWLINE.sub("\n", text)
+    return "\n".join(_tidy_line(line) for line in text.split("\n"))
+
+
+def _cap_first(line: str) -> str:
+    """Capitalize the first word of a line, or leave the line alone.
+
+    Only the *first* thing on the line is a candidate, so a line opening
+    with a number or symbol is left as it is: "2024 was a good year", not
+    "2024 Was a good year".
+    """
+    i = 0
+    # Opening quotes and brackets aren't the word — step over them.
+    while i < len(line) and (line[i].isspace() or line[i] in _LINE_OPENERS):
+        i += 1
+    if i >= len(line) or not line[i].isalpha():
+        return line
+    # An address or URL is written the way the user said it, not sentence-cased.
+    if _RE_ADDRESSY.match(line[i:]):
+        return line
+    return line[:i] + line[i].upper() + line[i + 1:]
+
+
+def _lines(text: str) -> list:
+    """The lines of *text*, a dictated line break ending one as a newline does."""
+    return text.replace(LINE_BREAK, "\n").split("\n")
+
+
+def _finish_line(line: str, auto_period: bool, last: bool) -> str:
+    """One line with a capital at its start and after each sentence ender,
+    and, with *auto_period*, a full stop at its end."""
+    line = _cap_first(line)
+    if auto_period:
+        # A comma before a line break was said on purpose ("Dear John,"), so
+        # only a comma that ends the whole utterance becomes the full stop.
+        if last:
+            line = _RE_TRAILING_COMMA.sub(".", line)
+        if line.strip() and not _ends_punctuated(line) and not line.rstrip().endswith(","):
+            line = line.rstrip() + "."
+    return _RE_CAP_AFTER_ENDER.sub(lambda m: m.group(1) + m.group(2).upper(), line)
+
+
+def _capitalize_and_end_lines(text: str, auto_period: bool) -> str:
+    """Every line finished by _finish_line. Newlines come back as dictated
+    line breaks."""
+    lines = _lines(text)
+    return LINE_BREAK.join(_finish_line(line, auto_period, i == len(lines) - 1)
+                           for i, line in enumerate(lines))
+
+
+# Every word _protect_command_words held: the English ones by their own
+# placeholders, the said-mark languages' and German's with the words in them.
+_RE_HELD = re.compile("|".join(map(re.escape, LITERAL_RESTORE))
+                      + r"|__LITSAID_(\w+?)__|__LITDE_(\w+?)__")
+# A sentence ending right before a held word, as _RE_CAP_AFTER_ENDER finds one.
+_RE_ENDER_BEFORE = re.compile(r"(?<![A-Za-z]\.[A-Za-z])[.?!…]\s+\Z")
+
+
+def _give_back(m: re.Match) -> str:
+    """The word or words _RE_HELD found, as said, with a capital when a
+    sentence ends right before them: the capitals ran while they were a
+    placeholder ("Done. Literal new line" typed "Done. new line")."""
+    if m.group(1) is not None:
+        word = said_marks.give_back(m.group(1))
+    elif m.group(2) is not None:
+        word = german_marks.give_back(m.group(2))
+    else:
+        word = LITERAL_RESTORE[m.group()]
+    if _RE_ENDER_BEFORE.search(m.string, 0, m.start()):
+        return word[:1].upper() + word[1:]
+    return word
+
+
+def _restore_protected_words(text: str) -> str:
+    """The words _protect_command_words held, and a soft break's three spaces."""
+    return _RE_HELD.sub(_give_back, text).replace(SOFT_BREAK, "   ")
+
+
+def _finish_addresses(text: str) -> str:
+    """Spoken addresses the earlier passes left apart, joined: "ron at
+    gmail. com" and "john@gmail. Com" are both john's address."""
+    text = _RE_EMAIL_AT_WORD.sub(_join_spaced_email, text)
+    return _fix_email_spacing(text)
+
+
+def normalize_text(text: str, auto_period: bool = True, lang: str = "en",
+                   uncapitalise=None, quote_open: bool = False) -> str:
+    """Spoken punctuation -> symbols; tidy punctuation; auto-capitalize; keep newlines/tabs.
+
+    auto_period mirrors Period at the end's Always (As heard: off). It is
+    honoured *here* as well as in append_auto_punct: this pass ends every
+    line with a full stop and runs first, so otherwise unchecking the
+    preference would do nothing.
+    *lang* is the command language, "de" adding the German mark words, "es",
+    "fr", "it", "pt", "bg" and "ru" their own (_said_as_english), French
+    also its spacing and quotes, the last four their quotes (_OWN_QUOTES).
+    *uncapitalise*, given the word after a said comma that took the engine's
+    period, answers what it becomes (_uncapitalise_after_restored).
+    *quote_open*: an earlier Type at pause phrase opened a quotation, so an
+    "end quote" or "unquote" here closes it (spoken_quotes.left_open).
+
+    The steps run in this order, each relying on the one before.
+    """
+    if not text:
+        return text
+    if lang in SAID_MARKS:
+        if lang in _OWN_WORD_LANGUAGES:
+            text = _english_talked_about(text)
+        text = _said_as_english(text, SAID_MARKS[lang])
+    text, web_addresses = _hold_web_addresses(_join_spoken_addresses(text))
+    # Everything inside "open quote ... close quote" is kept as said.
+    for pat, placeholder in _LITERAL_QUOTE_PATTERNS:
+        text = pat.sub(placeholder, text)
+    text, quoted_sections = _hold_quoted(text)
+    text = _protect_command_words(text, lang)
+    text = _spoken_marks_to_symbols(text, lang, uncapitalise, quote_open)
+    text = _RE_GERMAN_PAIR.sub("\u201e\\1" + _GERMAN_CLOSE, text)
+    text = _tidy_punctuation(text)
+    # Times before the spacing and capitals, which would otherwise read the
+    # "m." of "a. m." as a sentence end ("meet at 9 a. m. Tomorrow").
+    text = join_letter_numbers(format_times(text), lang)
+    text = _space_sentences(text).replace(_GERMAN_CLOSE, "\u201c")
+    text = _tidy_line_spaces(text)
+    # Before the capitals, so they see "I'm" already right. Italian's "i" is
+    # "the" ("i libri").
+    if lang != "it":
+        text = _RE_STANDALONE_I.sub("I", text)
+    text = _restore_quoted(text, quoted_sections)
+    text = _capitalize_and_end_lines(text, auto_period)
+    text = _restore_protected_words(text)
+    # The capitals ran while a protected word was a placeholder (already a
+    # capital), so a line that starts with one ("return to sender") gets
+    # its capital now.
+    text = LINE_BREAK.join(_cap_first(line) for line in _lines(text))
+    if lang == "es":
+        text = _spanish_openers(text)
+    # Addresses whole first: the mark after a closing quote stays outside
+    # one ("ron at example. com" is only an address now), as it always
+    # does in French.
+    text = _finish_addresses(text)
+    if lang == "fr":
+        text = _french_typography(text)
+    elif lang in _OWN_QUOTES:
+        # The engine's own „…“ stays a pair: the translate would make its “ another „.
+        text = _RE_GERMAN_PAIR.sub("\u201e\\1" + _GERMAN_CLOSE, text)
+        text = text.translate(_OWN_QUOTES[lang]).replace(_GERMAN_CLOSE, "\u201c")
+    else:
+        text = _RE_PUNCT_OUTSIDE_QUOTE.sub(_mark_inside_quote, text)
+    return _restore_web_addresses(text, web_addresses)
+
+
+_RE_CURLY_QUOTE = re.compile("[\u201c\u201d\u201e]|\u00ab\u00a0?|\u00a0?\u00bb")
+
+
+def straight_quotes(text: str) -> str:
+    """*text* with Smart quotes off: every curly or French quote straight,
+    without the no-break space French puts inside « »."""
+    return _RE_CURLY_QUOTE.sub('"', text)
+
+
+# The no-break space French typography puts before ; : ! ? and » and after «.
+_RE_FRENCH_MARK_SPACE = re.compile("\u00a0(?=[;:!?\u00bb])|(?<=\u00ab)\u00a0")
+# The kinds of app that get plain text (plain_for_app).
+_PLAIN_KINDS = ("terminal", "code")
+
+
+def without_french_spaces(text: str, kind: str) -> str:
+    """*text* without the no-break spaces French typography put in, for an
+    app of *kind* that gets plain text: a shell or a compiler reads one as
+    no space at all ("git add ;"). Before a literal snippet comes back, so
+    one of its own stays."""
+    return _RE_FRENCH_MARK_SPACE.sub("", text) if kind in _PLAIN_KINDS else text
+
+
+def plain_for_app(text: str, kind: str) -> str:
+    """*text* as a terminal or code editor wants it ("Plain text in terminals
+    and code editors"): no period at the very end (the engines add one
+    themselves), and in a terminal no capital at the start, so "git status"
+    isn't typed as "Git status.", nor after a spoken line break, which a
+    terminal gets as a space ("git status git log"). Periods between
+    sentences, an ellipsis, a question mark and an all-caps word ("PATH")
+    stay; a no-break space left (a snippet's) is an ordinary one, French's
+    having gone first (without_french_spaces). Any other *kind* leaves the
+    text as it is."""
+    if kind not in _PLAIN_KINDS or not text:
+        return text
+    text = text.replace("\u00a0", " ")
+    body = text.rstrip(" ")
+    tail = text[len(body):]
+    if body.endswith(".") and not body.endswith(".."):
+        body = body[:-1]
+    if kind == "terminal":
+        body = LINE_BREAK.join(_small_first_letter(line) for line in body.split(LINE_BREAK))
+    return body + tail
+
+
+_RE_WORD_I = re.compile(r"I\b")
+
+
+def _small_first_letter(line: str) -> str:
+    """*line* with its first letter small, unless it starts an all-caps word
+    ("PATH") or the word "I"."""
+    if line[:1].isupper() and not line[1:2].isupper() and not _RE_WORD_I.match(line):
+        return line[0].lower() + line[1:]
+    return line
+
+
+# A word that holds ß or ẞ, for swiss_spelling.
+_RE_SHARP_S_WORD = re.compile(r"\w*[ßẞ]\w*")
+
+
+def _swiss_word(m: re.Match) -> str:
+    word = m.group()
+    # In an all-caps word ("STRAßE") the sharp s stands for capitals too.
+    letters = [c for c in word if c.isalpha() and c not in "ßẞ"]
+    upper = bool(letters) and all(c.isupper() for c in letters)
+    return word.replace("ẞ", "SS").replace("ß", "SS" if upper else "ss")
+
+
+def swiss_spelling(text: str) -> str:
+    """Swiss Standard German spelling: ß becomes ss, and ẞ becomes SS."""
+    if "ß" not in text and "ẞ" not in text:
+        return text
+    return _RE_SHARP_S_WORD.sub(_swiss_word, text)

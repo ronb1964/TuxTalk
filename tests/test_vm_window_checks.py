@@ -11,6 +11,7 @@ import types
 
 import pytest
 from conftest import import_vm_tool
+from places import TESTS
 
 # The harness reads its settings with tomllib, new in Python 3.11.
 pytest.importorskip("tomllib", reason="the VM harness needs Python 3.11 or newer")
@@ -120,7 +121,7 @@ def test_the_window_checks_skipped_before_the_extension_run_again_with_it():
     ("restore_window", "unmaximize"),
 ])
 def test_the_window_phrases_are_window_commands(phrase, action):
-    from tuxtalk import command_phrases
+    from tuxtalk.commands import command_phrases
     said = voices.load_phrases()[phrase]["say"]
     request = command_phrases.parse(said, navigation=True, actions=True)
     assert isinstance(request, command_phrases.WindowRequest)
@@ -130,7 +131,7 @@ def test_the_window_phrases_are_window_commands(phrase, action):
 def test_the_go_back_phrase_is_the_command_and_the_sentence_is_typed():
     """The VM says "Go back a page." for the command, and "Go back." among
     the sentences that must be typed."""
-    from tuxtalk import command_phrases
+    from tuxtalk.commands import command_phrases
     phrases = voices.load_phrases()
     command = command_phrases.parse(phrases["go_back"]["say"], navigation=True, actions=True)
     assert command == command_phrases.KeyRequest("go back")
@@ -228,9 +229,8 @@ def test_no_change_in_the_editor_is_said_before_any_close(monkeypatch):
 def _guest_ui():
     """guest/ui.py, which runs inside the VMs, loaded under a name of its own."""
     import importlib.util
-    import pathlib
     pytest.importorskip("gi")
-    path = pathlib.Path(__file__).parent / "vm" / "guest" / "ui.py"
+    path = TESTS / "vm" / "guest" / "ui.py"
     spec = importlib.util.spec_from_file_location("tt_guest_ui", path)
     module = importlib.util.module_from_spec(spec)
     try:

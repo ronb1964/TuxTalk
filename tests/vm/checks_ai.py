@@ -73,7 +73,7 @@ def ai_self_correct(run):
     return Outcome("fail", "the correction wasn't made", typed=typed, heard=heard)
 
 
-# What voice editing logs when the rewrite didn't go in (voice_edit.py).
+# What voice editing logs when the rewrite didn't go in (commands/voice_edit.py).
 _EDIT_FAILED = re.compile(r"Voice edit: (?:typing the rewrite|selecting the text) failed")
 
 

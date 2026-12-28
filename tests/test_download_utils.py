@@ -1,10 +1,14 @@
 """Tests for the shared download helper (uses file:// URLs — no network)."""
+import errno
 import hashlib
 import os
 import pathlib
+import socket
 import tarfile
 import threading
 import time
+import urllib.error
+import urllib.request
 
 import pytest
 
@@ -80,6 +84,53 @@ def test_a_failed_download_says_why(tmp_path, problem, reason):
     with pytest.raises(DownloadError, match=reason):
         fetch_file(url, str(dest), expected_sha256="0" * 64)
     assert not dest.exists() and os.listdir(tmp_path) == ["source.bin"]
+
+
+@pytest.mark.parametrize("lost, said", [
+    (socket.gaierror(-3, "Temporary failure in name resolution"), "No internet connection"),
+    (OSError(errno.ENETUNREACH, "Network is unreachable"), "No internet connection"),
+    (TimeoutError("The read operation timed out"), "The connection stopped answering"),
+    (ConnectionRefusedError(111, "Connection refused"), "Connection refused"),
+])
+def test_a_connection_gone_away_is_said_plainly(tmp_path, monkeypatch, lost, said):
+    """The download window said "[Errno -3] Temporary failure in name
+    resolution" when the network went down partway (the VM's break it check)."""
+    def offline(*_a, **_k):
+        raise urllib.error.URLError(lost)
+    monkeypatch.setattr(urllib.request, "urlopen", offline)
+    with pytest.raises(DownloadError) as failed:
+        fetch_file("https://example.org/model.bin", str(tmp_path / "model.bin"))
+    assert str(failed.value).endswith(said)
+
+
+def test_a_model_from_hugging_face_says_it_plainly_too():
+    """Hugging Face's error for a model's file names no cause: "An error
+    happened while trying to locate the file on the Hub and we cannot find
+    the reque…", cut short, was all the Whisper model's window said."""
+    from tuxtalk.engines import model_download
+    try:
+        try:
+            raise socket.gaierror(-3, "Temporary failure in name resolution")
+        except OSError as lookup:
+            raise RuntimeError("An error happened while trying to locate the file on "
+                               "the Hub and we cannot find the requested files") from lookup
+    except RuntimeError as hub_error:
+        said = model_download._failure_text(hub_error)
+    assert said == "Download failed: No internet connection"
+
+
+def test_a_full_disk_while_the_connection_stalled_isnt_called_the_connection():
+    """The disk filled as a slow download was being handled: "The
+    connection stopped answering" would send the user to their router."""
+    from tuxtalk import download_utils
+    try:
+        try:
+            raise TimeoutError("timed out")
+        except TimeoutError:
+            raise OSError(errno.ENOSPC, "No space left on device") from None
+    except OSError as full:
+        assert full.__context__ is not None
+        assert download_utils.offline_reason(full) is None
 
 
 def test_download_file_bad_url(tmp_path):

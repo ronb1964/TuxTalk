@@ -22,9 +22,9 @@ without that a terminal is indistinguishable from anything else.
 
 import pytest
 
-from tuxtalk import focused_window
-from tuxtalk import delivery
-from tuxtalk import keyboard_output
+from tuxtalk.desktop import focused_window
+from tuxtalk.service import delivery
+from tuxtalk.output import keyboard_output
 
 
 class TestDeliveryPlan:
@@ -61,7 +61,9 @@ class TestDeliveryPlan:
 @pytest.mark.parametrize("window, pasted_as", [
     ("org.kde.kwrite", "$45.\n$25. "), ("org.kde.kate", "$45.\n$25. "),
     ("kdevelop", "$45.\n$25. "),                # KDevelop on X11
-    ("org.kde.konsole", "$45. $25. "), ("kitty", "$45. $25. ")])
+    ("org.kde.konsole", "$45. $25. "), ("kitty", "$45. $25. "),
+    # KDE's desktop: the keys land in the last real window, maybe a terminal.
+    ("org.kde.plasmashell", "$45. $25. ")])
 def test_new_line_in_kwrite_is_pasted_and_in_a_terminal_is_a_space(window, pasted_as,
                                                                     monkeypatch):
     """KWrite and Kate take Shift+Enter as Insert Smart Newline, which copies
@@ -72,7 +74,7 @@ def test_new_line_in_kwrite_is_pasted_and_in_a_terminal_is_a_space(window, paste
     monkeypatch.setattr("time.sleep", lambda s: None)
     monkeypatch.delenv("FLATPAK_ID", raising=False)
     monkeypatch.setattr(delivery, "determine_injection_method", lambda m: ("paste", "test"))
-    monkeypatch.setattr(focused_window, "look", lambda: (window, None))
+    monkeypatch.setattr(focused_window, "look", lambda *_timeout: (window, None))
     pasted, keys = [], []
     monkeypatch.setattr(keyboard_output, "paste_text", lambda t: pasted.append(t) or True)
     monkeypatch.setattr(keyboard_output, "send_shift_enter", lambda: keys.append("shift+enter") or True)
@@ -87,7 +89,7 @@ def test_new_line_typed_into_kwrite_is_a_pasted_newline_too(monkeypatch):
     Shift+Enter there, so "$45", new line, "$25" came out as "$$25"."""
     monkeypatch.setattr("time.sleep", lambda s: None)
     monkeypatch.delenv("FLATPAK_ID", raising=False)
-    monkeypatch.setattr(focused_window, "look", lambda: ("org.kde.kwrite", None))
+    monkeypatch.setattr(focused_window, "look", lambda *_timeout: ("org.kde.kwrite", None))
     monkeypatch.setattr(keyboard_output, "is_wayland_session", lambda: True)
     sent = []
     monkeypatch.setattr(keyboard_output, "type_text_raw", lambda t: sent.append(t) or True)
@@ -103,7 +105,7 @@ def test_new_line_in_a_chat_app_is_still_shift_enter(monkeypatch):
     monkeypatch.setattr("time.sleep", lambda s: None)
     monkeypatch.delenv("FLATPAK_ID", raising=False)
     monkeypatch.setattr(delivery, "determine_injection_method", lambda m: ("paste", "test"))
-    monkeypatch.setattr(focused_window, "look", lambda: ("discord", None))
+    monkeypatch.setattr(focused_window, "look", lambda *_timeout: ("discord", None))
     pasted, keys = [], []
     monkeypatch.setattr(keyboard_output, "paste_text", lambda t: pasted.append(t) or True)
     monkeypatch.setattr(keyboard_output, "send_shift_enter", lambda: keys.append("shift+enter") or True)
@@ -136,7 +138,7 @@ def test_no_kind_of_line_break_reaches_a_terminal(text, monkeypatch):
     monkeypatch.setattr("time.sleep", lambda s: None)
     monkeypatch.delenv("FLATPAK_ID", raising=False)
     monkeypatch.setattr(delivery, "determine_injection_method", lambda m: ("paste", "test"))
-    monkeypatch.setattr(focused_window, "look", lambda: ("org.kde.konsole", None))
+    monkeypatch.setattr(focused_window, "look", lambda *_timeout: ("org.kde.konsole", None))
     pasted = []
     monkeypatch.setattr(keyboard_output, "paste_text", lambda t: pasted.append(t) or True)
     assert delivery.inject_text(text, "auto") == "ok"
@@ -150,7 +152,7 @@ def test_kates_terminal_panel_gets_a_space_too(monkeypatch):
     monkeypatch.setattr("time.sleep", lambda s: None)
     monkeypatch.delenv("FLATPAK_ID", raising=False)
     monkeypatch.setattr(delivery, "determine_injection_method", lambda m: ("paste", "test"))
-    monkeypatch.setattr(focused_window, "look", lambda: ("org.kde.kate", None))
+    monkeypatch.setattr(focused_window, "look", lambda *_timeout: ("org.kde.kate", None))
     monkeypatch.setattr(focused_window, "acts_as", lambda window: "org.kde.konsole")
     pasted = []
     monkeypatch.setattr(keyboard_output, "paste_text", lambda t: pasted.append(t) or True)
@@ -169,7 +171,7 @@ def test_a_window_the_desktop_cant_name_is_asked_of_the_accessibility_bus(
     monkeypatch.setattr("time.sleep", lambda s: None)
     monkeypatch.delenv("FLATPAK_ID", raising=False)
     monkeypatch.setattr(delivery, "determine_injection_method", lambda m: ("paste", "test"))
-    monkeypatch.setattr(focused_window, "look", lambda: (None, None))
+    monkeypatch.setattr(focused_window, "look", lambda *_timeout: (None, None))
     monkeypatch.setattr(focused_window, "window_class", lambda: None)
     monkeypatch.setattr(focused_window, "unknown_is_terminal", lambda: terminal)
     got = []

@@ -1,0 +1,78 @@
+# Fixing Mistakes
+
+### A word it keeps getting wrong
+  • Right after a dictation, hold <b>{hold}</b>, say only <b>fix that word</b>, let go:
+    Fix a Word opens over your window on what you just said.
+  • Or TuxTalk menu → Fix a Word..., or Preferences → Words → Fix a Word...
+  • Click the wrong word (or drag across a few), type the right spelling, then
+    click Always fix this. From then on it's fixed in every dictation, with any
+    speech model. Handy for names, brands and technical terms, like
+    "bamboo studio" → BambuStudio.
+  • Or just fix it by hand: retype the wrong word in the app, then, in that same
+    window, hold <b>{hold}</b>, say only <b>remember that</b> (with voice commands in
+    German, <b>merk dir das</b>), let go. TuxTalk sees what you changed in your last
+    dictation and remembers it as Fix a Word would, up to three names fixed in one
+    dictation. If it sees nothing you fixed, or English isn't among the languages
+    you dictate in, the words are typed as you said them.
+  • If you go on dictating instead, a small note asks <i>Remember “Kubernetes”
+    when you say “cooper netties”?</i> Click Remember, or once you've finished
+    that dictation, hold <b>{hold}</b>, say only <b>remember that</b>, let go.
+    No, and it won't ask about that fix again. It stays while you dictate;
+    left alone, it goes 10 seconds after your dictation ends and asks the next
+    time you fix it.
+  • Both work in apps that let TuxTalk read the text around the cursor, when
+    English is among the languages you dictate in, and only for a name or a term,
+    not an everyday word. A name you fix at the very start or end of a dictation counts too.
+    Giving a name its capital counts too ("jellyfin" to "Jellyfin").
+    When what it misheard is an everyday word ("on" for the brand Onn) or an
+    abbreviation ("MB" for Emby), it offers the word beside it too ("on box"
+    to "Onn box"), so not every "on" or "MB" changes. On Wayland the note
+    needs XWayland, which nearly every desktop has. Turn the note off in
+    Preferences → Words; <b>remember that</b> still works.
+
+### Your Words: names and terms spelled your way
+In <b>Preferences → Words</b>.
+  • Whisper models are told about them before they listen.
+  • Parakeet leans toward them while it listens, on the processor and the
+    graphics card: a name it would write as "Tuck's talk" comes out TuxTalk.
+  • Every model fixes them when they come out split up or with the wrong
+    capitals: "tux talk" → TuxTalk. Add a name that's also a word, like Ash or
+    Honey, and it keeps its capital where TuxTalk would otherwise make it
+    small, after a comma or in the middle of a sentence.
+  • Beside each word, list what TuxTalk hears instead ("clawed claw" for
+    ClaudeClaw) and it fixes that too, whatever the model.
+  • Fix a Word adds to this list: the word, and what it heard.
+
+### Snippets
+Say a short phrase and TuxTalk types the full text: "my email" →
+user@example.com. Add your own in <b>Preferences → Words → Add Snippet</b>, then hold
+<b>{hold}</b>, say the phrase, let go.
+
+{esc_tip}### Getting it back
+<b>Recent Dictations</b> in the TuxTalk menu keeps your last 20. {paste_tip}
+
+### When it mishears a lot
+  • Speak at a normal pace, with the microphone close and the room quiet.
+  • Check the microphone: <b>Preferences → Sound</b>, Start Recording, and talk. The
+    level should move well past the middle. Input Volume there is the same as your
+    desktop's microphone volume.
+  • The test also says when the room is noisy for your voice. The Tips section says
+    what helps.
+  • Use the setup TuxTalk recommends: <b>Use Recommended</b> in Preferences → Dictation,
+    or TuxTalk menu → Performance → Recommended for this computer.
+  • Speak more than one language and it picks the wrong one? Preferences → Dictation
+    → Language → I speak: pick yours, or "Two or more languages", right under
+    Detect automatically, to tick the ones you speak.
+    Whisper then picks only from those. Parakeet always works out the language
+    by itself, so with it the setting mostly tells TuxTalk which languages'
+    rules to use for capitals and numbers: dictate in two, tick both.
+  • Dictate a few times in another language before you've set any, and TuxTalk
+    asks in a small note: "Do you dictate in English and German?" Yes, use
+    both ticks the two for you. No, and it doesn't ask again.
+  • An address or a short word typed in Russian or Greek letters? Parakeet picks
+    the language by itself, but it keeps to the letters of your languages: the
+    ones chosen there, else the one picked at setup, else your desktop's. If you
+    also dictate in Russian, Ukrainian, Bulgarian or Greek, pick
+    "Two or more languages" and tick it with your others: without it, a sentence
+    in it is still written in its own letters, but a word said on its own can come
+    out in Latin ones.

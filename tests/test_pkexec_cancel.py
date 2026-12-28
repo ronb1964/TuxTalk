@@ -9,7 +9,8 @@ from types import SimpleNamespace
 import pytest
 
 from stand_ins import ShownWidget
-from tuxtalk import pkexec_runner, uinput_helper
+from tuxtalk import pkexec_runner
+from tuxtalk.hotkeys import uinput_helper
 
 NOT_AUTHORIZED = ("Error executing command as another user: Not authorized\n\n"
                   "This incident has been reported.\n")
@@ -43,10 +44,10 @@ def test_a_real_failure_still_reports_the_error(monkeypatch):
 
 
 def test_prefs_says_cancelled_instead_of_setup_failed(monkeypatch):
-    from tuxtalk import prefs_system_check as P
+    from tuxtalk.prefs import system_check as P
 
     dialogs = []
-    monkeypatch.setattr("tuxtalk.message_box.message_dialog", lambda **k: dialogs.append(k))
+    monkeypatch.setattr("tuxtalk.ui.message_box.message_dialog", lambda **k: dialogs.append(k))
     monkeypatch.setattr(pkexec_runner.subprocess, "run", _fake_run(127, NOT_AUTHORIZED))
     _, message = uinput_helper.install_udev_rule_with_pkexec()
 
@@ -70,8 +71,9 @@ def test_a_cancelled_switch_to_the_helper_offers_the_switch_again():
     """The button read Fix Typing Permissions after a cancelled password
     prompt, so the next click ran the plain fix, which leaves the user in
     the input group."""
-    from tuxtalk import prefs_system_check as P
+    from tuxtalk.prefs import system_check as P
     d, button = _system_check_offering(P.SWITCH_TO_HELPER_LABEL)
-    P.SystemCheck._finish_fix_typing(d, button, False, "Authentication cancelled", switching=True)
+    P.SystemCheck._finish_fix_typing(d, button, False, "Authentication cancelled",
+                                     left_group=True)
     assert button.label == P.SWITCH_TO_HELPER_LABEL and button.sensitive
     assert P.SWITCH_TO_HELPER_LABEL in d.typing_status_label.markup

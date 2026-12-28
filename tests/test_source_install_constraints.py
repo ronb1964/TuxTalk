@@ -7,15 +7,14 @@ compiler. These tests fail as soon as the lock moves without the constraints fil
 pins a version with no wheel for a Python TuxTalk supports.
 """
 import importlib.util
-import pathlib
 
 import pytest
 from packaging.markers import Marker
 from packaging.utils import canonicalize_name, parse_wheel_filename
 
 from tuxtalk.config import parse_toml_text
+from places import ROOT
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
 LOCK = ROOT / "poetry.lock"
 CONSTRAINTS = ROOT / "packaging" / "source-install-constraints.txt"
 

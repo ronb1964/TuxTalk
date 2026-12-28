@@ -107,7 +107,7 @@ def test_a_cancel_during_the_wait_stops_it_at_once():
 def test_parakeet_ultra_retries_a_dropped_connection(monkeypatch, tmp_path):
     """It had a retry loop of its own, with no wait between tries."""
     import threading
-    from tuxtalk import parakeet_ultra
+    from tuxtalk.engines import parakeet_ultra
     tries, waits = [], []
     monkeypatch.setattr(parakeet_ultra, "folder", lambda: str(tmp_path))
     monkeypatch.setattr(parakeet_ultra, "missing", lambda device: (parakeet_ultra.GPU_FILE,))

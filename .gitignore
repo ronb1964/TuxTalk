@@ -62,15 +62,21 @@ coverage.xml
 *.AppImage
 *.AppImage.zsync
 SHA256SUMS.txt
-# .deb / .rpm packages built by build-deb.sh / build-rpm.sh
+# .deb / .rpm packages built by scripts/build-deb.sh / scripts/build-rpm.sh
 # (attached to GitHub releases, not tracked)
 *.deb
 *.rpm
-# The pinned build tools container-build.sh keeps between builds, and the
+# The pinned build tools scripts/container-build.sh keeps between builds, and the
 # .part file pinned_download leaves if a build stops while it keeps one.
 appimagetool-*.AppImage.part.*
 type2-runtime-*
 wayland-protocols-*.tar.xz*
+# The build's cached voice detector model (its name has the pinned commit),
+# the older name included.
+silero_vad[-_]*.onnx*
+# The voice detector's model: downloaded, never committed (audio/voice_detector.py),
+# and the .part file of a fetch that was stopped.
+src/tuxtalk/models/silero_vad.onnx*
 AppDir/
 squashfs-root/
 
@@ -94,16 +100,17 @@ docs/superpowers/
 # (proper unit tests in tests/ are tracked)
 #
 # NOTE: the build and release toolchain does NOT belong in this section.
-# container-build.sh, package-extension.sh and fresh-start-for-testing.sh
-# were once filed here by mistake, which left a
-# clone of this repository unable to build or release itself — build-release.sh
-# is tracked but calls container-build.sh, which was not. Keep anything the
+# container-build.sh, package-extension.sh and fresh-start-for-testing.sh (in
+# scripts/) were once filed here by mistake, which left a clone of this
+# repository unable to build or release itself — build-release.sh is tracked
+# but calls container-build.sh, which was not. Keep anything the
 # documented release process in CLAUDE.md depends on OUT of this list.
 # ============================================
 test-*.sh
 test-*.py
 test_*.py
 !tests/test_*.py
+!tests/**/test_*.py
 list-atspi-apps.py
 mcp-screenshot-server.py
 launch-gtk-inspector.sh
@@ -112,7 +119,7 @@ regenerate-autostart*.py
 cleanup-docker-artifacts.sh
 build-with-appimage-builder.sh
 fresh-start*.sh
-!fresh-start-for-testing.sh
+!scripts/fresh-start-for-testing.sh
 fresh-test-env.sh
 
 # ============================================
@@ -162,7 +169,7 @@ archive/
 *.flatpak
 *.flatpak.sha256
 
-# Vulkan engine builds (build-vulkan-engine.sh); hosted on a GitHub pre-release
+# Vulkan engine builds (scripts/build-vulkan-engine.sh); hosted on a GitHub pre-release
 talktype-whisper-vulkan-*.tar.gz*
 
 # Brainstorming mockups (visual companion), local only

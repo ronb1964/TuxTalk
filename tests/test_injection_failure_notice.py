@@ -14,15 +14,15 @@ is saved before injection is even attempted.
 import numpy as np
 import pytest
 
-from tuxtalk import focused_window
-from tuxtalk import pipeline
-from tuxtalk import recording_state as rs
-from tuxtalk import delivery
-from tuxtalk import engine
-from tuxtalk import live_settings as live
-from tuxtalk import keyboard_output
-from tuxtalk import dictation_text
-from tuxtalk.beeps import CANCEL_BEEP, READY_BEEP
+from tuxtalk.desktop import focused_window
+from tuxtalk.service import pipeline
+from tuxtalk.service import recording_state as rs
+from tuxtalk.service import delivery
+from tuxtalk.service import engine
+from tuxtalk.service import live_settings as live
+from tuxtalk.output import keyboard_output
+from tuxtalk.service import dictation_text
+from tuxtalk.audio.beeps import CANCEL_BEEP, READY_BEEP
 
 MARKER = "\xa7SHIFT_ENTER\xa7"
 
@@ -31,7 +31,7 @@ MARKER = "\xa7SHIFT_ENTER\xa7"
 def quiet(monkeypatch):
     """No real tools, sleeps or focus lookups."""
     monkeypatch.setattr("time.sleep", lambda s: None)
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: None)
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: None)
     monkeypatch.setattr(keyboard_output, "send_shift_enter", lambda: True)
     monkeypatch.delenv("FLATPAK_ID", raising=False)
 
@@ -81,7 +81,7 @@ def test_claude_desktop_is_pasted_into_at_once(monkeypatch, quiet):
     """Since TuxTalk has its own keyboard, Claude Desktop takes its Ctrl+V:
     typed key by key, a long dictation took seconds to go in."""
     cls = "com.anthropic.Claude"
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: cls)
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: cls)
     monkeypatch.setattr(focused_window, "look", lambda: (cls, None))
     _paste_mode(monkeypatch)
     pasted = []
@@ -99,9 +99,8 @@ def dictation(monkeypatch):
     notes, beeps = [], []
     monkeypatch.setattr(engine, "transcribe", lambda audio, language: "hello there")
     monkeypatch.setattr(dictation_text, "prepare_text", lambda raw, *a, **k: "Hello there. ")
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda title, body: notes.append(f"{title}\n{body}"))
-    monkeypatch.setattr("tuxtalk.beeps.beep", lambda enabled, *tone, **k: enabled and beeps.append(tone))
-    monkeypatch.setattr("tuxtalk.history.add_entry", lambda text: None)
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda title, body: notes.append(f"{title}\n{body}"))
+    monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda enabled, *tone, **k: enabled and beeps.append(tone))
     monkeypatch.setattr(live, "usage_stats", False, raising=False)
 
     def run(outcome, beeps_on=True, notify_on=False):

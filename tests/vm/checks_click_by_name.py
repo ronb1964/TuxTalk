@@ -28,6 +28,8 @@ NAMED = "TT Named"
 NAMED_FILE = "named"
 # TuxTalk's log lines (click_by_name, click_numbers); a name pressed isn't logged.
 CLICKED = "Clicked by name: a"
+# Dolphin in Plasma 5: the folder's name typed and Enter pressed, which must open it.
+TYPED_TO = "Clicked by name: an entry, by typing its name"
 SHOWN = re.compile(r"Click numbers: (\d+) shown")
 # The window holds four buttons; anything else the desktop draws in it may be
 # numbered too.
@@ -214,9 +216,6 @@ def _make_folder(run):
 def click_folder_by_name(run):
     if why := run.window_blind():
         return Outcome("skip", why)
-    if _plasma_5(run):
-        return Outcome("skip", "Dolphin in Plasma 5 doesn't say its folders can be selected, as "
-                       "Help says (CODE_HEALTH row 195)")
     manager = next(v for k, v in FILE_MANAGERS.items() if k in run.vm.spec.tags)
     # Its quit or pkill afterwards would end a file manager already running
     # too (the VM user's, with --as-is), and GNOME Files opens the check's
@@ -233,13 +232,6 @@ def click_folder_by_name(run):
         run.vm.ssh(f"rmdir ~/{FOLDER}", check=False)
 
 
-def _plasma_5(run):
-    # Without a display Qt aborts before it prints the version.
-    version = run.vm.ssh("QT_QPA_PLATFORM=offscreen plasmashell --version 2>/dev/null",
-                         check=False).stdout.split()
-    return "kde" in run.vm.spec.tags and bool(version) and version[-1].startswith("5.")
-
-
 def _click_in_file_manager(run, program, quit_it, names):
     """click_folder_by_name with its folder made: *program* opened at the
     home folder, "click recipes" said, and *program* quit again."""
@@ -251,7 +243,7 @@ def _click_in_file_manager(run, program, quit_it, names):
         if not _until(30, lambda: _file_manager_windows(run, before, names)):
             return Outcome("fail", f"{program} didn't open", screenshot=run.shot("no-files"))
         time.sleep(2)
-        _log, bad = _step(run, "click_recipes", CLICKED)
+        log, bad = _step(run, "click_recipes", CLICKED)
         done = None if bad else _until(5, lambda: _folder_shown(run, before, names))
         shot = run.shot("click-recipes")
     finally:
@@ -262,6 +254,9 @@ def _click_in_file_manager(run, program, quit_it, names):
     if not done:
         return Outcome("fail", f"TuxTalk clicked, but {program} neither opened nor selected "
                        f"{FOLDER}", screenshot=shot)
+    if done == "selected" and TYPED_TO in log:
+        return Outcome("fail", f"TuxTalk typed {FOLDER} and pressed Enter, but {program} only "
+                       "selected it", screenshot=shot)
     if left is None:
         return Outcome("fail", f"“click recipes” {done} the folder, but whether {program}'s "
                        "window closed after quitting it couldn't be read: the accessibility "

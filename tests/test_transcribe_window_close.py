@@ -6,8 +6,8 @@ import os
 import pytest
 from gi.repository import Gdk, Gtk
 
-from tuxtalk import file_transcribe as ft
-from tuxtalk import transcript_history as history
+from tuxtalk.engines import file_transcribe as ft
+from tuxtalk.service import transcript_history as history
 
 
 @pytest.fixture
@@ -401,7 +401,7 @@ def test_a_damaged_transcript_an_older_tuxtalk_kept_isnt_deleted(win, tmp_path):
 
 
 @pytest.mark.parametrize("damage", ['"path": 123', '"path": 0', '"path": false', '"path": []',
-                                    '"when": "nan"', '"when": 1e300', '"total": "inf"',
+                                    '"when": "nan"', '"when": 1e300', '"when": 1e12', '"total": "inf"',
                                     '"pieces": [[0, 1e400, "Kept."]]',
                                     '"pieces": [[0, 1' + '0' * 400 + ', "Kept."]]',
                                     '"pieces": [[1e308, 1e308, "Kept."]]',
@@ -584,7 +584,7 @@ def test_a_web_link_dropped_says_only_files_can_be_transcribed(win, monkeypatch)
 def test_copy_all_outlives_the_window(win, monkeypatch):
     """clipboard.copy_text hands the text to wl-copy or the clipboard
     manager; GTK's own copy went when this window's process ended."""
-    from tuxtalk import clipboard
+    from tuxtalk.output import clipboard
     copied = []
     monkeypatch.setattr(clipboard, "copy_text", lambda text: copied.append(text) or True)
     done(win, "Keep me.")
@@ -635,7 +635,8 @@ def test_a_failed_file_never_writes_what_was_heard_to_the_log(win, monkeypatch, 
 
 def test_a_new_card_pick_reloads_the_open_windows_model(win, monkeypatch):
     """The window keeps its model between files: one picked on another card
-    since the last file must load there, not stay on the old one."""
+    since the last file must load there, not stay on the old one, and a
+    language changed since is followed by the one loaded."""
     import numpy as np
     from gi.repository import GLib
     from tuxtalk import config
@@ -645,26 +646,30 @@ def test_a_new_card_pick_reloads_the_open_windows_model(win, monkeypatch):
         describe = "Small on the graphics card (CUDA)"
 
         def __init__(self, cfg):
-            self.card, self.closed = cfg.graphics_card, False
+            self.card, self.closed, self.followed = cfg.graphics_card, False, []
             loaded.append(self)
 
-        def reload_words(self):
-            pass
+        def follow(self, cfg):
+            self.followed.append(cfg.dictation_language)
 
         def close(self):
             self.closed = True
 
-    cards = iter(["", "NVIDIA GeForce RTX 5090"])
+    settings = iter([dict(graphics_card=""), dict(graphics_card="", dictation_language="ru"),
+                     dict(graphics_card="NVIDIA GeForce RTX 5090")])
     monkeypatch.setattr(config, "load_config", lambda: config.Settings(
-        model="small", device="cuda", graphics_card=next(cards)))
+        model="small", device="cuda", **next(settings)))
     monkeypatch.setattr(ft, "decode",
                         lambda path: ft.Sound(np.zeros(ft.SAMPLE_RATE, dtype=np.float32)))
     monkeypatch.setattr(ft, "load_engine", Engine)
     monkeypatch.setattr(GLib, "idle_add", lambda fn, *args: None)
     win._work("/first.mp3")
     win._work("/second.mp3")
+    win._work("/third.mp3")
     assert [(e.card, e.closed) for e in loaded] == [("", True), ("NVIDIA GeForce RTX 5090", False)]
     assert win.engine is loaded[1]
+    # Another language only steers the model loaded: no wait to load it again.
+    assert loaded[0].followed[1] == "ru"
 
 
 def test_the_cleaned_text_keeps_the_languages_it_was_transcribed_with(win, monkeypatch):
@@ -695,7 +700,7 @@ def transcribe(win, monkeypatch):
         def __init__(self, cfg):
             pass
 
-        def reload_words(self):
+        def follow(self, cfg):
             pass
 
     def run(settings, heard, path="/meeting.mp3"):
@@ -733,7 +738,7 @@ def test_a_file_is_cleaned_in_the_language_whisper_heard(win, monkeypatch, trans
     can't tell which a file is in: Whisper says which language it heard."""
     from tuxtalk import config
     from tuxtalk import transcribe_window as tw
-    from tuxtalk.language_limit import Heard
+    from tuxtalk.engines.language_limit import Heard
     monkeypatch.setattr(tw, "_languages_now", lambda: frozenset({"de"}))
     transcribe(config.Settings(model="small", device="cpu", auto_languages="en,de"),
                [ft.Piece(0.0, 5.0, Heard("Wir treffen uns, äh, um 14 Uhr.", heard))])
@@ -744,7 +749,7 @@ def test_a_file_is_cleaned_in_the_language_whisper_heard(win, monkeypatch, trans
 def test_each_piece_of_a_file_is_cleaned_in_its_own_language(win, transcribe):
     """One German piece in an English file kept every English "um"."""
     from tuxtalk import config
-    from tuxtalk.language_limit import Heard
+    from tuxtalk.engines.language_limit import Heard
     transcribe(config.Settings(model="small", device="cpu", auto_languages="en,de"),
                [ft.Piece(0.0, 5.0, Heard("So, um, we meet on Monday.", "en")),
                 ft.Piece(5.0, 9.0, Heard("Wir treffen uns um 14 Uhr.", "de"))])
@@ -759,7 +764,7 @@ def test_a_piece_in_a_language_the_pickers_dont_offer_is_cleaned_by_the_settings
     English, also when reopened, and "um 14 Uhr" lost its "um"."""
     from tuxtalk import config
     from tuxtalk import transcribe_window as tw
-    from tuxtalk.language_limit import Heard
+    from tuxtalk.engines.language_limit import Heard
     transcribe(config.Settings(model="small", device="cpu", auto_languages="en,de"),
                [ft.Piece(0.0, 5.0, Heard("So, um, we meet on Monday.", "en")),
                 ft.Piece(5.0, 9.0, Heard("Wir treffen uns um 14 Uhr.", "cy"))])
@@ -802,7 +807,7 @@ def test_a_kept_transcript_reopened_cleans_each_piece_in_its_own_language(win, m
     English and German transcript was cleaned as both, so the English "um"
     stayed."""
     from tuxtalk import transcribe_window as tw
-    from tuxtalk.language_limit import Heard
+    from tuxtalk.engines.language_limit import Heard
     win._on_done([ft.Piece(0.0, 5.0, Heard("So, um, we meet on Monday.", "en")),
                   ft.Piece(5.0, 9.0, Heard("Wir treffen uns um 14 Uhr.", "de"))],
                  9.0, 1.0, False, frozenset({"en", "de"}))
@@ -829,7 +834,7 @@ def test_a_kept_transcript_keeps_each_language_heard_that_it_can_read(win, tmp_p
 
 
 def test_a_language_the_pickers_dont_offer_isnt_kept_with_a_transcript(win):
-    from tuxtalk.language_limit import Heard
+    from tuxtalk.engines.language_limit import Heard
     history.remember("/a.mp3", [ft.Piece(0.0, 3.0, Heard("One.", "en")),
                                 ft.Piece(3.0, 6.0, Heard("Zwei.", "de")),
                                 ft.Piece(6.0, 9.0, Heard("Tri.", "cy"))], 9.0)
