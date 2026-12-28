@@ -9,9 +9,9 @@ import pytest
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk  # noqa: E402
 
-from tuxtalk import config  # noqa: E402
+from tuxtalk import __version__, config  # noqa: E402
 from tuxtalk.install import auto_update, update_install, update_offers  # noqa: E402
-from tuxtalk.tray import self_update, service  # noqa: E402
+from tuxtalk.tray import self_update, service, startup_notices  # noqa: E402
 from tuxtalk.tray.tray import DictationTray  # noqa: E402
 
 FOUND = {"latest_version": "99.0.0", "release": {
@@ -116,6 +116,22 @@ def test_a_version_that_didnt_start_is_asked_about_not_fetched_every_day(tray, c
     assert tray.did == ["asks"]
 
 
+def test_an_older_copy_started_every_day_fetches_the_version_once(tray, clock, monkeypatch):
+    """Started from the user's own start-up line, or put back by hand, it
+    downloaded, restarted and said "It updated by itself" every single day."""
+    said = []
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda title, body: said.append(title))
+    for _day in range(3):
+        tray._daily_check_found(FOUND)                          # the old copy
+        clock.look()
+        clock.look()
+        with monkeypatch.context() as new:                      # and what it restarts into
+            new.setattr(auto_update, "__version__", "99.0.0")
+            startup_notices._show_update_complete_once()
+    assert tray.did == ["downloads", "installs", "restarts", "asks", "asks"]
+    assert len(said) == 1
+
+
 @pytest.mark.parametrize("broken", ["download_update", "install_appimage_update"])
 def test_an_update_that_cant_be_had_is_asked_about(tray, clock, monkeypatch, broken):
     failed = {"download_update": lambda *a, **k: None,
@@ -177,6 +193,20 @@ def test_a_service_that_never_starts_doesnt_hold_back_the_fix(tray, clock):
     tray._once_left_alone(tray.restart_app)
     clock.look()
     assert tray.did == ["restarts"]
+
+
+def test_afterwards_one_notification_says_so_and_whats_new_waits(monkeypatch, message_boxes):
+    """Nobody is waiting for it, and somebody may be writing: no box to
+    click away, no window over their work."""
+    said, news = [], []
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda title, body: said.append(title))
+    monkeypatch.setattr(startup_notices.whats_new, "show_once", lambda: news.append(1) or True)
+    config.save_changes(auto_update_tried=__version__)
+    startup_notices._show_update_complete_once()
+    assert said == [f"TuxTalk is now version {__version__}"]
+    assert news == message_boxes.shown == []
+    startup_notices._show_update_complete_once()    # the next start
+    assert len(said) == 1 and news
 
 
 def test_one_turned_off_while_it_waited_stays_out(tray, clock, monkeypatch, tmp_path):

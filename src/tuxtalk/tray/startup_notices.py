@@ -18,11 +18,12 @@ from tuxtalk.ai import download as ai_download  # noqa: E402
 from tuxtalk import __version__, config  # noqa: E402
 from tuxtalk.desktop import (a11y_switch, detect as desktop_detect, extension_helper,
                              gnome_extensions)
-from tuxtalk.install import rename_migration, update_install
+from tuxtalk.install import auto_update, rename_migration, update_install
 from tuxtalk.help import whats_new
 from tuxtalk.first_run import marker as first_run_marker
 from tuxtalk.i18n import tr  # noqa: E402
 from tuxtalk.logger import setup_logger  # noqa: E402
+from tuxtalk.ui import notify as desktop_notices  # noqa: E402
 from tuxtalk.ui.message_box import show_message  # noqa: E402
 
 logger = setup_logger(__name__)
@@ -352,6 +353,13 @@ def _show_update_complete_once():
                         "back to {version}. Check for Updates still offers the new one.").format(
                             version=__version__),
                      keep_above=True, wait=False, take_focus=False)
+        return
+    if auto_update.just_went_in():
+        # Nobody asked for it just now, and it can come up mid-sentence: a
+        # notification only, and What's new waits for the next start.
+        desktop_notices.notify(
+            tr("TuxTalk is now version {version}").format(version=__version__),
+            tr("It updated by itself. About TuxTalk, in its menu, says what's new."))
         return
     if whats_new.show_once() or not just_updated:
         return

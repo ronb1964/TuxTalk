@@ -478,7 +478,7 @@ Want your own shortcut, or a script? Run `tuxtalk --toggle` (or `--start`, `--st
 - **Tells you why when it can't type.** If a dictation can't be typed into the window, TuxTalk says why and what fixes it.
 - **Private.** Everything runs on your computer, and what you dictate is never written to a log unless you turn that on for troubleshooting. Keystroke Typing (No Clipboard) keeps it off the clipboard too.
 - **GNOME extension.** A native panel menu on GNOME that also draws the recording indicator, sharp on a scaled screen, and sets the clipboard itself, so pasting doesn't flash a window. A tray icon everywhere else.
-- **Updates the right way.** Through your package manager for the .deb and .rpm (dnf's repository on Fedora), in place for the AppImage (or with appimg update if appimg installed it), through your AUR helper on Arch, and with pip for a source install (Check for Updates shows the command). When a package manager updates TuxTalk while it runs, TuxTalk offers to restart into the new version.
+- **Updates the right way.** Through your package manager for the .deb and .rpm (dnf's repository on Fedora), in place for the AppImage (or with appimg update if appimg installed it), through your AUR helper on Arch, and with pip for a source install (Check for Updates shows the command). When a package manager updates TuxTalk while it runs, TuxTalk offers to restart into the new version. The AppImage can also update by itself while you aren't dictating: pick Install updates automatically in Preferences, System.
 
 ---
 

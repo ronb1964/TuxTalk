@@ -3077,6 +3077,16 @@ msgstr ""
 
 #: help/text.py
 msgid ""
+"   – <b>AppImage, by itself:</b> with \"Install updates automatically\" picked in\n"
+"     Preferences → System, TuxTalk installs a new version and restarts into it, once\n"
+"     you haven't dictated for two minutes and no TuxTalk window is open."
+msgstr ""
+"   – <b>AppImage, сам:</b> с избрано „Автоматично инсталиране на обновленията“ в\n"
+"     Настройки → Система TuxTalk инсталира новата версия и се рестартира с нея, щом\n"
+"     две минути не сте диктували и няма отворен прозорец на TuxTalk."
+
+#: help/text.py
+msgid ""
 "   – <b>AppImage, an update that fails to start:</b> when TuxTalk can't come up in the\n"
 "     version it just restarted into, the one before it comes back and says so."
 msgstr ""
@@ -5932,6 +5942,14 @@ msgid "Check for Updates installs the new .deb or .rpm through your package mana
 msgstr "Проверка за обновления инсталира новия .deb или .rpm чрез мениджъра на пакети, с паролата ви."
 
 #: prefs/system.py
+msgid "That's why updates can't install automatically here."
+msgstr "Затова тук обновленията не могат да се инсталират автоматично."
+
+#: prefs/system.py
+msgid "An automatic update waits until you haven't dictated for two minutes and no TuxTalk window is open."
+msgstr "Автоматичното обновление изчаква две минути, в които не сте диктували, и да няма отворен прозорец на TuxTalk."
+
+#: prefs/system.py
 msgid "Installed with appimg: update TuxTalk with appimg update."
 msgstr "Инсталиран с appimg: обновете TuxTalk с appimg update."
 
@@ -6158,18 +6176,34 @@ msgid "Updates"
 msgstr "Обновления"
 
 #: prefs/system.py
-msgid "Check automatically when TuxTalk starts"
-msgstr "Автоматична проверка при стартиране на TuxTalk"
+msgid "Install updates automatically"
+msgstr "Автоматично инсталиране на обновленията"
+
+#: prefs/system.py
+msgid "Tell me about updates"
+msgstr "Съобщаване за обновления"
+
+#: prefs/system.py
+msgid "Don't check for updates"
+msgstr "Без проверка за обновления"
 
 #: prefs/system.py
 msgid ""
-"When enabled, TuxTalk will check for updates once per day when it starts.\n"
-"If an update is found, a window says what's new and how to install it;\n"
-"a GNOME extension update gets a notification."
+"If you're told, a window says what's new and how to install it. Installed\n"
+"automatically, a notification says so afterwards. A GNOME extension update\n"
+"gets a notification either way."
 msgstr ""
-"Когато е включено, TuxTalk проверява за обновления веднъж на ден при стартиране.\n"
-"Ако намери обновление, прозорец казва какво е новото и как да се инсталира;\n"
-"за обновление на разширението за GNOME се показва известие."
+"При съобщаване прозорец казва какво е новото и как да се инсталира. При автоматично\n"
+"инсталиране след това се показва известие. За обновление на разширението за GNOME\n"
+"се показва известие и в двата случая."
+
+#: prefs/system.py
+msgid "New versions"
+msgstr "Нови версии"
+
+#: prefs/system.py
+msgid "TuxTalk looks for one once a day, when it starts."
+msgstr "TuxTalk търси веднъж на ден, когато се стартира."
 
 #: prefs/system.py
 msgid "Backup"
@@ -8928,6 +8962,15 @@ msgstr "Включване"
 #: tray/startup_notices.py
 msgid "Update Complete!"
 msgstr "Обновяването е завършено!"
+
+#: tray/startup_notices.py
+#, python-brace-format
+msgid "TuxTalk is now version {version}"
+msgstr "TuxTalk вече е версия {version}"
+
+#: tray/startup_notices.py
+msgid "It updated by itself. About TuxTalk, in its menu, says what's new."
+msgstr "Обнови се сам. Относно TuxTalk в менюто му казва какво е новото."
 
 #: tray/startup_notices.py
 msgid "The update didn't start"

@@ -10,14 +10,14 @@ gi.require_version("Gtk", "3.0")
 gi.require_version("Pango", "1.0")
 from gi.repository import GLib, Gtk, Pango
 
-from tuxtalk.install import installation, source_install
+from tuxtalk.install import auto_update, installation, source_install
 from tuxtalk.desktop.detect import is_gnome
 from tuxtalk.home_paths import tilde
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
 from tuxtalk.ui.message_box import show_message
 from tuxtalk.prefs.system_check import SystemCheck
-from tuxtalk.prefs.tab import Page, Tab, dropdown, subheading
+from tuxtalk.prefs.tab import Page, Tab, dropdown, setting, subheading
 from tuxtalk.ui.progress_window import run_with_progress
 from tuxtalk.ui.style import WARNING_AMBER
 from tuxtalk.ui.web_links import follow_links
@@ -40,6 +40,11 @@ def _dim(text):
     return label
 
 
+# When an automatic update restarts TuxTalk (tray/self_update.py).
+WAITS = tr("An automatic update waits until you haven't dictated for two minutes and no TuxTalk "
+           "window is open.")
+
+
 def how_it_updates_text(install_type, owner=installation.system_package):
     """One line on how an install of this type updates. *owner* names the
     package a system install belongs to (the AUR's, on Arch), if one does.
@@ -49,7 +54,8 @@ def how_it_updates_text(install_type, owner=installation.system_package):
     method = update_ui.get_update_guidance(install_type, "", owner=owner)["update_method"]
     if method == "pkexec_package":
         return tr("Check for Updates installs the new .deb or .rpm through your package "
-                  "manager, with your password.")
+                  "manager, with your password.") + " " + tr(
+                      "That's why updates can't install automatically here.")
     if install_type == "appimage" and method == "manual":
         return tr("Installed with appimg: update TuxTalk with appimg update.")
     if install_type == "system":
@@ -61,7 +67,7 @@ def how_it_updates_text(install_type, owner=installation.system_package):
     if install_type == "source" and not source_install.in_venv():
         return tr("Installed from source: update it the way you installed it.")
     return {
-        "appimage": tr("Updates install and TuxTalk restarts by itself."),
+        "appimage": tr("Updates install and TuxTalk restarts by itself.") + " " + WAITS,
         "package": tr("Installed from a package: update TuxTalk with your system's package "
                       "manager, or from the release page."),
         "source": tr("Installed from source: Check for Updates shows the command that "
@@ -348,15 +354,7 @@ class SystemTab(Tab):
         updates = _card(page, tr("Updates"), "🔄")
         self._build_version_row(updates)
         self._build_update_status(updates)
-        auto_check = Gtk.CheckButton(label=tr("Check automatically when TuxTalk starts"))
-        auto_check.set_active(self.config.get("auto_check_updates", True))
-        auto_check.connect("toggled",
-                           lambda b: self.update_config("auto_check_updates", b.get_active()))
-        auto_check.set_tooltip_text(
-            tr("When enabled, TuxTalk will check for updates once per day when it starts.\n"
-               "If an update is found, a window says what's new and how to install it;\n"
-               "a GNOME extension update gets a notification."))
-        updates.pack_start(auto_check, False, False, 0)
+        self._build_update_choice(updates)
         install_type = installation.get_install_type()
         updates.pack_start(_how_it_updates(install_type), False, False, 0)
         backup = _card(page, tr("Backup"), "💾")
@@ -375,6 +373,39 @@ class SystemTab(Tab):
             row.pack_end(uninstall_btn, False, False, 0)
             _card(page, tr("Uninstall"), "🗑️").pack_start(row, False, False, 0)
         return page
+
+    def _build_update_choice(self, vbox):
+        """What happens to a new version: one dropdown over auto_check_updates
+        and auto_install_updates. Installing it automatically is there only
+        where this install can (auto_update.possible); _how_it_updates says why not."""
+        self.updates_combo = dropdown(Gtk.ComboBoxText())
+        if auto_update.possible():
+            self.updates_combo.append("install", tr("Install updates automatically"))
+        self.updates_combo.append("tell", tr("Tell me about updates"))
+        self.updates_combo.append("off", tr("Don't check for updates"))
+        self.updates_combo.set_active_id(self._update_choice())
+        self.updates_combo.connect("changed", lambda combo: self._keep_update_choice(
+            combo.get_active_id()))
+        self.updates_combo.set_tooltip_text(
+            tr("If you're told, a window says what's new and how to install it. Installed\n"
+               "automatically, a notification says so afterwards. A GNOME extension update\n"
+               "gets a notification either way."))
+        grid = Gtk.Grid(column_spacing=16)
+        setting(grid, 0, Gtk.Label(label=tr("New versions"), xalign=0),
+                tr("TuxTalk looks for one once a day, when it starts."), self.updates_combo)
+        vbox.pack_start(grid, False, False, 0)
+
+    def _update_choice(self):
+        """The dropdown's entry for the settings as they are."""
+        checks = self.config.get("auto_check_updates", True)
+        if auto_update.chosen(checks, self.config.get("auto_install_updates", False)):
+            return "install"
+        return "tell" if checks else "off"
+
+    def _keep_update_choice(self, choice):
+        """Into the settings, which Apply or OK saves."""
+        self.update_config("auto_check_updates", choice != "off")
+        self.update_config("auto_install_updates", choice == "install")
 
     def _build_version_row(self, vbox):
         """TuxTalk's version, and the extension's on GNOME, with Check for Updates."""

@@ -224,6 +224,12 @@ before 0.15.0, so older entries use that name.
   version, so it never runs half old and half new. This starts with 0.30,
   so the update to 0.30 itself still needs the restart above.
 
+- The AppImage can update by itself: Preferences → System → New versions has
+  Install updates automatically beside Tell me about updates, as before, and
+  Don't check for updates. TuxTalk then installs the new version and restarts
+  once you haven't dictated for two minutes and no TuxTalk window is open. A
+  .deb or .rpm still asks for your password.
+
 - When an AppImage restarts into an update that fails before TuxTalk is up,
   the version before it comes back and says so, instead of no TuxTalk at all.
   This starts with 0.30, so it covers the updates after it.
