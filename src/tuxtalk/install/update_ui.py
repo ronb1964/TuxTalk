@@ -463,10 +463,11 @@ def run_package_update(release, install_type, restart=None, *, quitting=lambda: 
     run_with_progress(None, tr("Updating TuxTalk"), tr("Starting download…"), work, finish)
 
 
-def installed_restart_prompt(restart=None):
+def installed_restart_prompt(restart=None, take_focus=True):
     """Say the update is installed and offer Restart Now or Later: after
     Download & Install, and in the tray after a package manager's
-    upgrade (upgrade_watch)."""
+    upgrade (upgrade_watch). *take_focus* False leaves the keyboard where it
+    is, for one that comes up while the user dictates."""
     done = Gtk.Dialog(title=tr("Update Installed"))
     done.set_position(Gtk.WindowPosition.CENTER)
     dc = done.get_content_area()
@@ -489,8 +490,15 @@ def installed_restart_prompt(restart=None):
             else:
                 _reopen_to_finish()
     done.connect("response", _resp)
+    done.set_focus_on_map(take_focus)
+    done.set_keep_above(not take_focus)     # without the keyboard it could open behind
     done.show_all()
-    done.present()
+    if take_focus:
+        done.present()
+    else:
+        # A desktop may hand it the keyboard all the same: then no space or
+        # Enter meant for another window presses Later.
+        done.set_focus(None)
 
 
 # How long a window waits for the tray to take a request (pass it as the

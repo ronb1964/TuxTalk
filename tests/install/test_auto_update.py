@@ -3,7 +3,7 @@ them (install/auto_update.py)."""
 import pytest
 
 from tuxtalk import __version__, config
-from tuxtalk.install import auto_update, installation
+from tuxtalk.install import auto_update, dnf_updates, installation
 
 
 @pytest.fixture
@@ -17,8 +17,10 @@ def appimage(monkeypatch):
     "deb", "rpm", "package", "aur", "system", "flatpak", "source", "dev"])
 def test_other_installs_have_none_whatever_the_settings_say(monkeypatch, install_type):
     """A backup from an AppImage, loaded where TuxTalk is a .deb: it asks as
-    it always did, rather than wait for an update that never comes."""
+    it always did, rather than wait for an update that never comes. The .rpm
+    is one from before it brought dnf's timer."""
     monkeypatch.setattr(installation, "get_install_type", lambda: install_type)
+    monkeypatch.setattr(dnf_updates, "TIMER_UNIT", "/nonexistent.timer")
     config.save_changes(auto_check_updates=True, auto_install_updates=True)
     assert not auto_update.possible() and not auto_update.is_on()
 

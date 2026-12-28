@@ -11,7 +11,8 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk  # noqa: E402
 
 from tuxtalk import __version__, config  # noqa: E402
-from tuxtalk.install import auto_update, update_install, update_offers  # noqa: E402
+from tuxtalk.install import (auto_update, dnf_updates, update_install, update_offers,  # noqa: E402
+                             update_ui)
 from tuxtalk.tray import self_update, service, startup_notices  # noqa: E402
 from tuxtalk.tray.tray import DictationTray  # noqa: E402
 
@@ -52,7 +53,7 @@ def clock(monkeypatch):
     """GLib's timers and idle calls, run by hand: clock.look() makes one round.
     Threads run at once. .quiet is how long nothing was dictated."""
     timers = []
-    clock = SimpleNamespace(timers=timers, quiet=math.inf, window=False, helper=False)
+    clock = SimpleNamespace(timers=timers, quiet=math.inf, window=False, helper=False, now=0)
 
     class Now:
         def __init__(self, target, args=(), daemon=None, name=None):
@@ -65,12 +66,14 @@ def clock(monkeypatch):
             pass
 
     def look():
+        clock.now += self_update.LOOK_S
         for fn in list(timers):
             timers.remove(fn)
             if fn():
                 timers.append(fn)
     clock.look = look
     monkeypatch.setattr(self_update, "threading", SimpleNamespace(Thread=Now))
+    monkeypatch.setattr(self_update, "time", SimpleNamespace(monotonic=lambda: clock.now))
     monkeypatch.setattr(service, "threading", SimpleNamespace(Thread=Now))
     monkeypatch.setattr(self_update.GLib, "idle_add", lambda fn, *args: fn(*args))
     monkeypatch.setattr(self_update.GLib, "timeout_add_seconds",
@@ -268,6 +271,98 @@ def test_one_turned_off_while_it_waited_stays_out(tray, clock, monkeypatch, tmp_
     clock.look()
     assert tray.did == ["downloads"] and not fetched.exists()
     assert config.load_config().auto_update_tried == ""     # tomorrow's check tells
+
+
+@pytest.fixture
+def dnf(tray, monkeypatch):
+    """The tray of an .rpm whose timer is on. dnf puts version 99.0.0 in
+    with dnf()."""
+    monkeypatch.setattr(dnf_updates, "possible", lambda: True)
+    monkeypatch.setattr(dnf_updates, "is_on", lambda: True)
+    monkeypatch.setattr(update_ui, "installed_restart_prompt",
+                        lambda restart, take_focus=True: tray.did.append(
+                            "offers a restart" if take_focus else "asks, off the keyboard"))
+    seen = ["99.0.0"]
+    tray._upgrade_watch = SimpleNamespace(newly_installed=lambda: seen.pop() if seen else None)
+    return tray._offer_restart_after_upgrade
+
+
+def test_dnfs_update_is_left_to_its_timer_and_asked_about_a_day_later(tray, clock, dnf):
+    """A release that needs a new system package is one dnf passes over."""
+    tray._daily_check_found(FOUND)
+    assert tray.did == [] and clock.timers == []
+    tray._daily_check_found(FOUND)
+    assert tray.did == ["asks"]
+
+
+def test_what_dnf_installed_is_restarted_into_in_the_next_pause(tray, clock, dnf):
+    """Until then TuxTalk runs half old and half new: two minutes were long."""
+    clock.quiet = 5
+    dnf()
+    clock.look()
+    assert tray.did == []
+    clock.quiet = 15
+    clock.look()
+    assert tray.did == ["restarts"] and clock.timers == []
+
+
+@pytest.mark.parametrize("busy", [("clock", "quiet", 5), ("clock", "window", True),
+                                  ("tray", "_dictation_on", False)])
+def test_without_a_pause_it_asks_after_ten_minutes(tray, clock, dnf, busy):
+    """Somebody dictating all day got neither a restart nor a word."""
+    what, name, value = busy
+    setattr({"clock": clock, "tray": tray}[what], name, value)
+    dnf()
+    for _ in range(10 * 60 // self_update.LOOK_S - 1):
+        clock.look()
+    assert tray.did == []
+    clock.look()
+    clock.look()
+    assert tray.did == ["asks, off the keyboard"] and clock.timers == []
+    assert config.load_config().auto_update_told == "99.0.0"    # no notice on top
+
+
+def test_the_question_never_comes_up_over_a_dictation(tray, clock, dnf):
+    """After ten minutes without a pause somebody is most likely dictating:
+    it opened over the text, and a dictated space pressed Later."""
+    clock.quiet = 0
+    dnf()
+    for _ in range(3 * 60 * 60 // self_update.LOOK_S):          # dictating for three hours
+        clock.look()
+    assert tray.did == []
+    clock.quiet = 1                                             # between two sentences
+    clock.look()
+    assert tray.did == []
+    clock.quiet = 2
+    clock.look()
+    assert tray.did == ["asks, off the keyboard"] and clock.timers == []
+
+
+def test_where_no_dictation_can_be_told_it_asks_all_the_same(tray, clock, dnf, monkeypatch):
+    """TuxTalk would have stayed half old and half new without a word."""
+    monkeypatch.setattr(self_update.dictating_mark, "has_a_place", lambda: False)
+    clock.quiet = 0
+    dnf()
+    for _ in range(10 * 60 // self_update.LOOK_S + 1):
+        clock.look()
+    assert tray.did == ["asks, off the keyboard"]
+
+
+def test_quit_ends_the_wait_for_a_gap(tray, clock, dnf):
+    clock.quiet = 0
+    dnf()
+    for _ in range(10 * 60 // self_update.LOOK_S + 1):
+        clock.look()
+    tray._quitting = True
+    clock.quiet = 60
+    clock.look()
+    assert tray.did == [] and clock.timers == []
+
+
+def test_with_the_timer_off_an_upgrade_is_only_offered(tray, clock, dnf, monkeypatch):
+    monkeypatch.setattr(dnf_updates, "is_on", lambda: False)
+    dnf()
+    assert tray.did == ["offers a restart"] and clock.timers == []
 
 
 def test_without_a_place_for_the_mark_it_asks(tray, monkeypatch):

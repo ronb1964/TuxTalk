@@ -22,8 +22,8 @@ from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
 from tuxtalk import MIGRATION_LOG, config
 from tuxtalk.ui import style as ui_style
-from tuxtalk.install import (installation, menu_cache, rename_migration, update_offers,
-                             update_ui, upgrade_watch)
+from tuxtalk.install import (auto_update, installation, menu_cache, rename_migration,
+                             update_offers, update_ui, upgrade_watch)
 from tuxtalk.tray import startup_notices, instance as tray_instance
 from tuxtalk.help import tours
 from tuxtalk.help import whats_new
@@ -159,11 +159,15 @@ class DictationTray(ServiceLifecycle, Presets, SelfUpdate):
 
     def _offer_restart_after_upgrade(self):
         """Offer a restart once a package manager has put another version
-        under this one (upgrade_watch): the prompt and restart_app use only
-        what's loaded already. No more looks once Quit has begun."""
+        under this one (upgrade_watch), or with automatic updates on just
+        restart in a pause: both use only what's loaded already. No more
+        looks once Quit has begun."""
         if self._quitting:
             return False
-        if self._upgrade_watch.newly_installed():
+        version = self._upgrade_watch.newly_installed()
+        if version and auto_update.is_on():
+            self._restart_into(version)
+        elif version:
             update_ui.installed_restart_prompt(self.restart_app)
         return True
 

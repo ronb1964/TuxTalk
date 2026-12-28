@@ -3,11 +3,12 @@ whether this install can have them, whether they're on, and which version
 was tried. The tray does the updating (tray/self_update.py). The reasons are
 in docs/design/automatic-updates.md.
 
-Only an AppImage can: it's a file of the user's own, which TuxTalk replaces
-itself. A package goes in as root, with the password each time."""
+Two kinds can: an AppImage, a file of the user's own, which TuxTalk replaces
+itself, and an .rpm where dnf updates it (dnf_updates.py). Any other package
+goes in as root, with the password each time."""
 from tuxtalk import __version__
 from tuxtalk.config import ConfigNotLoadedError, load_config, save_changes
-from tuxtalk.install import appimg, installation
+from tuxtalk.install import appimg, dnf_updates, installation
 from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
@@ -21,12 +22,15 @@ def possible() -> bool:
 
 def chosen(auto_check: bool, auto_install: bool) -> bool:
     """Whether the settings *auto_check* and *auto_install* turn them on
-    here: a backup from an AppImage doesn't for a .deb."""
+    here: a backup from an AppImage doesn't for a .deb. For dnf's the timer
+    says so, not the settings."""
+    if dnf_updates.possible():
+        return dnf_updates.is_on()
     return auto_check and auto_install and possible()
 
 
 def is_on() -> bool:
-    """Whether the saved settings turn them on."""
+    """Whether they're on now, by the saved settings or dnf's timer."""
     config = load_config()
     return chosen(config.auto_check_updates, config.auto_install_updates)
 

@@ -32,8 +32,8 @@ each module's docstring what it is for.
 - `indicator/`: the recording indicator and its styles.
 - `install/`: install, update and uninstall: autostart, launchers and the
   Exec= lines they write (`exec_line.py`), the AppImage's copies, Check for
-  Updates, which installs can update by themselves (`auto_update.py`), the
-  move from TalkType's names.
+  Updates, which installs can update by themselves (`auto_update.py`,
+  `dnf_updates.py`), the move from TalkType's names.
 - `output/`: typing and pasting: the virtual keyboard
   (`virtual_keyboard.py`), the keys each layout needs (`keyboard_layout.py`),
   typing (`keyboard_output.py`), the clipboard, libei.

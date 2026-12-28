@@ -1,8 +1,10 @@
 """The tray's automatic updates (a mixin of tray.DictationTray): an AppImage
-fetched, put in place and restarted into once TuxTalk is left alone.
-install/auto_update.py says which installs have them."""
+fetched, put in place and restarted into once TuxTalk is left alone, or a
+restart into what dnf installed. install/auto_update.py says which installs
+have them."""
 import gc
 import threading
+import time
 
 import gi
 
@@ -11,7 +13,8 @@ from gi.repository import GLib, Gtk  # noqa: E402
 
 from tuxtalk.apps.running_programs import own_pids  # noqa: E402
 from tuxtalk.config import load_config  # noqa: E402
-from tuxtalk.install import auto_update, update_install, update_offers  # noqa: E402
+from tuxtalk.install import (auto_update, dnf_updates, update_install, update_offers,  # noqa: E402
+                             update_ui)
 from tuxtalk.logger import setup_logger  # noqa: E402
 from tuxtalk.service import dictating_mark  # noqa: E402
 from tuxtalk.service_launcher import interpreter_target, read_argv  # noqa: E402
@@ -23,6 +26,13 @@ logger = setup_logger(__name__)
 # dictation keys away for the seconds the speech model loads.
 QUIET_S = 120
 LOOK_S = 5          # between looks at whether it is
+# Once dnf has replaced the files under a running TuxTalk, it runs half old
+# and half new, as it loads some only when first used: a short pause is
+# enough then, and without one the user is asked, as after any upgrade, once
+# nothing has been dictated or typed for a moment.
+UPGRADED_QUIET_S = 15
+UPGRADED_ASK_S = 10 * 60
+ASK_GAP_S = 2
 # TuxTalk's programs that show no window of their own to close.
 WINDOWLESS = ("tuxtalk.tray", "tuxtalk.app", "tuxtalk.parakeet_gpu_worker")
 # GTK's window around the tray icon, always shown, where the desktop has only
@@ -68,8 +78,13 @@ class SelfUpdate:
         version = result["latest_version"]
         if not auto_update.is_on():
             self._show_update_result_dialog(result)
-        elif (load_config().auto_update_tried == version
-              or not result["release"].get("appimage_url") or not dictating_mark.has_a_place()):
+        elif load_config().auto_update_tried == version:
+            self._ask_about_update(result)
+        elif dnf_updates.possible():
+            # Its timer runs soon after start-up; the upgrade watch sees it go in.
+            logger.info(f"TuxTalk {version} is out; {dnf_updates.TIMER} installs it")
+            auto_update.note_tried(version)
+        elif not result["release"].get("appimage_url") or not dictating_mark.has_a_place():
             self._ask_about_update(result)
         else:
             logger.info(f"TuxTalk {version} is out; fetching it to install by itself")
@@ -120,6 +135,40 @@ class SelfUpdate:
             self._show_update_result_dialog(result)
         return False
 
+    def _restart_into(self, version):
+        """dnf put *version* under this TuxTalk: restart into it in the next
+        pause, or ask once UPGRADED_ASK_S have gone by without one
+        (_ask_to_restart)."""
+        auto_update.note_tried(version)
+        ask_at = time.monotonic() + UPGRADED_ASK_S
+
+        def look():
+            if self._quitting:
+                return False
+            if self._left_alone(UPGRADED_QUIET_S):
+                self.restart_app()
+            elif time.monotonic() < ask_at:
+                return True
+            else:
+                GLib.timeout_add_seconds(1, self._ask_to_restart)
+            return False
+        GLib.timeout_add_seconds(LOOK_S, look)
+
+    def _ask_to_restart(self):
+        """Every second until it has asked: "Update installed!", in the first
+        gap between two dictations, and without the keyboard. There was no
+        pause for ten minutes, so somebody is most likely dictating: words
+        would land in the box, and a space press Later. Where no dictation
+        can be told it asks at once. A GLib timeout."""
+        if self._quitting:
+            return False
+        if (dictating_mark.has_a_place()
+                and dictating_mark.quiet_for(self.is_service_running()) < ASK_GAP_S):
+            return True
+        auto_update.note_told()
+        update_ui.installed_restart_prompt(self.restart_app, take_focus=False)
+        return False
+
     def _once_left_alone(self, then, *args):
         """Call *then*(*args) as soon as TuxTalk is left alone, unless it
         quits first. False, for GLib.idle_add."""
@@ -133,9 +182,9 @@ class SelfUpdate:
         GLib.timeout_add_seconds(LOOK_S, look)
         return False
 
-    def _left_alone(self) -> bool:
+    def _left_alone(self, quiet_s=QUIET_S) -> bool:
         """Whether a restart now gets in nobody's way: nothing dictated for
-        QUIET_S, no window open, and no first-run setup, preset, hotkey
+        *quiet_s*, no window open, and no first-run setup, preset, hotkey
         helper's update, uninstall or restart under way in the tray. Not with
         Dictation off, which a new tray would turn on again, nor while the
         service loads or downloads its speech model."""
@@ -145,4 +194,4 @@ class SelfUpdate:
         service_runs = self.is_service_running()
         if service_runs and self._ready_service_pid() is None:
             return False
-        return dictating_mark.quiet_for(service_runs) >= QUIET_S and not window_open()
+        return dictating_mark.quiet_for(service_runs) >= quiet_s and not window_open()
