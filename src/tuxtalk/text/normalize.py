@@ -783,6 +783,13 @@ def _ends_punctuated(text: str) -> bool:
     return bool(_RE_ENDS_PUNCTUATED.search(text) or _RE_CODE_LINE_END.search(text))
 
 
+def _with_full_stop(text: str) -> str:
+    """*text* ended with a full stop, its trailing spaces gone but for a said
+    Tab, which stays after it ("Name.<Tab>")."""
+    body = text.rstrip()
+    return body + "." + "\t" * text[len(body):].count("\t")
+
+
 def append_auto_punct(text: str, auto_period: bool, auto_space: bool) -> str:
     """Append the automatic period/space to a finished utterance.
 
@@ -802,10 +809,10 @@ def append_auto_punct(text: str, auto_period: bool, auto_space: bool) -> str:
             return text  # utterance is only line breaks — nothing to punctuate
         # A comma before the break is the user's ("Dear John," new line).
         if auto_period and not _ends_punctuated(core) and not core.rstrip().endswith(","):
-            core = core.rstrip() + "."
+            core = _with_full_stop(core)
         return core + trailing
     if auto_period and not _ends_punctuated(text):
-        text = text.rstrip() + "."
+        text = _with_full_stop(text)
     if auto_space and not text.endswith((" ", "\n", "\t")):
         text = text + " "
     return text
@@ -899,9 +906,7 @@ def _spoken_marks_to_symbols(text: str, lang: str, uncapitalise=None,
     _uncapitalise_after_restored. *quote_open*: see normalize_text."""
     text = _GREETING_COMMA.get(lang, _GREETING_COMMA["en"]).sub(r"\1\2 comma ", text)
     text = mark_spoken_quotes(text, quote_open)
-    # A said Tab first: it takes the engine's marks after it, which German's
-    # marks, made first, would otherwise be ("press tab Fragezeichen").
-    german = (_SAID_TAB, *_GERMAN_MARKS) if lang == "de" else ()
+    german = _GERMAN_MARKS if lang == "de" else ()
     text = marks_heard_as_names(text, _RE_SAID_BREAK_AT_END)
     for pat, repl in (*german, *_MULTI_WORD_REPLACEMENTS, *_SINGLE_WORD_REPLACEMENTS):
         text = pat.sub(repl, text)
@@ -999,9 +1004,7 @@ def _finish_line(line: str, auto_period: bool, last: bool) -> str:
         if last:
             line = _RE_TRAILING_COMMA.sub(".", line)
         if line.strip() and not _ends_punctuated(line) and not line.rstrip().endswith(","):
-            # Before a said Tab that ends the line, which stays.
-            body = line.rstrip()
-            line = body + "." + "\t" * line[len(body):].count("\t")
+            line = _with_full_stop(line)
     return _RE_CAP_AFTER_ENDER.sub(lambda m: m.group(1) + m.group(2).upper(), line)
 
 

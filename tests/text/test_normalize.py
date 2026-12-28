@@ -438,6 +438,11 @@ def test_auto_punct_plain_text():
     assert append_auto_punct("Hello", False, False) == "Hello"
 
 
+def test_the_full_stop_at_the_end_goes_before_a_said_tab():
+    assert append_auto_punct("Name\t", True, False) == "Name.\t"
+    assert append_auto_punct(f"Name\t{LINE_BREAK}", True, False) == f"Name.\t{LINE_BREAK}"
+
+
 def test_auto_punct_no_orphan_period_after_trailing_break():
     """'hello new line' must not leave an orphan '. ' after the line break."""
     assert append_auto_punct(f"Hello.{_M}", True, True) == f"Hello.{_M}"

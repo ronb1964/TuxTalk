@@ -79,10 +79,11 @@ def test_the_engines_pause_marks_around_a_said_dash_or_bracket_go(said, typed):
      "Liste [1, [2, 3]]."),
     ("Milch, Klammer auf zwei Klammer zu Eier", "Milch, (zwei) Eier."),
     ("Name Gedankenstrich. Press tab Dann", "Name –\tDann."),
-    # A German mark right after a said Tab is the mark, not the engine's.
-    ("Name. Press tab Fragezeichen weiter", "Name.\t? Weiter."),
-    ("Name press tab press tab Fragezeichen", "Name\t\t?"),
-    ("Press tab Doppelpunkt Smith", "\t: Smith."),
+    ("Name press tab neue Zeile Smith", f"Name.\t{LINE_BREAK}Smith."),
+    ("Name new line press tab Smith", f"Name.{LINE_BREAK}\tSmith."),
+    # Words a said Tab parts stay apart, never one command.
+    ("Name Frage press tab Zeichen weiter", "Name Frage\tZeichen weiter."),
+    ("Neue press tab Zeile weiter", "Neue\tZeile weiter."),
 ])
 def test_a_list_comma_and_a_said_tab_beside_a_german_bracket_or_dash_stay(said, typed):
     german = functools.partial(lowercased, nouns=True, english=False)

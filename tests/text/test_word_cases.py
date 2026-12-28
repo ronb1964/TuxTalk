@@ -1,6 +1,6 @@
 """A spoken comma put back over the speech engine's period at a pause
 ("See you tomorrow comma. Bring snacks"): the capital the engine gave the
-next word goes, but in English never a name's (word_cases, normalize,
+next word goes, but in English not a name's (word_cases, normalize,
 dictation_text)."""
 import functools
 import gzip
@@ -60,9 +60,11 @@ def test_the_engines_capital_after_a_said_comma_goes(heard, expected):
     ("Hi comma. Anika says hello.", "Hi, Anika says hello."),      # a name it doesn't know
     ("Dear Anna comma. New line. How are you?", "Dear Anna,\nHow are you?"),
 ])
-def test_in_english_a_name_never_loses_its_capital(heard, expected):
+def test_in_english_a_name_keeps_its_capital(heard, expected):
     """A first name, a family word, an app, a day, "I", an acronym, a word
-    the list doesn't hold, and a new line where a sentence does begin."""
+    the list doesn't hold, and a new line where a sentence does begin. A
+    name that is also an everyday word ("Rain") goes small: Your Words
+    keeps it."""
     assert typed(heard) == expected
 
 
