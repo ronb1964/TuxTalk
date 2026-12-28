@@ -84,10 +84,14 @@ def test_a_name_never_loses_its_capital(heard, expected):
     ("Is he ", "Mark", "Mark"),                # "be" first: who he is
     ("Am I ", "Will", "Will"),
     ("Wasn't she ", "Sue", "Sue"),
+    ("Well, is he ", "Mark", "Mark"),
+    ("So why is she ", "Hope", "Hope"),
+    ("The fact is I ", "Will", "will"),        # "be" first in no question
 ])
 def test_a_verb_that_is_also_a_name_goes_small_after_a_subject_pronoun(before, word, written):
     """"so I Will be able" (#84): the list leaves Will, Hope and May off as
-    names, but right after "I", "we" or "she" only the verb can follow."""
+    names, but right after "I", "we" or "she" it's nearly always the verb,
+    unless a question asks who: "Is he Mark Twain?"."""
     assert word_cases.lowercased(word, before=before) == written
 
 

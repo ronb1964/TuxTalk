@@ -509,18 +509,30 @@ def _shows_last_dictation(before, where, cancelled):
     window (*where*, a look). After CATCH_UP_S, the last read: the user may
     have moved the cursor or typed since. None when the app stops saying,
     text is selected, or *cancelled*."""
-    typed = last_dictation.on_screen().replace(LINE_BREAK, "\n").rstrip()
-    if not typed or focused_window.same_window(last_dictation.where_typed(), where) is False:
+    typed = last_dictation.on_screen().replace(LINE_BREAK, "\n")
+    if not typed.strip() or focused_window.same_window(last_dictation.where_typed(),
+                                                       where) is False:
         return before
     deadline = time.monotonic() + CATCH_UP_S
-    while before is not None and not cancelled():
-        shown = before.rstrip()
-        if (shown and (typed.endswith(shown) or shown.endswith(typed))) \
-                or time.monotonic() + _CATCH_UP_STEP_S > deadline:
+    while before is not None and not cancelled() and not _ends_as(before, typed):
+        if time.monotonic() + _CATCH_UP_STEP_S > deadline:
             break
         time.sleep(_CATCH_UP_STEP_S)
+        if time.monotonic() > deadline:     # a busy computer slept longer
+            break
         before = keyboard_output.text_before_cursor(cancelled)
     return before
+
+
+def _ends_as(before, typed):
+    """Whether *before*, the few characters before the cursor, ends as
+    *typed* does: the same words, and a space after them in both or neither.
+    A box still showing an earlier "example " hasn't caught up with a
+    dictation ending "New example", whose last letter the Backspace for
+    that space would take."""
+    shown, words = before.rstrip(), typed.rstrip()
+    return bool(shown) and (words.endswith(shown) or shown.endswith(words)) \
+        and before[-1:].isspace() == typed[-1:].isspace()
 
 
 def _join_said_mark(text: str, job: Job):

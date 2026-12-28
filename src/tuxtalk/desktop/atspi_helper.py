@@ -287,12 +287,18 @@ def lone_active_is_terminal(budget: float = CONTEXT_BUDGET_S) -> bool | None:
         return None
 
 
+def _selection(bus, widget, deadline) -> tuple[int, int] | None:
+    """*widget*'s first selection, (start, end) in order, or None where it has none."""
+    if not _call(bus, widget, _TEXT, "GetNSelections", None, deadline)[0]:
+        return None
+    return tuple(sorted(_call(bus, widget, _TEXT, "GetSelection",
+                              GLib.Variant("(i)", (0,)), deadline)))
+
+
 def _selected(bus, widget, deadline) -> bool:
     """Whether *widget* has a selection that holds any text."""
-    if not _call(bus, widget, _TEXT, "GetNSelections", None, deadline)[0]:
-        return False
-    start, end = _call(bus, widget, _TEXT, "GetSelection", GLib.Variant("(i)", (0,)), deadline)
-    return start != end
+    span = _selection(bus, widget, deadline)
+    return span is not None and span[0] != span[1]
 
 
 def _ask_focused_text(what, budget, focused_app, read):
@@ -559,9 +565,9 @@ def _around(bus, widget, chars, deadline, depth=0):
     one beside the cursor counts as another line, which leaves that side
     of the dictation as it would be anyway. None where no plain text
     around the cursor can be found."""
-    if _call(bus, widget, _TEXT, "GetNSelections", None, deadline)[0]:
-        start, end = sorted(_call(bus, widget, _TEXT, "GetSelection",
-                                  GLib.Variant("(i)", (0,)), deadline))
+    span = _selection(bus, widget, deadline)
+    if span:
+        start, end = span
     else:
         start = end = _property(bus, widget, "CaretOffset", deadline)
     if start < 0:
@@ -579,9 +585,11 @@ def _around(bus, widget, chars, deadline, depth=0):
         if inside is not None:
             return inside
     if _PLACEHOLDER in chosen:
-        # Selected: one whole paragraph, whose own selection says more, or
+        # Selected: one whole paragraph, whose own selection says where in
+        # it (and something is selected even where it says nothing), or
         # more than one, whose two ends can't both be read.
-        return _inside(bus, widget, chars, deadline, depth) if chosen == _PLACEHOLDER else None
+        inside = _inside(bus, widget, chars, deadline, depth) if chosen == _PLACEHOLDER else None
+        return inside and (inside[0], inside[1], True)
     return (text[:start - low].replace(_PLACEHOLDER, "\n"),
             text[end - low:].replace(_PLACEHOLDER, "\n"), start != end)
 

@@ -120,7 +120,8 @@ _VERBS_ALSO_NAMES = frozenset((
     "will", "may", "hope", "love", "wonder", "tell", "miss", "mark", "drew", "grant",
     "bill", "sue", "chase", "pat", "rob"))
 _SUBJECT_AT_END = re.compile(r"\b(?:i|we|they|he|she)\s*$", re.IGNORECASE)
-_BE_FIRST = re.compile(r"\b(?:am|is|are|was|were)(?:n[’']t)?\s+\w+\s*$", re.IGNORECASE)
+_BE_FIRST = re.compile(r"(?:^|[.!?¿¡,;:\"“\n]\s*|\b(?:why|where|when|how|who|what|which)\s+)"
+                       r"(?:am|is|are|was|were)(?:n[’']t)?\s+\w+\s*$", re.IGNORECASE)
 
 
 def _read(path: Path, language: str) -> frozenset:

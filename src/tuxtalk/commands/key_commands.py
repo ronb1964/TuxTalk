@@ -66,12 +66,16 @@ _DROPPED_LITERAL = re.compile(r"(?:literal|littéral|letterale|литерал|w�
 _GERMAN_LITERAL = rf"(?:literal|the\s+words?|das\s+wort|die\s+wörter|{WOERTLICH})"
 
 
+# What may come before a command at the end: Spanish opens a question or an
+# exclamation with a mark of its own ("¿Press tab?").
+_LEAD = r"(?P<lead>^[¿¡]?|[\s,;:.!?]+[¿¡]?)"
+
+
 def _english_trailing(literal: str) -> re.Pattern:
     """The English command at the end, with *literal* the words that keep it
     words."""
     return re.compile(
-        r"(?P<lead>^|[\s,;:.!?]+)"
-        rf"(?P<literal>{literal}[,:]?\s+)?"
+        _LEAD + rf"(?P<literal>{literal}[,:]?\s+)?"
         r"(?:press|hit),?\s+(?:the\s+)?(?P<key>enter|return|tab)(?:\s+key)?"
         r"[\s.!?,]*$",
         re.IGNORECASE,
@@ -94,7 +98,7 @@ def _said_key(literal: str, verbs: str, before_key: str, keys: str) -> re.Patter
     """A language's command at the end: one of its *verbs*, maybe
     *before_key* ("la tecla"), one of its *keys*; *literal* is the words
     that keep it words."""
-    return re.compile(rf"(?P<lead>^|[\s,;:.!?]+)(?P<literal>{literal}[,:]?\s+)?"
+    return re.compile(_LEAD + rf"(?P<literal>{literal}[,:]?\s+)?"
                       rf"(?:{verbs}),?\s+(?:(?:{before_key})\s+)?(?P<key>{keys})[\s.!?,]*$",
                       re.IGNORECASE)
 
@@ -141,6 +145,15 @@ _WOERTLICH_BEFORE = re.compile(r"\bwörtlich\s*$", re.IGNORECASE)
 _PRESS_TAB_AT_END = re.compile(r"\bpress,?\s+tab\b(?=[\s.!?,]*$)", re.IGNORECASE)
 
 
+def _asked_as_words(raw: str, match: re.Match, key: str, lang: str) -> bool:
+    """Whether the command *match* found at the end of *raw* is typed as
+    words: after German's "wörtlich", which may be the everyday word, or
+    Enter in a Spanish question or exclamation ("¿Pulsa intro?"), which may
+    be said to someone. Pressing Enter could send a message."""
+    return (lang == "de" and bool(_WOERTLICH_BEFORE.search(raw, 0, match.start()))) \
+        or (key == "ENTER" and match.group("lead").strip()[-1:] in ("¿", "¡"))
+
+
 def split_key_command(raw: str, lang: str = "en") -> tuple[str, str]:
     """(the dictation without a closing "press enter" or "press tab", the key
     said: "ENTER", "TAB" or ""), with *lang*'s words for it understood too
@@ -156,7 +169,7 @@ def split_key_command(raw: str, lang: str = "en") -> tuple[str, str]:
     if not match:
         return raw, ""
     key = "TAB" if match.group("key").lower() in _TAB_NAMES else "ENTER"
-    if lang == "de" and _WOERTLICH_BEFORE.search(raw, 0, match.start()):
+    if _asked_as_words(raw, match, key, lang):
         return raw, ""
     if match.group("literal"):
         # Typed as words, without "literal", like "literal new line", and

@@ -208,7 +208,7 @@ def _started_like(prev: str, fixed: str, uncapitalise) -> str:
     body, shown = fixed.lstrip(), prev.lstrip()
     if shown[:1].islower():
         first = word_cases.first_word(shown)
-        if word_cases.first_word(body) == first.capitalize():
+        if word_cases.first_word(body) == first[:1].upper() + first[1:]:
             body = first + body[len(first):]
         body = word_cases.first_lowercased(body, uncapitalise)
     return prev[:len(prev) - len(shown)] + body

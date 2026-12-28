@@ -80,7 +80,8 @@ before 0.15.0, so older entries use that name.
 - "New line", "new paragraph" or "press tab" said like a question no longer
   starts the new line or field with a question mark: the speech model's
   question or exclamation mark after it goes, as its period always did (#84,
-  thanks to sxe).
+  thanks to sxe). "¿Press tab?" at the end of a dictation, with Spanish's
+  opening mark, moves on to the next field as "Press tab?" does.
 
 - On X11, or on GNOME without the TuxTalk extension, the recording
   indicator could show in the screen's top-left corner after you changed

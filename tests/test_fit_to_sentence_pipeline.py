@@ -377,18 +377,19 @@ def test_a_mark_said_after_a_long_run_of_spaces_takes_none_of_them(desktop, monk
     assert desktop["typed"] == [". "]
 
 
-@pytest.mark.parametrize("corrected, fixed", [
-    ("Will go tomorrow.", " will go tomorrow."),      # the same word: as typed
-    ("Willow goes today.", " Willow goes today."),    # another word: a name
-    ("WILL GO tomorrow.", " WILL GO tomorrow."),      # more than a sentence's capital
+@pytest.mark.parametrize("typed, corrected, fixed", [
+    (" will go today. ", "Will go tomorrow.", " will go tomorrow."),   # the same word: as typed
+    (" will go today. ", "Willow goes today.", " Willow goes today."),  # another word: a name
+    (" will go today. ", "WILL GO tomorrow.", " WILL GO tomorrow."),    # more than a capital
+    (" iPhone today. ", "IPhone tomorrow.", " iPhone tomorrow."),       # a capital only
 ])
-def test_a_correction_keeps_a_verb_small_after_the_pronoun_before_it(monkeypatch, corrected,
-                                                                     fixed):
+def test_a_correction_keeps_a_verb_small_after_the_pronoun_before_it(monkeypatch, typed,
+                                                                     corrected, fixed):
     """" will go today" went in small after "so I"; corrected to "Will go
     tomorrow", the same first word stays as it was typed."""
     from tuxtalk.ai import cleanup as ai_cleanup
     from tuxtalk.service import type_at_pause
-    monkeypatch.setattr(rs.state, "last_inserted_text", " will go today. ")
+    monkeypatch.setattr(rs.state, "last_inserted_text", typed)
     monkeypatch.setattr(ai_cleanup, "fix_self_corrections",
                         lambda text, engine, keep_um: corrected)
     monkeypatch.setattr(delivery, "erase_typed",
@@ -448,7 +449,8 @@ def test_a_mark_takes_nothing_back_once_the_focus_moved(desktop, monkeypatch):
 def _reported_late(monkeypatch, late_reads, late, now):
     """The app reports *late* for the first *late_reads* reads (the fit's
     and the join's own count), then *now*: Chromium and Electron show
-    the text a moment after it lands. Returns the reads, made so far."""
+    the text a moment after it lands. The join reads the last few
+    characters. Returns the reads, made so far."""
     reads = []
 
     def before(cancelled=lambda: False):
@@ -457,7 +459,8 @@ def _reported_late(monkeypatch, late_reads, late, now):
     monkeypatch.setattr(keyboard_output, "text_around_cursor",
                         lambda cancelled=lambda: False, for_dictation=False:
                         (before(cancelled), ""))
-    monkeypatch.setattr(keyboard_output, "text_before_cursor", before)
+    monkeypatch.setattr(keyboard_output, "text_before_cursor",
+                        lambda cancelled=lambda: False: before(cancelled)[-WINDOW:])
     return reads
 
 
@@ -469,6 +472,30 @@ def test_a_mark_waits_for_the_app_to_show_the_dictation_just_typed(desktop, monk
     _reported_late(monkeypatch, 2, "Earlier ", "Is it ready. ")
     dictate(monkeypatch, "Question mark.")
     assert desktop["typed"] == [("backspace", 2), "? "]
+
+
+def test_a_mark_waits_for_a_dictation_that_ends_like_the_text_before_it(desktop, monkeypatch):
+    """"Past example " then "New example" with no space after: the box still
+    showing the first ends in the same letters, and the Backspace for its
+    space would take the last "e"."""
+    monkeypatch.setattr(rs.state, "last_inserted_text", " New example")
+    _reported_late(monkeypatch, 2, "Past example ", "Past example New example")
+    dictate(monkeypatch, "Question mark.")
+    assert all(not isinstance(key, tuple) for key in desktop["typed"])
+
+
+def test_a_mark_starts_no_read_past_its_wait_on_a_busy_computer(desktop, monkeypatch):
+    """Woken late from its pause, the join doesn't ask the app again: the
+    wait is all the mark is held up."""
+    import time
+    busy = types.SimpleNamespace(**vars(time))
+    busy.sleep = lambda seconds: time.sleep(seconds * 3)
+    monkeypatch.setattr(pipeline, "time", busy)
+    monkeypatch.setattr(pipeline, "CATCH_UP_S", 0.25)
+    monkeypatch.setattr(rs.state, "last_inserted_text", "Is it ready. ")
+    reads = _reported_late(monkeypatch, 99, "Old one. ", "")
+    dictate(monkeypatch, "Question mark.")
+    assert desktop["typed"] == [("backspace", 2), "? "] and len(reads) == 2
 
 
 def test_a_mark_after_the_cursor_moved_waits_only_a_moment(desktop, monkeypatch):
