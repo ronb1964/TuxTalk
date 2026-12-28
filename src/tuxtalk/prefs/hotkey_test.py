@@ -30,7 +30,7 @@ _WORKING = tr('<span color="#4CAF50">✓ Working!</span>')
 
 
 def run_hotkey_test(parent, config):
-    """The Test Hotkeys window over *parent*, for the hotkeys in *config*."""
+    """The Test Hotkeys window over *parent*, for the keys on in *config*."""
     # The service tests against the SAVED hotkeys, but this window labels its
     # rows from the dropdowns. Changed without Apply, the wrong row would
     # light up, so the change is applied first.
@@ -61,6 +61,8 @@ def _test_window(parent, hold_key, toggle_key):
     rows = {}
     for name, key, what in (("hold", hold_key, tr("Hold-to-talk")),
                             ("toggle", toggle_key, tr("Tap-to-toggle"))):
+        if not key:     # switched off: there is nothing to press
+            continue
         label = Gtk.Label(xalign=0)
         label.set_markup(f"<b>{key}</b> ({what}): {_NOT_TESTED}")
         status_box.pack_start(label, False, False, 0)

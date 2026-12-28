@@ -93,7 +93,7 @@ def test_no_clash_asks_to_try_the_key():
 def test_the_hands_free_option_names_the_toggle_key():
     assert hands_free_label("F9") == "Double-tap F9 for hands-free"
     assert hands_free_label("F10").startswith("Double-tap F10 ")
-    assert hands_free_label("") == "Double-tap the toggle key for hands-free"
+    assert hands_free_label("") == "Hands-free needs the Tap-to-start key"
 
 
 def test_right_ctrl_with_an_older_hotkey_helper_leads_with_the_update():

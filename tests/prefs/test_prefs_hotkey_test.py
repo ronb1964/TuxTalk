@@ -27,3 +27,12 @@ def test_test_mode_ends_with_the_window_even_after_an_error(tmp_path, monkeypatc
         assert flag.exists()
         raise RuntimeError("the window failed")
     assert not flag.exists()
+
+
+def test_a_key_switched_off_has_no_row_to_press():
+    dialog, _mark = prefs_hotkey_test._test_window(None, "", "F9")
+    try:
+        shown = " ".join(gtk_text.tree_text(dialog))
+        assert "F9 (Tap-to-toggle)" in shown and "Hold-to-talk" not in shown
+    finally:
+        dialog.destroy()

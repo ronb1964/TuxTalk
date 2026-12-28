@@ -2,6 +2,8 @@
 the hotkey dropdowns' entries, each saying what else its key does, and the
 hands-free tickbox's words."""
 
+import os
+
 from tuxtalk.hotkeys import secure_input
 from tuxtalk.hotkeys.dictation_keys import CTRL_SPACE, HOTKEY_CHOICES, shown_name
 from tuxtalk.i18n import tr
@@ -26,7 +28,9 @@ def hands_free_label(toggle_key):
     """The hands-free tickbox's words, naming the toggle key: "Double-tap F9
     for hands-free"."""
     if not toggle_key:
-        return tr("Double-tap the toggle key for hands-free")
+        # The Flatpak's keys are the desktop's: a blank setting says nothing.
+        return (tr("Double-tap the toggle key for hands-free") if os.environ.get("FLATPAK_ID")
+                else tr("Hands-free needs the Tap-to-start key"))
     return tr("Double-tap {key} for hands-free").format(key=shown_name(toggle_key))
 
 

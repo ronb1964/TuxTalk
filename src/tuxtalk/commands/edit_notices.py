@@ -11,8 +11,8 @@ NOTICES = {
     "no_selection": tr("Select the text to change first. Then hold Shift, press your dictation "
                        "key with it, and say how to change it."),
     "too_long": tr("That's too much text to edit at once. Select a smaller part."),
-    "no_instruction": tr("I didn't catch what to change. Hold Shift, then your dictation key, "
-                         "and say it, like \u201cmake this more formal\u201d."),
+    "no_instruction": tr("I didn't catch what to change. Hold Shift, press your dictation key "
+                         "with it, and say it, like \u201cmake this more formal\u201d."),
     "no_answer": tr("No change: the text may already read that way. Try saying it another way."),
     "terminal": tr("Voice editing doesn't work in a terminal: there's no selection there to "
                    "replace."),
@@ -51,8 +51,8 @@ NOTICES = {
                          "\u201cedit that, make it shorter\u201d."),
     "already_sent": tr("That dictation was already sent, so there's nothing to edit."),
     "not_the_dictation": tr("The text has changed since you dictated it, so \u201cedit "
-                            "that\u201d left it alone. Select what to change and hold Shift, "
-                            "then your dictation key, instead."),
+                            "that\u201d left it alone. Select what to change, hold Shift and "
+                            "press your dictation key with it instead."),
     "already_sent_auto": tr("That dictation was already sent, so there's nothing to edit. "
                             "With Send each dictation automatically on, tap the dictation "
                             "hotkey during the countdown to keep it, then say \u201cedit "

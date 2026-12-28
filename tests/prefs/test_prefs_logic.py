@@ -318,7 +318,7 @@ def test_save_config_still_writes_when_the_file_is_readable(tmp_path, monkeypatc
 class FakeCombo:
     """Minimal ComboBoxText stand-in: records the id set on it."""
 
-    def __init__(self, ids=("F8", "F9", "F10")):
+    def __init__(self, ids=("", "F8", "F9", "F10")):
         self.active_id = None
         self.ids = list(ids)
         self._handlers = []
@@ -361,9 +361,9 @@ def test_hotkey_fallback_is_written_into_the_config(monkeypatch):
     A user whose onboarding was interrupted would have dead dictation, and
     the one screen they would use to fix it could not fix it.
     """
-    d = SimpleNamespace(config={"hotkey": "", "toggle_hotkey": ""},
-                        hotkey_combo=FakeCombo(),
-                        toggle_combo=FakeCombo())
+    d = _tab(config={"hotkey": "", "toggle_hotkey": ""},
+             hotkey_combo=FakeCombo(),
+             toggle_combo=FakeCombo())
 
     DictationTab._apply_hotkey_fallbacks(d, ["F8", "F9", "F10"])
 
@@ -374,9 +374,9 @@ def test_hotkey_fallback_is_written_into_the_config(monkeypatch):
 
 
 def test_a_configured_hotkey_is_left_alone(monkeypatch):
-    d = SimpleNamespace(config={"hotkey": "F10", "toggle_hotkey": "F9"},
-                        hotkey_combo=FakeCombo(),
-                        toggle_combo=FakeCombo())
+    d = _tab(config={"hotkey": "F10", "toggle_hotkey": "F9"},
+             hotkey_combo=FakeCombo(),
+             toggle_combo=FakeCombo())
 
     DictationTab._apply_hotkey_fallbacks(d, ["F8", "F9", "F10"])
 
@@ -387,8 +387,8 @@ def test_a_configured_hotkey_is_left_alone(monkeypatch):
 def test_a_hand_edited_hotkey_is_shown_and_kept_not_replaced_by_f8():
     """A saved key the list doesn't have was switched to F8, and the next
     Apply saved F8 over it."""
-    d = SimpleNamespace(config={"hotkey": "F13", "toggle_hotkey": "F9"},
-                        hotkey_combo=FakeCombo(), toggle_combo=FakeCombo())
+    d = _tab(config={"hotkey": "F13", "toggle_hotkey": "F9"},
+             hotkey_combo=FakeCombo(), toggle_combo=FakeCombo())
 
     DictationTab._apply_hotkey_fallbacks(d, ["F8", "F9", "F10"])
 
@@ -400,12 +400,19 @@ def test_on_the_flatpak_a_blank_hotkey_is_not_a_change(monkeypatch):
     """The desktop holds the Flatpak's keys and the dropdowns are hidden:
     recording F8 made every close ask "Apply your changes before closing?"."""
     monkeypatch.setenv("FLATPAK_ID", "io.github.ronb1964.TuxTalk")
-    d = SimpleNamespace(config={"hotkey": "", "toggle_hotkey": ""},
-                        hotkey_combo=FakeCombo(), toggle_combo=FakeCombo())
+    d = _tab(config={"hotkey": "", "toggle_hotkey": ""},
+             hotkey_combo=FakeCombo(), toggle_combo=FakeCombo())
 
     DictationTab._apply_hotkey_fallbacks(d, ["F8", "F9", "F10"])
 
     assert d.config == {"hotkey": "", "toggle_hotkey": ""}
+
+
+def _tab(**parts):
+    """A stand-in for the Dictation tab, knowing what a dropdown stands for."""
+    tab = SimpleNamespace(**parts)
+    tab._shown_key = lambda setting: DictationTab._shown_key(tab, setting)
+    return tab
 
 
 def _keys_tab(monkeypatch, hold="F8", toggle="F9"):
@@ -415,8 +422,8 @@ def _keys_tab(monkeypatch, hold="F8", toggle="F9"):
     told = []
     monkeypatch.setattr(prefs_dictation, "show_message",
                         lambda parent, kind, title, text="", **k: told.append(title))
-    d = SimpleNamespace(config={"hotkey": hold, "toggle_hotkey": toggle}, window=None,
-                        hotkey_combo=FakeCombo(), toggle_combo=FakeCombo(), told=told)
+    d = _tab(config={"hotkey": hold, "toggle_hotkey": toggle}, window=None,
+             hotkey_combo=FakeCombo(), toggle_combo=FakeCombo(), told=told)
     d.update_config = d.config.__setitem__
     d._on_key_picked = lambda *a: DictationTab._on_key_picked(d, *a)
     d._key_refused = lambda *a: DictationTab._key_refused(d, *a)
@@ -674,3 +681,29 @@ def test_an_update_saves_the_snippets_first(monkeypatch, message_boxes):
             _show_save_error=lambda: saved.append("save error")))
     SystemTab._on_download_update_clicked(tab, None)
     assert saved == ["snippets"]
+
+
+@pytest.mark.parametrize("setting,combo,other", [("hotkey", "hotkey_combo", "toggle_combo"),
+                                                 ("toggle_hotkey", "toggle_combo",
+                                                  "hotkey_combo")])
+def test_either_key_can_be_switched_off_and_stays_off(monkeypatch, setting, combo, other):
+    d = _keys_tab(monkeypatch)
+
+    getattr(d, combo).set_active_id("")
+
+    assert d.config[setting] == "" and d.told == []
+    reopened = _keys_tab(monkeypatch, hold=d.config["hotkey"], toggle=d.config["toggle_hotkey"])
+    assert getattr(reopened, combo).get_active_id() == ""
+    assert reopened.config == d.config
+    getattr(reopened, combo).set_active_id("F10")
+    assert reopened.config[setting] == "F10"
+
+
+def test_the_last_key_cant_be_switched_off(monkeypatch):
+    d = _keys_tab(monkeypatch, hold="")
+
+    d.toggle_combo.set_active_id("")
+
+    assert d.told == ["One dictation key has to stay on"]
+    assert d.toggle_combo.get_active_id() == "F9"
+    assert d.config == {"hotkey": "", "toggle_hotkey": "F9"}

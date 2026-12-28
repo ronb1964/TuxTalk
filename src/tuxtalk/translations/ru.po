@@ -1840,8 +1840,8 @@ msgid "That's too much text to edit at once. Select a smaller part."
 msgstr "Слишком много текста для правки за раз. Выделите часть поменьше."
 
 #: commands/edit_notices.py
-msgid "I didn't catch what to change. Hold Shift, then your dictation key, and say it, like “make this more formal”."
-msgstr "Я не понял, что изменить. Удерживайте Shift, затем клавишу диктовки, и скажите, например «make this more formal»."
+msgid "I didn't catch what to change. Hold Shift, press your dictation key with it, and say it, like “make this more formal”."
+msgstr "Я не понял, что изменить. Удерживайте Shift, нажмите вместе с ним клавишу диктовки, и скажите, например «make this more formal»."
 
 #: commands/edit_notices.py
 msgid "No change: the text may already read that way. Try saying it another way."
@@ -1920,8 +1920,8 @@ msgid "That dictation was already sent, so there's nothing to edit."
 msgstr "Эта диктовка уже отправлена, править нечего."
 
 #: commands/edit_notices.py
-msgid "The text has changed since you dictated it, so “edit that” left it alone. Select what to change and hold Shift, then your dictation key, instead."
-msgstr "Текст изменился после вашей диктовки, поэтому «edit that» его не тронул. Вместо этого выделите, что изменить, и удерживайте Shift, затем клавишу диктовки."
+msgid "The text has changed since you dictated it, so “edit that” left it alone. Select what to change, hold Shift and press your dictation key with it instead."
+msgstr "Текст изменился после вашей диктовки, поэтому «edit that» его не тронул. Вместо этого выделите, что изменить, и удерживайте Shift и нажмите вместе с ним клавишу диктовки."
 
 #: commands/edit_notices.py
 msgid "That dictation was already sent, so there's nothing to edit. With Send each dictation automatically on, tap the dictation hotkey during the countdown to keep it, then say “edit that”."
@@ -3236,6 +3236,10 @@ msgstr "ваша клавиша Compose: перестаёт работать к�
 msgid "; asks for your password once"
 msgstr "; один раз запрашивает пароль"
 
+#: hotkeys/hotkey_labels.py
+msgid "Hands-free needs the Tap-to-start key"
+msgstr "Режиму без рук нужна клавиша вкл./выкл."
+
 #: hotkeys/hotkey_test_dialog.py
 msgid "Push-to-talk"
 msgstr "Нажми и говори"
@@ -4545,7 +4549,7 @@ msgstr "Клавиша удержания"
 #: prefs/dictation.py
 msgid ""
 "Hold this key while speaking — release to stop and transcribe.\n"
-"Both hotkeys are always active simultaneously.\n"
+"Both keys work at the same time. Pick None to switch one off.\n"
 "Recommended: F8 (default). Avoid: F1, F5, F11, F12.\n"
 "F-keys that need Fn held? Right Ctrl, Right Alt, Scroll Lock and\n"
 "Left Ctrl+Space don't. Other key or combination… takes another key\n"
@@ -4553,7 +4557,7 @@ msgid ""
 "an F-key, such as Alt+D."
 msgstr ""
 "Удерживайте эту клавишу, пока говорите, отпустите, чтобы остановить и распознать.\n"
-"Обе клавиши всегда работают одновременно.\n"
+"Обе клавиши работают одновременно. Выберите «Нет», чтобы отключить одну.\n"
 "Рекомендуется: F8 (по умолчанию). Избегайте: F1, F5, F11, F12.\n"
 "F-клавиши требуют зажатой Fn? Right Ctrl, Right Alt, Scroll Lock и\n"
 "Left Ctrl+Space не требуют. «Другая клавиша или сочетание…» принимает другую\n"
@@ -4577,13 +4581,13 @@ msgid ""
 "Press once to start recording, press again to stop.\n"
 "Double-tap it for hands-free (the option under this row):\n"
 "the recording stops by itself when you stop talking.\n"
-"Both hotkeys are always active simultaneously.\n"
+"Both keys work at the same time. Pick None to switch one off.\n"
 "Recommended: F9 (default)."
 msgstr ""
 "Нажмите один раз, чтобы начать запись, и ещё раз, чтобы остановить.\n"
 "Двойное нажатие — режим без рук (параметр под этой строкой):\n"
 "запись останавливается сама, когда вы замолкаете.\n"
-"Обе клавиши всегда работают одновременно.\n"
+"Обе клавиши работают одновременно. Выберите «Нет», чтобы отключить одну.\n"
 "Рекомендуется: F9 (по умолчанию)."
 
 #: prefs/dictation.py
@@ -4860,6 +4864,14 @@ msgstr "Проверить сейчас"
 #: prefs/dictation.py install/update_offers.py first_run/welcome_dialog.py
 msgid "Update Helper"
 msgstr "Обновить помощник"
+
+#: prefs/dictation.py
+msgid "One dictation key has to stay on"
+msgstr "Одна клавиша диктовки должна остаться включённой"
+
+#: prefs/dictation.py
+msgid "Turn the other one on first, then you can switch this one off."
+msgstr "Сначала включите другую, после этого эту можно отключить."
 
 #: prefs/graphics_card.py prefs/system_check.py
 msgid "Graphics card"
@@ -7873,7 +7885,7 @@ msgid ""
 "Retype a name TuxTalk got wrong (“cooper netties” to “Kubernetes”) and start\n"
 "your next dictation: a small note asks whether to remember it, as Fix a Word\n"
 "would. No word is saved unless you click Remember.\n"
-"Or, after fixing it, hold your dictation key and say “remember that”:\n"
+"Or, after fixing it, dictate only “remember that”:\n"
 "that works with this box off too.\n"
 "\n"
 "It reads the text around the cursor, in apps that allow it, as fitting the\n"
@@ -7882,7 +7894,7 @@ msgstr ""
 "Перепечатайте имя, которое TuxTalk написал неверно («cooper netties» на «Kubernetes»), и начните\n"
 "следующую диктовку: небольшая заметка спросит, запомнить ли его, как это сделало бы\n"
 "«Исправить слово». Ничего не сохраняется, пока вы не нажмёте «Запомнить».\n"
-"Или после исправления удерживайте клавишу диктовки и скажите «remember that»:\n"
+"Или после исправления продиктуйте только «remember that»:\n"
 "это работает и при снятом флажке.\n"
 "\n"
 "Читается текст вокруг курсора, в приложениях, которые это позволяют, как при\n"

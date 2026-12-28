@@ -414,11 +414,11 @@ remapper, for instance). Log out and back in afterwards.
 
 1. **Launch TuxTalk** - Run the AppImage or use your app launcher
 2. **First-run setup** - TuxTalk will guide you through initial configuration
-3. **Start dictating** - Press **F8** (hold to record) or **F9** (tap to toggle) — both always active
+3. **Start dictating** - Press **F8** (hold to record) or **F9** (tap to toggle), whichever suits you
 4. **Speak naturally** - Text appears where your cursor is
 5. **Use voice commands** - Say "comma", "period", "new line", etc.
 
-### Hotkeys (Both Always Active)
+### Hotkeys
 
 | Hotkey | How it works |
 |--------|--------------|
@@ -428,6 +428,8 @@ remapper, for instance). Log out and back in afterwards.
 | **Ctrl+Alt+O** | Opens Preferences, or brings it to the front, ready to search. While dictation's on, apps don't get it (on GNOME that needs TuxTalk's extension, on Hyprland its Lua config): if one of yours needs it, like a JetBrains IDE's Optimize Imports, pick another key in Preferences → Dictation → Show more shortcuts |
 | **Shift+F8** | Voice editing: hold it and say how to change the selected text (turn it on in TuxTalk Labs first) |
 
+Only use one of the two dictation keys? Pick None for the other in Preferences → Dictation.
+
 No easy F-keys on your keyboard? Preferences → Dictation also lets you pick Right Ctrl, Right Alt, Scroll Lock or Left Ctrl+Space. Right Ctrl and Right Alt then stop working as Ctrl and Alt, and Left Ctrl+Space keeps Ctrl+Space from your apps while dictation's on (on GNOME that needs TuxTalk's extension, on Hyprland its Lua config). Or pick **Other key or combination…** and press any combination you like, Alt+D or Ctrl+Shift+K. TuxTalk says if the keys can't work (a key that types on its own) and reminds you that apps may use that shortcut too.
 
 Want your own shortcut, or a script? Run `tuxtalk --toggle` (or `--start`, `--stop`). For the AppImage, use the AppImage file, by its full path, e.g. `/home/you/AppImages/TuxTalk.AppImage --toggle` (GNOME runs a shortcut without a shell, so `~` doesn't work there; Help shows yours). It starts TuxTalk if it isn't running and waits for the speech model to load, so the toggle is never lost.
@@ -436,7 +438,7 @@ Want your own shortcut, or a script? Run `tuxtalk --toggle` (or `--start`, `--st
 
 ## All the features
 
-- **Two hotkeys, both always on.** Hold F8 to talk, or tap F9 to start and tap again to stop. Pick other keys if you like: Right Ctrl, Right Alt, Scroll Lock or Left Ctrl+Space if your F-keys need Fn, another key that types nothing, or a combination like Alt+D or Ctrl+Shift+K.
+- **Two hotkeys, on at the same time.** Hold F8 to talk, or tap F9 to start and tap again to stop. Switch one off if you only want the other. Pick other keys if you like: Right Ctrl, Right Alt, Scroll Lock or Left Ctrl+Space if your F-keys need Fn, another key that types nothing, or a combination like Alt+D or Ctrl+Shift+K.
 - **Hands-free if you want it.** Double-tap F9, talk, and it stops by itself when you go quiet. A single tap still works as a plain on/off switch, so a long dictation with thinking pauses never gets cut off. Say nothing for 10 seconds and it stops without typing anything.
 - **Your choice of speech model.** NVIDIA's Parakeet is the default: fast on any processor, for English and 24 European languages. OpenAI's Whisper covers 99 languages, from Tiny up to Large-v3. Not sure which? **What works with what?** in Preferences lays it out.
 - **Two or more languages.** Tell first run you speak another language too, or pick **Two or more languages** under Language in Preferences, and tick the ones you actually speak. Forgot? After a few dictations in another language, TuxTalk asks whether to listen for both. Whisper's auto-detect sticks to those. Parakeet picks the language by itself, but it keeps to their alphabets, so a web address said on its own no longer comes out in Russian letters for someone who speaks English. Speak Russian, Ukrainian, Bulgarian or Greek as well? Tick it too: without it, a sentence in it is still written in its own letters, but a word said on its own can come out in Latin ones.
@@ -666,7 +668,7 @@ device = "cpu"            # "cpu", "vulkan" (any GPU) or "cuda" (NVIDIA)
 graphics_card = ""        # With several cards, the one to use by name; "" = automatic
 hotkey = "F8"             # Hold-to-talk key (hold to record, release to stop)
 toggle_hotkey = "F9"      # Tap-to-toggle key (press once start, press again stop)
-# Both hotkeys are always active simultaneously
+# Both work at the same time; "" switches one of them off
 language_mode = "auto"    # "auto", or "manual" to use the language below
 language = ""             # language code for manual mode, e.g. "de"
 beeps = true              # Audio feedback sounds

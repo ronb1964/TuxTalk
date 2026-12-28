@@ -537,3 +537,20 @@ def test_a_press_still_down_on_another_keyboard_still_holds_the_space(chat, keyb
     key(F8, 0)
     assert typed == [(" ", FIRST[1])]
 
+
+
+def test_with_only_the_tap_key_a_second_tap_goes_on_dictating(chat, keyboard, mic, monkeypatch):
+    """What Help says for it: the first tap during the countdown only holds
+    the send, so what's said after it alone would be lost."""
+    counting_down(monkeypatch)
+
+    def tap():
+        for value in (1, 0):
+            hotkeys._handle_key_event(types.SimpleNamespace(type=1, code=F9, value=value),
+                                      None, F9, None, set(), [], CFG, 0)
+    recording = []
+    for _ in range(2):
+        tap()
+        recording.append(rs.state.is_recording)
+    rs.state.is_recording = False
+    assert recording == [False, True]

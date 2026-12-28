@@ -13,7 +13,8 @@ from tuxtalk import pkexec_runner
 from tuxtalk.install import update_offers
 from tuxtalk.help import tours
 from tuxtalk.wake import words as wake_words
-from tuxtalk.hotkeys.dictation_keys import HOTKEY_CHOICES, picked_name, shown_name
+from tuxtalk.hotkeys.dictation_keys import (HOTKEY_CHOICES, picked_name, shown_name,
+                                          switched_off)
 from tuxtalk.hotkeys.hotkey_labels import dropdown_entries, hands_free_label
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
@@ -54,7 +55,7 @@ WAKE_MUTE_KEYS = [
     ("Ctrl+Super+W", picked_name("Ctrl+Super+W")),
 ]
 
-# What the hold and toggle dropdowns show for a blank key (_apply_hotkey_fallbacks).
+# What the hold and toggle dropdowns show while neither key is set up yet.
 _KEY_SHOWN_WHEN_BLANK = {"hotkey": "F8", "toggle_hotkey": "F9"}
 # The id of the dropdowns' last entry, "Other key or combination…" (_press_a_key).
 _OTHER_KEY = "other"
@@ -193,14 +194,15 @@ class DictationTab(Tab):
         self.hotkey_label = tip_label(
             tr("Hold-to-talk key"),
             tr("Hold this key while speaking — release to stop and transcribe.\n"
-               "Both hotkeys are always active simultaneously.\n"
+               "Both keys work at the same time. Pick None to switch one off.\n"
                "Recommended: F8 (default). Avoid: F1, F5, F11, F12.\n"
                "F-keys that need Fn held? Right Ctrl, Right Alt, Scroll Lock and\n"
                "Left Ctrl+Space don't. Other key or combination… takes another key\n"
                "that types nothing, or Ctrl, Alt or the Windows key with a letter or\n"
                "an F-key, such as Alt+D."))
         # Last in each list: any other key, or a combination (Alt+D), pressed.
-        hotkeys = [*dropdown_entries(), (_OTHER_KEY, tr("Other key or combination…"))]
+        hotkeys = [("", tr("None (disabled)")), *dropdown_entries(),
+                   (_OTHER_KEY, tr("Other key or combination…"))]
         self.hotkey_combo = self._hotkey_combo(self.hotkey_label, hotkeys)
         row = setting(grid, 0, self.hotkey_label, tr("Hold it, talk, let go: your words are "
                          "typed where the cursor is."), self.hotkey_combo)
@@ -210,7 +212,8 @@ class DictationTab(Tab):
             tr("Press once to start recording, press again to stop.\n"
                "Double-tap it for hands-free (the option under this row):\n"
                "the recording stops by itself when you stop talking.\n"
-               "Both hotkeys are always active simultaneously.\nRecommended: F9 (default)."))
+               "Both keys work at the same time. Pick None to switch one off.\n"
+               "Recommended: F9 (default)."))
         self.toggle_combo = self._hotkey_combo(self.toggle_label, hotkeys)
         row = setting(grid, row, self.toggle_label, tr("Tap it once to start and again to stop: "
                          "for longer dictations."), self.toggle_combo)
@@ -239,10 +242,16 @@ class DictationTab(Tab):
         toggle. Shown on the Flatpak too: its toggle shortcut double-taps the
         same way. Returns the next row."""
         box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
-        check = Gtk.CheckButton(label=hands_free_label(self.config.get("toggle_hotkey")))
-        # Says the key itself, and follows the dropdown above.
-        self.toggle_combo.connect("changed", lambda c: check.set_label(
-            hands_free_label(c.get_active_id())))
+        check = Gtk.CheckButton()
+
+        # Names the key and follows the dropdown above; greyed without one,
+        # except on the Flatpak, where the desktop holds the key.
+        def follow_toggle_key(combo):
+            key = combo.get_active_id()
+            check.set_label(hands_free_label(key))
+            check.set_sensitive(bool(key or os.environ.get("FLATPAK_ID")))
+        follow_toggle_key(self.toggle_combo)
+        self.toggle_combo.connect("changed", follow_toggle_key)
         check.set_active(bool(self.config.get("auto_stop_silence", False)))
         adj = Gtk.Adjustment(value=float(self.config.get("auto_stop_seconds", 2.0)),
                              lower=0.5, upper=10.0, step_increment=0.5)
@@ -492,32 +501,40 @@ class DictationTab(Tab):
         self._update_shortcuts_summary()
 
     def _apply_hotkey_fallbacks(self, hotkeys):
-        """Select the saved hotkeys. A blank one (first run closed early)
-        shows F8 or F9 and is recorded in the settings, so what the dropdown
-        shows is what OK saves: a blank key doesn't dictate, and picking the
-        key already shown emits no 'changed' to correct it. A saved key the
-        list doesn't have (a combination pressed, or a hand edit) is added to
-        it, as _shortcut_combo does: it's the key in use, never replaced unasked. On the Flatpak the
-        desktop holds the keys, so the fallback is shown only."""
+        """Select the saved hotkeys. One blank key is switched off and shows
+        None. Both blank (first run closed early) show F8 and F9, recorded in
+        the settings, so what the dropdowns show is what OK saves: blank keys
+        don't dictate, and picking the key already shown emits no 'changed'
+        to correct them. A saved key the list doesn't have (a combination
+        pressed, or a hand edit) is added to it, as _shortcut_combo does: it's
+        the key in use, never replaced unasked. On the Flatpak the desktop
+        holds the keys, so the fallback is shown only."""
+        shown = {key: self._shown_key(key) for key in _KEY_SHOWN_WHEN_BLANK}
         for key, combo in (("hotkey", self.hotkey_combo), ("toggle_hotkey", self.toggle_combo)):
-            default = _KEY_SHOWN_WHEN_BLANK[key]
             saved = self.config.get(key) or ""
             if saved and saved not in hotkeys:
                 # before "Other…"
                 combo.insert(len(combo.get_model()) - 1, saved, picked_name(saved))
-            combo.set_active_id(saved or default)
+            combo.set_active_id(shown[key])
             if not saved and not os.environ.get("FLATPAK_ID"):
-                self.config[key] = default
+                self.config[key] = shown[key]
+
+    def _shown_key(self, setting):
+        """The key *setting*'s dropdown stands for: the saved one, none for a
+        key switched off, F8 or F9 before either is set up."""
+        key = self.config.get(setting) or ""
+        other = "toggle_hotkey" if setting == "hotkey" else "hotkey"
+        if key or switched_off(key, self.config.get(other)):
+            return key
+        return _KEY_SHOWN_WHEN_BLANK[setting]
 
     def _on_key_picked(self, combo, setting, other):
-        """A hold or toggle key picked. One _key_refused refuses (the key the
-        other dropdown has, or one ending in the same key) is said, and the
-        dropdown goes back: one key can't both hold and toggle, and the
-        hotkey test could light only one of the two. A
-        blank key (kept blank on the Flatpak) goes back to the key shown for
-        it, which isn't recorded as picked."""
+        """A hold or toggle key picked, or None to switch it off. One that
+        _key_refused refuses is said, and the dropdown goes back. A blank key
+        (kept blank on the Flatpak) goes back to the key shown for it, which
+        isn't recorded as picked."""
         key = combo.get_active_id()
-        shown = self.config.get(setting) or _KEY_SHOWN_WHEN_BLANK[setting]
+        shown = self._shown_key(setting)
         if key == shown:
             return      # put back after a refusal: nothing new picked
         if key == _OTHER_KEY:
@@ -533,11 +550,15 @@ class DictationTab(Tab):
 
     def _key_refused(self, key, other, setting):
         """(title, why) when dictation key *key* can't be the *setting* key
-        beside *other*, or None: the same key as the other one, or anything
+        beside *other*, or None: none while the other is none too, the same
+        key as the other one (one key can't both hold and toggle), or anything
         the capture window refuses (prefs_key_capture.refusal_for), since a
         saved key that ends in the other's key is cleared on the next load."""
         if not key:
-            return None
+            if other:
+                return None
+            return (tr("One dictation key has to stay on"),
+                    tr("Turn the other one on first, then you can switch this one off."))
         hold = setting == "hotkey"
         if key == other:
             if hold:
@@ -601,7 +622,7 @@ class DictationTab(Tab):
         from tuxtalk.shortcuts.kwin_hotkeys import app_shortcuts_since
         from tuxtalk.hotkeys.secure_input import unheard_keys
         refused = self._kde_refused(since)
-        keys = [self.config.get(k) for k in HOTKEY_KEYS if k in changed]
+        keys = [self.config.get(k) for k in HOTKEY_KEYS if k in changed and self.config.get(k)]
         unheard = unheard_keys(keys)
         message = hotkey_change_message(self.config, set(changed), refused,
                                         app_shortcuts_since(since) if refused else None,
