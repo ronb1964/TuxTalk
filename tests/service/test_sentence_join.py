@@ -339,6 +339,17 @@ def test_backspaces_that_stop_partway_leave_two_sentences(box, monkeypatch):
     assert box.text == "I went to the. Store is closed. "
 
 
+def test_a_said_full_stop_stays_though_the_commands_language_changed_since(box, monkeypatch):
+    """"Punkt" said with German voice commands, then English ones picked in
+    Preferences: read in English, it was no full stop anyone said."""
+    monkeypatch.setattr(live, "command_language", "de")
+    box.say("Wir gehen Punkt")
+    assert box.text == "Wir gehen. "
+    monkeypatch.setattr(live, "command_language", "en")
+    box.say("dann essen wir.")
+    assert box.text == "Wir gehen. Dann essen wir. "
+
+
 def test_a_snippet_keeps_its_own_full_stop(box, monkeypatch):
     monkeypatch.setattr(live, "commands", {"kind regards": '"Kind regards."'})
     box.say("kind regards")

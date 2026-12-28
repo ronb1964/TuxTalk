@@ -61,10 +61,11 @@ class Message:
     sentence_where: tuple | None = field(default=None, repr=False)
     edit_waiting: str | None = field(default=None, repr=False)
     # Its last words as the engine heard them ({"mark", "audio", "raw"}, as
-    # held_mark), for the next dictation to be heard with where it carries
-    # their sentence on (sentence_join). None on other engines than Parakeet,
-    # and once the next one's words go in (last_dictation.becomes_last) or
-    # Clear History took it (let_go_once_cleared).
+    # held_mark, and "command_language"), for the next dictation to be heard
+    # with where it carries their sentence on (sentence_join). None on other
+    # engines than Parakeet, and once the next one's words go in
+    # (last_dictation.becomes_last) or Clear History took it
+    # (let_go_once_cleared).
     heard_last: dict | None = field(default=None, repr=False)
     # Its recording was cancelled (Esc): a phrase of it still waiting to be
     # typed is dropped, and nothing is sent after it.

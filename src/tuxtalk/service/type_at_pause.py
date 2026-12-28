@@ -152,9 +152,11 @@ def context_samples() -> int:
 
 def keep_heard_last(message, raw: str, audio_f32) -> None:
     """*message* ended on the words *raw*, heard in *audio_f32*: keep their
-    end, a copy, for the next dictation (Message.heard_last)."""
+    end, a copy, for the next dictation (Message.heard_last), and the
+    language their spoken marks were in, which may be another by then."""
     if engine.is_parakeet():
         message.heard_last = {"mark": engine_mark(raw), "raw": raw,
+                              "command_language": live.command_language,
                               "audio": audio_f32[-context_samples():].copy()}
 
 

@@ -39,7 +39,7 @@ def mark_between(words: Words, audio_f32, around, read_in, job: Job) -> str | No
     last = rs.state.last_message
     if (last is job.message or last.heard_last is None or around is None
             or not _starts_as_heard(words)
-            or not _ends_as_typed(around[0], last.heard_last["raw"], read_in)):
+            or not _ends_as_typed(around[0], last.heard_last, read_in)):
         return None
     mark, _ = type_at_pause.heard_in_context(last.heard_last, audio_f32, job.language)
     return mark if mark in ("", ",") else None
@@ -113,15 +113,17 @@ def _starts_as_heard(words: Words) -> bool:
     return bool(first) and small_first_word(words.text.lower()) == first
 
 
-def _ends_as_typed(before: str, raw: str, read_in) -> bool:
+def _ends_as_typed(before: str, heard_last: dict, read_in) -> bool:
     """Whether *before*, the text before the cursor in the window *read_in*,
-    ends as the last dictation (*raw* as heard) went in, its last line, with
-    a full stop that may go: the engine's or TuxTalk's own, not one said, a
-    snippet's or an abbreviation's (dictation_text.without_final_period)."""
+    ends as the last dictation (*heard_last*, Message's) went in, its last
+    line, with a full stop that may go: the engine's or TuxTalk's own, not
+    one said, a snippet's or an abbreviation's
+    (dictation_text.without_final_period)."""
     typed = _shown(last_dictation.on_screen())
     return (before.endswith(typed) and sentence_fit.taken_by_mark(typed, ",").startswith(".")
             and typed != dictation_text.without_final_period(
-                typed, raw, live.command_language, live.commands, live.words)
+                typed, heard_last["raw"], heard_last["command_language"], live.commands,
+                live.words)
             and focused_window.same_window(last_dictation.where_typed(), read_in) is not False)
 
 
