@@ -9,7 +9,7 @@ import pytest
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk  # noqa: E402
 
-from gtk_text import widgets  # noqa: E402
+from gtk_text import tree_text, widgets  # noqa: E402
 from tuxtalk import config  # noqa: E402
 from tuxtalk.help import text as help_text, tours  # noqa: E402
 
@@ -48,7 +48,6 @@ def test_a_tour_names_the_users_own_keys(monkeypatch):
     """Like Help, never a fixed F8 to someone who picked F6."""
     monkeypatch.setattr(config, "load_config",
                         lambda: config.Settings(hotkey="F6", toggle_hotkey="F7"))
-    monkeypatch.setattr(config, "saved_hold_key", lambda: "F6")
     first = tours.tours()["first_dictation"]
     assert "<b>F6</b>" in first.steps[0].text and "<b>F7</b>" in first.steps[2].text
 
@@ -199,3 +198,45 @@ def test_the_first_dictation_tour_asks_for_the_command_languages_words(monkeypat
     page = help_text.filled_page("tours")
     assert "liebe Sam Komma neue Zeile danke für deine Hilfe Punkt" in page
     assert "comma" not in page.split("# hands_free")[0]
+
+
+def test_with_holding_off_help_and_the_tours_name_the_tap_key_and_say_so(monkeypatch):
+    monkeypatch.setattr(config, "load_config",
+                        lambda: config.Settings(hotkey="", toggle_hotkey="F7"))
+    note = "Where this says to hold F7 and let go, tap it"
+    assert "<b>F7</b>" in tours.tours()["first_dictation"].steps[0].text
+    assert "F8" not in str(tours.tours()) + str(help_text.tabs())
+    assert note in dict(help_text.tabs())["Start Here"]
+    window = tours.TourWindow(tours.tours()["first_dictation"])
+    try:
+        assert note in " ".join(tree_text(window.window))
+    finally:
+        window.window.destroy()
+
+
+def test_with_tapping_off_help_says_tapping_and_hands_free_need_the_key(monkeypatch):
+    monkeypatch.setattr(config, "load_config",
+                        lambda: config.Settings(hotkey="F6", toggle_hotkey=""))
+    assert "Tap-to-start key is off" in dict(help_text.tabs())["Start Here"]
+    assert "F9" not in str(tours.tours()) + str(help_text.tabs())
+
+
+def test_the_note_on_an_off_key_is_found_by_helps_search(monkeypatch):
+    from tuxtalk.help import search
+    monkeypatch.setattr(config, "load_config",
+                        lambda: config.Settings(hotkey="", toggle_hotkey="F7"))
+    assert any("Hold-to-talk key is off" in entry.text for entry in search.index(help_text.tabs()))
+
+
+def test_commands_say_how_to_dictate_them_with_holding_off(monkeypatch):
+    """The Commands tab and the Voice Commands window ask to hold the key."""
+    from tuxtalk.help import voice_commands_dialog
+    monkeypatch.setattr(config, "load_config",
+                        lambda: config.Settings(hotkey="", toggle_hotkey="F9"))
+    note = "Where this says to hold F9 and let go, tap it"
+    assert note in next(page for title, page in help_text.tabs() if title.startswith("Commands"))
+    window = voice_commands_dialog.show_voice_commands_dialog()
+    try:
+        assert note in " ".join(tree_text(window))
+    finally:
+        window.destroy()

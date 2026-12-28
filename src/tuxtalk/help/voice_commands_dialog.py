@@ -13,6 +13,7 @@ gi.require_version('Gtk', '3.0')
 from gi.repository import Gtk, GLib
 
 from tuxtalk.help import cards, commands_cards
+from tuxtalk.help import text as help_text
 from tuxtalk.commands import reference as commands_reference
 from tuxtalk import languages
 from tuxtalk.ui import style as ui_style, window_fit
@@ -141,7 +142,9 @@ def _show_body(dialog):
     from tuxtalk.ai import download as ai_download
     lang = commands_cards.command_language()
     hint_markup = _hint_markup()
-    shows = (lang, ai_download.chosen(), hint_markup)
+    # The intro says "hold your dictation key".
+    note = help_text.off_key_note("", says_hold=True)
+    shows = (lang, ai_download.chosen(), hint_markup, note)
     shown = 0
     if _active_tabs is not None:
         if shows == _active_shows:
@@ -150,6 +153,8 @@ def _show_body(dialog):
         _active_tabs.get_parent().destroy()
     body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
     body.pack_start(cards.paragraph(INTROS.get(lang, INTRO)), False, False, 0)
+    if note:
+        body.pack_start(cards.paragraph(f"<b>{note}</b>"), False, False, 0)
     tabs = _group_tabs()
     body.pack_start(tabs, True, True, 0)
     if hint_markup:

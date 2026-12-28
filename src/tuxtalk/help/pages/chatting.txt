@@ -14,8 +14,7 @@ just press Enter.
 presses Enter.
   • Tap <b>{hold}</b> during the wait to hold the send. The text stays in the box,
     to fix or to add a screenshot; press Enter yourself when you're ready.
-  • Hold <b>{hold}</b> during the wait to keep talking. It's added after a space,
-    and sent when you're done.
+  • {keep_talking}
   • Switch windows during the wait, and nothing is sent.
   • In text editors, word processors and code editors it never presses Enter:
     there, Enter only starts a new line.

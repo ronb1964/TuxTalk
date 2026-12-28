@@ -27,7 +27,7 @@ from gi.repository import GLib
 from tuxtalk.ai import download as ai_download
 from tuxtalk import config
 from tuxtalk.help import outline as help_outline
-from tuxtalk.hotkeys.dictation_keys import CTRL_SPACE, shown_name
+from tuxtalk.hotkeys.dictation_keys import CTRL_SPACE, shown_name, switched_off
 from tuxtalk.engines.cuda_download import DOWNLOAD_SIZE_TEXT as CUDA_SIZE_TEXT
 from tuxtalk.i18n import help_tr, tr
 from tuxtalk.package_files import package_file
@@ -75,14 +75,64 @@ def _keys(is_flatpak):
     settings, so Help never says F8 to someone who picked F6. On the Flatpak
     the desktop assigns the two dictation keys and there are no Paste Last
     or Preferences shortcuts. A key left blank (setup closed early) isn't
-    listened for, so Help doesn't name F8 or F9 for it."""
-    hold, toggle = tr("your Hold-to-talk key"), tr("your Toggle key")
+    listened for, so Help doesn't name F8 or F9 for it. With holding switched
+    off, the tap key stands where Help says to hold one, which the note above
+    that text explains (hold_off_note)."""
+    hold = tr("your Hold-to-talk key")
     if is_flatpak:
-        return hold, toggle, "", ""
+        # What the desktop's list of shortcuts calls it: "Toggle dictation".
+        return hold, tr("your Toggle key"), "", ""
+    toggle = tr("your Tap-to-start key")
     from tuxtalk.config import load_config
     cfg = load_config()
-    return (cfg.hotkey or hold, cfg.toggle_hotkey or toggle, cfg.paste_last_hotkey,
+    return (cfg.hotkey or cfg.toggle_hotkey or hold, cfg.toggle_hotkey or toggle,
+            cfg.paste_last_hotkey,
             cfg.preferences_hotkey)
+
+
+def holding_off(hold, toggle) -> bool:
+    """Whether holding to talk is switched off beside a tap key. Never on the
+    Flatpak, whose keys the desktop holds, whatever the settings say."""
+    return not os.environ.get("FLATPAK_ID") and switched_off(hold, toggle)
+
+
+def hold_off_note(hold, toggle) -> str:
+    """What to do where a text says to hold a key, for someone whose hold key
+    is switched off beside the tap key *toggle*; "" while it's on. Plain text."""
+    if not holding_off(hold, toggle):
+        return ""
+    return tr("Your Hold-to-talk key is off. Where this says to hold {key} and let go, "
+              "tap it, talk, and tap it again.").format(key=shown_name(toggle))
+
+
+def off_key_note(template: str, says_hold: bool = False) -> str:
+    """Markup to show with *template*, a Help page or tour not yet filled in:
+    what it says about a dictation key that is switched off. "" when it names
+    none, and on the Flatpak, whose keys the desktop holds. *says_hold*: it
+    says to hold the key in words, without naming it."""
+    if os.environ.get("FLATPAK_ID"):
+        return ""
+    cfg = config.load_config()
+    notes = []
+    if says_hold or "{hold}" in template:
+        notes.append(hold_off_note(cfg.hotkey, cfg.toggle_hotkey))
+    if "{toggle}" in template and switched_off(cfg.toggle_hotkey, cfg.hotkey):
+        notes.append(tr("Your Tap-to-start key is off, so tapping it and hands-free by "
+                        "double-tap don't work. Preferences → Dictation turns it on."))
+    return GLib.markup_escape_text(" ".join(filter(None, notes)))
+
+
+def _keep_talking(key) -> str:
+    """Chatting's line on dictating more while a send counts down, with *key*
+    as Help names it. A tap key has its own: its first tap only holds the
+    send, and what's said then isn't recorded."""
+    cfg = config.load_config()
+    if holding_off(cfg.hotkey, cfg.toggle_hotkey):
+        return tr("To keep talking, tap <b>{key}</b> during the wait to hold the send, then tap "
+                  "it\n    again, talk, and tap once more. It's added after a space, and sent "
+                  "when\n    you're done.").format(key=key)
+    return tr("Hold <b>{key}</b> during the wait to keep talking. It's added after a space,\n"
+              "    and sent when you're done.").format(key=key)
 
 
 def _no_hotkey_tips(is_flatpak, keys_where):
@@ -191,7 +241,17 @@ def tabs():
     """[(title, Pango markup)] for each of Help's sections, in order. For
     Commands it is the text over the cards, which help_dialog adds."""
     values = _values()
-    return [(title, _shown(name).format(**values)) for title, name in _TABS]
+    return [(title, _noted(name, _shown(name).format(**values))) for title, name in _TABS]
+
+
+def _noted(name: str, shown: str) -> str:
+    """The filled page *shown* with page <*name*>'s off_key_note under its title."""
+    # The Commands tab's intro says "hold your dictation key".
+    note = off_key_note(page(name), says_hold=name == "commands_intro")
+    if not note:
+        return shown
+    title, rest = shown.split("\n", 1)
+    return f"{title}\n\n<b>{note}</b>\n{rest}"
 
 
 def _mouse_tip(hold: str, is_flatpak: bool) -> str:
@@ -276,7 +336,7 @@ def _values():
             "Desktop</b> uncheck <b>Show a message in a pop-up</b> → Apply.")
 
     return {"hold": hold, "toggle": toggle, **_key_lines(hold, paste_key, prefs_key, is_flatpak),
-            "ctrl_space_line": _ctrl_space_line(keys),
+            "ctrl_space_line": _ctrl_space_line(keys), "keep_talking": _keep_talking(hold),
             "key_choice_tip": _key_choice_tip(is_flatpak, keys_where),
             "mouse_tip": _mouse_tip(hold, is_flatpak),
             "shortcut_line": shortcut_line, "typing_para": _typing_para(is_flatpak),

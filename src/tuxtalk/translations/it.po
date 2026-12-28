@@ -3133,6 +3133,38 @@ msgstr "(a capo)"
 msgid "(new paragraph)"
 msgstr "(nuovo paragrafo)"
 
+#: help/text.py
+msgid "your Tap-to-start key"
+msgstr "il tuo tasto avvia/ferma"
+
+#: help/text.py
+#, python-brace-format
+msgid "Your Hold-to-talk key is off. Where this says to hold {key} and let go, tap it, talk, and tap it again."
+msgstr "Il tasto da tenere è disattivato. Dove si dice di tenere premuto {key} e rilasciare, toccalo, parla e toccalo di nuovo."
+
+#: help/text.py
+msgid "Your Tap-to-start key is off, so tapping it and hands-free by double-tap don't work. Preferences → Dictation turns it on."
+msgstr "Il tasto avvia/ferma è disattivato, quindi il tocco e le mani libere con doppio tocco non funzionano. Si attiva in Preferenze → Dettatura."
+
+#: help/text.py
+#, python-brace-format
+msgid ""
+"To keep talking, tap <b>{key}</b> during the wait to hold the send, then tap it\n"
+"    again, talk, and tap once more. It's added after a space, and sent when\n"
+"    you're done."
+msgstr ""
+"Per continuare a parlare, tocca <b>{key}</b> durante l'attesa per trattenere l'invio, toccalo\n"
+"    di nuovo, parla e tocca ancora una volta. Viene aggiunto dopo uno spazio e inviato quando hai finito."
+
+#: help/text.py
+#, python-brace-format
+msgid ""
+"Hold <b>{key}</b> during the wait to keep talking. It's added after a space,\n"
+"    and sent when you're done."
+msgstr ""
+"Tieni premuto <b>{key}</b> durante l'attesa per continuare a parlare. Viene\n"
+"    aggiunto dopo uno spazio e inviato quando hai finito."
+
 #: service/history.py
 msgid "Recent Dictations not cleared"
 msgstr "Dettature recenti non cancellate"

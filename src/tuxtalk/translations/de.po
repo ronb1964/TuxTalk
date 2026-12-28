@@ -3139,6 +3139,39 @@ msgstr "(neue Zeile)"
 msgid "(new paragraph)"
 msgstr "(neuer Absatz)"
 
+#: help/text.py
+msgid "your Tap-to-start key"
+msgstr "Ihre Start/Stopp-Taste"
+
+#: help/text.py
+#, python-brace-format
+msgid "Your Hold-to-talk key is off. Where this says to hold {key} and let go, tap it, talk, and tap it again."
+msgstr "Ihre Halte-Taste ist ausgeschaltet. Wo hier steht, {key} zu halten und loszulassen: antippen, sprechen und erneut antippen."
+
+#: help/text.py
+msgid "Your Tap-to-start key is off, so tapping it and hands-free by double-tap don't work. Preferences → Dictation turns it on."
+msgstr "Ihre Start/Stopp-Taste ist ausgeschaltet, daher funktionieren Antippen und freihändig per Doppeltippen nicht. Unter Einstellungen → Diktat schalten Sie sie ein."
+
+#: help/text.py
+#, python-brace-format
+msgid ""
+"To keep talking, tap <b>{key}</b> during the wait to hold the send, then tap it\n"
+"    again, talk, and tap once more. It's added after a space, and sent when\n"
+"    you're done."
+msgstr ""
+"Um weiterzusprechen, tippen Sie während des Wartens <b>{key}</b>, um das Senden anzuhalten,\n"
+"    tippen sie erneut, sprechen und tippen noch einmal. Es wird nach einem Leerzeichen angefügt\n"
+"    und gesendet, wenn Sie fertig sind."
+
+#: help/text.py
+#, python-brace-format
+msgid ""
+"Hold <b>{key}</b> during the wait to keep talking. It's added after a space,\n"
+"    and sent when you're done."
+msgstr ""
+"Halten Sie während des Wartens <b>{key}</b>, um weiterzusprechen. Es wird\n"
+"    nach einem Leerzeichen angefügt und gesendet, wenn Sie fertig sind."
+
 #: service/history.py
 msgid "Recent Dictations not cleared"
 msgstr "Letzte Diktate nicht gelöscht"

@@ -280,4 +280,4 @@ def test_help_names_no_key_for_one_left_blank(monkeypatch):
     """With no toggle key set, Help said "Tap F9 to start", a key TuxTalk
     wasn't listening for."""
     tips = _tips(monkeypatch, hotkey="F6", toggle_hotkey="")
-    assert "double-tap <b>your Toggle key</b>" in tips and "F9" not in tips
+    assert "double-tap <b>your Tap-to-start key</b>" in tips and "F9" not in tips

@@ -3134,6 +3134,39 @@ msgstr "(quebra de linha)"
 msgid "(new paragraph)"
 msgstr "(novo parágrafo)"
 
+#: help/text.py
+msgid "your Tap-to-start key"
+msgstr "sua tecla liga/desliga"
+
+#: help/text.py
+#, python-brace-format
+msgid "Your Hold-to-talk key is off. Where this says to hold {key} and let go, tap it, talk, and tap it again."
+msgstr "Sua tecla de segurar está desligada. Onde diz para segurar {key} e soltar, toque nela, fale e toque de novo."
+
+#: help/text.py
+msgid "Your Tap-to-start key is off, so tapping it and hands-free by double-tap don't work. Preferences → Dictation turns it on."
+msgstr "Sua tecla liga/desliga está desligada, então o toque e o mãos livres com toque duplo não funcionam. Ligue-a em Preferências → Ditado."
+
+#: help/text.py
+#, python-brace-format
+msgid ""
+"To keep talking, tap <b>{key}</b> during the wait to hold the send, then tap it\n"
+"    again, talk, and tap once more. It's added after a space, and sent when\n"
+"    you're done."
+msgstr ""
+"Para continuar falando, toque <b>{key}</b> durante a espera para segurar o envio, toque de\n"
+"    novo, fale e toque mais uma vez. O que você diz é adicionado depois de um espaço e enviado\n"
+"    quando você termina."
+
+#: help/text.py
+#, python-brace-format
+msgid ""
+"Hold <b>{key}</b> during the wait to keep talking. It's added after a space,\n"
+"    and sent when you're done."
+msgstr ""
+"Segure <b>{key}</b> durante a espera para continuar falando. O que você diz é\n"
+"    adicionado depois de um espaço e enviado quando você termina."
+
 #: service/history.py
 msgid "Recent Dictations not cleared"
 msgstr "Ditados recentes não foram limpos"

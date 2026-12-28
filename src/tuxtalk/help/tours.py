@@ -127,6 +127,7 @@ class TourWindow:
                 "Turn on <b>{where}</b> first, and click Apply there.").format(where=tour.where)
                 + '</span>')
             box.pack_start(needs, False, False, 0)
+        self._say_off_keys(box)
         # Tab leaves the box for the buttons, as everywhere else.
         self.practice = Gtk.TextView(wrap_mode=Gtk.WrapMode.WORD_CHAR, accepts_tab=False)
         self.practice.get_accessible().set_name(tr("Practice box"))
@@ -143,6 +144,16 @@ class TourWindow:
         box.pack_start(self._buttons(), False, False, 0)
         close_on_escape(self.window)
         self._show_step()
+
+    def _say_off_keys(self, box):
+        """Into *box*: what the tour says about a dictation key that is
+        switched off (help_text.off_key_note), if anything."""
+        steps = _parse(help_text.page("tours"))[self.tour.name].steps
+        note = help_text.off_key_note(" ".join(step.text for step in steps))
+        if note:
+            label = Gtk.Label(xalign=0, wrap=True, max_width_chars=60)
+            label.set_markup(f'<span color="#FF9800">{note}</span>')
+            box.pack_start(label, False, False, 0)
 
     def _buttons(self):
         """Close at the left; Back and Next (Done on the last step) at the right."""

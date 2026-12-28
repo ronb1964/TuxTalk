@@ -3134,6 +3134,39 @@ msgstr "(нов ред)"
 msgid "(new paragraph)"
 msgstr "(нов абзац)"
 
+#: help/text.py
+msgid "your Tap-to-start key"
+msgstr "клавиша ви вкл./изкл."
+
+#: help/text.py
+#, python-brace-format
+msgid "Your Hold-to-talk key is off. Where this says to hold {key} and let go, tap it, talk, and tap it again."
+msgstr "Клавишът за задържане е изключен. Където пише да задържите {key} и да пуснете, докоснете го, говорете и го докоснете пак."
+
+#: help/text.py
+msgid "Your Tap-to-start key is off, so tapping it and hands-free by double-tap don't work. Preferences → Dictation turns it on."
+msgstr "Клавишът вкл./изкл. е изключен, затова докосването и свободните ръце с двойно докосване не работят. Включва се в Настройки → Диктовка."
+
+#: help/text.py
+#, python-brace-format
+msgid ""
+"To keep talking, tap <b>{key}</b> during the wait to hold the send, then tap it\n"
+"    again, talk, and tap once more. It's added after a space, and sent when\n"
+"    you're done."
+msgstr ""
+"За да продължите да говорите, докоснете <b>{key}</b> по време на изчакването, за да задържите\n"
+"    изпращането, докоснете го пак, говорете и докоснете още веднъж. Казаното се добавя след\n"
+"    интервал и се изпраща, когато приключите."
+
+#: help/text.py
+#, python-brace-format
+msgid ""
+"Hold <b>{key}</b> during the wait to keep talking. It's added after a space,\n"
+"    and sent when you're done."
+msgstr ""
+"Задръжте <b>{key}</b> по време на изчакването, за да продължите да говорите.\n"
+"    Казаното се добавя след интервал и се изпраща, когато приключите."
+
 #: service/history.py
 msgid "Recent Dictations not cleared"
 msgstr "Скорошните диктовки не са изчистени"

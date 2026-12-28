@@ -116,6 +116,20 @@ def problem(name: str) -> str | None:
     return None
 
 
+def switched_off(key, other) -> bool:
+    """Whether dictation key *key* is switched off, beside the *other* one:
+    blank while the other is set. Both blank is a setup not finished yet."""
+    return bool(other) and not key
+
+
+def named_dictation_key(hold, toggle) -> tuple[str, bool]:
+    """(key, whether it's tapped) for a text that names one way to dictate:
+    the hold key, the tap key when holding is switched off, F8 before setup."""
+    if switched_off(hold, toggle):
+        return toggle, True
+    return hold or "F8", False
+
+
 def same_last_key(first: str, second: str) -> bool:
     """Whether dictation keys *first* and *second* end in the same key (F8
     and Ctrl+F8, Alt+D and Ctrl+D), which the hotkey loop can't tell apart."""
