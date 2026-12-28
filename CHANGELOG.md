@@ -40,12 +40,13 @@ before 0.15.0, so older entries use that name.
   theme that has no dark version, the download window's heading, words and
   percentages were dark on its dark grey, and so was the Input Volume
   number in Preferences. They're light now. Help's Report a Problem button
-  and a tour's highlighted Next or Done button show their words in your
-  desktop's own colour for its accent, not a grey that was hard to read there.
+  and a tour's highlighted Next or Done button use the text colour your
+  desktop uses on highlighted buttons, not a grey that was hard to read there.
 
 - When TuxTalk can't read your microphone's volume, the greyed-out Input
   Volume slider in Preferences no longer shows a number, which could have
-  been another microphone's.
+  been another microphone's. The arrow keys move that slider now; they did
+  nothing.
 
 - The tickboxes in Preferences are a normal size now, and the line under
   each one starts under its words. They had kept their old size while

@@ -36,17 +36,17 @@ def light_desktop():
     remove()
 
 
-def _node(widget, name, state=Gtk.StateFlags.NORMAL):
+def _node(widget, name):
     """The look of *widget*'s CSS node *name* (a slider's number, a progress
     bar's percentage), which Python can't reach: a style context there."""
     path = widget.get_path().copy()
+    path.iter_set_state(-1, widget.get_state_flags())      # a disabled slider's :disabled
     path.append_type(GObject.TYPE_NONE)
     path.iter_set_object_name(-1, name)
     context = Gtk.StyleContext()
     context.set_path(path)
     context.set_parent(widget.get_style_context())
     context.set_screen(Gdk.Screen.get_default())
-    context.set_state(state)
     return context
 
 
@@ -94,7 +94,7 @@ def test_the_download_window_s_buttons_keep_the_theme_s_words(download_window):
     """A theme whose buttons take their words' colour from the window would
     draw Cancel light on its light button if the window's own light colour
     reached it."""
-    remove = _sheet(b"button { color: inherit; }")
+    remove = _sheet(b"window, dialog { color: #232629; } button, button label { color: inherit; }")
     plain = Gtk.Window()
     plain.add(Gtk.Button(label="Cancel"))
     try:
@@ -125,21 +125,24 @@ def test_an_icon_that_wont_load_leaves_the_splash_its_name(tmp_path):
 
 def test_the_number_beside_preferences_slider_can_be_read(light_desktop, prefs_window,
                                                           monkeypatch):
-    """Disabled, it is dim."""
+    """Disabled (while Preferences is busy), it is dim."""
     monkeypatch.setattr(mic_volume, "get_volume", lambda source: 42)
     window = prefs_window().window
     sliders = [s for s in widgets(window) if isinstance(s, Gtk.Scale) and s.get_draw_value()]
     assert sliders
     assert all(_readable(s, _colour(_node(s, "value"))) for s in sliders)
-    dim = _colour(_node(sliders[0], "value", Gtk.StateFlags.INSENSITIVE))
-    assert dim.to_string() == "rgb(106,106,106)"
+    sliders[0].set_sensitive(False)
+    assert _colour(_node(sliders[0], "value")).to_string() == "rgb(106,106,106)"
+
 
 
 def test_words_on_an_accent_button_are_the_desktop_s_words_on_its_accent(light_desktop,
                                                                           monkeypatch):
     """Help's Report a Problem button: its words were Preferences' grey, 1.7:1
-    on KDE's default blue. Disabled, an accent button looks disabled."""
+    on KDE's default blue. Disabled, an accent button looks disabled (read
+    with animations off: the change is a fade)."""
     monkeypatch.setattr(config, "load_config", config.Settings)
+    monkeypatch.setattr(Gtk.Settings.get_default().props, "gtk_enable_animations", False)
     help_window = help_dialog.show_help_dialog()
     try:
         button = find(help_window, Gtk.Button, REPORT_BUTTON)

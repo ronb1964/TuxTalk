@@ -7,6 +7,7 @@ wouldn't change and another app's mic would get turned down.
 from types import SimpleNamespace
 
 import pytest
+from gi.repository import GLib, Gtk
 
 from tuxtalk.sound import mic_volume as V
 from tuxtalk.prefs.audio import AudioTab
@@ -85,18 +86,18 @@ def reads(monkeypatch):
     return sources
 
 
-def _stub(mic, reads=()):
+def _stub(mic):
     d = SimpleNamespace(config={"mic": mic}, volume_scale=FakeScale(),
                         _input_device_names=DEVICES,
                         volume_note=SimpleNamespace(visible=None),
-                        on_volume_changed=lambda s: None, reads=reads)
+                        on_volume_changed=lambda s: None)
     d.volume_note.set_visible = lambda v: setattr(d.volume_note, "visible", v)
     return d
 
 
 def test_the_slider_follows_the_chosen_mic(monkeypatch, reads):
     monkeypatch.setattr(V, "list_sources", lambda: SOURCES)
-    d = _stub("Sennheiser Profile: USB Audio (hw:3,0)", reads)
+    d = _stub("Sennheiser Profile: USB Audio (hw:3,0)")
 
     AudioTab._refresh_volume_slider(d)
 
@@ -116,8 +117,8 @@ def test_system_default_keeps_the_default_source(monkeypatch, reads):
 
 
 def test_a_mic_that_is_no_longer_listed_uses_the_default_source(monkeypatch, reads):
-    """An unplugged mic: the dropdown shows System Default and the service
-    records from the default, so the slider follows the default too."""
+    """An unplugged mic: the service records from the default, so the
+    slider follows the default too."""
     monkeypatch.setattr(V, "list_sources", lambda: SOURCES)
     d = _stub("Unplugged USB Mic (hw:5,0)")
 
@@ -186,6 +187,27 @@ def test_a_volume_that_cant_be_read_disables_the_slider(monkeypatch):
     assert not d.volume_scale.sensitive and d.volume_note.visible is True
     assert not d.volume_scale.number_shown
     assert d._volume_source is None             # so a drag sets nothing
+
+
+def test_a_volume_read_again_brings_the_slider_back(monkeypatch):
+    """Even at 0: a silent microphone's volume is still its volume."""
+    volumes = iter([None, 0])
+    monkeypatch.setattr(V, "get_volume", lambda source: next(volumes))
+    d = _stub("")
+    AudioTab._refresh_volume_slider(d)
+    AudioTab._refresh_volume_slider(d)
+    assert d.volume_scale.sensitive and d.volume_scale.number_shown
+    assert d.volume_scale.value == 0 and d.volume_note.visible is False
+    assert d._volume_source == V.DEFAULT_SOURCE
+
+
+def test_the_arrow_keys_move_the_volume(prefs_window, monkeypatch):
+    """GTK's own steps are 0, so a keyboard user couldn't move it at all."""
+    monkeypatch.setattr(V, "get_volume", lambda source: 42)
+    tab = prefs_window().audio_tab
+    tab.volume_scale.emit("move-slider", Gtk.ScrollType.STEP_FORWARD)
+    GLib.source_remove(tab._volume_timer)       # the write itself is tested above
+    assert tab._pending_volume[0] == 43
 
 
 def _answers(monkeypatch, outputs):

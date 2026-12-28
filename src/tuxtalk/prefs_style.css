@@ -349,7 +349,7 @@ window.talktype-prefs, dialog.talktype-prefs {
     color: #d4d4d4;
 }
 
-.talktype-prefs scale value:disabled {
+.talktype-prefs scale:disabled value {
     color: #6a6a6a;
 }
 

@@ -10,7 +10,7 @@ So two things are required, and BOTH matter:
 
   1. install the provider screen-wide, so it reaches child widgets at all
   2. scope every selector to .talktype-prefs, so it styles only the windows
-     that carry the class (Preferences and Help, ui_style.use_tuxtalk_style)
+     that carry the class (the windows ui_style.use_tuxtalk_style styles)
      and no other GTK window in the process
 
 Half of this is worse than none: screen-wide with unscoped selectors would
@@ -136,4 +136,3 @@ def test_text_in_the_accent_colour_is_readable_wherever_it_sits(prefs_window, ac
             assert ratio >= 4.5, f"{accent}, {what}: {ratio:.1f}:1"
     finally:
         Gtk.StyleContext.remove_provider_for_screen(screen, theme)
-

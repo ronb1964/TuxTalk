@@ -127,7 +127,7 @@ class UnifiedDownloadDialog:
         """Build the GTK dialog with progress bars for each task."""
         title_text = self._title or tr("Setting up TuxTalk")
         self.dialog = Gtk.Dialog(title=title_text)
-        # Height: base 200px + 120px per task + 100px extra if we have a long description
+        # Height: base 200px + 120px per task + 100px extra with a description
         _extra = 100 if self._description else 0
         self.dialog.set_modal(True)
         self.dialog.set_position(Gtk.WindowPosition.CENTER)

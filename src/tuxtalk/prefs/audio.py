@@ -95,6 +95,7 @@ class AudioTab(Tab):
         self.volume_scale = Gtk.Scale(orientation=Gtk.Orientation.HORIZONTAL)
         volume_label.set_mnemonic_widget(self.volume_scale)
         self.volume_scale.set_range(0, 100)
+        self.volume_scale.set_increments(1, 10)     # GTK's are 0: the arrow keys moved nothing
         # The volume as a whole number beside the slider, not "65.0" above
         # it, which pushed the slider below its label's line.
         self.volume_scale.set_digits(0)

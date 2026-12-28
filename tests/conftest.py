@@ -675,7 +675,7 @@ def prefs_window(monkeypatch):
     the checks it scheduled on the main loop (GPU, typing, extension)
     removed, so a later test that runs the loop never runs them."""
     from dataclasses import asdict
-    from gi.repository import GLib
+    from gi.repository import GLib, Gtk
     from tuxtalk import config
     from tuxtalk.prefs import prefs, words as prefs_words
     built, timers = [], []
@@ -699,7 +699,11 @@ def prefs_window(monkeypatch):
         built.append(window)
         return window
 
+    # Preferences asks for dark windows (prefer_dark_theme), for the process.
+    settings = Gtk.Settings.get_default()
+    was_dark = settings.props.gtk_application_prefer_dark_theme
     yield build
+    settings.props.gtk_application_prefer_dark_theme = was_dark
     for timer in timers:
         if GLib.MainContext.default().find_source_by_id(timer):
             GLib.source_remove(timer)
