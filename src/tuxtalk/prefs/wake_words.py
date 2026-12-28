@@ -104,7 +104,8 @@ class WakeWords(Tab):
             note = Gtk.Label(label=text, xalign=0)
             note.set_line_wrap(True)
             note.set_opacity(0.7)
-            note.set_margin_start(indent)   # under the tickbox: its note, not the waiting one
+            # SOUND_NOTE is the tickbox's own; WHEN_IT_WAITS is the wake word's.
+            note.set_margin_start(indent)
             fine.attach(note, 0, r, 2, 1)
         self._update_summary()
 

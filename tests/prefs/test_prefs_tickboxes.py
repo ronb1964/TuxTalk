@@ -2,32 +2,25 @@
 line under each one starts under its words. They stood 24 px once everything
 around them got smaller (#84), and the lines under them started at their
 own places: some left of the words, some under the box."""
-from gi.repository import Gtk
+from gi.repository import Gdk, Gtk
 
+from gtk_keys import settle
 from gtk_text import find, widgets
+from tuxtalk.desktop import a11y_switch
+from tuxtalk.prefs import wake_words as prefs_wake_words
 from tuxtalk.prefs.tab import TICKBOX_INDENT
+from tuxtalk.prefs.text import A11Y_DESKTOPS_NOTE, A11Y_SWITCH_LABEL
+from tuxtalk.prefs.wake_words import NOT_INSTALLED, SOUND_NOTE
 from tuxtalk.ui.style import Fold, use_tuxtalk_style
+from tuxtalk.wake import words as wake_words
 
-
-def _settle():
-    while Gtk.events_pending():
-        Gtk.main_iteration()
-
-
-def test_a_tickbox_is_16_px_with_its_margins_whatever_the_theme():
-    window = Gtk.Window()
-    tickbox = Gtk.CheckButton()
-    box = Gtk.Box()
-    box.pack_start(tickbox, False, False, 0)
-    window.add(box)
-    use_tuxtalk_style(window)
-    try:
-        window.show_all()
-        _settle()
-        assert tickbox.get_allocated_height() == 16
-        assert tickbox.get_allocated_width() == TICKBOX_INDENT
-    finally:
-        window.destroy()
+# A theme that pads and spaces its tickboxes, as adw-gtk3 (COSMIC's) and
+# Everforest do; the suite itself always runs under Adwaita.
+_PADDING_THEME = b"""
+checkbutton { padding: 2px 3px; }
+check { margin: 0 6px; padding: 2px; }
+checkbutton > label { margin: 0 5px; }
+"""
 
 
 def _text_x(label, window):
@@ -36,41 +29,70 @@ def _text_x(label, window):
     return x + label.get_layout_offsets()[0] - label.get_allocation().x
 
 
-def _with_label(text, window):
-    return next(w for w in widgets(window) if isinstance(w, Gtk.Label) and w.get_label() == text)
+def _styled(tickbox):
+    """*tickbox* shown alone in a window in TuxTalk's look."""
+    window = Gtk.Window()
+    box = Gtk.Box()
+    box.pack_start(tickbox, False, False, 0)
+    window.add(box)
+    use_tuxtalk_style(window)
+    window.show_all()
+    settle()
+    return window
+
+
+def test_a_tickboxs_box_is_16_px():
+    window = _styled(Gtk.CheckButton())
+    try:
+        assert window.get_child().get_children()[0].get_allocated_height() == 16
+    finally:
+        window.destroy()
+
+
+def test_a_themes_own_padding_doesnt_move_a_tickboxs_words():
+    theme = Gtk.CssProvider()
+    theme.load_from_data(_PADDING_THEME)
+    screen = Gdk.Screen.get_default()
+    Gtk.StyleContext.add_provider_for_screen(screen, theme,
+                                             Gtk.STYLE_PROVIDER_PRIORITY_SETTINGS)
+    tickbox = Gtk.CheckButton(label="Words")
+    window = _styled(tickbox)
+    try:
+        start, _ = tickbox.translate_coordinates(window, 0, 0)
+        assert _text_x(tickbox.get_child(), window) - start == TICKBOX_INDENT
+    finally:
+        window.destroy()
+        Gtk.StyleContext.remove_provider_for_screen(screen, theme)
+
+
+def _described_by(window, text):
+    """The tickbox a screen reader describes with *text*."""
+    return next(w for w in widgets(window) if isinstance(w, Gtk.CheckButton)
+                and w.get_accessible().get_description() == text)
 
 
 def _lines_under_tickboxes(prefs):
     """(tickbox, line) for every line Preferences shows under a tickbox:
     each described setting's, and those built beside it by hand."""
-    from tuxtalk.prefs.text import A11Y_DESKTOPS_NOTE, A11Y_SWITCH_LABEL
-    from tuxtalk.prefs.wake_words import NOT_INSTALLED, SOUND_NOTE
     window, dictation = prefs.window, prefs.dictation_tab
     pairs = [(w, w.get_parent().description) for w in widgets(window)
              if isinstance(w, Gtk.CheckButton) and hasattr(w.get_parent(), "description")]
-    wake = next(w for w in widgets(window) if isinstance(w, Gtk.CheckButton)
-                and w.get_label().startswith("Start dictating by saying"))
-    sound = next(w for w in widgets(window) if isinstance(w, Gtk.CheckButton)
-                 and w.get_label() == "Stop listening while music or videos play")
-    a11y = next(w for w in widgets(window) if isinstance(w, Gtk.CheckButton)
-                and w.get_label() == A11Y_SWITCH_LABEL)
     return pairs + [
         (dictation.timeout_check, dictation.timeout_label),
         (dictation.timeout_check, dictation.timeout_note),
-        (wake, _with_label(NOT_INSTALLED, window)),
-        (sound, _with_label(SOUND_NOTE, window)),
-        (a11y, _with_label(A11Y_DESKTOPS_NOTE, window)),
+        (_described_by(window, NOT_INSTALLED), find(window, Gtk.Label, NOT_INSTALLED)),
+        (_described_by(window, SOUND_NOTE), find(window, Gtk.Label, SOUND_NOTE)),
+        (find(window, Gtk.CheckButton, A11Y_SWITCH_LABEL),
+         find(window, Gtk.Label, A11Y_DESKTOPS_NOTE)),
     ]
 
 
 def test_every_line_under_a_tickbox_starts_under_its_words(prefs_window, monkeypatch):
-    from tuxtalk.desktop import a11y_switch
-    from tuxtalk.prefs import wake_words as prefs_wake_words
-    from tuxtalk.wake import words as wake_words
-    # Every hand-built line shown: the wake word offered but its engine
-    # missing, the desktop's accessibility held on by the desktop.
+    """On every tab, every fold open, with each line built by hand showing:
+    Power Saving's minutes and note, the wake word's (offered, its engine
+    missing) and the desktop's accessibility's (held on by the desktop)."""
+    monkeypatch.delenv("FLATPAK_ID", raising=False)     # Labs isn't in the Flatpak
     monkeypatch.setattr(wake_words, "OFFERED", True)
-    monkeypatch.setattr(prefs_wake_words.wake_models, "missing", lambda: ())
     monkeypatch.setattr(prefs_wake_words.wake_spotter, "installed", lambda: False)
     monkeypatch.setattr(a11y_switch, "is_on", lambda: True)
     monkeypatch.setattr(a11y_switch, "turned_on_by_tuxtalk", lambda: False)
@@ -86,7 +108,7 @@ def test_every_line_under_a_tickbox_starts_under_its_words(prefs_window, monkeyp
     checked = set()
     for number in range(notebook.get_n_pages()):
         notebook.set_current_page(number)
-        _settle()
+        settle()
         for tickbox, line in pairs:
             if tickbox.get_mapped() and line.get_mapped():
                 assert _text_x(line, window) == _text_x(tickbox.get_child(), window), \
