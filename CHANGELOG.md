@@ -9,7 +9,8 @@ before 0.15.0, so older entries use that name.
   after the desktop switches to light while TuxTalk runs. Where the theme
   stayed light they were dark on dark, as in the download window; TuxTalk's
   windows now keep their dark look there too, Fix a Word, Transcribe a File
-  and the message boxes included.
+  and the message boxes included. A few dim or colored texts, such as the
+  hotkey test's prompts and some error messages, are easier to read.
 
 - In Dolphin on Plasma 5, as on Kubuntu 24.04, "click" and a folder's or
   file's name opens it: TuxTalk types the name, which selects it there,

@@ -50,7 +50,7 @@ def _capture_words():
 
 def _capture_prompt():
     """What Change Key asks for, shown while it waits."""
-    return ('<span background="#FFA500" color="white"> '
+    return ('<span background="#FFA500" color="black"> '
             + tr("Press F1 to F12, Right Ctrl, Right Alt, Scroll Lock or Left Ctrl+Space "
                  "to set the hotkey... (ESC to cancel)") + ' </span>')
 
@@ -87,7 +87,7 @@ def _hotkey_test_row(which, key):
     button.get_accessible().set_name(
         tr("Change the {name} key").format(name=_title(which).lower()))
     status = Gtk.Label(xalign=0)
-    status.set_markup('<span color="#999999">' + tr('Not tested') + '</span>')
+    status.set_markup('<span color="#a6a6a6">' + tr('Not tested') + '</span>')
     row.pack_start(label, False, False, 0)
     row.pack_start(button, False, False, 0)
     row.pack_start(status, True, True, 0)
@@ -360,7 +360,7 @@ class HotkeyTestDialog:
         if problem:
             # Stay in capture mode so the user can press another key.
             self.capture_instruction.set_markup(
-                f'<span background="#E57373" color="white"> '
+                f'<span background="#E57373" color="black"> '
                 f'{GLib.markup_escape_text(problem)} {tr("(ESC to cancel)")} </span>')
             self._announce(self.capturing,
                            f'{problem} {tr("Press another key, or Esc to cancel.")}')

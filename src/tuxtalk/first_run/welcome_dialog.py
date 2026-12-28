@@ -20,7 +20,7 @@ from tuxtalk import config, languages
 from tuxtalk.desktop import extension_helper
 from tuxtalk.hotkeys import secure_input
 from tuxtalk.ui.message_box import show_message
-from tuxtalk.ui.style import WARNING_AMBER, add_screen_css, animations_on, more_below_bar
+from tuxtalk.ui.style import ERROR_RED, WARNING_AMBER, add_screen_css, animations_on, more_below_bar
 
 from tuxtalk.hotkeys.dictation_keys import shown_name
 from tuxtalk.first_run.flatpak_welcome import (build_shortcut_setup_section,
@@ -649,7 +649,7 @@ class WelcomeDialog:
             tr('⚠️ Audio Library Required'),
             tr('<span>TuxTalk needs PortAudio to record audio from your microphone.\n'
                'This library is not installed on your system.</span>'),
-            tr('❌ <span color="#f44336">PortAudio library not found</span>'),
+            f'❌ <span color="{ERROR_RED}">' + tr('PortAudio library not found') + '</span>',
             tr('Install PortAudio'),
             [tr("📦 Installs the PortAudio library using your package manager"),
              tr("🎤 Enables microphone recording for speech recognition")],
@@ -679,7 +679,7 @@ class WelcomeDialog:
             button.set_sensitive(True)
             button.set_label(tr("📦 Install PortAudio (Recommended)"))
             self.portaudio_status_label.set_markup(
-                _status_markup(tr("Error: {error}").format(error=outcome), "#f44336"))
+                _status_markup(tr("Error: {error}").format(error=outcome), ERROR_RED))
             self._say_it_failed(tr("PortAudio Wasn't Installed"),
                                 tr("Error: {error}").format(error=outcome))
             return
@@ -708,7 +708,7 @@ class WelcomeDialog:
                 self.portaudio_status_label.set_markup(
                     tr('<span color="#FF9800">Installation cancelled. You can try again.</span>'))
             else:
-                self.portaudio_status_label.set_markup(_status_markup(message, "#f44336"))
+                self.portaudio_status_label.set_markup(_status_markup(message, ERROR_RED))
                 self._say_it_failed(tr("PortAudio Wasn't Installed"), message)
 
     def _say_it_failed(self, title, why):
@@ -920,7 +920,7 @@ class WelcomeDialog:
             button.set_sensitive(True)
             button.set_label(self._fix_label)
             self.typing_status_label.set_markup(
-                _status_markup(tr("Error: {error}").format(error=outcome), "#f44336"))
+                _status_markup(tr("Error: {error}").format(error=outcome), ERROR_RED))
             return
 
         if outcome["typing_set_up"]:

@@ -4836,10 +4836,6 @@ msgid "{card} (not usable here, Automatic is used)"
 msgstr "{card} (hier nicht nutzbar, Automatisch wird verwendet)"
 
 #: prefs/hotkey_test.py
-msgid "<span color=\"#999999\">Not tested</span>"
-msgstr "<span color=\"#999999\">Nicht getestet</span>"
-
-#: prefs/hotkey_test.py
 msgid "<span color=\"#4CAF50\">✓ Working!</span>"
 msgstr "<span color=\"#4CAF50\">✓ Funktioniert!</span>"
 
@@ -6038,8 +6034,8 @@ msgid "TuxTalk backups (*.zip)"
 msgstr "TuxTalk-Sicherungen (*.zip)"
 
 #: prefs/system.py
-msgid "<span color=\"#888888\">the folder you save your first backup to</span>"
-msgstr "<span color=\"#888888\">der Ordner Ihrer ersten Sicherung</span>"
+msgid "the folder you save your first backup to"
+msgstr "der Ordner Ihrer ersten Sicherung"
 
 #: prefs/system.py
 msgid "Pick one now with Change Folder…, or save a backup and its folder is used"
@@ -10642,8 +10638,8 @@ msgstr ""
 "Diese Bibliothek ist auf Ihrem System nicht installiert.</span>"
 
 #: first_run/welcome_dialog.py
-msgid "❌ <span color=\"#f44336\">PortAudio library not found</span>"
-msgstr "❌ <span color=\"#f44336\">PortAudio-Bibliothek nicht gefunden</span>"
+msgid "PortAudio library not found"
+msgstr "PortAudio-Bibliothek nicht gefunden"
 
 #: first_run/welcome_dialog.py
 msgid "Install PortAudio"

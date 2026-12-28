@@ -25,7 +25,7 @@ from tuxtalk.ui.style import framed_dialog
 
 logger = setup_logger(__name__)
 
-_NOT_TESTED = tr('<span color="#999999">Not tested</span>')
+_NOT_TESTED = '<span color="#a6a6a6">' + tr('Not tested') + '</span>'
 _WORKING = tr('<span color="#4CAF50">✓ Working!</span>')
 
 

@@ -434,7 +434,7 @@ class SpeechSection(Tab):
                     setup=GLib.markup_escape_text(rec.title)) + '</span>')
             self.use_recommended_btn.hide()
         else:
-            label.set_markup('<span color="#888888">' + tr("Recommended for this computer:")
+            label.set_markup('<span color="#999999">' + tr("Recommended for this computer:")
                              + '</span> ' + GLib.markup_escape_text(rec.title))
             self.use_recommended_btn.show()
 

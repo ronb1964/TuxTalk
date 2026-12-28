@@ -19,7 +19,7 @@ from tuxtalk.ui.message_box import show_message
 from tuxtalk.prefs.system_check import SystemCheck
 from tuxtalk.prefs.tab import Page, Tab, dropdown, subheading
 from tuxtalk.ui.progress_window import run_with_progress
-from tuxtalk.ui.style import WARNING_AMBER
+from tuxtalk.ui.style import ERROR_RED, WARNING_AMBER
 from tuxtalk.ui.web_links import follow_links
 
 logger = setup_logger(__name__)
@@ -207,7 +207,8 @@ class SystemTab(Tab):
             self.backup_folder_label.set_tooltip_text(folder)
         else:
             self.backup_folder_label.set_markup(
-                tr('<span color="#888888">the folder you save your first backup to</span>'))
+                '<span color="#999999">' + tr('the folder you save your first backup to')
+                + '</span>')
             self.backup_folder_label.set_tooltip_text(
                 tr("Pick one now with Change Folder…, or save a backup and its folder is used"))
 
@@ -492,7 +493,8 @@ class SystemTab(Tab):
             # & or < that make Pango reject the whole label.
             error = GLib.markup_escape_text(str(result.get("error", tr("Unknown error"))))
             self.update_status_label.set_markup(
-                "<span color='red'>" + tr("Check failed: {error}").format(error=error) + "</span>")
+                f"<span color='{ERROR_RED}'>"
+                + tr("Check failed: {error}").format(error=error) + "</span>")
             return
 
         has_update = result.get("update_available", False)
@@ -634,7 +636,7 @@ class SystemTab(Tab):
     def _show_update_failed(self, message):
         """Say in Update Status that the update didn't go in, and why."""
         self.update_status_label.set_markup(
-            "<span color='red'>" + tr("Update failed: {error}").format(
+            f"<span color='{ERROR_RED}'>" + tr("Update failed: {error}").format(
                 error=GLib.markup_escape_text(str(message))) + "</span>\n"
             + tr("Please try again or download manually from GitHub."))
 

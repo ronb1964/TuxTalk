@@ -433,6 +433,8 @@ def even_rows(combo):
 # The amber of TuxTalk's warnings (an unsafe setting, a backup never saved,
 # dictations in a report's log).
 WARNING_AMBER = "#e6aa3c"
+# The red of an error's text: the usual ones are under 4.5:1 on dark grey.
+ERROR_RED = "#ff7b7b"
 
 
 EMOJI_FONT = package_file("fonts", "tuxtalk-emoji.ttf")

@@ -209,7 +209,7 @@ class _FixWordDialog:
         # The picked words get their own highlight: the normal selection fades
         # to nearly nothing once focus moves to the "Should be" box.
         self.picked_tag = self.view.get_buffer().create_tag(
-            "picked", background="#3584e4", foreground="#ffffff")
+            "picked", background="#1c71d8", foreground="#ffffff")
         # False: the text box must still get the release itself. idle_add's
         # return value (a source id) read as "handled", so the box never saw
         # the button come up and ignored every click after the first pick.

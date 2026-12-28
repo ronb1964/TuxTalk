@@ -11,7 +11,7 @@ from gi.repository import Gtk, GLib
 from tuxtalk.download_utils import failure_reason
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
-from tuxtalk.ui.style import add_screen_css
+from tuxtalk.ui.style import ERROR_RED, add_screen_css
 
 logger = setup_logger(__name__)
 
@@ -247,7 +247,7 @@ class UnifiedDownloadDialog:
 
         widgets = self.task_widgets[task]
         widgets['status'].set_markup(
-            '<span size="small" color="#ff6b6b">❌ ' + tr('Cancelled') + '</span>')
+            f'<span size="small" color="{ERROR_RED}">❌ ' + tr('Cancelled') + '</span>')
         widgets['cancel_btn'].set_sensitive(False)
         widgets['cancel_btn'].set_label(tr("Cancelled"))
         widgets['cancel_btn'].get_accessible().set_name(
@@ -323,7 +323,7 @@ class UnifiedDownloadDialog:
                     tr("{name} done").format(name=task.name))
             else:
                 why = failure_reason(*task.last_report) or tr("Failed")
-                widgets['status'].set_markup('<span size="small" color="#ff6b6b">❌ '
+                widgets['status'].set_markup(f'<span size="small" color="{ERROR_RED}">❌ '
                                              f'{GLib.markup_escape_text(why)}</span>')
                 widgets['cancel_btn'].set_label(tr("Failed"))
                 widgets['cancel_btn'].get_accessible().set_name(
