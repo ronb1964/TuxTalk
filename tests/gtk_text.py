@@ -27,6 +27,29 @@ def toplevels():
             gc.enable()
 
 
+def contrast(colour, background):
+    """WCAG's contrast ratio of two Gdk.RGBA colours: 4.5 is what it asks of
+    text."""
+    def luminance(rgba):
+        lin = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+               for c in (rgba.red, rgba.green, rgba.blue)]
+        return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
+    light, dark = sorted((luminance(colour), luminance(background)), reverse=True)
+    return (light + 0.05) / (dark + 0.05)
+
+
+def shown_on(widget):
+    """The background *widget*'s text is drawn on: its own, or the nearest
+    widget's around it that has one."""
+    while widget is not None:
+        background = widget.get_style_context().get_property("background-color",
+                                                             Gtk.StateFlags.NORMAL)
+        if background.alpha > 0:
+            return background
+        widget = widget.get_parent()
+    raise AssertionError("nothing under it has a background")
+
+
 def widgets(root):
     """*root* and every widget inside it, with notebook tabs and submenus."""
     yield root

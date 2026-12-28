@@ -86,7 +86,7 @@ def _icon_image(path):
         return None
     try:
         pixbuf = GdkPixbuf.Pixbuf.new_from_file_at_size(path, 256, 256)
-    except Exception as e:
+    except GLib.Error as e:
         logger.warning(f"Could not load splash icon from {path}: {e}")
         return None
     logger.info(f"Splash screen loaded icon from: {path}")

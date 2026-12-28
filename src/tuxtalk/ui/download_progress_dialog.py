@@ -12,6 +12,7 @@ from tuxtalk.download_utils import failure_reason
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
 from tuxtalk.ui.style import add_screen_css
+from tuxtalk.ui.window_fit import fit_dialog_to_screen
 
 logger = setup_logger(__name__)
 
@@ -35,10 +36,16 @@ def succeeded(results, name):
 
 # Every rule is scoped to this class on the dialog, because a screen-wide
 # provider otherwise restyles every window in the process (Preferences too).
+# Each of its words gets a colour of its own: the theme's is dark on this grey
+# wherever the desktop's colours are light, as on KDE, which hands GTK its
+# colour scheme (light by default) whether or not a window asks for dark. Its
+# buttons keep the theme's look, words and background together.
 _STYLE_CLASS = "tuxtalk-download-dialog"
 _CSS = b"""
     .tuxtalk-download-dialog {
         background-color: #2b2b2b;
+    }
+    .tuxtalk-download-dialog .intro {
         color: #eeeeec;
     }
     .tuxtalk-download-dialog .task-box {
@@ -123,7 +130,6 @@ class UnifiedDownloadDialog:
         _extra = 100 if self._description else 0
         self.dialog.set_modal(True)
         self.dialog.set_position(Gtk.WindowPosition.CENTER)
-        from tuxtalk.ui.window_fit import fit_dialog_to_screen
         fit_dialog_to_screen(self.dialog, 620, 200 + _extra + (len(self.tasks) * 120))
 
         if self.parent:
@@ -139,9 +145,9 @@ class UnifiedDownloadDialog:
         content.set_margin_end(30)
         content.set_spacing(15)
 
-        # Main title
         title_text = self._title or tr("Setting up TuxTalk")
         title_label = Gtk.Label()
+        title_label.get_style_context().add_class("intro")
         title_label.set_markup(
             f'<span size="x-large"><b>{GLib.markup_escape_text(title_text)}</b></span>')
         content.pack_start(title_label, False, False, 0)
@@ -150,6 +156,7 @@ class UnifiedDownloadDialog:
         # It is Pango markup on purpose: callers bold the item names.
         desc_text = self._description or tr("Downloading optional components...")
         desc_label = Gtk.Label()
+        desc_label.get_style_context().add_class("intro")
         desc_label.set_markup(f'<span>{desc_text}</span>')
         desc_label.set_opacity(0.8)
         desc_label.set_line_wrap(True)
@@ -157,13 +164,11 @@ class UnifiedDownloadDialog:
         desc_label.set_xalign(0.0)
         content.pack_start(desc_label, False, False, 5)
 
-        # Separator
         sep = Gtk.Separator(orientation=Gtk.Orientation.HORIZONTAL)
         sep.set_margin_top(5)
         sep.set_margin_bottom(10)
         content.pack_start(sep, False, False, 0)
 
-        # Create UI for each task
         for task in self.tasks:
             task_box = self._create_task_widget(task)
             content.pack_start(task_box, False, False, 0)
@@ -228,10 +233,7 @@ class UnifiedDownloadDialog:
 
         frame.add(vbox)
 
-        # Store widget references
         self.task_widgets[task] = {
-            'frame': frame,
-            'title': title_label,
             'status': status_label,
             'progress': progress_bar,
             'cancel_btn': cancel_btn
@@ -329,7 +331,6 @@ class UnifiedDownloadDialog:
                 widgets['cancel_btn'].get_accessible().set_name(
                     tr("{name} failed").format(name=task.name))
 
-            # Check if all tasks are done
             self._check_all_complete()
             return False
 
@@ -380,11 +381,9 @@ class UnifiedDownloadDialog:
             logger.warning("No download tasks to run")
             return {}
 
-        # Build the dialog
         self._build_dialog()
         self.dialog.show_all()
 
-        # Start all download tasks
         for task in self.tasks:
             self._run_task(task)
 
@@ -403,7 +402,6 @@ class UnifiedDownloadDialog:
         self.task_widgets.clear()
         self.dialog = None
 
-        # Return results
         results = {}
         for task in self.tasks:
             results[task.name] = {

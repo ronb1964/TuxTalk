@@ -20,6 +20,7 @@ repaint unrelated windows.
 
 import pytest
 from conftest import unscoped_selectors
+from gtk_text import contrast, shown_on
 from places import SRC
 
 CSS = SRC / "prefs_style.css"
@@ -92,28 +93,6 @@ def test_every_tab_has_an_outline_not_only_the_open_one(prefs_window):
     assert edge.left >= 1 and edge.right >= 1 and edge.top >= 1
 
 
-def _contrast(rgb, background):
-    """WCAG's contrast ratio of two (r, g, b) colours in 0..1."""
-    def luminance(colour):
-        lin = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in colour]
-        return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
-    light, dark = sorted((luminance(rgb), luminance(background)), reverse=True)
-    return (light + 0.05) / (dark + 0.05)
-
-
-def _shown_on(widget):
-    """The background *widget*'s text is drawn on: its own, or the nearest
-    widget's around it that has one."""
-    from gi.repository import Gtk
-    while widget is not None:
-        background = widget.get_style_context().get_property("background-color",
-                                                             Gtk.StateFlags.NORMAL)
-        if background.alpha > 0:
-            return background
-        widget = widget.get_parent()
-    raise AssertionError("nothing under it has a background")
-
-
 def _checked_tab(notebook):
     """The selected tab's style: a CSS node, not a widget."""
     from gi.repository import Gtk
@@ -135,11 +114,11 @@ def _accent_texts(window):
     for what in ("section-title", "subheading"):
         label = next(w for w in widgets if isinstance(w, Gtk.Label)
                      and w.get_style_context().has_class(what))
-        yield what, label.get_style_context().get_color(Gtk.StateFlags.NORMAL), _shown_on(label)
+        yield what, label.get_style_context().get_color(Gtk.StateFlags.NORMAL), shown_on(label)
     frame = next(w for w in widgets if isinstance(w, Gtk.Frame) and w.get_label_widget())
     label = frame.get_label_widget()
     yield "frame label", label.get_style_context().get_color(Gtk.StateFlags.NORMAL), \
-        _shown_on(label)
+        shown_on(label)
     tab = _checked_tab(next(w for w in widgets if isinstance(w, Gtk.Notebook)))
     yield ("selected tab", tab.get_color(Gtk.StateFlags.CHECKED),
            tab.get_property("background-color", Gtk.StateFlags.CHECKED))
@@ -160,8 +139,7 @@ def test_text_in_the_accent_colour_is_readable_wherever_it_sits(prefs_window, ac
     Gtk.StyleContext.add_provider_for_screen(screen, theme, Gtk.STYLE_PROVIDER_PRIORITY_USER)
     try:
         for what, color, background in _accent_texts(window):
-            ratio = _contrast((color.red, color.green, color.blue),
-                              (background.red, background.green, background.blue))
+            ratio = contrast(color, background)
             assert ratio >= 4.5, f"{accent}, {what}: {ratio:.1f}:1"
     finally:
         Gtk.StyleContext.remove_provider_for_screen(screen, theme)

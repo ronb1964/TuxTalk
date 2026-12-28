@@ -6,6 +6,7 @@ otherwise multi-gigabyte downloads carry on in background threads writing to
 disk, invisible, uncancellable, and reported to the caller as failures.
 """
 import pytest
+from gi.repository import Gtk
 
 from tuxtalk.ui.download_progress_dialog import DownloadTask, UnifiedDownloadDialog
 
@@ -346,8 +347,9 @@ def test_a_screen_reader_can_tell_each_downloads_bar_and_cancel_apart():
     dlg = UnifiedDownloadDialog.__new__(UnifiedDownloadDialog)
     dlg.task_widgets = {}
     engine, model = _task("Graphics engine"), _task("Speech model")
+    window = Gtk.Box()      # holds them, as the window does
     for task in (engine, model):
-        dlg._create_task_widget(task)
+        window.add(dlg._create_task_widget(task))
     names = [(dlg.task_widgets[t]["cancel_btn"].get_accessible().get_name(),
               dlg.task_widgets[t]["progress"].get_accessible().get_name())
              for t in (engine, model)]

@@ -36,9 +36,9 @@ before 0.15.0, so older entries use that name.
   microphone test's slider and level meter line up too, and the Words
   lists' column titles look like headings, not buttons.
 
-- With a light desktop theme (KDE's Breeze, GNOME's Adwaita), the download
-  window's heading, its words and the percentages on its progress bars are
-  readable: they were dark text on the window's dark grey.
+- On KDE with a light colour scheme (Plasma's default), or with a desktop
+  theme that has no dark version, the download window's heading, words and
+  percentages were dark on its dark grey. They're light now.
 
 - The tickboxes in Preferences are a normal size now, and the line under
   each one starts under its words. They had kept their old size while
