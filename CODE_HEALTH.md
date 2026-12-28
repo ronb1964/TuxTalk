@@ -105,6 +105,7 @@ two, in docs/code-health-details.md.
 | 201 | Lows from the review of 0.30's smaller tickboxes (2026-12-27, Claude and Codex on 03b6fd63, fixed to 331f90f2): no greyed look for a tickbox that can't be changed, and older small items in prefs/dictation.py and prefs/tab.py | S | open 0.31 |
 | 202 | Lows from the review of Andy's three #84 fixes (2026-12-28, Claude and Codex on 6150e957..9696614e, fixed to 9b0aa097): normalize.py at the split line, a mark's read and its Backspaces still apart, English names after a pronoun with German also ticked, and smaller items in the details | M | open 0.31 |
 | 203 | Lows from the GitHub Ubuntu runner failures found through PR 86 (2026-12-28, fixed in 512531ae to 9a01cdac): no GitHub job runs a whole translation update, and one process-name failure not reproduced | S | open 0.31 |
+| 204 | Lows from the download window's fix for light KDE colours (2026-12-28, found in the review of Christian's PRs; Codex on abfda0c5, bbfb0deb with 4916da90, e8424af2, aabd10ea with f435884a, and a8d55c27, fixed to 991d5351): words on an accent button take the desktop's own pairing, under 4.5:1 on some accents; a greyed-out Input Volume slider keeps the last value for a screen reader; volume writes on GTK's thread; small items in the details | S | open 0.31 |
 
 Full findings, with each one's user effect, fix, risk and effort, are in the
 audit's verified tables (kept outside the repository; they name Ron's machine).
