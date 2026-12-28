@@ -174,8 +174,18 @@ def test_a_said_tab_before_question_mark_heard_as_a_name_stays(monkeypatch):
     assert typed("Start press tab question, Mark?") == "Start\t?"
 
 
-def test_a_question_mark_heard_as_a_name_after_a_said_line_break_stays(monkeypatch):
+@pytest.mark.parametrize("heard, written", [
+    ("Start new line question, Mark?", "Start.§SHIFT_ENTER§?"),
+    ("New line question, Mark?", "§SHIFT_ENTER§?"),
+    ("New paragraph exclamation, Mark!", "§SHIFT_ENTER§§SHIFT_ENTER§!"),
+])
+def test_a_mark_heard_as_a_name_after_a_said_line_break_stays(monkeypatch, heard, written):
     """Said, so not the engine's "?" after "new line", which goes (#84)."""
     monkeypatch.setattr(live, "ai_engine", None)
-    assert typed("Start new line question, Mark?") == "Start.§SHIFT_ENTER§?"
+    assert typed(heard) == written
+
+
+def test_a_word_run_on_after_a_mark_heard_as_a_name_keeps_its_space(monkeypatch):
+    monkeypatch.setattr(live, "ai_engine", None)
+    assert typed("Is that right question, Mark?Next one.") == "Is that right? Next one."
 

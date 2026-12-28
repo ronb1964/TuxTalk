@@ -81,6 +81,9 @@ def test_a_name_never_loses_its_capital(heard, expected):
     ("Thank you ", "Will", "Will"),           # "you" and "it" can come before a name
     ("see you ", "May", "May"),
     ("I called it ", "Hope", "Hope"),
+    ("Is he ", "Mark", "Mark"),                # "be" first: who he is
+    ("Am I ", "Will", "Will"),
+    ("Wasn't she ", "Sue", "Sue"),
 ])
 def test_a_verb_that_is_also_a_name_goes_small_after_a_subject_pronoun(before, word, written):
     """"so I Will be able" (#84): the list leaves Will, Hope and May off as

@@ -202,12 +202,13 @@ def _started_like(prev: str, fixed: str, uncapitalise) -> str:
     """*fixed*, typed in place of *prev*, starting the way *prev* did: its
     leading space (one fitted in front, sentence_fit) and its small first
     letter where it carried a sentence on and *uncapitalise* allows, or
-    where it's the same first word, which the words before made small
-    ("so I will go today" corrected to "Will go tomorrow")."""
+    where it's the same first word with only a sentence's capital, which
+    the words before made small (" will go today", typed after "so I",
+    corrected to "Will go tomorrow"; not "US")."""
     body, shown = fixed.lstrip(), prev.lstrip()
     if shown[:1].islower():
         first = word_cases.first_word(shown)
-        if word_cases.first_word(body).lower() == first:
+        if word_cases.first_word(body) == first.capitalize():
             body = first + body[len(first):]
         body = word_cases.first_lowercased(body, uncapitalise)
     return prev[:len(prev) - len(shown)] + body

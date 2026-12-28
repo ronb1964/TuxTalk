@@ -263,9 +263,15 @@ _ENGINE_PERIOD = r"(?:(?<=[^\W\d_])(?<!\.[^\W\d_])\.\s+)?"
 # --- _spoken_marks_to_symbols: phrases, first ---
 _EN_NEW_LINE = _said(LINE_BREAK)
 _EN_NEW_PARAGRAPH = _said(LINE_BREAK * 2)
+# A line break or Tab said, at the end (marks_heard_as_names); not "return",
+# far more often the verb.
+_RE_SAID_BREAK_AT_END = re.compile(r"\b(?:" + "|".join(
+    _pattern(words) for mark in _BREAKS for words in SAID[mark] if words != "return")
+    + r")$", re.IGNORECASE)
 # The engine's marks and spaces after a said line break: not a dot that
-# starts the next word (".5", ".NET").
-_ENGINE_MARKS_AFTER_BREAK = r"(?:[,:;?!\s]|\.(?!\w))*"
+# starts the next word (".5", ".env", ".NET"), but one run on to it
+# ("new line.Next", "...and then"), told by case in patterns that ignore it.
+_ENGINE_MARKS_AFTER_BREAK = r"(?:[,:;?!\s]|\.{2,}|\.(?!(?-i:[^\W\d_A-Z]|\d|[A-Z]{2})))*"
 def _said_mark(mark: str):
     """The replacement for a said *mark* matched with _ENGINE_MARK_THEN_WORD
     or _PAUSE_AFTER_OPEN: the engine's period it took leaves _RESTORED, so
@@ -306,7 +312,8 @@ _MULTI_WORD_REPLACEMENTS = [
     # "press tab key" and "press the tab key" are someone talking about the key.
     # A comma after "press" is a short pause there, not a second sentence. A
     # dot joined to the word after it is that word's (".net", said "dot net").
-    (re.compile(r"[, ]*\b" + _said("\t") + r"\b(?!\s+key\b)(?:[,:;?! ]|\.(?!\w))*",
+    # Spaces only, not _ENGINE_MARKS_AFTER_BREAK's \s: a second Tab said stays.
+    (re.compile(r"[,¿¡ ]*\b" + _said("\t") + r"\b(?!\s+key\b)(?:[,:;?! ]|\.(?!\w))*",
                 re.IGNORECASE), "\t"),
     # The engine often ends the sentence itself before a spoken mark ("Send
     # it. Question mark."): the spoken mark replaces that period, or the text
@@ -812,7 +819,7 @@ _NOT_NAME_WORDS = _NOT_EMAIL_NAMES | {"i", "we", "they", "he", "she", "the", "a"
 # the address after them still stands alone. A command word counts only
 # with a space or the end after it, so "return.example.com" is an address.
 # German ones with German commands.
-_BREAK_END = r"\b(?=[,.:;?!]?(?:\s|$))" + _ENGINE_MARKS_AFTER_BREAK
+_BREAK_END = r"\b(?=[,.:;?!]*(?:\s|$))" + _ENGINE_MARKS_AFTER_BREAK
 
 
 def _leading_break(new_line: str, new_paragraph: str) -> re.Pattern:
@@ -945,8 +952,8 @@ def _dot_between(prev: str, prev2: str, after: str) -> bool:
     if prev.isalpha() and not prev2.isalpha() and nxt.isalpha() and nxt2 == ".":
         return True     # single letters with dots: e.g., U.S., a.m.
     # .NET, .env, .5, in a path or brackets (~/.config, (.env), [.5]), on a
-    # new line and after a quoted snippet (LINE_BREAK and its placeholder
-    # both end in "\xa7")
+    # new line and after a Voice Commands snippet in quotes (LINE_BREAK and
+    # the snippet's placeholder, custom_commands, both end in "\xa7")
     return (not prev or prev.isspace() or prev in "/~([{\xa7") and nxt.isalnum()
 
 
@@ -1107,7 +1114,7 @@ def _spoken_marks_to_symbols(text: str, lang: str, uncapitalise=None,
     text = _GREETING_COMMA.get(lang, _GREETING_COMMA["en"]).sub(r"\1\2 comma ", text)
     text = mark_spoken_quotes(text, quote_open)
     german = _GERMAN_MARKS if lang == "de" else ()
-    text = marks_heard_as_names(text)
+    text = marks_heard_as_names(text, _RE_SAID_BREAK_AT_END)
     for pat, repl in (*german, *_MULTI_WORD_REPLACEMENTS, *_SINGLE_WORD_REPLACEMENTS):
         text = pat.sub(repl, text)
     return _uncapitalise_after_restored(text, uncapitalise)

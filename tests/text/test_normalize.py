@@ -719,7 +719,9 @@ def test_punctuation_after_a_line_break_command_goes_with_it(said):
     ("New line question mark", "en", f"{_M}?"),     # said after it: the user's own
     ("New line? .5 kg", "en", f"{_M}.5 kg."),          # the next word's own dot
     ("New line .NET is fine", "en", f"{_M}.NET is fine."),
+    ("New line.Next one", "en", f"{_M}Next one."),      # the engine's, run on
     ("Name press tab? Address", "en", "Name\tAddress."),
+    ("¿Press tab? Dirección", "es", "\tDirección."),
 ])
 def test_a_line_break_said_in_a_questioning_tone_starts_a_clean_line(said, lang, expected):
     """"New line" said like a question left the engine's "?" at the start of
@@ -736,13 +738,15 @@ def test_a_line_break_said_like_a_question_types_only_the_break(monkeypatch, who
                         settings=live) == _M
 
 
-def test_an_address_said_after_a_questioning_line_break_gets_no_period(monkeypatch):
+@pytest.mark.parametrize("said", ["New line? John at gmail dot com.",
+                                  "New line?! John at gmail dot com."])
+def test_an_address_said_after_a_questioning_line_break_gets_no_period(monkeypatch, said):
     """An address on its own line is typed as it is, however "new line"
     before it was said."""
     monkeypatch.setattr(live, "ai_engine", None)
     live.apply(Settings())
-    assert prepare_text("New line? John at gmail dot com.", True, True, True, ai=False,
-                        settings=live) == f"{_M}john@gmail.com "
+    assert prepare_text(said, True, True, True, ai=False, settings=live) \
+        == f"{_M}john@gmail.com "
 
 
 # --- hour and minutes run together ("641 p.m.") --------------------------------

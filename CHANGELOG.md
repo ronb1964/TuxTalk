@@ -77,9 +77,10 @@ before 0.15.0, so older entries use that name.
   dictation but not the mark, which then went in after the space: "the last
   word ." (#84, thanks to sxe).
 
-- "New line" or "new paragraph" said like a question no longer starts the new
-  line with a question mark: the speech model's question or exclamation mark
-  after it goes, as its period always did (#84, thanks to sxe).
+- "New line", "new paragraph" or "press tab" said like a question no longer
+  starts the new line or field with a question mark: the speech model's
+  question or exclamation mark after it goes, as its period always did (#84,
+  thanks to sxe).
 
 - On X11, or on GNOME without the TuxTalk extension, the recording
   indicator could show in the screen's top-left corner after you changed
@@ -165,8 +166,8 @@ before 0.15.0, so older entries use that name.
 
 - "Will" right after "I", "we", "they", "he" or "she" goes small where a
   dictation or a phrase after a pause carries a sentence on: "so I Will be
-  able" kept the capital of the name Will, and "may", "hope", "love",
-  "wonder", "tell" and "miss" theirs (#84, thanks to sxe).
+  able" kept the capital of the name Will. So do other verbs that are also
+  names, such as "may", "hope", "mark" and "bill" (#84, thanks to sxe).
 
 - A dictation or voice edit that couldn't be typed and isn't in Recent
   Dictations either (a full runtime folder, or Clear History meanwhile)

@@ -82,29 +82,34 @@ def _points_at_one(prior):
     return len(words) == 3 and words[0] in _ASKING_WORDS and words[2] in ("that", "this")
 
 
-def _mark_heard_as_a_name(m):
+def _mark_heard_as_a_name(m, commands):
     """The words said for "right question, Mark?" ("right question mark")
-    or "done exclamation, Mark!": a said mark, not the engine's, which a
-    line break said before it would take ("new line question mark"). Or
-    the words as written when the engine's own mark isn't the one
-    said ("Good question, Mark!") or they ask someone: after a word of
-    _ASKS_SOMEONE_AFTER, a possessive ("Sarah's question") or a number ("1
-    question"), or in a noun phrase unless the word before ends a clause. A
-    describing word that says what something is, with no noun phrase begun,
-    is the mark ("That is great exclamation, Mark!")."""
+    or "done exclamation, Mark!": a said mark, which a line break said
+    before it won't take for the engine's. Always right after one of
+    *commands* ("new line question, Mark?"); elsewhere the words as written
+    when the engine's own mark isn't the one said ("Good question, Mark!")
+    or they ask someone: after a word of _ASKS_SOMEONE_AFTER, a possessive
+    ("Sarah's question") or a number ("1 question"), or in a noun phrase
+    unless the word before ends a clause. A describing word that says what
+    something is, with no noun phrase begun, is the mark ("That is great
+    exclamation, Mark!")."""
     before, said, written = m[1], m[2].lower(), m[3]
     mark = "?" if said == "question" else "!"
     if written != mark:
         return m[0]
+    # A word run on after the engine's mark ("Mark?Next") keeps its space.
+    words = f"{before} {said} mark" + (" " if m.string[m.end():m.end() + 1].isalnum() else "")
+    if commands.search(m.string[:m.end(1)]):
+        return words
     prior = m.string[:m.start(1)].split()
     noun_phrase = _begins_noun_phrase(prior)
     if not noun_phrase and _says_what_it_is(prior, before.lower()):
-        return f"{before} {said} mark"
+        return words
     if (before.isdigit() or before.lower() in _ASKS_SOMEONE_AFTER
             or m.string[:m.end(1)].lower().endswith(("'s", "\u2019s"))
             or (noun_phrase and before.lower() not in _ENDS_A_CLAUSE)):
         return m[0]
-    return f"{before} {said} mark"
+    return words
 
 
 # Parakeet often hears a said mark as a word and a name ("Is that right
@@ -118,6 +123,8 @@ _RE_MARK_HEARD_AS_A_NAME = re.compile(
     re.IGNORECASE)
 
 
-def marks_heard_as_names(text):
-    """*text* with each said mark Parakeet wrote as a name put back."""
-    return _RE_MARK_HEARD_AS_A_NAME.sub(_mark_heard_as_a_name, text)
+def marks_heard_as_names(text, commands: re.Pattern):
+    """*text* with each said mark Parakeet wrote as a name put back;
+    always after one of *commands* (a line break or Tab said), which ends
+    with what it matches."""
+    return _RE_MARK_HEARD_AS_A_NAME.sub(lambda m: _mark_heard_as_a_name(m, commands), text)

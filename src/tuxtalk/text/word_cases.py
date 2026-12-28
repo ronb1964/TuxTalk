@@ -111,14 +111,16 @@ _ENGLISH_NEVER_NOUNS = frozenset((
 ))
 
 # Common English verbs the list leaves off as first names (Will, Mark) or a
-# title (Miss): right after a pronoun that is only ever a subject they can
-# only be the verb, "so I will be", "we hope". Not after "you" or "it", which
-# can come before a name ("Thank you Will", "see you May 5th", "I called it
-# Hope"), nor with a comma between ("I, Will, ...").
+# title (Miss): right after a pronoun that is only ever a subject they are
+# nearly always the verb, "so I will be", "we hope". Not after "you" or
+# "it", which can come before a name ("Thank you Will", "see you May 5th",
+# "I called it Hope"), nor in a question that puts "be" first ("Is he Mark
+# Twain?"), nor with a comma between ("I, Will, ...").
 _VERBS_ALSO_NAMES = frozenset((
     "will", "may", "hope", "love", "wonder", "tell", "miss", "mark", "drew", "grant",
     "bill", "sue", "chase", "pat", "rob"))
-_RE_SUBJECT_AT_END = re.compile(r"\b(?:i|we|they|he|she)\s*$", re.IGNORECASE)
+_SUBJECT_AT_END = re.compile(r"\b(?:i|we|they|he|she)\s*$", re.IGNORECASE)
+_BE_FIRST = re.compile(r"\b(?:am|is|are|was|were)(?:n[’']t)?\s+\w+\s*$", re.IGNORECASE)
 
 
 def _read(path: Path, language: str) -> frozenset:
@@ -187,8 +189,9 @@ def _small_in_english(key: str, before: str) -> bool:
 def _verb_after_subject(key: str, before: str) -> bool:
     """Whether *key* is a verb also a name (_VERBS_ALSO_NAMES) and *before*,
     the text in front of it, ends with a subject pronoun: "so I will"."""
-    # The end only: *before* can be a whole document.
-    return key in _VERBS_ALSO_NAMES and bool(_RE_SUBJECT_AT_END.search(before[-40:]))
+    tail = _end_of(before)
+    return key in _VERBS_ALSO_NAMES and bool(_SUBJECT_AT_END.search(tail)) \
+        and not _BE_FIRST.search(tail)
 
 
 def _negated_on_list(key: str) -> bool:
@@ -208,11 +211,16 @@ def _small_in_german(key: str, before: str) -> bool:
         return True
     if key not in _german_lowercase_words() and not _negated_on_list(key):
         return False
-    # The end only: *before* can be a whole document.
-    words = re.findall(WORD, before[-40:])
+    words = re.findall(WORD, _end_of(before))
     previous = words[-1].lower() if words else ""
     ending = _NOUN_ENDING_AFTER.get(previous)
     return not (ending and key.endswith(ending) and key not in _SMALL_ALL_THE_SAME)
+
+
+def _end_of(before: str) -> str:
+    """The end of *before*, the text in front of a word, as far as the words
+    just before it: *before* can be a whole document."""
+    return before[-40:]
 
 
 def first_word(text: str) -> str:

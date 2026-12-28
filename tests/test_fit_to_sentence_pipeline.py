@@ -373,35 +373,25 @@ def test_a_mark_said_after_a_long_run_of_spaces_takes_none_of_them(desktop, monk
     assert desktop["typed"] == [". "]
 
 
-def test_a_correction_keeps_a_verb_small_after_the_pronoun_before_it(monkeypatch):
+@pytest.mark.parametrize("corrected, fixed", [
+    ("Will go tomorrow.", " will go tomorrow."),      # the same word: as typed
+    ("Willow goes today.", " Willow goes today."),    # another word: a name
+    ("WILL GO tomorrow.", " WILL GO tomorrow."),      # more than a sentence's capital
+])
+def test_a_correction_keeps_a_verb_small_after_the_pronoun_before_it(monkeypatch, corrected,
+                                                                     fixed):
     """" will go today" went in small after "so I"; corrected to "Will go
     tomorrow", the same first word stays as it was typed."""
     from tuxtalk.ai import cleanup as ai_cleanup
     from tuxtalk.service import type_at_pause
     monkeypatch.setattr(rs.state, "last_inserted_text", " will go today. ")
     monkeypatch.setattr(ai_cleanup, "fix_self_corrections",
-                        lambda text, engine, keep_um: "Will go tomorrow.")
+                        lambda text, engine, keep_um: corrected)
     monkeypatch.setattr(delivery, "erase_typed",
                         lambda text, what="": delivery.Erased(("gedit", None), True))
     message = types.SimpleNamespace(held_cue="", cancelled=False)
-    fixed, _, _ = type_at_pause.correct_across_pause("no, tomorrow.", message,
-                                                     word_cases.lowercased)
-    assert fixed == " will go tomorrow."
-
-
-def test_a_correction_to_another_first_word_starts_as_its_own_rule_says(monkeypatch):
-    """Only the same first word copies the small letter: "Willow" is a name."""
-    from tuxtalk.ai import cleanup as ai_cleanup
-    from tuxtalk.service import type_at_pause
-    monkeypatch.setattr(rs.state, "last_inserted_text", " will go today. ")
-    monkeypatch.setattr(ai_cleanup, "fix_self_corrections",
-                        lambda text, engine, keep_um: "Willow goes today.")
-    monkeypatch.setattr(delivery, "erase_typed",
-                        lambda text, what="": delivery.Erased(("gedit", None), True))
-    message = types.SimpleNamespace(held_cue="", cancelled=False)
-    fixed, _, _ = type_at_pause.correct_across_pause("no, Willow.", message,
-                                                     word_cases.lowercased)
-    assert fixed == " Willow goes today."
+    assert type_at_pause.correct_across_pause("no, tomorrow.", message,
+                                              word_cases.lowercased)[0] == fixed
 
 
 def test_a_mark_said_with_text_selected_takes_nothing_back(desktop, monkeypatch):
