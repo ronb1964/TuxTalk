@@ -2,17 +2,16 @@
 
 GNOME Shell refuses to load an extension whose metadata does not list the
 running major version. For TuxTalk that is worse than losing the panel menu:
-tray.py's _check_tray_visibility() sees the extension as absent and activates
+tray/tray.py's _check_tray_visibility() sees the extension as absent and activates
 the GTK AyatanaAppIndicator tray instead — which stock GNOME has no host for.
 The user ends up with no icon at all, and no way to reach Preferences or Quit.
 """
 
 import json
-from pathlib import Path
+from places import ROOT
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
 METADATA_PATH = (
-    REPO_ROOT / "gnome-extension" / "talktype@ronb1964.github.io" / "metadata.json"
+    ROOT / "gnome-extension" / "talktype@ronb1964.github.io" / "metadata.json"
 )
 
 # The oldest shell TuxTalk supports, and the newest that has a release date.

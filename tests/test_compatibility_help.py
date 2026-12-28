@@ -1,12 +1,13 @@
-"""Preferences' "What works with what?" window tells the truth (recommend.py).
+"""Preferences' "What works with what?" window tells the truth (engines/recommend.py).
 
 With Parakeet, Whisper, CPU, Vulkan and CUDA there are too many choices to know
 which work together without it.
 """
 import pytest
 
-from tuxtalk import recommend as r
-from tuxtalk import whisper_vulkan as wv
+from tuxtalk.engines import recommend as r
+from tuxtalk.engines import whisper_vulkan as wv
+from tuxtalk.engines.parakeet_name import PARAKEET_MODEL
 from tuxtalk.settings_schema import VALID_MODELS
 
 
@@ -22,7 +23,7 @@ def test_the_vulkan_column_matches_what_really_runs_on_vulkan():
 
 
 def test_parakeet_is_shown_not_working_on_cuda():
-    row = next(row for row in r.COMPATIBILITY if r.PARAKEET in row[1])
+    row = next(row for row in r.COMPATIBILITY if PARAKEET_MODEL in row[1])
     assert row[4][0] is False and "processor" in row[4][1]
 
 

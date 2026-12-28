@@ -1,21 +1,20 @@
-"""The pre-build gate's checks of the bookkeeping (check-before-build.py,
+"""The pre-build gate's checks of the bookkeeping (scripts/check-before-build.py,
 RELEASE.md Step 2): a release's entries are under [Unreleased] until the
 version bump names the section [X.Y.Z], and a rebuild after the bump must
 still pass; no CODE_HEALTH row is left open for a release already out; the
 release's grade is recorded."""
 import importlib.util
-import pathlib
 
 import pytest
+from places import ROOT
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 
 @pytest.fixture
 def module(monkeypatch):
-    """check-before-build.py as a module, reading the files in its .files
+    """scripts/check-before-build.py as a module, reading the files in its .files
     ({name: text}) instead of the repository's."""
-    spec = importlib.util.spec_from_file_location("gate", ROOT / "check-before-build.py")
+    spec = importlib.util.spec_from_file_location("gate", ROOT / "scripts/check-before-build.py")
     loaded = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(loaded)
     loaded.files = {}
@@ -92,9 +91,10 @@ def _rows(*statuses):
 
 def test_a_row_open_for_a_release_already_out_stops_the_build(module):
     module.files["CODE_HEALTH.md"] = _rows("done 0.28", "open, 0.25", "partly done; the rest open, 0.22",
-                                           "open, 0.30", "in progress, 0.29")
+                                           "open, 0.30", "in progress, 0.29",
+                                           "partly done. Open, 0.27: the rest")
     ok, said = module.nothing_left_open("0.29")
-    assert not ok and "2 (0.25), 3 (0.22), 5 (0.29)" in said and "ask Ron" in said
+    assert not ok and "2 (0.25), 3 (0.22), 5 (0.29), 6 (0.27)" in said and "ask Ron" in said
 
 
 def test_rows_for_later_releases_dont_stop_the_build(module):

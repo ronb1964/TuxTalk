@@ -14,10 +14,13 @@ import os
 import stat
 import time
 
-from .logger import setup_logger
+from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
 
+# The tray's lock: held while it runs, and by a Preferences restart of the
+# service or an uninstall, which no tray may start in the middle of.
+TRAY_LOCK = "talktype-tray.lock"
 
 # A program with one window (claim_window) waits this long for an open one
 # that holds the lock to write its pid, and for one that didn't answer (it's

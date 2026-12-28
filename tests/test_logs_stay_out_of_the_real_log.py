@@ -12,7 +12,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from tuxtalk import config
+from tuxtalk import config_folders
 from tuxtalk import logger as tuxtalk_logger
 
 # The account's home folder, whatever HOME says.
@@ -21,7 +21,7 @@ REAL_HOME = Path(pwd.getpwuid(os.getuid()).pw_dir)
 
 def test_log_file_is_not_in_the_users_config():
     real_config = REAL_HOME / ".config"
-    log_dir = tuxtalk_logger._log_dir()
+    log_dir = tuxtalk_logger.log_folder()
     assert log_dir != real_config and real_config not in log_dir.parents
 
 
@@ -41,8 +41,9 @@ def test_handlers_created_on_import_point_at_the_test_log_dir():
 
 def test_folders_found_on_import_are_not_the_users():
     # Found once, when tuxtalk is imported: before any fixture could move them.
-    from tuxtalk import cuda_preload
-    for folder in (config._config_home(), config._data_home(), cuda_preload._cuda_lib_dir()):
+    from tuxtalk.engines import cuda_preload
+    for folder in (config_folders.app_config_home(), config_folders.app_data_home(),
+                   cuda_preload._cuda_lib_dir()):
         assert REAL_HOME not in Path(folder).parents, folder
 
 

@@ -3,14 +3,13 @@ dnf must check every package and the index against TuxTalk's key, and the
 fingerprint people are told to compare must be that key's."""
 import configparser
 import os
-import pathlib
 import re
 import shutil
 import subprocess
 
 import pytest
+from places import ROOT
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
 REPO = ROOT / "docs/rpm"
 
 

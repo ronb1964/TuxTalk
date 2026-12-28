@@ -8,16 +8,16 @@ them, before and after it listens:
   `hotwords` and whisper.cpp's `prompt` (word_spelling.prompt). That steers
   Whisper towards the user's spelling of a name it would otherwise guess at.
 - Parakeet leans toward them while it decodes, on the processor
-  (parakeet_bias.py) and on the graphics card (TuxTalk's patch to
+  (engines/parakeet_bias.py) and on the graphics card (TuxTalk's patch to
   whisper.cpp, parakeet_gpu_worker.py): a word is written whole where the
   audio fits it.
 - Every engine then gets word_spelling's spelling pass.
 """
 import os
 
-from . import config
-from .logger import setup_logger
-from .word_spelling import is_word_like
+from tuxtalk import config
+from tuxtalk.logger import setup_logger
+from tuxtalk.text.word_spelling import is_word_like
 
 logger = setup_logger(__name__)
 

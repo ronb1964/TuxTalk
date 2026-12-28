@@ -4,7 +4,7 @@ are never a name, every form of each ("bring", "brings", "bringing").
 
 A spoken comma put back over the speech engine's own period ("See you
 tomorrow comma. Bring snacks") leaves the capital the engine gave the next
-word (normalize.py). The capital goes only when that word is on this list,
+word (text/normalize.py). The capital goes only when that word is on this list,
 so a name must never be on it. A word goes on when all of these hold:
 
   * it's common: SCOWL size 50 or less (SCOWL sizes words by how common

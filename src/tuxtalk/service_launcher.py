@@ -7,7 +7,6 @@ on native Wayland, where gtk_window_move() is ignored and the recording
 indicator could not be positioned.
 """
 
-import logging
 import os
 import re
 import select
@@ -17,10 +16,11 @@ import sys
 import threading
 import time
 
-from .launch_env import USERS_GDK_BACKEND, with_users_gdk_backend
-from .running_programs import own_pids
+from tuxtalk.apps.launch_env import USERS_GDK_BACKEND, with_users_gdk_backend
+from tuxtalk.logger import setup_logger
+from tuxtalk.apps.running_programs import own_pids
 
-logger = logging.getLogger(__name__)
+logger = setup_logger(__name__)
 
 # XWayland first: the recording indicator positions itself with
 # gtk_window_move(), which XWayland honours and native Wayland ignores.
@@ -52,7 +52,7 @@ def ready_file_path() -> str:
     """Where the service writes its PID once its model is loaded, so a tray
     started after it (one that missed NotifyServiceReady) knows it's ready.
     Raises OSError when there's no private folder for it (callers catch it)."""
-    from .single_instance import runtime_dir
+    from tuxtalk.single_instance import runtime_dir
     return os.path.join(runtime_dir(), "tuxtalk-service-ready")
 
 
@@ -80,7 +80,7 @@ def write_ready_pid(pid) -> None:
 
 def hotkey_test_flag_path() -> str:
     """Where Preferences keeps the hotkey test flag for the service to see."""
-    from .config import get_data_dir
+    from tuxtalk.config import get_data_dir
     return os.path.join(get_data_dir(), ".hotkey_test_mode")
 
 
@@ -248,7 +248,7 @@ def stop_dictation_service(force: bool = False, pids=None) -> None:
     for pid in pids:
         _signal(pid, sig)
     # SIGKILL skips the service's exit hooks, and SIGTERM's run only once it
-    # has typed what it holds (service_tick._quit): hand its hotkeys back to
+    # has typed what it holds (service/tick.py's _quit): hand its hotkeys back to
     # the desktop from here, now.
     release_desktop_hotkeys()
 
@@ -407,7 +407,7 @@ def release_desktop_hotkeys() -> None:
     connection closes, and GNOME's extension when the tray reports the
     service stopped. Never raises: quit path."""
     try:
-        from . import cosmic_hotkeys, kwin_hotkeys, tiling_hotkeys
+        from tuxtalk.shortcuts import cosmic_hotkeys, kwin_hotkeys, tiling_hotkeys
         kwin_hotkeys.release()
         cosmic_hotkeys.release()
         tiling_hotkeys.release()

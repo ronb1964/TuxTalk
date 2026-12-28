@@ -1,7 +1,7 @@
 #!/bin/bash
 # Put the license of everything TuxTalk bundles into the AppImage.
 #
-# Runs INSIDE the Ubuntu 22.04 build container, from container-build.sh, after
+# Runs INSIDE the Ubuntu 22.04 build container, from scripts/container-build.sh, after
 # every file has been copied into AppDir. The .deb and .rpm repackage the
 # AppImage's tree, so they carry these too (under /opt/talktype).
 #

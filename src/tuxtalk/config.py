@@ -20,42 +20,23 @@ except ImportError:
     import toml as tomllib  # Python 3.10 fallback
     _USE_TOMLLIB = False  # toml library requires text mode ("r")
 
-from .logger import setup_logger
-from .settings_schema import Settings, apply_toml, repaired, settings_text, toml_string
+# The rest of the app reads which version this is, and its folder names, here.
+from tuxtalk.config_folders import CONFIG_DIR as CONFIG_DIR, DEV_MODE as DEV_MODE
+from tuxtalk.config_folders import DATA_DIR, app_data_home, settings_folder
+from tuxtalk.hotkeys.dictation_keys import named_dictation_key
+from tuxtalk.logger import setup_logger
+from tuxtalk.settings_schema import Settings, apply_toml, repaired, settings_text, toml_string
 
 # setup_logger, so every process that reads settings also has the log file
 # handler that "Damaged config…" goes to.
 logger = setup_logger(__name__)
 
-# Detect dev mode - use separate paths for dev vs production
-DEV_MODE = os.environ.get("DEV_MODE") == "1"
-CONFIG_DIR = "tuxtalk-dev" if DEV_MODE else "tuxtalk"
-DATA_DIR = "TuxTalk-dev" if DEV_MODE else "TuxTalk"
 # The desktop/AppStream/portal app ID. (The D-Bus name the tray, service and
 # GNOME extension talk on deliberately stays io.github.ronb1964.TalkType: see
-# dbus_service.py.)
+# dbus_names.py.)
 APP_ID = "io.github.ronb1964.TuxTalk"
 
-
-def _config_home():
-    """Base config dir. Inside a Flatpak use the private per-app XDG_CONFIG_HOME
-    so the app never adopts a HOST install's config when the user has granted
-    --filesystem=home (e.g. a global override for GTK theming). Elsewhere it is
-    ~/.config."""
-    if os.environ.get("FLATPAK_ID"):
-        return os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
-    return os.path.expanduser("~/.config")
-
-
-def _data_home():
-    """Base data dir. Private per-app XDG_DATA_HOME inside a Flatpak (same reason
-    as _config_home); ~/.local/share elsewhere."""
-    if os.environ.get("FLATPAK_ID"):
-        return os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share")
-    return os.path.expanduser("~/.local/share")
-
-
-CONFIG_PATH = os.path.join(_config_home(), CONFIG_DIR, "config.toml")
+CONFIG_PATH = os.path.join(settings_folder(), "config.toml")
 
 
 def has_battery(power_dir="/sys/class/power_supply", discharging: bool = False) -> bool:
@@ -346,13 +327,15 @@ def load_config() -> Settings:
     return dataclasses.replace(s)
 
 
-def saved_hold_key() -> str:
-    """The push-to-talk key in the settings, F8 when there is none yet."""
+def saved_dictation_key() -> tuple[str, bool]:
+    """(key, whether it's tapped) as the settings have it, for first run's
+    "how to dictate" (dictation_keys.named_dictation_key)."""
     try:
-        return load_config().hotkey or "F8"
+        cfg = load_config()
     except Exception as e:
-        logger.warning(f"Could not read the hold key from the settings: {e}")
-        return "F8"
+        logger.warning(f"Could not read the dictation key from the settings: {e}")
+        return "F8", False
+    return named_dictation_key(cfg.hotkey, cfg.toggle_hotkey)
 
 
 # The name write_text_atomic's temp file has after the file's own, as a
@@ -517,11 +500,11 @@ def record_update_check(timestamp: str) -> None:
 def get_data_dir():
     """The data folder: ~/.local/share/TuxTalk, TuxTalk-dev in the dev
     version; inside a Flatpak, the app's own XDG_DATA_HOME/<DATA_DIR>."""
-    return os.path.join(_data_home(), DATA_DIR)
+    return os.path.join(app_data_home(), DATA_DIR)
 
 
 # Custom voice commands configuration
-CUSTOM_COMMANDS_PATH = os.path.join(_config_home(), CONFIG_DIR, "custom_commands.toml")
+CUSTOM_COMMANDS_PATH = os.path.join(settings_folder(), "custom_commands.toml")
 
 # True when the last load_custom_commands() could not read an existing file.
 # An empty dict produced by a read failure must never be written back over

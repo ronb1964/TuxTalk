@@ -21,9 +21,9 @@ from stand_ins import ShownWidget
 def _prefs_with_perms(monkeypatch, *, all_ok, udev, in_group, hotkey_ok=False,
                       helper_installed=False, helper_version=None):
     from types import SimpleNamespace
-    from tuxtalk import prefs_system_check as prefs_mod
-    from tuxtalk import secure_input
-    from tuxtalk import uinput_helper as uh
+    from tuxtalk.prefs import system_check as prefs_mod
+    from tuxtalk.hotkeys import secure_input
+    from tuxtalk.hotkeys import uinput_helper as uh
 
     monkeypatch.setattr(secure_input, "is_installed", lambda: helper_installed)
     monkeypatch.setattr(secure_input, "helper_hello",
@@ -96,7 +96,7 @@ def test_readable_keyboard_without_uinput_says_it_cant_type(monkeypatch):
 def test_a_hotkey_helper_that_isnt_answering_offers_to_set_it_up_again(monkeypatch):
     """Installed but silent: "please restart your computer" was wrong advice,
     and the helper's own message never showed."""
-    from tuxtalk.prefs_system_check import UPDATE_HELPER_LABEL
+    from tuxtalk.prefs.system_check import UPDATE_HELPER_LABEL
     prefs = _prefs_with_perms(monkeypatch, all_ok=False, udev=True, in_group=True,
                               helper_installed=True)
     assert prefs._show_typing_status() is False

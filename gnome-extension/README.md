@@ -17,7 +17,7 @@ cp -r talktype@ronb1964.github.io ~/.local/share/gnome-shell/extensions/
 
 Then log out and back in, and run `gnome-extensions enable talktype@ronb1964.github.io`. On Wayland there's no restarting GNOME Shell in place, so after every change to `extension.js` it's another log out and in.
 
-`./package-extension.sh` at the top of the project builds the release zip.
+`./scripts/package-extension.sh` at the top of the project builds the release zip.
 
 ## The old names
 

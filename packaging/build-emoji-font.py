@@ -7,7 +7,7 @@ show on a computer without an emoji font too. Without one they were boxes
 with the character's code in them (issue #19). Only the emoji TuxTalk uses
 go in, so the font stays around 50 KB.
 
-Run it after adding an emoji to a TuxTalk screen; tests/test_emoji_font.py
+Run it after adding an emoji to a TuxTalk screen; tests/ui/test_emoji_font.py
 fails until you do. It needs fontTools and the network:
 
     python3 packaging/build-emoji-font.py
@@ -23,7 +23,7 @@ import urllib.request
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "src" / "tuxtalk"
 FONT = SRC / "fonts" / "tuxtalk-emoji.ttf"
-# What's in it, one emoji a line, for tests/test_emoji_font.py (which can't
+# What's in it, one emoji a line, for tests/ui/test_emoji_font.py (which can't
 # count on fontTools being installed to read the font itself).
 CONTENTS = FONT.with_suffix(".txt")
 
@@ -51,12 +51,14 @@ def _symbols(text):
 
 def symbols_in_source():
     """Every symbol in the string literals of TuxTalk's code and in Help's
-    files (help/: its pages and examples): what its windows can show.
-    Docstrings don't count."""
+    files (help/: its pages and examples), subfolders included: what its
+    windows can show. Docstrings don't count, nor do Python files in help/,
+    which are read as code."""
     found = set()
-    for path in sorted((SRC / "help").glob("*.*")):
-        found |= _symbols(path.read_text(encoding="utf-8"))
-    for path in sorted(SRC.glob("*.py")):
+    for path in sorted((SRC / "help").rglob("*.*")):
+        if path.suffix not in (".py", ".pyc"):
+            found |= _symbols(path.read_text(encoding="utf-8"))
+    for path in sorted(SRC.rglob("*.py")):
         tree = ast.parse(path.read_text(encoding="utf-8"))
         docstrings = {id(node.body[0].value) for node in ast.walk(tree)
                       if isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef,

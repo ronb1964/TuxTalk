@@ -10,8 +10,8 @@ import json
 import os
 from typing import Callable, Optional
 
-from . import config
-from .logger import setup_logger
+from tuxtalk import config
+from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
 

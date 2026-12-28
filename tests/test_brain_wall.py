@@ -5,11 +5,11 @@ what gets typed: the text rules, the spoken commands, the AI's requests,
 the correction check, the microphone, silence and voice detection, the
 sounds TuxTalk plays and the thread that transcribes and types in turn. A
 Windows or Mac TuxTalk would run it under screens of its own, so it stays
-free of GTK, D-Bus, the Linux keyboard and the other modules
-that exist only on Linux. A module joins BRAIN once everything it imports,
-lazily too, is another brain module, Python's portable library or a
-package that runs everywhere; what it needs from the desktop it gets from
-its caller.
+free of GTK, D-Bus, the Linux keyboard and the other modules that exist
+only on Linux. A module in text/ or audio/ is brain by where it is; one
+elsewhere joins NAMED once everything it imports, lazily too, is another
+brain module, Python's portable library or a package that runs everywhere;
+what it needs from the desktop it gets from its caller.
 """
 import ast
 import pathlib
@@ -18,20 +18,43 @@ import sys
 
 import pytest
 
-SRC = pathlib.Path(__file__).resolve().parent.parent / "src" / "tuxtalk"
+from tuxtalk import package_files
 
-BRAIN = frozenset({
-    "ai_cleanup", "app_commands", "audio_pieces", "audio_windows", "beeps", "chunk_meter",
-    "chunk_text", "chunking", "cleanup", "click_match", "click_phrases", "command_phrases",
-    "correction_safety", "custom_commands", "french_marks",
-    "dictation_keys", "dictation_text", "dictation_worker", "german_commands", "german_edits",
-    "hallucinations", "i18n", "indicator_dsp", "key_commands", "language_codes", "logger", "mic_stream",
-    "marks_heard_as_names", "mouse_grid_model", "mouse_phrases", "normalize", "parakeet_bias", "resampling", "said_marks",
-    "sentence_fit", "settings_schema", "silence", "spanish_marks", "spoken_numbers",
-    "spoken_quotes", "undo",
-    "voice_detector", "voice_edit_rules", "voice_navigation", "wake_spotter", "wake_words",
-    "word_cases", "word_spelling", "written_numbers",
+SRC = pathlib.Path(package_files.PACKAGE)
+
+# Every module in text/ and audio/ is brain, so one added there is checked
+# without being listed; the brain's modules in other folders are named.
+BRAIN_FOLDERS = ("text", "audio")
+NAMED = frozenset({
+    "tuxtalk.ai.cleanup",
+    "tuxtalk.ai.correction_safety",
+    "tuxtalk.apps.app_commands",
+    "tuxtalk.commands.command_phrases",
+    "tuxtalk.config_folders",
+    "tuxtalk.hotkeys.dictation_keys",
+    "tuxtalk.service.dictation_text",
+    "tuxtalk.service.dictation_worker",
+    "tuxtalk.commands.german_commands",
+    "tuxtalk.commands.german_edits",
+    "tuxtalk.i18n",
+    "tuxtalk.commands.key_commands",
+    "tuxtalk.language_codes",
+    "tuxtalk.logger",
+    "tuxtalk.package_files",
+    "tuxtalk.engines.parakeet_bias",
+    "tuxtalk.engines.parakeet_name",
+    "tuxtalk.pointer.click_match",
+    "tuxtalk.pointer.click_phrases",
+    "tuxtalk.pointer.mouse_grid_model",
+    "tuxtalk.pointer.mouse_phrases",
+    "tuxtalk.settings_schema",
+    "tuxtalk.commands.voice_edit_rules",
+    "tuxtalk.commands.voice_navigation",
+    "tuxtalk.wake.spotter",
+    "tuxtalk.wake.words",
 })
+BRAIN = NAMED | {f"tuxtalk.{folder}.{path.stem}" for folder in BRAIN_FOLDERS
+                 for path in (SRC / folder).glob("*.py") if path.stem != "__init__"}
 
 # What only Linux (or Unix) has, or its desktop: GTK and GLib, D-Bus, the
 # kernel's input devices, X11, and the Unix-only parts of Python's library.
@@ -41,28 +64,41 @@ PLATFORM_ONLY = frozenset({
 })
 
 
+def _file(module: str) -> pathlib.Path:
+    """tuxtalk.wake.words -> its file, src/tuxtalk/wake/words.py."""
+    return SRC.joinpath(*module.split(".")[1:]).with_suffix(".py")
+
+
 def _imports(module: str) -> set:
-    """Every module *module* imports, at its top or inside a function, as
-    "tuxtalk.name" for its own and the full name for the rest."""
+    """Every module *module* imports, at its top or inside a function, by
+    its full name: tuxtalk.wake.words for a module of TuxTalk's, imported
+    from it or from its folder, and the module's own name for the rest."""
+    package = module.rpartition(".")[0].split(".")
     found = set()
-    for node in ast.walk(ast.parse((SRC / f"{module}.py").read_text())):
+    for node in ast.walk(ast.parse(_file(module).read_text())):
         if isinstance(node, ast.Import):
             found |= {alias.name for alias in node.names}
-        elif isinstance(node, ast.ImportFrom) and node.level:
-            found |= ({f"tuxtalk.{node.module}"} if node.module
-                      else {f"tuxtalk.{alias.name}" for alias in node.names})
-        elif isinstance(node, ast.ImportFrom) and node.module == "tuxtalk":
-            found |= {f"tuxtalk.{alias.name}" for alias in node.names}
         elif isinstance(node, ast.ImportFrom):
-            found.add(node.module)
+            base = node.module or ""
+            if node.level:
+                base = ".".join(package[:len(package) - node.level + 1] + ([base] if base else []))
+            found |= {f"{base}.{alias.name}" if f"{base}.{alias.name}".startswith("tuxtalk.")
+                      and _file(f"{base}.{alias.name}").exists() else base
+                      for alias in node.names}
     return found
+
+
+def test_each_brain_folder_is_there_and_holds_modules():
+    """A folder renamed or emptied would otherwise drop out of every check."""
+    for folder in BRAIN_FOLDERS:
+        assert any(name.startswith(f"tuxtalk.{folder}.") for name in BRAIN), folder
 
 
 @pytest.mark.parametrize("module", sorted(BRAIN))
 def test_a_brain_module_imports_only_the_brain_and_what_runs_everywhere(module):
     imported = _imports(module)
     outside = sorted(name for name in imported
-                     if name.startswith("tuxtalk.") and name[8:] not in BRAIN)
+                     if name.startswith("tuxtalk.") and name not in BRAIN)
     platform = sorted(name for name in imported if name.split(".")[0] in PLATFORM_ONLY)
     assert outside == [] and platform == [], (
         f"{module} reaches out of the brain: {outside + platform}. Pass what it needs "
@@ -81,7 +117,7 @@ class NotHere:
 
 sys.meta_path.insert(0, NotHere())
 for module in sys.argv[2:]:
-    importlib.import_module(f"tuxtalk.{module}")
+    importlib.import_module(module)
 """
 
 
@@ -102,12 +138,26 @@ def test_the_brain_loads_where_the_linux_modules_dont_exist():
 
 def test_a_module_that_needs_linux_doesnt_load_there():
     """The check itself: config takes its file lock with fcntl."""
-    ran = _load_without_linux("config")
+    ran = _load_without_linux("tuxtalk.config")
     assert ran.returncode != 0 and "fcntl doesn't exist on this system" in ran.stderr
 
 
 def test_an_absolute_import_of_a_tuxtalk_module_is_seen(tmp_path, monkeypatch):
     """"from tuxtalk import focused_window" was read as "tuxtalk" alone."""
-    (tmp_path / "probe.py").write_text("from tuxtalk import focused_window\n")
+    (tmp_path / "probe.py").write_text("from tuxtalk import lantern\n")
+    (tmp_path / "lantern.py").write_text("")
     monkeypatch.setattr(sys.modules[__name__], "SRC", tmp_path)
-    assert "tuxtalk.focused_window" in _imports("probe")
+    assert "tuxtalk.lantern" in _imports("tuxtalk.probe")
+
+
+def test_a_module_in_a_folder_is_read_and_seen_by_its_full_name(tmp_path, monkeypatch):
+    """After the moves into folders: a brain module in wake/ is found, and
+    so is what it and others import from that folder."""
+    (tmp_path / "wake").mkdir()
+    (tmp_path / "wake" / "words.py").write_text("from . import judge\nfrom .. import i18n\n")
+    (tmp_path / "wake" / "judge.py").write_text("")
+    (tmp_path / "i18n.py").write_text("")
+    (tmp_path / "probe.py").write_text("from tuxtalk.wake import words\n")
+    monkeypatch.setattr(sys.modules[__name__], "SRC", tmp_path)
+    assert _imports("tuxtalk.wake.words") == {"tuxtalk.wake.judge", "tuxtalk.i18n"}
+    assert _imports("tuxtalk.probe") == {"tuxtalk.wake.words"}

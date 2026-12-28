@@ -4,6 +4,8 @@ To use TuxTalk from source rather than work on it, see [From source](README.md#f
 
 This is how to run TuxTalk from the source code and run its tests.
 
+To find your way around the code, [src/tuxtalk/README.md](src/tuxtalk/README.md) maps it by job, one line per folder.
+
 ## What you need
 
 TuxTalk is Python with GTK 3. GTK's Python bindings (PyGObject) can't be pip installed into a venv without a pile of build headers, so they come from your system and everything else goes in a venv in the project folder.
@@ -27,9 +29,12 @@ python3 -m venv ~/.local/share/poetry-2.5.1
 python3 -m venv .venv
 VIRTUAL_ENV="$PWD/.venv" POETRY_VIRTUALENVS_CREATE=false \
     ~/.local/share/poetry-2.5.1/bin/poetry install --no-root
+bash packaging/fetch-voice-detector.sh src/tuxtalk/models/silero_vad.onnx
 ```
 
 This is what CI does: the Poetry version it pins, in a venv of its own so Poetry's own packages stay out of the one TuxTalk runs and is tested in, and `poetry install` puts in `.venv` exactly the versions in `poetry.lock`, the dev group's included (pytest, ruff, fontTools for the emoji font and Pillow for the VM tests).
+
+The last line downloads the voice detector's model (1.3 MB), which isn't kept in git; the tests need it, and TuxTalk downloads it on its first start if it isn't there.
 
 Use your system's `python3` for the venv. The PyGObject your distro ships only works with that same Python version.
 
@@ -63,7 +68,7 @@ The single-instance lock is released when the process ends, so there's no lock f
 
 ## Committing
 
-A change to the app updates what users read in the same commit (Help, the Voice Commands list, the README, the website, CHANGELOG's [Unreleased]) and its message says so in a line like `Docs: CHANGELOG.md, help_text.py`, or `Docs: none, <why>` when no user can notice it. A hook checks that, and that the files named are in the commit. Turn it on once in your clone:
+A change to the app updates what users read in the same commit (Help, the Voice Commands list, the README, the website, CHANGELOG's [Unreleased]) and its message says so in a line like `Docs: CHANGELOG.md, help/text.py`, or `Docs: none, <why>` when no user can notice it. A hook checks that, and that the files named are in the commit. Turn it on once in your clone:
 
 ```bash
 git config core.hooksPath .githooks

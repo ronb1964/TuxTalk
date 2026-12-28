@@ -13,11 +13,12 @@ import types
 import numpy as np
 import pytest
 
-from tuxtalk import recording_state as rs
-from tuxtalk import service_tick
-from tuxtalk import tray_link
-from tuxtalk import recording
-from tuxtalk import pipeline
+from tuxtalk.service import recording_state as rs
+from tuxtalk.service import tick as service_tick
+from tuxtalk.service import tray_link
+from tuxtalk.service import recording
+from tuxtalk.sound import microphones
+from tuxtalk.service import pipeline
 
 
 def test_finish_capture_snapshots_frames_surviving_next_recording(monkeypatch):
@@ -38,11 +39,11 @@ def test_finish_capture_snapshots_frames_surviving_next_recording(monkeypatch):
 
     # The next recording starts at once and its microphone delivers audio:
     # the snapshot the worker will transcribe must not take it in.
-    monkeypatch.setattr(recording, "follow_system_default", lambda idx: idx)
+    monkeypatch.setattr(microphones, "follow_system_default", lambda idx: idx)
     monkeypatch.setattr(recording, "open_input_stream", lambda rec, idx: None)
-    monkeypatch.setattr("tuxtalk.type_at_pause.arm_chunker", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.service.type_at_pause.arm_chunker", lambda *a, **k: None)
     monkeypatch.setattr(recording, "pause_media_players", lambda *a, **k: None)
-    monkeypatch.setattr("tuxtalk.beeps.beep", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a, **k: None)
     assert recording.start_recording(False, False, None)
     recording._sd_callback(rs.state.current, np.frombuffer(b"next", dtype=np.int16), 2, None, None)
     assert rs.state.current.frames == [b"next"]
@@ -65,12 +66,12 @@ def streams(monkeypatch):
     monkeypatch.setattr(recording.sd, "InputStream", Stream)
     monkeypatch.setattr(recording.mic_stream, "input_samplerate", lambda idx, rate: rate)
     monkeypatch.setattr(recording.mic_stream, "close", lambda stream: False)   # stuck
-    monkeypatch.setattr(recording, "follow_system_default", lambda idx: idx)
+    monkeypatch.setattr(microphones, "follow_system_default", lambda idx: idx)
     monkeypatch.setattr(recording, "pause_media_players", lambda *a, **k: None)
     monkeypatch.setattr(recording, "resume_media_players", lambda: None)
     monkeypatch.setattr(recording, "indicator", None)
     monkeypatch.setattr(tray_link, "notify_recording_state", lambda *_a: None)
-    monkeypatch.setattr("tuxtalk.beeps.beep", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a, **k: None)
     return callbacks
 
 
@@ -157,10 +158,10 @@ def test_hands_free_finishing_a_recording_never_stops_the_next_one(streams, monk
     assert recording.start_recording(False, False, None)
     go.set()
     quiet.join(5)
-    service_tick._take_stop_request(cfg, svc, time.time())
+    service_tick._take_stop_request(cfg, svc, time.monotonic())
     assert stopped == [] and rs.state.is_recording
     rs.state.current.went_quiet = True          # the new recording's own hands-free stop
-    service_tick._take_stop_request(cfg, svc, time.time())
+    service_tick._take_stop_request(cfg, svc, time.monotonic())
     assert len(stopped) == 1
 
 

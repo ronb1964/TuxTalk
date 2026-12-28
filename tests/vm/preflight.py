@@ -27,7 +27,8 @@ import voices
 from vmlib import TOOLS
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
-from tuxtalk import parakeet_engine  # noqa: E402  (from the repo's src, put on the path above)
+# From the repo's src, put on the path above.
+from tuxtalk.engines import parakeet_engine  # noqa: E402
 
 RETAKES = 5
 

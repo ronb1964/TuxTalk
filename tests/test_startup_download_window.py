@@ -9,7 +9,9 @@ are the download window's own, in test_download_dialog_cancel.)
 """
 import pytest
 
-from tuxtalk import download_progress_dialog, model_helper as mh
+from tuxtalk.ui import download_progress_dialog
+from tuxtalk.engines import model_download
+from tuxtalk.engines import model_helper as mh
 
 
 class _Window:
@@ -52,8 +54,8 @@ def test_without_a_file_list_the_files_are_fetched_by_name(monkeypatch):
     def no_list(repo):
         raise OSError("rate limited")
 
-    monkeypatch.setattr(mh, "_files_to_download", no_list)
-    monkeypatch.setattr(mh, "_HUB_SHA256", {})      # no files: test_hub_pins checks them
+    monkeypatch.setattr(model_download, "_files_to_download", no_list)
+    monkeypatch.setattr(model_download, "_HUB_SHA256", {})  # no files: test_hub_pins checks them
     monkeypatch.setattr(huggingface_hub, "hf_hub_download",
                         lambda repo_id, filename, **k: fetched.append(filename))
     monkeypatch.setattr(mh, "load_model", lambda *a, **k: loaded)
@@ -181,8 +183,8 @@ def test_a_failure_the_window_couldnt_explain_gets_a_box(monkeypatch, window, pe
 def test_parakeet_not_yet_downloaded_is_fetched_then_loaded(monkeypatch, window):
     """The start-up download of Parakeet goes through Parakeet Ultra's
     download, then loads the model as for Whisper."""
-    from tuxtalk import parakeet_ultra
-    from tuxtalk.parakeet_engine import PARAKEET_MODEL
+    from tuxtalk.engines import parakeet_ultra
+    from tuxtalk.engines.parakeet_name import PARAKEET_MODEL
     asked = []
     monkeypatch.setattr(parakeet_ultra, "make_download_func", lambda device: asked.append(
         device) or (lambda report, cancel: report("Done", 100) or True))

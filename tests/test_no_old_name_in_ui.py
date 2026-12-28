@@ -7,11 +7,10 @@ the next logout), file patterns that find old AppImages, the rename module,
 and the deliberate "Formerly TalkType" in the About window.
 """
 import ast
-import pathlib
 import re
+from places import ROOT, SRC
 
-SRC = pathlib.Path(__file__).resolve().parent.parent / "src" / "tuxtalk"
-EXT = (pathlib.Path(__file__).resolve().parent.parent / "gnome-extension"
+EXT = (ROOT / "gnome-extension"
        / "talktype@ronb1964.github.io" / "extension.js")
 
 # Substrings allowed anywhere in a string.
@@ -24,22 +23,23 @@ ALLOWED = (
 ALLOWED_WHOLE = {"io.github.ronb1964.TalkType", "/io/github/ronb1964/TalkType"}
 
 
-# Whole strings that are the old name on purpose, per file.
+# Whole strings that are the old name on purpose, per file by its path in
+# the package.
 ALLOWED_EXACT = {
     "settings_backup.py": {"TalkType"},     # backups saved before the rename still load
     # Files an install from before the rename left, which the uninstall removes.
-    "uninstall.py": {"TalkType", "TalkType.AppImage"},
+    "install/uninstall.py": {"TalkType", "TalkType.AppImage"},
     # The ydotoold unit a TalkType wrote, which 0.18 removes.
-    "ydotoold_leftovers.py": {"(TalkType keystroke injection)"},
+    "hotkeys/ydotoold_leftovers.py": {"(TalkType keystroke injection)"},
     # An old TalkType tray that would not quit: its menu still says TalkType.
-    "tray_instance.py": {
+    "tray/instance.py": {
         "An older TalkType is still running",
         "TuxTalk is the new name for TalkType, and only one of them can run at a "
         "time. Click the TalkType microphone icon in the system tray, choose Quit "
         "TalkType, then start TuxTalk again.",
     },
     # The one-time notice after an old TalkType install is converted.
-    "startup_notices.py": {
+    "tray/startup_notices.py": {
         "TalkType is now TuxTalk",
         "Why the change: another company owns the name TalkType for dictation software.",
         # An old TalkType Flatpak was stopped: its uninstall needs its real ID.
@@ -67,10 +67,11 @@ def _strings(tree):
 def test_python_ui_text_says_tuxtalk():
     bad = []
     for f in sorted(SRC.rglob("*.py")):
-        if f.name == "rename_migration.py":
+        where = f.relative_to(SRC).as_posix()
+        if where == "install/rename_migration.py":
             continue
         for line, s in _strings(ast.parse(f.read_text())):
-            if s in ALLOWED_EXACT.get(f.name, ()) or s in ALLOWED_WHOLE:
+            if s in ALLOWED_EXACT.get(where, ()) or s in ALLOWED_WHOLE:
                 continue
             rest = s
             for ok in ALLOWED:

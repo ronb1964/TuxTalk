@@ -4,10 +4,14 @@ around the cursor made up, for the tests of how a dictation ends up typed.
 A test module makes its fixture of fake_desktop."""
 import numpy as np
 
-from tuxtalk import (atspi_helper, delivery, engine, focused_window, history, keyboard_output,
-                     pipeline, screen_message, sentence_fit, text_language)
-from tuxtalk import live_settings as live
-from tuxtalk import recording_state as rs
+from tuxtalk.desktop import atspi_helper, focused_window
+from tuxtalk.ui import screen_message
+from tuxtalk.service import delivery, engine, history, pipeline
+from tuxtalk.output import keyboard_output
+from tuxtalk.text import cursor_language, sentence_fit
+from tuxtalk.service import live_settings as live
+from tuxtalk.output import backends as output_backends
+from tuxtalk.service import recording_state as rs
 
 
 def fake_desktop(monkeypatch):
@@ -22,12 +26,20 @@ def fake_desktop(monkeypatch):
             return text
 
         def type_text(self, text):
+            # The delivery's checks right before the keys, as the real keyboard makes.
+            check = keyboard_output.checks_before_keys()
+            if check is not None:
+                check()
             seen["typed"].append(text)
             return True
 
         def backspaces(self, count):
             seen["typed"].append(("backspace", count))
             return True
+
+        def press_keys(self, chords, claim=None):
+            # Enter and Tab on the recording virtual keyboard, as the real backend.
+            return keyboard_output.send_chords(chords, claim)
 
     def read(cancelled=lambda: False, for_dictation=False):
         """As much of seen["around"] as the real read asks for: a dictation's
@@ -36,23 +48,24 @@ def fake_desktop(monkeypatch):
         seen["cancelled"] = cancelled
         if seen["around"] is None:
             return None
-        chars = text_language.CHARS if for_dictation else sentence_fit.WINDOW
+        chars = cursor_language.CHARS if for_dictation else sentence_fit.WINDOW
         before, after = seen["around"]
         return before[-chars:], after[:chars]
 
-    monkeypatch.setattr(keyboard_output, "output_backend", lambda: Keyboard())
+    monkeypatch.setattr(output_backends, "output_backend", lambda: Keyboard())
     monkeypatch.setattr(delivery, "determine_injection_method", lambda mode: ("type", "test"))
-    monkeypatch.setattr(history, "add_entry", lambda text, replaces=None: None)
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda title, body: None)
-    monkeypatch.setattr("tuxtalk.beeps.beep", lambda on, *tone, **k: None)
+    monkeypatch.setattr(history, "add_entry", lambda text, since=None: False)
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda title, body: None)
+    monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda on, *tone, **k: None)
     monkeypatch.setattr(screen_message, "show_over_active_window", lambda text, **k: None)
     monkeypatch.setattr(focused_window, "window_class", lambda: seen["class"])
-    monkeypatch.setattr(focused_window, "text_around_cursor", read)
+    monkeypatch.setattr(focused_window, "look", lambda timeout=None: (seen["class"], None))
+    monkeypatch.setattr(keyboard_output, "text_around_cursor", read)
     monkeypatch.setattr(focused_window, "has_selection", lambda: seen["selected"])
     monkeypatch.setattr(atspi_helper, "focused_is_password", lambda *a, **k: False)
     monkeypatch.setattr(live, "usage_stats", False, raising=False)
     monkeypatch.setattr(live, "words", [], raising=False)
-    monkeypatch.setattr("tuxtalk.recommend.effective_language", lambda cfg: "en")
+    monkeypatch.setattr("tuxtalk.languages.effective_language", lambda cfg: "en")
     return seen
 
 

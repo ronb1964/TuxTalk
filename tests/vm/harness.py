@@ -153,6 +153,14 @@ class Run:
         service, which reads its settings when it starts."""
         self._write_config({key: _toml(value) for key, value in changes.items()})
 
+    def ensure_config(self, **changes):
+        """set_config of the *changes* config.toml doesn't have yet: no
+        restart when it has them all."""
+        now = self.config()
+        changes = {key: value for key, value in changes.items() if now.get(key) != _toml(value)}
+        if changes:
+            self.set_config(**changes)
+
     @contextlib.contextmanager
     def settings_put_back(self, *keys):
         """The block may change *keys*; afterwards each is as config.toml
@@ -228,8 +236,8 @@ class Run:
 
     # Speaking
 
-    def play(self, phrase_id):
-        """Play a phrase into the pretend microphone; returns once it ends."""
+    def upload(self, phrase_id):
+        """The phrase's recording on the VM, its path under the home folder."""
         wav, voice = voices.wav_for(phrase_id)
         self.voices_used.add(voice)
         remote = f"{REMOTE}/phrases/{wav.name}"
@@ -237,7 +245,11 @@ class Run:
             self.vm.ssh(f"mkdir -p ~/{REMOTE}/phrases")
             self.vm.put(wav, remote)
             self.uploaded.add(remote)
-        self.vm.ssh(f"pw-play --target tt_voice ~/{remote}")
+        return remote
+
+    def play(self, phrase_id):
+        """Play a phrase into the pretend microphone; returns once it ends."""
+        self.vm.ssh(f"pw-play --target tt_voice ~/{self.upload(phrase_id)}")
 
     def wait_dictation(self, mark, sink="sink", timeout=25):
         """Until TuxTalk has finished with the dictation and stopped typing."""
@@ -291,7 +303,7 @@ class Run:
     def window_blind(self):
         """Why TuxTalk can't tell which window has the focus here, or None.
         On GNOME only its extension can say (and hold F8 back from the app:
-        gnome_hotkeys.py), so without it terminals and window switches look
+        shortcuts/gnome_hotkeys.py), so without it terminals and window switches look
         like any other window, by design."""
         if "gnome" not in self.vm.spec.tags:
             return None

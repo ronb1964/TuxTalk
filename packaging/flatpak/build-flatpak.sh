@@ -27,7 +27,7 @@ if [ "$1" = "bundle" ]; then
     OUT="$ROOT/TuxTalk-flatpak-${VERSION:-dev}.flatpak"
     flatpak build-bundle "$REPO" "$OUT" "$APPID"
     echo "wrote bundle: $OUT"
-    # SHA256 sidecar so users can verify the download (mirrors build-release.sh).
+    # SHA256 sidecar so users can verify the download (mirrors scripts/build-release.sh).
     # Record just the basename so `sha256sum -c <file>.sha256` works from the
     # directory the .flatpak sits in.
     ( cd "$(dirname "$OUT")" && sha256sum "$(basename "$OUT")" > "$(basename "$OUT").sha256" )

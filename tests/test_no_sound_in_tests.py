@@ -15,7 +15,7 @@ import pytest
 import sounddevice
 
 from desktop_guards import drain_sounds
-from tuxtalk import beeps
+from tuxtalk.audio import beeps
 
 
 @pytest.mark.parametrize("stream", ["OutputStream", "RawOutputStream", "Stream", "RawStream"])
