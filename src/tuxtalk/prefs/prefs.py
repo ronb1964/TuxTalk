@@ -37,7 +37,7 @@ from tuxtalk.prefs.stats import StatsTab
 from tuxtalk.prefs.system import SystemTab
 from tuxtalk.prefs.text import TextTab
 from tuxtalk.prefs.words import WordsTab
-from tuxtalk.settings_schema import changed_keys, merge_changed_keys
+from tuxtalk.settings_schema import HOTKEY_KEYS, changed_keys, merge_changed_keys
 
 logger = setup_logger(__name__)
 
@@ -536,6 +536,9 @@ class PreferencesWindow:
         # a real user action.
         if value is not None:
             self.config[key] = value
+            if key in HOTKEY_KEYS:
+                for tab, _page in self._tabs:
+                    tab.show_keys()
 
     def show_without_saving(self, key, value):
         """Show *value* for *key* while the saved setting stays as it is,

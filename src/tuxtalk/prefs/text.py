@@ -9,6 +9,7 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
 
 from tuxtalk.desktop import a11y_switch
+from tuxtalk.help.text import holding_off
 from tuxtalk.hotkeys.dictation_keys import shown_name
 from tuxtalk import languages
 from tuxtalk.tray import startup_notices
@@ -514,6 +515,36 @@ class TextTab(Tab):
         return setting(grid, row, label, tr("\u201ctwenty-five\u201d as 25, or as the speech "
                           "model writes it."), combo)
 
+    def show_keys(self):
+        """Word the tooltip of "Send each dictation automatically" for the
+        dictation keys picked: a tap key can't be held to keep talking."""
+        hold, toggle = self.config.get("hotkey"), self.config.get("toggle_hotkey")
+        off = holding_off(hold, toggle)
+        key = shown_name(toggle if off else hold) or tr("the hotkey")
+        during = tr(
+            "During the wait, tap {key} to hold the send: the text stays in the box, so you\n"
+            "can fix it or add a screenshot, then press Enter yourself. To go on dictating,\n"
+            "tap {key} again, talk, and tap once more; that message is sent when you're done.\n"
+            "A sent dictation can't be changed with \u201cedit that\u201d, so tap {key} first "
+            "if you want to.") if off else tr(
+            "During the wait, tap {key} to hold the send: the text stays in the box, so you\n"
+            "can fix it or add a screenshot, then press Enter yourself. Hold {key} instead\n"
+            "to keep talking; that message is sent when you're done. A sent dictation\n"
+            "can't be changed with \u201cedit that\u201d, so tap {key} first if you want to.")
+        self._send_check.set_tooltip_text("\n\n".join((
+            tr("After each dictation TuxTalk presses Enter for you, so a chat message is sent.\n"
+               "Not in the terminals TuxTalk knows (all the common ones), where it would run the\n"
+               "words as a command (say “press enter” to run one), nor in text editors and word\n"
+               "processors, where Enter would only start a new line."),
+            during.format(key=key),
+            tr("If what you said ends on a word like \u201cand\u201d or \u201cthe\u201d, it "
+               "was probably\n"
+               "cut off, so it isn't sent. Where TuxTalk can't tell which window has the focus\n"
+               "(COSMIC, GNOME on Wayland without TuxTalk's extension), nothing is sent\n"
+               "by itself."),
+            tr("With this off, end any dictation with \u201cpress enter\u201d to send just that "
+               "one."))))
+
     def _send_automatically_option(self, grid, row):
         """The "Send each dictation automatically" tickbox at *row*, with its
         wait beside it, greyed while the tickbox is off (send_countdown).
@@ -521,23 +552,8 @@ class TextTab(Tab):
         the next row."""
         check = Gtk.CheckButton(label=tr("Send each dictation automatically (press Enter)"))
         check.set_active(bool(self.config.get("press_enter_after", False)))
-        key = shown_name(self.config.get("hotkey")) or tr("the hotkey")
-        check.set_tooltip_text(tr(
-            "After each dictation TuxTalk presses Enter for you, so a chat message is sent.\n"
-            "Not in the terminals TuxTalk knows (all the common ones), where it would run the\n"
-            "words as a command (say “press enter” to run one), nor in text editors and word\n"
-            "processors, where Enter would only start a new line.\n\n"
-            "During the wait, tap {key} to hold the send: the text stays in the box, so you\n"
-            "can fix it or add a screenshot, then press Enter yourself. Hold {key} instead\n"
-            "to keep talking; that message is sent when you're done. A sent dictation\n"
-            "can't be changed with \u201cedit that\u201d, so tap {key} first if you want to.\n\n"
-            "If what you said ends on a word like \u201cand\u201d or \u201cthe\u201d, it was "
-            "probably\n"
-            "cut off, so it isn't sent. Where TuxTalk can't tell which window has the focus\n"
-            "(COSMIC, GNOME on Wayland without TuxTalk's extension), nothing is sent\n"
-            "by itself.\n\n"
-            "With this off, end any dictation with \u201cpress enter\u201d to send just that one.")
-            .format(key=key))
+        self._send_check = check
+        self.show_keys()
 
         waits = dropdown(Gtk.ComboBoxText())
         for seconds in range(5):

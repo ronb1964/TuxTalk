@@ -7431,41 +7431,16 @@ msgid "Send each dictation automatically (press Enter)"
 msgstr "Enviar cada ditado automaticamente (aperta Enter)"
 
 #: prefs/text.py
-#, python-brace-format
 msgid ""
 "After each dictation TuxTalk presses Enter for you, so a chat message is sent.\n"
 "Not in the terminals TuxTalk knows (all the common ones), where it would run the\n"
 "words as a command (say “press enter” to run one), nor in text editors and word\n"
-"processors, where Enter would only start a new line.\n"
-"\n"
-"During the wait, tap {key} to hold the send: the text stays in the box, so you\n"
-"can fix it or add a screenshot, then press Enter yourself. Hold {key} instead\n"
-"to keep talking; that message is sent when you're done. A sent dictation\n"
-"can't be changed with “edit that”, so tap {key} first if you want to.\n"
-"\n"
-"If what you said ends on a word like “and” or “the”, it was probably\n"
-"cut off, so it isn't sent. Where TuxTalk can't tell which window has the focus\n"
-"(COSMIC, GNOME on Wayland without TuxTalk's extension), nothing is sent\n"
-"by itself.\n"
-"\n"
-"With this off, end any dictation with “press enter” to send just that one."
+"processors, where Enter would only start a new line."
 msgstr ""
 "Depois de cada ditado o TuxTalk aperta Enter por você, então uma mensagem de chat é enviada.\n"
 "Não nos terminais que o TuxTalk conhece (todos os comuns), onde rodaria as palavras como\n"
 "comando (diga “aperte enter” para rodar um), nem em editores e processadores de texto,\n"
-"onde o Enter só começaria uma nova linha.\n"
-"\n"
-"Durante a espera, toque {key} para segurar o envio: o texto fica na caixa, então você\n"
-"pode corrigi-lo ou pôr uma captura de tela, e depois apertar Enter você mesmo. Segure {key} em vez disso\n"
-"para continuar falando; essa mensagem é enviada quando você terminar. Um ditado enviado\n"
-"não pode ser mudado com “edit that”, então toque {key} antes se quiser.\n"
-"\n"
-"Se o que você disse termina numa palavra como “e” ou “de”, provavelmente foi\n"
-"cortado, então não é enviado. Onde o TuxTalk não sabe qual janela está em foco\n"
-"(COSMIC, GNOME no Wayland sem a extensão do TuxTalk), nada é enviado\n"
-"sozinho.\n"
-"\n"
-"Com isto desligado, termine um ditado com “aperte enter” para enviar só aquele."
+"onde o Enter só começaria uma nova linha."
 
 #: prefs/text.py
 #, python-brace-format
@@ -7527,6 +7502,48 @@ msgstr "Log limpo."
 #: prefs/text.py
 msgid "Some of the log couldn't be erased."
 msgstr "Parte do log não pôde ser apagada."
+
+#: prefs/text.py
+#, python-brace-format
+msgid ""
+"During the wait, tap {key} to hold the send: the text stays in the box, so you\n"
+"can fix it or add a screenshot, then press Enter yourself. To go on dictating,\n"
+"tap {key} again, talk, and tap once more; that message is sent when you're done.\n"
+"A sent dictation can't be changed with “edit that”, so tap {key} first if you want to."
+msgstr ""
+"Durante a espera, toque {key} para segurar o envio: o texto fica na caixa, então você\n"
+"pode corrigi-lo ou pôr uma captura de tela, e depois apertar Enter você mesmo. Para continuar ditando,\n"
+"toque {key} de novo, fale e toque mais uma vez; essa mensagem é enviada quando você terminar.\n"
+"Um ditado enviado não pode ser mudado com “edit that”, então toque {key} antes se quiser."
+
+#: prefs/text.py
+#, python-brace-format
+msgid ""
+"During the wait, tap {key} to hold the send: the text stays in the box, so you\n"
+"can fix it or add a screenshot, then press Enter yourself. Hold {key} instead\n"
+"to keep talking; that message is sent when you're done. A sent dictation\n"
+"can't be changed with “edit that”, so tap {key} first if you want to."
+msgstr ""
+"Durante a espera, toque {key} para segurar o envio: o texto fica na caixa, então você\n"
+"pode corrigi-lo ou pôr uma captura de tela, e depois apertar Enter você mesmo. Segure {key} em vez disso\n"
+"para continuar falando; essa mensagem é enviada quando você terminar. Um ditado enviado\n"
+"não pode ser mudado com “edit that”, então toque {key} antes se quiser."
+
+#: prefs/text.py
+msgid ""
+"If what you said ends on a word like “and” or “the”, it was probably\n"
+"cut off, so it isn't sent. Where TuxTalk can't tell which window has the focus\n"
+"(COSMIC, GNOME on Wayland without TuxTalk's extension), nothing is sent\n"
+"by itself."
+msgstr ""
+"Se o que você disse termina numa palavra como “e” ou “de”, provavelmente foi\n"
+"cortado, então não é enviado. Onde o TuxTalk não sabe qual janela está em foco\n"
+"(COSMIC, GNOME no Wayland sem a extensão do TuxTalk), nada é enviado\n"
+"sozinho."
+
+#: prefs/text.py
+msgid "With this off, end any dictation with “press enter” to send just that one."
+msgstr "Com isto desligado, termine um ditado com “aperte enter” para enviar só aquele."
 
 #: prefs/type_at_pause.py
 msgid "The test can't run: TuxTalk's voice detector didn't load, so Type at pause can't hear pauses either. The log says why."

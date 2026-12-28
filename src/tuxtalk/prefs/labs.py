@@ -11,7 +11,8 @@ from tuxtalk import explain
 from tuxtalk.help import dialog as help_dialog, tours
 from tuxtalk.wake import words as wake_words
 from tuxtalk.commands.reference import LABS_ACTIONS, LABS_EDIT, LABS_SELECT
-from tuxtalk.hotkeys.dictation_keys import shown_name
+from tuxtalk.help.text import hold_off_note
+from tuxtalk.hotkeys.dictation_keys import named_dictation_key, shown_name
 from tuxtalk.i18n import tr
 from tuxtalk.prefs.ai import ai_model
 from tuxtalk.prefs.tab import Page, Tab, setting
@@ -52,13 +53,35 @@ class LabsTab(Tab):
         note.get_style_context().add_class("setting-description")
         note.set_margin_top(12)
         page.pack_start(note, False, False, 0)
+        self._hold_off_notes = []
         self._editing(page.card(tr("Editing by voice"), "✏️"))
         self._open_apps(page.card(tr("Controlling your computer"), "🖱️"))
         self.type_at_pause.build(page.card(tr("Seeing your words as you talk"), "💬"), 0)
         if wake_words.offered():
             WakeWords(self.win).build(page.card(tr("Wake word"), "👂"), 0)
+        self.show_keys()
         self._links(page)
         return page
+
+    def _hold_off(self, grid):
+        """A line at the top of *grid* for what "hold" means with holding
+        switched off (show_keys fills it); returns the next free row."""
+        label = Gtk.Label(xalign=0, wrap=True, max_width_chars=70, no_show_all=True)
+        grid.attach(label, 0, 0, 2, 1)
+        self._hold_off_notes.append(label)
+        return 1
+
+    def show_keys(self):
+        """Name the dictation key in the cards that ask to hold it."""
+        hold, toggle = self.config.get("hotkey"), self.config.get("toggle_hotkey")
+        note = hold_off_note(hold, toggle)
+        for label in self._hold_off_notes:
+            label.set_text(note)
+            label.set_visible(bool(note))
+        # The key Help names too.
+        key = shown_name(named_dictation_key(hold, toggle)[0])
+        self._name_key_in_editing(key)
+        self._name_key_in_actions(key)
 
     def _editing(self, grid):
         """Editing by voice: voice editing, select and move, Show tips again."""
@@ -66,44 +89,17 @@ class LabsTab(Tab):
         # self-corrections rewrites the selected text the way the user says.
         check = self.win.ai.add("voice_editing", LABS_EDIT,
                                 tr("Download the AI for voice editing?"))
-        hold = shown_name(self.config.get("hotkey") or "F8")      # the key Help names too
-        check.set_tooltip_text(tr(
-            "Select some text in any app, hold Shift+{key} (Shift first, then your hold key;\n"
-            "or hold Shift and tap your toggle key), and say what you want:\n"
-            "“make this more formal”, “shorten this”, “fix the grammar”,\n"
-            "“turn this into a bullet list”.\n"
-            "The selection is replaced with the rewrite. Ctrl+Z puts it back.\n"
-            "Or, right after dictating, say “edit that, make it shorter”: no keys needed,\n"
-            "handy with hands-free and Type at pause, and the way to go when your\n"
-            "dictation key already has Shift in it (Ctrl+Shift+K).\n"
-            "Or end a dictation with a tone, “..., make that formal”, and it's typed\n"
-            "already rewritten (also professional, friendlier, casual, polite).\n\n"
-            "Uses the same AI as self-corrections (one shared {size} download),\n"
-            "on this computer. Simple, clear changes work best.").format(
-                key=hold, size=ai_model(self.config).download_size_text))
-        row = setting(grid, 0, check, tr(
-            "Select some text, hold Shift and {key}, and say how to change it: "
-            "\u201cmake it shorter\u201d, \u201cmore formal\u201d.").format(key=hold),
+        # show_keys writes the line under it, which names the key.
+        row = setting(grid, self._hold_off(grid), check, "",
                       tours.show_me("voice_editing", tr("voice editing")))
+        self._edit_check = check
 
         # Select and move by voice (commands/voice_navigation.py): a dictation that
         # is only "select the last sentence" or "go to the end" is done as
         # a command. Works with or without voice editing.
         nav_check = Gtk.CheckButton(label=LABS_SELECT)
         nav_check.set_active(bool(self.config.get("voice_navigation", False)))
-        nav_check.set_tooltip_text(tr(
-            "When a dictation is only one of these commands, TuxTalk does it instead of\n"
-            "typing it. Inside a longer sentence the words are typed as usual.\n\n"
-            "• Right after you dictate, on what you just said: “select that”,\n"
-            "  “select the last sentence”, “select the last 3 words”\n"
-            "• Around the cursor: “select all”, “select the line”,\n"
-            "  “select the next word”, “select to the end of the line”\n"
-            "• Moving: “go to the end”, “go to the start of the line”,\n"
-            "  “go back 3 words”, “go up 2 lines”\n"
-            "• “unselect”\n\n"
-            "With voice editing on, the Shift key understands them too: Shift+{key}\n"
-            "“select the last sentence”, then Shift+{key} “make it more formal”.\n"
-            "Not in terminals. The full list is in Help, on the Writing page.").format(key=hold))
+        self._nav_check = nav_check
         nav_check.connect("toggled", lambda c: self.update_config(
             "voice_navigation", c.get_active()))
         row = setting(grid, row, nav_check, tr("Say \u201cselect the last sentence\u201d or "
@@ -124,26 +120,65 @@ class LabsTab(Tab):
         tips_again.set_halign(Gtk.Align.START)
         grid.attach(tips_again, 0, row, 2, 1)
 
+    def _name_key_in_editing(self, hold):
+        """Editing by voice's texts that name the dictation key *hold*."""
+        self._edit_check.set_tooltip_text(tr(
+            "Select some text in any app, hold Shift+{key} (Shift first, then your hold key;\n"
+            "or hold Shift and tap your toggle key), and say what you want:\n"
+            "“make this more formal”, “shorten this”, “fix the grammar”,\n"
+            "“turn this into a bullet list”.\n"
+            "The selection is replaced with the rewrite. Ctrl+Z puts it back.\n"
+            "Or, right after dictating, say “edit that, make it shorter”: no keys needed,\n"
+            "handy with hands-free and Type at pause, and the way to go when your\n"
+            "dictation key already has Shift in it (Ctrl+Shift+K).\n"
+            "Or end a dictation with a tone, “..., make that formal”, and it's typed\n"
+            "already rewritten (also professional, friendlier, casual, polite).\n\n"
+            "Uses the same AI as self-corrections (one shared {size} download),\n"
+            "on this computer. Simple, clear changes work best.").format(
+                key=hold, size=ai_model(self.config).download_size_text))
+        line = tr(
+            "Select some text, hold Shift and {key}, and say how to change it: "
+            "\u201cmake it shorter\u201d, \u201cmore formal\u201d.").format(key=hold)
+        self._edit_check.get_parent().description.set_text(line)
+        self._edit_check.get_accessible().set_description(line)
+        self._nav_check.set_tooltip_text(tr(
+            "When a dictation is only one of these commands, TuxTalk does it instead of\n"
+            "typing it. Inside a longer sentence the words are typed as usual.\n\n"
+            "• Right after you dictate, on what you just said: “select that”,\n"
+            "  “select the last sentence”, “select the last 3 words”\n"
+            "• Around the cursor: “select all”, “select the line”,\n"
+            "  “select the next word”, “select to the end of the line”\n"
+            "• Moving: “go to the end”, “go to the start of the line”,\n"
+            "  “go back 3 words”, “go up 2 lines”\n"
+            "• “unselect”\n\n"
+            "With voice editing on, the Shift key understands them too: Shift+{key}\n"
+            "“select the last sentence”, then Shift+{key} “make it more formal”.\n"
+            "Not in terminals. The full list is in Help, on the Writing page.").format(key=hold))
+
     def _open_apps(self, grid):
         """Voice commands for apps, windows and keys (commands/voice_actions.py).
 
         The setting keeps its old name, `open_apps`, so saved configs and
         backups keep their meaning.
         """
-        hold = shown_name(self.config.get("hotkey") or "F8")      # the key Help names too
         check = Gtk.CheckButton(label=LABS_ACTIONS)
         check.set_active(bool(self.config.get("open_apps", False)))
-        check.set_tooltip_text(tr(
+        self._actions_check = check
+        check.connect("toggled", lambda c: self.update_config("open_apps", c.get_active()))
+        row = self._hold_off(grid)
+        setting(grid, row, check, tr("\u201copen Firefox\u201d, \u201cnew tab\u201d, "
+                   "\u201cclick Save\u201d, \u201cmouse grid\u201d: said alone, they're done, "
+                   "not typed."))
+
+    def _name_key_in_actions(self, hold):
+        """The tooltip of commands for apps, which names the key *hold*."""
+        self._actions_check.set_tooltip_text(tr(
             "Hold {key}, say a command, let go: it happens and nothing is typed.\n"
             "\u201copen Firefox\u201d, \u201csnap left\u201d, \u201cvolume up\u201d, "
             "and many more:\n"
             "say \u201cwhat can I say\u201d for the list, or see Help's Commands tab.\n\n"
             "Inside a longer sentence the words are typed as usual, and \u201cliteral\u201d\n"
             "before a command types the words instead.").format(key=hold))
-        check.connect("toggled", lambda c: self.update_config("open_apps", c.get_active()))
-        setting(grid, 0, check, tr("\u201copen Firefox\u201d, \u201cnew tab\u201d, "
-                   "\u201cclick Save\u201d, \u201cmouse grid\u201d: said alone, they're done, "
-                   "not typed."))
 
     def _links(self, page):
         """How these work and Send feedback, at the end of Labs."""

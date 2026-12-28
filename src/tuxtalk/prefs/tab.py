@@ -239,6 +239,10 @@ class Tab:
         Stats, and Labs' note follows the Device on the Dictation tab.
         Nothing, for most tabs."""
 
+    def show_keys(self):
+        """Follow the dictation keys just picked on the Dictation tab, where
+        this tab names them. Nothing, for most tabs."""
+
     def stop(self, closing=False):
         """Stop what this tab runs that holds the microphone (a test), as
         another tab is shown, the focus goes to another window, or the window
