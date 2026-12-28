@@ -43,9 +43,9 @@ def contrast(colour, background):
 
 
 def background(context, state=Gtk.StateFlags.NORMAL):
-    """*context*'s background colour in *state*. get_property's comes back
-    garbled from PyGObject before 3.44 (Ubuntu 22.04's 3.42: junk in red
-    and green); the older call, deprecated, doesn't."""
+    """*context*'s background colour in *state*. Ubuntu 22.04's PyGObject
+    (3.42) garbles the one get_property gives (junk in red and green); the
+    older call, deprecated, reads all four channels right."""
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", DeprecationWarning)
         return context.get_background_color(state)

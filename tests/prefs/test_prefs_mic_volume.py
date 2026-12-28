@@ -7,7 +7,7 @@ wouldn't change and another app's mic would get turned down.
 from types import SimpleNamespace
 
 import pytest
-from gi.repository import GLib, Gtk
+from gi.repository import Gdk, GLib, Gtk
 
 from tuxtalk.sound import mic_volume as V
 from tuxtalk.prefs.audio import AudioTab
@@ -144,7 +144,6 @@ def test_a_mic_with_no_source_disables_the_slider(monkeypatch, reads):
 def test_a_drag_sets_the_volume_once_on_the_chosen_source(monkeypatch):
     """A drag must not run wpctl/pactl on the GTK thread for each slider tick."""
     timers = []
-    from gi.repository import GLib
     monkeypatch.setattr(GLib, "timeout_add", lambda ms, fn: timers.append(fn) or len(timers))
     calls = []
     monkeypatch.setattr(V, "set_volume", lambda v, src: calls.append((v, src)) or True)
@@ -163,7 +162,6 @@ def test_a_volume_set_just_before_switching_mics_stays_with_its_mic(monkeypatch)
     """Move the slider for one mic and pick another before the change is
     applied: the first mic gets its volume, and the second is left alone."""
     timers = []
-    from gi.repository import GLib
     monkeypatch.setattr(GLib, "timeout_add", lambda ms, fn: timers.append(fn) or len(timers))
     calls = []
     monkeypatch.setattr(V, "set_volume", lambda v, src: calls.append((v, src)) or True)
@@ -176,6 +174,51 @@ def test_a_volume_set_just_before_switching_mics_stays_with_its_mic(monkeypatch)
 
     assert calls == [(15, "alsa_input.usb")]
 
+
+@pytest.fixture
+def volume_tab(prefs_window, monkeypatch):
+    """The Sound tab with its mic at 42, and each volume it sets."""
+    monkeypatch.setattr(V, "get_volume", lambda source: 42)
+    sets = []
+    monkeypatch.setattr(V, "set_volume", lambda v, src: sets.append((v, src)) or True)
+    tab = prefs_window().audio_tab
+    return tab, sets
+
+
+def _timer_runs_out(tab):
+    assert tab._volume_timer is not None
+    GLib.source_remove(tab._volume_timer)
+    tab._apply_pending_volume()
+
+
+def test_a_volume_still_waiting_is_set_when_another_mic_is_picked(volume_tab):
+    """Change one mic's volume and the next one's quickly: both are set,
+    not only the second."""
+    tab, sets = volume_tab
+    first = tab._volume_source
+    tab.volume_scale.set_value(50)
+    tab._on_mic_changed(SimpleNamespace(get_active_id=lambda: ""))
+    assert sets == [(50, first)] and tab._volume_timer is None
+    tab.volume_scale.set_value(60)
+    _timer_runs_out(tab)
+    assert sets == [(50, first), (60, tab._volume_source)]
+
+
+def test_a_volume_still_waiting_is_set_when_preferences_closes(volume_tab):
+    tab, sets = volume_tab
+    tab.volume_scale.set_value(50)
+    tab.stop(closing=True)
+    assert sets == [(50, tab._volume_source)] and tab._volume_timer is None
+
+
+# GTK 3 moves a level slider right with Down and Page Down, as in its other apps.
+@pytest.mark.parametrize("key, volume", [(Gdk.KEY_Right, 43), (Gdk.KEY_Page_Down, 52)])
+def test_the_keys_move_the_volume(volume_tab, key, volume):
+    """GTK's own steps are 0, so a keyboard user couldn't move it at all."""
+    tab, sets = volume_tab
+    assert Gtk.bindings_activate(tab.volume_scale, key, Gdk.ModifierType(0))
+    _timer_runs_out(tab)
+    assert sets == [(volume, tab._volume_source)]
 
 
 def test_a_volume_that_cant_be_read_disables_the_slider(monkeypatch):
@@ -195,19 +238,12 @@ def test_a_volume_read_again_brings_the_slider_back(monkeypatch):
     monkeypatch.setattr(V, "get_volume", lambda source: next(volumes))
     d = _stub("")
     AudioTab._refresh_volume_slider(d)
+    assert not d.volume_scale.sensitive and not d.volume_scale.number_shown
     AudioTab._refresh_volume_slider(d)
     assert d.volume_scale.sensitive and d.volume_scale.number_shown
     assert d.volume_scale.value == 0 and d.volume_note.visible is False
     assert d._volume_source == V.DEFAULT_SOURCE
 
-
-def test_the_arrow_keys_move_the_volume(prefs_window, monkeypatch):
-    """GTK's own steps are 0, so a keyboard user couldn't move it at all."""
-    monkeypatch.setattr(V, "get_volume", lambda source: 42)
-    tab = prefs_window().audio_tab
-    tab.volume_scale.emit("move-slider", Gtk.ScrollType.STEP_FORWARD)
-    GLib.source_remove(tab._volume_timer)       # the write itself is tested above
-    assert tab._pending_volume[0] == 43
 
 
 def _answers(monkeypatch, outputs):

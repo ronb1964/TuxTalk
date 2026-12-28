@@ -45,8 +45,10 @@ before 0.15.0, so older entries use that name.
 
 - When TuxTalk can't read your microphone's volume, the greyed-out Input
   Volume slider in Preferences no longer shows a number, which could have
-  been another microphone's. The arrow keys move that slider now; they did
-  nothing.
+  been another microphone's. You can move the slider with the arrow keys
+  now, and by ten with Page Up and Page Down. Before, the keys did nothing.
+  And a volume changed just before closing Preferences or picking another
+  microphone is no longer lost.
 
 - The tickboxes in Preferences are a normal size now, and the line under
   each one starts under its words. They had kept their old size while

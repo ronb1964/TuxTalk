@@ -229,6 +229,18 @@ _hold_back_notifications()
 
 
 @pytest.fixture(autouse=True)
+def _theme_kept():
+    """Preferences, the tray and the download window ask GTK for dark
+    windows, for the whole process: a test that builds one mustn't leave
+    the tests after it in that worker on another theme. Autouse, so it is
+    put back after the test's windows are gone."""
+    settings = Gtk.Settings.get_default()
+    was_dark = settings.props.gtk_application_prefer_dark_theme
+    yield
+    if settings.props.gtk_application_prefer_dark_theme != was_dark:
+        settings.props.gtk_application_prefer_dark_theme = was_dark
+
+@pytest.fixture(autouse=True)
 def _private_runtime_folder(tmp_path_factory, monkeypatch):
     """Each test's runtime folder is a new one of its own (private, as
     logind makes them), so no lock a test takes is the user's, or one an
@@ -675,7 +687,7 @@ def prefs_window(monkeypatch):
     the checks it scheduled on the main loop (GPU, typing, extension)
     removed, so a later test that runs the loop never runs them."""
     from dataclasses import asdict
-    from gi.repository import GLib, Gtk
+    from gi.repository import GLib
     from tuxtalk import config
     from tuxtalk.prefs import prefs, words as prefs_words
     built, timers = [], []
@@ -699,11 +711,7 @@ def prefs_window(monkeypatch):
         built.append(window)
         return window
 
-    # Preferences asks for dark windows (prefer_dark_theme), for the process.
-    settings = Gtk.Settings.get_default()
-    was_dark = settings.props.gtk_application_prefer_dark_theme
     yield build
-    settings.props.gtk_application_prefer_dark_theme = was_dark
     for timer in timers:
         if GLib.MainContext.default().find_source_by_id(timer):
             GLib.source_remove(timer)

@@ -139,10 +139,8 @@ def test_the_number_beside_preferences_slider_can_be_read(light_desktop, prefs_w
 def test_words_on_an_accent_button_are_the_desktop_s_words_on_its_accent(light_desktop,
                                                                           monkeypatch):
     """Help's Report a Problem button: its words were Preferences' grey, 1.7:1
-    on KDE's default blue. Disabled, an accent button looks disabled (read
-    with animations off: the change is a fade)."""
+    on KDE's default blue. Disabled, an accent button looks disabled."""
     monkeypatch.setattr(config, "load_config", config.Settings)
-    monkeypatch.setattr(Gtk.Settings.get_default().props, "gtk_enable_animations", False)
     help_window = help_dialog.show_help_dialog()
     try:
         button = find(help_window, Gtk.Button, REPORT_BUTTON)

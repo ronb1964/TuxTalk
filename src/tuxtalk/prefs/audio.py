@@ -36,6 +36,8 @@ class AudioTab(Tab):
     """The Sound tab. Its microphone test holds the mic while it runs, so
     the window stops it (mic_test) when another tab or window is shown."""
 
+    _volume_timer = None        # a slider move's, until its volume is set
+
     def build(self):
         """The tab's page: the Microphone card and the While you dictate card."""
         page = Page()
@@ -90,7 +92,6 @@ class AudioTab(Tab):
     def _build_volume(self, grid):
         """The Input Volume slider in the first row of *grid*, and under it
         the note shown when the microphone's volume can't be set from here."""
-        self._volume_timer = None
         volume_label = Gtk.Label(label=tr("Input Volume:"), xalign=0)
         self.volume_scale = Gtk.Scale(orientation=Gtk.Orientation.HORIZONTAL)
         volume_label.set_mnemonic_widget(self.volume_scale)
@@ -115,6 +116,7 @@ class AudioTab(Tab):
 
     def _on_mic_changed(self, combo):
         """Another microphone chosen: the slider follows it."""
+        self._flush_volume()
         self.update_config("mic", combo.get_active_id())
         self._refresh_volume_slider()
 
@@ -145,24 +147,32 @@ class AudioTab(Tab):
 
     def on_volume_changed(self, scale):
         """The slider moved. A drag fires this dozens of times and each
-        change runs wpctl or pactl, so only the value the slider rests on is
-        applied."""
+        change runs wpctl or pactl, so its latest value is applied at most
+        every 150 ms."""
         # With its source: a mic switched before the timer runs keeps its own volume.
         self._pending_volume = (int(scale.get_value()), self._volume_source)
         if self._volume_timer is None:
             self._volume_timer = GLib.timeout_add(150, self._apply_pending_volume)
 
     def _apply_pending_volume(self):
-        """Apply the slider's latest value once the drag has paused."""
+        """Apply the slider's latest value (its timer ran out)."""
         self._volume_timer = None
         volume, source = self._pending_volume
         if source is not None and not mic_volume.set_volume(volume, source):
             logger.warning("Could not set the microphone's volume")
         return False
 
+    def _flush_volume(self):
+        """A volume still waiting for its timer is set now: another mic's
+        would replace it, and a closing window would drop it."""
+        if self._volume_timer is not None:
+            GLib.source_remove(self._volume_timer)
+            self._apply_pending_volume()
+
     def stop(self, closing=False):
         """Stop the microphone test; closing, free the microphone too."""
         if closing:
+            self._flush_volume()
             self.mic_test.close()
         else:
             self.mic_test.stop()
