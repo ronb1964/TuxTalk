@@ -65,6 +65,35 @@ def test_a_name_never_loses_its_capital(heard, expected):
     assert typed(heard) == expected
 
 
+@pytest.mark.parametrize("before, word, written", [
+    ("so I ", "Will", "will"),
+    ("I think we ", "Hope", "hope"),
+    ("which they ", "Love", "love"),
+    ("and he ", "May", "may"),
+    ("so I ", "Wonder", "wonder"),
+    ("we ", "Miss", "miss"),
+    ("can she ", "Tell", "tell"),
+    ("so I ", "Drew", "drew"),
+    ("we ", "Mark", "mark"),
+    ("we, ", "Will", "Will"),                 # a comma between: the name
+    ("I asked ", "Will", "Will"),
+    ("Tim and ", "Hope", "Hope"),
+    ("Thank you ", "Will", "Will"),           # "you" and "it" can come before a name
+    ("see you ", "May", "May"),
+    ("I called it ", "Hope", "Hope"),
+])
+def test_a_verb_that_is_also_a_name_goes_small_after_a_subject_pronoun(before, word, written):
+    """"so I Will be able" (#84): the list leaves Will, Hope and May off as
+    names, but right after "I", "we" or "she" only the verb can follow."""
+    assert word_cases.lowercased(word, before=before) == written
+
+
+def test_a_verb_that_is_also_a_name_goes_small_after_a_pronoun_with_german_ticked():
+    """Where the dictation may be German, an English verb German doesn't
+    write small went by the rule for a noun."""
+    assert word_cases.lowercased("Hope", nouns=True, before="so I ") == "hope"
+
+
 @pytest.mark.parametrize("word", ["Bring", "Check-in", "New York"])
 def test_one_of_your_words_keeps_its_capital(monkeypatch, word):
     """A name that's also an everyday word, as one of Your Words, stays as

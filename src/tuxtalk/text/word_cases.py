@@ -11,8 +11,9 @@ family word, a single letter and an app's name ("China", "John", "Sage",
 "Mom", "B", "Telegram"); the commonest words lose out only to a sure
 capital or a name 5,000 babies had ("any", "can" and "small" are on it).
 A word it doesn't hold keeps its capital, so it errs towards a capital too
-many rather than a name made small. Read the first time it's needed, then
-kept: about 72,000 words.
+many rather than a name made small, but for a verb it leaves off as a name
+right after a subject pronoun ("so I Will be" is "so I will be"). Read the
+first time it's needed, then kept: about 72,000 words.
 
 The list is English only. Where it can't tell (english=False), a capital
 goes unless the word plainly isn't a sentence start: I, an acronym, one of
@@ -109,6 +110,16 @@ _ENGLISH_NEVER_NOUNS = frozenset((
     "too", "very", "really",
 ))
 
+# Common English verbs the list leaves off as first names (Will, Mark) or a
+# title (Miss): right after a pronoun that is only ever a subject they can
+# only be the verb, "so I will be", "we hope". Not after "you" or "it", which
+# can come before a name ("Thank you Will", "see you May 5th", "I called it
+# Hope"), nor with a comma between ("I, Will, ...").
+_VERBS_ALSO_NAMES = frozenset((
+    "will", "may", "hope", "love", "wonder", "tell", "miss", "mark", "drew", "grant",
+    "bill", "sue", "chase", "pat", "rob"))
+_RE_SUBJECT_AT_END = re.compile(r"\b(?:i|we|they|he|she)\s*$", re.IGNORECASE)
+
 
 def _read(path: Path, language: str) -> frozenset:
     try:
@@ -143,13 +154,13 @@ def lowercased(word: str, your_words=(), english: bool = True, text: str = "",
     "well-known"); else as it is: "I" and "I'm", "NASA", the start of one of
     *your_words* (Your Words) spelled with capitals ("Willow", "Check-in",
     "New York" when *text*, the words from *word* on, says "New York ...")
-    and, with *english*, any word the list doesn't hold, so a name.
-    Without *english* (a dictation that may be in another language, where
-    the list can't tell) every other word loses its capital. With *nouns*
-    (one that may be German, whose nouns have capitals) only a word that is
-    seldom or never a noun loses it: German's ("gut", not "Morgen"; *before*,
-    the text in front of it, can say it's a noun all the same,
-    _small_in_german), and English's too with *english*."""
+    and, with *english*, a word English doesn't write small there, so a name
+    (_small_in_english, by *before*, the text in front of it). Without
+    *english* (a dictation that may be in another language, where the list
+    can't tell) every other word loses its capital. With *nouns* (one that
+    may be German) only a word that is seldom or never a noun loses it:
+    German's ("gut", not "Morgen"; _small_in_german), and with *english*
+    English's."""
     if not word[:1].isupper() or word[1:] != word[1:].lower():
         return word
     key = word.lower().replace(_CURLY_APOSTROPHE, "'")
@@ -158,12 +169,26 @@ def lowercased(word: str, your_words=(), english: bool = True, text: str = "",
         return word
     if nouns:
         small = _small_in_german(key, before) \
-            or english and key in _ENGLISH_NEVER_NOUNS
+            or english and (key in _ENGLISH_NEVER_NOUNS or _verb_after_subject(key, before))
         return word[0].lower() + word[1:] if small else word
-    if english and key not in _lowercase_words() \
-            and key.split("-", 1)[0] not in _lowercase_words():
+    if english and not _small_in_english(key, before):
         return word
     return word[0].lower() + word[1:]
+
+
+def _small_in_english(key: str, before: str) -> bool:
+    """Whether English writes *key* small inside a sentence: on the list,
+    whole or by its first part ("well-known"), or a verb the list leaves off
+    as a name right after a subject pronoun in *before* (_verb_after_subject)."""
+    return key in _lowercase_words() or key.split("-", 1)[0] in _lowercase_words() \
+        or _verb_after_subject(key, before)
+
+
+def _verb_after_subject(key: str, before: str) -> bool:
+    """Whether *key* is a verb also a name (_VERBS_ALSO_NAMES) and *before*,
+    the text in front of it, ends with a subject pronoun: "so I will"."""
+    # The end only: *before* can be a whole document.
+    return key in _VERBS_ALSO_NAMES and bool(_RE_SUBJECT_AT_END.search(before[-40:]))
 
 
 def _negated_on_list(key: str) -> bool:
@@ -190,11 +215,15 @@ def _small_in_german(key: str, before: str) -> bool:
     return not (ending and key.endswith(ending) and key not in _SMALL_ALL_THE_SAME)
 
 
+def first_word(text: str) -> str:
+    """The word *text* starts with ("Will" of "Will, go"); "" where none does."""
+    m = _FIRST_WORD.match(text)
+    return m[0] if m else ""
+
+
 def first_lowercased(text: str, uncapitalise, before: str = "") -> str:
     """*text* with its first word given to *uncapitalise* (lowercased, set up
     by the caller), carrying on a sentence after *before* where that's known;
     as it is without a rule."""
-    if not uncapitalise:
-        return text
-    m = _FIRST_WORD.match(text)
-    return uncapitalise(m[0], text=text, before=before) + text[m.end():] if m else text
+    word = first_word(text) if uncapitalise else ""
+    return uncapitalise(word, text=text, before=before) + text[len(word):] if word else text

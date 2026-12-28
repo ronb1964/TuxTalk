@@ -350,6 +350,37 @@ def test_a_mark_said_on_its_own_joins_the_text_before(desktop, monkeypatch, befo
     assert desktop["typed"] == typed
 
 
+def test_a_correction_keeps_a_verb_small_after_the_pronoun_before_it(monkeypatch):
+    """" will go today" went in small after "so I"; corrected to "Will go
+    tomorrow", the same first word stays as it was typed."""
+    from tuxtalk.ai import cleanup as ai_cleanup
+    from tuxtalk.service import type_at_pause
+    monkeypatch.setattr(rs.state, "last_inserted_text", " will go today. ")
+    monkeypatch.setattr(ai_cleanup, "fix_self_corrections",
+                        lambda text, engine, keep_um: "Will go tomorrow.")
+    monkeypatch.setattr(delivery, "erase_typed",
+                        lambda text, what="": delivery.Erased(("gedit", None), True))
+    message = types.SimpleNamespace(held_cue="", cancelled=False)
+    fixed, _, _ = type_at_pause.correct_across_pause("no, tomorrow.", message,
+                                                     word_cases.lowercased)
+    assert fixed == " will go tomorrow."
+
+
+def test_a_correction_to_another_first_word_starts_as_its_own_rule_says(monkeypatch):
+    """Only the same first word copies the small letter: "Willow" is a name."""
+    from tuxtalk.ai import cleanup as ai_cleanup
+    from tuxtalk.service import type_at_pause
+    monkeypatch.setattr(rs.state, "last_inserted_text", " will go today. ")
+    monkeypatch.setattr(ai_cleanup, "fix_self_corrections",
+                        lambda text, engine, keep_um: "Willow goes today.")
+    monkeypatch.setattr(delivery, "erase_typed",
+                        lambda text, what="": delivery.Erased(("gedit", None), True))
+    message = types.SimpleNamespace(held_cue="", cancelled=False)
+    fixed, _, _ = type_at_pause.correct_across_pause("no, Willow.", message,
+                                                     word_cases.lowercased)
+    assert fixed == " Willow goes today."
+
+
 def test_a_mark_said_with_text_selected_takes_nothing_back(desktop, monkeypatch):
     """"Ready. [next]" with "next" selected: the first Backspace would take
     the selection, the second the space, leaving "Ready.?"."""
@@ -717,6 +748,25 @@ def test_english_carried_across_a_pause_goes_small_with_german_ticked(
     first, second = phrases
     assert "".join(english_or_german["typed"]) == (
         first + " " + second[0].lower() + second[1:].rstrip("."))
+
+
+@pytest.mark.parametrize("languages", ["en", "en,de"])
+def test_will_carried_across_a_pause_after_i_goes_small(desktop, monkeypatch, languages):
+    """"so I Will be able to say" (#84): the English list keeps Will's
+    capital for the name, and since the recording's English went by it
+    (#83), so did a phrase with German ticked."""
+    monkeypatch.setattr(live, "settings", types.SimpleNamespace(auto_languages=languages))
+    cursor_reads(monkeypatch, ("", ""))
+    dictate(monkeypatch, "I use TuxTalk all day long, so I", chunk_role="middle")
+    dictate(monkeypatch, "Will be able to say pretty quickly.", chunk_role="middle")
+    assert "".join(desktop["typed"]) == (
+        "I use TuxTalk all day long, so I will be able to say pretty quickly")
+
+
+def test_will_said_after_i_at_the_cursor_goes_small(desktop, monkeypatch):
+    desktop["around"] = ("all day long, so I ", "")
+    dictate(monkeypatch, "Will be able to say pretty quickly.")
+    assert desktop["typed"] == ["will be able to say pretty quickly. "]
 
 
 def test_a_german_noun_carried_across_a_pause_keeps_its_capital_with_english_ticked(

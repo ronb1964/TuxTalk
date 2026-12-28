@@ -201,11 +201,16 @@ def correct_across_pause(text: str, message, uncapitalise=None, keep_um=False):
 def _started_like(prev: str, fixed: str, uncapitalise) -> str:
     """*fixed*, typed in place of *prev*, starting the way *prev* did: its
     leading space (one fitted in front, sentence_fit) and its small first
-    letter where it carried a sentence on and *uncapitalise* allows."""
-    body = fixed.lstrip()
-    if prev.lstrip()[:1].islower():
+    letter where it carried a sentence on and *uncapitalise* allows, or
+    where it's the same first word, which the words before made small
+    ("so I will go today" corrected to "Will go tomorrow")."""
+    body, shown = fixed.lstrip(), prev.lstrip()
+    if shown[:1].islower():
+        first = word_cases.first_word(shown)
+        if word_cases.first_word(body).lower() == first:
+            body = first + body[len(first):]
         body = word_cases.first_lowercased(body, uncapitalise)
-    return prev[:len(prev) - len(prev.lstrip())] + body
+    return prev[:len(prev) - len(shown)] + body
 
 
 def _type_boundary(message, pending: dict, tail: str, injection_mode: str) -> None:

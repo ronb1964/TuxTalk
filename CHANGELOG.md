@@ -154,6 +154,11 @@ before 0.15.0, so older entries use that name.
   sentence is English, as the text at the cursor does for a whole
   dictation. Thanks to sxe (#83).
 
+- "Will" right after "I", "we", "they", "he" or "she" goes small where a
+  dictation or a phrase after a pause carries a sentence on: "so I Will be
+  able" kept the capital of the name Will, and "may", "hope", "love",
+  "wonder", "tell" and "miss" theirs (#84, thanks to sxe).
+
 - A dictation or voice edit that couldn't be typed and isn't in Recent
   Dictations either (a full runtime folder, or Clear History meanwhile)
   says there's no copy there and to say it again, or for an edit refused
