@@ -17,8 +17,9 @@ _PICKING_KEYS = {getattr(Gdk, f"KEY_{name}") for name in (
 # With these held the key is someone else's: Ctrl+Page Down changes tab,
 # Alt+Down is GTK's own way to open the list.
 _PASSED_ON_MODIFIERS = Gdk.ModifierType.CONTROL_MASK | Gdk.ModifierType.MOD1_MASK
-# Where a tickbox's words start, past its 16 px box (prefs_style.css) and
-# the gaps around it: a line under a tickbox starts here, under its words.
+# Where a tickbox's words start: past its 16 px box and the 4 px margins
+# prefs_style.css gives it on each side. A line under a tickbox starts here,
+# under its words.
 TICKBOX_INDENT = 24
 
 

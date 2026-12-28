@@ -15,7 +15,8 @@ from tuxtalk.tray import startup_notices
 from tuxtalk.i18n import ntr, tr
 from tuxtalk.ui.message_box import show_message
 from tuxtalk.prefs.ai import ai_model
-from tuxtalk.prefs.tab import Page, Tab, dropdown, fold, setting, subheading, tip_label
+from tuxtalk.prefs.tab import (TICKBOX_INDENT, Page, Tab, dropdown, fold, setting, subheading,
+                               tip_label)
 
 # Period at the end: one question over two settings, so old configs keep
 # their meaning (auto_period alone was the checkbox).
@@ -305,6 +306,7 @@ class TextTab(Tab):
         fine.attach(check, 0, frow + 1, 2, 1)
         self._a11y_note = Gtk.Label(label=A11Y_DESKTOPS_NOTE, xalign=0, wrap=True)
         self._a11y_note.get_style_context().add_class("dim-label")
+        self._a11y_note.set_margin_start(TICKBOX_INDENT)
         self._a11y_note.set_no_show_all(True)
         fine.attach(self._a11y_note, 0, frow + 2, 2, 1)
         check.connect("toggled", self._on_a11y_switch_toggled)

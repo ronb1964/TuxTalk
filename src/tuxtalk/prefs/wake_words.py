@@ -9,7 +9,8 @@ from tuxtalk.wake import models as wake_models, spotter as wake_spotter
 from tuxtalk.ui.download_progress_dialog import DownloadTask, run_downloads
 from tuxtalk.i18n import tr
 from tuxtalk.ui.message_box import show_message
-from tuxtalk.prefs.tab import Tab, dropdown, fold, setting, show_all_of, tip_label
+from tuxtalk.prefs.tab import (TICKBOX_INDENT, Tab, dropdown, fold, setting, show_all_of,
+                               tip_label)
 from tuxtalk.wake.words import DEFAULT_PHRASE, NORMAL, PHRASES, STRICT
 
 # Under the phrase dropdown: what to expect of each.
@@ -55,6 +56,7 @@ class WakeWords(Tab):
             missing = Gtk.Label(label=NOT_INSTALLED, xalign=0)
             missing.set_line_wrap(True)
             missing.set_opacity(0.7)
+            missing.set_margin_start(TICKBOX_INDENT)
             grid.attach(missing, 0, row, 2, 1)
             row += 1
 
@@ -98,10 +100,11 @@ class WakeWords(Tab):
             self._update_summary()))
         fine.attach(self.sound_check, 0, 4, 2, 1)
 
-        for r, text in ((5, SOUND_NOTE), (6, WHEN_IT_WAITS)):
+        for r, text, indent in ((5, SOUND_NOTE, TICKBOX_INDENT), (6, WHEN_IT_WAITS, 0)):
             note = Gtk.Label(label=text, xalign=0)
             note.set_line_wrap(True)
             note.set_opacity(0.7)
+            note.set_margin_start(indent)   # under the tickbox: its note, not the waiting one
             fine.attach(note, 0, r, 2, 1)
         self._update_summary()
 
