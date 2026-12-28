@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Linux dictation apps compared: TuxTalk, Myna, Handy, Speech Note and more</title>
-<meta name="description" content="Free voice dictation apps for Linux side by side: TuxTalk, Canonical's Myna, Handy, Speech Note, Voxtype, nerd-dictation and OpenWhispr. License, offline, hold to talk on Wayland.">
+<meta name="description" content="Free voice dictation apps for Linux side by side: TuxTalk, Canonical's Myna, Handy, Speech Note, Voxtype, Vocalinux and more. License, offline, hold to talk on Wayland.">
 <link rel="canonical" href="https://tuxtalk.app/linux-dictation-apps.html">
 <meta property="og:title" content="Linux dictation apps compared: TuxTalk, Myna, Handy, Speech Note and more">
-<meta property="og:description" content="Free voice dictation apps for Linux side by side: TuxTalk, Canonical's Myna, Handy, Speech Note, Voxtype, nerd-dictation and OpenWhispr. License, offline, hold to talk on Wayland.">
+<meta property="og:description" content="Free voice dictation apps for Linux side by side: TuxTalk, Canonical's Myna, Handy, Speech Note, Voxtype, Vocalinux and more. License, offline, hold to talk on Wayland.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://tuxtalk.app/linux-dictation-apps.html">
 <meta property="og:image" content="https://tuxtalk.app/img/share.png">
@@ -40,7 +40,7 @@
 <div class="page-head">
     <div class="wrap"><div>
       <h1>Dictation apps for Linux, compared</h1>
-      <p>Every free dictation app for Linux I know of, side by side, as fairly as I can put it.</p>
+      <p>Ten free dictation apps for Linux, side by side. Last checked December 2026.</p>
     </div><img class="shot3" src="img/day/pad.webp" width="1600" height="992" alt=""></div>
   </div>
 
@@ -48,8 +48,8 @@
     <div class="wrap">
       <div class="prose">
         <h2>TuxTalk isn't the only one</h2>
-        <p>A few years ago there was almost nothing for dictation on Linux. Now there are several good free apps, and most of them run offline. Here's how they line up, as fairly as I can put it.</p>
-        <p>Weighing one in particular? There are side-by-side pages for <a href="tuxtalk-vs-myna.html">TuxTalk or Myna</a>, <a href="dragon-for-linux.html">Dragon</a>, and <a href="wispr-flow-superwhisper-linux.html">Wispr Flow and Superwhisper</a>.</p>
+        <p>A few years ago there was almost nothing for dictation on Linux. Now there are plenty of good free apps, and all ten here can run offline. Here's how they line up, as fairly as I can put it.</p>
+        <p>Weighing one in particular? There are side-by-side pages for <a href="tuxtalk-vs-myna.html">TuxTalk or Myna</a>, <a href="dragon-for-linux.html">Dragon</a>, and <a href="wispr-flow-superwhisper-linux.html">Wispr Flow and Superwhisper</a>, the two paid apps that came to Linux at the end of 2026.</p>
       </div>
       <div class="prose compare">
         <p class="scroll-hint">Swipe sideways to see the whole table.</p>
@@ -58,27 +58,34 @@
           <thead><tr><td></td><th scope="col">License</th><th scope="col">Runs on</th><th scope="col">Offline</th><th scope="col">Hold to talk on Wayland</th><th scope="col">Typing</th></tr></thead>
           <tbody>
           <tr><th scope="row">TuxTalk</th><td>MIT</td><td>Linux: KDE, GNOME, COSMIC, Sway, Hyprland, X11</td><td>Yes</td><td>Yes, any desktop, no shortcut to set up</td><td>Types into the app</td></tr>
-          <tr><th scope="row">Myna (Canonical)</th><td>AGPL-3.0</td><td>Ubuntu 24.04 and newer, GNOME on Wayland (Xubuntu experimental)</td><td>Yes</td><td>Toggle with a desktop shortcut</td><td>Types through IBus</td></tr>
-          <tr><th scope="row">Handy</th><td>MIT</td><td>Linux, Windows, Mac</td><td>Yes</td><td>Yes, set up through your desktop's shortcuts</td><td>Needs wtype, dotool or ydotool on Wayland</td></tr>
-          <tr><th scope="row">Speech Note</th><td>MPL-2.0</td><td>Linux (Flathub), Sailfish OS</td><td>Yes</td><td>Shortcuts through the desktop portal</td><td>Needs ydotool on Wayland</td></tr>
-          <tr><th scope="row">Voxtype</th><td>MIT</td><td>Linux, with a Mac port</td><td>Yes</td><td>Yes on Hyprland, Sway and River; toggle on KDE</td><td>Types into the app</td></tr>
+          <tr><th scope="row">Myna (Canonical)</th><td>AGPL-3.0</td><td>Ubuntu 24.04 and newer (GNOME), Xubuntu 24.04, Kubuntu 26.04 and newer</td><td>Yes</td><td>No, tap to start and stop</td><td>Types through IBus</td></tr>
+          <tr><th scope="row">Handy</th><td>MIT</td><td>Linux, Windows, Mac</td><td>Yes</td><td>Tap to start and stop, with a shortcut you add in your desktop's settings</td><td>Needs wtype, dotool or ydotool on Wayland</td></tr>
+          <tr><th scope="row">Speech Note</th><td>MPL-2.0</td><td>Linux (Flathub), Sailfish OS</td><td>Yes</td><td>Yes, a setting, on KDE and GNOME</td><td>Needs ydotool on Wayland</td></tr>
+          <tr><th scope="row">Voxtype</th><td>MIT</td><td>Linux, with a Mac port</td><td>Yes</td><td>Yes on Hyprland, Sway and River; tap to start and stop on KDE and GNOME</td><td>Needs wtype, eitype, dotool or ydotool on Wayland</td></tr>
           <tr><th scope="row">nerd-dictation</th><td>GPL-3.0</td><td>Linux</td><td>Yes</td><td>You bind its start and stop to keys</td><td>ydotool, dotool or wtype</td></tr>
-          <tr><th scope="row">OpenWhispr</th><td>MIT</td><td>Linux, Windows, Mac</td><td>Local or cloud</td><td>Not stated</td><td>Types into the app</td></tr>
+          <tr><th scope="row">OpenWhispr</th><td>MIT</td><td>Linux, Windows, Mac</td><td>Local or cloud</td><td>Yes, some desktops need extra setup</td><td>Pastes into the app; some Wayland desktops need ydotool or wtype</td></tr>
+          <tr><th scope="row">Vocalinux</th><td>AGPL-3.0</td><td>Linux: Wayland and X11</td><td>Yes</td><td>Yes, once you're in the input group</td><td>IBus, the desktop portal, wtype or ydotool</td></tr>
+          <tr><th scope="row">whisrs</th><td>MIT</td><td>Linux: Wayland and X11</td><td>Local or cloud, cloud by default</td><td>Yes, once you set a key for it</td><td>Types into the app</td></tr>
+          <tr><th scope="row">Speed of Sound</th><td>MIT</td><td>Linux: Wayland and X11</td><td>Yes</td><td>No, tap to start and stop</td><td>Types through the desktop portal</td></tr>
           </tbody>
         </table>
       </div>
       <div class="prose">
         <h2>Which one?</h2>
-        <p><strong>Myna</strong> is Canonical's own, a technology preview and an optional feature in Ubuntu 26.10, and it shows the words as you talk. If you're on Ubuntu with GNOME and want the one Ubuntu supports, give it a try. There's a <a href="tuxtalk-vs-myna.html">page on Myna and TuxTalk</a> with more.</p>
+        <p><strong>Myna</strong> is Canonical's own, a technology preview and an optional feature in Ubuntu 26.10, and it shows the words as you talk. If you're on Ubuntu, Kubuntu or Xubuntu and want Canonical's own, give it a try. There's a <a href="tuxtalk-vs-myna.html">page on Myna and TuxTalk</a> with more.</p>
         <p><strong>Handy</strong> is a nice pick if you also use Windows or a Mac, since it runs on all three.</p>
         <p><strong>Speech Note</strong> also reads text aloud and translates, so it's more than dictation.</p>
         <p><strong>Voxtype</strong> fits right in on Hyprland, Sway and River.</p>
         <p><strong>nerd-dictation</strong> is a small script for people who like to wire things up themselves.</p>
+        <p><strong>OpenWhispr</strong> runs on Windows and the Mac too, and you can pick its cloud or your own computer.</p>
+        <p><strong>Vocalinux</strong> holds Right Alt to talk, and it can use an AMD, Intel or NVIDIA card.</p>
+        <p><strong>whisrs</strong> is for people who live in the terminal. It also reads text aloud and writes up meetings.</p>
+        <p><strong>Speed of Sound</strong> is on Flathub and the Snap Store, so it's easy to install. Its maker says it's finished and only getting fixes now.</p>
         <p><strong>TuxTalk</strong> is for hold F8 and talk on whatever desktop you're on, with nothing to set up in your desktop's settings, and it types straight into the app. It has Your Words and Fix a Word for names it gets wrong, an optional local AI for "no wait" corrections, Transcribe a File, and voice editing and Type at pause in TuxTalk Labs. Only TuxTalk's small hotkey helper reads your keyboard. It's Linux only. There's a step-by-step page for <a href="speech-to-text-ubuntu-mint.html">speech to text on Ubuntu and Mint</a>.</p>
       </div>
 
       <div class="prose">
-        <p class="note">Prices and details are as of October 2026, from each product's own pages where I could find them. They change, so check there before you decide. If something here is out of date, <a href="https://github.com/ronb1964/TuxTalk/discussions" target="_blank" rel="noopener">tell me in Discussions</a> and I'll fix it.</p>
+        <p class="note">Last checked December 28, 2026, on each app's own pages. Things change, so check there before you decide. If something here is out of date, <a href="https://github.com/ronb1964/TuxTalk/discussions" target="_blank" rel="noopener">tell me in Discussions</a> and I'll fix it.</p>
         <p><a class="btn btn-main" href="index.html#download">Get TuxTalk</a> &nbsp; <a href="index.html">See what it does</a> &nbsp; <a href="linux-dictation-apps.html">Every Linux dictation app compared</a></p>
       </div>
     </div>
