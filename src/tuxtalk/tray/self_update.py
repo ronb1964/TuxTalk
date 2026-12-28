@@ -102,7 +102,7 @@ class SelfUpdate:
         """An automatic update that didn't work out: the Update Available
         window instead, and no "it updated by itself" if that installs it."""
         if not self._quitting:
-            auto_update.note_told(result["latest_version"])
+            auto_update.note_told()
             self._show_update_result_dialog(result)
         return False
 

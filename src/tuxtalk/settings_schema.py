@@ -185,7 +185,7 @@ class Settings:
     # install what the check finds by itself, where that's possible (install/auto_update.py)
     auto_install_updates: bool = False
     auto_update_tried: str = ""          # the version last tried by itself
-    auto_update_told: str = ""           # the version last said to be out or installed that way
+    auto_update_told: str = ""           # the version tried that the user has heard about
     # "auto" (detect language) or "manual" (use `language`); UI state for prefs
     language_mode: str = "auto"
     # auto-detect only picks from these, "en,es" (engines/language_limit.py); "" = any

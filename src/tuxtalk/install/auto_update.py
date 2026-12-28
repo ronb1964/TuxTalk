@@ -49,10 +49,10 @@ def note_tried(version: str) -> bool:
     return _note(auto_update_tried=version)
 
 
-def note_told(version: str) -> bool:
-    """Remember that the user heard of *version*, from the window or the
-    notification."""
-    return _note(auto_update_told=version)
+def note_told() -> bool:
+    """Remember that the user has heard how the version tried last went, so
+    that it isn't said to have gone in by itself later."""
+    return _note(auto_update_told=load_config().auto_update_tried)
 
 
 def just_went_in() -> bool:
@@ -60,4 +60,4 @@ def just_went_in() -> bool:
     heard of yet; true once."""
     config = load_config()
     return (config.auto_update_tried == __version__ != config.auto_update_told
-            and note_told(__version__))
+            and note_told())

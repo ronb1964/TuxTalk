@@ -54,7 +54,7 @@ def test_an_update_that_went_in_is_noticed_once():
 def test_one_installed_by_hand_after_all_didnt_go_in_by_itself():
     """It failed by itself, the window asked, and Download & Install put it in."""
     auto_update.note_tried(__version__)
-    auto_update.note_told(__version__)
+    auto_update.note_told()
     assert not auto_update.just_went_in()
 
 

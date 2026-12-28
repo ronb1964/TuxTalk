@@ -348,6 +348,7 @@ def _show_update_complete_once():
     just_updated = update_install.check_just_updated()     # read once: it's deleted
     if just_updated == __version__:
         logger.error(f"The update didn't start; back on {__version__}")
+        auto_update.note_told()
         show_message(None, Gtk.MessageType.ERROR, tr("The update didn't start"),
                      tr("TuxTalk's new version didn't start on this computer, so TuxTalk went "
                         "back to {version}. Check for Updates still offers the new one.").format(

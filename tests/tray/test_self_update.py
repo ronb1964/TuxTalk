@@ -116,20 +116,61 @@ def test_a_version_that_didnt_start_is_asked_about_not_fetched_every_day(tray, c
     assert tray.did == ["asks"]
 
 
-def test_an_older_copy_started_every_day_fetches_the_version_once(tray, clock, monkeypatch):
-    """Started from the user's own start-up line, or put back by hand, it
-    downloaded, restarted and said "It updated by itself" every single day."""
+@pytest.fixture
+def new_version_starts(monkeypatch):
+    """new_version_starts(): the first start of version 99.0.0; what it said
+    in notifications and by opening What's new is in .said."""
     said = []
     monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda title, body: said.append(title))
-    for _day in range(3):
-        tray._daily_check_found(FOUND)                          # the old copy
-        clock.look()
-        clock.look()
-        with monkeypatch.context() as new:                      # and what it restarts into
+
+    def start():
+        with monkeypatch.context() as new:
+            new.setattr(startup_notices.whats_new, "show_once",
+                        lambda: said.append("What's new") or True)
             new.setattr(auto_update, "__version__", "99.0.0")
+            new.setattr(startup_notices, "__version__", "99.0.0")
             startup_notices._show_update_complete_once()
+    start.said = said
+    return start
+
+
+def test_an_older_copy_started_every_day_fetches_the_version_once(
+        tray, clock, new_version_starts):
+    """Started from the user's own start-up line, or put back by hand, it
+    downloaded, restarted and said "It updated by itself" every single day."""
+    for _day in range(3):
+        tray._daily_check_found(FOUND)
+        clock.look()
+        clock.look()
+        new_version_starts()
     assert tray.did == ["downloads", "installs", "restarts", "asks", "asks"]
-    assert len(said) == 1
+    assert new_version_starts.said == ["TuxTalk is now version 99.0.0", "What's new", "What's new"]
+
+
+def test_a_download_that_failed_one_day_is_no_try(tray, clock, monkeypatch, new_version_starts):
+    """The window asked that day, and the next day's download went in by
+    itself without a word, only What's new."""
+    works = update_install.download_update
+    monkeypatch.setattr(update_install, "download_update", lambda *a, **k: None)
+    tray._daily_check_found(FOUND)
+    monkeypatch.setattr(update_install, "download_update", works)
+    tray._daily_check_found(FOUND)
+    clock.look()
+    clock.look()
+    new_version_starts()
+    assert tray.did == ["asks", "downloads", "installs", "restarts"]
+    assert new_version_starts.said == ["TuxTalk is now version 99.0.0"]
+
+
+def test_one_that_didnt_start_and_was_then_installed_by_hand(
+        monkeypatch, message_boxes, new_version_starts):
+    """The same day, before a daily check: it was said to have updated by itself."""
+    auto_update.note_tried("99.0.0")
+    monkeypatch.setattr(update_install, "check_just_updated", lambda: __version__)
+    startup_notices._show_update_complete_once()
+    assert [box.title for box in message_boxes.shown] == ["The update didn't start"]
+    new_version_starts()
+    assert new_version_starts.said == ["What's new"]
 
 
 @pytest.mark.parametrize("broken", ["download_update", "install_appimage_update"])

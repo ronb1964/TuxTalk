@@ -61,14 +61,17 @@ start after that.
 ## Each version is tried once
 
 `auto_update_tried` names the last version tried, and keeps it when that one
-came up. If the next daily check finds the same version still newer than what
-runs, the Update Available window asks: the new version didn't arrive or
+came up. Putting it in place is the try: a download that failed, or that waited
+for a restart that never came, is fetched again the next day. If the next daily
+check finds the version tried still newer than what runs, the Update Available
+window asks: the new version didn't arrive or
 didn't start, or an older copy of TuxTalk was started again (from a start-up
 line of the user's own, or put back by hand). Forgotten after a success, that
 older copy fetched it, restarted and said so every day.
 
-`auto_update_told` is the version the user has heard of, from that window or
-from the notification, so neither says it twice.
+`auto_update_told` is the version tried whose outcome the user has heard: that
+it went in, that it didn't start, or that window. One installed by hand after
+that isn't said to have updated by itself.
 
 ## An update that doesn't start
 
