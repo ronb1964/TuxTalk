@@ -328,6 +328,25 @@ def test_a_model_that_is_not_downloaded_says_so(monkeypatch):
         ft.load_engine(config.Settings(model="small", device="cpu"))
 
 
+def test_a_file_names_the_device_parakeet_runs_on_now(monkeypatch):
+    """A game can fill the graphics card after the model was loaded."""
+    from tuxtalk.engines import parakeet_gpu, whisper_vulkan
+
+    class Model:
+        on_processor = False
+
+        def __init__(self, index):
+            pass
+
+    monkeypatch.setattr(whisper_vulkan, "is_installed", lambda name: True)
+    monkeypatch.setattr(whisper_vulkan, "find_device", lambda wanted: 0)
+    monkeypatch.setattr(parakeet_gpu, "ParakeetGpuModel", Model)
+    engine = ft.load_engine(config.Settings(model="parakeet-v3", device="vulkan"))
+    assert engine.describe.endswith("on the graphics card")
+    engine.model.on_processor = True
+    assert engine.describe.endswith("on the processor")
+
+
 def test_files_are_transcribed_on_the_card_picked_in_preferences(monkeypatch):
     from tuxtalk.engines import cuda_helper, cuda_preload, model_helper, whisper_vulkan
     monkeypatch.setattr(whisper_vulkan, "is_installed", lambda name: True)

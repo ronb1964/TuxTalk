@@ -36,7 +36,7 @@ from tuxtalk import parakeet_gpu_worker as worker
 #   broken  becomes ready, then exits on the first request, on either device
 #   full    the card's memory is taken while the file after "full" exists: it
 #           can't start, and one already running exits on its next request. With
-#           "slow" in the file it only takes 2 s to start, with "hang" forever
+#           "slow" in the file it only takes 2 s to start
 #   nocpu   as full, and no helper starts on the processor
 #   silent  never answers at all
 #   half    becomes ready, then freezes halfway through its first reply
@@ -66,7 +66,7 @@ FAKE_WORKER = textwrap.dedent("""
     if state == "":
         sys.exit("ggml_vulkan: ErrorOutOfDeviceMemory")
     if state:
-        import time; time.sleep(2 if state == "slow" else 60)
+        import time; time.sleep(2)
         taken = None
     if mode == "crash":
         sys.exit("ggml_vulkan: no device found")
@@ -379,6 +379,39 @@ def test_with_both_helpers_failing_the_next_dictation_tries_the_card_first(card)
         card.taken.unlink()
         assert model.recognize(_audio()) == "16000 samples"
         assert told == []
+    finally:
+        model.close()
+
+
+def test_a_processor_helper_that_dies_is_not_said_to_have_taken_over(fake):
+    """It starts, then fails on the recording, as the card's did."""
+    told = []
+    model = parakeet_gpu.ParakeetGpuModel(0, command=fake("broken"),
+                                          on_fallback=lambda: told.append(True))
+    try:
+        with pytest.raises(RuntimeError, match="Restart Service"):
+            model.recognize(_audio())
+        assert told == [] and not model.on_processor
+    finally:
+        model.close()
+
+
+def test_the_card_is_still_tried_after_an_unexpected_error_on_the_processor(card, monkeypatch):
+    """Out of memory, say: the work is on the processor by then, and without
+    a try to come it would stay there."""
+    model = parakeet_gpu.ParakeetGpuModel(0, command=card.command)
+    real = model._recognize_in_helper
+
+    def recognize_in_helper(audio):
+        if model.on_processor:
+            raise MemoryError
+        return real(audio)
+    monkeypatch.setattr(model, "_recognize_in_helper", recognize_in_helper)
+    try:
+        card.taken.touch()
+        with pytest.raises(MemoryError):
+            model.recognize(_audio())
+        assert model.on_processor and model._retry is not None
     finally:
         model.close()
 

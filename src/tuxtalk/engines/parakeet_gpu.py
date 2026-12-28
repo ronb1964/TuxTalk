@@ -377,6 +377,9 @@ class ParakeetGpuModel:
         moving, self.on_processor = not self.on_processor, True
         if moving:
             logger.warning("Parakeet moves to the processor")
+            # Before transcribing: an error not caught here mustn't leave
+            # the work on the processor with no try of the card to come.
+            self._schedule_card_retry()
         try:
             text = self._recognize_in_helper(audio)
         except HELPER_ERRORS as e:
@@ -388,8 +391,6 @@ class ParakeetGpuModel:
             # dictation back: a new service starts afresh.
             raise RuntimeError(tr("Parakeet stopped working on the graphics card. "
                                   "Choose Restart Service in the TuxTalk menu.")) from e
-        if moving:
-            self._schedule_card_retry()
         return text
 
     def set_words(self, words) -> None:
