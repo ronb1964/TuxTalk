@@ -23,11 +23,10 @@ SUBHEADINGS = ("Formatting", "Inserting text", "Accessibility", "Privacy", "AI",
 
 
 def _labels_with(widget, style):
-    """The name of every label under *widget* with the style class *style*:
-    the words a screen reader says, without a card title's icon."""
+    """The text of every label under *widget* with the style class *style*."""
     found = []
     if isinstance(widget, Gtk.Label) and widget.get_style_context().has_class(style):
-        found.append(widget.get_accessible().get_name())
+        found.append(widget.get_text())
     if isinstance(widget, Gtk.Container):
         for child in widget.get_children():
             found += _labels_with(child, style)

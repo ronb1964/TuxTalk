@@ -7,7 +7,7 @@ import sounddevice
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk  # noqa: E402
 
-from gtk_text import beside, find  # noqa: E402
+from gtk_text import beside, find, widgets  # noqa: E402
 from tuxtalk.sound import mic_volume  # noqa: E402
 
 AUDIO_TAB = 1
@@ -28,9 +28,16 @@ def audio(prefs_window, monkeypatch):
     return build
 
 
+def _microphone_list(page):
+    """The dropdown beside the setting "Microphone", not the card of that name."""
+    name = next(w for w in widgets(page) if isinstance(w, Gtk.Label) and w.get_text() == "Microphone"
+                and w.get_style_context().has_class("setting-name"))
+    return beside(name)
+
+
 def test_the_microphone_list_holds_only_inputs_and_saves_the_choice(audio):
     window, page = audio(mic="")
-    mics = beside(find(page, Gtk.Label, "Microphone"))
+    mics = _microphone_list(page)
     assert [row[0] for row in mics.get_model()] == ["System Default", "Sennheiser Profile"]
     mics.set_active_id("Sennheiser Profile")
     assert window.config["mic"] == "Sennheiser Profile"
@@ -40,7 +47,7 @@ def test_a_microphone_not_plugged_in_is_listed_as_such_and_system_default_can_be
     """It showed as System Default while the setting stayed that mic, and
     picking System Default then changed nothing."""
     window, page = audio(mic="USB Mic Unplugged")
-    mics = beside(find(page, Gtk.Label, "Microphone"))
+    mics = _microphone_list(page)
     assert mics.get_active_text() == "USB Mic Unplugged (not plugged in)"
     mics.set_active_id("")
     assert window.config["mic"] == ""

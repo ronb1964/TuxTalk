@@ -39,8 +39,8 @@ class AudioTab(Tab):
     def build(self):
         """The tab's page: the Microphone card and the While you dictate card."""
         page = Page()
-        self._build_microphone(page.card(tr("Microphone"), "🎤"))
-        self._build_feedback(page.card(tr("While you dictate"), "🔔"))
+        self._build_microphone(page.card(tr("Microphone")))
+        self._build_feedback(page.card(tr("While you dictate")))
         return page
 
     def _build_microphone(self, grid):

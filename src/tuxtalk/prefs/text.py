@@ -72,10 +72,10 @@ class TextTab(Tab):
     def build(self):
         """The tab's page: the Typing your words card, then Fine-tuning."""
         page = Page()
-        self._build_text(page.card(tr("Typing your words"), "✍️"))
+        self._build_text(page.card(tr("Typing your words")))
         # Each of these already does the sensible thing; they're here for the
         # day something looks off.
-        fine_fold = fold(page.card(tr("Fine-tuning"), "🎛️"), 0, tr("Show fine-tuning"),
+        fine_fold = fold(page.card(tr("Fine-tuning")), 0, tr("Show fine-tuning"),
                          tr("Hide fine-tuning"), tr("Fine-tuning"))
         fine_fold.set_summary(tr("formatting, inserting text, accessibility, privacy, AI"))
         fine = fine_fold.content

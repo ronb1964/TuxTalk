@@ -31,9 +31,8 @@ def test_each_number_box_is_named_by_the_words_beside_it(prefs_window, words, he
     assert _labelled_by(spin) == [heard]
 
 
-def test_each_tab_is_read_by_its_name_without_the_icon(prefs_window):
-    """The icon is for the eye: read out, "System" was "hammer and wrench
-    System", and the release VMs couldn't find a tab by its name."""
+def test_each_tab_is_read_by_its_name(prefs_window):
+    """The release VMs find a tab by this name too."""
     notebook = prefs_window().notebook
     tabs = [Atk.Object.ref_accessible_child(notebook.get_accessible(), n)
             for n in range(notebook.get_n_pages())]

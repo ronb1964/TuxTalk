@@ -17,11 +17,11 @@ from tuxtalk.ui.style import WARNING_AMBER
 logger = setup_logger(__name__)
 
 
-def _section(page, title, icon, text):
+def _section(page, title, text):
     """A card on *page* under *title*, opening with the line that says what
     it's for; returns (the title, a box to fill)."""
     vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10, hexpand=True)
-    card = page.card(title, icon)
+    card = page.card(title)
     card.attach(vbox, 0, 0, 1, 1)
     desc = Gtk.Label(label=text, xalign=0)
     desc.set_line_wrap(True)
@@ -113,7 +113,7 @@ class WordsTab(Tab):
     def _build_words(self, page):
         """Your Words: saved as soon as a word is saved or removed, like Fix a
         Word, which adds to this list from the tray too."""
-        heading, vbox = _section(page, tr("Your Words"), "📖",
+        heading, vbox = _section(page, tr("Your Words"),
                            tr("Names and terms TuxTalk spells your way. Add what it hears them "
                               "as, and it fixes those too."))
         self.words_store = Gtk.ListStore(str, str)      # word, its mishearings
@@ -161,7 +161,7 @@ class WordsTab(Tab):
     def _build_snippets(self, page):
         """The snippets: edited in place, saved with Apply or OK. Returns
         their card's box."""
-        heading, vbox = _section(page, tr("Snippets"), "✂️",
+        heading, vbox = _section(page, tr("Snippets"),
                            tr('Say a short phrase and TuxTalk types the full text. For example, '
                               'say "my email" and it types user@example.com.'))
         # Shown while custom_commands.toml can't be read (_show_read_problem).

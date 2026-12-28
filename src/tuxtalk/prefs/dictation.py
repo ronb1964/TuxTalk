@@ -174,15 +174,15 @@ class DictationTab(Tab):
         model, and start-up and Power Saving."""
         page = Page()
         # First on the first tab: the keys are the one thing most people change.
-        keys = page.card(tr("Dictation keys"), "⌨️")
+        keys = page.card(tr("Dictation keys"))
         row = self._build_keys(keys)
         if not os.environ.get("FLATPAK_ID"):
             # The portal binds the two dictation keys alone (input_backends).
             self._build_shortcuts(keys, row)
-        language = page.card(tr("Language"), "🌐")
+        language = page.card(tr("Language"))
         self.speech = SpeechSection(self.win)
-        self.speech.build(page.card(tr("Speech model"), "🧠"), language)
-        power = page.card(tr("Start-up and power"), "⚡")
+        self.speech.build(page.card(tr("Speech model")), language)
+        power = page.card(tr("Start-up and power"))
         self._build_startup(power)
         self._build_power_saving(power, 1)
         return page

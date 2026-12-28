@@ -24,7 +24,7 @@ class StatsTab(Tab):
         # Tight spacing: the whole page fits the window without scrolling.
         vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=7, hexpand=True)
         page = Page()
-        page.card(tr("Your Dictation Stats"), "📊").attach(vbox, 0, 0, 1, 1)
+        page.card(tr("Your Dictation Stats")).attach(vbox, 0, 0, 1, 1)
         self.subtitle = Gtk.Label(xalign=0)
         self.subtitle.set_line_wrap(True)
         vbox.pack_start(self.subtitle, False, False, 0)

@@ -15,10 +15,9 @@ from dataclasses import asdict
 
 import dbus.mainloop.glib
 import gi
-gi.require_version("Atk", "1.0")
 gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
-from gi.repository import Atk, Gtk, Gdk, GLib
+from gi.repository import Gtk, Gdk, GLib
 
 from tuxtalk import config, single_instance
 from tuxtalk.ui import style as ui_style
@@ -360,14 +359,9 @@ class PreferencesWindow:
         # select_tab's names, which are English whatever the desktop's language.
         self._tab_pages = {}
 
-        def add(tab, key, name, icon, page):
-            # The icon tells the tabs apart at a glance; a screen reader and
-            # the search get the name alone (the menu label). The tab itself
-            # is what a screen reader reads, not its label.
-            notebook.append_page_menu(page, Gtk.Label(label=f"{icon}  {name}"),
-                                      Gtk.Label(label=name))
-            Atk.Object.ref_accessible_child(notebook.get_accessible(),
-                                            notebook.page_num(page)).set_name(name)
+        def add(tab, key, name, page):
+            # The second label is the plain text the search reads.
+            notebook.append_page_menu(page, Gtk.Label(label=name), Gtk.Label(label=name))
             self._tabs.append((tab, page))
             self._tab_pages[key] = page
 
@@ -375,10 +369,10 @@ class PreferencesWindow:
         self.dictation_tab = DictationTab(self)
         self.audio_tab = AudioTab(self)
         self.text_tab = TextTab(self)
-        for tab, key, name, icon in ((self.dictation_tab, "dictation", tr("Dictation"), "🎙️"),
-                                     (self.audio_tab, "sound", tr("Sound"), "🔊"),
-                                     (self.text_tab, "text", tr("Text"), "✍️")):
-            add(tab, key, name, icon, self._scrollable_tab(tab.build()))
+        for tab, key, name in ((self.dictation_tab, "dictation", tr("Dictation")),
+                               (self.audio_tab, "sound", tr("Sound")),
+                               (self.text_tab, "text", tr("Text"))):
+            add(tab, key, name, self._scrollable_tab(tab.build()))
 
         # Words tab (Your Words and the snippets). Its lists have scrolls of
         # their own, which the wheel must still reach, so the page scroll leaves
@@ -387,20 +381,20 @@ class PreferencesWindow:
         self.words_tab = WordsTab(self)
         words_page = self._scrollable_tab(self.words_tab.build(), capture_wheel=False)
         words_page.set_propagate_natural_height(True)
-        add(self.words_tab, "words", tr("Words"), "📖", words_page)
+        add(self.words_tab, "words", tr("Words"), words_page)
 
         tabs = []
         # No Labs on the Flatpak: its portal input can't see Shift or send
         # Ctrl+C, so none of the experiments work there yet.
         self.labs_tab = None if os.environ.get("FLATPAK_ID") else LabsTab(self)
         if self.labs_tab is not None:
-            tabs.append((self.labs_tab, "labs", tr("Labs"), "🧪"))
+            tabs.append((self.labs_tab, "labs", tr("Labs")))
         self.stats_tab = StatsTab(self)
         self.system_tab = SystemTab(self)
-        tabs += [(self.stats_tab, "stats", tr("Stats"), "📊"),
-                 (self.system_tab, "system", tr("System"), "🛠️")]
-        for tab, key, name, icon in tabs:
-            add(tab, key, name, icon, self._scrollable_tab(tab.build()))
+        tabs += [(self.stats_tab, "stats", tr("Stats")),
+                 (self.system_tab, "system", tr("System"))]
+        for tab, key, name in tabs:
+            add(tab, key, name, self._scrollable_tab(tab.build()))
         # Connected once every tab is built: appending the first page shows it.
         notebook.connect("switch-page", self.on_tab_switched)
         return notebook

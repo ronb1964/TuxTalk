@@ -25,10 +25,10 @@ from tuxtalk.ui.web_links import follow_links
 logger = setup_logger(__name__)
 
 
-def _card(page, title, icon):
+def _card(page, title):
     """A card on *page* under *title*; returns the box to fill, a row a line."""
     box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, hexpand=True)
-    page.card(title, icon).attach(box, 0, 0, 1, 1)
+    page.card(title).attach(box, 0, 0, 1, 1)
     return box
 
 
@@ -344,8 +344,8 @@ class SystemTab(Tab):
         and Uninstall. The Update Status box appears once a check has run."""
         page = Page()
         self.system_check = SystemCheck(self.win)
-        self.system_check.build(page.card(tr("System check"), "🩺"), 0)
-        updates = _card(page, tr("Updates"), "🔄")
+        self.system_check.build(page.card(tr("System check")), 0)
+        updates = _card(page, tr("Updates"))
         self._build_version_row(updates)
         self._build_update_status(updates)
         auto_check = Gtk.CheckButton(label=tr("Check automatically when TuxTalk starts"))
@@ -359,7 +359,7 @@ class SystemTab(Tab):
         updates.pack_start(auto_check, False, False, 0)
         install_type = installation.get_install_type()
         updates.pack_start(_how_it_updates(install_type), False, False, 0)
-        backup = _card(page, tr("Backup"), "💾")
+        backup = _card(page, tr("Backup"))
         self._build_backup(backup)
         self._build_earlier(backup)
         # A Flatpak is removed another way. The development version shows it
@@ -373,7 +373,7 @@ class SystemTab(Tab):
             uninstall_btn.connect("clicked", self._on_uninstall_clicked)
             uninstall_btn.set_valign(Gtk.Align.CENTER)      # the line beside it may wrap
             row.pack_end(uninstall_btn, False, False, 0)
-            _card(page, tr("Uninstall"), "🗑️").pack_start(row, False, False, 0)
+            _card(page, tr("Uninstall")).pack_start(row, False, False, 0)
         return page
 
     def _build_version_row(self, vbox):

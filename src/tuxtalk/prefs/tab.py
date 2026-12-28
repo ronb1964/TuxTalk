@@ -29,10 +29,10 @@ class Page(Gtk.Box):
         self.set_margin_bottom(12)
         self._titles = {}
 
-    def card(self, title, icon=""):
-        """A new card under *title* (*icon* before it), at the end of the
-        page; returns the grid to fill: names in column 0, controls in 1."""
-        label = section_title(title, icon)
+    def card(self, title):
+        """A new card under *title*, at the end of the page; returns the grid
+        to fill: names in column 0, controls in 1."""
+        label = section_title(title)
         self.pack_start(label, False, False, 0)
         grid = Gtk.Grid(column_spacing=16, row_spacing=10)
         self._titles[grid] = label
@@ -48,12 +48,9 @@ class Page(Gtk.Box):
         return self._titles[grid]
 
 
-def section_title(text, icon=""):
-    """A section's title, large and bright (prefs_style.css), with *icon*
-    before it. A screen reader, and Preferences' search, get the title
-    alone: an emoji is read out by its name."""
-    label = Gtk.Label(label=f"{icon}  {text}" if icon else text, xalign=0)
-    label.get_accessible().set_name(text)
+def section_title(text):
+    """A section's title, large and bright (prefs_style.css)."""
+    label = Gtk.Label(label=text, xalign=0)
     label.get_style_context().add_class("section-title")
     return label
 

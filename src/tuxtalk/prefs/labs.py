@@ -52,11 +52,11 @@ class LabsTab(Tab):
         note.get_style_context().add_class("setting-description")
         note.set_margin_top(12)
         page.pack_start(note, False, False, 0)
-        self._editing(page.card(tr("Editing by voice"), "✏️"))
-        self._open_apps(page.card(tr("Controlling your computer"), "🖱️"))
-        self.type_at_pause.build(page.card(tr("Seeing your words as you talk"), "💬"), 0)
+        self._editing(page.card(tr("Editing by voice")))
+        self._open_apps(page.card(tr("Controlling your computer")))
+        self.type_at_pause.build(page.card(tr("Seeing your words as you talk")), 0)
         if wake_words.offered():
-            WakeWords(self.win).build(page.card(tr("Wake word"), "👂"), 0)
+            WakeWords(self.win).build(page.card(tr("Wake word")), 0)
         self._links(page)
         return page
 

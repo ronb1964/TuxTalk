@@ -143,8 +143,7 @@ def _read(container, place, labels, found):
     dividing line: a fold's subheadings end with the fold."""
     for child in _in_order(container):
         if _heading(child, "section-title"):
-            # The title's words without its icon (prefs_tab.section_title).
-            place = place._replace(section=child.get_accessible().get_name(), subheading="")
+            place = place._replace(section=child.get_text(), subheading="")
         elif _heading(child, "subheading"):
             place = place._replace(subheading=child.get_text())
         elif isinstance(child, Gtk.Separator):
