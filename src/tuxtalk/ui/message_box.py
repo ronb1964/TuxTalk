@@ -91,7 +91,8 @@ def show_message(parent, kind, title, text="", buttons=Gtk.ButtonsType.OK,
     if not wait:
         dialog.connect("response", lambda box, _response: box.destroy())
         dialog.show_all()
-        dialog.present()
+        if take_focus:              # present() asks for the keyboard, whatever was said
+            dialog.present()
         return None
     response = dialog.run()
     dialog.destroy()
