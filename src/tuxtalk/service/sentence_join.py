@@ -61,9 +61,30 @@ def take_stop_back(around, read_in, job: Job) -> StopTakenBack | None:
     if erased is None:
         return None
     if not erased.whole:
-        return StopTakenBack("", erased.where, typed)
+        return StopTakenBack("", erased.where, typed, around)
     logger.info("The last dictation's sentence goes on: its full stop made way")
-    return StopTakenBack(tail, erased.where, typed)
+    return StopTakenBack(tail, erased.where, typed, around)
+
+
+def still_there(stop: StopTakenBack, cancelled=lambda: False):
+    """A check for what goes in where *stop* was taken back (delivery.
+    inject_text's *still_there*): is the cursor still there, by the text on
+    either side of it? It may have been moved while the clipboard was made
+    ready. An app that reports its text late (pipeline.CATCH_UP_S) can show
+    some of the stop yet. One busy with the backspaces is asked twice; where
+    it doesn't say, the place isn't known. After Esc (*cancelled*) the keys
+    are stopped anyway, by keyboard_output.refuse_cancelled."""
+    before, after = stop.around
+    left = before.removesuffix(stop.text)
+
+    def read():
+        return keyboard_output.text_around_cursor(cancelled, for_dictation=True)
+
+    def check() -> bool:
+        now = read() or read()
+        return cancelled() or now is not None and now[1] == after and any(
+            now[0].endswith(left + stop.text[:shown]) for shown in range(len(stop.text) + 1))
+    return check
 
 
 def settle(stop: StopTakenBack, outcome: str, job: Job) -> None:
@@ -72,13 +93,13 @@ def settle(stop: StopTakenBack, outcome: str, job: Job) -> None:
     app showed of the last dictation (_shown), as they are one sentence on
     screen: the user may have changed what's before that, and backspaces
     counted over it would go into their own text. Where none of them went in
-    (Esc), the full stop is typed again, in its window only."""
+    (Esc), the full stop is typed again, while the cursor is still there."""
     if outcome == "ok" and rs.state.last_inserted_text:
         rs.state.last_inserted_text = (_shown(stop.typed).removesuffix(stop.text)
                                        + rs.state.last_inserted_text)
     elif outcome in delivery.GAVE_UP_UNTYPED:
         back = delivery.inject_text(stop.text, job.injection_mode, into=stop.where,
-                                    replacing=True) == "ok"
+                                    replacing=True, still_there=still_there(stop)) == "ok"
         last_dictation.remember_shown(stop.text, True, back, rs.state.last_message)
         if back:
             rs.state.last_inserted_text = stop.typed

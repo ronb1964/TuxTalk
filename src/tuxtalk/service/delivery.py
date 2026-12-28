@@ -171,7 +171,7 @@ def plan_line_breaks(text: str, one_paste: bool) -> list[str]:
 
 
 def inject_text(text: str, injection_mode: str, one_block: bool = False, into=None,
-                message=None, fitted_for=None, replacing: bool = False) -> str:
+                message=None, fitted_for=None, replacing: bool = False, still_there=None) -> str:
     """Insert *text* into the active app (deliver_text), then remember the
     window it landed in, for undo, "fix that word" and select and move.
     *into*, a look taken earlier, is the only window it may go into: "moved"
@@ -182,8 +182,8 @@ def inject_text(text: str, injection_mode: str, one_block: bool = False, into=No
     *fitted_for*: the window (a look) whose cursor *text* was fitted to: its
     keys go only there, all into one window, and a line break in it not into
     a terminal panel (_KeptTo); "elsewhere" or "terminal_panel" when they can't by
-    the first, and nothing went in.
-    """
+    the first, and nothing went in. *still_there*(): whether the cursor is
+    where *text* belongs, asked right before the first key; "moved" if not."""
     before = focused_window.destination()
     if message is not None and before.password:
         message.password_seen = True    # the full check found it, whatever comes of the words
@@ -196,7 +196,8 @@ def inject_text(text: str, injection_mode: str, one_block: bool = False, into=No
         # (keyboard_output.send_keys), and so is the password field.
         kept = _KeptTo(fitted_for, before[:2], text) if fitted_for else None
         with (keyboard_output.delivering(into, before[:2], replacing),
-              keyboard_output.only_where(kept, still=kept and kept.still)):
+              keyboard_output.only_where(kept, still=kept and kept.still),
+              keyboard_output.only_at_text(still_there)):
             if into is not None:
                 focused_window.claim_into(into, before, replacing)
             outcome = deliver_text(text, injection_mode, one_block, where=before)
@@ -389,13 +390,7 @@ def erase_before_mark(tail: str, read_in, as_read):
     would go instead of *tail*."""
     if not tail or focused_window.has_selection() is not False:
         return None
-
-    def still() -> bool:
-        if not as_read():
-            logger.info("The text before the cursor changed: nothing is taken back")
-            raise virtual_keyboard.GaveUp("text_changed")
-        return False        # asking the password field again would take that time again
-    with keyboard_output.only_where(None, still=still):
+    with keyboard_output.only_at_text(as_read):
         return erase_typed(tail, "Fitting the mark", read_in=read_in)
 
 

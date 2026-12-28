@@ -400,6 +400,16 @@ def test_the_text_is_read_after_every_other_check_before_the_backspaces(
     assert bool(erased) is unchanged
 
 
+def test_the_text_at_the_cursor_is_asked_about_before_the_first_keys_only(desktop):
+    """Three lines pasted with breaks between: the first changes the text."""
+    asked, where = [], ("org.kde.kate", None)
+    with (keyboard_output.delivering(None, where),
+          keyboard_output.only_at_text(lambda: asked.append(True) or len(asked) == 1)):
+        for _line in range(3):
+            assert keyboard_output.send_shift_enter()
+    assert len(asked) == 1
+
+
 def test_where_the_app_doesnt_say_a_mark_takes_nothing_back(desktop, monkeypatch):
     """The last dictation's text isn't enough: the user may have typed or
     clicked since, and backspaces there would delete their text."""

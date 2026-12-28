@@ -284,6 +284,50 @@ def test_esc_after_the_backspaces_puts_the_full_stop_back(box, monkeypatch):
     assert last_dictation.on_screen() == rs.state.last_inserted_text == "I went to the. "
 
 
+def _once_erased(monkeypatch, then):
+    """*then*(box) happens right after the full stop is backspaced."""
+    backspaces = Keyboard.backspaces
+
+    def erase(self, count):
+        done = backspaces(self, count)
+        then(self.box)
+        return done
+    monkeypatch.setattr(Keyboard, "backspaces", erase)
+
+
+@pytest.mark.parametrize("esc", [False, True], ids=["", "and Esc"])
+def test_a_click_after_the_backspaces_gets_nothing_typed_there(box, monkeypatch, esc):
+    """Into another field of the same window, as the clipboard was readied:
+    the words went in there. Nor does the full stop Esc puts back."""
+    kept, told = [], []
+    monkeypatch.setattr(history, "add_entry", lambda text, since=None: kept.append(text) or True)
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda title, body: told.append(title))
+    box.say("I went to the.")
+    message = next_recording().message
+
+    def click(box):
+        box.text, message.cancelled = "We met at", esc
+    _once_erased(monkeypatch, click)
+    box.say("store is closed.", "I went to the store is closed.", message=message)
+    assert box.text == "We met at"
+    assert kept[-1].strip() == "store is closed."
+    assert len(told) == (0 if esc else 1)       # Esc said so itself
+
+
+@pytest.mark.parametrize("answers", [["I went to the. "], ["I went to the."], [None]],
+                         ids=["all of it yet", "some of it yet", "nothing at first"])
+def test_an_app_slow_to_show_the_full_stop_gone_gets_the_words_all_the_same(
+        box, monkeypatch, answers):
+    """Chrome reports its text a moment late, and may not answer meanwhile."""
+    late, read = [], box.read
+    monkeypatch.setattr(keyboard_output, "text_around_cursor", lambda *a, **k: (
+        (text := late.pop(0)) and (text, "")) if late else read())
+    box.say("I went to the.")
+    _once_erased(monkeypatch, lambda box: late.extend(answers))
+    box.say("store is closed.", "I went to the store is closed.")
+    assert late == [] and box.text == "I went to the store is closed. "
+
+
 def test_backspaces_that_stop_partway_leave_two_sentences(box, monkeypatch):
     box.say("I went to the.")
 

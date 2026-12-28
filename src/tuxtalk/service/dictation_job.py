@@ -62,11 +62,13 @@ class AsSaid(NamedTuple):
 class StopTakenBack(NamedTuple):
     """The last dictation's full stop and the space after it (*text*),
     backspaced for words that carry its sentence on (sentence_join) in the
-    window *where* (a look), the only one they may go into; and *typed*, that
-    dictation as undo knew it, with them."""
+    window *where* (a look), the only one they may go into; *typed*, that
+    dictation as undo knew it, with them; and *around*, the text on either
+    side of the cursor before they went."""
     text: str
     where: tuple
     typed: str
+    around: tuple[str, str]
 
 
 class Words(NamedTuple):

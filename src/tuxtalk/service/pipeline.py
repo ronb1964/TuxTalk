@@ -985,10 +985,12 @@ def _deliver(words: Words, audio_f32, job: Job) -> str:
             # there, while it's known to be that one by its id (replacing).
             into = words.erased_in or _join_said_mark(text, job)
             as_said = words.as_said
+            still_there = words.onto and sentence_join.still_there(
+                words.onto, lambda: job.message.cancelled)
             outcome = delivery.inject_text(text, job.injection_mode, into=into,
                                            message=job.message,
                                            fitted_for=as_said and as_said.made_for,
-                                           replacing=True)
+                                           replacing=True, still_there=still_there)
             if outcome in ("terminal_panel", "elsewhere"):
                 # The window that has the keys by now may not be the one the
                 # words were fitted to, or its terminal panel has the focus

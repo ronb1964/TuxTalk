@@ -180,11 +180,11 @@ def _delivery_claim(claim):
     terminal panel) come before the password field question; after it, a
     quick look that the window is still the one they passed for (still,
     _looked_again): a click into another window, or into a password field of
-    this one where that look was slow, which asks again. All are asked in
-    the claim, with the keyboard free, after the clipboard and the keyboard
-    layout are ready, and for every send: each line, line break and paste
-    key of a dictation. Last, right before the first key, whether Esc has
-    cancelled it."""
+    this one where that look was slow, which asks again; then the text at
+    the cursor (only_at_text). All are asked in the claim, with the keyboard
+    free, after the clipboard and the keyboard layout are ready, and for
+    every send: each line, line break and paste key of a dictation. Last,
+    right before the first key, whether Esc has cancelled it."""
     into = this_thread.into if claim is None else None
     into_claim = into and functools.partial(focused_window.claim_into, into,
                                             replacing=this_thread.replacing)
@@ -196,7 +196,7 @@ def _delivery_claim(claim):
     elif still is None and held is not None:
         still = _looked_again(held)
     if still is not None:
-        claim = _first(_still(still, password), claim)
+        claim = _first(_still(still, password, this_thread.text_check), claim)
     if password:
         claim = _first(refuse_password_field, claim)
     if into is not None and password:
@@ -217,13 +217,16 @@ def _first(check, claim):
     return claimed
 
 
-def _still(still, password: bool):
+def _still(still, password: bool, text_check=None):
     """*still*, the delivery's look after the password field question, as
     a check; where it had to wait (*still*() says so), the password field
-    is asked again, as a click into one may have come meanwhile."""
+    is asked again, as a click into one may have come meanwhile. Then
+    *text_check*, if any (only_at_text)."""
     def check():
         if still() and password:
             refuse_password_field()
+        if text_check is not None:
+            text_check()
     return check
 
 
@@ -410,7 +413,8 @@ class _ThisThread(threading.local):
     window it may go into, else None, and whether its keys replace text
     taken back there (only_into); a check of the focused window its
     keys must pass (only_where), and its look again after the password
-    field question, else None; whether it's a dictation, which
+    field question, else None; a check of the text at the cursor, asked
+    before the first of them (only_at_text), else None; whether it's a dictation, which
     never goes into a password field; the dictation Esc may cancel (a
     recording_state.Message), else None; whether its pastes keep the user's
     clipboard (_keeping); a last check its keys must pass right
@@ -427,6 +431,7 @@ class _ThisThread(threading.local):
     replacing = False
     only_where = None
     only_where_still = None
+    text_check = None
     no_password_field = False
     cancel_with = None
     keep_clipboard = False
@@ -474,6 +479,22 @@ def only_where(check, still=None):
     window *check* passed for must still have the focus. It returns True
     where it waited itself, and the password field is asked once more."""
     return _on_this_thread(only_where=check, only_where_still=still)
+
+
+def only_at_text(check):
+    """A delivery's keys (delivering) begin on this thread inside only where
+    *check*() says the text at the cursor is still the one they were made
+    for: asked last, right before the first of them, as the checks before it
+    take a while. Not again once it passed, since the keys change that text
+    themselves. Else GaveUp("moved"), nothing sent. None: no check."""
+    passed = []
+
+    def unchanged():
+        if not passed and not check():
+            logger.info("The text at the cursor isn't the one the keys were for now")
+            raise virtual_keyboard.GaveUp("moved")
+        passed.append(True)
+    return _on_this_thread(text_check=check and unchanged)
 
 
 def delivering(into, looked, replacing: bool = False, erasing: bool = False):
