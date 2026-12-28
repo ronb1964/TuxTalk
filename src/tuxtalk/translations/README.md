@@ -24,7 +24,9 @@ It adds each new text to every file, Help's too, untranslated. A text whose
 English changed counts as new: its old translation moves to the end of the
 file, marked obsolete (`#~`), to copy from by hand rather than pass for checked.
 `./packaging/update-translations.sh pl` starts a Polish file. It needs
-GNU gettext (`xgettext`, `msgmerge`, `msginit`).
+GNU gettext 0.23 or newer (`xgettext`, `msgmerge`, `msginit`), which reads
+Python 3: an older one misses some texts and marks their translations
+obsolete, so the script stops. Help's part needs Python 3.11.
 
 ## Writing a translation
 

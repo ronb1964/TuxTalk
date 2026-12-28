@@ -142,35 +142,34 @@ def test_a_po_file_is_read_as_gettext_reads_it(tmp_path):
     assert i18n.read_po(str(po)) == {'Say "hi"': 'Dis "salut"'}
 
 
-def _gettext_version():
-    """GNU gettext's version, (0, 26) say, or () without it."""
-    if not (shutil.which("xgettext") and shutil.which("msgmerge")):
-        return ()
-    first = subprocess.run(["xgettext", "--version"], capture_output=True, text=True,
-                           check=True).stdout.splitlines()[0]
-    return tuple(int(part) for part in first.rsplit(" ", 1)[1].split("."))
+# update-translations.sh's exit code for a gettext older than 0.23.
+_GETTEXT_TOO_OLD = 3
 
 
-def test_an_older_gettext_is_refused_before_a_translation_is_touched(tmp_path):
-    """An xgettext before 0.23 misses texts written with "\u201c" or inside an
+@pytest.mark.parametrize("version", ["0.21", "0.22.5", "0.21-4ubuntu4"])
+def test_an_older_gettext_is_refused_before_a_translation_is_touched(tmp_path, version):
+    r"""An xgettext before 0.23 misses texts written with "\u201c" or inside an
     f-string, and msgmerge would mark their translations obsolete: the script
-    stops before it reads the code."""
+    stops before any gettext program reads the code."""
     (tmp_path / "packaging").mkdir()
     shutil.copy(SRC.parent.parent / "packaging" / "update-translations.sh", tmp_path / "packaging")
     (tmp_path / "bin").mkdir()
-    old = tmp_path / "bin" / "xgettext"
-    old.write_text('#!/bin/sh\necho "xgettext (GNU gettext-tools) 0.21"\n')
-    old.chmod(0o755)
+    for program in ("xgettext", "msgmerge", "msginit"):
+        fake = tmp_path / "bin" / program
+        fake.write_text(f'#!/bin/sh\n[ "$1" = --version ] && echo "{program} (GNU gettext-tools) '
+                        f'{version}" && exit\ntouch "$0.ran"\n')
+        fake.chmod(0o755)
     run = subprocess.run(["bash", tmp_path / "packaging" / "update-translations.sh"],
                          capture_output=True, text=True, check=False,
                          env={**os.environ, "PATH": f"{tmp_path / 'bin'}:{os.environ['PATH']}"})
-    assert run.returncode == 1
-    assert "gettext 0.23 or newer" in run.stderr and "this is 0.21" in run.stderr
+    assert run.returncode == _GETTEXT_TOO_OLD
+    assert f"gettext 0.23 or newer, which reads Python 3; this is {version}." in run.stderr
+    assert list((tmp_path / "bin").glob("*.ran")) == []
 
 
-@pytest.mark.skipif(_gettext_version() < (0, 23) or sys.version_info < (3, 11),
-                    reason="needs GNU gettext 0.23, which reads Python 3, and tomllib "
-                           "(3.11) for help-template.py")
+@pytest.mark.skipif(not (shutil.which("xgettext") and shutil.which("msgmerge"))
+                    or sys.version_info < (3, 11),
+                    reason="needs GNU gettext, and tomllib (3.11) for help-template.py")
 def test_a_text_or_help_page_in_a_folder_reaches_every_translation(tmp_path):
     """packaging/update-translations.sh, run on a copy with a module and a
     Help page in folders of their own: both join every language, untranslated,
@@ -189,6 +188,8 @@ def test_a_text_or_help_page_in_a_folder_reaches_every_translation(tmp_path):
     (copy / "help" / "pages" / "more" / "moved.txt").write_text("A page in a folder.\n")
     run = subprocess.run(["bash", tmp_path / "packaging" / "update-translations.sh"],
                          capture_output=True, text=True, check=False)
+    if run.returncode == _GETTEXT_TOO_OLD:
+        pytest.skip(run.stderr.strip())
     assert run.returncode == 0, run.stderr
     for lang in LANGUAGES:
         for folder, text in (("translations", "A text in a folder"),
