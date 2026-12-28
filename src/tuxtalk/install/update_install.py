@@ -244,8 +244,8 @@ chmod 755 "$folder"
 PACKAGE_INSTALL_TIMEOUT_S = 300.0
 
 
-def _remove_package(package_path: str) -> None:
-    """Delete a downloaded update package. It wraps the whole AppImage, and
+def remove_download(package_path: str) -> None:
+    """Delete a downloaded update. A package wraps the whole AppImage, and
     every version has its own file name, so each one left behind is
     hundreds of MB."""
     try:
@@ -268,7 +268,7 @@ def _finish_in_background(proc, package_path: str, exited: Callable[[], None]) -
             logger.info(f"Background package install finished with exit code {proc.returncode}")
         except Exception as e:
             logger.warning(f"Background package install: {e}")
-        _remove_package(package_path)
+        remove_download(package_path)
         exited()
 
     threading.Thread(target=wait, name="package-install", daemon=True).start()
@@ -312,7 +312,7 @@ def _install_as_root(download: Downloaded, install_type: str,
             proc = subprocess.Popen(argv, stdin=subprocess.PIPE, stdout=output,
                                     stderr=subprocess.STDOUT)
         except FileNotFoundError:
-            _remove_package(package_path)
+            remove_download(package_path)
             return (False, tr("pkexec (PolicyKit) is not available. Please install the "
                               "update through your package manager."))
 
@@ -341,7 +341,7 @@ def _install_as_root(download: Downloaded, install_type: str,
                               "running in the background; check again in a few minutes."))
         output.seek(0)
         detail = output.read().decode("utf-8", "replace").strip()
-    _remove_package(package_path)
+    remove_download(package_path)
     if proc.returncode == 0:
         return (True, tr("Update installed. Restart TuxTalk to use the new version."))
     from tuxtalk.pkexec_runner import was_declined

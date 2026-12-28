@@ -124,6 +124,17 @@ def _ask_helper_update(running, reason) -> bool:
     return answer == Gtk.ResponseType.OK
 
 
+# update_helper's thread, by which updating_helper knows it.
+_HELPER_UPDATE = "helper-update"
+
+
+def updating_helper() -> bool:
+    """Whether update_helper waits for the password or installs. TuxTalk must
+    not quit meanwhile: root's shell reads the helper from it, and would run
+    the half it has."""
+    return any(thread.name == _HELPER_UPDATE for thread in threading.enumerate())
+
+
 def update_helper(done) -> None:
     """Update the hotkey helper as System check's button does, off the GTK
     thread (pkexec waits for the password), then *done*(ok, message) on
@@ -143,7 +154,7 @@ def update_helper(done) -> None:
             done(ok, message)
             return False        # once
         GLib.idle_add(finish)
-    threading.Thread(target=work, daemon=True, name="helper-update").start()
+    threading.Thread(target=work, daemon=True, name=_HELPER_UPDATE).start()
 
 
 def say_helper_updated(ok, message, source="from the offer at start") -> None:

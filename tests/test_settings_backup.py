@@ -377,7 +377,8 @@ def test_the_daily_update_check_alone_takes_no_new_copy(home, monkeypatch):
     for day in range(1, 4):
         clock[0] += datetime.timedelta(days=1)
         with open(config.CONFIG_PATH, "w") as f:
-            f.write(CONFIG_TEXT + f'last_update_check = "2026-10-0{day + 1}T08:00:00"\n')
+            f.write(CONFIG_TEXT + f'last_update_check = "2026-10-0{day + 1}T08:00:00"\n'
+                    f'auto_update_tried = "0.31.{day}"\nauto_update_told = "0.31.{day}"\n')
         sb.snapshot_if_changed()
     assert len(sb.list_snapshots()) == 1
     with open(config.CONFIG_PATH, "w") as f:

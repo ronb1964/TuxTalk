@@ -50,7 +50,8 @@ _STATS = "stats.json"
 _OPTIONAL = (_COMMANDS, _WORDS)
 _OPTIONAL_WORDS = {_COMMANDS: tr("snippets and voice commands"), _WORDS: tr("Your Words")}
 _COPY_NAME = re.compile(r"^settings-(\d{8}-\d{6})\.zip$")
-_UPDATE_CHECK_LINE = re.compile(rb'^last_update_check\s*=.*\n?', re.MULTILINE)
+_BOOKKEEPING_LINE = re.compile(rb'^(?:last_update_check|auto_update_(?:tried|told))\s*=.*\n?',
+                               re.MULTILINE)
 _DEVICE_NAMES = {"cuda": "CUDA", "vulkan": "Vulkan"}
 # Largest member read from a backup. Real ones are a few kilobytes; the cap
 # keeps a damaged or crafted zip from filling memory while Preferences waits.
@@ -821,12 +822,13 @@ def _snapshot(for_restore=False):
 
 
 def _without_bookkeeping(files):
-    """*files* with the settings' daily update-check time left out: alone,
-    it took a copy each day, and ten days pushed out every real change."""
+    """*files* with the settings' notes on updates left out: the daily
+    check's time alone took a copy each day, and ten days pushed out every
+    real change."""
     settings = files.get(_SETTINGS)
     if settings is None:
         return files
-    return {**files, _SETTINGS: _UPDATE_CHECK_LINE.sub(b"", settings)}
+    return {**files, _SETTINGS: _BOOKKEEPING_LINE.sub(b"", settings)}
 
 
 def snapshot_if_changed():

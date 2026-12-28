@@ -29,6 +29,7 @@ from tuxtalk.help import tours
 from tuxtalk.help import whats_new
 from tuxtalk.tray.menu import TrayMenu, copy_dictation
 from tuxtalk.tray.presets import Presets
+from tuxtalk.tray.self_update import SelfUpdate
 from tuxtalk.tray.service import ServiceLifecycle
 
 # The tray menu's icons need Gtk.ImageMenuItem: AppIndicator sends only its
@@ -54,7 +55,7 @@ except ImportError:
                    "or command-line control")
 
 
-class DictationTray(ServiceLifecycle, Presets):
+class DictationTray(ServiceLifecycle, Presets, SelfUpdate):
     """TuxTalk's tray: the icon and its menu, the dictation service it starts
     and polls every second, and what the menu, the GNOME extension, the
     command line and the menu window ask of it."""
@@ -637,7 +638,7 @@ class DictationTray(ServiceLifecycle, Presets):
 
     def auto_check_for_updates(self):
         """The once-a-day update check at start-up (update_ui)."""
-        return update_ui.auto_check_for_updates(self._show_update_result_dialog,
+        return update_ui.auto_check_for_updates(self._daily_check_found,
                                                 lambda: self._quitting)
 
     def show_fix_word_dialog(self, index=0):

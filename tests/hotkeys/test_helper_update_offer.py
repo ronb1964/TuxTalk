@@ -158,6 +158,7 @@ def test_the_update_runs_off_gtk_s_thread_and_answers_on_it(monkeypatch):
     monkeypatch.setattr(offers, "GLib", types.SimpleNamespace(idle_add=queued.append))
     offers.update_helper(lambda ok, message: answers.append(ok))
     assert started.wait(5)                  # it returned while the update waits
+    assert offers.updating_helper()         # and no automatic update restarts TuxTalk
     may_finish.set()
     for _ in range(500):
         if queued:

@@ -32,7 +32,8 @@ each module's docstring what it is for.
 - `indicator/`: the recording indicator and its styles.
 - `install/`: install, update and uninstall: autostart, launchers and the
   Exec= lines they write (`exec_line.py`), the AppImage's copies, Check for
-  Updates, the move from TalkType's names.
+  Updates, which installs can update by themselves (`auto_update.py`), the
+  move from TalkType's names.
 - `output/`: typing and pasting: the virtual keyboard
   (`virtual_keyboard.py`), the keys each layout needs (`keyboard_layout.py`),
   typing (`keyboard_output.py`), the clipboard, libei.
@@ -51,7 +52,7 @@ each module's docstring what it is for.
   Your Words' spellings, undo.
 - `tray/`: the tray icon (`tray.py`, `python -m tuxtalk.tray`), its menu
   (`menu.py`), the D-Bus service the GNOME extension calls, `tuxtalk
-  --toggle`.
+  --toggle`, automatic updates (`self_update.py`).
 - `ui/`: what every window shares: the style (`style.py`, with the Fold
   button and the emoji font), fitting windows to the screen, message boxes,
   progress windows, floating notes, notifications.

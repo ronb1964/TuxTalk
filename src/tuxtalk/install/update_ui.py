@@ -155,11 +155,11 @@ RETRIES = 3
 
 def auto_check_for_updates(show_result, quitting=lambda: False, retries=RETRIES):
     """The once-a-day check at start-up, when it's on, on a thread: an app
-    update opens *show_result(result)*, the same window as Check for
-    Updates, and an extension update a notification, also when it comes
-    with an app update. Only a check that got an answer counts as today's;
-    one that didn't tries again in an hour, *retries* times. False, for its
-    GLib timer."""
+    update goes to *show_result(result)*, which opens the window Check for
+    Updates does or installs it (tray/self_update.py), and an extension
+    update is a notification, also when it comes with an app update. Only a
+    check that got an answer counts as today's; one that didn't tries again
+    in an hour, *retries* times. False, for its GLib timer."""
     from tuxtalk.config import load_config, record_update_check
     config = load_config()
     if not config.auto_check_updates:
@@ -197,7 +197,6 @@ def auto_check_for_updates(show_result, quitting=lambda: False, retries=RETRIES)
             # settings: neither undoes a change made meanwhile.
             GLib.idle_add(record_update_check, update_checker.get_current_timestamp())
             if result.get("update_available", False):
-                # The window a manual check opens, not a surprise Preferences.
                 GLib.idle_add(show, result)
             # Its own check: that window offers only the app, and an update
             # from an older release usually brings both.
