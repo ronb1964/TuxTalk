@@ -6,7 +6,7 @@ took that scheme's dark words on TuxTalk's dark grey."""
 import pytest
 from gi.repository import Gdk, GObject, Gtk
 
-from gtk_text import contrast, find, shown_on, widgets
+from gtk_text import background, contrast, find, shown_on, widgets
 from tuxtalk import config
 from tuxtalk.first_run import splash_screen as ss
 from tuxtalk.help import dialog as help_dialog
@@ -151,8 +151,7 @@ def test_words_on_an_accent_button_are_the_desktop_s_words_on_its_accent(light_d
         assert found and _colour(label.get_style_context()) == on_accent
         button.set_sensitive(False)
         assert _colour(label.get_style_context()).to_string() == "rgb(106,106,106)"
-        background = button.get_style_context().get_property(
-            "background-color", button.get_style_context().get_state())
-        assert background.to_string() == "rgb(42,42,42)"
+        context = button.get_style_context()
+        assert background(context, context.get_state()).to_string() == "rgb(42,42,42)"
     finally:
         help_window.destroy()

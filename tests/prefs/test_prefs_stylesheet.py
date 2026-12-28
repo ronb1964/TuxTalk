@@ -20,7 +20,7 @@ repaint unrelated windows.
 
 import pytest
 from conftest import unscoped_selectors
-from gtk_text import contrast, find, shown_on, widgets
+from gtk_text import background, contrast, find, shown_on, widgets
 from places import SRC
 
 CSS = SRC / "prefs_style.css"
@@ -114,7 +114,7 @@ def _accent_texts(window):
         shown_on(label)
     tab = _tab(next(w for w in shown if isinstance(w, Gtk.Notebook)), Gtk.StateFlags.CHECKED)
     yield ("selected tab", tab.get_color(Gtk.StateFlags.CHECKED),
-           tab.get_property("background-color", Gtk.StateFlags.CHECKED))
+           background(tab, Gtk.StateFlags.CHECKED))
 
 
 @pytest.mark.parametrize("accent", ["#000000", "#000080", "#1c2b5a", "#613583", "#a51d2d",
@@ -131,8 +131,8 @@ def test_text_in_the_accent_colour_is_readable_wherever_it_sits(prefs_window, ac
     screen = window.get_screen()
     Gtk.StyleContext.add_provider_for_screen(screen, theme, Gtk.STYLE_PROVIDER_PRIORITY_USER)
     try:
-        for what, color, background in _accent_texts(window):
-            ratio = contrast(color, background)
+        for what, color, under in _accent_texts(window):
+            ratio = contrast(color, under)
             assert ratio >= 4.5, f"{accent}, {what}: {ratio:.1f}:1"
     finally:
         Gtk.StyleContext.remove_provider_for_screen(screen, theme)

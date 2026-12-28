@@ -5,6 +5,7 @@ when the code moves to another file and keeps passing when the label is no
 longer shown; reading the built widgets does neither.
 """
 import gc
+import warnings
 
 import gi
 
@@ -41,15 +42,23 @@ def contrast(colour, background):
     return (light + 0.05) / (dark + 0.05)
 
 
+def background(context, state=Gtk.StateFlags.NORMAL):
+    """*context*'s background colour in *state*. get_property's comes back
+    garbled from PyGObject before 3.44 (Ubuntu 22.04's 3.42: junk in red
+    and green); the older call, deprecated, doesn't."""
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", DeprecationWarning)
+        return context.get_background_color(state)
+
+
 def shown_on(widget):
     """The background *widget*'s text is drawn on: its own, or the nearest
     widget's around it that has one (a see-through one counts as solid;
     a gradient, which GTK keeps as an image, doesn't count)."""
     while widget is not None:
-        background = widget.get_style_context().get_property("background-color",
-                                                             Gtk.StateFlags.NORMAL)
-        if background.alpha > 0:
-            return background
+        colour = background(widget.get_style_context())
+        if colour.alpha > 0:
+            return colour
         widget = widget.get_parent()
     raise AssertionError("nothing under it has a background")
 
