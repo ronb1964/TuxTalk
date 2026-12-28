@@ -281,11 +281,50 @@ def _on_widget_realize(widget, *_args):
 STYLE_CLASS = "talktype-prefs"
 
 
+def scrolled_around(widget):
+    """The scrolled areas *widget* is in, innermost first."""
+    area = widget.get_ancestor(Gtk.ScrolledWindow)
+    while area is not None:
+        yield area
+        parent = area.get_parent()
+        area = parent.get_ancestor(Gtk.ScrolledWindow) if parent is not None else None
+
+
+# prefs_style.css's "more below" fade is 70 px: this clears it.
+_CLEAR_OF_FADE_PX = 76
+
+
+def scroll_clear_of_fade(widget):
+    """Scroll the page *widget* is on until its bottom clears the "more below"
+    fade, but never past its top; at the page's end there is no fade. GTK
+    scrolls to the control the keyboard moved to only just into view, where
+    the fade hid its focus ring."""
+    areas = list(scrolled_around(widget))
+    place = areas and widget.translate_coordinates(areas[-1], 0, 0)
+    if not place:       # not on a page, or not laid out yet
+        return
+    page = areas[-1].get_vadjustment()      # the outermost: a list scrolls by itself too
+    top = place[1]
+    below = top + widget.get_allocated_height() + _CLEAR_OF_FADE_PX - page.get_page_size()
+    if below > 0:
+        page.set_value(page.get_value() + min(below, max(0, top - 12)))
+    elif top < 0:
+        page.set_value(page.get_value() + top - 12)
+
+
+def _keyboard_moved(window, _direction):
+    """Tab or an arrow moved the keyboard in *window* (never a click)."""
+    if focus := window.get_focus():
+        scroll_clear_of_fade(focus)
+
+
 def use_tuxtalk_style(window):
     """Give *window* TuxTalk's own look (prefs_style.css), as Preferences and
     Help have: the stylesheet goes on the screen once per process, and
     *window* carries the class its selectors match. A sheet that can't be
-    read leaves the theme's look, logged."""
+    read leaves the theme's look, logged. The keyboard is kept clear of the
+    sheet's fade."""
+    window.connect_after("move-focus", _keyboard_moved)
     try:
         with open(package_file("prefs_style.css"), "rb") as sheet:
             css = sheet.read()

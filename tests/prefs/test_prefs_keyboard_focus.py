@@ -10,7 +10,7 @@ import time
 
 import cairo
 import pytest
-from gtk_keys import settle
+from gtk_keys import click, press, settle
 
 RING = (0x8a, 0xb4, 0xf8)        # the focus ring, as on a focused Help card
 DEFAULT_EDGE = (0xd4, 0xd4, 0xd4)
@@ -225,3 +225,41 @@ def test_the_default_button_is_marked_and_a_focused_one_looks_different(show):
     _keyboard_on(window, other)
     assert _pixels(other, RING) >= 50
     assert _pixels(ok, DEFAULT_EDGE) < 50
+
+
+def _page_of_buttons():
+    """A scrolling page, as a tab of Preferences or Help is, taller than the
+    window it's in."""
+    from gi.repository import Gtk
+    column = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+    buttons = [_button() for _ in range(20)]
+    for button in buttons:
+        column.pack_start(button, False, False, 0)
+    scrolled = Gtk.ScrolledWindow()
+    scrolled.set_size_request(200, 300)
+    scrolled.add(column)
+    return scrolled, buttons
+
+
+def test_tab_keeps_the_keyboard_clear_of_the_more_below_fade(show):
+    from gi.repository import Gdk
+    scrolled, buttons = _page_of_buttons()
+    window = show(scrolled)
+    page = scrolled.get_vadjustment()
+    buttons[0].grab_focus()
+    for button in buttons[1:]:
+        press(window, Gdk.KEY_Tab)
+        assert button.has_focus()
+        bottom = button.translate_coordinates(scrolled, 0, button.get_allocated_height())[1]
+        at_the_end = page.get_value() >= page.get_upper() - page.get_page_size() - 1
+        assert bottom <= page.get_page_size() - 70 or at_the_end
+
+
+def test_a_click_under_the_fade_leaves_the_page_where_it_is(show):
+    scrolled, buttons = _page_of_buttons()
+    show(scrolled)
+    page = scrolled.get_vadjustment()
+    under = next(b for b in buttons if b.translate_coordinates(
+        scrolled, 0, b.get_allocated_height())[1] > page.get_page_size() - 40)
+    click(under)
+    assert under.has_focus() and page.get_value() == 0

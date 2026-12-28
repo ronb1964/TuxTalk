@@ -8,7 +8,7 @@ gi.require_version("Gdk", "3.0")
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gdk, GLib, Gtk
 
-from tuxtalk.ui.style import Fold, forward_combo_scroll
+from tuxtalk.ui.style import Fold, forward_combo_scroll, scroll_clear_of_fade
 
 # The keys a closed GTK dropdown answers by picking another entry at once.
 _PICKING_KEYS = {getattr(Gdk, f"KEY_{name}") for name in (
@@ -136,25 +136,8 @@ def scroll_into_view(widget, delay_ms=60):
     happened."""
     def scroll():
         """Scroll once (a GLib timeout that doesn't repeat)."""
-        sw = widget.get_parent()
-        while sw is not None and not isinstance(sw, Gtk.ScrolledWindow):
-            sw = sw.get_parent()
-        if sw is None or not widget.get_mapped():
-            return False
-        coords = widget.translate_coordinates(sw, 0, 0)
-        if coords is None:
-            return False
-        top = coords[1]
-        bottom = top + widget.get_allocated_height()
-        adj = sw.get_vadjustment()
-        page = adj.get_page_size()
-        if bottom > page:
-            # Down until its bottom clears the "more below" fade (70 px,
-            # prefs_style.css), but never past its top. At a page's end
-            # there's no fade: the page just scrolls to the bottom.
-            adj.set_value(adj.get_value() + min(bottom - page + 76, max(0, top - 12)))
-        elif top < 0:
-            adj.set_value(adj.get_value() + top - 12)
+        if widget.get_mapped():
+            scroll_clear_of_fade(widget)
         return False
     GLib.timeout_add(delay_ms, scroll)
 

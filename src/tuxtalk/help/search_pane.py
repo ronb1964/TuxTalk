@@ -14,6 +14,7 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import Gdk, GLib, Gtk  # noqa: E402
 
 from tuxtalk.i18n import tr  # noqa: E402
+from tuxtalk.ui import style as ui_style  # noqa: E402
 
 # Under the count when a search found nothing.
 NOTHING_FOUND_TIP = tr("Try a shorter word, or another name for it.")
@@ -130,7 +131,7 @@ class SearchPane:
         """Watch for what takes the light off, *lit* still being lit: the
         wheel over a page goes to the page, never to the window."""
         if lit is self._lit:
-            for area in {area for widget in lit for area in _scrolled_around(widget)}:
+            for area in {area for widget in lit for area in ui_style.scrolled_around(widget)}:
                 self._page_scrolls.append((area, area.connect("scroll-event", self._on_input)))
             self._watching = True
         return False
@@ -200,17 +201,8 @@ class SearchPane:
         at = next((n for n, button in enumerate(buttons) if button.has_focus()), None)
         if at is None:
             return False
-        if down:
-            buttons[min(at + 1, len(buttons) - 1)].grab_focus()
-        else:
-            (buttons[at - 1] if at else self.box).grab_focus()
+        above = buttons[at - 1] if at else self.box
+        to = buttons[min(at + 1, len(buttons) - 1)] if down else above
+        to.grab_focus()
+        ui_style.scroll_clear_of_fade(to)      # these arrows aren't GTK's own moves
         return True
-
-
-def _scrolled_around(widget):
-    """The scrolled areas *widget* is in, innermost first."""
-    area = widget.get_ancestor(Gtk.ScrolledWindow)
-    while area is not None:
-        yield area
-        parent = area.get_parent()
-        area = parent.get_ancestor(Gtk.ScrolledWindow) if parent is not None else None
