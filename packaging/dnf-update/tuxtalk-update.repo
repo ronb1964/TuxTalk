@@ -1,0 +1,13 @@
+# TuxTalk's dnf repository as tuxtalk-update.service reads it. Unlike the
+# README's tuxtalk.repo, the key is the one the package brought, never one
+# fetched from the website: nobody is there to compare its fingerprint.
+[tuxtalk-update]
+name=TuxTalk, automatic updates
+baseurl=https://tuxtalk.app/rpm/
+enabled=1
+gpgcheck=1
+repo_gpgcheck=1
+gpgkey=file:///opt/talktype/dnf-update/RPM-GPG-KEY-tuxtalk
+# Offline is no failure: a laptop without Wi-Fi would show a failed service
+# every hour. A package that isn't signed with the key still fails the run.
+skip_if_unavailable=1

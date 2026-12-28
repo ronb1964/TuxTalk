@@ -890,6 +890,12 @@ def test_removing_the_package_removes_the_hotkey_helper_and_rules(tmp_path, arg)
         assert path in ran
 
 
+def test_removing_the_package_turns_automatic_updates_off(tmp_path):
+    """systemd's link to the timer isn't the package's file: it would stay."""
+    (timer,) = (ROOT / "packaging/dnf-update").glob("*.timer")
+    assert f"systemctl disable --now {timer.name}" in _run_before_remove(tmp_path, "0")
+
+
 @pytest.mark.parametrize("script", ["packaging/before-remove.sh",
                                     "aur-repo-tuxtalk/tuxtalk-appimage.install"])
 def test_the_package_scripts_name_the_same_files_as_the_app(script):

@@ -52,6 +52,14 @@ mkdir -p "$STAGE/usr/share/licenses/tuxtalk"
 cp "$LIC_SRC/tuxtalk/LICENSE" "$LIC_SRC/tuxtalk/THIRD_PARTY_LICENSES.md" \
     "$STAGE/usr/share/licenses/tuxtalk/"
 
+# Automatic updates (packaging/dnf-update): a timer that has dnf update TuxTalk,
+# installed turned off, with its repository and the key it checks against. Only in
+# the .rpm: apt and zypper have no TuxTalk repository to read.
+install -Dm644 -t "$STAGE/usr/lib/systemd/system" \
+    packaging/dnf-update/tuxtalk-update.service packaging/dnf-update/tuxtalk-update.timer
+install -Dm644 -t "$STAGE/opt/talktype/dnf-update" \
+    packaging/dnf-update/tuxtalk-update.repo docs/rpm/RPM-GPG-KEY-tuxtalk
+
 POSTINST="$WORK/postinst.sh"
 finish_stage "$STAGE" "$POSTINST"
 

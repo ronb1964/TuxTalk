@@ -21,6 +21,8 @@ esac
 
 if command -v systemctl >/dev/null 2>&1; then
     systemctl disable --now tuxtalk-hotkeys.service >/dev/null 2>&1 || true
+    # Automatic updates, when they were turned on: the .rpm's own timer.
+    systemctl disable --now tuxtalk-update.timer >/dev/null 2>&1 || true
 fi
 rm -f /etc/systemd/system/tuxtalk-hotkeys.service \
       /usr/local/libexec/tuxtalk/tuxtalk-hotkeys \

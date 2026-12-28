@@ -1,0 +1,13 @@
+# When tuxtalk-update.service runs: after the computer starts, and every hour
+# while it stays on, for a laptop whose Wi-Fi comes up only after the login.
+[Unit]
+Description=Update TuxTalk from its dnf repository, after start-up and every hour
+Documentation=https://github.com/ronb1964/TuxTalk
+Wants=network-online.target
+
+[Timer]
+OnBootSec=2min
+OnUnitInactiveSec=1h
+
+[Install]
+WantedBy=timers.target

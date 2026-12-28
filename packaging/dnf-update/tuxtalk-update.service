@@ -1,0 +1,20 @@
+# Lets dnf update TuxTalk, and only TuxTalk, from its signed repository.
+# Installed with the .rpm (scripts/build-rpm.sh) and off: "Install updates
+# automatically" in Preferences turns its timer on, removing the package
+# turns it off. docs/design/automatic-updates.md has the reasons.
+[Unit]
+Description=Update TuxTalk from its dnf repository
+Documentation=https://github.com/ronb1964/TuxTalk
+ConditionPathExists=/usr/bin/dnf
+ConditionPathExists=!/run/ostree-booted
+After=network-online.target
+
+[Service]
+Type=oneshot
+Nice=19
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+# With only this folder's repository read (--repo: not one in dnf.conf itself
+# either), nothing else can be updated or pulled in: a release that needs a new
+# system package is passed over, and TuxTalk asks about it the next day.
+ExecStart=/usr/bin/dnf -y --refresh --setopt=reposdir=/opt/talktype/dnf-update --repo=tuxtalk-update upgrade tuxtalk

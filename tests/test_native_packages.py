@@ -7,6 +7,7 @@ project, with stand-ins for fpm and rpmbuild that record the tree they were
 handed, and for the signing tools, so what each package would install is
 checked, not the scripts' text.
 """
+import configparser
 import hashlib
 import itertools
 import os
@@ -17,6 +18,7 @@ import subprocess
 
 import pytest
 from places import ROOT
+from shell_stubs import recorders
 
 VERSION = "9.9.9"
 
@@ -236,6 +238,24 @@ def test_an_upgrade_says_to_restart_tuxtalk(project, args, says):
     assert ran.returncode == 0 and ("Restart TuxTalk" in ran.stdout) is says
 
 
+@pytest.mark.parametrize("args, removes", [
+    (["1"], True), (["2"], False),                               # rpm: install, upgrade
+    (["configure"], False), (["configure", "0.29.0"], False)])   # dpkg has no such timer
+def test_a_first_install_starts_with_automatic_updates_off(project, tmp_path, args, removes):
+    """Gone back to a version from before the timer with it still on, and
+    that one removed: the link stayed, and the next install updated by
+    itself without having asked. An upgrade keeps the choice."""
+    assert _build(project, "scripts/build-rpm.sh").returncode == 0
+    fake, ran = tmp_path / "bin", tmp_path / "ran"
+    fake.mkdir()
+    recorders(fake, ("rm",), ran)
+    subprocess.run(["/bin/sh", str(project[2] / "postinst.sh"), *args], check=True,
+                   env={"PATH": str(fake)}, capture_output=True)
+    (timer,) = (ROOT / "packaging/dnf-update").glob("*.timer")
+    link = f"/etc/systemd/system/timers.target.wants/{timer.name}"
+    assert (ran.exists() and f"rm -f {link}" in ran.read_text()) is removes
+
+
 @pytest.mark.parametrize("script", ["scripts/build-deb.sh", "scripts/build-rpm.sh"])
 def test_without_the_appimage_it_says_to_build_it_first(project, script):
     (project[0] / f"TuxTalk-v{VERSION}-x86_64.AppImage").unlink()
@@ -273,18 +293,45 @@ def _listing(tree, license_folder):
     return listed
 
 
+# What automatic updates need, which only dnf can do (packaging/dnf-update).
+DNF_UPDATE = ("opt/talktype/dnf-update", "usr/lib")
+
+
 def test_the_deb_and_the_rpm_install_the_same_tree(project):
     """Staged by one script, so nothing drifts between them (the copies
-    had begun to: a dependency, a comment, the order of two steps)."""
+    had begun to: a dependency, a comment, the order of two steps). Only
+    the .rpm has what dnf's automatic updates need."""
     record = project[2]
     trees = {}
     for script, licenses in (("scripts/build-deb.sh", "usr/share/doc"),
                              ("scripts/build-rpm.sh", "usr/share/licenses")):
         assert _build(project, script).returncode == 0
+        for part in DNF_UPDATE:
+            assert (record / "tree" / part).exists() is ("rpm" in script)
+            shutil.rmtree(record / "tree" / part, ignore_errors=True)
         trees[script] = _listing(record / "tree", licenses)
         shutil.rmtree(record / "tree")
     assert trees["scripts/build-deb.sh"] == trees["scripts/build-rpm.sh"]
     assert "opt/talktype/AppRun" in trees["scripts/build-deb.sh"]
+
+
+def test_the_rpm_brings_automatic_updates_turned_off(project):
+    """The timer, the service and the repository it reads, with the key the
+    packages are signed with. No link in timers.target.wants and nothing in
+    the after-install script: turning them on is the user's choice."""
+    assert _build(project, "scripts/build-rpm.sh").returncode == 0
+    tree = project[2] / "tree"
+    units = tree / "usr/lib/systemd/system"
+    assert {unit.name for unit in units.iterdir()} == {"tuxtalk-update.service",
+                                                       "tuxtalk-update.timer"}
+    command = re.search(r"^ExecStart=(.*)$", (units / "tuxtalk-update.service").read_text(), re.M)
+    folder = re.search(r"--setopt=reposdir=/(\S+)", command[1])[1]
+    repo = configparser.ConfigParser()
+    repo.read(next((tree / folder).glob("*.repo")))
+    key = tree / repo["tuxtalk-update"]["gpgkey"].removeprefix("file:///")
+    assert key.read_bytes() == (ROOT / "docs/rpm/RPM-GPG-KEY-tuxtalk").read_bytes()
+    assert stat.S_IMODE(key.stat().st_mode) == 0o644
+    assert "enable" not in (project[2] / "postinst.sh").read_text()
 
 
 @pytest.mark.parametrize("script", ["scripts/build-deb.sh", "scripts/build-rpm.sh"])

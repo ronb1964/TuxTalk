@@ -13,6 +13,8 @@
 #   /usr/share/applications/  <- desktop entry (Exec=tuxtalk tray)
 #   /usr/share/icons/hicolor/scalable/apps/  <- the SVG icon
 #   /usr/share/pixmaps/       <- the PNG icon
+# The .rpm adds the units and the repository its automatic updates use
+# (packaging/dnf-update).
 
 # require_fpm
 # fpm is commonly installed to ~/bin or the user gem bin dir.
@@ -114,7 +116,10 @@ finish_stage() {
     # upgrade replaces the files under a TuxTalk that's running, which loads
     # some of them only when first used, so it says to restart, as the AUR
     # package's post_upgrade does: dpkg passes "configure" and the old
-    # version, rpm the number of copies installed, 2 during an upgrade.
+    # version, rpm the number of copies installed, 2 during an upgrade, 1 on a
+    # first install. That one starts with automatic updates off: systemd's link
+    # to the timer isn't the package's, and one is left behind where a version
+    # from before the timer, gone back to with it on, was then removed.
     cat > "$postinst" <<'POST'
 #!/bin/sh
 set -e
@@ -122,6 +127,9 @@ command -v gtk-update-icon-cache >/dev/null 2>&1 && gtk-update-icon-cache -q -f 
 command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database -q /usr/share/applications 2>/dev/null || true
 if { [ "$1" = configure ] && [ -n "$2" ]; } || [ "$1" = 2 ]; then
     echo "Restart TuxTalk to run the new version: Quit it from its menu, then open it again."
+fi
+if [ "$1" = 1 ]; then
+    rm -f /etc/systemd/system/timers.target.wants/tuxtalk-update.timer || true
 fi
 exit 0
 POST
