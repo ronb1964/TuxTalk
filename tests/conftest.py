@@ -229,6 +229,16 @@ _hold_back_notifications()
 
 
 @pytest.fixture(autouse=True)
+def _theme_left_alone(monkeypatch):
+    """A test that runs a program's start-up must not make this worker's
+    windows dark: the swapped theme's accent stylesheet and the window watch
+    would stay for every later test. ui/test_dark_windows.py, which tests
+    them and undoes them, replaces this."""
+    from tuxtalk.ui import style as ui_style
+    monkeypatch.setattr(ui_style, "keep_windows_dark", lambda: None)
+
+
+@pytest.fixture(autouse=True)
 def _private_runtime_folder(tmp_path_factory, monkeypatch):
     """Each test's runtime folder is a new one of its own (private, as
     logind makes them), so no lock a test takes is the user's, or one an

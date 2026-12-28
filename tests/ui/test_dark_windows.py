@@ -78,6 +78,11 @@ def _named(color):
 
 
 @pytest.fixture
+def _theme_left_alone():
+    """Instead of conftest's: these tests run the real thing."""
+
+
+@pytest.fixture
 def desktop_theme(tmp_path, monkeypatch):
     """Use the theme of the given name, KdeLight, Recolored and NoAccent being
     the ones above. The settings, every stylesheet added and the window watch are
@@ -109,6 +114,10 @@ def desktop_theme(tmp_path, monkeypatch):
         settings.set_property("gtk-theme-name", theme)
 
     yield use
+    # A look queued by a window's style change runs now, while what it would
+    # change is still undone below, not in a later test's main loop.
+    while Gtk.events_pending():
+        Gtk.main_iteration()
     if ui_style._dark.hook is not None:
         GObject.remove_emission_hook(Gtk.Widget, "realize", ui_style._dark.hook)
     for provider in added:
@@ -204,6 +213,7 @@ def test_high_contrast_stays_high_contrast(desktop_theme):
 def test_a_theme_without_an_accent_still_gives_the_indicator_one(desktop_theme):
     """The swap to GTK's dark theme brings an accent the desktop never showed."""
     desktop_theme("NoAccent")
+    assert ui_style._theme_color("theme_selected_bg_color") is None   # none left over
     ui_style.prefer_dark_theme()
     assert ui_style.desktop_accent_rgb() == ui_style.FALLBACK_ACCENT
 
