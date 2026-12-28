@@ -12,6 +12,7 @@ from tuxtalk.output import (
     x11_clipboard,
 )
 from tuxtalk.service import (
+    dictating_mark,
     dictation_worker,
     engine,
     failed_dictations,
@@ -115,6 +116,7 @@ class ServiceState:
         self.wake_device_at = 0.0
         # When the tick last looked for a kept dictation (HEAR_KEPT_AFTER_S).
         self.kept_looked_at = 0.0
+        self.mark = dictating_mark.DictatingMark()
 
     def refresh_input_device(self) -> None:
         """Re-resolve the mic if its configured name changed.
@@ -174,6 +176,7 @@ def tick(cfg, svc: "ServiceState") -> "hotkey_keys.Hotkeys | None":
     _end_recording_a_command_cancelled()
     live_text.tick(now)
     _queue_kept_dictation(cfg, svc, now)
+    svc.mark.show(rs.state.is_recording or not dictation_worker.idle())
     # Not mid-dictation, nor with one waiting to be typed; idle counts from key-up.
     # Nor while the wake word listens: its dictation would wait on the model.
     if (svc.timeout_enabled and not rs.state.is_recording and engine.model is not None

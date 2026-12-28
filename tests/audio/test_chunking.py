@@ -20,7 +20,7 @@ from tuxtalk.service import last_dictation
 from tuxtalk.service import recording as capture
 from tuxtalk.service import delivery, signals as service_signals
 from tuxtalk.service import type_at_pause
-from tuxtalk.service import after_words, dictation_worker
+from tuxtalk.service import after_words, dictating_mark, dictation_worker
 from tuxtalk.service import pipeline as dictation_pipeline
 from tuxtalk.audio.beeps import CANCEL_BEEP, READY_BEEP
 from tuxtalk.service import tick as service_tick
@@ -427,7 +427,8 @@ def test_flatpak_stop_queues_the_last_chunk_on_the_worker(recording, monkeypatch
     monkeypatch.setattr(keyboard_grab, "release_all", lambda: None)
     feed(np.concatenate([speech(1.0), noise(1.0), speech(0.8)]))
     svc = SimpleNamespace(input_device_idx=None, last_activity=0.0, toggles_seen=0,
-                          timeout_enabled=False, last_config_check=time.monotonic(), kept_looked_at=0.0)
+                          timeout_enabled=False, last_config_check=time.monotonic(),
+                          kept_looked_at=0.0, mark=dictating_mark.DictatingMark())
     monkeypatch.setattr(service_signals, "toggles_asked", 0)
     service_signals.stop_requested.set()
     service_tick.tick(live.settings, svc)
