@@ -2,7 +2,7 @@
 height, and every button another, whatever sits beside it. The language
 list stood a third taller than the other dropdowns (Arabic's font), the
 number boxes taller still, and a button beside one of them stretched to
-its height."""
+its height. A tickbox is the theme's own size."""
 import pytest
 from gi.repository import Gtk
 
@@ -83,3 +83,32 @@ def test_boxes_share_one_height_and_buttons_another(prefs_window, monkeypatch, s
     assert len(found["button"]) == 1, found["button"]
     (box,), (button,) = found["box"], found["button"]
     assert box > button
+
+
+def _words_at(tickbox):
+    """How far into *tickbox* its words start: past its box and the gaps."""
+    return tickbox.get_child().get_allocation().x - tickbox.get_allocation().x
+
+
+def test_tickboxes_are_the_themes_size_with_their_lines_under_their_words(prefs_window):
+    """A tickbox in Preferences stood half again as big as the theme's own
+    (24 px against 16) once everything around it got smaller, and the line
+    saying what the setting does started left of its words."""
+    plain = Gtk.Window()
+    theirs = Gtk.CheckButton(label="Theirs")
+    plain.add(theirs)
+    window = prefs_window().window
+    try:
+        plain.show_all()
+        window.show_all()
+        _settle()
+        expected = _words_at(theirs)
+        described = [w for w in widgets(window) if isinstance(w, Gtk.CheckButton)
+                     and hasattr(w.get_parent(), "description") and w.get_mapped()]
+        assert described
+        for tickbox in described:
+            assert _words_at(tickbox) == expected, tickbox.get_label()
+            assert tickbox.get_parent().description.get_margin_start() == expected, \
+                tickbox.get_label()
+    finally:
+        plain.destroy()

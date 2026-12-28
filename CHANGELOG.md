@@ -36,6 +36,10 @@ before 0.15.0, so older entries use that name.
   microphone test's slider and level meter line up too, and the Words
   lists' column titles look like headings, not buttons.
 
+- The tickboxes in Preferences are your desktop's usual size again. They
+  kept their old size while everything around them got smaller, and stood
+  half again as big as the rest (thanks to sxe).
+
 - The setting or Help card a search goes to now stays outlined until you
   click, type or scroll, instead of fading after a few seconds, so it's
   still easy to spot after you look away.

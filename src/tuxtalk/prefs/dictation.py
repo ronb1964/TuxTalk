@@ -23,7 +23,8 @@ from tuxtalk.prefs.hotkey_test import run_hotkey_test
 from tuxtalk.prefs.key_capture import refusal_for
 from tuxtalk.prefs.speech import SpeechSection
 from tuxtalk.prefs.system_check import UPDATE_HELPER_LABEL
-from tuxtalk.prefs.tab import Page, Tab, dropdown, fold, scroll_into_view, setting, tip_label
+from tuxtalk.prefs.tab import (TICKBOX_INDENT, Page, Tab, dropdown, fold, scroll_into_view,
+                               setting, tip_label)
 from tuxtalk.ui.style import WARNING_AMBER, one_column
 
 logger = setup_logger(__name__)
@@ -427,7 +428,7 @@ class DictationTab(Tab):
         self.timeout_minutes_label = Gtk.Label(label=tr("minutes without dictating"), xalign=0)
         self.timeout_minutes_label.set_mnemonic_widget(self.timeout_spin)
         minutes = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-        minutes.set_margin_start(28)
+        minutes.set_margin_start(TICKBOX_INDENT)
         minutes.pack_start(self.timeout_label, False, False, 0)
         minutes.pack_start(self.timeout_spin, False, False, 0)
         minutes.pack_start(self.timeout_minutes_label, False, False, 0)
@@ -440,7 +441,7 @@ class DictationTab(Tab):
         self.timeout_note.set_line_wrap(True)
         self.timeout_note.set_max_width_chars(70)
         self.timeout_note.set_opacity(0.7)
-        self.timeout_note.set_margin_start(28)
+        self.timeout_note.set_margin_start(TICKBOX_INDENT)
         grid.attach(self.timeout_note, 0, row + 1, 2, 1)
 
     def _hotkey_combo(self, label, entries):

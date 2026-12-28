@@ -17,6 +17,9 @@ _PICKING_KEYS = {getattr(Gdk, f"KEY_{name}") for name in (
 # With these held the key is someone else's: Ctrl+Page Down changes tab,
 # Alt+Down is GTK's own way to open the list.
 _PASSED_ON_MODIFIERS = Gdk.ModifierType.CONTROL_MASK | Gdk.ModifierType.MOD1_MASK
+# Where a tickbox's words start, past its 16 px box (prefs_style.css) and
+# the gaps around it: a line under a tickbox starts here, under its words.
+TICKBOX_INDENT = 24
 
 
 class Page(Gtk.Box):
@@ -71,7 +74,7 @@ def described(widget, text, control=None):
     line.set_max_width_chars(58)
     line.get_style_context().add_class("setting-description")
     if isinstance(widget, Gtk.CheckButton):
-        line.set_margin_start(28)       # under the tickbox's words, not its box
+        line.set_margin_start(TICKBOX_INDENT)
     box.pack_start(line, False, False, 0)
     box.description = line      # for a setting whose line follows its choice
     (control or widget).get_accessible().set_description(text)

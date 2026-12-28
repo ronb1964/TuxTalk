@@ -278,13 +278,14 @@ window.talktype-prefs, dialog.talktype-prefs {
     border-color: @theme_selected_bg_color;
 }
 
-/* Checkboxes */
+/* Checkboxes: the theme's size (16 px under Breeze and Adwaita, as the
+   radio buttons are), in TuxTalk's colours. */
 .talktype-prefs checkbutton check {
     background: #2a2a2a;
-    border: 2px solid #505050;
-    border-radius: 4px;
-    min-width: 20px;
-    min-height: 20px;
+    border: 1px solid #5a5a5a;
+    border-radius: 3px;
+    min-width: 14px;
+    min-height: 14px;
 }
 
 .talktype-prefs checkbutton check:checked {
