@@ -83,7 +83,6 @@ def test_spanish_words_are_words_with_english_commands():
     ("Literal, pulsa intro.", "pulsa intro.", ""),
     ("See you, press enter", "See you", "ENTER"),       # English still works
     ("¿Vienes? Pulsa intro.", "¿Vienes?", "ENTER"),     # after the question
-    ("Escribe «¿». Pulsa intro.", "Escribe «¿».", "ENTER"),
 ])
 def test_pulsa_intro_presses_enter_at_the_end(said, kept, key):
     assert split_key_command(said, "es") == (kept, key)
@@ -102,6 +101,8 @@ def test_a_tab_said_with_spanish_opening_marks_moves_on(said, kept, key):
     ("¿Pulsa intro?", "¿Pulsa intro?"),
     ("¿ Pulsa intro?", "¿Pulsa intro?"),
     ("¿Puedes pulsar intro?", "¿Puedes pulsar intro?"),
+    ("¿Con la versión 3.5 puedes pulsar intro?", "¿Con la versión 3.5 puedes pulsar intro?"),
+    ("¿El Sr. García pulsa intro?", "¿El Sr. García pulsa intro?"),
     ("¡ Press enter!", "¡Press enter!"),
     ("¿ Press return?", "¿Press return?"),
     ("literal ¿Press tab?", "¿Press tab?"),

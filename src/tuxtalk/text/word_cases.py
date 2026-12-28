@@ -120,8 +120,8 @@ _VERBS_ALSO_NAMES = frozenset((
     "will", "may", "hope", "love", "wonder", "tell", "miss", "mark", "drew", "grant",
     "bill", "sue", "chase", "pat", "rob"))
 _SUBJECT_AT_END = re.compile(r"\b(?:i|we|they|he|she)\s*$", re.IGNORECASE)
-_BE_FIRST = re.compile(r"(?:(?:^|[.!?¿¡,;:\"“(\n—–])\s*(?:(?:so|then)\s+)?"
-                       r"|\b(?:why|where|when|how|who|what|which|and|but|or)\s+)"
+_BE_FIRST = re.compile(r"(?:(?:^|[.!?¿¡,;:\"“(\n—–])\s*(?:(?:so|and|but|or|then)\s+)?"
+                       r"|\b(?:why|where|when|how|who|what|which)\s+)"
                        r"(?:am|is|are|was|were)(?:n[’']t)?\s+\w+\s*$", re.IGNORECASE)
 
 
