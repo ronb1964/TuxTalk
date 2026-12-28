@@ -38,7 +38,10 @@ before 0.15.0, so older entries use that name.
 
 - On KDE with a light colour scheme (Plasma's default), or with a desktop
   theme that has no dark version, the download window's heading, words and
-  percentages were dark on its dark grey. They're light now.
+  percentages were dark on its dark grey, and so were the numbers beside
+  Preferences' sliders. They're light now, and the words on Help's blue
+  Report a Problem button and a tour's Next button take the colour your
+  desktop gives words on its accent.
 
 - The tickboxes in Preferences are a normal size now, and the line under
   each one starts under its words. They had kept their old size while

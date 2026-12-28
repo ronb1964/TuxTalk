@@ -1,14 +1,18 @@
 """Words in the windows TuxTalk paints dark itself can be read whatever the
 desktop's colours. KDE hands GTK its colour scheme, light by default, for
 windows that ask for dark too: the download window's heading, its words and
-its percentages took that scheme's dark words on TuxTalk's dark grey."""
+its percentages, and the numbers beside Preferences' sliders, took that
+scheme's dark words on TuxTalk's dark grey."""
 import os
 
 import pytest
 from gi.repository import Gdk, GObject, Gtk
 
 from gtk_text import contrast, find, shown_on, widgets
+from tuxtalk import config
 from tuxtalk.first_run import splash_screen as ss
+from tuxtalk.help import dialog as help_dialog
+from tuxtalk.help.dialog import REPORT_BUTTON
 from tuxtalk.ui.download_progress_dialog import DownloadTask, UnifiedDownloadDialog
 
 
@@ -110,3 +114,27 @@ def test_the_splash_s_name_can_be_read(light_desktop, monkeypatch):
         Gtk.StyleContext.remove_provider_for_screen(splash._screen, splash.css_provider)
         splash.window.destroy()
 
+
+def test_the_numbers_beside_preferences_sliders_can_be_read(light_desktop, prefs_window):
+    window = prefs_window().window
+    sliders = [s for s in widgets(window) if isinstance(s, Gtk.Scale) and s.get_draw_value()]
+    assert sliders
+    assert all(_readable(_colour(_node(s, "value")), shown_on(s)) for s in sliders)
+
+
+def test_words_on_an_accent_button_are_the_desktop_s_words_on_its_accent(light_desktop,
+                                                                          monkeypatch):
+    """Help's Report a Problem button: its words were Preferences' grey, 1.7:1
+    on KDE's default blue. Disabled, an accent button keeps the dim grey."""
+    monkeypatch.setattr(config, "load_config", config.Settings)
+    help_window = help_dialog.show_help_dialog()
+    try:
+        button = find(help_window, Gtk.Button, REPORT_BUTTON)
+        label = button.get_child()
+        found, on_accent = button.get_style_context().lookup_color("theme_selected_fg_color")
+        assert found and _colour(label.get_style_context()) == on_accent
+        button.set_sensitive(False)
+        disabled = label.get_style_context().get_color(Gtk.StateFlags.INSENSITIVE)
+        assert disabled.to_string() == "rgb(106,106,106)"
+    finally:
+        help_window.destroy()
