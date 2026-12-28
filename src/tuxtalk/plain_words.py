@@ -2,7 +2,7 @@
 
 import locale
 
-from .i18n import tr
+from tuxtalk.i18n import tr
 
 
 def listed(items) -> str:

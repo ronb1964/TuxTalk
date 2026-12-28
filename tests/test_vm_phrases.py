@@ -13,6 +13,7 @@ pytest.importorskip("tomllib", reason="the VM harness needs Python 3.11 or newer
 voices = import_vm_tool("voices")
 harness = import_vm_tool("harness")
 preflight = import_vm_tool("preflight")
+checks_dictation = import_vm_tool("checks_dictation")
 
 
 @pytest.mark.parametrize("phrase_id, heard, right", [
@@ -66,3 +67,14 @@ def test_every_heard_form_is_a_list_of_sentences():
     """A bare string would be read letter by letter, each letter a form."""
     for phrase_id, phrase in voices.load_phrases().items():
         assert isinstance(phrase.get("heard", []), list), phrase_id
+
+
+@pytest.mark.parametrize("typed, problems", [
+    ("Let go of F8, then go to B5 A7, a five minute walk.", []),
+    ("Let go of F8, then go to B5 A7, a 5-minute walk.", []),
+    ("Let go of F8, then go to B5 A7, A5 minute walk.",
+     ["missing “a five minute walk” or “a 5-minute walk”"]),
+])
+def test_a_piece_with_two_wordings_passes_on_either(typed, problems):
+    wanted = ["F8", "B5 A7", ("a five minute walk", "a 5-minute walk")]
+    assert checks_dictation.contains_all(typed, wanted)[0] == problems

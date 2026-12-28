@@ -1,13 +1,13 @@
 """Backend selection is keyed on FLATPAK_ID: portals inside a Flatpak,
 evdev and TuxTalk's own virtual keyboard everywhere else."""
-from tuxtalk.output_backends import (
+from tuxtalk.output.backends import (
     get_output_backend, VirtualKeyboardOutputBackend, LibeiOutputBackend,
 )
-from tuxtalk.input_backends import (
+from tuxtalk.hotkeys.input_backends import (
     get_input_backend, EvdevInputBackend, PortalInputBackend,
 )
-from tuxtalk import recording_state as rs
-from tuxtalk import recording
+from tuxtalk.service import recording_state as rs
+from tuxtalk.service import signals as service_signals
 
 
 def test_output_backend_is_the_virtual_keyboard_without_flatpak():
@@ -51,29 +51,29 @@ class _Cfg:
 def test_portal_hold_shortcut_maps_press_and_release():
     """dictate_hold = push-to-talk: press starts, release stops (like Backend A F8)."""
     b = PortalInputBackend(_Cfg())
-    recording.start_requested.clear()
-    recording.stop_requested.clear()
+    service_signals.start_requested.clear()
+    service_signals.stop_requested.clear()
     b._on_activated(None, None, None, None, None, _Params("dictate_hold"))
-    assert recording.start_requested.is_set()
+    assert service_signals.start_requested.is_set()
     b._on_deactivated(None, None, None, None, None, _Params("dictate_hold"))
-    assert recording.stop_requested.is_set()
+    assert service_signals.stop_requested.is_set()
 
 
 def test_portal_toggle_shortcut_flips_on_press_and_ignores_release():
     """dictate_toggle = tap on/off (like Backend A F9): each press flips, release ignored."""
     b = PortalInputBackend(_Cfg())
-    recording.start_requested.clear()
-    recording.stop_requested.clear()
+    service_signals.start_requested.clear()
+    service_signals.stop_requested.clear()
     rs.state.is_recording = False
     b._on_activated(None, None, None, None, None, _Params("dictate_toggle"))  # start
-    assert recording.start_requested.is_set()
-    recording.start_requested.clear()
+    assert service_signals.start_requested.is_set()
+    service_signals.start_requested.clear()
     rs.state.is_recording = True            # the service loop started it
     b._on_deactivated(None, None, None, None, None, _Params("dictate_toggle"))  # ignored
-    assert not recording.stop_requested.is_set()
+    assert not service_signals.stop_requested.is_set()
     b._on_activated(None, None, None, None, None, _Params("dictate_toggle"))  # stop
-    assert recording.stop_requested.is_set()
-    recording.stop_requested.clear()
+    assert service_signals.stop_requested.is_set()
+    service_signals.stop_requested.clear()
     rs.state.is_recording = False
 
 
@@ -81,12 +81,12 @@ def test_portal_toggle_starts_again_after_a_recording_ended_on_its_own():
     """Auto-stop (or Esc) ends a toggle recording without the key. The next
     press must start a new one, not send a stop for a recording that is gone."""
     b = PortalInputBackend(_Cfg())
-    recording.start_requested.clear()
-    recording.stop_requested.clear()
+    service_signals.start_requested.clear()
+    service_signals.stop_requested.clear()
     rs.state.is_recording = False           # ended by auto-stop
     b._on_activated(None, None, None, None, None, _Params("dictate_toggle"))
-    assert recording.start_requested.is_set() and not recording.stop_requested.is_set()
-    recording.start_requested.clear()
+    assert service_signals.start_requested.is_set() and not service_signals.stop_requested.is_set()
+    service_signals.start_requested.clear()
 
 
 def test_only_the_toggle_shortcut_start_can_become_hands_free():
@@ -94,26 +94,26 @@ def test_only_the_toggle_shortcut_start_can_become_hands_free():
     started; the hold shortcut's start is a plain start."""
     b = PortalInputBackend(_Cfg())
     rs.state.is_recording = False
-    recording.started_from_toggle_key.clear()
+    service_signals.started_from_toggle_key.clear()
     b._on_activated(None, None, None, None, None, _Params("dictate_hold"))
-    assert not recording.started_from_toggle_key.is_set()
+    assert not service_signals.started_from_toggle_key.is_set()
     b._on_activated(None, None, None, None, None, _Params("dictate_toggle"))
-    assert recording.started_from_toggle_key.is_set()
-    recording.started_from_toggle_key.clear()
-    recording.start_requested.clear()
+    assert service_signals.started_from_toggle_key.is_set()
+    service_signals.started_from_toggle_key.clear()
+    service_signals.start_requested.clear()
 
 
 def test_portal_hold_and_toggle_are_both_live():
     """Both shortcuts work regardless of cfg.mode — parity with Backend A, where
     F8 (hold) and F9 (toggle) are always active at the same time."""
     b = PortalInputBackend(_Cfg("toggle"))  # mode must not gate either key
-    recording.start_requested.clear()
+    service_signals.start_requested.clear()
     b._on_activated(None, None, None, None, None, _Params("dictate_hold"))
-    assert recording.start_requested.is_set()
+    assert service_signals.start_requested.is_set()
 
 
 def test_portal_ignores_other_shortcut_ids():
     b = PortalInputBackend(_Cfg())
-    recording.start_requested.clear()
+    service_signals.start_requested.clear()
     b._on_activated(None, None, None, None, None, _Params("something-else"))
-    assert not recording.start_requested.is_set()
+    assert not service_signals.start_requested.is_set()

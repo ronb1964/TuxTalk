@@ -15,12 +15,21 @@ TERM_FILE = f"~/{REMOTE}/term.txt"
 
 
 def contains_all(typed, wanted, absent=()):
-    """Outcome for a dictation that must contain every piece of *wanted*."""
+    """Outcome for a dictation that must contain every piece of *wanted*;
+    a piece given as a tuple is any one of its wordings."""
     typed = (typed or "").rstrip(" ")
-    missing = [w for w in wanted if w not in typed]
+    missing = [w for w in wanted if not any(form in typed for form in _wordings(w))]
     present = [a for a in absent if a in typed]
-    problems = [f"missing “{m}”" for m in missing] + [f"has “{p}”" for p in present]
+    problems = [f"missing {_either(m)}" for m in missing] + [f"has “{p}”" for p in present]
     return problems, typed
+
+
+def _wordings(piece):
+    return piece if isinstance(piece, tuple) else (piece,)
+
+
+def _either(piece):
+    return " or ".join(f"“{form}”" for form in _wordings(piece))
 
 
 def pieces_outcome(run, phrase_id, wanted, absent=()):
@@ -29,7 +38,8 @@ def pieces_outcome(run, phrase_id, wanted, absent=()):
     outcome = run.expect_typed(phrase_id, "", typed, heard) if problems else None
     status = "pass" if not problems else ("misheard" if outcome.status == "misheard" else "fail")
     return Outcome(status, "; ".join(problems) or "All there",
-                   expected=" … ".join(wanted), typed=typed, heard=heard)
+                   expected=" … ".join(" or ".join(_wordings(w)) for w in wanted),
+                   typed=typed, heard=heard)
 
 
 SPEAKERS_WAV = f"{REMOTE}/speakers.wav"
@@ -219,7 +229,7 @@ def handsfree_silence(run):
     return Outcome("fail", f"auto-stop logged: {log is not None}; typed {typed!r}")
 
 
-# The start and hands-free beeps (tuxtalk/beeps.py): Hz, and seconds long.
+# The start and hands-free beeps (tuxtalk/audio/beeps.py): Hz, and seconds long.
 START_BEEP = (1200, 0.12)
 HANDS_FREE_BEEP = (1600, 0.07)
 # A sound output as slow as the one in issue #21: every program that plays
@@ -447,7 +457,9 @@ def numbers_small_words(run):
 @check("Words and numbers", "letters", "Letters with numbers")
 def letters(run):
     run.sink_ready()
-    return pieces_outcome(run, "letters", ["F8", "B5 A7", "a five minute walk"])
+    # Parakeet's own "a 5-minute walk" is right too; "A5" is the mistake.
+    return pieces_outcome(run, "letters",
+                          ["F8", "B5 A7", ("a five minute walk", "a 5-minute walk")])
 
 
 @check("Words and numbers", "vitamin", "More letter and number pairs")

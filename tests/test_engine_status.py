@@ -8,10 +8,10 @@ import types
 
 import pytest
 
-from tuxtalk.dbus_service import TuxTalkDBusService
-from tuxtalk.recommend import engine_status
-from tuxtalk.tray_presets import preset_notice
-from tuxtalk import engine
+from tuxtalk.tray.dbus_service import TuxTalkDBusService
+from tuxtalk.engines.recommend import engine_status
+from tuxtalk.tray.presets import preset_notice
+from tuxtalk.service import engine
 
 
 @pytest.mark.parametrize("cfg_model,cfg_device,running,expected", [
@@ -44,7 +44,7 @@ def test_gpu_preset_says_which_engine():
 @pytest.fixture
 def svc(monkeypatch):
     # Parakeet's Vulkan files "downloaded", so the setting alone says vulkan.
-    monkeypatch.setattr("tuxtalk.whisper_vulkan.is_installed", lambda m: True)
+    monkeypatch.setattr("tuxtalk.engines.whisper_vulkan.is_installed", lambda m: True)
     s = TuxTalkDBusService.__new__(TuxTalkDBusService)    # no real bus
     s.app = types.SimpleNamespace(config=types.SimpleNamespace(model="parakeet-v3", device="vulkan"))
     s.running_engine = None
@@ -74,9 +74,10 @@ def test_a_stopped_service_falls_back_to_the_settings(svc):
 def loads(monkeypatch):
     """The service's model loading with every engine faked; returns the
     engine the service then says is running."""
-    from tuxtalk import config, cuda_helper, model_helper, parakeet_gpu, whisper_vulkan
+    from tuxtalk import config
+    from tuxtalk.engines import cuda_helper, model_helper, parakeet_gpu, whisper_vulkan
     monkeypatch.setattr(engine, "_running_engine", None)
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda *a: None)
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda *a: None)
     monkeypatch.setattr(whisper_vulkan, "is_installed", lambda m: True)
     monkeypatch.setattr(whisper_vulkan, "find_device", lambda wanted: 0)
     monkeypatch.setattr(whisper_vulkan, "VulkanWhisperModel", lambda m, d: "whisper on vulkan")
@@ -113,7 +114,8 @@ def test_parakeet_with_cuda_saved_is_loaded_as_on_the_processor(monkeypatch):
     """Parakeet runs on the processor whatever the saved device: a load that
     fails after its download is the model fallback's to answer. Asked for
     "cuda", the loader raised it as CUDA's, which stopped the service."""
-    from tuxtalk import config, model_helper
+    from tuxtalk import config
+    from tuxtalk.engines import model_helper
     asked = []
     monkeypatch.setattr(model_helper, "download_model_with_progress",
                         lambda name, device, **k: asked.append(device) or "model")
@@ -122,11 +124,12 @@ def test_parakeet_with_cuda_saved_is_loaded_as_on_the_processor(monkeypatch):
 
 
 def test_whisper_on_cuda_loads_on_the_card_picked_in_preferences(monkeypatch):
-    from tuxtalk import config, cuda_helper, graphics_cards, model_helper
+    from tuxtalk import config
+    from tuxtalk.engines import cuda_helper, cuda_preload, model_helper
     monkeypatch.setattr(engine, "_running_engine", None)
     monkeypatch.setattr(cuda_helper, "has_cuda_libraries", lambda: True)
     monkeypatch.setattr(cuda_helper, "ctranslate2_has_cuda", lambda: True)
-    monkeypatch.setattr(graphics_cards, "cuda_index",
+    monkeypatch.setattr(cuda_preload, "cuda_index",
                         lambda key: {"NVIDIA GeForce RTX 5070 Ti": 3}.get(key, 0))
     used = {}
 
@@ -151,15 +154,16 @@ def test_a_cuda_load_that_fails_says_which_card_was_picked(monkeypatch, picked, 
     """A picked card that fails to load is named, with the advice that
     another card or Automatic can be chosen. A saved card CUDA wasn't
     pointed at isn't the one that failed."""
-    from tuxtalk import config, cuda_helper, cuda_preload, graphics_cards, model_helper
+    from tuxtalk import config
+    from tuxtalk.engines import cuda_helper, cuda_preload, model_helper
     monkeypatch.setattr(cuda_preload, "picked_card", (picked, 1) if found_at_start else None)
     monkeypatch.setattr(engine, "_running_engine", None)
     monkeypatch.setattr(cuda_helper, "has_cuda_libraries", lambda: True)
     monkeypatch.setattr(cuda_helper, "ctranslate2_has_cuda", lambda: True)
-    monkeypatch.setattr(graphics_cards, "cuda_index", lambda key: 1 if key else 0)
+    monkeypatch.setattr(cuda_preload, "cuda_index", lambda key: 1 if key else 0)
     monkeypatch.setattr(config, "load_config", config.Settings)
     notices = []
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda *a: notices.append(a))
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda *a: notices.append(a))
 
     def download(name, device, **k):
         if device == "cuda":
@@ -176,13 +180,14 @@ def cuda_fails_with(monkeypatch):
     """Loads large-v3 on CUDA from a saved config that asks for CUDA, the
     load failing with the error given; returns the notice shown and the
     device saved afterwards."""
-    from tuxtalk import config, cuda_helper, cuda_preload, model_helper
+    from tuxtalk import config
+    from tuxtalk.engines import cuda_helper, cuda_preload, model_helper
     monkeypatch.setattr(cuda_preload, "picked_card", None)
     monkeypatch.setattr(engine, "_running_engine", None)
     monkeypatch.setattr(cuda_helper, "has_cuda_libraries", lambda: True)
     monkeypatch.setattr(cuda_helper, "ctranslate2_has_cuda", lambda: True)
     notices = []
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda *a: notices.append(a))
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda *a: notices.append(a))
     config.save_changes(model="large-v3", device="cuda")
 
     def load(error):
@@ -215,7 +220,7 @@ def test_a_card_still_full_after_power_saving_rests_isnt_said_again(cuda_fails_w
     from tuxtalk import config
     cuda_fails_with(RuntimeError("CUDA failed with error out of memory"))
     again = []
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda *a: again.append(a))
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda *a: again.append(a))
     engine.build(config.load_config())
     assert engine._running_engine == ("large-v3", "cpu") and again == []
 
@@ -246,14 +251,15 @@ def test_out_of_memory_on_the_processor_too_tries_a_smaller_model(monkeypatch):
     """The card full, and the processor fallback out of memory as well:
     build_or_exit's fallback to a smaller downloaded model, not a stopped
     service, and never to Large-v3, nearer in quality but bigger still."""
-    from tuxtalk import config, cuda_helper, cuda_preload, model_helper
+    from tuxtalk import config
+    from tuxtalk.engines import cuda_helper, cuda_preload, model_helper
     monkeypatch.setattr(cuda_preload, "picked_card", None)
     monkeypatch.setattr(cuda_helper, "has_cuda_libraries", lambda: True)
     monkeypatch.setattr(cuda_helper, "ctranslate2_has_cuda", lambda: True)
     monkeypatch.setattr(model_helper, "is_model_cached_fast",
                         lambda m: m in ("large-v3", "medium", "tiny"))
     notices = []
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda *a: notices.append(a))
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda *a: notices.append(a))
 
     def download(name, device, **k):
         if name == "medium":
@@ -306,7 +312,7 @@ def test_the_tray_is_told_what_was_loaded(monkeypatch):
 ])
 def test_the_menus_say_what_runs_in_one_line(cfg_model, cfg_device, running, expected):
     """"Active Model" and "Device" were two lines; one sentence says both."""
-    from tuxtalk.recommend import engine_line
+    from tuxtalk.engines.recommend import engine_line
     assert engine_line(cfg_model, cfg_device, running) == expected
 
 
@@ -324,13 +330,14 @@ def test_the_dictation_services_status_doesnt_load_the_tray():
     import sys
     script = (
         "import sys, types\n"
-        "from tuxtalk.dbus_service import TuxTalkDBusService\n"
+        "from tuxtalk.tray.dbus_service import TuxTalkDBusService\n"
         "s = TuxTalkDBusService.__new__(TuxTalkDBusService)\n"
         "s.app = types.SimpleNamespace(config=types.SimpleNamespace(model='small', device='cpu'),\n"
         "                              current_preset=lambda: 'custom')\n"
         "s.running_engine, s.claimed_hotkeys, s.wake_state = None, [], 'off'\n"
         "assert s.GetStatus()['engine'] == 'Whisper Small on the processor'\n"
-        "assert 'tuxtalk.tray' not in sys.modules, 'the tray was imported'\n")
+        "assert not [m for m in sys.modules.values()\n"
+        "            if (getattr(m, '__file__', None) or '').endswith('/tray/tray.py')]\n")
     ran = subprocess.run([sys.executable, "-c", script], capture_output=True, text=True,
                          timeout=60)
     assert ran.returncode == 0, ran.stderr[-800:]

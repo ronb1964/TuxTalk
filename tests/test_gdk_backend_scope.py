@@ -17,18 +17,17 @@ the dictation service owns the recording indicator (needs XWayland) and shows
 no dropdowns at all — only progress and notice dialogs.
 """
 
-import pathlib
 import re
 import types
 
 import pytest
+from places import ROOT
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 # Launchers that start the TRAY. Setting the backend here leaks it to the
 # welcome dialog and to Preferences, which breaks every dropdown.
 TRAY_LAUNCHERS = [
-    "container-build.sh",  # writes the AppImage's AppRun
+    "scripts/container-build.sh",  # writes the AppImage's AppRun
     "run-dev.sh",          # dev launcher
 ]
 
@@ -47,14 +46,14 @@ def test_tray_launchers_do_not_force_x11_globally(script):
         f"tray process, and under XWayland every GTK3 dropdown dismisses on "
         f"button-release — the model picker in the welcome dialog and every "
         f"combo in Preferences become unusable. Scope it to the dictation "
-        f"service in tray.py's _launch_service() instead."
+        f"service in tray/tray.py's _launch_service() instead."
     )
 
 
 def _load_tray_module():
-    """Import tray.py, skipping if the GTK stack isn't importable."""
+    """Import tray/tray.py, skipping if the GTK stack isn't importable."""
     try:
-        from tuxtalk import tray
+        from tuxtalk.tray import tray
     except (ImportError, ValueError) as exc:  # missing gi / typelib
         pytest.skip(f"GTK stack unavailable: {exc}")
     return tray
@@ -75,7 +74,7 @@ def _capture_service_env(monkeypatch):
 
     # The launching environment usually HAS GDK_BACKEND set (a terminal started
     # from a launcher that exports it, for instance). os.environ.copy() would
-    # then carry it through and this test would pass without tray.py setting
+    # then carry it through and this test would pass without tray/tray.py setting
     # anything. Clear it so the assertion can only be satisfied by
     # _launch_service itself.
     monkeypatch.delenv("GDK_BACKEND", raising=False)
@@ -121,8 +120,9 @@ def test_preferences_opened_from_the_service_gets_the_users_gdk_backend(monkeypa
     """With no tray, the GNOME extension asks the dictation service to open
     Preferences: it got the service's GDK_BACKEND, and no dropdown opened on
     a click. The user's own comes back, even one the same as the service's."""
-    from tuxtalk import launch_env, service_launcher
-    from tuxtalk.service_dbus import AppInstance
+    from tuxtalk.apps import launch_env
+    from tuxtalk import service_launcher
+    from tuxtalk.service.dbus import AppInstance
     started = []
     monkeypatch.setattr(service_launcher.subprocess, "Popen",
                         lambda cmd, env=None: started.append(env))
@@ -136,7 +136,8 @@ def test_preferences_opened_from_the_service_gets_the_users_gdk_backend(monkeypa
 
 
 def test_preferences_from_the_tray_keeps_the_callers_gdk_backend(monkeypatch):
-    from tuxtalk import launch_env, service_launcher
+    from tuxtalk.apps import launch_env
+    from tuxtalk import service_launcher
     started = []
     monkeypatch.setattr(service_launcher.subprocess, "Popen",
                         lambda cmd, env=None: started.append(env))

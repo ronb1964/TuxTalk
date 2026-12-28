@@ -3,10 +3,11 @@ the start in a terminal, and no period at the end in either, so "ls dash la"
 types `ls -la`, not `Ls -la.`. Chat apps keep full punctuation."""
 import pytest
 
-from tuxtalk import config, window_classes
-from tuxtalk import dictation_text
-from tuxtalk import live_settings as live
-from tuxtalk.normalize import LINE_BREAK, plain_for_app
+from tuxtalk import config
+from tuxtalk.desktop import window_classes
+from tuxtalk.service import dictation_text
+from tuxtalk.service import live_settings as live
+from tuxtalk.text.normalize import LINE_BREAK, plain_for_app
 
 
 @pytest.mark.parametrize("text, kind, expected", [
@@ -33,6 +34,8 @@ def test_plain_for_app(text, kind, expected):
     ("org.kde.konsole", "terminal"),
     ("kitty", "terminal"),
     ("code", "code"), ("Code", "code"), ("VSCodium", "code"), ("codium", "code"),
+    ("com.visualstudio.code", "code"), ("com.vscodium.codium", "code"),    # Flathub's
+    ("code-insiders", "code"), ("Cursor", "code"),
     ("dev.zed.Zed", "code"), ("jetbrains-pycharm", "code"), ("sublime_text", "code"),
     ("org.kde.kdevelop", "code"), ("kdevelop", "code"),     # its Wayland and X11 classes
     ("org.kde.kwrite", ""), ("libreoffice-writer", ""), ("Slack", ""), ("discord", ""),

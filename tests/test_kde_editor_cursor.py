@@ -11,9 +11,11 @@ import numpy as np
 import pytest
 from voice_edit_rig import fake_edit_world
 
-from tuxtalk import clipboard as cb
-from tuxtalk import atspi_helper, focused_window, keyboard_output, voice_edit
-from tuxtalk import recording_state as rs
+from tuxtalk.output import clipboard as cb
+from tuxtalk.desktop import atspi_helper, focused_window
+from tuxtalk.output import keyboard_output, backends as output_backends
+from tuxtalk.commands import voice_edit
+from tuxtalk.service import recording_state as rs
 
 PARAGRAPH = ("Okay, this is another little dictation. It's going to be a new "
              "paragraph, and I'll see if select works. ")
@@ -106,7 +108,7 @@ def kwrite(monkeypatch):
         def press_keys(self, chords, claim=None):
             world["keys"].extend(chords)
             return True
-    monkeypatch.setattr(keyboard_output, "output_backend", lambda: Backend())
+    monkeypatch.setattr(output_backends, "output_backend", lambda: Backend())
     monkeypatch.setattr(keyboard_output, "send_copy_keystroke", lambda claim=None: board.ctrl_c())
     monkeypatch.setattr(keyboard_output, "not_where_typed", lambda focused, now=None: False)
     monkeypatch.setattr(rs.state, "last_inserted_text", PARAGRAPH)
@@ -185,7 +187,7 @@ def selected_by(keys, line):
 def test_after_a_save_select_that_selects_the_dictation(kwrite, monkeypatch, dictated, line):
     """KWrite takes the spaces after a dictation off when it saves; still
     counted, "select that" selected the space before it and left the period."""
-    from tuxtalk import voice_navigation as nav
+    from tuxtalk.commands import voice_navigation as nav
     monkeypatch.setattr(rs.state, "last_inserted_text", dictated)
     kwrite["board"].selected = line + "\n"
     assert copy_in(KWRITE) is None
@@ -201,8 +203,7 @@ def test_when_the_cursor_isnt_put_back_the_dictation_is_remembered_as_it_was(
     kwrite["board"].selected = "Prefix. Hello.\n"
     message = rs.Message()
     if fails_how == "Esc":
-        from tuxtalk import focused_window, output_backends
-        monkeypatch.setattr(keyboard_output, "output_backend",
+        monkeypatch.setattr(output_backends, "output_backend",
                             lambda: output_backends.VirtualKeyboardOutputBackend())
 
         def esc_during_the_check(window, now=None):
@@ -210,7 +211,7 @@ def test_when_the_cursor_isnt_put_back_the_dictation_is_remembered_as_it_was(
             return lambda: None
         monkeypatch.setattr(focused_window, "claim_into", esc_during_the_check)
     else:
-        monkeypatch.setattr(keyboard_output, "output_backend", lambda: type(
+        monkeypatch.setattr(output_backends, "output_backend", lambda: type(
             "Broken", (), {"press_keys": lambda self, chords, claim=None: False})())
     assert copy_in(KWRITE, message) is None
     assert rs.state.last_inserted_text == "Hello. "
@@ -226,8 +227,7 @@ def test_a_dictation_in_another_window_is_no_guide(kwrite, monkeypatch):
 def test_esc_stops_all_four_keys(kwrite, keyboard, monkeypatch, esc_during_check):
     """Esc can land before the copy, or while TuxTalk's keyboard waits for
     the window check after it: none of the keys go, through the real one."""
-    from tuxtalk import focused_window, output_backends
-    monkeypatch.setattr(keyboard_output, "output_backend",
+    monkeypatch.setattr(output_backends, "output_backend",
                         lambda: output_backends.VirtualKeyboardOutputBackend())
     message = rs.Message()
     message.cancelled = not esc_during_check
@@ -242,8 +242,7 @@ def test_esc_stops_all_four_keys(kwrite, keyboard, monkeypatch, esc_during_check
 
 def test_without_esc_the_keys_go_through_the_real_keyboard(kwrite, keyboard, monkeypatch):
     """The Esc test's other half: the same path does send them."""
-    from tuxtalk import focused_window, output_backends
-    monkeypatch.setattr(keyboard_output, "output_backend",
+    monkeypatch.setattr(output_backends, "output_backend",
                         lambda: output_backends.VirtualKeyboardOutputBackend())
     monkeypatch.setattr(focused_window, "claim_into", lambda window, now=None: lambda: None)
     assert copy_in(KWRITE, rs.Message()) is None
@@ -299,10 +298,10 @@ def test_after_edit_that_kwrite_isnt_asked(kwrite, monkeypatch):
     ids=["the space taken off", "one of two left", "a tab now a space", "not saved"])
 def test_with_nothing_selected_after_a_save_select_that_still_selects_the_dictation(
         kwrite, monkeypatch, dictated, line):
-    from tuxtalk import voice_navigation as nav
+    from tuxtalk.commands import voice_navigation as nav
     kwrite["selected"] = False
     monkeypatch.setattr(rs.state, "last_inserted_text", dictated)
-    monkeypatch.setattr(focused_window, "text_around_cursor", lambda cancelled: (line, ""))
+    monkeypatch.setattr(keyboard_output, "text_around_cursor", lambda cancelled: (line, ""))
     assert copy_in(KWRITE) is None
     keys = nav.chords(nav.parse("select that"), rs.state.last_inserted_text)
     assert selected_by(keys, line) == "Hello."
@@ -311,7 +310,7 @@ def test_with_nothing_selected_after_a_save_select_that_still_selects_the_dictat
 def test_with_the_cursor_away_from_the_dictation_it_is_remembered_as_it_was(kwrite, monkeypatch):
     kwrite["selected"] = False
     monkeypatch.setattr(rs.state, "last_inserted_text", "Hello. ")
-    monkeypatch.setattr(focused_window, "text_around_cursor",
+    monkeypatch.setattr(keyboard_output, "text_around_cursor",
                         lambda cancelled: ("Other words", " here"))
     copy_in(KWRITE)
     assert rs.state.last_inserted_text == "Hello. "
@@ -323,7 +322,7 @@ def test_esc_during_the_read_after_a_kwrite_edit_is_seen_by_it(kwrite, monkeypat
     kwrite["selected"] = False
     monkeypatch.setattr(rs.state, "last_inserted_text", "Hello. ")
     seen = {}
-    monkeypatch.setattr(focused_window, "text_around_cursor",
+    monkeypatch.setattr(keyboard_output, "text_around_cursor",
                         lambda cancelled: seen.setdefault("cancelled", cancelled) and None)
     message = types.SimpleNamespace(cancelled=False)
     copy_in(KWRITE, message)

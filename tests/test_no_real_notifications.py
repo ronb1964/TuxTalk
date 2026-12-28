@@ -4,7 +4,8 @@ Tests such as test_a_real_cuda_failure_still_falls_back_to_cpu go through the
 real notification path, so conftest holds back notify._send, the one place a
 notice leaves for the desktop, for the whole suite.
 """
-from tuxtalk import notify, pipeline
+from tuxtalk.ui import notify
+from tuxtalk.service import pipeline
 
 
 def test_notifications_are_held_back_during_tests():

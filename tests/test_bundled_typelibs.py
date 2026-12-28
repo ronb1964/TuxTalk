@@ -9,10 +9,10 @@ user cannot act on.
 The distinction that matters is guarded vs unguarded:
 
     gi.require_version('GdkPixbuf', '2.0')   # module level → MUST be bundled
-    from gi.repository import GdkPixbuf      # splash_screen.py, first run
+    from gi.repository import GdkPixbuf      # first_run/splash_screen.py, first run
 
     try:                                      # optional → must NOT be required
-        gi.require_version('Notify', '0.7')   # notify.py, sets _ready
+        gi.require_version('Notify', '0.7')   # ui/notify.py, sets _ready
         from gi.repository import Notify
     except Exception:
         ...
@@ -26,11 +26,10 @@ so a new optional dependency is classified correctly without editing this file.
 """
 
 import ast
-import pathlib
 import re
+from places import ROOT
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
-BUILD = ROOT / "container-build.sh"
+BUILD = ROOT / "scripts/container-build.sh"
 SRC = ROOT / "src/tuxtalk"
 
 
@@ -71,7 +70,7 @@ def _classify_source():
 def _verified_by_build():
     text = BUILD.read_text()
     parts = text.split("REQUIRED_TYPELIBS=(", 1)
-    assert len(parts) > 1, "container-build.sh no longer defines REQUIRED_TYPELIBS"
+    assert len(parts) > 1, "scripts/container-build.sh no longer defines REQUIRED_TYPELIBS"
     return set(re.findall(r'"([^"]+\.typelib)"', parts[1].split(")", 1)[0]))
 
 
@@ -80,9 +79,9 @@ def test_build_verifies_every_unguarded_typelib():
     missing = unguarded - _verified_by_build()
     assert not missing, (
         f"src/tuxtalk imports {sorted(missing)} without a try/except, but "
-        f"container-build.sh does not verify they were bundled. The AppImage "
+        f"scripts/container-build.sh does not verify they were bundled. The AppImage "
         f"would build successfully and then fail to start. Add them to "
-        f"REQUIRED_TYPELIBS in container-build.sh."
+        f"REQUIRED_TYPELIBS in scripts/container-build.sh."
     )
 
 
@@ -91,7 +90,7 @@ def test_build_does_not_require_optional_typelibs():
     _, guarded = _classify_source()
     wrongly_required = guarded & _verified_by_build()
     assert not wrongly_required, (
-        f"container-build.sh requires {sorted(wrongly_required)}, but the source "
+        f"scripts/container-build.sh requires {sorted(wrongly_required)}, but the source "
         f"imports them behind try/except — they are optional and are not bundled "
         f"in the AppImage. Requiring them fails every build."
     )
@@ -102,7 +101,7 @@ def test_build_does_not_require_typelibs_nothing_uses():
     unguarded, _ = _classify_source()
     stale = _verified_by_build() - unguarded
     assert not stale, (
-        f"container-build.sh requires {sorted(stale)}, but no source file "
+        f"scripts/container-build.sh requires {sorted(stale)}, but no source file "
         f"imports them unguarded. Either the dependency was dropped or the "
         f"list is out of date."
     )

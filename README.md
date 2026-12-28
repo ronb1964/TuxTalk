@@ -145,7 +145,7 @@ You can copy the text or save it as a text file, or as subtitles for the video. 
 
 ### Try what's coming next
 
-TuxTalk Labs has its own tab in Preferences, Labs. It's for features that work but aren't finished, like Live text (a box that shows what you've said while you're still talking) or Type at pause (each phrase typed when you pause), one or the other, voice editing ("edit that, make it shorter") and running your apps, windows and mouse by voice. They're off until you turn them on, and there's a link right there to tell me how they're working for you.
+TuxTalk Labs has its own tab in Preferences, Labs. It's for features that work but aren't finished, like Live text (a box that shows what you've said while you're still talking) or Type at pause (each phrase typed when you pause), one or the other, voice editing ("edit that, make it shorter"), and running your apps, windows and mouse by voice. They're off until you turn them on, and there's a link right there to tell me how they're working for you.
 
 </td>
 </tr>
@@ -160,6 +160,8 @@ I'm Ron, and I don't write code. TuxTalk is written by Claude, Anthropic's AI, a
 I know what a lot of people think of AI-written apps, and plenty of the time they've earned it. Thing is, I don't want TuxTalk to be one of those. Keeping the code clean matters to me as much as the app working. That means nothing left lying around that isn't used, no two pieces of code doing the same job, comments that explain why something is there, and a [written checklist](CLAUDE.md#code-a-human-reviewer-would-respect--every-change) every change has to meet before it goes in. The goal is that an experienced developer can open any file and think it's well put together, not just that it happens to work.
 
 And it's not only my word. Over 10,000 automated tests run on every change. Before a release it gets tested in virtual machines on Ubuntu, Linux Mint, Fedora Silverblue, Fedora KDE, Zorin, Pop!_OS, openSUSE Tumbleweed, Debian, Kubuntu, Ubuntu MATE and CachyOS (on Hyprland and on Sway), plus Nobara, which I use it on every day. The hotkey helper had a security review from another developer, guelz, who went on to contribute a feature too. If you read the code and something looks off, open an issue. I'd rather hear it.
+
+Want to work on it? [DEV_SETUP.md](DEV_SETUP.md) gets it running from source with its tests, and [src/tuxtalk/README.md](src/tuxtalk/README.md) maps where everything is.
 
 There's more about who's behind TuxTalk on the [About page](https://tuxtalk.app/about.html).
 
@@ -264,7 +266,7 @@ On first run TuxTalk copies itself to `~/AppImages/TuxTalk.AppImage` and adds it
 
 ### From source (any distro)
 
-For a distro without a TuxTalk package, or if you'd just rather. You need Python 3.10 to 3.14 (`python3 --version` tells you). The first run sets up the menu entry and start at login, then offers Fix Typing, same as the other installs.
+For a distro without a TuxTalk package, or if you'd just rather. You need Python 3.10 to 3.14 (`python3 --version` tells you). On Python 3.15, Fedora 45's, use the .rpm or the AppImage for now: onnxruntime, which both speech engines need, has no 3.15 build on PyPI yet. The first run sets up the menu entry and start at login, then offers Fix Typing, same as the other installs.
 
 1. Install the system packages. GTK's Python bindings can't come from pip, so your distro supplies those.
 
@@ -297,7 +299,7 @@ For a distro without a TuxTalk package, or if you'd just rather. You need Python
 3. Install this release into it. The constraints file pins the libraries to the versions I tested. Two aren't pinned, evdev and typing-extensions. Those are left to your distro, so evdev is whichever evdev package you installed in step 1. Everything pinned has a ready-made wheel, so nothing gets compiled.
 
    ```bash
-   ~/.local/share/TuxTalk/venv/bin/python -m pip install -c https://raw.githubusercontent.com/ronb1964/TuxTalk/v0.29.0/packaging/source-install-constraints.txt https://github.com/ronb1964/TuxTalk/archive/refs/tags/v0.29.0.tar.gz
+   ~/.local/share/TuxTalk/venv/bin/python -m pip install -c https://raw.githubusercontent.com/ronb1964/TuxTalk/v0.30.0/packaging/source-install-constraints.txt https://github.com/ronb1964/TuxTalk/archive/refs/tags/v0.30.0.tar.gz
    ```
 
 4. Link the command and start it once.
@@ -306,6 +308,8 @@ For a distro without a TuxTalk package, or if you'd just rather. You need Python
    mkdir -p ~/.local/bin && ln -sf ~/.local/share/TuxTalk/venv/bin/tuxtalk ~/.local/bin/tuxtalk
    ~/.local/share/TuxTalk/venv/bin/tuxtalk
    ```
+
+   The first start also downloads the voice detector (1.3 MB), which the packages carry built in.
 
    Arch and CachyOS don't have `~/.local/bin` on the PATH by default. The menu entry and start at login use the full path, so they work either way.
 
@@ -376,7 +380,7 @@ your home folder:
 
 ```bash
 rm -f ~/AppImages/TuxTalk.AppImage ~/AppImages/TalkType.AppImage
-rm -f ~/.config/autostart/tuxtalk.desktop ~/.local/share/applications/tuxtalk.desktop
+rm -f "${XDG_CONFIG_HOME:-$HOME/.config}/autostart/tuxtalk.desktop" ~/.local/share/applications/tuxtalk.desktop
 rm -f ~/.local/share/icons/hicolor/*/apps/tuxtalk.png
 rm -rf ~/.local/share/TuxTalk ~/.config/tuxtalk
 rm -rf ~/.cache/huggingface/hub/models--Systran--faster-whisper-* ~/.cache/huggingface/hub/models--istupakov--parakeet-tdt-0.6b-v3-onnx ~/.cache/huggingface/hub/models--ggml-org--parakeet-GGUF ~/.cache/huggingface/hub/models--ggerganov--whisper.cpp ~/.cache/huggingface/hub/models--Qwen--Qwen2.5-1.5B-Instruct-GGUF ~/.cache/huggingface/hub/models--unsloth--Qwen3.5-4B-GGUF
@@ -410,11 +414,11 @@ remapper, for instance). Log out and back in afterwards.
 
 1. **Launch TuxTalk** - Run the AppImage or use your app launcher
 2. **First-run setup** - TuxTalk will guide you through initial configuration
-3. **Start dictating** - Press **F8** (hold to record) or **F9** (tap to toggle) — both always active
+3. **Start dictating** - Press **F8** (hold to record) or **F9** (tap to toggle), whichever suits you
 4. **Speak naturally** - Text appears where your cursor is
 5. **Use voice commands** - Say "comma", "period", "new line", etc.
 
-### Hotkeys (Both Always Active)
+### Hotkeys
 
 | Hotkey | How it works |
 |--------|--------------|
@@ -424,6 +428,8 @@ remapper, for instance). Log out and back in afterwards.
 | **Ctrl+Alt+O** | Opens Preferences, or brings it to the front, ready to search. While dictation's on, apps don't get it (on GNOME that needs TuxTalk's extension, on Hyprland its Lua config): if one of yours needs it, like a JetBrains IDE's Optimize Imports, pick another key in Preferences → Dictation → Show more shortcuts |
 | **Shift+F8** | Voice editing: hold it and say how to change the selected text (turn it on in TuxTalk Labs first) |
 
+Only use one of the two dictation keys? Pick None for the other in Preferences → Dictation.
+
 No easy F-keys on your keyboard? Preferences → Dictation also lets you pick Right Ctrl, Right Alt, Scroll Lock or Left Ctrl+Space. Right Ctrl and Right Alt then stop working as Ctrl and Alt, and Left Ctrl+Space keeps Ctrl+Space from your apps while dictation's on (on GNOME that needs TuxTalk's extension, on Hyprland its Lua config). Or pick **Other key or combination…** and press any combination you like, Alt+D or Ctrl+Shift+K. TuxTalk says if the keys can't work (a key that types on its own) and reminds you that apps may use that shortcut too.
 
 Want your own shortcut, or a script? Run `tuxtalk --toggle` (or `--start`, `--stop`). For the AppImage, use the AppImage file, by its full path, e.g. `/home/you/AppImages/TuxTalk.AppImage --toggle` (GNOME runs a shortcut without a shell, so `~` doesn't work there; Help shows yours). It starts TuxTalk if it isn't running and waits for the speech model to load, so the toggle is never lost.
@@ -432,10 +438,10 @@ Want your own shortcut, or a script? Run `tuxtalk --toggle` (or `--start`, `--st
 
 ## All the features
 
-- **Two hotkeys, both always on.** Hold F8 to talk, or tap F9 to start and tap again to stop. Pick other keys if you like: Right Ctrl, Right Alt, Scroll Lock or Left Ctrl+Space if your F-keys need Fn, another key that types nothing, or a combination like Alt+D or Ctrl+Shift+K.
+- **Two hotkeys, on at the same time.** Hold F8 to talk, or tap F9 to start and tap again to stop. Switch one off if you only want the other. Pick other keys if you like: Right Ctrl, Right Alt, Scroll Lock or Left Ctrl+Space if your F-keys need Fn, another key that types nothing, or a combination like Alt+D or Ctrl+Shift+K.
 - **Hands-free if you want it.** Double-tap F9, talk, and it stops by itself when you go quiet. A single tap still works as a plain on/off switch, so a long dictation with thinking pauses never gets cut off. Say nothing for 10 seconds and it stops without typing anything.
 - **Your choice of speech model.** NVIDIA's Parakeet is the default: fast on any processor, for English and 24 European languages. OpenAI's Whisper covers 99 languages, from Tiny up to Large-v3. Not sure which? **What works with what?** in Preferences lays it out.
-- **Two or more languages.** Tell first run you speak another language too, or pick **Two or more languages** under Language in Preferences, and tick the ones you actually speak. Forgot? After a few dictations in another language, TuxTalk asks whether to listen for both. Whisper's auto-detect sticks to those. Parakeet picks the language by itself, but it keeps to their alphabets, so a web address said on its own no longer comes out in Russian letters for someone who speaks English. Speak Russian, Ukrainian, Bulgarian or Greek as well? Tick it too, or what you say in it can come out in Latin letters.
+- **Two or more languages.** Tell first run you speak another language too, or pick **Two or more languages** under Language in Preferences, and tick the ones you actually speak. Forgot? After a few dictations in another language, TuxTalk asks whether to listen for both. Whisper's auto-detect sticks to those. Parakeet picks the language by itself, but it keeps to their alphabets, so a web address said on its own no longer comes out in Russian letters for someone who speaks English. Speak Russian, Ukrainian, Bulgarian or Greek as well? Tick it too: without it, a sentence in it is still written in its own letters, but a word said on its own can come out in Latin ones.
 - **Any graphics card.** NVIDIA, AMD or Intel through Vulkan, a 22 MB download. On NVIDIA you can use CUDA instead. TuxTalk times your graphics chip against your processor first and only uses it if it's really faster. With more than one card, you pick which one.
 - **See the words while you talk (Labs).** A box by the recording indicator shows what you've said so far, on a graphics card. Or pick Type at pause instead, and each phrase is typed as soon as you pause.
 - **Corrections.** Say "no wait", "scratch that", "I mean" or "actually" and the optional AI fixes it. A separate setting with no AI drops "um", "uh" and stutters. The AI is Qwen3.5-4B, a one-time 2.8 GB download that needs about 3 GB of memory while it's on. On a computer with less than 12 GB of memory TuxTalk picks the smaller Qwen2.5-1.5B instead (1.1 GB, about 1.5 GB of memory, but it makes more mistakes when it rewrites), and Preferences, Text, Fine-tuning lets you pick either. With only the other model downloaded, TuxTalk offers yours once.
@@ -443,8 +449,9 @@ Want your own shortcut, or a script? Run `tuxtalk --toggle` (or `--start`, `--st
 - **Voice commands in German.** Set Voice commands in to Deutsch (Preferences → Dictation → Language) and say "Komma", "neue Zeile", "Enter drücken" or "das letzte Wort löschen", the verb last or first. English commands keep working beside them, and the command language is its own setting, apart from the language you dictate. A new install set up for German starts with them on.
 - **Voice commands in Spanish, a first try.** Set Voice commands in to Español (first try) and say "coma", "punto", "dos puntos", "abre interrogación" … "cierra interrogación", "nueva línea", "punto y aparte" or "pulsa intro". It covers most punctuation, line breaks, Enter and Tab only, and it was written without a Spanish speaker yet, so if a word sounds wrong, say so in [Discussion #60](https://github.com/ronb1964/TuxTalk/discussions/60).
 - **Voice commands in French, a first try.** Set Voice commands in to Français (first try) and say "virgule", "point d'interrogation", "à la ligne", "ouvrez les guillemets" … "fermez les guillemets" or "appuie sur entrée", with French spacing before ; : ! and ?. It's from a French speaker's list and covers punctuation, line breaks, Enter and Tab only; if a word sounds wrong, say so in [Discussion #75](https://github.com/ronb1964/TuxTalk/discussions/75).
-- **Windows in French, German and Spanish.** TuxTalk follows your desktop's language: the menu, Preferences, every window and message, the Voice Commands list and Help. A text with no translation yet shows in English.
-- **Email and web addresses.** "john at gmail dot com" types john@gmail.com, and "github dot com" types github.com. Said on its own, an address gets no period after it. Only the word right before "at" is the name; say the marks in a longer one: "john dot doe at gmail dot com" types john.doe@gmail.com, and "underscore" and "no space" work the same way ("john no space doe" is johndoe).
+- **Voice commands in Italian, Portuguese, Bulgarian and Russian, first tries.** Set Voice commands in to your language, marked (first try), and say its words for most punctuation, line breaks, Enter and Tab: "virgola", "a capo" or "premi invio" in Italian, "vírgula", "nova linha" or "aperte enter" in Brazilian Portuguese, "запетая", "нов ред" or "натисни ентър" in Bulgarian, "запятая", "новая строка" or "нажми ввод" in Russian. They were written without a speaker of each yet, so if a word sounds wrong, say so in [Discussions](https://github.com/ronb1964/TuxTalk/discussions).
+- **Windows in seven languages.** TuxTalk follows your desktop's language: the menu, Preferences, every window and message, the Voice Commands list and Help, in French, German, Spanish, Italian, Portuguese, Bulgarian and Russian. A text with no translation yet shows in English, and the newest four are first tries that welcome corrections. In German, keys go by the names German keyboards print, like Strg rechts and Umschalt.
+- **Email and web addresses.** "john at gmail dot com" types john@gmail.com, and "github dot com" types github.com. "slash" in an address types a slash ("github dot com slash ronb1964", in small letters even when the speech engine writes the name with a capital), "localhost colon 8080" types localhost:8080, and "https colon slash slash tuxtalk dot app" types https://tuxtalk.app. Said on its own, an address gets no period after it. Only the word right before "at" is the name; say the marks in a longer one: "john dot doe at gmail dot com" types john.doe@gmail.com, and "underscore" and "no space" work the same way ("john no space doe" is johndoe).
 - **Numbers as digits, if you want them.** 25 instead of twenty-five, and 7:30 and 15th too. Works in English and seven other languages.
 - **Fits the sentence at the cursor.** Dictating into the middle of a sentence carries it on, with no capital (except a name's, or a German noun's) and the right spaces, where the app says what's around the cursor: GTK apps (on GNOME with the TuxTalk extension), KDE apps, Firefox, Chrome and apps built on Chrome once you let TuxTalk turn on the desktop's accessibility.
 - **Plain text in terminals.** No capital at the start and no period at the end when you dictate a command.
@@ -453,7 +460,7 @@ Want your own shortcut, or a script? Run `tuxtalk --toggle` (or `--start`, `--st
 - **Open apps by voice (Labs).** "open Firefox", "open the browser", "open email". If it's already open it comes to the front, except on COSMIC, and on GNOME without TuxTalk's extension, where it starts again. A script of your own opens too once it has a menu entry (Help → Writing says how).
 - **Windows, tabs and pages by voice (Labs).** "snap left", "switch to Firefox", "close window", "new tab", "go back a page", "scroll down 5", "go to youtube.com" or "web search cheap tires". On Hyprland and Sway there's no minimizing, snapping or show desktop, and "maximize window" is full screen on Sway; COSMIC can't do the window commands yet and says so.
 - **The rest of your desktop by voice (Labs).** "show desktop", "switch to desktop two", "volume down", "pause music", "lock screen", "take a screenshot". Forget one and "what can I say" brings up the list.
-- **Click what you see (Labs).** "click Save" presses the button, link, tab or menu item called that, in KDE and GNOME apps, Firefox and Chrome, once TuxTalk has turned on the desktop's accessibility (on GNOME, with TuxTalk's GNOME extension on too). "show numbers" numbers everything that can be clicked, and you say the number. In German, "klick auf Speichern" and "Nummern anzeigen".
+- **Click what you see (Labs).** "click Save" presses the button, link, tab, menu item, list entry, file or folder called that, in KDE and GNOME apps, Firefox and Chrome, once TuxTalk has turned on the desktop's accessibility (on GNOME, with TuxTalk's GNOME extension on too). "show numbers" numbers what can be clicked, up to 99, and you say the number. In Dolphin on Plasma 5, as on Kubuntu 24.04, "click" and a folder's or file's name opens it, with nothing else selected. In German, "klick auf Speichern" and "Nummern anzeigen".
 - **Mouse by voice (Labs).** "mouse grid", a number or two, then "click". On KDE, GNOME and Cinnamon the desktop zooms in on the part you picked, and "left 3" or "up two" nudges the click a few pixels.
 - **Snippets.** Make a phrase type anything you want, like "my email" for your address.
 - **Your Words.** The names and terms you use, spelled your way.
@@ -468,12 +475,12 @@ Want your own shortcut, or a script? Run `tuxtalk --toggle` (or `--start`, `--st
 - **Recent Dictations.** Your last 20, one click to copy. Normally kept in memory only. If the speech engine fails on a dictation, the recording is kept too (up to three), and its words show up here, below your newest, if TuxTalk can hear it on a later try.
 - **Your Stats.** Words dictated and typing time saved, at your own typing speed.
 - **Settings backup.** Save everything to one file and load it on another computer. TuxTalk also keeps your last 10 settings on its own, so you can roll back a change.
-- **A recording indicator you can style.** A glowing or crisp orb, waveform, frequency bars or radial, any color. It shows up in the window you're dictating into, or stays in one spot on the screen if you'd rather, and it reacts to your voice so you know it's listening.
+- **A recording indicator you can style.** A glowing or crisp orb, waveform, frequency bars or radial, any color. It shows up in the window you're dictating into, or stays in one spot on the screen if you'd rather, and it reacts to your voice so you know it's listening. While the AI works on your words, it turns into three dots.
 - **Swiss German spelling.** Types ss instead of ß, on by itself when your system is set to Swiss German.
 - **Tells you why when it can't type.** If a dictation can't be typed into the window, TuxTalk says why and what fixes it.
 - **Private.** Everything runs on your computer, and what you dictate is never written to a log unless you turn that on for troubleshooting. Keystroke Typing (No Clipboard) keeps it off the clipboard too.
 - **GNOME extension.** A native panel menu on GNOME that also draws the recording indicator, sharp on a scaled screen, and sets the clipboard itself, so pasting doesn't flash a window. A tray icon everywhere else.
-- **Updates the right way.** Through your package manager for the .deb and .rpm (dnf's repository on Fedora), in place for the AppImage (or with appimg update if appimg installed it), through your AUR helper on Arch, and with pip for a source install (Check for Updates shows the command).
+- **Updates the right way.** Through your package manager for the .deb and .rpm (dnf's repository on Fedora), in place for the AppImage (or with appimg update if appimg installed it), through your AUR helper on Arch, and with pip for a source install (Check for Updates shows the command). When a package manager updates TuxTalk while it runs, TuxTalk offers to restart into the new version.
 
 ---
 
@@ -599,6 +606,15 @@ With **Voice commands in** set to Español (first try): "coma", "punto" (or "pun
 ### In French (a first try)
 With **Voice commands in** set to Français (first try): "virgule", "point" (or "point final"), "point-virgule", "deux points", "point d'interrogation", "point d'exclamation", "ouvrez les guillemets" / "fermez les guillemets", "ouvrez la parenthèse" / "fermez la parenthèse", "trait d'union" or "tiret", "points de suspension", "à la ligne" or "retour à la ligne", "nouveau paragraphe", "point à la ligne" (a full stop and a new line), and "appuie sur entrée" or "appuie sur tabulation" at the end. French spacing comes with it: a no-break space before ; : ! and ?, and inside « », but not in a terminal or code editor. English that Whisper hears is read with the English commands. "jean tiret pierre arobase gmail point fr" types jean-pierre@gmail.fr ("tiret bas" is an underscore there), and "3 virgule 5" types 3,5. The words stay words in an ordinary sentence ("un point de vue", "mettre au point", "trois virgule cinq"), "mot virgule" (or "literal virgule") types the word "virgule", and "le mot virgule" types "le mot virgule". Everything else is English for now. The words come from a French speaker's list but haven't been checked by one yet, so tell us in [Discussion #75](https://github.com/ronb1964/TuxTalk/discussions/75) what sounds wrong.
 
+### In Italian, Portuguese, Bulgarian and Russian (first tries)
+With **Voice commands in** set to one of these, marked (first try), each has its words for the marks, line breaks, Enter and Tab:
+- Italian: "virgola", "punto", "punto e virgola", "due punti", "punto interrogativo", "punto esclamativo", "apri virgolette" / "chiudi virgolette", "apri parentesi" / "chiudi parentesi", "trattino", "puntini di sospensione", "a capo" or "nuova riga", "nuovo paragrafo", and "premi invio" or "premi tab" at the end. "mario chiocciola gmail punto it" types mario@gmail.it.
+- Brazilian Portuguese: "vírgula", "ponto" (or "ponto final"), "ponto e vírgula", "dois pontos", "ponto de interrogação", "ponto de exclamação", "abre aspas" / "fecha aspas", "abre parênteses" / "fecha parênteses", "hífen", "reticências", "nova linha", "novo parágrafo", "ponto parágrafo", and "aperte enter" or "aperte tab" at the end. "joao arroba uol ponto com ponto br" types joao@uol.com.br.
+- Bulgarian: "запетая", "точка", "точка и запетая", "двоеточие", "въпросителен знак", "удивителен знак", "отвори кавички" / "затвори кавички", "отвори скоба" / "затвори скоба", "тире" (a dash with a space each side) and "дефис", "многоточие", "нов ред", "нов абзац", and "натисни ентър" or "натисни таб" at the end. "ivan кльомба abv точка bg" types ivan@abv.bg.
+- Russian: "запятая", "точка", "точка с запятой", "двоеточие", "вопросительный знак", "восклицательный знак", "открой кавычки" / "закрой кавычки", "открой скобку" / "закрой скобку", "тире" (a dash with a space each side) and "дефис", "многоточие", "новая строка", "новый абзац", and "нажми ввод" or "нажми таб" at the end. "ivan собака mail точка ru" types ivan@mail.ru.
+
+Each writes its own quotes: „…“ in Bulgarian, «…» in Russian, “…” in Italian and Portuguese. The words stay words in an ordinary sentence ("punto di vista", "às três em ponto", "гледна точка", "точка зрения"), and "3 virgola 5" types 3,5. "literal" before a word types it as a word; "la parola", "a palavra", "думата" or "слово" before it is typed with it. Everything else is English for now. They were written without a speaker of each, so tell us in [Discussions](https://github.com/ronb1964/TuxTalk/discussions) what sounds wrong.
+
 </details>
 
 <details>
@@ -613,7 +629,7 @@ Choose the right model for your needs in Preferences → Dictation:
 | **small** | 486 MB | Balanced | Very Good | Any of 99 languages |
 | **medium** | 1.5 GB | Slower | Excellent | Professional |
 | **large-v3** | 3.1 GB | Slowest | Best | Technical work |
-| **Parakeet** | 670 MB | Fast, even without a GPU | Best | **Recommended** for English + 24 European languages |
+| **Parakeet** | 668 MB | Fast, even without a GPU | Best | **Recommended** for English + 24 European languages |
 
 > **Tip:** First run recommends a setup for your computer and language. **Use Recommended** in Preferences → Dictation, or tray → Performance → **Recommended for this computer**, puts you back on it any time.
 > **Parakeet** is the default. It's a different engine that NVIDIA made, and it runs on your processor (or on your graphics card through Vulkan). It doesn't cover Chinese, Japanese, Korean, Arabic and other non-European languages. For those, first run picks Whisper: Small on the processor, or Large-v3 on a graphics card.
@@ -652,7 +668,7 @@ device = "cpu"            # "cpu", "vulkan" (any GPU) or "cuda" (NVIDIA)
 graphics_card = ""        # With several cards, the one to use by name; "" = automatic
 hotkey = "F8"             # Hold-to-talk key (hold to record, release to stop)
 toggle_hotkey = "F9"      # Tap-to-toggle key (press once start, press again stop)
-# Both hotkeys are always active simultaneously
+# Both work at the same time; "" switches one of them off
 language_mode = "auto"    # "auto", or "manual" to use the language below
 language = ""             # language code for manual mode, e.g. "de"
 beeps = true              # Audio feedback sounds
@@ -660,7 +676,8 @@ smart_quotes = true       # Use curly quotes " "
 auto_space = true         # Auto-space between utterances
 auto_period = true        # Add period at end of sentences
 no_final_period = false   # Period at the end: Never (leave the last one off)
-command_language = "en"   # Voice commands in: "en", "de" for German too, "es" Spanish, "fr" French (first tries)
+command_language = "en"   # Voice commands in: "en", "de" for German too, or as first tries
+                          # "es", "fr", "it", "pt" (Brazilian), "bg", "ru"
 ```
 
 </details>
@@ -682,6 +699,9 @@ command_language = "en"   # Voice commands in: "en", "de" for German too, "es" S
   System → Show system check and click Fix Typing Permissions
 - If some letters go missing on a slow computer, add `key_delay = 6` (or
   higher) to `~/.config/tuxtalk/config.toml` and restart TuxTalk
+- "Only part of the dictation was typed": typing stopped partway, most often
+  because another window, a question or a password prompt, took the focus.
+  The whole dictation is in **Recent Dictations** in the tray menu
 
 ### Hotkey not working?
 - Another app may be using F8/F9 - try different keys in Preferences
@@ -703,6 +723,9 @@ windows, so TuxTalk needs a little help to notice F8.
 - On a system without systemd it puts you in the `input` group instead. Then
   restart the computer (logging out often isn't enough) and check with
   `groups`
+- System check also names a keyboard TuxTalk isn't allowed to open, like
+  the one Steam presses a Steam Deck's back buttons through, and offers the
+  hotkey helper where the helper may read it
 
 ### Why is there a hotkey helper service?
 Older versions put you in the `input` group. That works, but the group lets
@@ -751,6 +774,12 @@ sudo rm -r /etc/systemd/system/tuxtalk-hotkeys.service /etc/udev/rules.d/70-tuxt
 - Use your graphics card if you have one (see [Graphics cards](#graphics-cards) above)
 - Try Parakeet, or a smaller Whisper model (tiny or base)
 - Tray menu → Performance → Recommended for this computer
+
+### "Microphone unavailable"?
+- Another program has the microphone. Where TuxTalk opens the sound card itself,
+  as on Arch, it records your default microphone through PipeWire instead, which
+  shares it; a microphone picked in Preferences → Sound that isn't your system's
+  default isn't shared, so make it the default and pick System Default there
 
 ### Tray icon not visible (GNOME)?
 - TuxTalk offers to install its GNOME extension on first run

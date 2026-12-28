@@ -24,9 +24,8 @@ it wasn't defaulted or assigned to, an errors= value computed at run time
 (taken as given), and a strict read guarded by its caller's try.
 """
 import ast
-import pathlib
+from places import SRC
 
-SRC = pathlib.Path(__file__).resolve().parent.parent / "src" / "tuxtalk"
 _CALLS = {"run", "check_output", "check_call", "Popen"}
 _CATCHES_DECODING = {"ValueError", "UnicodeError", "UnicodeDecodeError", "Exception",
                      "BaseException"}

@@ -19,21 +19,26 @@ from conftest import CHAT_WINDOW as FIRST, HELD_TITLE, next_recording
 from hotkey_loop_fakes import quick_time
 from stand_ins import held_timers
 from voice_edit_rig import put_back_at_once
-from tuxtalk import (atspi_helper, compositor_focus, dbus_service, focused_window, history,
-                     modifier_hotkeys, send_countdown)
-from tuxtalk import recording_state as rs
-from tuxtalk import live_settings as live
-from tuxtalk import keyboard_grab
-from tuxtalk import keyboard_output
-from tuxtalk import engine
-from tuxtalk import last_dictation
-from tuxtalk import notices as service_notices
-from tuxtalk import recording
-from tuxtalk import delivery
-from tuxtalk import type_at_pause
-from tuxtalk import dictation_worker
-from tuxtalk import pipeline
-from tuxtalk import hotkeys
+from tuxtalk.desktop import atspi_helper, compositor_focus, focused_window
+from tuxtalk.service import history, send_countdown
+from tuxtalk.hotkeys import modifier_hotkeys
+from tuxtalk.tray import dbus_service
+from tuxtalk.hotkeys import noted_keys
+from tuxtalk.service import recording_state as rs
+from tuxtalk.service import live_settings as live
+from tuxtalk.hotkeys import keyboard_grab
+from tuxtalk.output import keyboard_output
+from tuxtalk.output import backends as output_backends
+from tuxtalk.service import engine
+from tuxtalk.service import last_dictation
+from tuxtalk.service import notices as service_notices
+from tuxtalk.service import recording
+from tuxtalk.sound import microphones
+from tuxtalk.service import delivery
+from tuxtalk.service import type_at_pause
+from tuxtalk.service import dictation_worker
+from tuxtalk.service import pipeline
+from tuxtalk.hotkeys import hotkeys
 
 ENTER, RCTRL, F8, F9 = ecodes.KEY_ENTER, ecodes.KEY_RIGHTCTRL, ecodes.KEY_F8, ecodes.KEY_F9
 # Taken before conftest runs "Right away" on the test's own thread, and
@@ -45,7 +50,7 @@ SECOND = ("brave-browser", ("tray", "{9f04b7c3}"))      # another window, same a
 
 def send_automatically(sent_to):
     """An automatic send of words delivered to *sent_to* (a destination)."""
-    send_countdown.send_automatically("test", rs.Message(sent_to), keyboard_output.press_key,
+    send_countdown.send_automatically("test", rs.Message(sent_to), delivery.press_key_now,
                                       delivery.type_onto_dictation)
 
 
@@ -90,7 +95,7 @@ def test_a_window_switch_while_the_words_go_in_sends_nothing(chat, keyboard, mon
 def test_no_countdown_after_a_switch_while_the_words_went_in(chat, keyboard, monkeypatch):
     focus, heard, typed, notices = chat
     started = []
-    monkeypatch.setattr(send_countdown, "_delay", 2.0)
+    monkeypatch.setattr(live, "press_enter_delay", 2.0)
     monkeypatch.setattr(send_countdown.threading, "Timer",
                         lambda *a, **k: started.append(a) or pytest.fail("a countdown"))
     clicked_away_while_the_words_went_in(monkeypatch, focus)
@@ -256,7 +261,7 @@ def test_held_back_with_a_phrase_missing_says_that_instead(chat, keyboard, monke
     outcomes = iter(["failed"])
     monkeypatch.setattr(delivery, "deliver_text",
                         lambda *a, **k: deliver(*a, **k) and next(outcomes, "ok"))
-    monkeypatch.setattr("tuxtalk.notices.report_undelivered", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.service.notices.report_undelivered", lambda *a, **k: None)
     heard.extend(["See you at noon.", "and"])
     dictate("middle")
     dictate("last")
@@ -329,9 +334,9 @@ class Keyboard:
 @pytest.fixture
 def right_ctrl_toggle(monkeypatch):
     """Right Ctrl is the toggle key, still down as a send is due."""
-    monkeypatch.setattr(modifier_hotkeys, "_noted", ([], frozenset()))
+    monkeypatch.setattr(noted_keys, "_noted", ([], frozenset()))
     monkeypatch.setattr(modifier_hotkeys, "time", quick_time())
-    return lambda pressed: modifier_hotkeys.note([Keyboard(pressed)], F8, RCTRL)
+    return lambda pressed: noted_keys.note([Keyboard(pressed)], F8, RCTRL)
 
 
 def test_right_away_checks_the_window_once_the_key_is_up(chat, keyboard, right_ctrl_toggle):
@@ -398,21 +403,21 @@ def test_the_hold_key_holds_the_send_before_it_hides_itself(chat, keyboard, monk
     the send. With F8 the grab can take as long as the countdown's last
     moment."""
     focus, heard, typed, notices = chat
-    monkeypatch.setattr(modifier_hotkeys, "_noted", ([], frozenset()))
+    monkeypatch.setattr(noted_keys, "_noted", ([], frozenset()))
     devices = [Keyboard(lambda look: True)]           # the hold key is down
-    modifier_hotkeys.note(devices, hold_key, F9)
+    noted_keys.note(devices, hold_key, F9)
     counting_down(monkeypatch)
     waiting = send_countdown._pending
 
     def grab_then_the_send_runs(devices, codes):
-        modifier_hotkeys.note_hidden(set(codes), devices)
+        noted_keys.note_hidden(set(codes), devices)
         send_countdown._send(waiting)                 # its thread got there first
     monkeypatch.setattr(keyboard_grab, "grab_keyboards_hiding", grab_then_the_send_runs)
     monkeypatch.setattr(recording, "open_input_stream", lambda rec, idx: None)
-    monkeypatch.setattr("tuxtalk.type_at_pause.arm_chunker", lambda *a, **k: None)
-    monkeypatch.setattr("tuxtalk.recording.pause_media_players", lambda *a, **k: None)
-    monkeypatch.setattr("tuxtalk.tray_link.notify_recording_state", lambda *a, **k: None)
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.service.type_at_pause.arm_chunker", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.service.recording.pause_media_players", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.service.tray_link.notify_recording_state", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda *a, **k: None)
     monkeypatch.setattr(keyboard_grab, "release_all", lambda: None)
     monkeypatch.setattr(recording, "indicator", None)
     cfg = types.SimpleNamespace(beeps=False, notify=False)
@@ -426,7 +431,7 @@ def test_the_hold_key_holds_the_send_before_it_hides_itself(chat, keyboard, monk
 
 
 def counting_down(monkeypatch):
-    monkeypatch.setattr(send_countdown, "_delay", 2.0)
+    monkeypatch.setattr(live, "press_enter_delay", 2.0)
     held_timers(monkeypatch)
     send_automatically(focused_window.destination())
 
@@ -446,9 +451,9 @@ def test_a_tap_of_the_toggle_key_that_holds_the_send_says_so_aloud(chat, keyboar
 def test_a_short_tap_of_the_hold_key_that_holds_the_send_says_so_aloud_once(
         chat, keyboard, monkeypatch, notifications, notify_on):
     focus, heard, typed, notices = chat
-    monkeypatch.setattr("tuxtalk.recording.resume_media_players", lambda *a, **k: None)
-    monkeypatch.setattr("tuxtalk.recording.stop_stream_safely", lambda *a, **k: None)
-    monkeypatch.setattr("tuxtalk.tray_link.notify_recording_state", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.service.recording.resume_media_players", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.service.recording.stop_stream_safely", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.service.tray_link.notify_recording_state", lambda *a, **k: None)
     monkeypatch.setattr(recording, "indicator", None)
     monkeypatch.setattr(rs.state.current, "held_send", True)
     monkeypatch.setattr(rs.state.current, "silence", None)
@@ -467,7 +472,7 @@ def test_a_hold_key_press_whose_recording_cant_start_says_the_send_is_held(
     def no_microphone(rec, idx):
         raise OSError("Device unavailable")
     monkeypatch.setattr(recording, "open_input_stream", no_microphone)
-    monkeypatch.setattr(recording, "pick_input_device", lambda mic: 0)
+    monkeypatch.setattr(microphones, "pick_input_device", lambda mic: 0)
     monkeypatch.setattr(recording, "stop_stream_safely", lambda *a, **k: None)
     monkeypatch.setattr(keyboard_grab, "grab_keyboards_hiding", lambda *a, **k: None)
     monkeypatch.setattr(keyboard_grab, "release_all", lambda: None)
@@ -546,7 +551,7 @@ def test_a_click_while_the_mark_is_put_on_the_clipboard_keeps_it_out_of_the_othe
     """The held period for the first Brave window is pasted. The window was
     checked before wl-copy set the clipboard, the user clicked into the
     other one meanwhile, and Ctrl+V put the period there."""
-    from tuxtalk import clipboard
+    from tuxtalk.output import clipboard
     focus, _, _, _ = chat
     monkeypatch.setattr(delivery, "deliver_text", DELIVER_TEXT)
     monkeypatch.setenv("WAYLAND_DISPLAY", "wayland-0")
@@ -591,7 +596,7 @@ def tray(monkeypatch):
         service, wm_class, window_id, "")
 
 
-@pytest.mark.parametrize("dictated_into", ["org.kde.kwrite", "tuxtalk"])
+@pytest.mark.parametrize("dictated_into", ["brave-browser", "tuxtalk"])
 def test_no_enter_goes_into_a_tuxtalk_window(tray, keyboard, monkeypatch, dictated_into):
     """On KDE or GNOME: Preferences opened during the countdown, or the
     Parakeet offer came up by itself, and the Enter pressed its default
@@ -607,10 +612,10 @@ def test_no_enter_goes_into_a_tuxtalk_window(tray, keyboard, monkeypatch, dictat
 
 
 @pytest.mark.parametrize("told, before, after", [
-    ("tray", ("org.kde.kwrite", "{5c1d}"), ("tuxtalk", "")),              # 0.18's extension
-    ("compositor", ("foot", 42), ("tuxtalk", 57)),                         # Sway, niri, Hyprland
+    ("tray", ("brave-browser", "{5c1d}"), ("tuxtalk", "")),               # 0.18's extension
+    ("compositor", ("firefox", 42), ("tuxtalk", 57)),                      # Sway, niri, Hyprland
     ("compositor", ("cosmic-term", None), ("tuxtalk", None)),             # COSMIC
-    ("compositor", ("Kwrite", 0x3200007), ("Tuxtalk", 0x3400004)),        # X11
+    ("compositor", ("Brave-browser", 0x3200007), ("Tuxtalk", 0x3400004)),  # X11
 ])
 @pytest.mark.parametrize("key", ["auto", "enter", "tab"])
 def test_a_tuxtalk_window_however_the_desktop_names_it_gets_no_key(
@@ -635,9 +640,9 @@ def test_a_tuxtalk_window_however_the_desktop_names_it_gets_no_key(
     if told == "tray":                    # 0.18's extension: the class alone
         dbus_service.TuxTalkDBusService.SetFocusedWindowClass(service, "tuxtalk")
     if key == "auto":
-        send_countdown.send_automatically("test", message, keyboard_output.press_key, None)
+        send_countdown.send_automatically("test", message, delivery.press_key_now, None)
     else:
-        send_countdown.press_where_sent(key.upper(), "test", message, keyboard_output.press_key)
+        send_countdown.press_where_sent(key.upper(), "test", message, delivery.press_key_now)
     assert keyboard.events == []
     if key == "auto" and before[1] is None:     # COSMIC: no automatic Enter at all
         assert notices == [send_countdown.UNKNOWN_WINDOW_NOTICE]
@@ -666,10 +671,10 @@ def test_words_dictated_into_a_tuxtalk_box_get_only_the_key_said_after_them(
         monkeypatch.setattr(compositor_focus, "focused_window", lambda: window)
     message = rs.Message(focused_window.destination(), has_words=True)
     if key == "auto":
-        send_countdown.send_automatically("test", message, keyboard_output.press_key, None)
+        send_countdown.send_automatically("test", message, delivery.press_key_now, None)
         assert keyboard.events == [] and notices == [send_countdown.OWN_WINDOW_NOTICE]
     else:
-        send_countdown.press_where_sent(key.upper(), "test", message, keyboard_output.press_key)
+        send_countdown.press_where_sent(key.upper(), "test", message, delivery.press_key_now)
         assert keyboard.typed_keys() == [getattr(ecodes, f"KEY_{key.upper()}")]
 
 
@@ -684,7 +689,7 @@ def test_a_key_said_after_a_phrase_refused_for_a_password_field_isnt_pressed(
     message = rs.Message(focused_window.destination(), has_words=True)
     message.password_seen = True
     assert not send_countdown.press_where_sent(key.upper(), "test", message,
-                                               keyboard_output.press_key)
+                                               delivery.press_key_now)
     assert keyboard.events == []
 
 
@@ -778,7 +783,7 @@ def test_where_the_window_is_never_known_the_space_goes_after_the_words(chat, ke
 def test_where_the_window_is_never_known_no_countdown_runs(chat, keyboard, monkeypatch):
     focus, heard, typed, notices = chat
     focus[1] = None                                 # COSMIC: only the app
-    monkeypatch.setattr(send_countdown, "_delay", 2.0)
+    monkeypatch.setattr(live, "press_enter_delay", 2.0)
     monkeypatch.setattr(send_countdown.threading, "Timer",
                         lambda *a, **k: pytest.fail("counted down to a send that can't go"))
     heard.append("see you at noon")
@@ -998,7 +1003,7 @@ def test_a_tray_too_busy_for_one_tick_doesnt_call_off_the_countdown(chat, keyboa
     """Preferences opening or a model loading kept the tray from answering
     for a second: the countdown gave up on a send that could still go."""
     focus, heard, typed, notices = chat
-    monkeypatch.setattr(send_countdown, "_delay", 3.0)
+    monkeypatch.setattr(live, "press_enter_delay", 3.0)
     timers = held_timers(monkeypatch)
     send_automatically(focused_window.destination())
     focus[:] = [None, None]                         # the tray doesn't answer
@@ -1010,10 +1015,10 @@ def test_a_tray_too_busy_for_one_tick_doesnt_call_off_the_countdown(chat, keyboa
 
 
 def test_a_countdown_says_nothing_aloud_until_it_ends(chat, keyboard, monkeypatch):
-    from tuxtalk import notify
+    from tuxtalk.ui import notify
     sent = []
     monkeypatch.setattr(notify, "_send", lambda title, body: sent.append(title))
-    monkeypatch.setattr(send_countdown, "_delay", 3.0)
+    monkeypatch.setattr(live, "press_enter_delay", 3.0)
     timers = held_timers(monkeypatch)
     send_automatically(focused_window.destination())
     for timer in timers[1:]:                    # "Sending in 2 s", then 1
@@ -1027,7 +1032,7 @@ def phrases_that_go_in(monkeypatch, *outcomes):
     ("partial": its typing stopped partway, a key stuck down)."""
     deliver, left = delivery.deliver_text, iter(outcomes)
     monkeypatch.setattr(delivery, "deliver_text", lambda *a, **k: deliver(*a, **k) and next(left))
-    monkeypatch.setattr(service_notices, "report_undelivered", lambda outcome, beeps_on: None)
+    monkeypatch.setattr(service_notices, "report_undelivered", lambda outcome, beeps_on, saved: None)
     monkeypatch.setattr(live, "chunk_context_marks", False)
 
 
@@ -1119,20 +1124,20 @@ def test_an_enter_the_keyboard_failed_to_press_says_so(chat, keyboard):
 def edit_that(chat, monkeypatch):
     """Voice editing on, with the selection and the AI faked: "edit that,
     ..." rewrites what was typed, in the window that has the focus."""
-    from tuxtalk import clipboard
+    from tuxtalk.output import clipboard
 
     class Engine:
         def is_ready(self):
             return True
 
-        def edit(self, text, instruction):
+        def edit(self, text, instruction, keep_lines):
             return "Hope to see you at noon!"
     monkeypatch.setattr(live, "voice_editing", True)
     monkeypatch.setattr(live, "ai_engine", Engine())
     monkeypatch.setattr(keyboard_output, "is_wayland_session", lambda: True)
-    backend = keyboard_output.output_backend()
+    backend = output_backends.output_backend()
     # Selecting what was typed is faked; Enter goes to the test's keyboard.
-    monkeypatch.setattr(keyboard_output, "output_backend", lambda: types.SimpleNamespace(
+    monkeypatch.setattr(output_backends, "output_backend", lambda: types.SimpleNamespace(
         press_keys=lambda chords, claim=None: (backend.press_keys(chords, claim=claim)
                                                if chords == [((), "ENTER")] else True)))
     monkeypatch.setattr(clipboard, "copy_selection",
@@ -1182,7 +1187,7 @@ def test_after_a_send_refused_for_a_click_away_the_next_dictation_still_goes_in(
     or saved to Recent Dictations."""
     focus, heard, typed, notices = chat
     saved = []
-    monkeypatch.setattr(history, "add_entry", lambda text, replaces=None: saved.append(text))
+    monkeypatch.setattr(history, "add_entry", lambda text, since=None: saved.append(text) or True)
     into_the_chat = delivery.deliver_text
     clicked_away_while_the_words_went_in(monkeypatch, focus)
     heard.append("see you at noon")
@@ -1242,7 +1247,7 @@ def test_a_rewrite_that_didnt_all_go_in_leaves_the_message_unsent(edit_that, key
     and the recording's stop sent whatever was in the box."""
     focus, heard, typed, notices = edit_that
     _rewrite_goes_in(monkeypatch, outcome)
-    monkeypatch.setattr(service_notices, "report_undelivered", lambda outcome, beeps_on: None)
+    monkeypatch.setattr(service_notices, "report_undelivered", lambda outcome, beeps_on, saved: None)
     heard.append("See you at noon.")
     dictate("middle")
     heard.append("edit that, make it friendlier")
@@ -1254,7 +1259,7 @@ def test_a_rewrite_that_didnt_all_go_in_leaves_the_message_unsent(edit_that, key
 def test_a_send_that_doesnt_go_notifies_from_a_thread_of_its_own(chat, keyboard, monkeypatch):
     """A slow notification service held up the thread that typed, then the
     hotkey loop: a press and its release read together counted as a tap."""
-    from tuxtalk import notify
+    from tuxtalk.ui import notify
     threads = []
     monkeypatch.setattr(notify, "_send", lambda title, body: threads.append(
         threading.current_thread().name))
@@ -1273,10 +1278,10 @@ def test_a_countdown_called_off_partway_still_gives_back_its_space(chat, keyboar
     off; the space left off for the Enter goes in front of the next
     dictation into the first window, not lost ("noon.How")."""
     focus, heard, typed, notices = chat
-    monkeypatch.setattr(send_countdown, "_delay", 3.0)
+    monkeypatch.setattr(live, "press_enter_delay", 3.0)
     timers = held_timers(monkeypatch)
     send_countdown.send_automatically("test", rs.Message(focused_window.destination()),
-                                      keyboard_output.press_key, delivery.type_onto_dictation, " ")
+                                      delivery.press_key_now, delivery.type_onto_dictation, " ")
     focus[:] = SECOND
     timers[1].fire()                                # "Sending in 2 s": another window
     focus[:] = FIRST
@@ -1293,7 +1298,7 @@ def test_an_owed_space_never_goes_into_the_window_the_next_dictation_went_to(
     focus before the keys went out: the dictation goes where the focus is,
     as always, but no space goes in front of it there."""
     focus, heard, typed, notices = chat
-    monkeypatch.setattr(send_countdown, "_delay", 0.0)
+    monkeypatch.setattr(live, "press_enter_delay", 0.0)
     monkeypatch.setattr(live, "press_enter_after", False)
     send_countdown._owe_space({"to": focused_window.destination(), "space": " ", "mode": "type",
                                "type": delivery.type_onto_dictation})
@@ -1308,7 +1313,7 @@ def test_no_owed_space_goes_in_front_of_a_mark_said_on_its_own(chat, keyboard, m
     """"Is it ready", held during the countdown, then "question mark": the
     mark goes on the end of the text, not after a space ("Is it ready ?")."""
     focus, heard, typed, notices = chat
-    monkeypatch.setattr(send_countdown, "_delay", 0.0)
+    monkeypatch.setattr(live, "press_enter_delay", 0.0)
     monkeypatch.setattr(live, "press_enter_after", False)
     send_countdown._owe_space({"to": focused_window.destination(), "space": " ", "mode": "type",
                                "type": delivery.type_onto_dictation})

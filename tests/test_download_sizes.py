@@ -2,7 +2,11 @@
 and the engine that runs it: "1.1 GB" alone left the 30 MB engine out), and
 CUDA's from cuda_download (typed out by hand in Preferences, Help and System
 check, so one change of size meant finding them all)."""
-from tuxtalk import ai_download, cuda_download, help_text, prefs_speech
+from tuxtalk.ai import download as ai_download
+from tuxtalk.engines import cuda_download
+from tuxtalk.prefs import speech as prefs_speech
+from tuxtalk.help import text as help_text
+from places import ROOT
 
 
 AI_SIZE, CUDA_SIZE = "7.7 GB", "9.9 GB"      # sizes no text would have typed out
@@ -28,7 +32,7 @@ def test_help_gives_the_ai_and_cuda_sizes_from_their_modules(monkeypatch):
 
 def test_voice_commands_give_the_ai_size(monkeypatch):
     from gtk_text import tree_text
-    from tuxtalk import voice_commands_dialog
+    from tuxtalk.help import voice_commands_dialog
     monkeypatch.setattr(ai_download, "MODELS", {"large": _model(AI_SIZE),
                                                 "small": _model(AI_SIZE)})
     dialog = voice_commands_dialog.show_voice_commands_dialog()
@@ -59,19 +63,18 @@ def test_the_large_v3_question_gives_cudas_size(monkeypatch):
 
 
 def test_reading_a_size_doesnt_load_gtk():
-    """recommend.py reads CUDA's size, and the dictation service loads
+    """engines/recommend.py reads CUDA's size, and the dictation service loads
     recommend: GTK came along with cuda_helper for one string."""
     import subprocess
     import sys
-    code = ("import sys, tuxtalk.recommend, tuxtalk.cuda_helper; "
+    code = ("import sys, tuxtalk.engines.recommend, tuxtalk.engines.cuda_helper; "
             "sys.exit('gi.repository.Gtk' in sys.modules)")
     assert subprocess.run([sys.executable, "-c", code], timeout=60).returncode == 0
 
 
 def test_the_website_gives_the_cuda_size_the_app_shows():
     """The website said "1.4 GB" while Preferences said 585 MB."""
-    import pathlib
-    site = (pathlib.Path(__file__).resolve().parent.parent / "docs/features.html").read_text()
+    site = (ROOT / "docs/features.html").read_text()
     assert f"CUDA, a {cuda_download.DOWNLOAD_SIZE_TEXT} download" in site
 
 

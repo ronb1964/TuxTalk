@@ -2,8 +2,8 @@
 Keeping TuxTalk's helper engines on a short leash.
 
 TuxTalk runs its optional background engines as separate programs: the AI
-cleanup engine (llama-server, ai_server.py) and the Vulkan graphics engine
-(whisper_vulkan.py, and parakeet_gpu.py for Parakeet). Each can hold a gigabyte
+cleanup engine (llama-server, ai/server.py) and the Vulkan graphics engine
+(engines/whisper_vulkan.py, and engines/parakeet_gpu.py for Parakeet). Each can hold a gigabyte
 or more of memory, so none may outlive the dictation service that started it.
 """
 import codecs
@@ -20,8 +20,8 @@ import threading
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
-from . import engine_launcher
-from .logger import FailureNotes, setup_logger
+from tuxtalk import engine_launcher
+from tuxtalk.logger import FailureNotes, setup_logger
 
 logger = setup_logger(__name__)
 

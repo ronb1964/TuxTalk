@@ -1,14 +1,14 @@
 """Voice editing in Preferences and Help: the switch on the Labs tab, and
 what Help says about it."""
 
-from tuxtalk import ai_download
+from tuxtalk.ai import download as ai_download
 
 # --- the Preferences switch ----------------------------------------------------------------
 
 def _switch(saved):
     """An AiSwitch whose setting changes land in *saved*."""
     import types
-    from tuxtalk.prefs_ai import AiSwitch
+    from tuxtalk.prefs.ai import AiSwitch
     win = types.SimpleNamespace(update_config=lambda k, v: saved.append((k, v)), window=None,
                                 config={"ai_model": "large"})
     return AiSwitch(win)
@@ -65,7 +65,7 @@ def test_downloading_the_ai_for_voice_editing_leaves_self_corrections_off(prefs_
     import gi
     gi.require_version("Gtk", "3.0")
     from gi.repository import Gtk
-    from tuxtalk import download_progress_dialog
+    from tuxtalk.ui import download_progress_dialog
     installed = []
     monkeypatch.setattr(ai_download, "is_installed", lambda setting=None: bool(installed))
     monkeypatch.setattr(Gtk.Dialog, "run", lambda self: Gtk.ResponseType.OK)
@@ -110,7 +110,7 @@ def test_the_ai_downloads_in_the_flatpak_without_voice_editing(prefs_window, mon
     import gi
     gi.require_version("Gtk", "3.0")
     from gi.repository import Gtk
-    from tuxtalk import download_progress_dialog
+    from tuxtalk.ui import download_progress_dialog
     monkeypatch.setenv("FLATPAK_ID", "io.github.ronb1964.TuxTalk")
     installed = []
     monkeypatch.setattr(ai_download, "is_installed", lambda setting=None: bool(installed))
@@ -164,7 +164,7 @@ def test_help_explains_labs_and_voice_editing_on_the_writing_tab():
     gi.require_version("Gtk", "3.0")
     from gi.repository import Gtk
     from gtk_text import find, shown_text
-    from tuxtalk import help_dialog
+    from tuxtalk.help import dialog as help_dialog
     dialog = help_dialog.show_help_dialog(tab="writing")
     try:
         notebook = find(dialog, Gtk.Notebook)
@@ -180,7 +180,7 @@ def test_help_explains_labs_and_voice_editing_on_the_writing_tab():
 def test_preferences_has_a_labs_section_with_both_links(prefs_window, monkeypatch):
     from gi.repository import Gtk
     from gtk_text import shown_text
-    from tuxtalk import help_dialog
+    from tuxtalk.help import dialog as help_dialog
     opened = []
     monkeypatch.setattr(help_dialog, "show_help_dialog", lambda tab=None: opened.append(tab))
     window = prefs_window()

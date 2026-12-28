@@ -10,7 +10,8 @@ import subprocess
 
 import pytest
 
-from tuxtalk import service_launcher, startup_notices
+from tuxtalk import service_launcher
+from tuxtalk.tray import startup_notices
 
 OLD = "io.github.ronb1964.TalkType"
 

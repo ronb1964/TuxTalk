@@ -23,9 +23,9 @@ import sys
 import pytest
 
 from tuxtalk.config import parse_toml_text
+from places import ROOT, TESTS
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
-BASELINE = json.loads(pathlib.Path(__file__).with_name("ruff_baseline.json").read_text())
+BASELINE = json.loads((TESTS / "ruff_baseline.json").read_text())
 IGNORES = parse_toml_text((ROOT / "pyproject.toml").read_text())["tool"]["ruff"]["lint"][
     "per-file-ignores"]
 

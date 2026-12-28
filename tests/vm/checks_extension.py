@@ -36,7 +36,7 @@ def ext_install(run):
         raise Abort("no “Install GNOME Extension?” question")
     done = run.vm.ui("find", "label", "Extension Installed Successfully!", timeout=90)
     shot = run.shot("extension-installed")
-    run.vm.ui("click", "button", "OK", timeout=5)
+    run.vm.ui("click", "button", "OK", "Information", timeout=5)   # not Preferences' OK
     run.vm.ui("click", "button", "Cancel", PREFS, timeout=5)
     if done is None:
         raise Abort("the extension didn't install (no “Extension Installed Successfully!”)")

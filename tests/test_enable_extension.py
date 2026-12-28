@@ -13,7 +13,7 @@ import types
 
 import pytest
 
-from tuxtalk import gnome_extensions as ge
+from tuxtalk.desktop import gnome_extensions as ge
 from tuxtalk.logger import FailureNotes
 
 UUID = "talktype@ronb1964.github.io"

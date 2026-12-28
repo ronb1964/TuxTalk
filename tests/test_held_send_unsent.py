@@ -12,9 +12,14 @@ from evdev import ecodes
 
 from conftest import CHAT_WINDOW as FIRST, HELD_TITLE
 from stand_ins import held_timers
-from tuxtalk import (delivery, dictation_worker, focused_window, hotkeys, keyboard_grab,
-                     mic_stream, modifier_hotkeys, recording, send_countdown, tray_link)
-from tuxtalk import recording_state as rs
+from tuxtalk.service import delivery, dictation_worker, recording, send_countdown, tray_link
+from tuxtalk.desktop import focused_window
+from tuxtalk.hotkeys import hotkeys, keyboard_grab
+from tuxtalk.audio import mic_stream
+from tuxtalk.sound import microphones
+from tuxtalk.hotkeys import noted_keys
+from tuxtalk.service import live_settings as live
+from tuxtalk.service import recording_state as rs
 
 F8, F9, ESC = ecodes.KEY_F8, ecodes.KEY_F9, ecodes.KEY_ESC
 CFG = types.SimpleNamespace(beeps=False, notify=False, smart_quotes=False, language=None,
@@ -28,13 +33,13 @@ def mic(monkeypatch):
     it's first tried. mic.not_answering(error) makes it raise *error*, a
     mic_stream.NotAnswering."""
     monkeypatch.setattr(rs.state, "is_recording", False)
-    for name in ("pick_input_device", "stop_stream_safely", "pause_media_players",
-                 "resume_media_players"):
+    monkeypatch.setattr(microphones, "pick_input_device", lambda mic: 0)
+    for name in ("stop_stream_safely", "pause_media_players", "resume_media_players"):
         monkeypatch.setattr(recording, name, lambda *a, **k: 0)
     monkeypatch.setattr(recording, "open_input_stream", lambda rec, idx: None)
     monkeypatch.setattr(recording, "indicator", None)
-    monkeypatch.setattr("tuxtalk.type_at_pause.arm_chunker", lambda *a, **k: None)
-    monkeypatch.setattr("tuxtalk.tray_link.notify_recording_state", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.service.type_at_pause.arm_chunker", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.service.tray_link.notify_recording_state", lambda *a, **k: None)
     monkeypatch.setattr(keyboard_grab, "grab_keyboards_hiding", lambda *a, **k: None)
     monkeypatch.setattr(keyboard_grab, "release_all", lambda: None)
 
@@ -55,7 +60,7 @@ def mic(monkeypatch):
 
 
 class Keyboards:
-    """The keyboards the hotkey loop reads (modifier_hotkeys.note), with the
+    """The keyboards the hotkey loop reads (noted_keys.note), with the
     keys in *down* held on them."""
 
     def __init__(self):
@@ -72,7 +77,7 @@ class Keyboards:
 def keys_held(monkeypatch):
     """The keys held on the user's keyboard; empty to start with."""
     keyboards = Keyboards()
-    monkeypatch.setattr(modifier_hotkeys, "_noted", ([keyboards], frozenset()))
+    monkeypatch.setattr(noted_keys, "_noted", ([keyboards], frozenset()))
     return keyboards.down
 
 
@@ -121,7 +126,7 @@ def words_done(space=" "):
 
 def counting_down(monkeypatch):
     """The last dictation's send counts down (2 s), owing its space if held."""
-    monkeypatch.setattr(send_countdown, "_delay", 2.0)
+    monkeypatch.setattr(live, "press_enter_delay", 2.0)
     held_timers(monkeypatch)
     words_done()
 
@@ -372,7 +377,7 @@ def space_to_give_back(monkeypatch, keyboard, keys_held):
     space back, with *meanwhile* done during the window check made right
     before its key (focused_window.claim_into, which asks the desktop)."""
     chat_window = focused_window.Destination("brave-browser", ("tray", "{1}"))
-    monkeypatch.setattr(focused_window, "look", lambda: chat_window[:2])
+    monkeypatch.setattr(focused_window, "look", lambda timeout=None: chat_window[:2])
     monkeypatch.setattr(focused_window, "is_password", lambda **k: False)
     monkeypatch.setattr("time.sleep", lambda s: None)
     claim_into = focused_window.claim_into
@@ -380,10 +385,10 @@ def space_to_give_back(monkeypatch, keyboard, keys_held):
                                "type": delivery.type_onto_dictation})
 
     def run(meanwhile):
-        def slow_claim(window, now=None):
+        def slow_claim(window, now=None, replacing=False):
             if now is None:                     # send_keys' claim, not inject_text's own look
                 meanwhile()
-            return claim_into(window, now)
+            return claim_into(window, now, replacing)
         monkeypatch.setattr(focused_window, "claim_into", slow_claim)
         send_countdown.give_back_space()
     return run
@@ -415,9 +420,9 @@ def test_alt_going_down_as_the_space_goes_out_keeps_it_owed(keyboard, monkeypatc
         def active_keys(self):
             looks.append(1)
             return [ecodes.KEY_LEFTALT] if len(looks) > 1 else []
-    monkeypatch.setattr(modifier_hotkeys, "_noted", ([AltFromTheSecondLook()], frozenset()))
+    monkeypatch.setattr(noted_keys, "_noted", ([AltFromTheSecondLook()], frozenset()))
     chat_window = focused_window.Destination("brave-browser", ("tray", "{1}"))
-    monkeypatch.setattr(focused_window, "look", lambda: chat_window[:2])
+    monkeypatch.setattr(focused_window, "look", lambda timeout=None: chat_window[:2])
     monkeypatch.setattr(focused_window, "is_password", lambda **k: False)
     monkeypatch.setattr("time.sleep", lambda s: None)
     send_countdown._owe_space({"space": " ", "to": chat_window, "mode": "type",
@@ -434,12 +439,12 @@ def helper_keyboard(monkeypatch):
     """The hotkey helper as the hotkey loop's one keyboard, its connection
     faked. Each _pump (which can reconnect and wait up to a second for the
     helper's hello) is counted."""
-    from tuxtalk.hotkey_helper_client import HelperKeyboard
+    from tuxtalk.hotkeys.hotkey_helper_client import HelperKeyboard
     helper = HelperKeyboard(path="/nonexistent")
     helper.reconnect_at = float("inf")          # never tries to reconnect here
     pumps = []
     monkeypatch.setattr(helper, "_pump", lambda: pumps.append(1))
-    monkeypatch.setattr(modifier_hotkeys, "_noted", ([helper], frozenset()))
+    monkeypatch.setattr(noted_keys, "_noted", ([helper], frozenset()))
     yield helper, pumps
     os.close(helper._idle_r)
     os.close(helper._idle_w)
@@ -451,7 +456,7 @@ def helper_keyboard(monkeypatch):
 def test_the_last_check_never_waits_on_the_helper(helper_keyboard, state, refused):
     """Made with TuxTalk's keyboard held: asking the helper (a reconnect,
     up to a second) let a window switch in after the window check."""
-    from tuxtalk import virtual_keyboard
+    from tuxtalk.output import virtual_keyboard
     helper, pumps = helper_keyboard
     if state.startswith("connected"):
         helper.sock = object()
@@ -497,7 +502,7 @@ def test_with_the_helper_gone_the_space_stays_owed(space_to_give_back, keyboard,
 # --- a dictation key whose release can't come any more ----------------------
 
 def _hotkeys(hold=F8, toggle=F9):
-    from tuxtalk.hotkey_keys import Hotkeys
+    from tuxtalk.hotkeys.hotkey_keys import Hotkeys
     return Hotkeys(hold, toggle, "", None, None)
 
 
@@ -532,3 +537,20 @@ def test_a_press_still_down_on_another_keyboard_still_holds_the_space(chat, keyb
     key(F8, 0)
     assert typed == [(" ", FIRST[1])]
 
+
+
+def test_with_only_the_tap_key_a_second_tap_goes_on_dictating(chat, keyboard, mic, monkeypatch):
+    """What Help says for it: the first tap during the countdown only holds
+    the send, so what's said after it alone would be lost."""
+    counting_down(monkeypatch)
+
+    def tap():
+        for value in (1, 0):
+            hotkeys._handle_key_event(types.SimpleNamespace(type=1, code=F9, value=value),
+                                      None, F9, None, set(), [], CFG, 0)
+    recording = []
+    for _ in range(2):
+        tap()
+        recording.append(rs.state.is_recording)
+    rs.state.is_recording = False
+    assert recording == [False, True]

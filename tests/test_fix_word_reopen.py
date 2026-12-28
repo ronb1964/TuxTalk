@@ -72,7 +72,7 @@ def test_reopening_passes_the_current_history_to_the_open_window(monkeypatch):
                                   select_entry=lambda i: calls.append(("select", i)))
     monkeypatch.setattr(F, "_active_dialog", open_window)
     monkeypatch.setattr(F, "get_entries", lambda: ["newest", "older"])
-    import tuxtalk.raise_window as R
+    import tuxtalk.ui.raise_window as R
     monkeypatch.setattr(R, "raise_window", lambda w: None)
 
     F.show_fix_word_dialog(0, copy_text=lambda t: None)

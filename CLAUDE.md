@@ -12,7 +12,7 @@ deliberately stay TalkType because changing them would hurt users:
 - the compatibility copies in every release: `TalkType-vX.X.X-x86_64.AppImage.zsync`
   and `talktype-gnome-extension.zip` (0.14.x installs look for those names).
 Old folders, launchers and KDE shortcuts are moved or cleaned on start by
-`src/tuxtalk/rename_migration.py`.
+`src/tuxtalk/install/rename_migration.py`.
 
 The project folder has been `/home/ron/Projects/TuxTalk` since 2026-11-01.
 `/home/ron/Projects/TalkType` beside it is a link to it, so older sessions,
@@ -20,25 +20,29 @@ worktrees and notes that name it still work; don't delete the link.
 
 ## WHERE THINGS ARE
 
-- `src/tuxtalk/`: the app (its own README.md maps the modules)
-- `src/tuxtalk/help/`: Help's words, a plain text file a page (help_text.py
+- `src/tuxtalk/`: the app, a folder a job (its own README.md maps the folders)
+- `src/tuxtalk/help/pages/`: Help's words, a plain text file a page (help/text.py
   fills in the keys and install-specific parts); a new page is a new file.
   `examples.toml` holds Help's "you say → you get" examples, each one run
-  through the real text path by tests/test_help_examples.py: a new feature
+  through the real text path by tests/help/test_help_examples.py: a new feature
   gets an example there, in the group its page shows. Everything Help shows
   must be findable by its search (Ron, 2026-11-25: "an important feature of
-  the entire help menu"): tests/test_help_search.py's
-  `test_everything_help_shows_can_be_searched` fails for any line it can't
+  the entire help menu"): tests/help/test_help_search.py's
+  `test_everything_help_shows_can_be_searched_where_it_is` fails for any line it can't
   reach, so text added outside a card needs a search entry with it
 - `tests/`: the suite; `tests/vm/` is the VM release harness
 - `gnome-extension/`: the GNOME Shell extension
 - `packaging/`: deb, rpm, flatpak, licenses, the emoji font script
 - `aur/`: the AUR package sources, in git
 - `aur-repo-tuxtalk/` and `aur-publish/`: the AUR publishing clones (gitignored)
-- `vulkan-engine-patches/`: patches `build-vulkan-engine.sh` applies to whisper.cpp
+- `scripts/`: the build, release and check scripts (RELEASE.md runs them);
+  `run-dev.sh` stays at the top, since the dev launcher and autostart run it
+- `vulkan-engine-patches/`: patches `scripts/build-vulkan-engine.sh` applies
+  to whisper.cpp
 - `docs/`: the tuxtalk.app website; `docs/superpowers/` holds specs and plans,
-  `docs/design/` design notes too long for a docstring, and
-  `docs/code-health-done.md` the CODE_HEALTH rows already done
+  `docs/design/` design notes too long for a docstring,
+  `docs/code-health-done.md` the CODE_HEALTH rows already closed, and
+  `docs/code-health-details.md` each open row's full words
 - `screenshots/`: the README's images
 - `CODE_HEALTH.md`, `CHANGELOG.md`, `ROADMAP.md`, `DEV_SETUP.md`
 - `CODE_HEALTH_GRADES.md`: each release's code-health grade
@@ -59,8 +63,9 @@ the VM run, a fresh start, a tag or a release), read RELEASE.md in full too.
 - Raise a number in the code health gate's baseline, or loosen a limit or a
   check ("Exceptions" below).
 - Move a CODE_HEALTH row to a later release than it names.
-- Ask "Ready to build?" before `./check-before-build.py X.Y` says READY, or
-  run `./build-release.sh` without asking (RELEASE.md, Step 2).
+- Ask "Ready to build?" before `./scripts/check-before-build.py X.Y` says
+  READY, or run `./scripts/build-release.sh` without asking (RELEASE.md,
+  Step 2).
 - Create a GitHub release before Ron has tested and approved, or without
   every file Step 11 lists.
 - Push to GitHub, or post or send anything public (PUBLISHING.md).
@@ -74,7 +79,7 @@ the VM run, a fresh start, a tag or a release), read RELEASE.md in full too.
 
 **BEFORE running ANY of these, ASK and WAIT for permission:**
 - `./fresh-start-dev.sh` — Deletes all dev config, data, models
-- `./fresh-start-for-testing.sh` — Deletes AppImage config/data
+- `./scripts/fresh-start-for-testing.sh` — Deletes AppImage config/data
 - Any `rm -rf` commands
 - `gsettings set` — Modifying GNOME settings
 - Any script that deletes user files, configs, or data
@@ -110,11 +115,13 @@ check the change against this list:
   since it shows the lines added and never how long the file has grown:
   the 2026-10-12 audit noted three huge files, and by 0.18 app.py was
   5,900 lines and prefs.py 7,100.
-- **Folders for groups.** Eight or so modules about one thing (the hotkeys,
-  window control, Preferences) live in a subfolder of src/tuxtalk, their
-  tests in the matching folder under tests/. A new module goes in its
-  group's folder, or starts one when the group reaches that size. Moving
-  the flat modules there is planned after 0.29 (ROADMAP.md).
+- **Folders for groups.** Modules about one thing (the hotkeys, window
+  control, Preferences) live in a folder of src/tuxtalk named for the job,
+  one level deep, their tests in the matching folder under tests/
+  (src/tuxtalk/README.md maps them). A new module goes in its group's
+  folder, or starts one when eight or so share a job no folder has. Only
+  the programs started by name and the base every folder uses stay at the
+  top.
 - **Imports at the top, state in objects.** An import inside a function (one
   loaded only when needed, or one that breaks a cycle) says why on its
   line. No new `global` statements: keep state in an object, or pass it.
@@ -149,8 +156,8 @@ check the change against this list:
   Catch the errors that can happen there, by name: the gate counts every
   catch-all (`except Exception`), and the total may only go down.
 - **Every change updates what users read in the same commit**: Help
-  (`src/tuxtalk/help/*.txt`, a file a page), the Voice Commands list (`commands_reference.py`, in
-  English and German), tooltips, the README, the website (`docs/*.html`)
+  (`src/tuxtalk/help/pages/*.txt`, a file a page), the Voice Commands list
+  (`commands/reference.py`, in English and German), tooltips, the README, the website (`docs/*.html`)
   and CHANGELOG's [Unreleased]. The commit message names them in a line
   `Docs: CHANGELOG.md, writing.txt, ...`, or says `Docs: none, <why>` for
   a change no user can notice. `.githooks/docs_in_commit.py` refuses the
@@ -166,7 +173,10 @@ check the change against this list:
   or two (RELEASE.md, Step 1b, 4).
 - **Small, focused commits** with a message that says what changed for the
   user and why. A feature lands as a series of commits, each a step that
-  passes the tests, none over about 20 files.
+  passes the tests, none over about 20 files. A commit that only moves
+  files may pass that, marked with a line `Moves-only: yes`:
+  `.githooks/commit_size.py` warns past 20 files and checks that a marked
+  commit holds nothing but the moves and the lines naming the moved files.
 - **No models in git.** A speech, wake-word or AI model is never committed:
   it downloads on first use, as the speech models do. Git keeps every
   version of every file forever, so one model in the history makes every
@@ -177,6 +187,16 @@ check the change against this list:
 Ron's OK first, the shortfall goes in `CODE_HEALTH.md` with the release that
 fixes it, and the commit message says so. The same goes for raising a number
 in the gate's baseline or loosening a limit.
+
+## FIX THE WHOLE PROBLEM — EVERY REPORTED BUG
+
+Before fixing a reported bug, list every situation it could also happen in,
+and try each one: a whole dictation, a phrase after a pause, a second
+dictation, a correction, a voice edit; one language, several, or Detect
+automatically; an app that says what's around the cursor and one that
+doesn't; each desktop. Each situation gets a test, or Ron is told it isn't
+covered and why. If the same complaint comes back, start over from the list.
+Don't add another exception.
 
 ## THE REVIEW PROMPT
 
@@ -197,7 +217,8 @@ Both reviewers get this, word for word, plus what to review and the files:
 > comments: missing where the code isn't obvious, restating the code, out of
 > date, telling history instead of the reason; (7) names that mislead; (8)
 > tests that can't fail or don't pin what a user would notice; (9) security
-> and privacy, wherever the code runs as root (the hotkey helper), runs a
+> and privacy, wherever the code runs with rights the user lacks (the
+> hotkey helper, which reads every keyboard), runs a
 > program, downloads or unpacks a file, checks an update, listens on D-Bus or
 > a socket, writes a file other users could read, or could log dictated text
 > or audio; (10) threads: GTK touched only from its main thread, shared state
@@ -229,13 +250,14 @@ updated, and how to say how TuxTalk is made.
 
 Since 0.18 every key TuxTalk presses (typed text, Enter, Ctrl+V, backspaces,
 select and move) goes through one uinput keyboard the dictation service makes
-when it starts (`src/tuxtalk/virtual_keyboard.py`). There is no ydotool or
-ydotoold any more; `keyboard_layout.py` works out the keys for the active
-layout, US included. TuxTalk's hotkey reader and the installed hotkey helper
+when it starts (`src/tuxtalk/output/virtual_keyboard.py`). There is no
+ydotool or ydotoold any more; `output/keyboard_layout.py` works out the keys
+for the active layout, US included. TuxTalk's hotkey reader and the installed hotkey helper
 skip it by its name (`virtual_keyboard.NAME`, the helper's
 `OWN_KEYBOARD_NAME`), so neither grabs or listens to it; since 1.13 they read
-keyboards shaped like a pointer too (Logitech's, issue #26). Access to /dev/uinput comes from the hotkey
-helper's udev rule (`secure_input.py`) or the older input-group rule.
+keyboards shaped like a pointer too (Logitech's, issue #26). Access to
+/dev/uinput comes from the hotkey helper's udev rule
+(`hotkeys/secure_input.py`) or the older input-group rule.
 
 Timing (`settings_schema.KEY_DELAY_MS`, setting `key_delay`, default 2 ms after each key
 event) was measured in the VMs: 1 ms is clean in every app class tested, 0 ms
@@ -253,13 +275,14 @@ never make a real one in a test, it types into Ron's focused window.
 
 Every emoji TuxTalk's windows show comes from its own small font,
 `src/tuxtalk/fonts/tuxtalk-emoji.ttf` (Google's Noto Color Emoji cut down to
-what TuxTalk uses), loaded in every process by `ui_style.prepare_windows()`.
+what TuxTalk uses), loaded in every process by `prepare_windows()` in
+`ui/style.py`.
 Without it, a computer with no emoji font showed boxes with the character's
 code in them (issue #19, Mint).
 
 **Adding or removing an emoji anywhere in `src/tuxtalk`: run
 `python3 packaging/build-emoji-font.py` and commit the font and its `.txt`
-list with the change.** `tests/test_emoji_font.py` fails until you do, here
+list with the change.** `tests/ui/test_emoji_font.py` fails until you do, here
 and on GitHub. A plain text symbol that every font has (like ✓ or →) goes in
 the script's `TEXT_SYMBOLS` instead. Ron asked (2026-10-22) that this never
 slip: a missing emoji is a box on someone's screen.
@@ -269,7 +292,7 @@ slip: a missing emoji is a box on someone's screen.
 ## VULKAN GRAPHICS ENGINE
 
 Built and hosted separately, not part of the AppImage. How to update and
-upload it (and the `ENGINE_*` values in `whisper_vulkan.py`) is in PUBLISHING.md.
+upload it (and the `ENGINE_*` values in `engines/whisper_vulkan.py`) is in PUBLISHING.md.
 
 ---
 
@@ -300,7 +323,7 @@ including the model picker on the first-run setup screen.
 
 The recording indicator genuinely does need XWayland (`gtk_window_move()` is
 honoured there and ignored on native Wayland, which centres the window). The
-tray therefore sets it for the dictation service **alone**, in `tray.py`'s
+tray therefore sets it for the dictation service **alone**, in `tray/service.py`'s
 `_launch_service()`. `tests/test_gdk_backend_scope.py` fails if it is ever set
 globally again.
 
@@ -321,15 +344,15 @@ globally again.
 
 TuxTalk has TWO user interfaces that must stay synchronized:
 
-1. **GTK Tray Icon** (`src/tuxtalk/tray.py`) — For all Linux desktops
+1. **GTK Tray Icon** (`src/tuxtalk/tray/`, its menu in `tray/menu.py`) — For all Linux desktops
 2. **GNOME Shell Extension** (`gnome-extension/talktype@ronb1964.github.io/extension.js`) — For GNOME users
 
 **When adding/modifying menu items or features:**
 - Add to BOTH the GTK tray menu AND the GNOME extension menu
 - Keep menu order identical between both
 - If adding a D-Bus method, update:
-  1. `src/tuxtalk/dbus_service.py` — Add the D-Bus method
-  2. `src/tuxtalk/tray.py` — Add method to `TrayAppInstance` class
+  1. `src/tuxtalk/tray/dbus_service.py` — Add the D-Bus method
+  2. `src/tuxtalk/tray/dbus_app.py` — Add method to `TrayAppInstance` class
   3. `gnome-extension/.../extension.js` — Add to D-Bus interface AND menu
 
 **Menu order (must match in both):**
@@ -394,8 +417,8 @@ Preferences shows from 51 settings to about 26; keep it there:
   it opens ("Show more shortcuts", "Adjust Settings"), turning into "Hide …"
   when open, with a short dim summary beside it of what's inside or how it's
   set, and the settings sliding open right below. Build it with
-  `ui_style.Fold` (Preferences: `prefs_tab.fold`), never by hand; `tests/test_fold.py`
-  fails on any Gtk.Expander. This holds for every new fold, in Preferences and
+  `Fold` in `ui/style.py` (Preferences: `fold()` in `prefs/tab.py`), never
+  by hand; `tests/ui/test_fold.py` fails on any Gtk.Expander. This holds for every new fold, in Preferences and
   in any other window.
 - **An experiment goes in TuxTalk Labs**, off, until it's earned a place.
 - **Several controls that answer one question become one dropdown** over the

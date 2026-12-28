@@ -3,8 +3,10 @@ import os
 
 import pytest
 
-from tuxtalk import gnome_extensions
-from tuxtalk import extension_helper as eh
+from tuxtalk.desktop import gnome_extensions
+from tuxtalk import package_files
+from tuxtalk.desktop import extension_helper as eh
+from places import ROOT
 
 
 @pytest.fixture
@@ -216,7 +218,7 @@ def test_a_checkout_copy_that_fails_falls_back_without_the_bar_going_back(extens
 def test_the_dev_version_installs_the_extension_of_its_own_checkout():
     """The AppImage carries no copy: only a source checkout has one."""
     path = eh.checkout_extension_path()
-    here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))     # this checkout
+    here = str(ROOT)     # this checkout
     assert path == os.path.join(here, "gnome-extension", eh.EXTENSION_UUID)
     assert os.path.isfile(os.path.join(path, "extension.js"))
 
@@ -224,8 +226,7 @@ def test_the_dev_version_installs_the_extension_of_its_own_checkout():
 def test_installed_programs_have_no_checkout_copy(tmp_path, monkeypatch):
     """The AppImage, .deb and .rpm run from a folder with no gnome-extension
     beside it: the extension is downloaded."""
-    monkeypatch.setattr(eh, "__file__", str(tmp_path / "usr" / "lib" / "tuxtalk" /
-                                            "extension_helper.py"))
+    monkeypatch.setattr(package_files, "PACKAGE", str(tmp_path / "usr" / "lib" / "tuxtalk"))
     assert eh.checkout_extension_path() is None
 
 

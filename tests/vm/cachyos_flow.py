@@ -113,7 +113,7 @@ def prepare():
     pkgbuild = AUR / "tuxtalk/PKGBUILD"
     digest = subprocess.run(["sha256sum", str(archive)], capture_output=True, text=True,
                             check=True).stdout.split()[0]
-    pkgbuild.write_text(re.sub(r"^sha256sums=\(.*\)$", f"sha256sums=('{digest}')",
+    pkgbuild.write_text(re.sub(r"^sha256sums=\('[^']*'", f"sha256sums=('{digest}'",
                                pkgbuild.read_text(), flags=re.M))
     listed = subprocess.run(["git", "-C", str(REPO), "ls-files", "src/tuxtalk"],
                             capture_output=True, text=True, check=True).stdout.split()
@@ -172,6 +172,11 @@ def started_ok(flow, kind):
     line = next((l for l in done.stdout.splitlines() if "starting;" in l), "no starting line")
     want = f"TuxTalk {VERSION} ({kind}) starting"
     flow.record(f"log: {want}", "pass" if want in line else "fail", line)
+    # Packaged, or downloaded on a source install's first start: either way
+    # it says so in the log only when it didn't load or download.
+    broken = [l for l in done.stdout.splitlines() if "voice detector" in l.lower()]
+    flow.record("the voice detector is there and loads", "fail" if broken else "pass",
+                "; ".join(broken) or "no error about it in the log")
 
 
 def dictate(flow, what):

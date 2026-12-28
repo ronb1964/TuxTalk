@@ -12,7 +12,7 @@ import json
 
 import pytest
 
-from tuxtalk import gnome_keybindings as G
+from tuxtalk.shortcuts import gnome_keybindings as G
 
 
 class FakeGsettings:
@@ -175,7 +175,7 @@ def test_the_hotkey_test_gives_the_keys_back_after_an_error(monkeypatch):
     after a reboot (gsettings persists)."""
     import types
     from tuxtalk import config, service_launcher
-    from tuxtalk import hotkey_test_dialog as hkd
+    from tuxtalk.hotkeys import hotkey_test_dialog as hkd
     restored = []
     monkeypatch.setattr(config, "load_config", config.Settings)
     monkeypatch.setattr(G, "disable_for_hotkey_test", lambda: {"saved": "Alt+F8"})

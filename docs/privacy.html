@@ -51,7 +51,7 @@
         <h2>Your voice and your words</h2>
         <p>The speech model runs on your own computer, and that's where your voice gets turned into text. The audio and the text never get sent anywhere. There's no account to make and nothing in the cloud. If the speech engine fails on a dictation, TuxTalk keeps its recording where it keeps Recent Dictations, readable only by you and normally in memory, so a restart clears it. It's tried twice more; once its words are in that list, or after those tries, it's deleted, as it is by Clear History or by Esc on that dictation. Nothing is kept from a password box TuxTalk recognises.</p>
         <p>To fit a dictation into the sentence you're in, TuxTalk asks the app you're typing in for a few characters on either side of your cursor, right before it types. They're kept in memory only, with your last dictation, and never written down or sent anywhere. When your next dictation starts, or when you say "remember that", it looks there once more for a word you retyped by hand, so it can offer to remember it (Preferences, Words turns that off). In TuxTalk Labs, "click Save" and "show numbers" ask the window you're in for the names of what can be clicked in it. Those are used for that one command and aren't written down either. For most apps all of this needs your desktop's accessibility switch on, the one screen readers use. TuxTalk asks before turning it on, and you can turn it off in Preferences, Text, Fine-tuning.</p>
-        <p>What you dictate doesn't get written to TuxTalk's log file either. There's a setting in Preferences called "Log transcribed text (for troubleshooting)" for when something goes wrong and you want to see exactly what it heard. It's off unless you turn it on, and uninstalling TuxTalk deletes the log, even when you keep your settings.</p>
+        <p>What you dictate doesn't get written to TuxTalk's log file either. There's a setting in Preferences called "Log transcribed text (for troubleshooting)" for when something goes wrong and you want to see exactly what it heard. It's off unless you turn it on, and uninstalling TuxTalk deletes the log, even when you keep your settings. The log doesn't keep a record of which windows you work in or which app your words go to either. Only a voice command that names an app ("open Firefox", "close Firefox") writes that app's name, and a dictation held back from a password field names the app it was in, so a wrong hold can be told from a right one.</p>
       </div>
 
       <div class="prose">
@@ -62,7 +62,7 @@
 
       <div class="prose">
         <h2>The AI is optional</h2>
-        <p>TuxTalk can use an AI model to fix it when you change your mind mid-sentence, like "three, no wait, four". It's off until you turn it on in Preferences, Text. Turning it on downloads the model once (about 2.8 GB, or 1.1 GB for the smaller one TuxTalk picks on a computer with little memory), and after that it runs on your computer like everything else. It only looks at sentences that have a correction phrase in them, and if its answer changes anything besides the correction, TuxTalk throws the answer out and types your words exactly as you said them.</p>
+        <p>TuxTalk can use an AI model to fix it when you change your mind mid-sentence, like "three, no wait, four". It's off until you turn it on in Preferences, Text. Turning it on downloads the model once (about 2.8 GB, or 1.1 GB for the smaller one TuxTalk picks on a computer with little memory), and after that it runs on your computer like everything else. It only looks at a sentence with a correction phrase in it, and the sentences around it that show what you corrected, and if its answer changes anything besides the correction, TuxTalk throws the answer out and types your words exactly as you said them.</p>
         <p>Voice editing in TuxTalk Labs, including "edit that" and a tone at the end like "make that formal", uses the same local model, and it's off until you turn it on too.</p>
       </div>
 
@@ -83,7 +83,7 @@
         <h2>When it does go online</h2>
         <p>None of these send anything you said. They're just downloads, or a check for a newer version.</p>
         <ul>
-          <li><strong>Speech models</strong> are downloaded the first time you use one: Parakeet from TuxTalk's own GitHub releases, Whisper from Hugging Face. The optional AI model comes from Hugging Face too.</li>
+          <li><strong>Speech models</strong> are downloaded the first time you use one: Parakeet from TuxTalk's own GitHub releases, Whisper from Hugging Face. The optional AI model comes from Hugging Face too. Installed from source, TuxTalk also downloads the voice detector (1.3 MB) from Silero's GitHub the first time it starts; the packages carry it built in.</li>
           <li><strong>The graphics card engine</strong> and the GNOME extension come from TuxTalk's own GitHub releases.</li>
           <li><strong>The NVIDIA graphics card option</strong>, if you pick it, downloads NVIDIA's libraries from PyPI.</li>
           <li><strong>Update check.</strong> Once a day when it starts, TuxTalk asks GitHub if there's a newer version. You can turn that off in Preferences, System, under "Check automatically when TuxTalk starts". If there's an update and you say yes, it downloads from GitHub too.</li>

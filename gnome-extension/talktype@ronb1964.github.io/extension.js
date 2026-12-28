@@ -99,7 +99,7 @@ const TuxTalkIface = `
 
 const TuxTalkProxy = Gio.DBusProxy.makeProxyWrapper(TuxTalkIface);
 
-// What TuxTalk's dictation service asks of the extension (app_focus.py):
+// What TuxTalk's dictation service asks of the extension (apps/app_focus.py):
 // "open Firefox" with Firefox open brings its window forward. Served on
 // GNOME Shell's own bus connection, so TuxTalk reaches it at org.gnome.Shell,
 // with or without its tray running.
@@ -461,7 +461,7 @@ const AppFocus = {
     },
 
     // Voice commands that snap or move the focused window, switch workspace
-    // or show the desktop or overview (desktop_actions.py). *number* is the
+    // or show the desktop or overview (commands/desktop_actions.py). *number* is the
     // workspace's for "desktop" and "to desktop", else 0. The answer is
     // 'done', or why nothing was done: no_window, no_desktop, one_desktop,
     // edge (no workspace further that way), one_screen, unknown.
@@ -517,7 +517,7 @@ class TuxTalkIndicator extends PanelMenu.Button {
         // 'off', 'listening', or why it waits.
         this._wakeState = 'off';
         // English text -> the desktop's language, from the tray (GetStatus
-        // 'words', extension_words.py); empty in English or from an older tray.
+        // 'words', tray/extension_words.py); empty in English or from an older tray.
         this._words = {};
         // [item, English text] for the menu's fixed items, relabelled when the
         // words arrive.
@@ -684,7 +684,7 @@ class TuxTalkIndicator extends PanelMenu.Button {
     }
 
     // Follow the focused window's moves and resizes, so TuxTalk's messages
-    // can float over it (window_geometry.py in the app).
+    // can float over it (desktop/window_geometry.py in the app).
     _watchFocusedWindow(win) {
         if (this._geometryWindow && this._geometrySignalIds) {
             for (const id of this._geometrySignalIds) {
@@ -774,7 +774,7 @@ class TuxTalkIndicator extends PanelMenu.Button {
     }
 
     _buildMenu() {
-        // The same items, in the same order, as the tray's menu (tray_menu.py).
+        // The same items, in the same order, as the tray's menu (tray/menu.py).
         this._serviceItem = new PopupMenu.PopupSwitchMenuItem('Dictation on/off', false);
         this._fixedLabels.push([this._serviceItem, 'Dictation on/off']);
         this._updatingToggle = false;
@@ -1073,7 +1073,7 @@ class TuxTalkIndicator extends PanelMenu.Button {
     }
 
     _refreshPresets() {
-        // The tray owns the presets (recommend.py): build the submenu from them
+        // The tray owns the presets (engines/recommend.py): build the submenu from them
         // each time the menu opens, so the two menus can't drift. Don't mark a
         // choice on click: the tray can refuse it (a cancelled download), and
         // the dot follows what actually took effect (status.preset).

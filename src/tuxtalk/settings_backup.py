@@ -27,10 +27,11 @@ import zipfile
 import zlib
 from dataclasses import dataclass
 
-from . import config, custom_words, settings_schema, stats
-from .i18n import tr
-from .logger import setup_logger
-from .plain_words import clock_said, date_said
+from tuxtalk import config, custom_words, settings_schema
+from tuxtalk.service import stats
+from tuxtalk.i18n import ntr, tr
+from tuxtalk.logger import setup_logger
+from tuxtalk.plain_words import clock_said, date_said
 
 logger = setup_logger(__name__)
 
@@ -168,7 +169,7 @@ def _write_zip(path, files):
     """Write the zip beside *path* and rename it into place, so a full disk
     never leaves half a backup. Readable by the user only: commands can hold
     an email address or a signature."""
-    from . import __version__
+    from tuxtalk import __version__
     folder = os.path.dirname(os.path.abspath(path))
     os.makedirs(folder, exist_ok=True)
     manifest = {"app": "TuxTalk", "version": __version__,
@@ -349,14 +350,14 @@ def _lacks(device):
     no_card = tr("The backup uses {device}, which this computer doesn't have, so the Device "
                  "stays on {kept}.")
     if device == "cuda":
-        from .cuda_helper import ctranslate2_has_cuda, detect_nvidia_gpu
+        from tuxtalk.engines.cuda_helper import ctranslate2_has_cuda, detect_nvidia_gpu
         if not detect_nvidia_gpu():
             return no_card
         return None if ctranslate2_has_cuda() else tr(
             "The backup uses {device}, which the speech library installed here can't use, so "
             "the Device stays on {kept}.")
     if device == "vulkan":
-        from . import whisper_vulkan
+        from tuxtalk.engines import whisper_vulkan
         return None if whisper_vulkan.is_offered() else no_card
     return None
 
@@ -476,10 +477,13 @@ def _write_each(writes):
         stuck = [path for path in reversed(written) if not _put_back(path, before[path])]
         if stuck:
             raise _HalfRestored(
-                tr("The backup couldn't be loaded ({error}), and {count} of your settings "
-                   "files couldn't be put back either. The copy saved just before is under "
-                   "Earlier settings: restore it once there's room.").format(
-                       error=e, count=len(stuck))) from e
+                ntr("The backup couldn't be loaded ({error}), and {count} of your settings "
+                    "files couldn't be put back either. The copy saved just before is under "
+                    "Earlier settings: restore it once there's room.",
+                    "The backup couldn't be loaded ({error}), and {count} of your settings "
+                    "files couldn't be put back either. The copy saved just before is under "
+                    "Earlier settings: restore it once there's room.", len(stuck)).format(
+                        error=e, count=len(stuck))) from e
         raise BackupError(tr("The backup couldn't be loaded, so your settings are as they "
                              "were ({error}).").format(error=e)) from e
 

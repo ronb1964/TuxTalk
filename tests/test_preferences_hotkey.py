@@ -13,11 +13,12 @@ import pytest
 from evdev import ecodes
 
 from conftest import KeyEvent
-from tuxtalk import (combo_keys, config, gnome_hotkeys, hotkey_keys, hotkeys, keyboard_grab,
-                     kwin_hotkeys)
-from tuxtalk import recording_state as rs
-from tuxtalk import tray_link
-from tuxtalk.hotkey_helper_client import watch_specs
+from tuxtalk.hotkeys import combo_keys, hotkey_keys, hotkeys, keyboard_grab
+from tuxtalk import config
+from tuxtalk.shortcuts import gnome_hotkeys, kwin_hotkeys
+from tuxtalk.service import recording_state as rs
+from tuxtalk.service import tray_link
+from tuxtalk.hotkeys.hotkey_helper_client import watch_specs
 
 O = ecodes.KEY_O
 CTRL, ALT = ecodes.KEY_LEFTCTRL, ecodes.KEY_LEFTALT
@@ -182,7 +183,7 @@ def test_the_gnome_extension_is_sent_it():
 def test_kde_already_using_it_is_said_after_a_change():
     """KDE Connect's Ctrl+Alt+S is why the default isn't S: an app's launch
     shortcut on the key picked is named, as for the other shortcuts."""
-    from tuxtalk.prefs_dictation import hotkey_change_message
+    from tuxtalk.prefs.dictation import hotkey_change_message
     cfg = {"hotkey": "F8", "toggle_hotkey": "F9", "preferences_hotkey": "Ctrl+Alt+S"}
     title, text, offer_test, clash = hotkey_change_message(
         cfg, {"preferences_hotkey"}, ["Ctrl+Alt+S"], {"Ctrl+Alt+S": "KDE Connect SMS"})
@@ -193,7 +194,7 @@ def test_kde_already_using_it_is_said_after_a_change():
 
 def test_a_dictation_key_on_it_is_refused():
     """The shortcut answers first, so the dictation key would never dictate."""
-    from tuxtalk.prefs_key_capture import refusal_for
+    from tuxtalk.prefs.key_capture import refusal_for
     why = refusal_for("Ctrl+Alt+O", "F9", {"preferences_hotkey": "Ctrl+Alt+O"},
                       typing_mods=frozenset())
     assert why == "Ctrl+Alt+O is your Preferences shortcut, and it would answer first."
@@ -203,7 +204,7 @@ def test_preferences_offers_it(prefs_window):
     from gi.repository import Gtk
     from gtk_text import beside, find
     window = prefs_window()
-    keys = beside(find(window.window, Gtk.Label, "Open Preferences:"))
+    keys = beside(find(window.window, Gtk.Label, "Open Preferences"))
     assert keys.get_active_id() == "Ctrl+Alt+O"
     keys.set_active_id("Ctrl+Super+O")
     assert window.config["preferences_hotkey"] == "Ctrl+Super+O"
@@ -215,7 +216,7 @@ def test_a_hand_edited_key_shows_and_none_turns_it_off(prefs_window):
     from gi.repository import Gtk
     from gtk_text import beside, find
     window = prefs_window(preferences_hotkey="Ctrl+Shift+O")
-    keys = beside(find(window.window, Gtk.Label, "Open Preferences:"))
+    keys = beside(find(window.window, Gtk.Label, "Open Preferences"))
     assert keys.get_active_id() == "Ctrl+Shift+O"
     keys.set_active_id("")
     assert window.config["preferences_hotkey"] == ""
@@ -226,7 +227,7 @@ def test_a_hand_edited_key_shows_and_none_turns_it_off(prefs_window):
 def test_brought_to_the_front_the_keyboard_is_in_the_search_box(prefs_window, monkeypatch):
     """Pressed while Preferences is open behind other windows (or after
     tabbing away from the box): it's there to find a setting."""
-    from tuxtalk import raise_window
+    from tuxtalk.ui import raise_window
     raised = []
     monkeypatch.setattr(raise_window, "raise_window", raised.append)
     window = prefs_window()
@@ -240,7 +241,7 @@ def test_brought_to_the_front_the_keyboard_is_in_the_search_box(prefs_window, mo
 # --- Help ----------------------------------------------------------------------------
 
 def _start_here(monkeypatch, flatpak=False, **settings):
-    from tuxtalk import help_text
+    from tuxtalk.help import text as help_text
     monkeypatch.setattr(config, "load_config", lambda: config.Settings(**settings))
     if flatpak:
         monkeypatch.setenv("FLATPAK_ID", "io.github.ronb1964.TuxTalk")

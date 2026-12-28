@@ -10,7 +10,7 @@ TITLE is matched exactly; "~part" matches any caption containing "part",
 ignoring case (an editor's caption has its document in it).
 
 A short KWin script looks and answers over D-Bus to this process's
-connection, as TuxTalk's kwin_activate.py does. It is loaded under its own
+connection, as TuxTalk's desktop/kwin_activate.py does. It is loaded under its own
 name, started with Scripting.start() (never run() by its number: KWin hands
 out a number again after an unload, and run() would start another script),
 and unloaded straight after. Runs inside the desktop session (session-run.sh).

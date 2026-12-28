@@ -3,17 +3,17 @@ KDE already uses the key, as first run does, instead of leaving KDE's refusal
 in the log only."""
 import pytest
 
-from tuxtalk.dictation_keys import CTRL_SPACE
-from tuxtalk.ctrl_space_clashes import GNOME, IBUS, KEYBOARD_OPTIONS
-from tuxtalk.hotkey_labels import hands_free_label, hotkey_label
-from tuxtalk.prefs_dictation import hotkey_change_message
+from tuxtalk.hotkeys.dictation_keys import CTRL_SPACE
+from tuxtalk.shortcuts.ctrl_space_clashes import GNOME, IBUS, KEYBOARD_OPTIONS
+from tuxtalk.hotkeys.hotkey_labels import hands_free_label, hotkey_label
+from tuxtalk.prefs.dictation import hotkey_change_message
 
 
 @pytest.fixture(autouse=True)
 def _no_desktop_shortcuts(monkeypatch):
     """The desktop's own shortcuts are looked up for real only in
-    test_desktop_shortcut_clashes.py."""
-    from tuxtalk import desktop_shortcut_clashes
+    shortcuts/test_desktop_shortcut_clashes.py."""
+    from tuxtalk.shortcuts import desktop_shortcut_clashes
     monkeypatch.setattr(desktop_shortcut_clashes, "clashes", lambda keys: [])
 
 
@@ -93,7 +93,7 @@ def test_no_clash_asks_to_try_the_key():
 def test_the_hands_free_option_names_the_toggle_key():
     assert hands_free_label("F9") == "Double-tap F9 for hands-free"
     assert hands_free_label("F10").startswith("Double-tap F10 ")
-    assert hands_free_label("") == "Double-tap the toggle key for hands-free"
+    assert hands_free_label("") == "Hands-free needs the Tap-to-start key"
 
 
 def test_right_ctrl_with_an_older_hotkey_helper_leads_with_the_update():
@@ -110,7 +110,7 @@ def test_right_ctrl_with_an_older_hotkey_helper_leads_with_the_update():
 
 
 def test_helpers_before_1_5_dont_hear_right_ctrl_and_alt():
-    from tuxtalk import secure_input
+    from tuxtalk.hotkeys import secure_input
     assert not secure_input.hears_key("1.4", "Right Ctrl")
     assert not secure_input.hears_key("1.4", "Right Alt")
     assert secure_input.hears_key("1.4", "F8") and secure_input.hears_key("1.4", "Scroll Lock")
@@ -121,7 +121,7 @@ def test_helpers_before_1_5_dont_hear_right_ctrl_and_alt():
 def test_only_a_helper_too_old_for_the_new_key_is_named(monkeypatch):
     """Preferences asks the running helper its version only for Right Ctrl
     or Right Alt, and names just the keys that helper won't report."""
-    from tuxtalk import secure_input
+    from tuxtalk.hotkeys import secure_input
     asked = []
     monkeypatch.setattr(secure_input, "running_version", lambda: asked.append(1) or "1.4")
     assert secure_input.unheard_keys(["F7", "F9"]) == [] and not asked
@@ -135,7 +135,8 @@ def right_ctrl_question(prefs_window, monkeypatch):
     """Preferences with Right Ctrl just applied and a hotkey helper too old
     for it: (the Dictation tab, the steps taken, the warnings shown)."""
     from gi.repository import Gtk
-    from tuxtalk import prefs_dictation, secure_input
+    from tuxtalk.prefs import dictation as prefs_dictation
+    from tuxtalk.hotkeys import secure_input
     win = prefs_window(hotkey="Right Ctrl")
     tab, steps, warnings = win.dictation_tab, [], []
     monkeypatch.setattr(secure_input, "unheard_keys", lambda keys: ["Right Ctrl"])
@@ -152,7 +153,7 @@ def right_ctrl_question(prefs_window, monkeypatch):
 
 def test_update_helper_updates_it_and_then_offers_the_test(right_ctrl_question, monkeypatch):
     """No dictation restart: it would throw away a dictation under way."""
-    from tuxtalk import secure_input
+    from tuxtalk.hotkeys import secure_input
     tab, steps, warnings = right_ctrl_question
     monkeypatch.setattr(secure_input, "install_with_pkexec",
                         lambda: steps.append("updated") or (True, ""))
@@ -163,7 +164,7 @@ def test_update_helper_updates_it_and_then_offers_the_test(right_ctrl_question, 
 
 def test_a_cancelled_update_says_where_to_do_it_later_and_offers_no_test(
         right_ctrl_question, monkeypatch):
-    from tuxtalk import secure_input
+    from tuxtalk.hotkeys import secure_input
     tab, steps, warnings = right_ctrl_question
     monkeypatch.setattr(secure_input, "install_with_pkexec",
                         lambda: steps.append("updated") or (False, "Setup cancelled."))
@@ -175,7 +176,7 @@ def test_a_cancelled_update_says_where_to_do_it_later_and_offers_no_test(
 
 def test_the_question_s_main_button_is_update_helper(prefs_window, monkeypatch):
     from gi.repository import Gtk
-    from tuxtalk import prefs_dictation
+    from tuxtalk.prefs import dictation as prefs_dictation
     buttons = []
 
     class Dialog:
@@ -197,7 +198,7 @@ def test_the_question_s_main_button_is_update_helper(prefs_window, monkeypatch):
 def test_an_update_that_outlasts_the_wait_says_how_it_ended(right_ctrl_question, monkeypatch):
     """Past pkexec's time-out the script can still run as root: the window
     stopped waiting, and nobody heard that it finished after all."""
-    from tuxtalk import update_offers
+    from tuxtalk.install import update_offers
     tab, steps, warnings = right_ctrl_question
     finish, told = [], []
     monkeypatch.setattr(update_offers, "update_helper", finish.append)
@@ -216,7 +217,8 @@ def test_an_update_that_outlasts_the_wait_says_how_it_ended(right_ctrl_question,
 def test_the_log_says_where_a_helper_update_was_asked_for(monkeypatch, caplog):
     """An update from the hotkey question was logged as the offer at start's."""
     import logging
-    from tuxtalk import notify, update_offers
+    from tuxtalk.ui import notify
+    from tuxtalk.install import update_offers
     monkeypatch.setattr(notify, "notify", lambda *a, **k: None)
     with caplog.at_level(logging.INFO):
         update_offers.say_helper_updated(True, "", "from the hotkey question")
@@ -227,7 +229,7 @@ def test_the_log_says_where_a_helper_update_was_asked_for(monkeypatch, caplog):
 
 
 def test_left_ctrl_space_needs_helper_1_14(monkeypatch):
-    from tuxtalk import secure_input
+    from tuxtalk.hotkeys import secure_input
     assert not secure_input.hears_key("1.13", CTRL_SPACE)
     assert secure_input.hears_key("1.14", CTRL_SPACE) and secure_input.hears_key(None, CTRL_SPACE)
     monkeypatch.setattr(secure_input, "running_version", lambda: "1.13")
@@ -254,11 +256,12 @@ def test_the_dropdown_says_what_left_ctrl_space_gives_up():
 @pytest.mark.parametrize("unheard,asks", [([CTRL_SPACE], True), ([], False)])
 def test_the_dropdown_mentions_the_password_only_with_an_older_helper(
         monkeypatch, unheard, asks):
-    from tuxtalk import hotkey_labels, secure_input
+    from tuxtalk.hotkeys import hotkey_labels, secure_input
     monkeypatch.setattr(secure_input, "unheard_keys", lambda keys: unheard)
-    labels = dict(hotkey_labels.dropdown_entries())
-    assert ("asks for your password once" in labels[CTRL_SPACE]) is asks
-    assert labels["F8"] == "F8"
+    entries = {key: (entry, cost) for key, entry, cost in hotkey_labels.dropdown_entries()}
+    # Said under the setting once the key is picked, not in the list.
+    assert ("asks for your password once" in entries[CTRL_SPACE][1]) is asks
+    assert entries["F8"] == ("F8", "")
     assert ("asks for your password once" in hotkey_labels.layout_label(CTRL_SPACE)) is asks
 
 
@@ -289,9 +292,10 @@ def test_the_keyboard_options_clash_says_what_they_do_to_left_ctrl():
 
 
 def test_with_no_helper_running_the_dropdown_has_no_password_words(monkeypatch):
-    from tuxtalk import hotkey_labels, secure_input
+    from tuxtalk.hotkeys import hotkey_labels, secure_input
     monkeypatch.setattr(secure_input, "running_version", lambda: None)
-    assert "password" not in dict(hotkey_labels.dropdown_entries())[CTRL_SPACE]
+    costs = {key: cost for key, _entry, cost in hotkey_labels.dropdown_entries()}
+    assert "password" not in costs[CTRL_SPACE]
 
 
 def test_kde_clash_comes_first_and_the_update_after_it():
@@ -316,7 +320,7 @@ def test_a_lookup_that_fails_is_logged_and_preferences_doesnt_wait_it_out(prefs_
                                                                          caplog):
     import logging
     import time
-    from tuxtalk import ctrl_space_clashes
+    from tuxtalk.shortcuts import ctrl_space_clashes
 
     def broken():
         raise UnicodeDecodeError("utf-8", b"\xe3", 0, 1, "unexpected end of data")
@@ -332,7 +336,8 @@ def test_a_lookup_that_fails_is_logged_and_preferences_doesnt_wait_it_out(prefs_
 def test_after_apply_the_clashes_are_looked_for_only_when_left_ctrl_space_was_picked(
         prefs_window, monkeypatch):
     from gi.repository import Gtk
-    from tuxtalk import ctrl_space_clashes, secure_input
+    from tuxtalk.shortcuts import ctrl_space_clashes
+    from tuxtalk.hotkeys import secure_input
     asked, looked = [], []
     monkeypatch.setattr(ctrl_space_clashes, "clashes", lambda: looked.append(1) or [IBUS])
     monkeypatch.setattr(secure_input, "unheard_keys", lambda keys: [])

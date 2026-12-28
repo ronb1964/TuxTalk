@@ -2,14 +2,14 @@
 
 # First of all: move a TalkType install's folders to TuxTalk's names, before
 # any module (the logger above all) creates the new ones. What was moved, or
-# couldn't be, is logged by the tray. See rename_migration.py.
-from . import rename_migration as _rename_migration
+# couldn't be, is logged by the tray. See install/rename_migration.py.
+from tuxtalk.install import rename_migration as _rename_migration
 MIGRATION_LOG = _rename_migration.run_at_startup()
 
 import ctypes.util  # noqa: E402
 import os  # noqa: E402
 
-__version__ = "0.29.0"
+__version__ = "0.30.0"
 
 # Here, as the package is imported before any module of it and so before
 # huggingface_hub, which reads its settings once, on import: its XET

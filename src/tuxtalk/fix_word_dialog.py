@@ -16,13 +16,15 @@ import gi
 gi.require_version('Gtk', '3.0')
 from gi.repository import Gtk, Gdk, GLib
 
-from . import vocabulary
-from .config import ConfigNotLoadedError
-from .history import get_entries, preview
-from .i18n import tr
-from .logger import setup_logger
-from .message_box import close_on_escape, show_message
-from .ui_style import WARNING_AMBER
+from tuxtalk.desktop import identity as desktop_identity
+from tuxtalk.ui import style as ui_style
+from tuxtalk import vocabulary
+from tuxtalk.config import ConfigNotLoadedError
+from tuxtalk.service.history import get_entries, preview
+from tuxtalk.i18n import tr
+from tuxtalk.logger import setup_logger
+from tuxtalk.ui.message_box import close_on_escape, show_message
+from tuxtalk.ui.style import WARNING_AMBER
 
 logger = setup_logger(__name__)
 
@@ -34,11 +36,11 @@ _active_dialog = None
 def show_fix_word_dialog(index=0, copy_text=None):
     """Open the window on recent dictation *index* (0 = newest).
 
-    *copy_text* puts a string on the clipboard; by default clipboard.py's
+    *copy_text* puts a string on the clipboard; by default output/clipboard.py's
     Wayland-safe copier, which works from the tray and from Preferences.
     """
     if copy_text is None:
-        from .clipboard import copy_text
+        from tuxtalk.output.clipboard import copy_text
     global _active_dialog
     entries = get_entries()
     if _active_dialog is not None:
@@ -47,7 +49,7 @@ def show_fix_word_dialog(index=0, copy_text=None):
         if entries:
             _active_dialog.set_entries(entries)
         _active_dialog.select_entry(index)
-        from .raise_window import raise_window
+        from tuxtalk.ui.raise_window import raise_window
         raise_window(_active_dialog.window)
         return
     if not entries:
@@ -100,7 +102,7 @@ class _FixWordDialog:
         win.add(box)
 
         # Which dictation. Hidden when there is only one to choose from.
-        from .ui_style import apply_dropdown_list_style
+        from tuxtalk.ui.style import apply_dropdown_list_style
         apply_dropdown_list_style()
         self.combo = Gtk.ComboBoxText()
         for text in entries:
@@ -396,7 +398,7 @@ def fix_in_text(typed, fix, window, where=None):
     follow each other at the typing delay.
     Never in a terminal, where Shift+Left selects nothing, nor a password
     field. True if done."""
-    from . import keyboard_output, virtual_keyboard
+    from tuxtalk.output import keyboard_output, backends as output_backends, virtual_keyboard
     start, end, replacement = fix
     time.sleep(_REFOCUS_S)
     if why := _not_here(window, where):
@@ -405,7 +407,7 @@ def fix_in_text(typed, fix, window, where=None):
     # From the cursor back to the end of the picked words: the spaces after
     # the dictation, then whatever followed the words in it.
     back = (len(typed) - len(typed.rstrip())) + (len(core) - end)
-    backend = keyboard_output.output_backend()
+    backend = output_backends.output_backend()
     fixed = False
     with keyboard_output.only_into((window, where)):
         try:
@@ -453,8 +455,8 @@ _LEFT_ALONE = {
 def _not_here(window, where):
     """Why the fix mustn't go into the window that has the focus now (a key
     of _LEFT_ALONE), or None."""
-    from . import focused_window
-    from .window_classes import is_terminal_class
+    from tuxtalk.desktop import focused_window
+    from tuxtalk.desktop.window_classes import is_terminal_class
     now = focused_window.look()
     if focused_window.same_window((window, where), now) is False:
         return "window"
@@ -465,7 +467,7 @@ def _not_here(window, where):
 
 def _left_alone(why) -> bool:
     """Say why the text wasn't changed (the fix itself is saved); False."""
-    from . import notify
+    from tuxtalk.ui import notify
     logger.info(f"Fix a Word: text left as it was ({why})")
     notify.notify(tr("Your text wasn't changed"), _LEFT_ALONE[why])
     return False
@@ -491,7 +493,7 @@ def _selection_now(words):
 
 def _read_primary_selection():
     """The primary selection as text, or None."""
-    from . import clipboard, keyboard_output
+    from tuxtalk.output import clipboard, keyboard_output
     if keyboard_output.is_wayland_session():
         return clipboard.read_primary()
     return Gtk.Clipboard.get(Gdk.SELECTION_PRIMARY).wait_for_text()
@@ -507,13 +509,12 @@ def main(argv=None):
     import sys
     argv = sys.argv[1:] if argv is None else argv
     try:
-        from . import desktop_identity, ui_style
         desktop_identity.apply()        # TuxTalk's icon on the window
         ui_style.prepare_windows()   # emoji that show, buttons clear of panels and docks
     except Exception as e:
         logger.warning(f"Couldn't set up the window's icon, emoji or size: {e}")
-    from .clipboard import copy_text
-    from .explain import place_over_active_window
+    from tuxtalk.output.clipboard import copy_text
+    from tuxtalk.explain import place_over_active_window
     typed = window = where = None
     if len(argv) == 2 and argv[0] == "--in-place":
         try:
@@ -539,9 +540,9 @@ def main(argv=None):
         # now, the desktop has taken it on (and, on X11, given it the user's
         # layout) long before the window closes. The service sets the user's
         # typing speed in its own main(); this process has to read it.
-        from . import keyboard_output, virtual_keyboard
-        from . import live_settings as live
-        from .config import load_config
+        from tuxtalk.output import keyboard_output, virtual_keyboard
+        from tuxtalk.service import live_settings as live
+        from tuxtalk.config import load_config
         cfg = load_config()
         keyboard_output.key_delay_ms = cfg.key_delay
         # And Keystroke Typing (No Clipboard), which keyboard_output reads:

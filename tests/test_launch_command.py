@@ -12,10 +12,10 @@ earlier in PATH can never be written into autostart in place of ours.
 """
 
 import pathlib
-import types
+from places import SRC
 
 # Set as APPDIR: this code runs from inside the AppImage APPIMAGE names.
-CODE = str(pathlib.Path(__file__).resolve().parent.parent / "src" / "tuxtalk")
+CODE = str(SRC)
 
 
 def _make_prefs(
@@ -27,13 +27,13 @@ def _make_prefs(
     appimage=None,
     dev_mode=False,
 ):
-    """Return the tuxtalk.autostart module with a fake filesystem + which patched in.
+    """Return the tuxtalk.install.autostart module with a fake filesystem + which patched in.
 
     exists:    absolute paths that are present AND executable on this fake FS.
-    which_map: name -> path the `which` fallback should resolve (must also be in
-               `exists`, since the code re-checks isfile/access on the result).
+    which_map: name -> path the PATH lookup finds (shutil.which, which itself
+               checks the file is there and may run).
     """
-    from tuxtalk import autostart as mod
+    from tuxtalk.install import autostart as mod
     from tuxtalk import config as config_mod
 
     # `from . import config` inside get_launch_command resolves to the real module.
@@ -49,14 +49,7 @@ def _make_prefs(
     exists = set(exists)
     which_map = which_map or {}
 
-    def fake_which(argv, **kwargs):
-        path = which_map.get(argv[1])
-        return types.SimpleNamespace(
-            returncode=0 if path else 1,
-            stdout=f"{path}\n" if path else "",
-        )
-
-    monkeypatch.setattr(mod.subprocess, "run", fake_which)
+    monkeypatch.setattr(mod.shutil, "which", which_map.get)
     monkeypatch.setattr(mod.os.path, "isfile", lambda p: p in exists)
     monkeypatch.setattr(mod.os, "access", lambda p, m: p in exists)
 
@@ -158,6 +151,14 @@ def test_a_package_started_from_another_appimage_starts_itself_at_login(monkeypa
     mod = _make_prefs(monkeypatch, exists={editor, "/usr/bin/tuxtalk"}, appimage=editor)
     monkeypatch.setenv("APPDIR", "/tmp/.mount_CursorAb12")
     assert mod.get_launch_command() == "/usr/bin/tuxtalk"
+
+
+def test_the_dev_version_starts_at_login_through_its_checkouts_run_dev(monkeypatch):
+    """The dev version's autostart runs run-dev.sh from the checkout its
+    code runs in."""
+    run_dev = str(pathlib.Path(CODE).parent.parent / "run-dev.sh")
+    mod = _make_prefs(monkeypatch, exists={run_dev}, dev_mode=True)
+    assert mod.get_launch_command() == run_dev
 
 
 def test_onboarding_asks_for_the_installed_copy(first_run):

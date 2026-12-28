@@ -7,19 +7,20 @@ import types
 import numpy as np
 import pytest
 
-from tuxtalk import edit_notices
-from tuxtalk import pipeline
-from tuxtalk import type_at_pause
-from tuxtalk import keyboard_output
-from tuxtalk import recording_state as rs
-from tuxtalk.voice_edit_rules import spoken_edit
-from tuxtalk import live_settings as live
-from tuxtalk import engine
-from tuxtalk import notices
-from tuxtalk import delivery
-from tuxtalk import voice_edit
-from tuxtalk import focused_window
-from tuxtalk import clipboard
+from tuxtalk.commands import edit_notices
+from tuxtalk.service import pipeline
+from tuxtalk.service import type_at_pause
+from tuxtalk.output import keyboard_output
+from tuxtalk.output import backends as output_backends
+from tuxtalk.service import recording_state as rs
+from tuxtalk.commands.voice_edit_rules import spoken_edit
+from tuxtalk.service import live_settings as live
+from tuxtalk.service import engine
+from tuxtalk.service import notices
+from tuxtalk.service import delivery
+from tuxtalk.commands import voice_edit
+from tuxtalk.desktop import focused_window
+from tuxtalk.output import clipboard
 from voice_edit_rig import FakeBoard, fake_edit_world
 
 # The real one, before a test's fake world replaces it.
@@ -66,8 +67,8 @@ def editing(monkeypatch):
             return True
 
     monkeypatch.setattr(live, "voice_editing", True)
-    monkeypatch.setattr("tuxtalk.focused_window.look", lambda: ("org.kde.kwrite", None))
-    monkeypatch.setattr(keyboard_output, "output_backend", lambda: Backend())
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.look", lambda: ("org.kde.kwrite", None))
+    monkeypatch.setattr(output_backends, "output_backend", lambda: Backend())
     monkeypatch.setattr(voice_edit, "edit_selection",
                         lambda get, beeps, mode, focused, t0, message, expected=None, window=None:
                         edits.append((get(), focused, expected is not None)) or True)
@@ -99,7 +100,7 @@ def test_edit_that_selects_the_dictation_and_edits_it(editing):
 def test_a_dictation_that_cant_be_selected_can_still_be_undone(editing, monkeypatch):
     """No keys select it, so it's on screen as typed: it was forgotten all
     the same, and "undo that" couldn't reach it."""
-    from tuxtalk import voice_navigation
+    from tuxtalk.commands import voice_navigation
     pressed, edits, problems = editing
     monkeypatch.setattr(voice_navigation, "plan", lambda *a, **k: None)
     assert _said("Edit that, make it shorter.")       # taken as the command, not typed
@@ -116,7 +117,7 @@ def test_select_keys_that_never_went_out_leave_the_dictation_to_undo(
     couldn't reach it. The same when the claim, made once, is made again
     after a wait for a held key and refused then. Keys that stopped partway
     did change what's there."""
-    from tuxtalk import virtual_keyboard
+    from tuxtalk.output import virtual_keyboard
     pressed, edits, problems = editing
     claims = []
 
@@ -139,7 +140,7 @@ def test_select_keys_that_never_went_out_leave_the_dictation_to_undo(
             except virtual_keyboard.GaveUp:
                 return False
         return False
-    monkeypatch.setattr(keyboard_output, "output_backend",
+    monkeypatch.setattr(output_backends, "output_backend",
                         lambda: types.SimpleNamespace(press_keys=press_keys))
     assert _said("Edit that, make it shorter.")
     assert edits == [] and problems == ["shortcut_failed"]
@@ -177,7 +178,7 @@ def test_nothing_just_typed_means_the_words_are_typed(editing):
 
 def test_a_dictation_in_another_window_isnt_edited(editing, monkeypatch):
     _pressed, edits, _ = editing
-    monkeypatch.setattr("tuxtalk.focused_window.look", lambda: ("google-chrome", None))
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.look", lambda: ("google-chrome", None))
     assert not _said("Edit that, make it shorter.")
     assert edits == []
 
@@ -191,7 +192,7 @@ def test_off_unless_voice_editing_is_on(editing, monkeypatch):
 
 def test_not_in_a_terminal(editing, monkeypatch):
     pressed, edits, problems = editing
-    monkeypatch.setattr("tuxtalk.focused_window.look", lambda: ("org.kde.konsole", None))
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.look", lambda: ("org.kde.konsole", None))
     monkeypatch.setattr(rs.state, "last_inserted_window", "org.kde.konsole")
     assert _said("Edit that, make it shorter.")
     assert problems == ["terminal"] and pressed == [] and edits == []
@@ -202,10 +203,10 @@ def test_not_in_kates_terminal_panel(editing, monkeypatch):
     bus tells it's a terminal, whose Ctrl+C would stop its program."""
     pressed, edits, problems = editing
     kate = ("org.kde.kate", ("tray", "{5e2a}"))
-    monkeypatch.setattr("tuxtalk.focused_window.look", lambda: kate)
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.look", lambda: kate)
     monkeypatch.setattr(rs.state, "last_inserted_window", "org.kde.kate")
     monkeypatch.setattr(rs.state, "last_inserted_where", kate)
-    monkeypatch.setattr("tuxtalk.atspi_helper.focused_is_terminal", lambda **_: True)
+    monkeypatch.setattr("tuxtalk.desktop.atspi_helper.focused_is_terminal", lambda **_: True)
     assert _said("Edit that, make it shorter.")
     assert problems == ["terminal"] and pressed == [] and edits == []
 
@@ -224,7 +225,7 @@ def test_a_switch_during_the_pause_after_edit_that_changes_nothing(editing, monk
     as many characters of the other app's text were selected and rewritten."""
     pressed, edits, problems = editing
     assert _said("Edit that.", "middle")
-    monkeypatch.setattr("tuxtalk.focused_window.look", lambda: ("google-chrome", None))
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.look", lambda: ("google-chrome", None))
     assert _said("Make it more formal.", "middle")       # not typed into Chrome either
     assert pressed == [] and edits == [] and problems == ["focus_moved"]
 
@@ -248,8 +249,8 @@ def test_it_is_never_typed_as_text(editing, monkeypatch):
     typed = []
     monkeypatch.setattr(engine, "transcribe", lambda audio, lang: "Edit that, make it shorter.")
     monkeypatch.setattr(delivery, "inject_text", lambda text, *a, **k: typed.append(text) or "ok")
-    monkeypatch.setattr("tuxtalk.beeps.beep", lambda *a: None)
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a: None)
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda *a, **k: None)
     monkeypatch.setattr(live, "voice_navigation", False)
     monkeypatch.setattr(live, "usage_stats", False)
     speech = (np.sin(np.linspace(0, 2000, 16000)) * 8000).astype(np.int16)
@@ -266,7 +267,7 @@ def test_edit_that_right_after_an_automatic_send_says_why(editing, monkeypatch):
     that, make it more formal" was typed as words."""
     _pressed, edits, problems = editing
     monkeypatch.setattr(rs.state, "last_inserted_text", "")
-    monkeypatch.setattr(rs.state, "sent", {"at": time.time(), "automatic": True})
+    monkeypatch.setattr(rs.state, "sent", {"at": time.monotonic(), "automatic": True})
     assert _said("Edit that, make it more formal.")
     assert problems == ["already_sent_auto"] and edits == []
 
@@ -274,7 +275,7 @@ def test_edit_that_right_after_an_automatic_send_says_why(editing, monkeypatch):
 def test_edit_that_after_saying_press_enter_says_it_was_sent(editing, monkeypatch):
     _pressed, _edits, problems = editing
     monkeypatch.setattr(rs.state, "last_inserted_text", "")
-    monkeypatch.setattr(rs.state, "sent", {"at": time.time(), "automatic": False})
+    monkeypatch.setattr(rs.state, "sent", {"at": time.monotonic(), "automatic": False})
     assert _said("Edit that, make it shorter.")
     assert problems == ["already_sent"]
 
@@ -282,7 +283,7 @@ def test_edit_that_after_saying_press_enter_says_it_was_sent(editing, monkeypatc
 def test_long_after_a_send_edit_that_is_words_again(editing, monkeypatch):
     _pressed, _edits, problems = editing
     monkeypatch.setattr(rs.state, "last_inserted_text", "")
-    monkeypatch.setattr(rs.state, "sent", {"at": time.time() - 3600, "automatic": True})
+    monkeypatch.setattr(rs.state, "sent", {"at": time.monotonic() - 3600, "automatic": True})
     assert not _said("Edit that, make it shorter.")
     assert problems == []
 
@@ -295,7 +296,7 @@ def test_pressing_enter_remembers_the_send(monkeypatch):
     class Backend:
         def press_keys(self, chords, claim=None):
             return True
-    monkeypatch.setattr(keyboard_output, "output_backend", lambda: Backend())
+    monkeypatch.setattr(output_backends, "output_backend", lambda: Backend())
     monkeypatch.setattr("time.sleep", lambda s: None)
     monkeypatch.setattr(rs.state, "sent", None)
     delivery.press_key("ENTER", "Send each dictation automatically is on")
@@ -319,7 +320,7 @@ def test_an_edit_that_didnt_change_the_text_isnt_sent_as_it_was(editing, monkeyp
     if why == "no rewrite":
         monkeypatch.setattr(voice_edit, "edit_selection", lambda *a, **k: False)
     elif why == "not selected":
-        monkeypatch.setattr(keyboard_output, "output_backend", lambda: types.SimpleNamespace(
+        monkeypatch.setattr(output_backends, "output_backend", lambda: types.SimpleNamespace(
             press_keys=lambda chords, claim=None: False))
     else:
         raw = "Edit that."
@@ -347,7 +348,7 @@ def test_edit_that_edits_nothing_in_a_window_switched_to_after_the_target_was_fo
     """The dictation was found in the first KWrite document, then a click
     into a second: as many characters of the second one's text were selected
     and rewritten."""
-    from tuxtalk import focused_window
+    from tuxtalk.desktop import focused_window
     pressed, edits, problems = editing
     first, second = ("org.kde.kwrite", ("tray", "{first}")), ("org.kde.kwrite", ("tray", "{second}"))
     looks = iter([first, first])                # finding what was typed there, then...
@@ -361,7 +362,8 @@ def test_edit_that_selects_nothing_in_a_window_switched_to_before_the_keys(editi
     """A click into a second KWrite document between "edit that" and its
     select keys: Shift+Left there would select as many characters of that
     document's text, and the rewrite would replace them."""
-    from tuxtalk import focused_window, virtual_keyboard
+    from tuxtalk.desktop import focused_window
+    from tuxtalk.output import virtual_keyboard
     pressed, edits, problems = editing
     first, second = ("org.kde.kwrite", ("tray", "{first}")), ("org.kde.kwrite", ("tray", "{second}"))
     now = {"look": first}
@@ -378,7 +380,7 @@ def test_edit_that_selects_nothing_in_a_window_switched_to_before_the_keys(editi
                 return False
             pressed.extend(chords)
             return True
-    monkeypatch.setattr(keyboard_output, "output_backend", lambda: Backend())
+    monkeypatch.setattr(output_backends, "output_backend", lambda: Backend())
     assert _said("Edit that, make it shorter.")
     assert pressed == [] and edits == [] and problems == ["shortcut_failed"]
 
@@ -409,7 +411,7 @@ def edit_that(edit_env, monkeypatch):
         def press_keys(self, chords, claim=None):
             pressed.append(list(chords))
             return True
-    monkeypatch.setattr(keyboard_output, "output_backend", lambda: Backend())
+    monkeypatch.setattr(output_backends, "output_backend", lambda: Backend())
     monkeypatch.setattr(live, "voice_editing", True)
     monkeypatch.setattr(focused_window, "look", lambda: where)
     monkeypatch.setattr(rs.state, "last_inserted_text", DICTATED)
@@ -434,9 +436,9 @@ def test_esc_while_edit_that_is_rewritten_undoes_its_selection(edit_env, edit_th
     message = rs.state.current.message
     answer = edit_env["engine"].edit
 
-    def esc_meanwhile(text, instruction):
+    def esc_meanwhile(text, instruction, keep_lines):
         monkeypatch.setattr(message, "cancelled", True)
-        return answer(text, instruction)
+        return answer(text, instruction, keep_lines=keep_lines)
     monkeypatch.setattr(edit_env["engine"], "edit", esc_meanwhile)
     assert edit_that() == [SELECT_DICTATED, LET_GO_OF_IT]
     assert edit_env["typed"] == [] and edit_env["engine"].asked
@@ -474,10 +476,10 @@ def test_edit_that_typed_over_after_esc_moves_nothing_of_the_users(edit_env, edi
     message = rs.state.current.message
     answer = edit_env["engine"].edit
 
-    def esc_then_typed_over(text, instruction):
+    def esc_then_typed_over(text, instruction, keep_lines):
         monkeypatch.setattr(message, "cancelled", True)
         edit_env["selection"]["text"] = None            # nothing selected any more
-        return answer(text, instruction)
+        return answer(text, instruction, keep_lines=keep_lines)
     monkeypatch.setattr(edit_env["engine"], "edit", esc_then_typed_over)
     assert edit_that() == [SELECT_DICTATED]
 
@@ -533,11 +535,11 @@ def test_after_esc_on_edit_that_the_users_clipboard_comes_back(edit_env, edit_th
     message = rs.state.current.message
     answer = edit_env["engine"].edit
 
-    def esc_meanwhile(text, instruction):
+    def esc_meanwhile(text, instruction, keep_lines):
         monkeypatch.setattr(message, "cancelled", True)
         if typed_over:
             board.selected = None
-        return answer(text, instruction)
+        return answer(text, instruction, keep_lines=keep_lines)
     monkeypatch.setattr(edit_env["engine"], "edit", esc_meanwhile)
     pressed = edit_that()
     _time_passes()
@@ -586,11 +588,11 @@ def test_an_edit_right_after_the_last_says_to_try_again_in_a_moment(edit_env, mo
 def test_a_voice_edit_with_nothing_said_beeps_like_a_dictation(edit_env, monkeypatch):
     """A Shift tap with no words did nothing at all, where the same tap for
     a dictation gives the cancel beep."""
-    from tuxtalk import beeps
-    from tuxtalk.beeps import CANCEL_BEEP
+    from tuxtalk.audio import beeps
+    from tuxtalk.audio.beeps import CANCEL_BEEP
     played = []
     monkeypatch.setattr(beeps, "beep", lambda on, *tone: played.append(tone))
-    monkeypatch.setattr("tuxtalk.silence.is_speechless_tap", lambda audio, rate: True)
+    monkeypatch.setattr("tuxtalk.audio.silence.is_speechless_tap", lambda audio, rate: True)
     frames = [np.zeros(1600, dtype=np.int16).tobytes()]
     voice_edit.transcribe_and_edit(frames, 16000, True, "", "type", rs.state.current.message,
                                    None)

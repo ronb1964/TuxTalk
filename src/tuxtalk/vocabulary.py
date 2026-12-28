@@ -25,8 +25,9 @@ import functools
 import os
 import re
 
-from . import config, word_spelling
-from .logger import setup_logger
+from tuxtalk import config
+from tuxtalk.text import word_spelling
+from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
 
@@ -154,7 +155,7 @@ def save_fix(phrase, replacement):
     # fix shows as a snippet in the Words tab.
     dropped = None if previous in commands.values() else previous
     try:
-        from . import custom_words
+        from tuxtalk import custom_words
         custom_words.learn_fix(replacement, dropped, _COMMON_WORDS)
     except Exception as e:
         logger.warning(f"Fix saved, but not added to your words: {e}")
@@ -193,7 +194,7 @@ def adopt_fixes():
     would add itself (custom_words.learn_fix); a copy of the old words file
     is kept beside it. Returns whether Your Words changed."""
     import shutil
-    from . import custom_words
+    from tuxtalk import custom_words
     if custom_words.has_header():
         return False
     commands = config.load_custom_commands()
@@ -249,7 +250,7 @@ def save_word(word, phrases, old=None):
     instead, which are fixed to it. *old* is the word the row had (None for a
     new row). Raises WordProblem (nothing written) for a clash, and
     config.ConfigNotLoadedError for a snippets file that can't be read."""
-    from . import custom_words
+    from tuxtalk import custom_words
     word = word.strip()
     if not word_spelling.is_word_like(word):
         raise WordProblem("Type the word the way it should be spelled: a name or a "
@@ -285,7 +286,7 @@ def save_word(word, phrases, old=None):
 def remove_word(word):
     """Take *word* off Your Words, and the mishearings fixed to it. Raises
     config.ConfigNotLoadedError for a snippets file that can't be read."""
-    from . import custom_words
+    from tuxtalk import custom_words
     commands = config.load_custom_commands()
     if config.custom_commands_unreadable():
         raise config.ConfigNotLoadedError("The snippets file couldn't be read.")
@@ -300,7 +301,7 @@ def _save_both(commands, words, before):
     snippets go back to *before*, so the Words tab doesn't show a word half
     saved. Raises the words file's OSError; if the put-back fails as well,
     one that says the snippets were changed all the same."""
-    from . import custom_words
+    from tuxtalk import custom_words
     config.save_custom_commands(commands)
     try:
         custom_words.save(words)

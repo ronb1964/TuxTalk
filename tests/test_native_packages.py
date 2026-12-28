@@ -1,6 +1,6 @@
 """The .deb and the .rpm install the same tree, staged by one shared script
 (packaging/stage-from-appimage.sh) from the release AppImage; the .rpm is
-signed, and publish-dnf-repo.sh writes the dnf repository's signed index.
+signed, and scripts/publish-dnf-repo.sh writes the dnf repository's signed index.
 
 These run the real build scripts on a stand-in AppImage in a copy of the
 project, with stand-ins for fpm and rpmbuild that record the tree they were
@@ -10,15 +10,14 @@ checked, not the scripts' text.
 import hashlib
 import itertools
 import os
-import pathlib
 import re
 import shutil
 import stat
 import subprocess
 
 import pytest
+from places import ROOT
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
 VERSION = "9.9.9"
 
 # Writes the extracted tree an AppImage leaves in the current folder, with
@@ -116,8 +115,9 @@ def project(tmp_path):
     rpmbuild and signing tools: (the project folder, its environment, the record)."""
     copy = tmp_path / "project"
     copy.mkdir()
-    for name in ("build-deb.sh", "build-rpm.sh", "publish-dnf-repo.sh", "pyproject.toml",
-                 "io.github.ronb1964.TuxTalk.desktop", "io.github.ronb1964.TuxTalk.png"):
+    for name in ("scripts/build-deb.sh", "scripts/build-rpm.sh", "scripts/publish-dnf-repo.sh",
+                 "pyproject.toml", "io.github.ronb1964.TuxTalk.desktop", "io.github.ronb1964.TuxTalk.png"):
+        (copy / name).parent.mkdir(exist_ok=True)
         shutil.copy2(ROOT / name, copy / name)
     shutil.copytree(ROOT / "packaging", copy / "packaging")
     (copy / "docs/rpm").mkdir(parents=True)
@@ -164,7 +164,7 @@ def _desktop_exec_lines(tree):
     return [line for line in entry.read_text().splitlines() if line.startswith("Exec=")]
 
 
-@pytest.mark.parametrize("script", ["build-deb.sh", "build-rpm.sh"])
+@pytest.mark.parametrize("script", ["scripts/build-deb.sh", "scripts/build-rpm.sh"])
 def test_both_packages_install_the_appimage_tree_and_its_launchers(project, script):
     built = _build(project, script)
     assert built.returncode == 0, built.stderr
@@ -184,9 +184,9 @@ def test_both_packages_install_the_appimage_tree_and_its_launchers(project, scri
     assert (tree / "usr/share/pixmaps/io.github.ronb1964.TuxTalk.png").is_file()
 
 
-@pytest.mark.parametrize("script", ["build-deb.sh", "build-rpm.sh"])
+@pytest.mark.parametrize("script", ["scripts/build-deb.sh", "scripts/build-rpm.sh"])
 def test_nothing_installs_readable_only_by_root(project, script):
-    """A 0600 update_checker.py once landed as root:root 0600 and broke
+    """A 0600 install/update_checker.py once landed as root:root 0600 and broke
     Preferences, About and Check for Updates for the user."""
     assert _build(project, script).returncode == 0
     mode = (project[2] / "tree/opt/talktype/usr/lib/update_checker.py").stat().st_mode
@@ -194,29 +194,29 @@ def test_nothing_installs_readable_only_by_root(project, script):
 
 
 @pytest.mark.parametrize("script, licenses", [
-    ("build-deb.sh", {"usr/share/doc/tuxtalk/copyright",
-                      "usr/share/doc/tuxtalk/THIRD_PARTY_LICENSES.md"}),
-    ("build-rpm.sh", {"usr/share/licenses/tuxtalk/LICENSE",
-                      "usr/share/licenses/tuxtalk/THIRD_PARTY_LICENSES.md"}),
+    ("scripts/build-deb.sh", {"usr/share/doc/tuxtalk/copyright",
+                              "usr/share/doc/tuxtalk/THIRD_PARTY_LICENSES.md"}),
+    ("scripts/build-rpm.sh", {"usr/share/licenses/tuxtalk/LICENSE",
+                              "usr/share/licenses/tuxtalk/THIRD_PARTY_LICENSES.md"}),
 ])
 def test_each_package_files_the_license_where_its_distro_looks(project, script, licenses):
     assert _build(project, script).returncode == 0
     tree = project[2] / "tree"
     for path in licenses:
         assert (tree / path).is_file(), path
-    if script == "build-deb.sh":
+    if script == "scripts/build-deb.sh":
         assert (tree / "usr/share/doc/tuxtalk/copyright").read_text().startswith("MIT License")
 
 
-@pytest.mark.parametrize("script", ["build-deb.sh", "build-rpm.sh"])
+@pytest.mark.parametrize("script", ["scripts/build-deb.sh", "scripts/build-rpm.sh"])
 def test_an_appimage_without_its_licenses_is_refused(project, script):
     built = _build(project, script, TUXTALK_NO_LICENSES="1")
     assert built.returncode != 0
-    assert "rebuild it with ./build-release.sh" in built.stderr
+    assert "rebuild it with ./scripts/build-release.sh" in built.stderr
     assert not (project[2] / "tree").exists()
 
 
-@pytest.mark.parametrize("script", ["build-deb.sh", "build-rpm.sh"])
+@pytest.mark.parametrize("script", ["scripts/build-deb.sh", "scripts/build-rpm.sh"])
 def test_the_after_install_script_never_fails_an_install(project, script):
     assert _build(project, script).returncode == 0
     post = project[2] / "postinst.sh"
@@ -224,15 +224,28 @@ def test_the_after_install_script_never_fails_an_install(project, script):
     assert post.read_text().rstrip().endswith("exit 0")
 
 
-@pytest.mark.parametrize("script", ["build-deb.sh", "build-rpm.sh"])
+@pytest.mark.parametrize("args, says", [
+    (["configure", "0.29.0"], True), (["configure"], False),    # dpkg: upgrade, install
+    (["2"], True), (["1"], False)])                              # rpm: upgrade, install
+def test_an_upgrade_says_to_restart_tuxtalk(project, args, says):
+    """A running TuxTalk loads some files only when first used, so once its
+    package is upgraded under it the next of those fails until it restarts."""
+    assert _build(project, "scripts/build-deb.sh").returncode == 0
+    ran = subprocess.run(["/bin/sh", str(project[2] / "postinst.sh"), *args],
+                         env={"PATH": ""}, capture_output=True, text=True, check=False)
+    assert ran.returncode == 0 and ("Restart TuxTalk" in ran.stdout) is says
+
+
+@pytest.mark.parametrize("script", ["scripts/build-deb.sh", "scripts/build-rpm.sh"])
 def test_without_the_appimage_it_says_to_build_it_first(project, script):
     (project[0] / f"TuxTalk-v{VERSION}-x86_64.AppImage").unlink()
     built = _build(project, script)
-    assert built.returncode != 0 and "Run ./build-release.sh first" in built.stderr
+    assert built.returncode != 0 and "Run ./scripts/build-release.sh first" in built.stderr
 
 
-@pytest.mark.parametrize("script, package", [("build-deb.sh", f"tuxtalk_{VERSION}_amd64.deb"),
-                                             ("build-rpm.sh", f"tuxtalk-{VERSION}-1.x86_64.rpm")])
+@pytest.mark.parametrize("script, package", [
+    ("scripts/build-deb.sh", f"tuxtalk_{VERSION}_amd64.deb"),
+    ("scripts/build-rpm.sh", f"tuxtalk-{VERSION}-1.x86_64.rpm")])
 def test_the_package_gets_its_checksum_for_the_updater(project, script, package):
     assert _build(project, script).returncode == 0
     sums = (project[0] / "SHA256SUMS.txt").read_text()
@@ -265,16 +278,16 @@ def test_the_deb_and_the_rpm_install_the_same_tree(project):
     had begun to: a dependency, a comment, the order of two steps)."""
     record = project[2]
     trees = {}
-    for script, licenses in (("build-deb.sh", "usr/share/doc"),
-                             ("build-rpm.sh", "usr/share/licenses")):
+    for script, licenses in (("scripts/build-deb.sh", "usr/share/doc"),
+                             ("scripts/build-rpm.sh", "usr/share/licenses")):
         assert _build(project, script).returncode == 0
         trees[script] = _listing(record / "tree", licenses)
         shutil.rmtree(record / "tree")
-    assert trees["build-deb.sh"] == trees["build-rpm.sh"]
-    assert "opt/talktype/AppRun" in trees["build-deb.sh"]
+    assert trees["scripts/build-deb.sh"] == trees["scripts/build-rpm.sh"]
+    assert "opt/talktype/AppRun" in trees["scripts/build-deb.sh"]
 
 
-@pytest.mark.parametrize("script", ["build-deb.sh", "build-rpm.sh"])
+@pytest.mark.parametrize("script", ["scripts/build-deb.sh", "scripts/build-rpm.sh"])
 def test_both_packages_replace_the_talktype_package(project, script):
     """apt and dnf move a 0.14.x talktype install over to tuxtalk."""
     assert _build(project, script).returncode == 0
@@ -286,10 +299,10 @@ def test_both_packages_replace_the_talktype_package(project, script):
 
 @pytest.mark.parametrize("script, pactl", [
     # Zorin OS has no pactl, so "turn other sounds down" did nothing there.
-    ("build-deb.sh", "pulseaudio-utils"),
+    ("scripts/build-deb.sh", "pulseaudio-utils"),
     # By path, which Fedora (pulseaudio-utils) and openSUSE resolve to their
     # own package: the .rpm had no pactl dependency at all.
-    ("build-rpm.sh", "/usr/bin/pactl"),
+    ("scripts/build-rpm.sh", "/usr/bin/pactl"),
 ])
 def test_both_packages_bring_pactl_for_turning_other_sounds_down(project, script, pactl):
     assert _build(project, script).returncode == 0
@@ -297,7 +310,7 @@ def test_both_packages_bring_pactl_for_turning_other_sounds_down(project, script
 
 
 def test_the_rpm_is_signed_with_the_tuxtalk_key(project):
-    assert _build(project, "build-rpm.sh").returncode == 0
+    assert _build(project, "scripts/build-rpm.sh").returncode == 0
     args = (project[2] / "rpmsign-args").read_text().split("\0")
     assert "--addsign" in args
     assert f"_gpg_name {SIGNING_KEY}" in args
@@ -309,7 +322,7 @@ def test_the_rpm_is_signed_with_the_tuxtalk_key(project):
 
 
 def test_without_the_signing_key_no_rpm_is_built(project):
-    built = _build(project, "build-rpm.sh", TUXTALK_NO_KEY="1")
+    built = _build(project, "scripts/build-rpm.sh", TUXTALK_NO_KEY="1")
     assert built.returncode != 0 and "package-signing key" in built.stderr
     assert not list(project[0].glob("*.rpm"))
 
@@ -318,13 +331,13 @@ def test_without_the_signing_key_no_rpm_is_built(project):
 def test_an_rpm_that_isnt_signed_right_is_removed_not_left_unsigned(project, failure):
     """Signing that fails, or a signature that doesn't check out against the
     published key: no .rpm is left to upload, and no checksum for one."""
-    built = _build(project, "build-rpm.sh", **{failure: "1"})
+    built = _build(project, "scripts/build-rpm.sh", **{failure: "1"})
     assert built.returncode != 0 and "couldn't be signed" in built.stderr
     assert not list(project[0].glob("*.rpm"))
     assert not (project[0] / "SHA256SUMS.txt").exists()
 
 
-# --- publish-dnf-repo.sh: the dnf repository's index ----------------------------
+# --- scripts/publish-dnf-repo.sh: the dnf repository's index ----------------------------
 
 RELEASE = f"https://github.com/ronb1964/TuxTalk/releases/download/v{VERSION}/"
 
@@ -333,7 +346,7 @@ RELEASE = f"https://github.com/ronb1964/TuxTalk/releases/download/v{VERSION}/"
 def built_rpm(project):
     """The project with its .rpm built and signed, and an index already
     published for an earlier version (docs/rpm/repodata)."""
-    assert _build(project, "build-rpm.sh").returncode == 0
+    assert _build(project, "scripts/build-rpm.sh").returncode == 0
     old = project[0] / "docs/rpm/repodata"
     old.mkdir()
     (old / "repomd.xml").write_text("the earlier version's index")
@@ -345,7 +358,7 @@ def _index(project):
 
 
 def test_the_index_points_at_the_release_and_is_signed(built_rpm):
-    published = _build(built_rpm, "publish-dnf-repo.sh")
+    published = _build(built_rpm, "scripts/publish-dnf-repo.sh")
     assert published.returncode == 0, published.stderr
     args = (built_rpm[2] / "createrepo-args").read_text().split("\0")
     assert args[args.index("--baseurl") + 1] == RELEASE
@@ -362,7 +375,7 @@ def test_the_index_points_at_the_release_and_is_signed(built_rpm):
 ])
 def test_a_bad_signature_leaves_the_published_index_alone(built_rpm, why, how, said):
     """And says why: for the index, what gpgv found."""
-    published = _build(built_rpm, "publish-dnf-repo.sh", **how)
+    published = _build(built_rpm, "scripts/publish-dnf-repo.sh", **how)
     assert published.returncode != 0, why
     assert said in published.stderr
     assert _index(built_rpm) == "the earlier version's index"
@@ -373,6 +386,6 @@ def test_an_rpm_built_again_since_its_checksum_isnt_indexed(built_rpm):
     another build names a checksum dnf would refuse."""
     rpm = built_rpm[0] / f"tuxtalk-{VERSION}-1.x86_64.rpm"
     rpm.write_text("rebuilt\n" + rpm.read_text())
-    published = _build(built_rpm, "publish-dnf-repo.sh")
+    published = _build(built_rpm, "scripts/publish-dnf-repo.sh")
     assert published.returncode != 0 and "SHA256SUMS.txt" in published.stderr
     assert _index(built_rpm) == "the earlier version's index"

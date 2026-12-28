@@ -6,7 +6,8 @@ import os
 
 import pytest
 
-from tuxtalk import autostart, config, desktop_launcher, settings_backup
+from tuxtalk.install import autostart, desktop_launcher
+from tuxtalk import config, settings_backup
 
 WORD = "Grüße"
 

@@ -10,7 +10,7 @@ from collections import namedtuple
 import pytest
 from conftest import import_vm_tool
 
-from tuxtalk import command_phrases
+from tuxtalk.commands import command_phrases
 
 pytest.importorskip("tomllib", reason="the VM harness needs Python 3.11 or newer")
 desktop = import_vm_tool("checks_desktop_commands")

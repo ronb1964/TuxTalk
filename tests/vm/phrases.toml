@@ -359,3 +359,6 @@ say = "Hide numbers."
 
 [click_recipes]
 say = "Click recipes."
+
+[break_long]
+say = "We should change the settings so that people can see what they typed before they send the message to the whole group, and we can talk about the rest of it tomorrow."

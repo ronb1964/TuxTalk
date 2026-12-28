@@ -1,24 +1,27 @@
 """Audio and a fake engine and typing around the real recording and
-pipeline, for the Type at pause tests (test_chunking.py and the files split
+pipeline, for the Type at pause tests (audio/test_chunking.py and the files split
 from it). Each test file wraps these in its own fixtures.
 
 Audio is quiet room noise and a person reading (tests/data/README.md), fed in
 20 ms blocks: what is speech is a voice detector's call, so it has to be a
 voice.
 """
+import os
 import wave
-from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
 import pytest
 
 from conftest import audio_rng, next_recording
-from tuxtalk import delivery, engine, resampling, service_tick, tray_link
-from tuxtalk import live_settings as live
-from tuxtalk import pipeline as dictation_pipeline
-from tuxtalk import recording as capture
-from tuxtalk import recording_state as rs
+from tuxtalk.service import delivery, engine, tick as service_tick, tray_link
+from tuxtalk.desktop import focused_window
+from tuxtalk.audio import resampling, voice_detector
+from tuxtalk.service import live_settings as live
+from tuxtalk.service import pipeline as dictation_pipeline
+from tuxtalk.service import recording as capture
+from tuxtalk.service import recording_state as rs
+from places import DATA
 
 SR = 16000
 BLOCK = 320   # 20 ms at 16 kHz
@@ -33,7 +36,7 @@ def _reading():
     """The test sentence without the quiet before and after it, as floats
     at its own loudness 1: from its first to its last 32 ms that is within
     26 dB of its loud part."""
-    with wave.open(str(Path(__file__).with_name("data") / "librispeech-7902-96591-0018.wav")) as w:
+    with wave.open(str(DATA / "librispeech-7902-96591-0018.wav")) as w:
         x = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float64)
     n = len(x) // 512
     r = np.sqrt(np.mean(x[:n * 512].reshape(n, 512) ** 2, axis=1))
@@ -55,6 +58,18 @@ def speech(seconds, level=1800.0, noise_level=60.0, sr=SR):
     return np.clip(reading + rng.normal(0, noise_level, n), -32768, 32767).astype(np.int16)
 
 
+def run_pauses(audio, pause=0.8, sr=SR, block=BLOCK):
+    """Feed audio to a PauseDetector in blocks; return (times in s at which a
+    boundary fired, the detector)."""
+    from tuxtalk.audio.chunking import PauseDetector
+    det = PauseDetector(pause, sr)
+    fired = []
+    for i in range(0, len(audio), block):
+        if det.feed(audio[i:i + block].tobytes()):
+            fired.append((i + block) / sr)
+    return fired, det
+
+
 def blocks(audio, block=BLOCK):
     for i in range(0, len(audio), block):
         yield audio[i:i + block]
@@ -65,11 +80,16 @@ def fake_pipeline(monkeypatch):
     texts: what the engine 'hears', one per call, in call order (a chunk after
     a held-back one is transcribed alone, then together with it).
     Returns (texts, typed, beeps)."""
-    from tuxtalk import history
+    from tuxtalk.service import history
     texts, typed, beeps = [], [], []
     monkeypatch.setattr(engine, "transcribe", lambda audio, lang: texts.pop(0))
 
-    def fake_inject(text, mode, one_block=False, into=None, message=None):
+    def fake_inject(text, mode, one_block=False, into=None, message=None, replacing=False,
+                    **_):
+        now = into and focused_window.look()
+        if into is not None and (not focused_window.confirmed(into, now) if replacing
+                                 else focused_window.changed(into, now)):
+            return "moved"      # as the real one refuses another window
         typed.append(text)
         rs.state.last_inserted_text = text
         if message is not None:
@@ -78,12 +98,12 @@ def fake_pipeline(monkeypatch):
         return "ok"
 
     monkeypatch.setattr(delivery, "inject_text", fake_inject)
-    monkeypatch.setattr("tuxtalk.beeps.beep", lambda enabled, *tone: beeps.append(tone))
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda *a, **k: None)
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: None)
+    monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda enabled, *tone: beeps.append(tone))
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: None)
     monkeypatch.setattr(live, "adapt_to_app", False)
     monkeypatch.setattr(live, "usage_stats", False)
-    monkeypatch.setattr(history, "add_entry", lambda text, replaces=None: None)
+    monkeypatch.setattr(history, "add_entry", lambda text, since=None: False)
     monkeypatch.setattr(rs.state, "continue_mid_sentence", False)
     monkeypatch.setattr(rs.state.current.message, "held_mark", None)
     monkeypatch.setattr(rs.state.current.message, "quote_open", False)
@@ -95,6 +115,10 @@ def fake_pipeline(monkeypatch):
 def start_chunked_recording(monkeypatch):
     """A recording in progress at 16 kHz with chunking on and no real stream.
     The caller sets rs.state.is_recording back to False afterwards."""
+    if not os.path.exists(voice_detector.MODEL):
+        # Not in git: without it every pause test failed as "assert 0 == 1".
+        pytest.fail("The voice detector isn't downloaded: "
+                    "bash packaging/fetch-voice-detector.sh src/tuxtalk/models/silero_vad.onnx")
     monkeypatch.setattr(live, "chunk_pause_seconds", 0.8)
     monkeypatch.setattr(live, "settings", SimpleNamespace(
         beeps=True, smart_quotes=True, notify=False, language=None,

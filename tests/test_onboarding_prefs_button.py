@@ -41,7 +41,7 @@ def test_setup_complete_opens_at_the_top_with_its_main_button_focused(
     the scrolling part, and the window opened scrolled down with "Setup
     Complete!" cut off."""
     from gi.repository import Gtk
-    from tuxtalk import setup_complete_dialog
+    from tuxtalk.first_run import setup_complete_dialog
 
     focused = []
     # Built in full, but never shown on the real screen.
