@@ -295,21 +295,23 @@ _CLEAR_OF_FADE_PX = 76
 
 
 def scroll_clear_of_fade(widget):
-    """Scroll the page *widget* is on until its bottom clears the "more below"
-    fade, but never past its top; at the page's end there is no fade. GTK
-    scrolls to the control the keyboard moved to only just into view, where
-    the fade hid its focus ring."""
-    areas = list(scrolled_around(widget))
-    place = areas and widget.translate_coordinates(areas[-1], 0, 0)
-    if not place:       # not on a page, or not laid out yet
-        return
-    page = areas[-1].get_vadjustment()      # the outermost: a list scrolls by itself too
-    top = place[1]
-    below = top + widget.get_allocated_height() + _CLEAR_OF_FADE_PX - page.get_page_size()
-    if below > 0:
-        page.set_value(page.get_value() + min(below, max(0, top - 12)))
-    elif top < 0:
-        page.set_value(page.get_value() + top - 12)
+    """Scroll what's around *widget* until its bottom clears the "more below"
+    fade, but never past its top; at a scrolled area's end there is no fade.
+    GTK scrolls to the control the keyboard moved to only just into view,
+    where the fade hid its focus ring."""
+    # Each one, innermost first: a page can sit in a second scrolled area,
+    # the one a window too tall for its screen gets (ui/window_fit.py).
+    for area in scrolled_around(widget):
+        place = widget.translate_coordinates(area, 0, 0)
+        if not place:       # not laid out yet
+            return
+        page = area.get_vadjustment()
+        top = place[1]
+        below = top + widget.get_allocated_height() + _CLEAR_OF_FADE_PX - page.get_page_size()
+        if below > 0:
+            page.set_value(page.get_value() + min(below, max(0, top - 12)))
+        elif top < 0:
+            page.set_value(page.get_value() + top - 12)
 
 
 def _keyboard_moved(window, _direction):

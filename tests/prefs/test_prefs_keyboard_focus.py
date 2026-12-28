@@ -241,10 +241,17 @@ def _page_of_buttons():
     return scrolled, buttons
 
 
-def test_tab_keeps_the_keyboard_clear_of_the_more_below_fade(show):
-    from gi.repository import Gdk
+@pytest.mark.parametrize("window_scrolls_too", [False, True],
+                         ids=["a page", "a page in a window too tall for its screen"])
+def test_tab_keeps_the_keyboard_clear_of_the_more_below_fade(show, window_scrolls_too):
+    from gi.repository import Gdk, Gtk
     scrolled, buttons = _page_of_buttons()
-    window = show(scrolled)
+    content = scrolled
+    if window_scrolls_too:      # as ui/window_fit.py wraps a window's content
+        content = Gtk.ScrolledWindow()
+        content.set_size_request(220, 320)
+        content.add(scrolled)
+    window = show(content)
     page = scrolled.get_vadjustment()
     buttons[0].grab_focus()
     for button in buttons[1:]:
