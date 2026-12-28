@@ -104,6 +104,7 @@ two, in docs/code-health-details.md.
 | 200 | Lows from the 0.30 tester build's review: one owner for a dictation's window from planning through undo, wtype and the Flatpak looking once a line, the busy microphone's route on the GTK thread, two hw: parsers and two spoken scheme patterns, VM harness cleanups, and smaller items in the details | M | open 0.31 |
 | 201 | Lows from the review of 0.30's smaller tickboxes (2026-12-27, Claude and Codex on 03b6fd63, fixed to 331f90f2): no greyed look for a tickbox that can't be changed, and older small items in prefs/dictation.py and prefs/tab.py | S | open 0.31 |
 | 202 | Lows from the review of Andy's three #84 fixes (2026-12-28, Claude and Codex on 6150e957..9696614e, fixed to 9b0aa097): normalize.py at the split line, a mark's read and its Backspaces still apart, English names after a pronoun with German also ticked, and smaller items in the details | M | open 0.31 |
+| 203 | Lows from the GitHub Ubuntu runner failures found through PR 86 (2026-12-28, fixed in 512531ae to 9a01cdac): no GitHub job runs a whole translation update, and one process-name failure not reproduced | S | open 0.31 |
 
 Full findings, with each one's user effect, fix, risk and effort, are in the
 audit's verified tables (kept outside the repository; they name Ron's machine).
