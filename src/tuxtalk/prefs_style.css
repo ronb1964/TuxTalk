@@ -341,12 +341,15 @@ window.talktype-prefs, dialog.talktype-prefs {
     border-color: shade(@theme_selected_bg_color, 1.15);
 }
 
-/* Spinbutton */
+/* Spinbutton. The theme gives the whole number box a text box's minimum
+   height (Adwaita's 34 px), which with a smaller font left it a pixel or
+   two taller than the dropdowns beside it. */
 .talktype-prefs spinbutton {
     background: #2a2a2a;
     border: 1px solid #454545;
     border-radius: 4px;
     color: #d4d4d4;
+    min-height: 0;
 }
 
 .talktype-prefs spinbutton:focus {

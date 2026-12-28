@@ -63,9 +63,23 @@ def _heights(window, found):
                     f"{name} stretched to {height} px by what's beside it"
 
 
-@pytest.mark.parametrize("settings", [{}, {"auto_languages": "en,ar"}],
-                         ids=["detect", "two languages"])
-def test_boxes_share_one_height_and_buttons_another(prefs_window, monkeypatch, settings):
+@pytest.fixture
+def font(request):
+    """The desktop's font for one test, put back after it. A small one
+    leaves the words shorter than the theme's minimum heights, which only
+    a box whose minimum TuxTalk doesn't reset then shows."""
+    gtk = Gtk.Settings.get_default()
+    before = gtk.props.gtk_font_name
+    if request.param:
+        gtk.props.gtk_font_name = request.param
+    yield
+    gtk.props.gtk_font_name = before
+
+
+@pytest.mark.parametrize("settings, font", [({}, None), ({"auto_languages": "en,ar"}, None),
+                                            ({}, "Sans 8")],
+                         ids=["detect", "two languages", "small font"], indirect=["font"])
+def test_boxes_share_one_height_and_buttons_another(prefs_window, monkeypatch, settings, font):
     from tuxtalk import config
     from tuxtalk.help import dialog as help_dialog
     window = prefs_window(**settings).window
