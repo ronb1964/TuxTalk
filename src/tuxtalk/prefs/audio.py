@@ -132,6 +132,7 @@ class AudioTab(Tab):
         volume = None if source is None else mic_volume.get_volume(source)
         self._volume_source = source if volume is not None else None
         self.volume_scale.set_sensitive(volume is not None)
+        self.volume_scale.set_draw_value(volume is not None)     # not the last mic's number
         self.volume_note.set_visible(volume is None)
         if volume is not None:
             # Showing the mic's current volume must not write it back.

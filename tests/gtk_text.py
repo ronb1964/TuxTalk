@@ -28,19 +28,23 @@ def toplevels():
 
 
 def contrast(colour, background):
-    """WCAG's contrast ratio of two Gdk.RGBA colours: 4.5 is what it asks of
-    text."""
-    def luminance(rgba):
-        lin = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
-               for c in (rgba.red, rgba.green, rgba.blue)]
+    """WCAG's contrast ratio of a Gdk.RGBA colour, drawn over *background*
+    (a see-through one mixed with it, as the eye gets it), to that
+    background: 4.5 is what it asks of text."""
+    def luminance(channels):
+        lin = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in channels]
         return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
-    light, dark = sorted((luminance(colour), luminance(background)), reverse=True)
+    under = (background.red, background.green, background.blue)
+    seen = [colour.alpha * c + (1 - colour.alpha) * b
+            for c, b in zip((colour.red, colour.green, colour.blue), under, strict=True)]
+    light, dark = sorted((luminance(seen), luminance(under)), reverse=True)
     return (light + 0.05) / (dark + 0.05)
 
 
 def shown_on(widget):
     """The background *widget*'s text is drawn on: its own, or the nearest
-    widget's around it that has one."""
+    widget's around it that has one (a see-through one counts as solid;
+    a gradient, which GTK keeps as an image, doesn't count)."""
     while widget is not None:
         background = widget.get_style_context().get_property("background-color",
                                                              Gtk.StateFlags.NORMAL)

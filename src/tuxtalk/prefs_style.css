@@ -161,12 +161,6 @@ window.talktype-prefs, dialog.talktype-prefs {
     background: #303030;
 }
 
-.talktype-prefs button:disabled {
-    background: #2a2a2a;
-    color: #5a5a5a;
-    border-color: #353535;
-}
-
 /* Suggested action buttons (Continue, OK, etc.) */
 .talktype-prefs button.suggested-action {
     background: @theme_selected_bg_color;
@@ -175,11 +169,10 @@ window.talktype-prefs, dialog.talktype-prefs {
 }
 
 /* A button's words are a label, and the label rule above made them #d4d4d4
-   on the accent too: 1.7:1 on KDE's default blue. On the accent and on the
-   red they take the button's colour, the one the desktop pairs with its
-   accent. A disabled one keeps the dim label colour. */
-.talktype-prefs button.suggested-action:not(:disabled) > label,
-.talktype-prefs button.destructive-action:not(:disabled) > label {
+   on the accent too: 1.7:1 on KDE's default blue. They take the button's
+   colour, the one the desktop pairs with its accent. A disabled one keeps
+   the dim label colour. */
+.talktype-prefs button.suggested-action:not(:disabled) > label {
     color: inherit;
 }
 
@@ -188,18 +181,12 @@ window.talktype-prefs, dialog.talktype-prefs {
     border-color: #7aafd8;
 }
 
-/* Destructive action buttons (Delete, Remove, etc.) */
-.talktype-prefs button.destructive-action {
-    background: #c24b4b;
-    border-color: #d25b5b;
-    /* Deliberately white, not @theme_selected_fg_color: this sits on the
-       destructive red above, not on the theme accent. */
-    color: white;
-}
-
-.talktype-prefs button.destructive-action:hover {
-    background: #d25b5b;
-    border-color: #e26b6b;
+/* After the accent's rules, which would otherwise keep a disabled accent
+   button looking ready. */
+.talktype-prefs button:disabled {
+    background: #2a2a2a;
+    color: #5a5a5a;
+    border-color: #353535;
 }
 
 /* Flat buttons (secondary actions) */
@@ -360,6 +347,10 @@ window.talktype-prefs, dialog.talktype-prefs {
    colour scheme, light by default, for dark windows too). */
 .talktype-prefs scale value {
     color: #d4d4d4;
+}
+
+.talktype-prefs scale value:disabled {
+    color: #6a6a6a;
 }
 
 /* Spinbutton. The theme gives the whole number box a text box's minimum

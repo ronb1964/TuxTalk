@@ -58,9 +58,13 @@ class FakeScale:
         self.sensitive = True
         self.value = None
         self.blocked = False
+        self.number_shown = True
 
     def set_sensitive(self, value):
         self.sensitive = value
+
+    def set_draw_value(self, value):
+        self.number_shown = value
 
     def set_value(self, value):
         assert self.blocked, "showing the volume would write it back"
@@ -99,6 +103,7 @@ def test_the_slider_follows_the_chosen_mic(monkeypatch, reads):
     assert d._volume_source == "alsa_input.usb-Sennheiser-00.mono-fallback"
     assert reads == ["alsa_input.usb-Sennheiser-00.mono-fallback"]
     assert d.volume_scale.sensitive and d.volume_scale.value == 42
+    assert d.volume_scale.number_shown
     assert d.volume_note.visible is False
 
 
@@ -130,6 +135,7 @@ def test_a_mic_with_no_source_disables_the_slider(monkeypatch, reads):
 
     assert d._volume_source is None
     assert not d.volume_scale.sensitive
+    assert not d.volume_scale.number_shown      # the last mic's volume isn't this one's
     assert d.volume_note.visible is True
     assert reads == []
 
@@ -178,6 +184,7 @@ def test_a_volume_that_cant_be_read_disables_the_slider(monkeypatch):
     d = _stub("")
     AudioTab._refresh_volume_slider(d)
     assert not d.volume_scale.sensitive and d.volume_note.visible is True
+    assert not d.volume_scale.number_shown
     assert d._volume_source is None             # so a drag sets nothing
 
 

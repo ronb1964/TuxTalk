@@ -20,7 +20,7 @@ repaint unrelated windows.
 
 import pytest
 from conftest import unscoped_selectors
-from gtk_text import contrast, shown_on
+from gtk_text import contrast, find, shown_on, widgets
 from places import SRC
 
 CSS = SRC / "prefs_style.css"
@@ -54,7 +54,6 @@ def test_stylesheet_reaches_the_widgets_inside_the_window(prefs_window):
     """A window-scoped provider never reaches child widgets: a label would
     keep the theme's colour instead of the sheet's #d4d4d4."""
     from gi.repository import Gtk
-    from gtk_text import find
     label = find(prefs_window().window, Gtk.Label, "Paste Last Dictation:")
     color = label.get_style_context().get_color(Gtk.StateFlags.NORMAL)
     assert [round(c * 255) for c in (color.red, color.green, color.blue)] == [0xd4] * 3
@@ -67,12 +66,12 @@ def test_prefs_window_carries_the_scope_class(prefs_window):
 
 def test_stylesheet_parses():
     """A syntax error would silently drop the rest of the file."""
-    from gi.repository import Gtk
+    from gi.repository import GLib, Gtk
 
     provider = Gtk.CssProvider()
     try:
         provider.load_from_path(str(CSS))
-    except Exception as exc:  # GLib.Error
+    except GLib.Error as exc:
         pytest.fail(f"prefs_style.css does not parse: {exc}")
 
 
@@ -82,19 +81,12 @@ def test_every_tab_has_an_outline_not_only_the_open_one(prefs_window):
     widgets, so the style is read for the node path notebook > header >
     tabs > tab."""
     from gi.repository import Gtk
-    notebook = prefs_window().notebook
-    path = notebook.get_path().copy()
-    for node in ("header", "tabs", "tab"):
-        path.iter_set_object_name(path.append_type(Gtk.Widget), node)
-    tab = Gtk.StyleContext()
-    tab.set_screen(notebook.get_screen())
-    tab.set_path(path)
-    edge = tab.get_border(Gtk.StateFlags.NORMAL)
+    edge = _tab(prefs_window().notebook).get_border(Gtk.StateFlags.NORMAL)
     assert edge.left >= 1 and edge.right >= 1 and edge.top >= 1
 
 
-def _checked_tab(notebook):
-    """The selected tab's style: a CSS node, not a widget."""
+def _tab(notebook, state=None):
+    """A tab's style, in *state* if given: a CSS node, not a widget."""
     from gi.repository import Gtk
     path = notebook.get_path().copy()
     for node in ("header", "tabs", "tab"):
@@ -102,7 +94,8 @@ def _checked_tab(notebook):
     tab = Gtk.StyleContext()
     tab.set_screen(notebook.get_screen())
     tab.set_path(path)
-    tab.set_state(Gtk.StateFlags.CHECKED)
+    if state is not None:
+        tab.set_state(state)
     return tab
 
 
@@ -110,16 +103,16 @@ def _accent_texts(window):
     """(what, its colour, the background it's on) for text drawn in the
     accent: a section title, a subheading, a frame's label, the selected tab."""
     from gi.repository import Gtk
-    widgets = list(_all_widgets(window))
+    shown = list(widgets(window))
     for what in ("section-title", "subheading"):
-        label = next(w for w in widgets if isinstance(w, Gtk.Label)
+        label = next(w for w in shown if isinstance(w, Gtk.Label)
                      and w.get_style_context().has_class(what))
         yield what, label.get_style_context().get_color(Gtk.StateFlags.NORMAL), shown_on(label)
-    frame = next(w for w in widgets if isinstance(w, Gtk.Frame) and w.get_label_widget())
+    frame = next(w for w in shown if isinstance(w, Gtk.Frame) and w.get_label_widget())
     label = frame.get_label_widget()
     yield "frame label", label.get_style_context().get_color(Gtk.StateFlags.NORMAL), \
         shown_on(label)
-    tab = _checked_tab(next(w for w in widgets if isinstance(w, Gtk.Notebook)))
+    tab = _tab(next(w for w in shown if isinstance(w, Gtk.Notebook)), Gtk.StateFlags.CHECKED)
     yield ("selected tab", tab.get_color(Gtk.StateFlags.CHECKED),
            tab.get_property("background-color", Gtk.StateFlags.CHECKED))
 
@@ -144,10 +137,3 @@ def test_text_in_the_accent_colour_is_readable_wherever_it_sits(prefs_window, ac
     finally:
         Gtk.StyleContext.remove_provider_for_screen(screen, theme)
 
-
-def _all_widgets(widget):
-    """*widget* and everything inside it, including notebook pages not shown."""
-    yield widget
-    if hasattr(widget, "get_children"):
-        for child in widget.get_children():
-            yield from _all_widgets(child)

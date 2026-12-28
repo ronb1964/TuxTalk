@@ -200,7 +200,6 @@ def test_work_that_cant_stop_offers_no_cancel_and_isnt_called_cancelled():
 def test_escape_doesnt_close_the_window_on_work_that_cant_stop(monkeypatch):
     """Escape or the X ended the window while the extension went on
     installing, and its result came back as not done."""
-    from gi.repository import Gtk
     install = DownloadTask(name="GNOME Extension", size_text="~10KB",
                            download_func=lambda cb, ev: True, can_stop=False)
     dlg = UnifiedDownloadDialog(title="t")
@@ -257,7 +256,6 @@ def window(monkeypatch):
 def test_cancel_closes_the_window_at_once(window):
     """Not once the download notices: a request or a wait before a retry
     kept the window up after Cancel."""
-    from gi.repository import Gtk
     dlg, task, timers = window
     dlg._cancel_task(task)
     assert dlg.dialog.responses == [Gtk.ResponseType.CANCEL]
@@ -265,7 +263,6 @@ def test_cancel_closes_the_window_at_once(window):
 
 def test_a_failed_download_keeps_its_window_open_with_a_close_button(window):
     """It closed by itself after 1.5 s, before its reason could be read."""
-    from gi.repository import Gtk
     dlg, task, timers = window
     dlg._update_task_progress(task, "Download failed: Connection refused", 0)
     dlg._mark_task_complete(task, False)
@@ -363,8 +360,9 @@ def test_a_finished_download_no_longer_reads_as_its_cancel(monkeypatch):
     dlg = UnifiedDownloadDialog.__new__(UnifiedDownloadDialog)
     dlg.task_widgets = {}
     done, failed = _task("Speech model"), _task("Graphics engine")
+    window = Gtk.Box()      # holds them, as the window does
     for task in (done, failed):
-        dlg._create_task_widget(task)
+        window.add(dlg._create_task_widget(task))
     monkeypatch.setattr(dlg, "_check_all_complete", lambda: None)
     monkeypatch.setattr("tuxtalk.ui.download_progress_dialog.GLib.idle_add", lambda fn: fn())
     dlg._mark_task_complete(done, True)

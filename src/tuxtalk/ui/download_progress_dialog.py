@@ -125,7 +125,8 @@ class UnifiedDownloadDialog:
 
     def _build_dialog(self):
         """Build the GTK dialog with progress bars for each task."""
-        self.dialog = Gtk.Dialog(title=self._title or tr("Setting up TuxTalk"))
+        title_text = self._title or tr("Setting up TuxTalk")
+        self.dialog = Gtk.Dialog(title=title_text)
         # Height: base 200px + 120px per task + 100px extra if we have a long description
         _extra = 100 if self._description else 0
         self.dialog.set_modal(True)
@@ -145,7 +146,6 @@ class UnifiedDownloadDialog:
         content.set_margin_end(30)
         content.set_spacing(15)
 
-        title_text = self._title or tr("Setting up TuxTalk")
         title_label = Gtk.Label()
         title_label.get_style_context().add_class("intro")
         title_label.set_markup(
@@ -175,7 +175,6 @@ class UnifiedDownloadDialog:
 
     def _create_task_widget(self, task):
         """Create UI widget for a single download task."""
-        # Main container with rounded background
         frame = Gtk.Frame()
         frame.set_shadow_type(Gtk.ShadowType.NONE)
         frame.get_style_context().add_class('task-box')
@@ -184,10 +183,8 @@ class UnifiedDownloadDialog:
         vbox.set_margin_top(5)
         vbox.set_margin_bottom(5)
 
-        # Header row: title, size and Cancel button
         header_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
 
-        # Task title
         title_label = Gtk.Label()
         title_label.set_markup(
             f'<b>{GLib.markup_escape_text(task.name)}</b> '
@@ -196,7 +193,6 @@ class UnifiedDownloadDialog:
         title_label.get_style_context().add_class('task-title')
         header_box.pack_start(title_label, True, True, 0)
 
-        # Cancel button
         # Work that can't stop says so, rather than a grey Cancel with no
         # reason ("Cancel, dimmed" to a screen reader).
         cancel_btn = Gtk.Button(label=tr("Cancel") if task.can_stop else tr("Can't stop"))
@@ -214,7 +210,6 @@ class UnifiedDownloadDialog:
 
         vbox.pack_start(header_box, False, False, 0)
 
-        # Status label
         status_label = Gtk.Label()
         status_label.set_markup('<span size="small">' + tr('Waiting to start...') + '</span>')
         status_label.set_halign(Gtk.Align.START)
@@ -224,7 +219,6 @@ class UnifiedDownloadDialog:
         status_label.get_style_context().add_class('task-status')
         vbox.pack_start(status_label, False, False, 0)
 
-        # Progress bar
         progress_bar = Gtk.ProgressBar()
         progress_bar.set_show_text(True)
         progress_bar.set_text("0%")

@@ -43,9 +43,11 @@ _CSS = ("""
     }
     .tt-splash .splash-box {
         background-color: #262626;
-        color: #eeeeec;
         border-radius: 16px;
         padding: 80px;
+    }
+    .tt-splash .splash-box label {
+        color: #eeeeec;
     }
     .tt-splash image {
         padding: 0px;
