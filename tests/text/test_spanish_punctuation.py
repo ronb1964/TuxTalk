@@ -1,7 +1,7 @@
-"""Spanish voice commands, a first try (normalize._from_spanish, key_commands):
-the marks, line breaks and Enter and Tab, written without a Spanish speaker
-yet (Discussion #60). These pin what they type, and the everyday words they
-must leave alone: "coma" is also the verb, "punto" a noun in many phrases."""
+"""Spanish voice commands (normalize's SAID_MARKS, key_commands): the marks,
+line breaks and Enter and Tab, with Spanish's opening marks. These pin what
+they type, and the everyday words they must leave alone: "coma" is also the
+verb, "punto" a noun in many phrases."""
 import pytest
 
 from tuxtalk.commands.key_commands import ends_unfinished, split_key_command
@@ -82,6 +82,7 @@ def test_spanish_words_are_words_with_english_commands():
     ("Escribe literal pulsa intro", "Escribe pulsa intro", ""),
     ("Literal, pulsa intro.", "pulsa intro.", ""),
     ("See you, press enter", "See you", "ENTER"),       # English still works
+    ("¿Vienes? Pulsa intro.", "¿Vienes?", "ENTER"),     # after the question
 ])
 def test_pulsa_intro_presses_enter_at_the_end(said, kept, key):
     assert split_key_command(said, "es") == (kept, key)
@@ -96,12 +97,21 @@ def test_a_tab_said_with_spanish_opening_marks_moves_on(said, kept, key):
     assert split_key_command(said, "es") == (kept, key)
 
 
-@pytest.mark.parametrize("said", ["¿Pulsa intro?", "¿ Pulsa intro?", "¡ Press enter!",
-                                  "literal ¿Press tab?", "la palabra ¿Pulsa tabulador?"])
-def test_no_key_is_pressed_for_enter_asked_or_the_words_asked_for(said):
+@pytest.mark.parametrize("said, typed", [
+    ("¿Pulsa intro?", "¿Pulsa intro?"),
+    ("¿ Pulsa intro?", "¿Pulsa intro?"),
+    ("¿Puedes pulsar intro?", "¿Puedes pulsar intro?"),
+    ("¡ Press enter!", "¡Press enter!"),
+    ("¿ Press return?", "¿Press return?"),
+    ("literal ¿Press tab?", "¿Press tab?"),
+    ("la palabra ¿Pulsa tabulador?", "La palabra ¿Pulsa tabulador?"),
+    ("¿¡Pulsa tabulador!?", "¿¡Pulsa tabulador! ?"),
+])
+def test_no_key_is_pressed_for_enter_asked_or_the_words_asked_for(said, typed):
     """Enter in a question may be said to someone, and could send a message;
     "literal" and "la palabra" ask for the words."""
-    assert split_key_command(said, "es")[1] == ""
+    kept, key = split_key_command(said, "es")
+    assert (normalize_text(kept, lang="es"), key) == (typed, "")
 
 
 def test_a_spanish_dictation_cut_off_isnt_sent_automatically():

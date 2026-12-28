@@ -528,9 +528,10 @@ def _ends_as(before, typed):
     still showing an earlier "example " hasn't caught up with a dictation
     ending "New example", whose last letter the Backspace for that space
     would take."""
-    shown, words = before.rstrip(), typed.rstrip()
+    (shown, blanks), (words, typed_blanks) = (sentence_fit.split_blanks(before),
+                                              sentence_fit.split_blanks(typed))
     return bool(shown) and (words.endswith(shown) or shown.endswith(words)) \
-        and sentence_fit.blanks_at_end(before) == sentence_fit.blanks_at_end(typed)
+        and blanks == typed_blanks
 
 
 def _join_said_mark(text: str, job: Job):

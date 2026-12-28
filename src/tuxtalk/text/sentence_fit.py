@@ -49,9 +49,11 @@ _BLANKS_AT_END = re.compile(r"[ \t\xa0]*\Z")
 _WORD_BEFORE_STOP = re.compile(r"[\w.]*(?=\.\Z)")
 
 
-def blanks_at_end(text: str) -> str:
-    """The spaces and Tabs *text* ends with, a no-break space as a space."""
-    return _BLANKS_AT_END.search(text).group().replace("\xa0", " ")
+def split_blanks(text: str) -> tuple[str, str]:
+    """*text* without the spaces and Tabs it ends with, and those, a no-break
+    space as a space: a line break is no blank."""
+    blanks = _BLANKS_AT_END.search(text).group()
+    return text[:len(text) - len(blanks)], blanks.replace("\xa0", " ")
 
 
 def taken_by_mark(before: str, mark: str) -> str:

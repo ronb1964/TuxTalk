@@ -15,6 +15,7 @@ from tuxtalk.hotkeys import modifier_hotkeys
 from tuxtalk.service import live_settings as live
 from tuxtalk.service import recording_state as rs
 from tuxtalk.text import cursor_language, word_cases
+from tuxtalk.text.normalize import LINE_BREAK
 from tuxtalk.text.sentence_fit import WINDOW
 
 # Before typing_rig's fixture puts its own in: the join's read, by budget.
@@ -479,6 +480,7 @@ def test_a_mark_waits_for_the_app_to_show_the_dictation_just_typed(desktop, monk
 @pytest.mark.parametrize("typed, late, now, keys", [
     (" New example", "Past example ", "Past example New example", ["? "]),
     (" New example ", "Past example  ", "Past example New example ", [("backspace", 1), "? "]),
+    (" Ready." + LINE_BREAK, " Ready.", " Ready.\n", ["? "]),    # not the line break
 ])
 def test_a_mark_waits_for_a_dictation_that_ends_like_the_text_before_it(desktop, monkeypatch,
                                                                        typed, late, now, keys):

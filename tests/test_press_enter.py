@@ -22,6 +22,7 @@ from tuxtalk.hotkeys import keyboard_grab
 from tuxtalk.service import live_settings as live
 from tuxtalk.service import recording_state as rs
 from tuxtalk.commands.key_commands import split_key_command
+from tuxtalk.text.normalize import normalize_text
 from tuxtalk.service import notices
 from tuxtalk.service import dictation_text
 from tuxtalk.commands import voice_commands
@@ -80,9 +81,19 @@ def test_split_press_enter(raw, expected):
     ("wörtlich press enter", ("press enter", "")),
     ("Wörtlich, Enter drücken.", ("Enter drücken.", "")),
     ("literal, press enter", ("press enter", "")),
+    # A Spanish opening mark doesn't hide a German command from "literal".
+    ("¿ Drück Enter?", ("¿ Drück Enter?", "")),
+    ("literal ¿ Drück Tab?", ("¿ Drück Tab?", "")),
 ])
 def test_german_press_enter_and_tab_with_german_commands_on(raw, expected):
     assert split_key_command(raw, "de") == expected
+
+
+def test_literal_press_return_types_the_words():
+    """Not "Press" and a new line: normalize makes a "return" left at the
+    end a line break."""
+    kept, key = split_key_command("literal press return")
+    assert (normalize_text(kept), key) == ("Press return.", "")
 
 
 @pytest.mark.parametrize("text, word", [

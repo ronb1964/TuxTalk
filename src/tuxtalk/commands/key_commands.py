@@ -66,18 +66,20 @@ _DROPPED_LITERAL = re.compile(r"(?:literal|littéral|letterale|литерал|w�
 _GERMAN_LITERAL = rf"(?:literal|the\s+words?|das\s+wort|die\s+wörter|{WOERTLICH})"
 
 
-_LEAD = r"(?P<lead>^|[\s,;:.!?]+)"
-# Spanish opens a question or an exclamation with a mark of its own, before
-# the command or after the words that keep it words ("literal ¿Press tab?").
-_OPENING = r"(?:[¿¡]\s*)?"
+def _start(literal: str) -> str:
+    """What comes before a command at the end: the start or a mark, then
+    maybe *literal*, the words that keep it words. Spanish opens a question
+    or an exclamation with a mark of its own, before the command or after
+    those words ("literal ¿Press tab?")."""
+    return (r"(?P<lead>^|[\s,;:.!?]+)(?:[¿¡]\s*)?"
+            rf"(?:(?P<literal>{literal}[,:]?\s+)(?:[¿¡]\s*)?)?")
 
 
 def _english_trailing(literal: str) -> re.Pattern:
     """The English command at the end, with *literal* the words that keep it
     words."""
     return re.compile(
-        _LEAD + _OPENING + rf"(?P<literal>{literal}[,:]?\s+)?" + _OPENING
-        + r"(?:press|hit),?\s+(?:the\s+)?(?P<key>enter|return|tab)(?:\s+key)?"
+        _start(literal) + r"(?:press|hit),?\s+(?:the\s+)?(?P<key>enter|return|tab)(?:\s+key)?"
         r"[\s.!?,]*$",
         re.IGNORECASE,
     )
@@ -85,7 +87,7 @@ def _english_trailing(literal: str) -> re.Pattern:
 
 # German: "Enter drücken", "Eingabe drücken", "Tab-Taste drücken", the verb
 # last as most say it, or first ("drück Enter").
-_GERMAN_LEAD = _LEAD + rf"(?P<literal>{_GERMAN_LITERAL}[,:]?\s+)?"
+_GERMAN_LEAD = _start(_GERMAN_LITERAL)
 _GERMAN_KEY = r"(?P<key>enter|eingabe|return|tab|tabulator)(?:[\s-]?taste)?"
 _GERMAN_TRAILING = (
     re.compile(_GERMAN_LEAD + r"(?:die\s+)?" + _GERMAN_KEY + r",?\s+drücken[\s.!?,]*$",
@@ -99,9 +101,8 @@ def _said_key(literal: str, verbs: str, before_key: str, keys: str) -> re.Patter
     """A language's command at the end: one of its *verbs*, maybe
     *before_key* ("la tecla"), one of its *keys*; *literal* is the words
     that keep it words."""
-    return re.compile(_LEAD + _OPENING + rf"(?P<literal>{literal}[,:]?\s+)?" + _OPENING
-                      + rf"(?:{verbs}),?\s+(?:(?:{before_key})\s+)?(?P<key>{keys})[\s.!?,]*$",
-                      re.IGNORECASE)
+    return re.compile(_start(literal) + rf"(?:{verbs}),?\s+(?:(?:{before_key})\s+)?"
+                      rf"(?P<key>{keys})[\s.!?,]*$", re.IGNORECASE)
 
 
 # Spanish: "pulsa intro", "presiona enter", "pulsa la tecla tabulador".
@@ -142,18 +143,29 @@ _TRAILING_BY_LANGUAGE = {"en": (_TRAILING,),
                          "ru": (_RUSSIAN_TRAILING, _english_trailing(_RUSSIAN_LITERAL))}
 _TAB_NAMES = frozenset({"tab", "tabulator", "tabulador", "tabulation", "tabulazione", "таб"})
 _WOERTLICH_BEFORE = re.compile(r"\bwörtlich\s*$", re.IGNORECASE)
-# An English "press tab" left as words: normalize makes one mid-sentence a Tab.
-_PRESS_TAB_AT_END = re.compile(r"\bpress,?\s+tab\b(?=[\s.!?,]*$)", re.IGNORECASE)
+# English words left as words at the end that normalize would make a Tab or
+# a line break: "press tab", and "return" of "press return".
+_KEY_WORDS_AT_END = re.compile(r"\b(?:(?P<tab>press,?\s+tab)|return)\b(?=[\s.!?,]*$)",
+                               re.IGNORECASE)
+
+
+def _held_as_words(raw: str) -> str:
+    """*raw* with the English key words at its end held as words through
+    normalize, in any language."""
+    return _KEY_WORDS_AT_END.sub(
+        lambda m: LITERAL_REPLACEMENTS["press tab" if m.group("tab") else "return"], raw)
 
 
 def _asked_as_words(raw: str, match: re.Match, key: str, lang: str) -> bool:
     """Whether the command *match* found at the end of *raw* is typed as
     words: after German's "wörtlich", which may be the everyday word, or
-    Enter in a Spanish question or exclamation ("¿Pulsa intro?"), which may
-    be said to someone. Pressing Enter could send a message."""
-    asked = not match.group("literal") and any(mark in match.group() for mark in "¿¡")
+    Enter in a Spanish question or exclamation not closed before it
+    ("¿Pulsa intro?", "¿Puedes pulsar intro?"), which may be said to
+    someone. Pressing Enter could send a message."""
+    head = raw[:match.start("key")]
+    asked = head.rfind("¿") > head.rfind("?") or head.rfind("¡") > head.rfind("!")
     return (lang == "de" and bool(_WOERTLICH_BEFORE.search(raw, 0, match.start()))) \
-        or (key == "ENTER" and asked)
+        or (key == "ENTER" and asked and not match.group("literal"))
 
 
 def split_key_command(raw: str, lang: str = "en") -> tuple[str, str]:
@@ -172,17 +184,14 @@ def split_key_command(raw: str, lang: str = "en") -> tuple[str, str]:
         return raw, ""
     key = "TAB" if match.group("key").lower() in _TAB_NAMES else "ENTER"
     if _asked_as_words(raw, match, key, lang):
-        return raw, ""
+        return _held_as_words(raw), ""
     if match.group("literal"):
         # Typed as words, without "literal", like "literal new line", and
         # with "the words" ("das Wort", "la palabra", "le mot"), which are
-        # part of what was said. An English "press tab" is held as words
-        # through normalize, which would make it a Tab, in any language.
+        # part of what was said.
         if _DROPPED_LITERAL.match(match.group("literal")):
             raw = raw[:match.start("literal")] + raw[match.end("literal"):]
-        if key == "TAB":
-            raw = _PRESS_TAB_AT_END.sub(LITERAL_REPLACEMENTS["press tab"], raw)
-        return raw, ""
+        return _held_as_words(raw), ""
     lead = match.group("lead").strip()
     ending = next((c for c in lead if c in ("!?" if key == "TAB" else ".!?")), "")
     return (raw[:match.start()].rstrip(" ,;:") + ending).strip(), key

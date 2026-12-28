@@ -81,7 +81,11 @@ before 0.15.0, so older entries use that name.
   starts the new line or field with a question mark: the speech model's
   question or exclamation mark after it goes, as its period always did (#84,
   thanks to sxe). "¿Press tab?" at the end of a dictation, with Spanish's
-  opening mark, moves on to the next field as "Press tab?" does.
+  opening mark, moves on to the next field as "Press tab?" does, and Enter
+  in a Spanish question ("¿Puedes pulsar intro?") is typed, not pressed.
+
+- "literal press return" types the words, as "literal press tab" does: it
+  typed "Press" and started a new line.
 
 - On X11, or on GNOME without the TuxTalk extension, the recording
   indicator could show in the screen's top-left corner after you changed

@@ -269,10 +269,11 @@ _RE_SAID_BREAK_AT_END = re.compile(r"\b(?:" + "|".join(
     _pattern(words) for mark in _BREAKS for words in SAID[mark] if words != "return")
     + r")$", re.IGNORECASE)
 # The engine's marks and spaces after a said line break, and its dots
-# right after the words, run on to the next word or not ("new line.Next");
-# not a lone dot after a space that starts the next word (".5", ".env",
-# ".Xauthority"), but an ellipsis ("new line ...and then").
-_ENGINE_MARKS_AFTER_BREAK = r"\.*(?:[,:;?!\s]|\.{2,}|\.(?!\w))*"
+# right after the words, run on to the next word or not ("new line.Next"),
+# but one that starts a number ("new line.5"); not a lone dot after a space
+# that starts the next word (".env", ".Xauthority"), but an ellipsis ("new
+# line ...and then").
+_ENGINE_MARKS_AFTER_BREAK = r"(?:\.(?!\d))*(?:[,:;?!\s]|\.{2,}|\.(?!\w))*"
 def _said_mark(mark: str):
     """The replacement for a said *mark* matched with _ENGINE_MARK_THEN_WORD
     or _PAUSE_AFTER_OPEN: the engine's period it took leaves _RESTORED, so
