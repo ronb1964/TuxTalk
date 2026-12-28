@@ -336,6 +336,12 @@ def _update_block(is_flatpak):
         "     Preferences → System, TuxTalk installs a new version and restarts into it, once\n"
         "     you haven't dictated for two minutes and no TuxTalk window is open."
     ) + "\n" + tr(
+        "   – <b>.rpm on Fedora or RHEL, by itself:</b> the same choice has dnf install\n"
+        "     TuxTalk's new versions, checked against its signature. TuxTalk restarts when\n"
+        "     you pause dictating, or asks after ten minutes. To go back to an older version,\n"
+        "     or if TuxTalk doesn't open, turn it off in a terminal first:\n"
+        "     <tt>sudo systemctl disable --now tuxtalk-update.timer</tt>"
+    ) + "\n" + tr(
         "   – <b>AppImage, an update that fails to start:</b> when TuxTalk can't come up in the\n"
         "     version it just restarted into, the one before it comes back and says so.")
 

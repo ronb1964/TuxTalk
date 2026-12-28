@@ -10,7 +10,7 @@ gi.require_version("Gtk", "3.0")
 gi.require_version("Pango", "1.0")
 from gi.repository import GLib, Gtk, Pango
 
-from tuxtalk.install import auto_update, installation, source_install
+from tuxtalk.install import auto_update, dnf_updates, installation, source_install
 from tuxtalk.desktop.detect import is_gnome
 from tuxtalk.home_paths import tilde
 from tuxtalk.i18n import tr
@@ -53,9 +53,14 @@ def how_it_updates_text(install_type, owner=installation.system_package):
     from tuxtalk.install import update_ui
     method = update_ui.get_update_guidance(install_type, "", owner=owner)["update_method"]
     if method == "pkexec_package":
-        return tr("Check for Updates installs the new .deb or .rpm through your package "
-                  "manager, with your password.") + " " + tr(
-                      "That's why updates can't install automatically here.")
+        by_hand = tr("Check for Updates installs the new .deb or .rpm through your package "
+                     "manager, with your password.")
+        return by_hand + " " + (
+            tr("Automatic updates come through dnf, from TuxTalk's signed repository: turning "
+               "them on or off asks for your password, the updates don't. TuxTalk restarts "
+               "into one when you pause dictating, or asks after ten minutes.")
+            if dnf_updates.possible() else
+            tr("That's why updates can't install automatically here."))
     if install_type == "appimage" and method == "manual":
         return tr("Installed with appimg: update TuxTalk with appimg update.")
     if install_type == "system":
@@ -90,6 +95,11 @@ def _how_it_updates(install_type):
     changelog_link.set_valign(Gtk.Align.CENTER)
     row.pack_start(changelog_link, False, False, 0)
     return row
+
+
+def _choice_settings(choice):
+    """The settings the New versions dropdown's entry *choice* stands for."""
+    return {"auto_check_updates": choice != "off", "auto_install_updates": choice == "install"}
 
 
 class SystemTab(Tab):
@@ -384,8 +394,7 @@ class SystemTab(Tab):
         self.updates_combo.append("tell", tr("Tell me about updates"))
         self.updates_combo.append("off", tr("Don't check for updates"))
         self.updates_combo.set_active_id(self._update_choice())
-        self.updates_combo.connect("changed", lambda combo: self._keep_update_choice(
-            combo.get_active_id()))
+        self.updates_combo.connect("changed", self._on_update_choice_changed)
         self.updates_combo.set_tooltip_text(
             tr("If you're told, a window says what's new and how to install it. Installed\n"
                "automatically, a notification says so afterwards. A GNOME extension update\n"
@@ -396,16 +405,42 @@ class SystemTab(Tab):
         vbox.pack_start(grid, False, False, 0)
 
     def _update_choice(self):
-        """The dropdown's entry for the settings as they are."""
+        """The dropdown's entry for the settings, or dnf's timer, as they are."""
         checks = self.config.get("auto_check_updates", True)
         if auto_update.chosen(checks, self.config.get("auto_install_updates", False)):
             return "install"
         return "tell" if checks else "off"
 
-    def _keep_update_choice(self, choice):
-        """Into the settings, which Apply or OK saves."""
-        self.update_config("auto_check_updates", choice != "off")
-        self.update_config("auto_install_updates", choice == "install")
+    def _on_update_choice_changed(self, combo):
+        """A choice made: two settings, which Apply or OK saves. To or from
+        automatic updates by dnf, the timer is switched first."""
+        choice, now = combo.get_active_id(), self._update_choice()
+        if choice == now:
+            return
+        if dnf_updates.possible() and "install" in (choice, now):
+            self._held_while(lambda done: self._switch_timer(choice, done))
+            return
+        for key, value in _choice_settings(choice).items():
+            self.update_config(key, value)
+
+    def _switch_timer(self, choice, done):
+        """Turn dnf's timer on or off for *choice*, with the password, and
+        save the settings that go with it at once: Cancel can't undo it.
+        *done()* once that's over. If it wasn't switched, the dropdown goes
+        back to how things are."""
+        def switched(ok, why):
+            done()
+            if ok:
+                self.win.save_now(_choice_settings(choice))
+                return
+            self.updates_combo.set_active_id(self._update_choice())
+            if why:
+                show_message(self.window, Gtk.MessageType.ERROR,
+                             tr("Automatic updates weren't changed"), why)
+
+        def work():
+            GLib.idle_add(switched, *dnf_updates.switch(choice == "install"))
+        threading.Thread(target=work, daemon=True).start()
 
     def _build_version_row(self, vbox):
         """TuxTalk's version, and the extension's on GNOME, with Check for Updates."""

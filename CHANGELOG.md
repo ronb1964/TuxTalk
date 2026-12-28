@@ -227,8 +227,13 @@ before 0.15.0, so older entries use that name.
 - The AppImage can update by itself: Preferences → System → New versions has
   Install updates automatically beside Tell me about updates, as before, and
   Don't check for updates. TuxTalk then installs the new version and restarts
-  once you haven't dictated for two minutes and no TuxTalk window is open. A
-  .deb or .rpm still asks for your password.
+  once you haven't dictated for two minutes and no TuxTalk window is open.
+
+- The .rpm on Fedora and RHEL can update by itself too, with the same choice:
+  turning it on or off asks for your password, and dnf then installs new
+  versions of TuxTalk, and nothing else, from its signed repository. TuxTalk
+  restarts when you pause dictating, or asks after ten minutes. A .deb, and
+  the .rpm on openSUSE, still ask for your password each time.
 
 - When an AppImage restarts into an update that fails before TuxTalk is up,
   the version before it comes back and says so, instead of no TuxTalk at all.

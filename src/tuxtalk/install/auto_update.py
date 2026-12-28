@@ -17,7 +17,8 @@ logger = setup_logger(__name__)
 def possible() -> bool:
     """Whether this TuxTalk's updates could install by themselves. appimg
     updates the AppImage it installed itself."""
-    return installation.get_install_type() == "appimage" and not appimg.running_entry()
+    return dnf_updates.possible() or (installation.get_install_type() == "appimage"
+                                      and not appimg.running_entry())
 
 
 def chosen(auto_check: bool, auto_install: bool) -> bool:

@@ -215,6 +215,16 @@ fingerprint is `7FC0 3E38 47D0 B22A 8DA8 E46B 7ECD 85C5 B5AD 1597`. From then
 on dnf checks that every TuxTalk package and the repository's index were signed
 with it. The packages themselves are downloaded from the GitHub release.
 
+TuxTalk can also have dnf update it by itself, apart from your other updates and
+checked against the same key, with or without this repository added: pick
+Install updates automatically in Preferences → System. To go back to an older
+version, or if TuxTalk doesn't open, turn that off first, or the newest version
+is back within the hour:
+
+```bash
+sudo systemctl disable --now tuxtalk-update.timer
+```
+
 ### Fedora / RHEL / openSUSE (.rpm)
 
 Or download `tuxtalk-*.x86_64.rpm` from [Releases](https://github.com/ronb1964/TuxTalk/releases):
@@ -359,7 +369,7 @@ tuxtalk --uninstall                          # .deb, .rpm and AUR
 
 Removing only the package (`sudo apt remove tuxtalk`, `sudo dnf remove tuxtalk`,
 `sudo zypper remove tuxtalk`, `sudo pacman -R tuxtalk-appimage`) takes the hotkey helper with it from 0.17 on,
-but leaves your settings and the downloads in your home folder.
+and turns automatic updates off, but leaves your settings and the downloads in your home folder.
 
 <details>
 <summary>Removing everything by hand (any version, including before 0.17)</summary>
@@ -478,7 +488,7 @@ Want your own shortcut, or a script? Run `tuxtalk --toggle` (or `--start`, `--st
 - **Tells you why when it can't type.** If a dictation can't be typed into the window, TuxTalk says why and what fixes it.
 - **Private.** Everything runs on your computer, and what you dictate is never written to a log unless you turn that on for troubleshooting. Keystroke Typing (No Clipboard) keeps it off the clipboard too.
 - **GNOME extension.** A native panel menu on GNOME that also draws the recording indicator, sharp on a scaled screen, and sets the clipboard itself, so pasting doesn't flash a window. A tray icon everywhere else.
-- **Updates the right way.** Through your package manager for the .deb and .rpm (dnf's repository on Fedora), in place for the AppImage (or with appimg update if appimg installed it), through your AUR helper on Arch, and with pip for a source install (Check for Updates shows the command). When a package manager updates TuxTalk while it runs, TuxTalk offers to restart into the new version. The AppImage can also update by itself while you aren't dictating: pick Install updates automatically in Preferences, System.
+- **Updates the right way.** Through your package manager for the .deb and .rpm (dnf's repository on Fedora), in place for the AppImage (or with appimg update if appimg installed it), through your AUR helper on Arch, and with pip for a source install (Check for Updates shows the command). When a package manager updates TuxTalk while it runs, TuxTalk offers to restart into the new version. The AppImage, and the .rpm on Fedora and RHEL, can also update by themselves while you aren't dictating: pick Install updates automatically in Preferences, System.
 
 ---
 

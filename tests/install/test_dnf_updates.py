@@ -24,6 +24,7 @@ def rpm(monkeypatch, tmp_path):
 
 def test_the_timer_goes_before_the_settings(rpm):
     config.save_changes(auto_check_updates=True, auto_install_updates=True)
+    assert auto_update.possible()
     assert not auto_update.is_on()                  # a backup can't have turned it on
     rpm.symlink_to("/usr/lib/systemd/system/tuxtalk-update.timer")
     config.save_changes(auto_install_updates=False)
@@ -46,7 +47,7 @@ def test_it_needs_the_rpm_its_timer_dnf_and_systemd(rpm, monkeypatch, missing):
         monkeypatch.setattr(dnf_updates, "SYSTEMD_RUNS", "/nonexistent")
     else:
         monkeypatch.setattr(installation, "get_install_type", lambda: "deb")
-    assert not dnf_updates.possible()
+    assert not dnf_updates.possible() and not auto_update.possible()
 
 
 @pytest.mark.parametrize("on, verb", [(True, "enable"), (False, "disable")])

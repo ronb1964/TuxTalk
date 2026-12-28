@@ -3091,6 +3091,21 @@ msgstr ""
 
 #: help/text.py
 msgid ""
+"   – <b>.rpm on Fedora or RHEL, by itself:</b> the same choice has dnf install\n"
+"     TuxTalk's new versions, checked against its signature. TuxTalk restarts when\n"
+"     you pause dictating, or asks after ten minutes. To go back to an older version,\n"
+"     or if TuxTalk doesn't open, turn it off in a terminal first:\n"
+"     <tt>sudo systemctl disable --now tuxtalk-update.timer</tt>"
+msgstr ""
+"   – <b>.rpm sur Fedora ou RHEL, tout seul :</b> le même choix fait installer par dnf\n"
+"     les nouvelles versions de TuxTalk, vérifiées par leur signature. TuxTalk redémarre\n"
+"     quand vous faites une pause dans la dictée, ou demande au bout de dix minutes.\n"
+"     Pour revenir à une version plus ancienne, ou si TuxTalk ne s'ouvre pas,\n"
+"     désactivez-le d'abord dans un terminal :\n"
+"     <tt>sudo systemctl disable --now tuxtalk-update.timer</tt>"
+
+#: help/text.py
+msgid ""
 "   – <b>AppImage, an update that fails to start:</b> when TuxTalk can't come up in the\n"
 "     version it just restarted into, the one before it comes back and says so."
 msgstr ""
@@ -5947,6 +5962,10 @@ msgid "Check for Updates installs the new .deb or .rpm through your package mana
 msgstr "Rechercher des mises à jour installe le nouveau .deb ou .rpm avec votre gestionnaire de paquets, après votre mot de passe."
 
 #: prefs/system.py
+msgid "Automatic updates come through dnf, from TuxTalk's signed repository: turning them on or off asks for your password, the updates don't. TuxTalk restarts into one when you pause dictating, or asks after ten minutes."
+msgstr "Les mises à jour automatiques passent par dnf, depuis le dépôt signé de TuxTalk : les activer ou les désactiver demande votre mot de passe, les mises à jour non. TuxTalk redémarre sur la nouvelle version quand vous faites une pause dans la dictée, ou demande au bout de dix minutes."
+
+#: prefs/system.py
 msgid "That's why updates can't install automatically here."
 msgstr "C'est pourquoi les mises à jour ne peuvent pas s'installer automatiquement ici."
 
@@ -6209,6 +6228,10 @@ msgstr "Nouvelles versions"
 #: prefs/system.py
 msgid "TuxTalk looks for one once a day, when it starts."
 msgstr "TuxTalk en cherche une fois par jour, à son démarrage."
+
+#: prefs/system.py
+msgid "Automatic updates weren't changed"
+msgstr "Les mises à jour automatiques n'ont pas été modifiées"
 
 #: prefs/system.py
 msgid "Backup"
