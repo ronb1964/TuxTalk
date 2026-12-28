@@ -248,6 +248,10 @@ _CONTEXT_PROTECT_PATTERNS = [
     ), r"\1 " + LITERAL_REPLACEMENTS["dash"]),
     # "dash of [word]"
     (re.compile(r"\bdash(\s+of\b)", re.IGNORECASE), LITERAL_REPLACEMENTS["dash"] + r"\1"),
+    # The verb, leaving: "I must dash", "we have to dash" (but "dash dash").
+    (re.compile(r"\b(must|gotta|gonna|let'?s|(?:have|has|had|need|needs|got|going|want|wants)"
+                r"\s+to)\s+dash\b(?!\s+dash\b)", re.IGNORECASE),
+     r"\1 " + LITERAL_REPLACEMENTS["dash"]),
 
     *_TALKED_ABOUT_PATTERNS,
     (re.compile(r"\bnew\s+line(\s+of\b)", re.IGNORECASE), LITERAL_REPLACEMENTS["new line"] + r"\1"),
@@ -265,8 +269,9 @@ _CONTEXT_PROTECT_PATTERNS = [
 ]
 
 # A period the engine put after a word, just before a spoken mark, and the
-# space after it (see "question mark" below).
-_ENGINE_PERIOD = r"(?:(?<=[^\W\d_])(?<!\.[^\W\d_])\.\s+)?"
+# space after it (see "question mark" below). Not one in "U.S." or "3.5".
+_AFTER_A_WORD = r"(?<=[^\W\d_])(?<!\.[^\W\d_])"
+_ENGINE_PERIOD = rf"(?:{_AFTER_A_WORD}\.\s+)?"
 
 # --- _spoken_marks_to_symbols: phrases, first ---
 _EN_NEW_LINE = _said(LINE_BREAK)
@@ -300,25 +305,53 @@ def _said_mark(mark: str):
 _SPACE = r"[^\S\t]"
 _PAUSE_AFTER = r"(?:(?P<stop>\.(?=\s+[^\W\d_]))|,|\.(?![\w.]))?"
 _PAUSE_BEFORE_CLOSE = rf"(?:,|{_SPACE})*"
+# After a said ellipsis, its own capital stays: only the mark goes.
+_PAUSE_AFTER_ELLIPSIS = r"(?:[.,](?![\w.]))?"
+# A list's item in brackets: one letter or a number ("(b)", "(10)"), the
+# engine's pause mark after the opening bracket allowed.
+_LIST_ITEM = rf"(?:{_SPACE}*[,.])?{_SPACE}+(?:\d+|[^\W\d_])[)\]}}]"
+# An opening bracket, said (in English or German) or already a mark.
+_RE_OPENING = re.compile(r"[(\[{]|\b(?:" + "|".join(_said(opening) for opening in "([{")
+                         + r"|klammer\s+auf)\b", re.IGNORECASE)
 
 
 def _opening(said: str, mark: str):
     """The rule typing the *said* bracket as *mark*, the engine's pause marks
-    beside it taken, but for a comma of a list's own ("(a), (b)", "milk, (b)
-    eggs"): it runs once the closing brackets are marks."""
-    pattern = rf"(?P<comma>(?<=\w),\s+(?={said}\b(?!\s+\w[)\]}}])))?\b{said}\b{_PAUSE_AFTER}"
+    beside it taken, the comma before it too unless it parts a list: one
+    after a closing bracket ("(a), (b)", the closing ones being marks by
+    now), before a list's item ("milk, (b) eggs") or inside a bracket
+    ("[1, [2, 3]]")."""
+    rule = re.compile(rf"(?P<comma>(?<=\w),{_SPACE}+)?\b{said}\b(?P<item>(?={_LIST_ITEM}))?"
+                      + _PAUSE_AFTER, re.IGNORECASE)
     typed = _said_mark(mark)
-    return (re.compile(pattern, re.IGNORECASE),
-            lambda m: (" " if m["comma"] else "") + typed(m))
+
+    def replace(m):
+        comma = m["comma"] or ""
+        if comma and m["item"] is None and not _inside_brackets(m.string, m.start()):
+            comma = " "
+        return comma + typed(m)
+    return rule, replace
 
 
-def _dash(said: str, mark: str, after: str = ""):
-    """The rule typing the *said* dash as *mark*, the engine's pause marks on
-    both sides and the spaces *after* it taken. A period before it is a pause
-    only with a mark after it too: "See you soon. Em dash Ann" is a signature."""
-    before = rf",? *(?:{_ENGINE_PERIOD}(?=\b{said}[.,]))?"
-    return (re.compile(rf"{before}\b{said}\b{_PAUSE_AFTER}{after}", re.IGNORECASE),
-            _said_mark(mark))
+def _inside_brackets(text: str, end: int) -> bool:
+    """Whether a bracket, said or a mark, is still open at *end* in *text*."""
+    closed = sum(text.count(closing, 0, end) for closing in ")]}")
+    return len(_RE_OPENING.findall(text, 0, end)) > closed
+
+
+def _dash(said: str, mark: str):
+    """The rule typing the *said* dash as *mark*, the engine's pause marks
+    beside it taken: a comma before it, a comma or period after it, and a
+    period before it only with one after it too ("See you soon. Em dash,
+    Ann" is a signature). A hyphen joins the words beside it ("well dash
+    known" -> "well-known"); a dash keeps the spaces as said, which the
+    spacing steps even out. A said Tab beside either stays."""
+    joins = mark == "-"
+    period = rf"{_AFTER_A_WORD}\.(?={_SPACE}+{said}\b\.)"
+    rule = re.compile(rf"(?:,|{period})?(?P<space>{_SPACE}*)\b{said}\b{_PAUSE_AFTER}"
+                      + (rf"(?:{_SPACE}+(?=\w))?" if joins else ""), re.IGNORECASE)
+    typed = _said_mark(mark)
+    return rule, lambda m: ("" if joins else m["space"]) + typed(m)
 
 
 _MULTI_WORD_REPLACEMENTS = [
@@ -350,15 +383,16 @@ _MULTI_WORD_REPLACEMENTS = [
     # space, so "U.S." and an ellipsis keep theirs.
     (re.compile(_ENGINE_PERIOD + rf"\b{_said('!')}\b", re.IGNORECASE), "!"),
     (re.compile(_ENGINE_PERIOD + rf"\b{_said('?')}\b", re.IGNORECASE), "?"),
-    # The dashes before the said full stops and commas are marks, so only the
-    # engine's are taken. A hyphen joins the words beside it ("well dash
-    # known" -> "well-known"); "em dash" runs first, or it would be "em -".
-    _dash(_said("—"), " —"),
-    _dash(_said("-"), "-", " *"),
+    # Before the said full stops and commas are marks, so a mark beside a
+    # dash is the engine's: a pause, or now and then its own punctuation,
+    # which a pause can't be told from. "em dash" runs first, or it would
+    # be "em -".
+    _dash(_said("—"), "—"),
+    _dash(_said("-"), "-"),
     # With the engine's own mark after it taken too: "done full stop, it is"
     # typed "done. , it is".
     (re.compile(rf"\b{_said('.')}\b[.,]?", re.IGNORECASE), "."),
-    (re.compile(rf"\b{_said('…')}\b(?:[.,](?!\w))?", re.IGNORECASE), "…"),
+    (re.compile(rf"\b{_said('…')}\b{_PAUSE_AFTER_ELLIPSIS}", re.IGNORECASE), "…"),
     *((re.compile(_PAUSE_BEFORE_CLOSE + rf"\b{_said(closing)}\b", re.IGNORECASE), closing)
       for closing in ")]}"),
     *(_opening(_said(opening), opening) for opening in "([{"),
@@ -413,7 +447,7 @@ _GERMAN_MARKS = [
                 re.IGNORECASE), LINE_BREAK),
     (re.compile(rf"[,.\s]*\b{german_marks.NEW_PARAGRAPH}\b{_ENGINE_MARKS_AFTER_BREAK}",
                 re.IGNORECASE), LINE_BREAK * 2),
-    (re.compile(rf"\b(?:{german_marks.DOTS}|{german_marks.ELLIPSIS})\b(?:[.,](?!\w))?",
+    (re.compile(rf"\b(?:{german_marks.DOTS}|{german_marks.ELLIPSIS})\b{_PAUSE_AFTER_ELLIPSIS}",
                 re.IGNORECASE), "…"),
     (re.compile(_ENGINE_PERIOD + rf"\b{german_marks.EXCLAIM}\b", re.IGNORECASE),
      "!"),
@@ -426,9 +460,9 @@ _GERMAN_MARKS = [
     _opening(r"klammer\s+auf", "("),
     # German's dash between words is the en dash, with a space each side;
     # the em dash, rare in German, is the Geviertstrich.
-    _dash(german_marks.EM_DASH, " —"),
-    _dash("gedankenstrich", " –"),
-    _dash(german_marks.HYPHEN, "-", " *"),
+    _dash(german_marks.EM_DASH, "—"),
+    _dash("gedankenstrich", "–"),
+    _dash(german_marks.HYPHEN, "-"),
     (re.compile(r"\b(?:komma|beistrich)\b" + _ENGINE_MARK_THEN_WORD.format(own=","),
                 re.IGNORECASE), _said_mark(",")),
     (re.compile(r"\b(?:semikolon|strichpunkt)\b" + _ENGINE_MARK_THEN_WORD.format(own=";"),
@@ -846,8 +880,8 @@ _RE_RESTORED_WORD = re.compile(_RESTORED + rf"(\s*)({WORD})")
 
 
 def _uncapitalise_after_restored(text: str, uncapitalise) -> str:
-    """*text* with the word after each said comma or semicolon that took the
-    engine's period given *uncapitalise*'s answer (word_cases.lowercased, from
+    """*text* with the word after each said mark (a comma, a dash, a bracket)
+    that took the engine's period given *uncapitalise*'s answer (word_cases.lowercased, from
     the caller, who knows the dictation's language and the user's Your
     Words), or left as it is without one."""
     if uncapitalise:
@@ -983,7 +1017,7 @@ def normalize_text(text: str, auto_period: bool = True, lang: str = "en",
     *lang* is the command language, "de" adding the German mark words, "es",
     "fr", "it", "pt", "bg" and "ru" their own (_said_as_english), French
     also its spacing and quotes, the last four their quotes (_OWN_QUOTES).
-    *uncapitalise*, given the word after a said comma that took the engine's
+    *uncapitalise*, given the word after a said mark that took the engine's
     period, answers what it becomes (_uncapitalise_after_restored).
     *quote_open*: an earlier Type at pause phrase opened a quotation, so an
     "end quote" or "unquote" here closes it (spoken_quotes.left_open).

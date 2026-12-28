@@ -144,9 +144,15 @@ def test_formal_sie_keeps_its_capital_carrying_on():
     assert _carried_on("Sie kommen morgen", {"de"}) == "Sie kommen morgen"
 
 
-def test_with_german_among_its_languages_a_said_comma_lowers_nothing():
-    """German nouns keep their capitals after a said comma."""
-    assert pipeline._capitals(frozenset({"en", "de"})).after_comma is None
+@pytest.mark.parametrize("languages", [{"de"}, {"en", "de"}])
+def test_with_german_among_its_languages_a_said_comma_lowers_only_a_word_never_a_noun(
+        languages):
+    """After a said comma or dash that took the engine's period, a German noun
+    keeps its capital and a word never a noun goes small, as carrying on a
+    sentence does: "Bis morgen Komma. Dann gehen wir" kept "Dann"."""
+    after = pipeline._capitals(frozenset(languages)).after_comma
+    assert after("Dann", text="Dann gehen wir.") == "dann"
+    assert after("Hand", text="Hand aufs Herz.") == "Hand"
 
 
 @pytest.mark.parametrize("said, before, after, typed", [

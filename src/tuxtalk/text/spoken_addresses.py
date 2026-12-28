@@ -203,7 +203,7 @@ def _join_spoken_dots(m):
     if not (_RE_AFTER_AT.search(s, 0, m.start()) or len(words) > 1
             or _RE_CLAUSE_GOES_ON.match(s, m.end())):
         return m.group(0)
-    return re.sub(r"\s+dot\s+", ".", labels, flags=re.IGNORECASE).lower() + "." + tld.lower()
+    return _RE_SPOKEN_DOT.sub(".", labels).lower() + "." + tld.lower()
 
 
 def _join_email(m):
@@ -272,7 +272,7 @@ def join_spoken_addresses(text: str) -> str:
 
 def finish_addresses(text: str) -> str:
     """Spoken addresses the earlier passes left apart, joined: "ron at
-    gmail. com" and "john@gmail. Com" are both john's address."""
+    gmail. com" and "ron@gmail. Com" are both ron@gmail.com."""
     text = _RE_EMAIL_AT_WORD.sub(_join_spaced_email, text)
     return _fix_email_spacing(text)
 

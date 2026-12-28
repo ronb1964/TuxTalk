@@ -74,6 +74,11 @@ def test_the_engines_pause_marks_around_a_said_dash_or_bracket_go(said, typed):
     assert normalize_text(said, lang="de", uncapitalise=german) == typed
 
 
+def test_a_dash_on_a_line_of_its_own_starts_it():
+    assert normalize_text("Erste neue Zeile Gedankenstrich neue Zeile Zweite", lang="de",
+                          auto_period=False) == f"Erste{LINE_BREAK}–{LINE_BREAK}Zweite"
+
+
 @pytest.mark.parametrize("said, typed", [
     ("Das bringt es auf den Punkt.", "Das bringt es auf den Punkt."),
     ("Komm endlich zum Punkt", "Komm endlich zum Punkt."),

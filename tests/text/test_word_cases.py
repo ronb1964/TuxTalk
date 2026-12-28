@@ -150,6 +150,36 @@ def test_nouns_keep_their_capital_in_german_dictation(monkeypatch, language, lan
         == "Bis morgen, Hand aufs Herz."
 
 
+@pytest.mark.parametrize("languages", [{"de"}, {"en", "de"}])
+@pytest.mark.parametrize("heard, typed", [
+    # As Parakeet wrote moklitz's dictation (#98).
+    ("Das ist ein Test, Gedankenstrich. Er läuft, Klammer auf hoffentlich Klammer zu.",
+     "Das ist ein Test – er läuft (hoffentlich)."),
+    ("Das war knapp, Gedankenstrich. Hand aufs Herz.", "Das war knapp – Hand aufs Herz."),
+    ("Bis morgen Komma. Dann gehen wir.", "Bis morgen, dann gehen wir."),
+])
+def test_after_a_said_mark_in_german_only_a_noun_keeps_its_capital(monkeypatch, languages,
+                                                                   heard, typed):
+    """Through the pipeline, German alone or with English: "Er", never a noun,
+    carries the sentence on in small letters."""
+    live.apply(Settings(command_language="de"))
+    monkeypatch.setattr(live, "ai_engine", None)
+    possible = frozenset(languages)
+    german = job("de")._replace(languages=possible, capitals=pipeline._capitals(possible))
+    assert pipeline._prepared(heard, german, True, "", ai=False) == typed
+
+
+def test_with_german_also_possible_an_english_word_after_a_said_dash_goes_small(monkeypatch):
+    """Only a word never a noun in either language, as when fitted: "Then"
+    goes small, "Mostly" keeps its capital."""
+    live.apply(Settings())
+    monkeypatch.setattr(live, "ai_engine", None)
+    possible = frozenset({"en", "de"})
+    english = job("en")._replace(languages=possible, capitals=pipeline._capitals(possible))
+    assert pipeline._prepared("It works. Em dash. Then it stops.", english, True, "", ai=False) \
+        == "It works — then it stops."
+
+
 def test_an_english_dictation_through_the_pipeline_drops_the_capital(monkeypatch):
     live.apply(Settings())
     monkeypatch.setattr(live, "ai_engine", None)

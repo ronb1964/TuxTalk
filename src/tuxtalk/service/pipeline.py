@@ -94,7 +94,8 @@ def _capitals(languages: frozenset[str]) -> Capitals:
     english = functools.partial(rule, english="en" in languages)
     if nouns:
         seldom_nouns = functools.partial(english, nouns=True)
-        return Capitals(after_comma=None, fitting=seldom_nouns, carrying_on=seldom_nouns)
+        return Capitals(after_comma=seldom_nouns, fitting=seldom_nouns,
+                        carrying_on=seldom_nouns)
     return Capitals(after_comma=rule, fitting=english, carrying_on=english)
 
 

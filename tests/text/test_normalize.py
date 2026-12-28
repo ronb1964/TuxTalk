@@ -1152,6 +1152,28 @@ def test_the_engines_pause_marks_beside_a_said_dash_or_bracket(said, typed):
 
 
 @pytest.mark.parametrize("said, typed", [
+    # A said Tab beside a dash stays: it moves to the next field.
+    ("Name. Press tab em dash, Smith", "Name.\t— Smith."),
+    ("First. Press tab press tab em dash, next", "First.\t\t— next."),
+    # A list's comma before a bracket stays, a pause mark after the bracket or not.
+    ("Milk, open parenthesis, b close parenthesis eggs", "Milk, (b) eggs."),
+    ("Open parenthesis 9 close parenthesis milk, open parenthesis 10 close parenthesis eggs",
+     "(9) milk, (10) eggs."),
+    ("Open bracket 1, open bracket 2, 3 close bracket close bracket", "[1, [2, 3]]."),
+    # A signature, the pause after the dash or not.
+    ("See you soon. Em dash, Ann", "See you soon. — Ann."),
+    # The verb.
+    ("I must dash. See you tomorrow", "I must dash. See you tomorrow."),
+    ("We have to dash, bye", "We have to dash, bye."),
+    # The engine's own ellipsis after a said one, and a dot that starts a name.
+    ("Wait dot dot dot... Next", "Wait… … Next."),
+    ("Save dash. .env", "Save- .env."),
+])
+def test_what_looks_like_a_pause_beside_a_dash_or_bracket_but_isnt_stays(said, typed):
+    assert normalize_text(said, uncapitalise=word_cases.lowercased) == typed
+
+
+@pytest.mark.parametrize("said, typed", [
     ("Wait, em dash.", "Wait —"),
     ("I think dot dot dot.", "I think…"),
 ])
