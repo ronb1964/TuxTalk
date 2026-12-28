@@ -20,6 +20,23 @@ window.talktype-prefs, dialog.talktype-prefs {
     background: #1e1e1e;
 }
 
+/* A theme's shadows are drawn for the theme's own colours: under these, a
+   light one showed as a white edge on every control and beside the tabs.
+   Not on a control with the keyboard focus, which some mark with a shadow. */
+.talktype-prefs notebook,
+.talktype-prefs notebook > header,
+.talktype-prefs notebook > header > tabs > tab,
+.talktype-prefs button:not(:focus),
+.talktype-prefs entry:not(:focus),
+.talktype-prefs spinbutton:not(:focus),
+.talktype-prefs checkbutton check,
+.talktype-prefs trough,
+.talktype-prefs scrollbar slider {
+    box-shadow: none;
+    text-shadow: none;
+    -gtk-icon-shadow: none;
+}
+
 /* Notebook tabs */
 .talktype-prefs notebook > header {
     background: #252525;
@@ -374,6 +391,7 @@ window.talktype-prefs, dialog.talktype-prefs {
 /* Scrollbars */
 .talktype-prefs scrollbar {
     background: transparent;
+    border: none;
 }
 
 .talktype-prefs scrollbar slider {
@@ -465,7 +483,7 @@ window.talktype-prefs, dialog.talktype-prefs {
 /* The setting Preferences' search went to (prefs.search_box), lit until
    the next click, key or scroll: its label and control, or a fold's button
    and summary. */
-.talktype-prefs .prefs-found {
+window.talktype-prefs .prefs-found {
     background-color: alpha(#8ab4f8, 0.12);
     border-radius: 6px;
     box-shadow: 0 0 0 2px #8ab4f8;

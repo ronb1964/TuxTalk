@@ -17,6 +17,7 @@ Half of this is worse than none: screen-wide with unscoped selectors would
 repaint unrelated windows.
 """
 
+from contextlib import contextmanager
 
 import pytest
 from conftest import unscoped_selectors
@@ -152,19 +153,81 @@ def test_text_in_the_accent_colour_is_readable_wherever_it_sits(prefs_window, ac
     it, was 1.2:1 to 2.3:1 on Preferences' background: hard to read, and
     mixed half with white, navy was still 3.8:1 on a selected tab. WCAG asks
     4.5:1 for text."""
-    from gi.repository import Gtk
     window = prefs_window().window
-    theme = Gtk.CssProvider()
-    theme.load_from_data(f"@define-color theme_selected_bg_color {accent};".encode())
-    screen = window.get_screen()
-    Gtk.StyleContext.add_provider_for_screen(screen, theme, Gtk.STYLE_PROVIDER_PRIORITY_USER)
-    try:
+    with _theme(window, f"@define-color theme_selected_bg_color {accent};"):
         for what, color, background in _accent_texts(window):
             ratio = _contrast((color.red, color.green, color.blue),
                               (background.red, background.green, background.blue))
             assert ratio >= 4.5, f"{accent}, {what}: {ratio:.1f}:1"
+
+
+def test_a_light_themes_shadows_leave_no_white_edges(prefs_window):
+    """Breeze under KDE's light colours draws light edges, most of them as
+    shadows, which stayed on this dark window: a white line on every button
+    and dropdown, under the tabs and beside the scrollbar."""
+    prefs = prefs_window()
+    for tab in ("dictation", "sound"):
+        prefs.select_tab(tab)
+        plain = _picture(prefs.window)
+        with _theme(prefs.window, "notebook, header, tab, button, entry, spinbutton, check, "
+                                  "trough, slider { box-shadow: inset 0 0 0 1px white; } "
+                                  "scrollbar { border-left: 1px solid white; }"):
+            assert _picture(prefs.window) == plain, tab
+
+
+def _pixel(widget, state, x):
+    """The colour *x* pixels from *widget*'s left edge, halfway down, as GTK
+    draws its background in *state*; outside it below 0."""
+    import cairo
+    from gi.repository import Gtk
+    style = widget.get_style_context()
+    surface = cairo.ImageSurface(cairo.FORMAT_RGB24, 80, 40)
+    style.save()
+    style.set_state(state)
+    Gtk.render_background(style, cairo.Context(surface), 10, 5, 60, 30)
+    style.restore()
+    surface.flush()
+    blue, green, red = bytes(surface.get_data())[surface.get_stride() * 20 + 4 * (10 + x):][:3]
+    return red, green, blue
+
+
+def test_a_shadow_that_marks_the_keyboard_focus_or_a_found_setting_stays(prefs_window):
+    """Fluent marks a focused button with nothing else, and the search's
+    outline is one too, on a control that has lost the focus as well."""
+    from gi.repository import Gtk
+    window = prefs_window().window
+    with _theme(window, "*:focus { box-shadow: inset 0 0 0 2px red; }"):
+        for kind in (Gtk.Button, Gtk.Entry, Gtk.SpinButton):
+            control = next(w for w in _all_widgets(window) if isinstance(w, kind))
+            assert _pixel(control, Gtk.StateFlags.FOCUSED, 1) == (255, 0, 0), kind
+            control.get_style_context().add_class("prefs-found")
+            assert _pixel(control, Gtk.StateFlags.NORMAL, -1) == (0x8a, 0xb4, 0xf8), kind
+
+
+@contextmanager
+def _theme(window, css):
+    """The desktop's theme with *css* added, for as long as this is open."""
+    from gi.repository import Gtk
+    provider = Gtk.CssProvider()
+    provider.load_from_data(css.encode())
+    screen = window.get_screen()
+    Gtk.StyleContext.add_provider_for_screen(screen, provider, Gtk.STYLE_PROVIDER_PRIORITY_SETTINGS)
+    try:
+        yield
     finally:
-        Gtk.StyleContext.remove_provider_for_screen(screen, theme)
+        Gtk.StyleContext.remove_provider_for_screen(screen, provider)
+
+
+def _picture(window):
+    """The bytes of *window* as it's drawn now."""
+    import cairo
+    from gi.repository import Gtk
+    while Gtk.events_pending():
+        Gtk.main_iteration()
+    surface = cairo.ImageSurface(cairo.FORMAT_RGB24, window.get_allocated_width(),
+                                 window.get_allocated_height())
+    window.draw(cairo.Context(surface))
+    return bytes(surface.get_data())
 
 
 def _all_widgets(widget):

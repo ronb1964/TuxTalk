@@ -30,6 +30,10 @@ before 0.15.0, so older entries use that name.
   own, so more of each tab shows without scrolling. Help and Voice
   Commands are tightened the same way (#71, thanks to sxe).
 
+- With a light desktop theme, Preferences, Help and Voice Commands no longer
+  have white lines on every button and dropdown, under the tabs and beside
+  the scrollbar.
+
 - Every dropdown, number box and search box in Preferences and Help is now
   one height, and every button another. The language list, the number
   boxes and a few buttons beside them stood taller than the rest. The
