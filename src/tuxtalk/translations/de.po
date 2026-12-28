@@ -3340,6 +3340,18 @@ msgstr "(Esc zum Abbrechen)"
 msgid "Press another key, or Esc to cancel."
 msgstr "Drücken Sie eine andere Taste, oder Esc zum Abbrechen."
 
+#: hotkeys/hotkey_test_dialog.py
+msgid "Test your hotkey to make sure it works on your system:"
+msgstr "Testen Sie Ihr Tastenkürzel, um sicherzugehen, dass es auf Ihrem System funktioniert:"
+
+#: hotkeys/hotkey_test_dialog.py
+msgid "Press your hotkey, then release to confirm it works"
+msgstr "Drücken Sie Ihr Tastenkürzel und lassen Sie es los, um zu bestätigen, dass es funktioniert"
+
+#: hotkeys/hotkey_test_dialog.py
+msgid "You can change your key, or add the other one, anytime in Preferences."
+msgstr "Sie können Ihre Taste jederzeit in den Einstellungen ändern oder die andere hinzufügen."
+
 #: hotkeys/hotkey_test_keys.py
 msgid "That key can't be used for dictation. Pick F1 to F24, Right Ctrl, Right Alt, Scroll Lock or Left Ctrl+Space."
 msgstr "Diese Taste kann nicht zum Diktieren dienen. Wählen Sie F1 bis F24, Strg rechts, Alt rechts, Rollen oder Strg links+Leertaste."
@@ -11007,6 +11019,20 @@ msgstr "<span><b>Als Nächstes:</b> Sie testen Ihre Tastenkürzel, um sicherzuge
 #: first_run/welcome_dialog.py
 msgid "Set it up"
 msgstr "Einrichten"
+
+#: first_run/setup_complete_dialog.py first_run/welcome_dialog.py
+#, python-brace-format
+msgid "1. Tap {key}"
+msgstr "1. Tippen Sie {key}"
+
+#: first_run/setup_complete_dialog.py first_run/welcome_dialog.py
+msgid "3. Tap it again: your words are typed where your cursor is"
+msgstr "3. Tippen Sie sie erneut: Ihre Worte werden dort geschrieben, wo der Cursor steht"
+
+#: first_run/welcome_dialog.py
+#, python-brace-format
+msgid "🎤 <b>Tap-to-start dictation</b> ({hint})"
+msgstr "🎤 <b>Diktieren per Antippen</b> ({hint})"
 
 #: first_run/welcome_setup_card.py
 msgid "RECOMMENDED FOR YOUR COMPUTER"

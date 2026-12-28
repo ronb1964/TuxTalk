@@ -11,8 +11,10 @@ from types import SimpleNamespace
 
 import pytest
 
+import gtk_text
 from gtk_text import widgets
 from hotkey_dialog_rig import EV_KEY, FakeDevice, emit_key, input_device, run_dialog
+from tuxtalk import config
 from tuxtalk.hotkeys import keyboard_devices, uinput_helper
 from tuxtalk.hotkeys import hotkey_test_dialog as hkd
 
@@ -559,3 +561,15 @@ def test_change_key_takes_left_ctrl_space_without_refusing_its_ctrl(monkeypatch)
     _pair_dialog(monkeypatch, during, hotkeys=("F8", "F9"))
     assert not any("can't be used" in t for t in seen["after ctrl"])
     assert any(t.startswith("Toggle mode: Left Ctrl+Space") for t in seen["after space"])
+
+
+def test_a_key_switched_off_gets_no_row_and_stays_off(monkeypatch):
+    """The test would ask for a key that does nothing, then save it as on."""
+    saved, rows = {}, []
+    monkeypatch.setattr(config, "save_changes", lambda **changes: saved.update(changes))
+    run_dialog(monkeypatch, [], lambda dialog: rows.extend(gtk_text.tree_text(dialog)),
+               hotkeys=("", "F9"))
+    shown = " ".join(rows)
+    assert "Toggle mode" in shown and "Push-to-talk" not in shown
+    assert "Both keys" not in shown and "Hold each" not in shown
+    assert saved == {}      # nothing to change: a filled-in F8 would be saved

@@ -346,14 +346,14 @@ def test_the_flatpaks_ready_screen_sends_it_to_the_desktops_shortcuts(setup_comp
 def test_the_ready_screen_names_the_key_the_user_chose(setup_complete, monkeypatch):
     """Not always F8: the hotkey test may have changed the key."""
     monkeypatch.setattr("tuxtalk.config.load_config",
-                        lambda: types.SimpleNamespace(hotkey="F10"))
-    assert config.saved_hold_key() == "F10"
+                        lambda: types.SimpleNamespace(hotkey="F10", toggle_hotkey=""))
+    assert config.saved_dictation_key() == ("F10", False)
     shown = setup_complete()
     assert "1. Hold F10" in shown
     assert not [text for text in shown if "or your hotkey" in text]
     monkeypatch.setattr("tuxtalk.config.load_config",
-                        lambda: types.SimpleNamespace(hotkey=""))
-    assert config.saved_hold_key() == "F8"
+                        lambda: types.SimpleNamespace(hotkey="", toggle_hotkey=""))
+    assert config.saved_dictation_key() == ("F8", False)
 
 
 # --- a failed download asks before falling back (VM tests, 2026-10-13) --------
@@ -422,3 +422,12 @@ def test_a_german_first_run_gets_german_voice_commands(env, language, commands):
     fr._apply_first_run_setup({"model": "parakeet-v3", "device": "cpu",
                                "dictation_language": language})
     assert cfg.command_language == commands
+
+
+def test_with_holding_off_the_ready_screen_says_to_tap(setup_complete, monkeypatch):
+    """"Hold F9" would name a key that only starts and stops on a tap."""
+    monkeypatch.setattr("tuxtalk.config.load_config",
+                        lambda: types.SimpleNamespace(hotkey="", toggle_hotkey="F9"))
+    shown = setup_complete()
+    assert "1. Tap F9" in shown
+    assert not [text for text in shown if "Hold F" in text or "Or tap" in text]

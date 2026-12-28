@@ -47,16 +47,19 @@ def hotkeys_to_save(config, hold, toggle, confirmed):
 
     Continue saves what the dialog shows. Closing it any other way keeps keys
     already saved and fills in only blanks: the settings start with no hotkey,
-    and blank keys leave the service watching no key at all. A key
+    and two blank keys leave the service watching no key at all. One blank
+    beside a set key is switched off and stays so. A key
     Preferences took pressed (Alt+D) is kept like any other.
     """
     if not confirmed:
         hold = config.hotkey or hold
         toggle = config.toggle_hotkey or toggle
-    if not hold or dictation_keys.problem(hold):
+    off = dictation_keys.switched_off
+    hold_off, toggle_off = off(hold, toggle), off(toggle, hold)
+    if not hold_off and (not hold or dictation_keys.problem(hold)):
         hold = "F8"
     same = dictation_keys.same_last_key
-    if not toggle or dictation_keys.problem(toggle) or same(hold, toggle):
+    if not toggle_off and (not toggle or dictation_keys.problem(toggle) or same(hold, toggle)):
         toggle = "F9" if not same(hold, "F9") else "F8"
     return hold, toggle
 

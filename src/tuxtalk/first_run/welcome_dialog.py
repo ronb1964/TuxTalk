@@ -528,11 +528,14 @@ class WelcomeDialog:
         features_box.set_margin_top(5)
 
         # Escaped: a hand edit may hold "&".
-        hold = GLib.markup_escape_text(shown_name(config.saved_hold_key()))
+        key, tap = config.saved_dictation_key()
+        named = GLib.markup_escape_text(shown_name(key))
+        taps = tap and not self.is_flatpak      # the desktop's keys hold on the Flatpak
         hotkey_hint = (tr("your desktop assigns the key") if self.is_flatpak
-                       else tr("default: {key} key").format(key=hold))
+                       else tr("default: {key} key").format(key=named))
         features = [
-            tr("🎤 <b>Hold-to-talk dictation</b> ({hint})").format(hint=hotkey_hint),
+            (tr("🎤 <b>Tap-to-start dictation</b> ({hint})") if taps
+             else tr("🎤 <b>Hold-to-talk dictation</b> ({hint})")).format(hint=hotkey_hint),
             tr("🗣️ <b>Voice commands:</b> \"period\", \"comma\", \"new paragraph\""),
             tr("🤖 <b>Powered by OpenAI's Whisper or NVIDIA's Parakeet</b>"),
             tr("🔒 <b>100% local</b> - your voice never leaves your computer"),
@@ -565,11 +568,12 @@ class WelcomeDialog:
         quickstart_box.set_margin_top(5)
 
         key = (tr("your Hold-to-talk key") if self.is_flatpak
-               else tr("<b>{key}</b> (or a key you pick next)").format(key=hold))
+               else tr("<b>{key}</b> (or a key you pick next)").format(key=named))
         tips = [
-            tr("1. Hold {key}").format(key=key),
+            (tr("1. Tap {key}") if taps else tr("1. Hold {key}")).format(key=key),
             tr("2. Talk"),
-            tr("3. Let go: your words are typed where your cursor is"),
+            (tr("3. Tap it again: your words are typed where your cursor is") if taps
+             else tr("3. Let go: your words are typed where your cursor is")),
             tr("Settings and Help are in the TuxTalk menu ({where})").format(
                 where=GLib.markup_escape_text(extension_helper.menu_location())),
         ]

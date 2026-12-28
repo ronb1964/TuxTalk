@@ -23,6 +23,7 @@ except ImportError:
 # The rest of the app reads which version this is, and its folder names, here.
 from tuxtalk.config_folders import CONFIG_DIR as CONFIG_DIR, DEV_MODE as DEV_MODE
 from tuxtalk.config_folders import DATA_DIR, app_data_home, settings_folder
+from tuxtalk.hotkeys.dictation_keys import named_dictation_key
 from tuxtalk.logger import setup_logger
 from tuxtalk.settings_schema import Settings, apply_toml, repaired, settings_text, toml_string
 
@@ -326,13 +327,15 @@ def load_config() -> Settings:
     return dataclasses.replace(s)
 
 
-def saved_hold_key() -> str:
-    """The push-to-talk key in the settings, F8 when there is none yet."""
+def saved_dictation_key() -> tuple[str, bool]:
+    """(key, whether it's tapped) as the settings have it, for first run's
+    "how to dictate" (dictation_keys.named_dictation_key)."""
     try:
-        return load_config().hotkey or "F8"
+        cfg = load_config()
     except Exception as e:
-        logger.warning(f"Could not read the hold key from the settings: {e}")
-        return "F8"
+        logger.warning(f"Could not read the dictation key from the settings: {e}")
+        return "F8", False
+    return named_dictation_key(cfg.hotkey, cfg.toggle_hotkey)
 
 
 # The name write_text_atomic's temp file has after the file's own, as a

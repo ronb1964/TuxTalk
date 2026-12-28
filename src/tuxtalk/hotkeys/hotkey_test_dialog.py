@@ -183,11 +183,15 @@ class HotkeyTestDialog:
     the main one; both end in _on_key on GTK's thread."""
 
     def __init__(self, config):
-        """The window for the hotkeys in *config*, F8 and F9 when it has none;
+        """The window for the keys on in *config*, F8 and F9 when it has none;
         what gets saved is decided when it closes (hotkeys_to_save)."""
         self.config = config
         self._evdev = _evdev()
-        self.keys = {"hold": config.hotkey or "F8", "toggle": config.toggle_hotkey or "F9"}
+        hold, toggle = config.hotkey, config.toggle_hotkey
+        if not hold and not toggle:
+            hold, toggle = "F8", "F9"
+        # Without the row of a key that is switched off.
+        self.keys = {which: key for which, key in (("hold", hold), ("toggle", toggle)) if key}
         self.capturing = None       # "hold" or "toggle" while Change Key waits for a key
         # Presses never mark a key as working, only releases do: the phantom
         # events a released keyboard grab produces are presses only. Events
@@ -219,11 +223,12 @@ class HotkeyTestDialog:
         """The window: a row for each key, the status lines and Continue."""
         dialog, content = framed_dialog(
             tr("Test Your Hotkeys"), (550, 420), tr("Configure Your Hotkeys"),
-            tr("Test both hotkeys to ensure they work on your system:"))
+            tr("Test both hotkeys to ensure they work on your system:") if len(self.keys) > 1
+            else tr("Test your hotkey to make sure it works on your system:"))
 
         rows_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
         rows_box.set_margin_top(10)
-        for which in ("hold", "toggle"):
+        for which in self.keys:
             row, label, button, status = _hotkey_test_row(which, self.keys[which])
             button.connect("clicked", self._on_change, which)
             self.rows[which] = (label, button, status)
@@ -232,7 +237,10 @@ class HotkeyTestDialog:
 
         ready_label = Gtk.Label()
         ready_label.set_markup(
-            '<span>' + tr('Hold each hotkey, then release to confirm it works') + '</span>')
+            '<span>' + (tr('Hold each hotkey, then release to confirm it works')
+                        if len(self.keys) > 1
+                        else tr('Press your hotkey, then release to confirm it works'))
+            + '</span>')
         ready_label.set_xalign(0)
         ready_label.set_halign(Gtk.Align.CENTER)
         ready_label.set_margin_top(2)
@@ -257,8 +265,11 @@ class HotkeyTestDialog:
 
         info_label = Gtk.Label()
         info_label.set_markup(
-            '<span><i>💡 ' + tr('Both keys work: hold one to talk, or tap the other to start '
-                               'and stop. You can change them anytime in Preferences.')
+            '<span><i>💡 ' + (tr('Both keys work: hold one to talk, or tap the other to start '
+                                'and stop. You can change them anytime in Preferences.')
+                             if len(self.keys) > 1 else
+                             tr('You can change your key, or add the other one, anytime in '
+                                'Preferences.'))
             + '</i></span>')
         info_label.set_line_wrap(True)
         info_label.set_xalign(0)
@@ -355,7 +366,7 @@ class HotkeyTestDialog:
             return
         if keyname == "Control_L":
             return      # it may begin Left Ctrl+Space: the key pressed with it decides
-        other = self.keys["toggle" if self.capturing == "hold" else "hold"]
+        other = self.keys.get("toggle" if self.capturing == "hold" else "hold", "")
         problem = captured_key_problem(keyname, other)
         if problem:
             # Stay in capture mode so the user can press another key.
@@ -552,8 +563,8 @@ class HotkeyTestDialog:
         """Save the keys the test ended with. Whatever closed the dialog, the
         settings never end up without a hotkey: the service then watches no
         key at all."""
-        hold, toggle = hotkeys_to_save(self.config, self.keys["hold"],
-                                       self.keys["toggle"], confirmed)
+        hold, toggle = hotkeys_to_save(self.config, self.keys.get("hold", ""),
+                                       self.keys.get("toggle", ""), confirmed)
         if (hold, toggle) == (self.config.hotkey, self.config.toggle_hotkey):
             return
         self.config.hotkey, self.config.toggle_hotkey = hold, toggle

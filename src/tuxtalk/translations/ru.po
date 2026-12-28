@@ -3342,6 +3342,18 @@ msgstr "(Esc для отмены)"
 msgid "Press another key, or Esc to cancel."
 msgstr "Нажмите другую клавишу или Esc для отмены."
 
+#: hotkeys/hotkey_test_dialog.py
+msgid "Test your hotkey to make sure it works on your system:"
+msgstr "Проверьте свою клавишу, чтобы убедиться, что она работает в вашей системе:"
+
+#: hotkeys/hotkey_test_dialog.py
+msgid "Press your hotkey, then release to confirm it works"
+msgstr "Нажмите свою клавишу и отпустите, чтобы убедиться, что она работает"
+
+#: hotkeys/hotkey_test_dialog.py
+msgid "You can change your key, or add the other one, anytime in Preferences."
+msgstr "Свою клавишу можно изменить, а вторую добавить в любое время в Параметрах."
+
 #: hotkeys/hotkey_test_keys.py
 msgid "That key can't be used for dictation. Pick F1 to F24, Right Ctrl, Right Alt, Scroll Lock or Left Ctrl+Space."
 msgstr "Эту клавишу нельзя использовать для диктовки. Выберите F1–F24, Right Ctrl, Right Alt, Scroll Lock или Left Ctrl+Space."
@@ -11021,6 +11033,20 @@ msgstr "<span><b>Дальше:</b> вы проверите, правильно �
 #: first_run/welcome_dialog.py
 msgid "Set it up"
 msgstr "Настроить"
+
+#: first_run/setup_complete_dialog.py first_run/welcome_dialog.py
+#, python-brace-format
+msgid "1. Tap {key}"
+msgstr "1. Нажмите {key}"
+
+#: first_run/setup_complete_dialog.py first_run/welcome_dialog.py
+msgid "3. Tap it again: your words are typed where your cursor is"
+msgstr "3. Нажмите ещё раз: слова напечатаются там, где курсор"
+
+#: first_run/welcome_dialog.py
+#, python-brace-format
+msgid "🎤 <b>Tap-to-start dictation</b> ({hint})"
+msgstr "🎤 <b>Диктовка по нажатию</b> ({hint})"
 
 #: first_run/welcome_setup_card.py
 msgid "RECOMMENDED FOR YOUR COMPUTER"

@@ -10,8 +10,8 @@ gi.require_version('Gtk', '3.0')
 from gi.repository import GLib, Gtk
 
 from tuxtalk.desktop import detect as desktop_detect, extension_helper
-from tuxtalk.config import saved_hold_key
-from tuxtalk.hotkeys.dictation_keys import shown_name
+from tuxtalk.config import saved_dictation_key
+from tuxtalk.hotkeys.dictation_keys import shown_name, switched_off
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
 from tuxtalk.ui.message_box import show_message
@@ -55,7 +55,9 @@ def _ready_tips(is_flatpak):
             # First run sets English or German commands (setup._save_choice).
             else ['💡 ' + tr('Say "{0}", "{1}" or "{2}" as you talk').format(
                 "period", "comma", "new line")])
-    if not is_flatpak and getattr(cfg, "toggle_hotkey", ""):
+    # With holding switched off the three steps above are about this key.
+    if (not is_flatpak and getattr(cfg, "toggle_hotkey", "")
+            and not switched_off(getattr(cfg, "hotkey", ""), cfg.toggle_hotkey)):
         tips.append("⏯️ " + tr("Or tap <b>{key}</b> to start, and tap it again to stop").format(
             key=GLib.markup_escape_text(shown_name(cfg.toggle_hotkey))))
     # The portal registers only the two dictation keys, so not on the Flatpak.
@@ -106,7 +108,7 @@ def _install_summary(vbox, appimage_installed, launcher_created):
 
 
 def _how_it_works(vbox, is_flatpak):
-    """The three steps, naming the hold key the user has."""
+    """The three steps, naming the dictation key the user has."""
     heading = Gtk.Label()
     heading.set_markup('<b>🚀 ' + tr('How It Works') + '</b>')
     heading.set_halign(Gtk.Align.START)
@@ -115,10 +117,16 @@ def _how_it_works(vbox, is_flatpak):
     steps_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
     steps_box.set_margin_start(5)
     steps_box.set_margin_top(5)
-    hold_step = (tr("1. Hold your <b>Hold-to-talk</b> key") if is_flatpak
-                 else tr("1. Hold {key}").format(
-                     key=f"<b>{GLib.markup_escape_text(saved_hold_key())}</b>"))
+    key, tap = saved_dictation_key()
+    named = f"<b>{GLib.markup_escape_text(shown_name(key))}</b>"
     let_go = tr("3. Let go: your words are typed where your cursor is")
+    if is_flatpak:
+        hold_step = tr("1. Hold your <b>Hold-to-talk</b> key")
+    elif tap:
+        hold_step = tr("1. Tap {key}").format(key=named)
+        let_go = tr("3. Tap it again: your words are typed where your cursor is")
+    else:
+        hold_step = tr("1. Hold {key}").format(key=named)
     for step in (hold_step, tr("2. Talk"), let_go):
         step_label = Gtk.Label()
         step_label.set_markup(f'<span>{step}</span>')

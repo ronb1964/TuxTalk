@@ -3333,6 +3333,18 @@ msgstr "(Esc per annullare)"
 msgid "Press another key, or Esc to cancel."
 msgstr "Premi un altro tasto, oppure Esc per annullare."
 
+#: hotkeys/hotkey_test_dialog.py
+msgid "Test your hotkey to make sure it works on your system:"
+msgstr "Prova il tuo tasto per assicurarti che funzioni sul tuo sistema:"
+
+#: hotkeys/hotkey_test_dialog.py
+msgid "Press your hotkey, then release to confirm it works"
+msgstr "Premi il tuo tasto, poi rilascialo per confermare che funziona"
+
+#: hotkeys/hotkey_test_dialog.py
+msgid "You can change your key, or add the other one, anytime in Preferences."
+msgstr "Puoi cambiare il tuo tasto, o aggiungere l'altro, in qualsiasi momento nelle Preferenze."
+
 #: hotkeys/hotkey_test_keys.py
 msgid "That key can't be used for dictation. Pick F1 to F24, Right Ctrl, Right Alt, Scroll Lock or Left Ctrl+Space."
 msgstr "Quel tasto non si può usare per la dettatura. Scegli da F1 a F24, Right Ctrl, Right Alt, Scroll Lock o Left Ctrl+Space."
@@ -10998,6 +11010,20 @@ msgstr "<span><b>Poi:</b> proverai i tuoi tasti per assicurarti che funzionino</
 #: first_run/welcome_dialog.py
 msgid "Set it up"
 msgstr "Configura"
+
+#: first_run/setup_complete_dialog.py first_run/welcome_dialog.py
+#, python-brace-format
+msgid "1. Tap {key}"
+msgstr "1. Tocca {key}"
+
+#: first_run/setup_complete_dialog.py first_run/welcome_dialog.py
+msgid "3. Tap it again: your words are typed where your cursor is"
+msgstr "3. Toccalo di nuovo: le tue parole vengono scritte dov'è il cursore"
+
+#: first_run/welcome_dialog.py
+#, python-brace-format
+msgid "🎤 <b>Tap-to-start dictation</b> ({hint})"
+msgstr "🎤 <b>Dettatura con un tocco</b> ({hint})"
 
 #: first_run/welcome_setup_card.py
 msgid "RECOMMENDED FOR YOUR COMPUTER"
