@@ -95,8 +95,8 @@ def _capitals(languages: frozenset[str]) -> Capitals:
     if nouns:
         seldom_nouns = functools.partial(english, nouns=True)
         # After a said mark there's no text before the word to tell a name
-        # from German's verb ("Will", "Anders"): with English possible too,
-        # every capital stays.
+        # from German's verb ("Will", "Anders"): with English possible too
+        # (the engine didn't say which it heard), every capital stays.
         return Capitals(after_comma=None if "en" in languages else seldom_nouns,
                         fitting=seldom_nouns, carrying_on=seldom_nouns)
     return Capitals(after_comma=rule, fitting=english, carrying_on=english)

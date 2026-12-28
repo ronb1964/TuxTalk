@@ -6,8 +6,9 @@ and so on. TuxTalk adds the capitals, and a period at the end if the speech mode
 forgot one. Help's Commands tab has them all. Pausing after <b>comma</b> is fine: the
 comma stays, and the next word loses the capital the pause gave it unless it can be a
 name or is one of Your Words. In German, where nouns have capitals, only a word that's
-seldom a noun loses it (a name too, like "Anders": add it to Your Words), and with
-English also ticked capitals stay.
+seldom a noun loses it (a name too, like "Anders": add it to Your Words). When TuxTalk
+can't tell English from German (both ticked, and the speech model doesn't say which it
+heard), capitals stay.
 Said on its own, a mark goes on the end of what's there: hold <b>{hold}</b>, say <b>question
 mark</b>, let go, and "Is it ready." becomes "Is it ready?"; <b>period</b> turns "Is it
 ready?" or "Is it ready?!" back into "Is it ready.", while <b>exclamation mark</b> after a

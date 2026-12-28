@@ -1,6 +1,7 @@
 """A spoken comma put back over the speech engine's period at a pause
 ("See you tomorrow comma. Bring snacks"): the capital the engine gave the
-next word goes, but never a name's (word_cases, normalize, dictation_text)."""
+next word goes, but in English never a name's (word_cases, normalize,
+dictation_text)."""
 import functools
 import gzip
 
@@ -59,7 +60,7 @@ def test_the_engines_capital_after_a_said_comma_goes(heard, expected):
     ("Hi comma. Anika says hello.", "Hi, Anika says hello."),      # a name it doesn't know
     ("Dear Anna comma. New line. How are you?", "Dear Anna,\nHow are you?"),
 ])
-def test_a_name_never_loses_its_capital(heard, expected):
+def test_in_english_a_name_never_loses_its_capital(heard, expected):
     """A first name, a family word, an app, a day, "I", an acronym, a word
     the list doesn't hold, and a new line where a sentence does begin."""
     assert typed(heard) == expected
@@ -156,6 +157,8 @@ def test_nouns_keep_their_capital_in_german_dictation(monkeypatch, language, lan
      "Das ist ein Test – er läuft (hoffentlich)."),
     ("Das war knapp, Gedankenstrich. Hand aufs Herz.", "Das war knapp – Hand aufs Herz."),
     ("Bis morgen Komma. Dann gehen wir.", "Bis morgen, dann gehen wir."),
+    # A name German writes small goes too (Help says to add it to Your Words).
+    ("Danke Komma. Anders kommt.", "Danke, anders kommt."),
 ])
 def test_after_a_said_mark_in_german_a_word_seldom_a_noun_goes_small(monkeypatch, heard, typed):
     """Through the pipeline: "Er", never a noun, carries the sentence on in
@@ -170,6 +173,7 @@ def test_after_a_said_mark_in_german_a_word_seldom_a_noun_goes_small(monkeypatch
 @pytest.mark.parametrize("command_language, heard, typed", [
     ("en", "Thanks comma. Will Smith is here.", "Thanks, Will Smith is here."),
     ("en", "Thanks em dash. Will Smith.", "Thanks — Will Smith."),
+    ("en", "Thanks open parenthesis. Will Smith close parenthesis.", "Thanks (Will Smith)."),
     ("en", "It works. Em dash. Then it stops.", "It works — Then it stops."),
     ("de", "Bis morgen Komma. Dann gehen wir.", "Bis morgen, Dann gehen wir."),
 ])
@@ -182,6 +186,13 @@ def test_with_english_and_german_every_capital_after_a_said_mark_stays(
     either = job()
     assert either.languages == {"en", "de"}
     assert pipeline._prepared(heard, either, True, "", ai=False) == typed
+
+
+def test_in_german_a_name_in_your_words_keeps_its_capital_after_a_said_mark(monkeypatch):
+    live.apply(Settings(command_language="de"))
+    monkeypatch.setattr(live, "words", ["Anders"])
+    assert pipeline._prepared("Danke Komma. Anders kommt.", job("de"), True, "", ai=False) \
+        == "Danke, Anders kommt."
 
 
 @pytest.mark.parametrize("before", ["Ich", "Ich weiß, dass ich", "so I"])

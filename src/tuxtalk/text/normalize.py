@@ -320,8 +320,8 @@ _PAUSE_AFTER_ELLIPSIS = r"(?:[.,](?![\w.]))?"
 # A few words in brackets, the engine's pause mark after the opening one
 # allowed: a list's item when it's one letter or a number ("(b)", "(10)",
 # "(twenty-one)"; _is_list_item).
-_FEW_WORDS_IN_BRACKETS = (rf"(?:{_SPACE}*[,.])?{_SPACE}+(?P<label>[^\W_]+(?:[ -][^\W_]+){{0,3}})"
-                          r"[)\]}]")
+_FEW_WORDS_IN_BRACKETS = (rf"(?:{_SPACE}*[,.])?{_SPACE}+"
+                          rf"(?P<label>[^\W_]+(?:(?:{_SPACE}+|-)[^\W_]+){{0,3}})[)\]}}]")
 _GERMAN_OPENINGS = {"{": r"geschweifte\s+klammer\s+auf", "[": r"eckige\s+klammer\s+auf",
                     "(": r"klammer\s+auf"}
 _GERMAN_CLOSINGS = {"}": r"geschweifte\s+klammer\s+zu", "]": r"eckige\s+klammer\s+zu",
@@ -357,7 +357,7 @@ def _is_list_item(label: str | None) -> bool:
     number, in digits or said (spoken_numbers makes it digits later). Unsure
     ("due", Italian's two), the comma stays."""
     return label is not None and (len(label) == 1 or label.isdigit() or all(
-        is_number_word(word) for word in re.split("[ -]", label.lower())))
+        is_number_word(word) for word in re.split(r"\s+|-", label.lower())))
 
 
 def _inside_brackets(text: str, end: int) -> bool:
@@ -384,6 +384,16 @@ def _dash(said: str, mark: str):
     return rule, lambda m: ("" if joins else m["space"]) + typed(m)
 
 
+# Only "press tab" is a Tab: a bare "tab" is far more often the word ("every
+# tab shows"). Like "new line", it takes the spaces and punctuation the
+# engine wrote around it, so the next field doesn't start with a space.
+# "press tab key" and "press the tab key" are someone talking about the key.
+# A comma after "press" is a short pause there, not a second sentence. A
+# dot joined to the word after it is that word's (".net", said "dot net").
+# Spaces only, not _ENGINE_MARKS_AFTER_BREAK's \s: a second Tab said stays.
+_SAID_TAB = (re.compile(r"[,¿¡ ]*\b" + _said("\t") + r"\b(?!\s+key\b)(?:[,:;?! ]|\.(?!\w))*",
+                        re.IGNORECASE), "\t")
+
 _MULTI_WORD_REPLACEMENTS = [
     # A spoken "comma" is still a word here, so a comma written just before
     # the command is the engine's pause and goes, as it does for paragraphs.
@@ -398,15 +408,7 @@ _MULTI_WORD_REPLACEMENTS = [
                 re.IGNORECASE), LINE_BREAK * 2),
     (re.compile(rf"[,.¿¡\s]*\b{_said(SOFT_BREAK)}\b{_ENGINE_MARKS_AFTER_BREAK}",
                 re.IGNORECASE), SOFT_BREAK),
-    # Only "press tab" is a Tab: a bare "tab" is far more often the word ("every
-    # tab shows"). Like "new line", it takes the spaces and punctuation the
-    # engine wrote around it, so the next field doesn't start with a space.
-    # "press tab key" and "press the tab key" are someone talking about the key.
-    # A comma after "press" is a short pause there, not a second sentence. A
-    # dot joined to the word after it is that word's (".net", said "dot net").
-    # Spaces only, not _ENGINE_MARKS_AFTER_BREAK's \s: a second Tab said stays.
-    (re.compile(r"[,¿¡ ]*\b" + _said("\t") + r"\b(?!\s+key\b)(?:[,:;?! ]|\.(?!\w))*",
-                re.IGNORECASE), "\t"),
+    _SAID_TAB,
     # The engine often ends the sentence itself before a spoken mark ("Send
     # it. Question mark."): the spoken mark replaces that period, or the text
     # came out as "Send it. ?". Only a period right after a word and before a
@@ -897,7 +899,9 @@ def _spoken_marks_to_symbols(text: str, lang: str, uncapitalise=None,
     _uncapitalise_after_restored. *quote_open*: see normalize_text."""
     text = _GREETING_COMMA.get(lang, _GREETING_COMMA["en"]).sub(r"\1\2 comma ", text)
     text = mark_spoken_quotes(text, quote_open)
-    german = _GERMAN_MARKS if lang == "de" else ()
+    # A said Tab first: it takes the engine's marks after it, which German's
+    # marks, made first, would otherwise be ("press tab Fragezeichen").
+    german = (_SAID_TAB, *_GERMAN_MARKS) if lang == "de" else ()
     text = marks_heard_as_names(text, _RE_SAID_BREAK_AT_END)
     for pat, repl in (*german, *_MULTI_WORD_REPLACEMENTS, *_SINGLE_WORD_REPLACEMENTS):
         text = pat.sub(repl, text)
@@ -995,7 +999,9 @@ def _finish_line(line: str, auto_period: bool, last: bool) -> str:
         if last:
             line = _RE_TRAILING_COMMA.sub(".", line)
         if line.strip() and not _ends_punctuated(line) and not line.rstrip().endswith(","):
-            line = line.rstrip() + "."
+            # Before a said Tab that ends the line, which stays.
+            body = line.rstrip()
+            line = body + "." + "\t" * line[len(body):].count("\t")
     return _RE_CAP_AFTER_ENDER.sub(lambda m: m.group(1) + m.group(2).upper(), line)
 
 

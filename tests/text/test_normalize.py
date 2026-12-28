@@ -1161,6 +1161,8 @@ def test_the_engines_pause_marks_beside_a_said_dash_or_bracket(said, typed):
     ("Name. Press tab question mark next", "Name.\t? Next."),
     ("Name. Press tab press tab exclamation mark next", "Name.\t\t! Next."),
     ("Press tab colon Smith", "\t: Smith."),
+    # Nor before a line break, with the full stop TuxTalk adds before it.
+    ("Name press tab new line Smith", f"Name.\t{LINE_BREAK}Smith."),
     # Nor does the word after it lose the capital the engine's period gave it.
     ("Name em dash. Press tab Bring snacks", "Name —\tBring snacks."),
     ("Name comma. Press tab Bring snacks", "Name,\tBring snacks."),
@@ -1173,6 +1175,7 @@ def test_the_engines_pause_marks_beside_a_said_dash_or_bracket(said, typed):
     ("Milk, open parenthesis ten close parenthesis eggs", "Milk, (ten) eggs."),
     ("Milk, open parenthesis twenty-one close parenthesis eggs", "Milk, (twenty-one) eggs."),
     ("Milk, open parenthesis twenty one close parenthesis eggs", "Milk, (twenty one) eggs."),
+    ("Milk, open parenthesis twenty  one close parenthesis eggs", "Milk, (twenty one) eggs."),
     # Unsure, a number in another language ("due", Italian's two): it stays.
     ("The payment, open parenthesis due close parenthesis arrives", "The payment, (due) arrives."),
     # A signature, the pause after the dash or not.

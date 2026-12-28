@@ -642,6 +642,17 @@ def test_a_list_numbered_in_words_keeps_its_commas_as_digits(monkeypatch, raw, t
     assert _prepare(monkeypatch, "all", raw) == typed
 
 
+@pytest.mark.parametrize("mode, raw, typed", [
+    ("all", "twenty press tab three", "20\t3."),
+    ("small_as_words", "twenty press tab three", "20\tthree."),
+    ("all", "one hundred press tab press tab twenty", "100\t\t20."),
+    ("small_as_words", "one hundred press tab press tab twenty", "100\t\t20."),
+])
+def test_numbers_either_side_of_a_said_tab_stay_apart(monkeypatch, mode, raw, typed):
+    """Two columns, never one number: "twenty", a Tab, "three" isn't 23."""
+    assert _prepare(monkeypatch, mode, raw) == typed
+
+
 def test_dictation_is_unchanged_when_off(monkeypatch):
     assert "three" in _prepare(monkeypatch, None)
 

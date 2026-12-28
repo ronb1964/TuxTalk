@@ -619,7 +619,9 @@ def to_digits(text: str, language: str, small_as_words: bool = False) -> str:
     threshold = _SMALL_AS_WORDS_THRESHOLD if small_as_words else _ALL_THRESHOLD
     try:
         text = _held_as_words(text, lang, hide, number)
-        text = alpha2digit(text, lang, threshold=threshold)
+        # A field at a time: "twenty", a said Tab, "three" isn't 23.
+        text = "\t".join(alpha2digit(field, lang, threshold=threshold)
+                         for field in text.split("\t"))
         if lang in _RE_DECIMAL_WORD:
             text = _RE_DECIMAL_WORD[lang].sub(
                 lambda m: f"{whole},{m.group(2)}" if (whole := number(m.group(1))) else m.group(),

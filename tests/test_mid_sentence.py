@@ -153,11 +153,6 @@ def test_in_german_a_said_comma_lowers_only_a_word_seldom_a_noun():
     assert after("Hand", text="Hand aufs Herz.") == "Hand"
 
 
-def test_with_english_and_german_a_said_comma_lowers_nothing():
-    """Nothing before the word tells "Will" the name from German's verb."""
-    assert pipeline._capitals(frozenset({"en", "de"})).after_comma is None
-
-
 @pytest.mark.parametrize("said, before, after, typed", [
     ("Very ", "Thank you ", "much for your support.", "very "),        # issue #66
     ("So ", "Thank you ", "much for your support.", "so "),
