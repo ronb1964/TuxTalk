@@ -209,10 +209,6 @@ def load_backends(ggml, engine_dir, device):
         return
     # The processor's alone: the Vulkan one opens the graphics driver as it
     # loads, and a full or broken card can take the helper down with it.
-    # ggml's threads wait for each other through libgomp, which spins by
-    # default: with a game on the same cores, 11 s of audio took 6 s instead
-    # of 4. It reads this as it loads, with the first backend below.
-    os.environ.setdefault("OMP_WAIT_POLICY", "passive")
     ggml.ggml_backend_load.restype = C.c_void_p
     ggml.ggml_backend_load.argtypes = [C.c_char_p]
     ggml.ggml_backend_load(processor_backend(engine_dir).encode())
@@ -221,6 +217,12 @@ def load_backends(ggml, engine_dir, device):
 def load_engine(engine_dir, model, device, threads):
     """Load *model* onto graphics chip *device*, or for the processor
     (PROCESSOR); returns an Engine."""
+    if device == PROCESSOR:
+        # ggml's threads wait for each other through libgomp, which spins by
+        # default and so slows a dictation badly while a game has the same
+        # cores. libgomp reads this once, as it loads, and libggml-base
+        # brings it in: it has to be set before the first library is opened.
+        os.environ.setdefault("OMP_WAIT_POLICY", "passive")
     # ggml's libraries first, shared, so libparakeet and the backends find them.
     # Opening libggml.so again only returns a handle to the loaded copy.
     for name in ("libggml-base.so", "libggml.so"):
@@ -315,11 +317,11 @@ def main(argv):
     """Load the model, report ready, then answer requests until stdin closes."""
     engine_dir, model, threads = argv[0], argv[1], int(argv[3])
     device = argv[2] if argv[2] == PROCESSOR else int(argv[2])
-    # Replies go out on a private copy of stdout. The real stdout is pointed
-    # at stderr, so nothing the engine prints can get mixed into a reply.
     # On an abort ggml runs gdb or lldb for a backtrace where one is
     # installed, which holds up the restart, and nobody reads it.
     os.environ.setdefault("GGML_NO_BACKTRACE", "1")
+    # Replies go out on a private copy of stdout. The real stdout is pointed
+    # at stderr, so nothing the engine prints can get mixed into a reply.
     out = os.fdopen(os.dup(1), "wb", buffering=0)
     os.dup2(2, 1)
     inp = sys.stdin.buffer

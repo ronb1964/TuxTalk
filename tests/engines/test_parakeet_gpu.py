@@ -484,12 +484,13 @@ def test_a_model_started_on_the_processor_says_so_in_the_menus_and_once(monkeypa
 
 def test_the_processors_helper_loads_only_the_best_processor_backend(monkeypatch, tmp_path):
     """Loading the Vulkan backend opens the graphics driver, which a full or
-    broken card can take the helper down with."""
+    broken card can take the helper down with. libgomp is told not to spin
+    before the first library is opened, as that one already loads it."""
     scores = {"libggml-cpu-x64.so": 1, "libggml-cpu-haswell.so": 40,
               "libggml-cpu-zen4.so": 0, "libggml-vulkan.so": 99}
     for name in scores:
         (tmp_path / name).touch()
-    loaded = []
+    opened, loaded = [], []
 
     class Function:
         def __init__(self, call):
@@ -498,17 +499,23 @@ def test_the_processors_helper_loads_only_the_best_processor_backend(monkeypatch
         def __call__(self, *args):
             return self.call(*args)
 
-    ggml = types.SimpleNamespace(ggml_backend_load=Function(
-        lambda path: loaded.append(path.decode().rsplit("/", 1)[1])))
-
     def library(path, **kwargs):
-        score = scores[path.rsplit("/", 1)[1]]
-        return types.SimpleNamespace(ggml_backend_score=Function(lambda: score))
+        name = path.rsplit("/", 1)[1]
+        opened.append((name, os.environ.get("OMP_WAIT_POLICY")))
+        if name == "libparakeet.so":
+            raise OSError("far enough")
+        return types.SimpleNamespace(
+            ggml_backend_score=Function(lambda: scores[name]),
+            ggml_backend_load=Function(
+                lambda backend: loaded.append(backend.decode().rsplit("/", 1)[1])))
     monkeypatch.setattr(worker.C, "CDLL", library)
-    monkeypatch.delenv("OMP_WAIT_POLICY", raising=False)
-    worker.load_backends(ggml, str(tmp_path), worker.PROCESSOR)
+    monkeypatch.setenv("OMP_WAIT_POLICY", "")       # so it's put back afterwards
+    monkeypatch.delenv("OMP_WAIT_POLICY")
+    with pytest.raises(OSError, match="far enough"):
+        worker.load_engine(str(tmp_path), "model.bin", worker.PROCESSOR, 4)
+    assert opened[0] == ("libggml-base.so", "passive")
     assert loaded == ["libggml-cpu-haswell.so"]
-    assert os.environ["OMP_WAIT_POLICY"] == "passive"      # spinning threads fight a game
+
 
 def test_worker_reads_one_request_at_a_time_and_stops_at_the_end():
     samples = np.arange(5, dtype=np.float32)
