@@ -15,7 +15,7 @@ from tuxtalk.audio import beeps
 from tuxtalk.commands import command_notices, voice_actions
 from tuxtalk import config
 from tuxtalk.desktop import detect as desktop_detect, focused_window
-from tuxtalk.service import dictation_worker, notices, tick as service_tick
+from tuxtalk.service import dictating_mark, dictation_worker, notices, tick as service_tick
 from tuxtalk.hotkeys import modifier_hotkeys
 from tuxtalk.output import keyboard_output
 from tuxtalk.pointer import desktop_zoom, mouse_grid, mouse_grid_window, virtual_pointer
@@ -721,7 +721,8 @@ def test_quitting_with_a_grid_open_closes_it(grid_on_screen, monkeypatch):
     monkeypatch.setattr(dictation_worker, "drain", lambda limit: True)
     monkeypatch.setattr(service_tick, "_leave_the_clipboard", lambda: None)
     with pytest.raises(SystemExit):
-        service_tick._quit(types.SimpleNamespace(), types.SimpleNamespace())
+        service_tick._quit(types.SimpleNamespace(),
+                           types.SimpleNamespace(mark=dictating_mark.DictatingMark()))
     assert not mouse_grid.showing() and not grid_on_screen.windows[0].showing
 
 

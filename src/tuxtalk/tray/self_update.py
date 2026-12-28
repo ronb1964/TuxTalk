@@ -55,7 +55,7 @@ class SelfUpdate:
         if not auto_update.is_on():
             self._show_update_result_dialog(result)
         elif (load_config().auto_update_tried == version
-              or not result["release"].get("appimage_url")):
+              or not result["release"].get("appimage_url") or not dictating_mark.has_a_place()):
             self._ask_about_update(result)
         else:
             logger.info(f"TuxTalk {version} is out; fetching it to install by itself")
@@ -128,6 +128,7 @@ class SelfUpdate:
         if (not self._dictation_on or self.onboarding_in_progress or self._applying_preset
                 or self._uninstalling or self._restarting or update_offers.updating_helper()):
             return False
-        if self.is_service_running() and self._ready_service_pid() is None:
+        service_runs = self.is_service_running()
+        if service_runs and self._ready_service_pid() is None:
             return False
-        return dictating_mark.quiet_for() >= QUIET_S and not window_open()
+        return dictating_mark.quiet_for(service_runs) >= QUIET_S and not window_open()

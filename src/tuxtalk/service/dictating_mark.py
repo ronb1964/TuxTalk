@@ -1,9 +1,12 @@
-"""The mark that a dictation is under way: a lock file the service holds from
-the start of a recording until the last of it is typed. The tray restarts
-TuxTalk into an update by itself only while nothing holds it, and a while
-after it was let go of (tray/self_update.py). A lock rather than a D-Bus
-call: a dictation never waits for the tray, and the kernel lets go of one a
-crashed service held."""
+"""The mark that a dictation is under way: a file the service keeps open from
+its start and locks from the start of a recording until the last of it is
+typed. The tray restarts TuxTalk into an update by itself only while nothing
+locks it, and a while after that ended (tray/self_update.py). A lock rather
+than a D-Bus call: a dictation never waits for the tray, and the kernel lets
+go of one a crashed service held.
+
+What can't be told counts as dictating: a restart then would lose words."""
+import fcntl
 import math
 import os
 import time
@@ -16,44 +19,72 @@ logger = setup_logger(__name__)
 NAME = "tuxtalk-dictating.lock"
 
 
+def has_a_place() -> bool:
+    """Whether there's a private folder for the mark. Without one no
+    dictation can be told, and no update could take its turn to go in."""
+    try:
+        single_instance.runtime_dir()
+    except OSError:
+        return False
+    return True
+
+
 class DictatingMark:
     """The service's side of the mark, shown or taken away on each pass of
     its loop (tick.tick)."""
 
     def __init__(self):
         self._shown = False
-        self._lock = None
+        self._file = None
+        self._failed = False        # and it's in the log
 
     def show(self, dictating: bool) -> None:
-        """Hold the mark while *dictating*. Its file's time is when the last
-        dictation ended, for quiet_for()."""
-        if dictating == self._shown:
+        """Lock the file while *dictating*; its time is when the last
+        dictation ended, for quiet_for(). What fails is tried again on the
+        next pass. The first call makes the file: opened only as a recording
+        started, one that couldn't be opened then left it unmarked."""
+        if self._file is not None and dictating == self._shown:
             return
         try:
+            if self._file is None:
+                self._file = _open()
             if dictating:
-                lock = single_instance.open_lock(NAME)
-                if not single_instance.claim(lock):
-                    # The tray's look (held_elsewhere) has it for a moment.
-                    # Not waited for: the next pass of the loop tries again.
-                    lock.close()
-                    return
-                self._lock = lock
-            elif self._lock is not None:
-                os.utime(self._lock.fileno())
-                self._lock.close()
-                self._lock = None
+                fcntl.flock(self._file, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            elif self._shown:
+                os.utime(self._file.fileno())
+                fcntl.flock(self._file, fcntl.LOCK_UN)
+        except BlockingIOError:
+            return                  # the tray's look has it for a moment
         except OSError as e:
-            logger.info(f"Couldn't mark that a dictation is under way: {e}")
-        self._shown = dictating
+            if not self._failed:
+                logger.warning("Couldn't mark whether a dictation is under way, so automatic "
+                               f"updates wait until it can be: {e}")
+            self._failed = True
+            return
+        self._shown, self._failed = dictating, False
 
 
-def quiet_for() -> float:
-    """Seconds since the last dictation ended: 0 while one is under way,
-    infinity when there's been none since the login."""
-    if single_instance.held_elsewhere(NAME):
-        return 0.0
+def _open():
+    """The mark's file, open. A new one is dated long ago: nothing has been
+    dictated since the login."""
+    new = not os.path.exists(os.path.join(single_instance.runtime_dir(), NAME))
+    mark = single_instance.open_lock(NAME)
+    if new:
+        os.utime(mark.fileno(), (0, 0))
+    return mark
+
+
+def quiet_for(service_runs: bool) -> float:
+    """Seconds since the last dictation ended, very many when there's been
+    none since the login. 0 while one is under way, and when that can't be
+    told: the file can't be read, or a service that runs (*service_runs*)
+    has made none."""
     try:
-        ended = os.stat(os.path.join(single_instance.runtime_dir(), NAME)).st_mtime
-    except OSError:
-        return math.inf
+        with open(os.path.join(single_instance.runtime_dir(), NAME), encoding="utf-8") as mark:
+            fcntl.flock(mark, fcntl.LOCK_SH | fcntl.LOCK_NB)
+            ended = os.fstat(mark.fileno()).st_mtime
+    except FileNotFoundError:
+        return 0.0 if service_runs else math.inf
+    except OSError:                 # locked, or unreadable
+        return 0.0
     return max(0.0, time.time() - ended)

@@ -39,9 +39,13 @@ The AppImage waits as a download and is put in place just before the restart.
 A TuxTalk that is quit first stays as it was. The restart comes at the first
 look, one every 5 seconds, that finds TuxTalk left alone:
 
-- Nothing recorded, transcribed or typed for two minutes. The service holds a
-  lock file while anything is, so a long dictation still being worked on
-  minutes after the key came up counts, and a service that crashed doesn't.
+- Nothing recorded, transcribed or typed for two minutes. The service locks a
+  file while anything is, so a long dictation still being worked on minutes
+  after the key came up counts, and a service that crashed doesn't. What can't
+  be told counts as dictating: a file that can't be read, or a service that runs
+  and couldn't make one. The service goes on trying, and its log says why.
+  Without a private folder for that file no update could go in either, so the
+  Update Available window asks instead.
 - No TuxTalk window open.
 - In the tray: no first-run setup, preset, uninstall, restart or update of the
   hotkey helper under way. Root's shell reads the new helper from the tray,

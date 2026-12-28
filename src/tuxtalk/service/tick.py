@@ -294,6 +294,9 @@ def _quit(cfg, svc: ServiceState) -> None:
             notify(tr("A dictation wasn't typed"),
                    tr("TuxTalk was quitting and couldn't finish it in time. Say it again once "
                       "TuxTalk is back."))
+    # No pass of the loop comes after this one: an update waiting for a quiet
+    # moment counts it from here, not from the start of that recording.
+    svc.mark.show(False)
     _leave_the_clipboard()
     mouse_grid.close("quitting")
     virtual_pointer.close()

@@ -18,6 +18,7 @@ FOUND = {"latest_version": "99.0.0", "release": {
     "appimage_url": "https://example.invalid/TuxTalk-v99.0.0-x86_64.AppImage",
     "appimage_name": "TuxTalk-v99.0.0-x86_64.AppImage",
     "checksums_url": "https://example.invalid/SHA256SUMS.txt"}}
+QUIET_FOR = self_update.dictating_mark.quiet_for         # the clock fixture replaces it
 DOWNLOADED = update_install.Downloaded("/updates/TuxTalk.AppImage", "a" * 64, 7)
 
 
@@ -73,7 +74,7 @@ def clock(monkeypatch):
     monkeypatch.setattr(self_update.GLib, "idle_add", lambda fn, *args: fn(*args))
     monkeypatch.setattr(self_update.GLib, "timeout_add_seconds",
                         lambda seconds, fn: timers.append(fn))
-    monkeypatch.setattr(self_update.dictating_mark, "quiet_for", lambda: clock.quiet)
+    monkeypatch.setattr(self_update.dictating_mark, "quiet_for", lambda service_runs: clock.quiet)
     monkeypatch.setattr(self_update, "window_open", lambda: clock.window)
     monkeypatch.setattr(update_offers, "updating_helper", lambda: clock.helper)
     return clock
@@ -266,6 +267,24 @@ def test_one_turned_off_while_it_waited_stays_out(tray, clock, monkeypatch, tmp_
     clock.look()
     assert tray.did == ["downloads"] and not fetched.exists()
     assert config.load_config().auto_update_tried == ""     # tomorrow's check tells
+
+
+def test_without_a_place_for_the_mark_it_asks(tray, monkeypatch):
+    """No dictation could be told there, so it would have waited for good,
+    after downloading 300 MB at every start."""
+    monkeypatch.setattr(self_update.dictating_mark, "has_a_place", lambda: False)
+    tray._daily_check_found(FOUND)
+    assert tray.did == ["asks"]
+
+
+def test_a_missing_mark_holds_it_back_only_while_a_service_runs(tray, clock, monkeypatch):
+    monkeypatch.setattr(self_update.dictating_mark, "quiet_for", QUIET_FOR)
+    tray._once_left_alone(tray.restart_app)
+    clock.look()
+    assert tray.did == []                   # it can't mark a dictation: maybe one is under way
+    tray.running, tray.ready = False, None
+    clock.look()
+    assert tray.did == ["restarts"]
 
 
 def test_quit_ends_the_waiting(tray, clock):

@@ -13,8 +13,8 @@ import types
 import pytest
 
 from tuxtalk import app, service_launcher
-from tuxtalk.service import (dictation_worker, failed_dictations, pipeline, recording,
-                             tick as service_tick)
+from tuxtalk.service import (dictating_mark, dictation_worker, failed_dictations, pipeline,
+                             recording, tick as service_tick)
 from tuxtalk.service import signals as service_signals
 from tuxtalk.service import recording_state as rs
 from tuxtalk.service.dictation_worker import DictationWorker
@@ -49,7 +49,7 @@ def quitting(monkeypatch):
     monkeypatch.setattr(service_signals, "quit_asked", True)
     cfg = types.SimpleNamespace(beeps=False, smart_quotes=False, notify=False, language=None,
                                 auto_space=True, auto_period=True, injection_mode="type")
-    return cfg, types.SimpleNamespace(last_activity=0.0)
+    return cfg, types.SimpleNamespace(last_activity=0.0, mark=dictating_mark.DictatingMark())
 
 
 def test_quitting_types_what_the_worker_still_holds_first(quitting, worker):
