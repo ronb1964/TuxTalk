@@ -178,6 +178,9 @@ def engine_status(cfg_model, cfg_device, running=None):
     if device == "cpu" and wanted in ("cuda", "vulkan"):
         if wanted == "cuda" and is_parakeet(model):
             text += " (" + tr("Parakeet can't use CUDA") + ")"
+        elif running and wanted == "vulkan" and is_parakeet(model):
+            # Not "didn't start": Parakeet also leaves a card that filled up later.
+            text += " (" + tr("Vulkan isn't in use") + ")"
         elif running:
             text += " (" + tr("{engine} didn't start").format(
                 engine="CUDA" if wanted == "cuda" else "Vulkan") + ")"

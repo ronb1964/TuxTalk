@@ -119,7 +119,8 @@ def _transcribe_parakeet(engine, audio_f32, started, languages):
     steer(engine, live.words)
     keep_to(engine, languages)
     raw = engine.recognize(audio_f32)
-    where = " on GPU" if isinstance(engine, ParakeetGpuModel) else ""
+    on_card = isinstance(engine, ParakeetGpuModel) and not engine.on_processor
+    where = " on GPU" if on_card else ""
     logger.info(f"TIMING: Transcription completed in {time.monotonic() - started:.2f}s "
                 f"(Parakeet{where})")
     logger.info(f"Raw transcription (Parakeet): {live.loggable(raw)}")
@@ -414,8 +415,9 @@ def _build_vulkan_model(settings: Settings):
 
 
 def _build_parakeet_gpu_model(settings: Settings):
-    """Parakeet on the graphics chip through Vulkan (engines/parakeet_gpu.py), or None
-    to use the processor.
+    """Parakeet through the Vulkan engine (engines/parakeet_gpu.py): on the
+    graphics chip, or in its helper on the processor when the chip can't be
+    used now. None to use the processor's own Parakeet instead.
 
     Without its graphics files that's quiet: a setup with Vulkan as the device
     and Parakeet as the model can predate those files, and shouldn't get a
@@ -431,13 +433,18 @@ def _build_parakeet_gpu_model(settings: Settings):
         if device_index is None:
             reason = "no graphics chip was found"
         else:
-            model = parakeet_gpu.ParakeetGpuModel(device_index, on_fallback=processor_took_over)
+            model = parakeet_gpu.ParakeetGpuModel(device_index, on_fallback=processor_took_over,
+                                                  on_return=card_took_back)
     except Exception as e:          # any failure here falls back to the processor
         logger.warning(f"Parakeet's graphics helper failed to start: {e}")
         reason = "the graphics helper failed to start"
     if model is not None:
-        logger.info(f"Model loaded: {PARAKEET_MODEL} on vulkan device {device_index}")
-        _record_engine(PARAKEET_MODEL, "vulkan")
+        where = "cpu" if model.on_processor else "vulkan"
+        logger.info(f"Model loaded: {PARAKEET_MODEL} on {where} (graphics chip {device_index})")
+        # Not again when Power Saving loads it for a card that's still full.
+        if model.on_processor and running() != (PARAKEET_MODEL, "cpu"):
+            _say_processor_for_now()
+        _record_engine(PARAKEET_MODEL, where)
         whisper_vulkan.update_in_background()
         return model
     logger.warning(f"Vulkan GPU not used for Parakeet: {reason}; using the processor")
@@ -469,12 +476,32 @@ def running():
 def processor_took_over():
     """The model moved to the processor partway through the session
     (Parakeet after the graphics chip failed twice): the menus and live
-    text go by what really runs. The tray is told on a thread of its own:
-    its D-Bus call can take over a second, and the dictation that found the
-    fallback is waiting to be typed."""
-    if _running_engine is not None and _running_engine[1] != "cpu":
-        _record_engine(_running_engine[0], "cpu")
-        threading.Thread(target=notify_tray, name="tell-tray-processor", daemon=True).start()
+    text go by what really runs, and the user is told. That's done on a
+    thread of its own: the tray's D-Bus call can take over a second, and the
+    dictation that found the fallback is waiting to be typed."""
+    if _running_engine is None or _running_engine[1] == "cpu":
+        return
+    _record_engine(_running_engine[0], "cpu")
+
+    def tell():
+        notify_tray()
+        _say_processor_for_now()
+    threading.Thread(target=tell, name="tell-tray-processor", daemon=True).start()
+
+
+def card_took_back():
+    """Parakeet is on the graphics card again: the menus and live text follow.
+    The tray is told on a thread of its own, as a dictation can be the one
+    to find the card working."""
+    if _running_engine is not None and _running_engine[1] == "cpu":
+        _record_engine(_running_engine[0], "vulkan")
+        threading.Thread(target=notify_tray, name="tell-tray-card", daemon=True).start()
+
+
+def _say_processor_for_now():
+    notify_module.notify(tr("Couldn't use the graphics card"),
+                         tr("TuxTalk is using the processor for now, and tries the graphics "
+                            "card again by itself."))
 
 
 def on_graphics_card() -> bool:

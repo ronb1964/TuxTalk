@@ -118,16 +118,6 @@ def test_a_failed_dictation_leaves_nothing_held_for_the_next():
     assert model.recognize(AUDIO) == "www" and model.held_back_text == ""
 
 
-def test_after_falling_back_to_the_processor_what_it_held_back_still_counts(monkeypatch):
-    from tuxtalk.engines import parakeet_gpu
-    gpu = parakeet_gpu.ParakeetGpuModel.__new__(parakeet_gpu.ParakeetGpuModel)
-    monkeypatch.setattr(engine, "model", gpu)
-    gpu._cpu = None
-    assert engine.letters_held_back() == ""
-    gpu._cpu = types.SimpleNamespace(held_back_text=" Дабдаб")
-    assert engine.letters_held_back() == " Дабдаб"
-
-
 def test_someone_who_dictates_russian_too_keeps_cyrillic():
     model = _model()
     model.set_languages({"en"})
@@ -263,17 +253,6 @@ def test_dictation_hands_parakeet_its_languages(monkeypatch):
     monkeypatch.setattr(live, "auto_languages", ("en", "de"))
     engine.transcribe(np.zeros(16000, dtype=np.float32), None)
     assert seen == [{"en", "de"}]
-
-
-def test_the_graphics_cards_fallback_is_held_to_the_languages_too():
-    from tuxtalk.engines import parakeet_gpu
-    got = []
-    gpu = parakeet_gpu.ParakeetGpuModel.__new__(parakeet_gpu.ParakeetGpuModel)
-    gpu._cpu = None
-    gpu.set_languages({"en"})
-    gpu._cpu = types.SimpleNamespace(set_languages=lambda langs: got.append(tuple(langs)))
-    gpu.set_languages(("en", "ru"))
-    assert got == [("en", "ru")]
 
 
 def test_a_file_is_held_to_the_languages_as_dictation_is():

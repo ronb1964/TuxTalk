@@ -153,19 +153,6 @@ def test_a_broken_onnx_asr_keeps_the_plain_decoder():
     assert asr._decoding is plain
 
 
-def test_gpu_model_passes_words_to_its_processor_fallback():
-    from tuxtalk.engines import parakeet_gpu
-
-    got = []
-    gpu = parakeet_gpu.ParakeetGpuModel.__new__(parakeet_gpu.ParakeetGpuModel)
-    gpu._words = ()
-    gpu._cpu = None
-    gpu.set_words(["TuxTalk"])
-    gpu._cpu = type("Cpu", (), {"set_words": lambda self, w: got.append(w)})()
-    gpu.set_words(["TuxTalk", "ClaudeClaw"])
-    assert got == [("TuxTalk", "ClaudeClaw")]
-
-
 @pytest.mark.parametrize("raw", ["git status", "Hello there."])
 def test_dictation_hands_parakeet_the_word_list(monkeypatch, raw):
     from tuxtalk.engines import parakeet_engine

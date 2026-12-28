@@ -2083,6 +2083,10 @@ msgid "TuxTalk is using the processor for now. Choose the device again in Prefer
 msgstr "Пока TuxTalk использует процессор. Снова выберите устройство в Параметрах, чтобы настроить его."
 
 #: service/engine.py
+msgid "TuxTalk is using the processor for now, and tries the graphics card again by itself."
+msgstr "Пока TuxTalk использует процессор и сам попробует видеокарту снова."
+
+#: service/engine.py
 msgid "Couldn't run Parakeet on the graphics card"
 msgstr "Не удалось запустить Parakeet на видеокарте"
 
@@ -8121,6 +8125,10 @@ msgstr "Parakeet не умеет использовать CUDA"
 #, python-brace-format
 msgid "{engine} didn't start"
 msgstr "{engine} не запустился"
+
+#: engines/recommend.py
+msgid "Vulkan isn't in use"
+msgstr "Vulkan не используется"
 
 #: engines/recommend.py
 msgid "the processor"

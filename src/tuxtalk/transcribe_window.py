@@ -425,12 +425,13 @@ class TranscribeWindow:
             if self._cancel.is_set():
                 GLib.idle_add(self._on_done, [], total, time.monotonic() - started, True)
                 return
-            describe = self.engine.describe
+            engine = self.engine
             GLib.idle_add(self.status.set_text, tr("Transcribing {length} with {engine}…").format(
-                length=_duration(total), engine=describe))
+                length=_duration(total), engine=engine.describe))
 
             def progress(done, whole):
-                GLib.idle_add(self._on_progress, done, whole, describe)
+                # Asked each time: Parakeet can leave the graphics card partway.
+                GLib.idle_add(self._on_progress, done, whole, engine.describe)
 
             problem = None
             try:

@@ -20,8 +20,7 @@ The rest of TuxTalk treats "parakeet-v3" as just another model name
 download dialogs all work unchanged.
 
 With the device set to "Vulkan (any GPU)", Parakeet runs on the graphics chip
-instead, through whisper.cpp (engines/parakeet_gpu.py), and this processor version
-is its fallback when it is downloaded too.
+instead, through whisper.cpp (engines/parakeet_gpu.py).
 """
 import os
 

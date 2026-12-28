@@ -2,8 +2,9 @@
 
 The real helper (parakeet_gpu_worker.py) needs a graphics chip and the engine,
 and was checked by hand on an RTX 4070 Super. These tests run a stand-in
-helper that speaks the same protocol, so the start-up, transcription, crash
-and fallback paths are all exercised through a real process and real pipes.
+helper that speaks the same protocol, so the start-up, transcription, crash,
+processor fallback and return paths are all exercised through a real process
+and real pipes.
 """
 import hashlib
 import io
@@ -11,6 +12,7 @@ import os
 import sys
 import textwrap
 import threading
+import time
 import types
 
 import numpy as np
@@ -19,7 +21,9 @@ import pytest
 from tuxtalk.engines import parakeet_gpu
 from tuxtalk import parakeet_gpu_worker as worker
 
-# A stand-in helper. Behaviour is picked by its first argument:
+# A stand-in helper. Behaviour is picked by its first argument; its last is the
+# device it was started for, and on the processor ("cpu") die, chatty, half,
+# deaf and full all work, as the card's trouble isn't the processor's:
 #   ok      answers "<n> samples" for each request
 #   digest  answers "<n>:<the samples' sha256>" for each request
 #   refuse  reports an error instead of becoming ready
@@ -29,12 +33,25 @@ from tuxtalk import parakeet_gpu_worker as worker
 #   chatty  becomes ready, writes to stderr, then exits on the first request
 #   once    answers the first request, then exits
 #   old     answers Your Words as a helper too old to take them would
+#   broken  becomes ready, then exits on the first request, on either device
+#   full    the card's memory is taken while the file after "full" exists: it
+#           can't start, and one already running exits on its next request. With
+#           "slow" in the file it only takes 2 s to start, with "hang" forever
+#   nocpu   as full, and no helper starts on the processor
 #   silent  never answers at all
 #   half    becomes ready, then freezes halfway through its first reply
 #   deaf    becomes ready, then stops reading its requests
 FAKE_WORKER = textwrap.dedent("""
-    import hashlib, json, struct, sys
-    mode = sys.argv[1]
+    import hashlib, json, os, struct, sys
+    mode, device = sys.argv[1], sys.argv[-1]
+    where = ""
+    taken = sys.argv[2] if mode in ("full", "nocpu") else None
+    if device == "cpu":
+        if mode == "nocpu":
+            sys.exit("no processor backend")
+        where, taken = "processor: ", None
+        if mode in ("die", "chatty", "half", "deaf", "full"):
+            mode = "ok"
     out, inp = sys.stdout.buffer, sys.stdin.buffer
     def reply(obj):
         out.write((json.dumps(obj) + "\\n").encode()); out.flush()
@@ -45,6 +62,12 @@ FAKE_WORKER = textwrap.dedent("""
     if mode == "refuse_loud":
         print("ggml_vulkan: ErrorOutOfDeviceMemory", file=sys.stderr); sys.stderr.flush()
         reply({"error": "the engine could not load model.bin"}); sys.exit(1)
+    state = open(taken).read() if taken and os.path.exists(taken) else None
+    if state == "":
+        sys.exit("ggml_vulkan: ErrorOutOfDeviceMemory")
+    if state:
+        import time; time.sleep(2 if state == "slow" else 60)
+        taken = None
     if mode == "crash":
         sys.exit("ggml_vulkan: no device found")
     reply({"ready": True})
@@ -75,9 +98,10 @@ FAKE_WORKER = textwrap.dedent("""
         if mode == "half":
             out.write(b'{"text": "par'); out.flush()
             import time; time.sleep(60)
-        if mode in ("die", "chatty") or (mode == "once" and answered):
+        if (mode in ("die", "chatty", "broken") or (mode == "once" and answered)
+                or (taken and os.path.exists(taken))):
             sys.exit(3)
-        reply({"text": f" {n} samples "})
+        reply({"text": f" {where}{n} samples "})
         answered += 1
 """)
 
@@ -86,11 +110,21 @@ FAKE_WORKER = textwrap.dedent("""
 def fake(tmp_path):
     script = tmp_path / "fake_worker.py"
     script.write_text(FAKE_WORKER)
-    return lambda mode: [sys.executable, str(script), mode]
+    return lambda *mode: [sys.executable, str(script), *mode]
 
 
 def _audio(seconds=1.0):
     return np.zeros(int(16000 * seconds), dtype=np.float32)
+
+
+@pytest.fixture
+def card(tmp_path, fake):
+    """A stand-in on a card whose memory a game can take (card.taken)."""
+    class Card:
+        taken = tmp_path / "game-running"
+        command = fake("full", str(taken))
+        without_processor = fake("nocpu", str(taken))
+    return Card
 
 
 def test_transcribes_through_the_helper(fake):
@@ -152,20 +186,14 @@ def test_a_helper_that_dies_while_starting_says_what_it_printed(fake):
         parakeet_gpu.ParakeetGpuModel(0, command=fake("crash"))
 
 
-def test_what_a_ready_helper_prints_never_reaches_the_log(fake, monkeypatch, caplog):
+def test_what_a_ready_helper_prints_never_reaches_the_log(fake, caplog):
     """It dies during a dictation after printing: by then its messages could
     hold the words, so the log says only that it stopped."""
     import logging
-
-    class Cpu:
-        def recognize(self, audio):
-            return "from the processor"
-
-    monkeypatch.setattr(parakeet_gpu, "load_parakeet_model", lambda: Cpu())
     model = parakeet_gpu.ParakeetGpuModel(0, command=fake("chatty"))
     try:
         with caplog.at_level(logging.DEBUG):
-            assert model.recognize(_audio()) == "from the processor"
+            assert model.recognize(_audio()) == "processor: 16000 samples"
         assert "helper stopped" in caplog.text
         assert "dictated words" not in caplog.text
     finally:
@@ -205,63 +233,190 @@ def test_a_helper_started_again_runs_the_engine_on_disk_now(fake, monkeypatch):
         model.close()
 
 
-def test_falls_back_to_the_processor_when_the_helper_keeps_failing(fake, monkeypatch):
-    """Once, saying so (the service then tells the menus and live text)."""
-    class Cpu:
-        def recognize(self, audio):
-            return "from the processor"
-
-    monkeypatch.setattr(parakeet_gpu, "load_parakeet_model", lambda: Cpu())
-    moved = []
-    model = parakeet_gpu.ParakeetGpuModel(0, command=fake("die"),
-                                          on_fallback=lambda: moved.append(True))
+def test_the_dictation_the_card_fails_on_is_transcribed_on_the_processor(card, monkeypatch):
+    """From the same audio, with Your Words and the held-back alphabets, and
+    the next ones go straight there without trying the card first."""
+    model = parakeet_gpu.ParakeetGpuModel(0, command=card.command)
+    model.set_words(["TuxTalk"])
+    model.set_languages({"en"})
+    started = []
+    real_start = model._start_helper
+    monkeypatch.setattr(model, "_start_helper",
+                        lambda device: started.append(device) or real_start(device))
     try:
-        assert model.recognize(_audio()) == "from the processor"
-        assert model.recognize(_audio()) == "from the processor"   # stays there
+        assert model.recognize(_audio()) == "16000 samples"
+        card.taken.touch()
+        assert model.recognize(_audio(2)) == "processor: 32000 samples"
+        assert model._helper.sent_words == ("TuxTalk",)
+        assert model._helper.sent_held == {"CYRILLIC", "GREEK"}
+        assert model.recognize(_audio(3)) == "processor: 48000 samples"
+        assert started == [0, "cpu"]        # the card once more, then the processor
     finally:
         model.close()
-    assert moved == [True]
 
 
-def test_the_fallback_is_told_once_the_dictations_text_is_in_hand(fake, monkeypatch):
+def test_the_move_is_told_once_after_the_dictations_text_is_in_hand(fake):
     """Telling the menus is a D-Bus call to the tray: made first, inside the
     lock, it held up the dictation that found the fallback, and the next."""
-    events = []
-
-    class Cpu:
-        def recognize(self, audio):
-            events.append("recognized")
-            return "from the processor"
-
-    monkeypatch.setattr(parakeet_gpu, "load_parakeet_model", lambda: Cpu())
-    model = parakeet_gpu.ParakeetGpuModel(
-        0, command=fake("die"),
-        on_fallback=lambda: events.append(("told", model._lock.locked())))
-    try:
-        assert model.recognize(_audio()) == "from the processor"
-    finally:
-        model.close()
-    assert events == ["recognized", ("told", False)]
-
-
-def test_the_fallback_is_told_even_when_the_processors_first_read_fails(fake, monkeypatch):
-    """Every later dictation goes to the processor without a word to the
-    menus, so if this one isn't told, they say "graphics chip" all session."""
     told = []
-
-    class Cpu:
-        def recognize(self, audio):
-            raise RuntimeError("the processor's read failed")
-
-    monkeypatch.setattr(parakeet_gpu, "load_parakeet_model", lambda: Cpu())
-    model = parakeet_gpu.ParakeetGpuModel(0, command=fake("die"),
-                                          on_fallback=lambda: told.append(True))
+    model = parakeet_gpu.ParakeetGpuModel(
+        0, command=fake("die"), on_fallback=lambda: told.append(model._lock.locked()))
     try:
-        with pytest.raises(RuntimeError, match="processor's read failed"):
-            model.recognize(_audio())
+        model.recognize(_audio())
+        model.recognize(_audio())
     finally:
         model.close()
-    assert told == [True]
+    assert told == [False]
+
+
+def test_a_card_full_when_the_model_loads_starts_it_on_the_processor(card):
+    card.taken.touch()
+    model = parakeet_gpu.ParakeetGpuModel(0, command=card.command)
+    try:
+        assert model.on_processor
+        assert model.recognize(_audio()) == "processor: 16000 samples"
+    finally:
+        model.close()
+
+
+def test_the_card_is_used_again_once_it_is_free(card, monkeypatch):
+    """Tried on a timer, after a wait that grows while it stays full; the
+    processor goes on serving meanwhile."""
+    monkeypatch.setattr(parakeet_gpu, "CARD_RETRY_S", 0.05)
+    monkeypatch.setattr(parakeet_gpu, "CARD_RETRY_MAX_S", 0.2)
+    back = threading.Event()
+    card.taken.touch()
+    model = parakeet_gpu.ParakeetGpuModel(0, command=card.command, on_return=back.set)
+    try:
+        assert not back.wait(0.5)
+        assert model._retry_wait == 0.2
+        assert model.recognize(_audio()) == "processor: 16000 samples"
+        card.taken.unlink()
+        assert back.wait(10)
+        assert not model.on_processor
+        assert model.recognize(_audio()) == "16000 samples"
+        assert model._retry_wait == 0.05       # the card works: a short wait next time
+    finally:
+        model.close()
+
+
+def test_a_closed_model_stops_trying_the_card(card, monkeypatch):
+    """Power Saving lets go of the model; a try afterwards would take the
+    graphics memory again."""
+    monkeypatch.setattr(parakeet_gpu, "CARD_RETRY_S", 0.2)
+    card.taken.touch()
+    back = threading.Event()
+    model = parakeet_gpu.ParakeetGpuModel(0, command=card.command, on_return=back.set)
+    model.close()
+    card.taken.unlink()
+    assert not back.wait(1)
+    assert model._helper is None
+
+
+def _wait_for_a_try(model, card, monkeypatch, state):
+    """Leave the card in *state* and return once a try of it is starting."""
+    trying = threading.Event()
+    start = model._start_helper
+
+    def started(device):
+        if device != "cpu":
+            trying.set()
+        return start(device)
+    monkeypatch.setattr(model, "_start_helper", started)
+    card.taken.write_text(state)
+    assert trying.wait(10)
+
+
+def test_a_dictation_does_not_wait_for_a_try_of_the_card(card, monkeypatch):
+    monkeypatch.setattr(parakeet_gpu, "CARD_RETRY_S", 0.2)
+    card.taken.touch()
+    back = threading.Event()
+    model = parakeet_gpu.ParakeetGpuModel(0, command=card.command, on_return=back.set)
+    try:
+        _wait_for_a_try(model, card, monkeypatch, "slow")
+        assert model.recognize(_audio()) == "processor: 16000 samples"
+        assert not back.is_set()            # the try was still running
+        assert back.wait(10)
+        assert model.recognize(_audio()) == "16000 samples"
+    finally:
+        model.close()
+
+
+def test_closing_during_a_try_of_the_card_leaves_no_helper(card, monkeypatch):
+    monkeypatch.setattr(parakeet_gpu, "CARD_RETRY_S", 0.2)
+    helpers = []
+    real_popen = parakeet_gpu.subprocess.Popen
+
+    def popen(*args, **kwargs):
+        helpers.append(real_popen(*args, **kwargs))
+        return helpers[-1]
+    monkeypatch.setattr(parakeet_gpu.subprocess, "Popen", popen)
+    card.taken.touch()
+    back = threading.Event()
+    model = parakeet_gpu.ParakeetGpuModel(0, command=card.command, on_return=back.set)
+    _wait_for_a_try(model, card, monkeypatch, "slow")
+    model.close()
+    assert not back.wait(3)
+    deadline = time.monotonic() + 5
+    while any(helper.poll() is None for helper in helpers) and time.monotonic() < deadline:
+        time.sleep(0.05)
+    assert all(helper.poll() is not None for helper in helpers)
+
+
+def test_with_both_helpers_failing_the_next_dictation_tries_the_card_first(card):
+    """The card may be free again by then; nothing said the processor had
+    taken over, as it never did."""
+    told = []
+    model = parakeet_gpu.ParakeetGpuModel(0, command=card.without_processor,
+                                          on_fallback=lambda: told.append("processor"),
+                                          on_return=lambda: told.append("card"))
+    try:
+        card.taken.touch()
+        with pytest.raises(RuntimeError, match="graphics card.*Restart Service") as raised:
+            model.recognize(_audio())
+        assert len(str(raised.value)) <= 120          # the notice's limit (pipeline._shortened)
+        assert not model.on_processor and model._retry is None
+        card.taken.unlink()
+        assert model.recognize(_audio()) == "16000 samples"
+        assert told == []
+    finally:
+        model.close()
+
+
+def test_a_card_that_works_after_the_processor_gave_up_is_told_to_the_menus(card):
+    """They have said "processor" since the model loaded."""
+    told = []
+    card.taken.touch()
+    model = parakeet_gpu.ParakeetGpuModel(0, command=card.command,
+                                          on_return=lambda: told.append("card"))
+    try:
+        model._helper.stop()
+        model._command = card.without_processor
+        with pytest.raises(RuntimeError):
+            model.recognize(_audio())
+        card.taken.unlink()
+        assert model.recognize(_audio()) == "16000 samples"
+        assert told == ["card"]
+    finally:
+        model.close()
+
+
+def test_a_try_with_the_model_file_gone_is_tried_again(card, monkeypatch):
+    """An error that escaped would end the timer's thread, and the tries."""
+    from tuxtalk.engines import whisper_vulkan as wv
+    monkeypatch.setattr(wv, "model_path", lambda name: None)
+    monkeypatch.setattr(parakeet_gpu, "CARD_RETRY_S", 0.2)
+    card.taken.touch()
+    model = parakeet_gpu.ParakeetGpuModel(0, command=card.command)
+    try:
+        model._command = None           # the next start looks for the real helper's files
+        first = model._retry
+        deadline = time.monotonic() + 10
+        while model._retry is first and time.monotonic() < deadline:
+            time.sleep(0.02)
+        assert model._retry is not first
+    finally:
+        model.close()
 
 
 def test_the_menus_and_live_text_follow_parakeet_to_the_processor(monkeypatch):
@@ -286,24 +441,74 @@ def test_the_menus_and_live_text_follow_parakeet_to_the_processor(monkeypatch):
     assert told == [(PARAKEET_MODEL, "cpu")]
 
 
-def test_no_processor_model_to_fall_back_to_says_how_to_get_dictation_back(
-        fake, monkeypatch):
-    """The notice is all the user sees: it names the menu item that brings
-    Parakeet back, instead of only saying what's missing."""
-    def missing():
-        raise FileNotFoundError("Parakeet model has not been downloaded")
+def test_a_card_that_takes_over_is_told_to_the_menus_and_live_text(monkeypatch):
+    from tuxtalk.service import engine
+    from tuxtalk.engines.parakeet_name import PARAKEET_MODEL
+    monkeypatch.setattr(engine, "_running_engine", (PARAKEET_MODEL, "cpu"))
+    monkeypatch.setattr(engine, "model", object())
+    told = []
+    monkeypatch.setattr(engine, "notify_tray", lambda: told.append(engine.running()))
+    engine.card_took_back()
+    for thread in threading.enumerate():
+        if thread.name == "tell-tray-card":
+            thread.join(5)
+    assert engine.on_graphics_card() and told == [(PARAKEET_MODEL, "vulkan")]
 
-    monkeypatch.setattr(parakeet_gpu, "load_parakeet_model", missing)
-    model = parakeet_gpu.ParakeetGpuModel(0, command=fake("die"))
-    try:
-        with pytest.raises(RuntimeError, match="graphics card.*Restart Service") as raised:
-            model.recognize(_audio())
-        assert len(str(raised.value)) <= 120          # the notice's limit (pipeline._shortened)
-    finally:
-        model.close()
+
+def test_a_model_started_on_the_processor_says_so_in_the_menus_and_once(monkeypatch):
+    from tuxtalk.service import engine
+    from tuxtalk.engines import whisper_vulkan as wv
+    from tuxtalk.engines.parakeet_name import PARAKEET_MODEL
+
+    class OnProcessor:
+        on_processor = True
+
+        def __init__(self, device_index, **callbacks):
+            pass
+
+    notices = []
+    monkeypatch.setattr(wv, "is_installed", lambda m: True)
+    monkeypatch.setattr(wv, "find_device", lambda wanted: 0)
+    monkeypatch.setattr(wv, "update_in_background", lambda: None)
+    monkeypatch.setattr(parakeet_gpu, "ParakeetGpuModel", OnProcessor)
+    monkeypatch.setattr(engine, "_running_engine", None)
+    monkeypatch.setattr(engine.notify_module, "notify",
+                        lambda title, body: notices.append(body))
+    assert isinstance(engine._build_parakeet_gpu_model(engine.Settings()), OnProcessor)
+    engine._build_parakeet_gpu_model(engine.Settings())     # as Power Saving does, waking
+    assert engine.running() == (PARAKEET_MODEL, "cpu")
+    assert len(notices) == 1 and "by itself" in notices[0]
 
 
 # --- the helper's side of the protocol -------------------------------------------
+
+def test_the_processors_helper_loads_only_the_best_processor_backend(monkeypatch, tmp_path):
+    """Loading the Vulkan backend opens the graphics driver, which a full or
+    broken card can take the helper down with."""
+    scores = {"libggml-cpu-x64.so": 1, "libggml-cpu-haswell.so": 40,
+              "libggml-cpu-zen4.so": 0, "libggml-vulkan.so": 99}
+    for name in scores:
+        (tmp_path / name).touch()
+    loaded = []
+
+    class Function:
+        def __init__(self, call):
+            self.call = call
+
+        def __call__(self, *args):
+            return self.call(*args)
+
+    ggml = types.SimpleNamespace(ggml_backend_load=Function(
+        lambda path: loaded.append(path.decode().rsplit("/", 1)[1])))
+
+    def library(path, **kwargs):
+        score = scores[path.rsplit("/", 1)[1]]
+        return types.SimpleNamespace(ggml_backend_score=Function(lambda: score))
+    monkeypatch.setattr(worker.C, "CDLL", library)
+    monkeypatch.delenv("OMP_WAIT_POLICY", raising=False)
+    worker.load_backends(ggml, str(tmp_path), worker.PROCESSOR)
+    assert loaded == ["libggml-cpu-haswell.so"]
+    assert os.environ["OMP_WAIT_POLICY"] == "passive"      # spinning threads fight a game
 
 def test_worker_reads_one_request_at_a_time_and_stops_at_the_end():
     samples = np.arange(5, dtype=np.float32)
@@ -338,7 +543,7 @@ def test_a_restart_on_a_short_lived_thread_outlives_that_thread(fake):
         t.join(30)                                # restarted the helper, then ended
         assert not t.is_alive()
         assert results == ["32000 samples"]
-        assert model._proc.poll() is None         # still running
+        assert model._helper.alive()              # still running
         assert model.recognize(_audio(3)) == "48000 samples"
     finally:
         model.close()
@@ -365,18 +570,13 @@ def test_a_helper_frozen_mid_request_gives_way_to_the_processor(fake, monkeypatc
     """A helper that hangs halfway through a reply, or stops reading the
     recording, must not hang dictation until a restart: each try ends at
     its deadline and the recording goes to the processor."""
-    class Cpu:
-        def recognize(self, audio):
-            return "from the processor"
-
     monkeypatch.setattr(parakeet_gpu, "REPLY_TIMEOUT", 0.5)
     monkeypatch.setattr(parakeet_gpu, "REPLY_PER_AUDIO_S", 0)
-    monkeypatch.setattr(parakeet_gpu, "load_parakeet_model", lambda: Cpu())
     model = parakeet_gpu.ParakeetGpuModel(0, command=fake(mode))
     try:
         # Three seconds of audio is more than a pipe holds, so a helper
         # that stops reading blocks the write, not only the reply.
-        assert model.recognize(_audio(3)) == "from the processor"
+        assert model.recognize(_audio(3)) == "processor: 48000 samples"
     finally:
         model.close()
 
@@ -432,9 +632,9 @@ def test_the_helper_is_told_the_alphabets_once_per_change(fake, caplog):
             model.set_languages({"en", "ru"})
             model.recognize(_audio())
         held = [r.getMessage() for r in caplog.records if "held from" in r.getMessage()]
-        assert held == ["Parakeet on the graphics chip held from cyrillic and greek letters "
+        assert held == ["Parakeet's helper held from cyrillic and greek letters "
                         "(200 pieces)",
-                        "Parakeet on the graphics chip held from greek letters (100 pieces)"]
+                        "Parakeet's helper held from greek letters (100 pieces)"]
     finally:
         model.close()
 
@@ -510,32 +710,3 @@ def test_the_real_helper_starts_through_the_engine_launcher(monkeypatch):
     assert command[1] == parakeet_gpu.engine_process.engine_launcher.__file__
     assert command[command.index("--") + 1:][1:3] == ["-m", "tuxtalk.parakeet_gpu_worker"]
     assert "preexec_fn" not in kwargs
-
-
-def test_the_processors_helper_loads_only_the_best_processor_backend(monkeypatch, tmp_path):
-    """Loading the Vulkan backend opens the graphics driver, which a full or
-    broken card can take the helper down with."""
-    scores = {"libggml-cpu-x64.so": 1, "libggml-cpu-haswell.so": 40,
-              "libggml-cpu-zen4.so": 0, "libggml-vulkan.so": 99}
-    for name in scores:
-        (tmp_path / name).touch()
-    loaded = []
-
-    class Function:
-        def __init__(self, call):
-            self.call = call
-
-        def __call__(self, *args):
-            return self.call(*args)
-
-    ggml = types.SimpleNamespace(ggml_backend_load=Function(
-        lambda path: loaded.append(path.decode().rsplit("/", 1)[1])))
-
-    def library(path, **kwargs):
-        score = scores[path.rsplit("/", 1)[1]]
-        return types.SimpleNamespace(ggml_backend_score=Function(lambda: score))
-    monkeypatch.setattr(worker.C, "CDLL", library)
-    monkeypatch.delenv("OMP_WAIT_POLICY", raising=False)
-    worker.load_backends(ggml, str(tmp_path), worker.PROCESSOR)
-    assert loaded == ["libggml-cpu-haswell.so"]
-    assert os.environ["OMP_WAIT_POLICY"] == "passive"      # spinning threads fight a game

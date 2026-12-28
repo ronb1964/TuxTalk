@@ -5,6 +5,11 @@ before 0.15.0, so older entries use that name.
 
 ## [0.30.0] - 2026-12-23
 
+- With Parakeet on the graphics card, a game or another program filling the
+  card's memory no longer costs you the dictation: it's transcribed on the
+  processor, so are the next ones, and TuxTalk tries the card again by itself,
+  going back once it works. No second download is needed.
+
 - In Dolphin on Plasma 5, as on Kubuntu 24.04, "click" and a folder's or
   file's name opens it: TuxTalk types the name, which selects it there,
   and presses Enter, only once it's sure nothing else is selected. The
