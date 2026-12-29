@@ -1030,7 +1030,7 @@ msgstr "öffnet sie oder holt ihr Fenster nach vorn"
 
 #: commands/reference.py
 msgid "starts a second one"
-msgstr "startet eine zweite"
+msgstr "öffnet ein weiteres Fenster der App"
 
 #: commands/reference.py
 msgid "that copy of it, when you have more than one"
@@ -3581,7 +3581,7 @@ msgstr "⚠️ Ihr Raum ist laut: Ein Headset oder das Mikrofon näher am Mund h
 
 #: sound/mic_test.py
 msgid "Click 'Start Recording' and speak to test your mic levels"
-msgstr "Klicken Sie auf „Aufnahme starten“ und sprechen Sie, um den Mikrofonpegel zu testen"
+msgstr "Klicken Sie auf „Aufnahme starten“ und sprechen Sie, um den Mikrofonpegel zu testen."
 
 #: sound/mic_test.py
 msgid "Start Recording"
@@ -4270,7 +4270,7 @@ msgstr "Während Sie diktieren"
 
 #: prefs/audio.py
 msgid "The one TuxTalk listens to. System Default follows your desktop's sound settings."
-msgstr "Das, dem TuxTalk zuhört. Systemstandard folgt den Toneinstellungen Ihres Desktops."
+msgstr "Das, dem TuxTalk zuhört. „Systemstandard“ folgt den Toneinstellungen Ihres Desktops."
 
 #: prefs/audio.py
 msgid "Microphone test"
@@ -4278,7 +4278,7 @@ msgstr "Mikrofontest"
 
 #: prefs/audio.py
 msgid "Start Recording, say a sentence, and see if the level stays green. Replay plays back what TuxTalk heard."
-msgstr "Klicken Sie auf Aufnahme starten, sagen Sie einen Satz und sehen Sie, ob der Pegel grün bleibt. Wiedergeben spielt ab, was TuxTalk gehört hat."
+msgstr "Klicken Sie auf „Aufnahme starten“, sagen Sie einen Satz und sehen Sie, ob der Pegel grün bleibt. „Wiedergeben“ spielt ab, was TuxTalk gehört hat."
 
 #: prefs/audio.py
 msgid "System Default"
@@ -4361,14 +4361,14 @@ msgstr "Musik und Videos können pausieren, während Sie sprechen, damit das Mik
 
 #: prefs/audio.py
 msgid "Show recording indicator"
-msgstr "Aufnahmeanzeige zeigen"
+msgstr "Aufnahmeanzeige einblenden"
 
 #: prefs/audio.py
 msgid ""
 "Show an animated visual indicator while recording.\n"
 "Helps you see that dictation is active and responding to your voice."
 msgstr ""
-"Zeigt während der Aufnahme eine animierte Anzeige.\n"
+"Zeigt während der Aufnahme eine animierte Grafik.\n"
 "So sehen Sie, dass das Diktat läuft und auf Ihre Stimme reagiert."
 
 #: prefs/audio.py
@@ -4765,7 +4765,7 @@ msgstr "Befehlsübersicht {key}"
 #: prefs/dictation.py
 #, python-brace-format
 msgid "paste last {key}"
-msgstr "letztes einfügen {key}"
+msgstr "letztes Diktat {key}"
 
 #: prefs/dictation.py
 #, python-brace-format
@@ -5375,7 +5375,7 @@ msgstr "Zwei oder mehr Sprachen"
 
 #: prefs/language.py
 msgid "You’re using Parakeet, which always picks the language by itself. With Parakeet these ticks only keep it to their alphabets: it holds back Russian, Ukrainian and Bulgarian letters unless one of those is ticked, and Greek unless Greek is."
-msgstr "Sie verwenden Parakeet, das die Sprache immer selbst wählt. Mit Parakeet halten diese Haken es nur bei ihren Alphabeten: Es lässt russische, ukrainische und bulgarische Buchstaben weg, wenn keine dieser Sprachen angehakt ist, und griechische, wenn Griechisch es nicht ist."
+msgstr "Sie verwenden Parakeet, das die Sprache immer selbst wählt. Diese Haken legen dabei nur die Alphabete fest: Russische, ukrainische und bulgarische Buchstaben lässt Parakeet weg, wenn keine dieser Sprachen angehakt ist, griechische, wenn Griechisch nicht angehakt ist."
 
 #: prefs/language.py
 msgid ""
@@ -5413,7 +5413,7 @@ msgstr ""
 
 #: prefs/language.py
 msgid "The language you say “new line” and “period” in. English ones always work too."
-msgstr "Die Sprache, in der Sie „neue Zeile“ und „Punkt“ sagen. Englische funktionieren immer auch."
+msgstr "Die Sprache, in der Sie „neue Zeile“ und „Punkt“ sagen. Englisch funktioniert daneben immer."
 
 #: prefs/search_box.py
 #, python-brace-format
@@ -5475,7 +5475,7 @@ msgstr "Parakeet versteht {language} nicht. Es kennt Englisch und 24 europäisch
 
 #: prefs/speech.py
 msgid "Parakeet always picks the language by itself. With it, “Two or more languages” only keeps it to these languages' alphabets: it holds back Russian, Ukrainian and Bulgarian letters unless one of those is ticked, and Greek unless Greek is. The Whisper models keep to the languages themselves."
-msgstr "Parakeet wählt die Sprache immer selbst. Mit ihm hält „Zwei oder mehr Sprachen“ es nur bei den Alphabeten dieser Sprachen: Es lässt russische, ukrainische und bulgarische Buchstaben weg, wenn keine dieser Sprachen angehakt ist, und griechische, wenn Griechisch es nicht ist. Die Whisper-Modelle halten sich an die Sprachen selbst."
+msgstr "Parakeet wählt die Sprache immer selbst. „Zwei oder mehr Sprachen“ legt dabei nur die Alphabete fest: Russische, ukrainische und bulgarische Buchstaben lässt Parakeet weg, wenn keine dieser Sprachen angehakt ist, griechische, wenn Griechisch nicht angehakt ist. Die Whisper-Modelle halten sich an die Sprachen selbst."
 
 #: prefs/speech.py
 msgid "CUDA (Parakeet runs on the processor)"
