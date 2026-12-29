@@ -407,7 +407,7 @@ SECTIONS = (
                  tr("opens it, or brings its window to the front"), "action",
                  de=("Firefox öffnen", "öffne Firefox", "Firefox starten")),
         _command(("open another Firefox", "open new Firefox"), tr("starts a second one"), "action",
-                 de=("weiteren Firefox öffnen",)),
+                 de=("weiteren Firefox öffnen", "weitere Konsole öffnen")),
         _command(("open Firefox Flatpak", "open Firefox Snap", "open Firefox AppImage"),
                  tr("that copy of it, when you have more than one"), "action",
                  de=("Firefox Flatpak öffnen", "Firefox Snap öffnen")),

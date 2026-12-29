@@ -147,6 +147,11 @@ def _numbered(template: str, said: str | None) -> str | None:
 _WINDOW_VERBS = {"schließen": "close", "minimieren": "minimize", "maximieren": "maximize",
                  "wiederherstellen": "restore"}
 
+# "Another" in each gender, since an app's name has one: "weiteren Firefox",
+# "weitere Konsole", "weiteres Terminal". "Datei" is no app's name after it,
+# but the loose match a bare name gets would open Dateien.
+_ANOTHER = r"(?:(?:ein |eine |einen )?weitere[ns]?|noch (?:ein|eine|einen))"
+
 # German phrase -> English phrase, for commands with a number, a direction or
 # a name in them; the first that matches all of the words counts.
 _RULES = [
@@ -173,9 +178,10 @@ _RULES = [
     (r"zu (.+) wechseln", lambda m: f"switch to {_app(m[1])}"),
     (r"(.+) (schließen|minimieren|maximieren|wiederherstellen)",
      lambda m: f"{_WINDOW_VERBS[m[2]]} {_app(m[1])}"),
-    (r"(?:weiteren|weiteres|noch (?:ein|einen|eine)) (.+) (?:öffnen|starten|aufrufen)",
+    (rf"(?:{_ANOTHER}|(?:ein )?neues) (.+?)[ ]?fenster öffnen",
      lambda m: f"open another {_app(m[1])}"),
-    (r"(?:neues|weiteres) (.+?)[ ]?fenster öffnen", lambda m: f"open another {_app(m[1])}"),
+    (rf"{_ANOTHER} (?!datei )(.+) (?:öffnen|starten|aufrufen)",
+     lambda m: f"open another {_app(m[1])}"),
     (r"(.+) (öffnen|aufrufen|starten)",
      lambda m: f"{'start' if m[2] == 'starten' else 'open'} {_app(m[1])}"),
 ]

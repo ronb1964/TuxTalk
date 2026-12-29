@@ -279,6 +279,10 @@ before 0.15.0, so older entries use that name.
   version, so it never runs half old and half new. This starts with 0.30,
   so the update to 0.30 itself still needs the restart above.
 
+- In German, "weitere Konsole öffnen" and "weiteres Terminal öffnen" open
+  another window as "weiteren Firefox öffnen" did, with "eine", "einen" or
+  "ein" in front too (Discussion #68, thanks to hmsgde).
+
 - Known issues, to be fixed in 0.31, all as in 0.29: with Numbers as
   digits, "twenty press tab three" can type 23, and a time said right
   after "press tab" ("Meet at press tab seven thirty") can lose the Tab.
