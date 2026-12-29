@@ -388,7 +388,7 @@ def _dash(said: str, mark: str):
 # which take the engine's "?" and "!" after them ("new line" said like a
 # question): this keeps a said one ("press tab Fragezeichen") from looking
 # like the engine's. It goes once every mark is made.
-_SAID_FIRST = "\ue001"      # private-use, as _RESTORED
+_SAID_FIRST = "\ue002"      # private-use, as _RESTORED and _NOT_ENGLISH
 
 # Only "press tab" is a Tab: a bare "tab" is far more often the word ("every
 # tab shows"). Like "new line", it takes the spaces and punctuation the
@@ -919,7 +919,9 @@ def _spoken_marks_to_symbols(text: str, lang: str, uncapitalise=None,
     text = marks_heard_as_names(text, _RE_SAID_BREAK_AT_END)
     for pat, repl in (*german, *_MULTI_WORD_REPLACEMENTS, *_SINGLE_WORD_REPLACEMENTS):
         text = pat.sub(repl, text)
-    return _uncapitalise_after_restored(text.replace(_SAID_FIRST, ""), uncapitalise)
+    if german:
+        text = text.replace(_SAID_FIRST, "")
+    return _uncapitalise_after_restored(text, uncapitalise)
 
 
 # Not across a said Tab: the word after it starts the next field.

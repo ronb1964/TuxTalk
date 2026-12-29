@@ -446,6 +446,15 @@ def test_the_full_stop_at_the_end_goes_before_a_said_tab(auto_space):
     assert append_auto_punct(f"Name\t{LINE_BREAK}", True, auto_space) == f"Name.\t{LINE_BREAK}"
 
 
+@pytest.mark.parametrize("lang", ["en", "bg", "ru"])
+def test_a_private_use_glyph_in_the_text_stays(lang):
+    """A font's icon, from a snippet: the marks normalize keeps for itself
+    while it works are its own characters, taken out only where it made
+    them."""
+    glyphs = "\ue001\ue002"
+    assert glyphs in normalize_text(f"Branch {glyphs} main", lang=lang)
+
+
 def test_a_comma_at_the_end_gets_no_full_stop_after_it():
     assert append_auto_punct("Name,", True, False) == "Name,"
     assert append_auto_punct("Name,\t", True, False) == "Name,\t"

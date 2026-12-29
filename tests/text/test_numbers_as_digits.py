@@ -643,8 +643,8 @@ def test_a_list_numbered_in_words_keeps_its_commas_as_digits(monkeypatch, raw, t
 
 
 def test_small_numbers_either_side_of_a_said_tab_are_digits(monkeypatch):
-    """Both fields keep their digits: read a field at a time, the second
-    stayed a word ("1<Tab>two")."""
+    """Both fields keep their digits: one and two are read as digits only
+    beside another number."""
     assert _prepare(monkeypatch, "all", "one press tab two") == "1\t2."
 
 

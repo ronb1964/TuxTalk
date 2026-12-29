@@ -280,9 +280,9 @@ before 0.15.0, so older entries use that name.
   so the update to 0.30 itself still needs the restart above.
 
 - Known issues, to be fixed in 0.31, all as in 0.29: with Numbers as
-  digits, "twenty press tab three" types 23, and a time said right after
-  "press tab" ("Meet at press tab seven thirty") loses the Tab. "press
-  tab press tab" at the very end presses Tab once. With German voice
+  digits, "twenty press tab three" can type 23, and a time said right
+  after "press tab" ("Meet at press tab seven thirty") can lose the Tab.
+  "press tab press tab" at the very end presses Tab once. With German voice
   commands, "Doppelpunkt", "Semikolon" or "Komma" said right after "press
   tab" is lost. With Type at pause, a dash said on its own between two
   pauses can still get a stray period.
