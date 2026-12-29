@@ -90,6 +90,21 @@ def test_a_list_comma_and_a_said_tab_beside_a_german_bracket_or_dash_stay(said, 
     assert normalize_text(said, lang="de", uncapitalise=german) == typed
 
 
+@pytest.mark.parametrize("said, typed", [
+    ("Name press tab Fragezeichen weiter", "Name\t? Weiter."),
+    ("Name. Press tab Ausrufezeichen", "Name.\t!"),
+    ("Press tab Fragezeichen", "\t?"),
+    ("Name press tab. Fragezeichen", "Name\t?"),
+    ("Name new line Fragezeichen weiter", f"Name.{LINE_BREAK}? Weiter."),
+    ("Text new paragraph Ausrufezeichen", f"Text.{LINE_BREAK * 2}!"),
+    # The engine's own, of a command said like a question, still goes.
+    ("Name press tab? Weiter", "Name\tWeiter."),
+    ("Name new line? Weiter", f"Name.{LINE_BREAK}Weiter."),
+])
+def test_a_german_question_or_exclamation_mark_said_after_a_tab_or_new_line_stays(said, typed):
+    assert normalize_text(said, lang="de") == typed
+
+
 def test_a_dash_on_a_line_of_its_own_starts_it():
     assert normalize_text("Erste neue Zeile Gedankenstrich neue Zeile Zweite", lang="de",
                           auto_period=False) == f"Erste{LINE_BREAK}–{LINE_BREAK}Zweite"

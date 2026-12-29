@@ -384,6 +384,12 @@ def _dash(said: str, mark: str):
     return rule, lambda m: ("" if joins else m["space"]) + typed(m)
 
 
+# German's said "?" and "!" are made before the English break and Tab rules,
+# which take the engine's "?" and "!" after them ("new line" said like a
+# question): this keeps a said one ("press tab Fragezeichen") from looking
+# like the engine's. It goes once every mark is made.
+_SAID_FIRST = "\ue001"      # private-use, as _RESTORED
+
 # Only "press tab" is a Tab: a bare "tab" is far more often the word ("every
 # tab shows"). Like "new line", it takes the spaces and punctuation the
 # engine wrote around it, so the next field doesn't start with a space.
@@ -482,8 +488,9 @@ _GERMAN_MARKS = [
     (re.compile(rf"\b(?:{german_marks.DOTS}|{german_marks.ELLIPSIS})\b{_PAUSE_AFTER_ELLIPSIS}",
                 re.IGNORECASE), "…"),
     (re.compile(_ENGINE_PERIOD + rf"\b{german_marks.EXCLAIM}\b", re.IGNORECASE),
-     "!"),
-    (re.compile(_ENGINE_PERIOD + rf"\b{german_marks.QUESTION}\b", re.IGNORECASE), "?"),
+     _SAID_FIRST + "!"),
+    (re.compile(_ENGINE_PERIOD + rf"\b{german_marks.QUESTION}\b", re.IGNORECASE),
+     _SAID_FIRST + "?"),
     *((re.compile(_PAUSE_BEFORE_CLOSE + rf"\b{said}\b", re.IGNORECASE), closing)
       for closing, said in _GERMAN_CLOSINGS.items()),
     *(_opening(said, opening) for opening, said in _GERMAN_OPENINGS.items()),
@@ -776,11 +783,13 @@ _RE_CODE_LINE_END = re.compile(r"[{\[(]$|(?:^|\n|" + re.escape(LINE_BREAK) + r")
 
 
 def _ends_punctuated(text: str) -> bool:
-    """True when *text* already ends a sentence (or a "colon"), or ends a
-    line of code (_RE_CODE_LINE_END), which takes no full stop: the one rule
-    for normalize_text and append_auto_punct."""
+    """True when *text* takes no full stop at its end: it already ends a
+    sentence (or a "colon"), a line of code (_RE_CODE_LINE_END), or a comma
+    ("Dear John," before a new line, a snippet's own): the one rule for
+    normalize_text and append_auto_punct."""
     text = text.rstrip()
-    return bool(_RE_ENDS_PUNCTUATED.search(text) or _RE_CODE_LINE_END.search(text))
+    return (text.endswith(",") or bool(_RE_ENDS_PUNCTUATED.search(text))
+            or bool(_RE_CODE_LINE_END.search(text)))
 
 
 def _with_full_stop(text: str) -> str:
@@ -808,10 +817,10 @@ def append_auto_punct(text: str, auto_period: bool, auto_space: bool) -> str:
         if not core.strip():
             return text  # utterance is only line breaks — nothing to punctuate
         # A comma before the break is the user's ("Dear John," new line).
-        if auto_period and not _ends_punctuated(core) and not core.rstrip().endswith(","):
+        if auto_period and not _ends_punctuated(core):
             core = _with_full_stop(core)
         return core + trailing
-    if auto_period and not _ends_punctuated(text) and not text.rstrip().endswith(","):
+    if auto_period and not _ends_punctuated(text):
         text = _with_full_stop(text)
     if auto_space and not text.endswith((" ", "\n", "\t")):
         text = text + " "
@@ -910,7 +919,7 @@ def _spoken_marks_to_symbols(text: str, lang: str, uncapitalise=None,
     text = marks_heard_as_names(text, _RE_SAID_BREAK_AT_END)
     for pat, repl in (*german, *_MULTI_WORD_REPLACEMENTS, *_SINGLE_WORD_REPLACEMENTS):
         text = pat.sub(repl, text)
-    return _uncapitalise_after_restored(text, uncapitalise)
+    return _uncapitalise_after_restored(text.replace(_SAID_FIRST, ""), uncapitalise)
 
 
 # Not across a said Tab: the word after it starts the next field.
@@ -1003,7 +1012,7 @@ def _finish_line(line: str, auto_period: bool, last: bool) -> str:
         # only a comma that ends the whole utterance becomes the full stop.
         if last:
             line = _RE_TRAILING_COMMA.sub(".", line)
-        if line.strip() and not _ends_punctuated(line) and not line.rstrip().endswith(","):
+        if line.strip() and not _ends_punctuated(line):
             line = _with_full_stop(line)
     return _RE_CAP_AFTER_ENDER.sub(lambda m: m.group(1) + m.group(2).upper(), line)
 
