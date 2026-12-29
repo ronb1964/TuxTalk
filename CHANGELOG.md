@@ -279,10 +279,6 @@ before 0.15.0, so older entries use that name.
   version, so it never runs half old and half new. This starts with 0.30,
   so the update to 0.30 itself still needs the restart above.
 
-- In German, "weitere Konsole öffnen" and "weiteres Terminal öffnen" open
-  another window as "weiteren Firefox öffnen" did, with "eine", "einen" or
-  "ein" in front too (Discussion #68, thanks to hmsgde).
-
 - Nine German texts in Preferences, the microphone test and Voice Commands
   read better, from hmsgde's read-through of the test build (Discussion
   #68).
