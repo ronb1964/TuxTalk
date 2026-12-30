@@ -17,7 +17,7 @@ from tuxtalk.help import cards, commands_cards
 from tuxtalk.commands import reference as commands_reference
 from tuxtalk import languages
 from tuxtalk.ui import style as ui_style, window_fit
-from tuxtalk.i18n import tr
+from tuxtalk.i18n import inside_sentence, tr
 from tuxtalk.logger import setup_logger
 from tuxtalk.ui.message_box import close_on_escape
 
@@ -47,13 +47,14 @@ INTRO_GERMAN = tr("Hold your dictation key, say the command, let go. Voice comma
 INTRO_FIRST_TRY = tr("Hold your dictation key, say the command, let go. Voice commands are in "
                      "{language} and English: each row shows the words in {language} first, "
                      "and the English ones after them work just the same. A few rows are "
-                     "English only. {language} is a first try, not fully checked yet by someone "
-                     "who speaks it: if a word sounds wrong, say so in {where} on TuxTalk's "
+                     "English only. The words in {language} are a first try, written without a "
+                     "speaker of it: if one sounds wrong, say so in {where} on TuxTalk's "
                      "GitHub.")
 WHERE_TO_HELP = {"es": tr("Discussion #60"), "fr": tr("Discussion #75")}
 INTROS = {"de": INTRO_GERMAN,
-          **{lang: INTRO_FIRST_TRY.format(language=languages.language_name(lang),
-                                          where=WHERE_TO_HELP.get(lang, tr("Discussions")))
+          **{lang: INTRO_FIRST_TRY.format(
+                 language=inside_sentence(languages.language_name(lang)),
+                 where=WHERE_TO_HELP.get(lang, tr("Discussions")))
              for lang in SAID_COMMANDS}}
 SNIPPETS = tr("<b>Snippets</b>: say a short phrase, get the full text. Add your own in "
               "<b>Preferences → Words</b>; wrap the text in <b>\"quotes\"</b> to type it "

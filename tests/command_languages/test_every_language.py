@@ -327,16 +327,35 @@ def test_a_command_inside_a_sentence_is_typed(lang):
             assert is_typed(sentence, lang, menu(), DEFAULTS), sentence
 
 
+def _help_bullets(name, after):
+    """The bold phrases of each bullet of the language called *name* in Help →
+    Writing, past the words *after*."""
+    pages = pathlib.Path(package_file("help", "pages", "writing.txt")).read_text("utf-8")
+    bullet = pages.split(after)[1].split(f"• {name}: ")[1].split("\n  •")[0].split("\n\n")[0]
+    return [" ".join(phrase.split()) for phrase in re.findall(r"<b>([^<]+)</b>", bullet)]
+
+
 @pytest.mark.parametrize("lang", LANGUAGES)
 def test_each_command_help_shows_for_a_language_works(lang):
     """Every phrase in the language's bullet in Help → Writing."""
-    pages = pathlib.Path(package_file("help", "pages", "writing.txt")).read_text("utf-8")
-    section = pages.split("\n### The other commands in your language")[1].split("\n### ")[0]
-    bullet = section.split(f"• {language_name(lang)}: ")[1].split("\n  •")[0].split("\n\n")[0]
-    shown = [" ".join(phrase.split()) for phrase in re.findall(r"<b>([^<]+)</b>", bullet)]
+    shown = _help_bullets(language_name(lang), "\n### The other commands in your language")
     assert len(shown) >= 7
     for phrase in shown:
         assert any(_meaning(kind, phrase, lang) for kind in KINDS - {"instruction"}), phrase
+
+
+@pytest.mark.parametrize("lang", LANGUAGES)
+def test_each_edit_help_shows_for_a_language_is_made_exactly_or_split(lang):
+    name = language_name(lang)
+    capitals, commas, bold = _help_bullets(name, "its own are done exactly too:")
+    assert _meaning("exact", capitals, lang) == EDITED.upper()
+    assert _meaning("exact", commas, lang) == EDITED.replace(",", "")
+    assert _meaning("format", bold, lang)
+    joined, then = _help_bullets(name, 'or their "then" after a pause')
+    first, second = voice_edit_rules.split_steps(joined, lang)
+    assert first == commas
+    word = re.search(r"\w+", then)[0]
+    assert voice_edit_rules.split_steps(f"{first}, {word} {second}", lang) == [first, second]
 
 
 def test_each_language_can_be_picked():

@@ -792,6 +792,6 @@ def test_with_russian_commands_the_window_names_russian_as_a_first_try(monkeypat
     monkeypatch.setattr(Gtk.Window, "present", lambda self: None)
     dialog = voice_commands_dialog.show_voice_commands_dialog()
     try:
-        assert "Russian is a first try" in _labels(dialog)
+        assert "The words in Russian are a first try" in _labels(dialog)
     finally:
         dialog.destroy()

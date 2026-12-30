@@ -143,7 +143,9 @@ your language first. Some of them:
     буквами</b>, <b>выдели последнее предложение</b>, <b>открой Firefox</b>, <b>закрой
     окно</b>, <b>кликни на Сохранить</b>.
 
-The verb comes first, said as to a friend. English commands keep working beside them.
+These forms work, and so do some others: how many ways there are to say one differs from
+language to language. Words with a question mark in them are typed, all but the question
+"what can I say?" in your language. English commands keep working beside them.
 Changing your mind mid-sentence ("no wait") and the tone word ("make that formal") stay
 English. They were written without a speaker of each, so if one sounds wrong or does
 nothing, say so on TuxTalk's GitHub.
@@ -356,6 +358,18 @@ strike through (<b>mach das rot</b>, <b>die Schriftart ändern</b>, <b>das zentr
 TuxTalk says it can't, as in English.
 Any other German instruction goes to the AI, as any instruction in your own words does.
 
+With voice commands in one of the other languages, its own are done exactly too:
+  • Spanish: <b>todo en mayúsculas</b>, <b>quita las comas</b>, <b>pon esto en negrita</b>.
+  • French: <b>tout en majuscules</b>, <b>enlève les virgules</b>, <b>mets ça en gras</b>.
+  • Italian: <b>tutto maiuscolo</b>, <b>togli le virgole</b>, <b>metti in grassetto</b>.
+  • Portuguese: <b>tudo em maiúsculas</b>, <b>tira as vírgulas</b>, <b>coloca em negrito</b>.
+  • Bulgarian: <b>всичко с главни букви</b>, <b>махни запетаите</b>,
+    <b>направи го удебелено</b>.
+  • Russian: <b>всё заглавными буквами</b>, <b>убери запятые</b>, <b>сделай жирным</b>.
+
+A color, a font or a size (<b>ponlo en rojo</b>) gets the same answer, that TuxTalk can't,
+and any other instruction goes to the AI.
+
 ### Two or three changes at once
 Join changes with "and" or "then": <b>make this formal and remove the commas</b>, or
 <b>translate this to Spanish, then make it shorter</b>. They're done one after the other,
@@ -363,6 +377,15 @@ up to three. Each one has to start like a command (make, remove, add, change...)
 "make it shorter and simpler" is still one change. In German, join them with "und" or
 "dann": <b>die Kommas entfernen und mach es kürzer</b>. Each one has its verb first or
 last, so "mach es kürzer und freundlicher" is still one change.
+
+The other languages join them with their own "and", or their "then" after a pause, each
+change with its verb first:
+  • Spanish: <b>quita las comas y hazlo más corto</b>, or <b>..., luego hazlo más corto</b>.
+  • French: <b>enlève les virgules et rends-le plus court</b>, or <b>..., puis ...</b>.
+  • Italian: <b>togli le virgole e rendilo più corto</b>, or <b>..., poi ...</b>.
+  • Portuguese: <b>tira as vírgulas e deixa mais curto</b>, or <b>..., depois ...</b>.
+  • Bulgarian: <b>махни запетаите и направи го по-кратко</b>, or <b>..., после ...</b>.
+  • Russian: <b>убери запятые и сделай короче</b>, or <b>..., потом ...</b>.
 
 Bold, italics, underline and delete press keys in the app, so they can't be combined with
 other changes: do those as an edit of their own.
@@ -673,7 +696,7 @@ Put <b>literal</b> before any of these to type the words: <b>literal new tab</b>
   • An AppImage can be opened only if it has a menu entry (a tool like Gear Lever
     or AppImageLauncher makes one).
   • The command words (open, close, new tab, web search, literal…) are English, whatever
-    language you dictate in, or German with Voice commands in set to Deutsch: <b>Firefox
-    öffnen</b>, <b>Fenster schließen</b>, <b>neuer Tab</b>, <b>Mausraster</b>. Other
-    languages have theirs too (Writing → The other commands in your language (first
-    tries)). App names can be said as the menu shows them.
+    language you dictate in, or those of the language Voice commands in is set to. In
+    German they're <b>Firefox öffnen</b>, <b>Fenster schließen</b>, <b>neuer Tab</b>,
+    <b>Mausraster</b>; for the others, see Writing → The other commands in your language
+    (first tries). App names can be said as the menu shows them.

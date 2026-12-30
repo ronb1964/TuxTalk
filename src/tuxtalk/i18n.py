@@ -40,6 +40,9 @@ _plural_form = [_ENGLISH_PLURAL]
 _NUMBER_MARKS = {"de": (".", ","), "es": (".", ","), "fr": ("\u202f", ","), "it": (".", ","),
                  "pt": (".", ","), "bg": ("\u00a0", ","), "ru": ("\u00a0", ",")}
 _marks = [",", "."]
+# Whether the language in use writes a language's name small inside a sentence:
+# all but English and German do.
+_small_names = [False]
 
 
 def read_po(path: str) -> dict:
@@ -101,6 +104,7 @@ def use(lang: str) -> None:
         for text, translated in read_po(path).items():
             (_PLURALS if isinstance(translated, tuple) else _TRANSLATIONS)[text] = translated
         _plural_form[0] = plural_rule(path)
+    _small_names[0] = bool(_TRANSLATIONS) and lang != "de"
     help_path = os.path.join(HELP_FOLDER, f"{lang}.po")
     if os.path.exists(help_path):
         _HELP.update(read_po(help_path))
@@ -109,6 +113,12 @@ def use(lang: str) -> None:
 def tr(text: str) -> str:
     """*text* in the desktop's language, or as written."""
     return _TRANSLATIONS.get(text, text)
+
+
+def inside_sentence(name: str) -> str:
+    """*name*, a language's name as the pickers list it, written as it is
+    inside a sentence: "comandos en español", "commands in Spanish"."""
+    return name.lower() if _small_names[0] else name
 
 
 def ntr(one: str, many: str, count: int) -> str:

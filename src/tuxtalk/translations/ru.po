@@ -5404,14 +5404,14 @@ msgid ""
 "The language you say voice commands in, like \"press enter\" or\n"
 "\"new line\" (\"Enter drücken\", \"neue Zeile\" in German).\n"
 "English commands always work too. The languages marked (first try)\n"
-"have nearly all of them, not fully checked yet by someone who\n"
-"speaks each: \"coma\" and \"abre Firefox\" in Spanish, say."
+"have nearly all of them, written without a speaker of each:\n"
+"\"coma\" and \"borra la última palabra\" in Spanish, say."
 msgstr ""
 "Язык, на котором вы говорите голосовые команды, например \"press enter\" или\n"
 "\"new line\" (\"Enter drücken\", \"neue Zeile\" по-немецки).\n"
 "Английские команды тоже всегда работают. У языков с пометкой (первая проба)\n"
-"есть почти все, ещё не полностью проверенные теми, кто на них говорит:\n"
-"«coma» и «abre Firefox» по-испански, например."
+"есть почти все, написанные без носителей этих языков:\n"
+"«coma» и «borra la última palabra» по-испански, например."
 
 #: prefs/language.py
 msgid "The language you say “new line” and “period” in. English ones always work too."
@@ -10282,8 +10282,8 @@ msgstr "Удерживайте клавишу диктовки, скажите �
 
 #: help/voice_commands_dialog.py
 #, python-brace-format
-msgid "Hold your dictation key, say the command, let go. Voice commands are in {language} and English: each row shows the words in {language} first, and the English ones after them work just the same. A few rows are English only. {language} is a first try, not fully checked yet by someone who speaks it: if a word sounds wrong, say so in {where} on TuxTalk's GitHub."
-msgstr "Удерживайте клавишу диктовки, скажите команду, отпустите. Языки голосовых команд: {language} и английский. В каждой строке сначала показаны слова этого языка ({language}), а английские после них работают так же. Несколько строк только на английском. {language}: это первая проба, ещё не полностью проверенная тем, кто на нём говорит. Если слово звучит неправильно, напишите об этом в {where} на GitHub TuxTalk."
+msgid "Hold your dictation key, say the command, let go. Voice commands are in {language} and English: each row shows the words in {language} first, and the English ones after them work just the same. A few rows are English only. The words in {language} are a first try, written without a speaker of it: if one sounds wrong, say so in {where} on TuxTalk's GitHub."
+msgstr "Удерживайте клавишу диктовки, скажите команду, отпустите. Языки голосовых команд: {language} и английский. В каждой строке сначала показаны слова этого языка ({language}), а английские после них работают так же. Несколько строк только на английском. Это первая проба ({language}), написанная без носителя языка. Если какое-то слово звучит неправильно, напишите об этом в {where} на GitHub TuxTalk."
 
 #: help/voice_commands_dialog.py
 msgid "Discussion #60"
@@ -11109,8 +11109,8 @@ msgid "Windows, menus and Help in French, German and Spanish, following your des
 msgstr "Окна, меню и справка на французском, немецком и испанском — по языку вашего рабочего стола, и голосовые команды на французском в виде первой пробы."
 
 #: help/whats_new.py
-msgid "Windows, menus and Help in Italian, Portuguese, Bulgarian and Russian too, and nearly every voice command in each of them, and in French and Spanish, as a first try."
-msgstr "Окна, меню и справка также на итальянском, португальском, болгарском и русском, и почти все голосовые команды на каждом из них, а также на французском и испанском, в первой пробе."
+msgid "Windows, menus and Help in Italian, Portuguese, Bulgarian and Russian too. Nearly every voice command works in those four, and in French and Spanish, as a first try."
+msgstr "Окна, меню и справка также на итальянском, португальском, болгарском и русском. Почти все голосовые команды работают на этих четырёх языках, а также на французском и испанском, как первая проба."
 
 #: help/whats_new.py
 msgid "What's new in TuxTalk"

@@ -5398,14 +5398,14 @@ msgid ""
 "The language you say voice commands in, like \"press enter\" or\n"
 "\"new line\" (\"Enter drücken\", \"neue Zeile\" in German).\n"
 "English commands always work too. The languages marked (first try)\n"
-"have nearly all of them, not fully checked yet by someone who\n"
-"speaks each: \"coma\" and \"abre Firefox\" in Spanish, say."
+"have nearly all of them, written without a speaker of each:\n"
+"\"coma\" and \"borra la última palabra\" in Spanish, say."
 msgstr ""
 "La langue dans laquelle vous dites les commandes vocales, comme « appuie sur entrée »\n"
 "ou « à la ligne » (« press enter », « new line » en anglais).\n"
 "Les commandes anglaises marchent toujours aussi. Les langues marquées\n"
-"(premier essai) les ont presque toutes, pas encore entièrement vérifiées\n"
-"par quelqu'un qui les parle : « coma » et « abre Firefox » en espagnol, par exemple."
+"(premier essai) les ont presque toutes, écrites sans personne qui les parle :\n"
+"« coma » et « borra la última palabra » en espagnol, par exemple."
 
 #: prefs/language.py
 msgid "The language you say “new line” and “period” in. English ones always work too."
@@ -10264,8 +10264,8 @@ msgstr "Maintenez votre touche de dictée, dites la commande, relâchez. Les com
 
 #: help/voice_commands_dialog.py
 #, python-brace-format
-msgid "Hold your dictation key, say the command, let go. Voice commands are in {language} and English: each row shows the words in {language} first, and the English ones after them work just the same. A few rows are English only. {language} is a first try, not fully checked yet by someone who speaks it: if a word sounds wrong, say so in {where} on TuxTalk's GitHub."
-msgstr "Maintenez votre touche de dictée, dites la commande, relâchez. Les commandes vocales sont en {language} et en anglais : chaque ligne montre d'abord les mots en {language}, et les mots anglais qui suivent marchent tout aussi bien. Quelques lignes sont en anglais seulement. {language} : c'est un premier essai, pas encore entièrement vérifié par quelqu'un qui le parle. Si un mot sonne faux, dites-le dans {where} sur le GitHub de TuxTalk."
+msgid "Hold your dictation key, say the command, let go. Voice commands are in {language} and English: each row shows the words in {language} first, and the English ones after them work just the same. A few rows are English only. The words in {language} are a first try, written without a speaker of it: if one sounds wrong, say so in {where} on TuxTalk's GitHub."
+msgstr "Maintenez votre touche de dictée, dites la commande, relâchez. Les commandes vocales sont en {language} et en anglais : chaque ligne montre d'abord les mots en {language}, et les mots anglais qui suivent marchent tout aussi bien. Quelques lignes sont en anglais seulement. Les mots en {language} sont un premier essai, écrit sans personne qui le parle. Si l'un d'eux sonne faux, dites-le dans {where} sur le GitHub de TuxTalk."
 
 #: help/voice_commands_dialog.py
 msgid "Discussion #60"
@@ -11091,8 +11091,8 @@ msgid "Windows, menus and Help in French, German and Spanish, following your des
 msgstr "Fenêtres, menus et aide en français, en allemand et en espagnol, selon la langue de votre bureau, et commandes vocales en français en premier essai."
 
 #: help/whats_new.py
-msgid "Windows, menus and Help in Italian, Portuguese, Bulgarian and Russian too, and nearly every voice command in each of them, and in French and Spanish, as a first try."
-msgstr "Fenêtres, menus et aide aussi en italien, portugais, bulgare et russe, et presque toutes les commandes vocales dans chacune de ces langues, ainsi qu'en français et en espagnol, en premier essai."
+msgid "Windows, menus and Help in Italian, Portuguese, Bulgarian and Russian too. Nearly every voice command works in those four, and in French and Spanish, as a first try."
+msgstr "Fenêtres, menus et aide aussi en italien, portugais, bulgare et russe. Presque toutes les commandes vocales marchent dans ces quatre langues, ainsi qu'en français et en espagnol, en premier essai."
 
 #: help/whats_new.py
 msgid "What's new in TuxTalk"

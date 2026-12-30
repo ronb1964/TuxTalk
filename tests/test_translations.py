@@ -39,6 +39,20 @@ TEXTS = {call.args[0].value for _module, call in _calls("tr", "N_", "ntr")
          if call.args and isinstance(call.args[0], ast.Constant)}
 
 
+@pytest.mark.parametrize("lang, name, inside", [
+    ("en", "Spanish", "Spanish"), ("de", "Spanisch", "Spanisch"),
+    ("es", "Español", "español"), ("ru", "Испанский", "испанский"),
+])
+def test_a_languages_name_inside_a_sentence_is_written_as_the_language_writes_it(
+        lang, name, inside):
+    """A picker lists "Español"; a sentence says "comandos en español"."""
+    i18n.use(lang)
+    try:
+        assert i18n.tr("Spanish") == name and i18n.inside_sentence(name) == inside
+    finally:
+        i18n.use("en")
+
+
 def test_the_seven_languages_are_there():
     assert LANGUAGES == ["bg", "de", "es", "fr", "it", "pt", "ru"]
 
