@@ -68,6 +68,7 @@ _GERMAN_UNIT_RE = re.compile(
 
 _EDGE_MARKS = r"""[\s.,!?;:…"'“”„«»¿¡]*"""
 EDGES = re.compile(rf"^{_EDGE_MARKS}|{_EDGE_MARKS}$")
+ASKED_OR_QUOTED = re.compile(r"""^\s*[¿"“„«]|\?""")
 
 
 def detect_undo_command(raw_text: str, lang: str = "en") -> tuple[str, int] | None:
@@ -81,10 +82,11 @@ def detect_undo_command(raw_text: str, lang: str = "en") -> tuple[str, int] | No
     """
     # A command is words alone: a mark inside it ("1.5", ".5", German's
     # "1,5", "--delete-all", "clear-all") makes it text to type, never a
-    # count or a clear. Only the engine's sentence marks and quotes around
-    # it go, never a question mark: "Delete everything?" asks about the
-    # command, as SaidCommands.undo_command reads it in the other languages.
-    if "?" in raw_text:
+    # count or a clear. Only the engine's sentence marks around it go. A
+    # question mark anywhere or a quote opening it makes it text too:
+    # "Delete everything?" asks about the command and «Delete everything»
+    # names it, as the other languages read it (said_commands).
+    if ASKED_OR_QUOTED.search(raw_text):
         return None
     said = EDGES.sub('', raw_text.lower())
     if re.search(r'[^\w\s]', said):

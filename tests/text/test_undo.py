@@ -89,9 +89,10 @@ def test_everything_with_punctuation():
     ("Delete everything?", "en"), ("Delete everything?!", "en"),
     ("Delete everything?...", "en"), ("Clear all?", "en"),
     ("Delete the last two words?", "en"), ("Alles löschen?", "de"),
-    ("Die letzten zwei Wörter löschen?", "de"),
+    ("Die letzten zwei Wörter löschen?", "de"), ("«Delete everything»", "en"),
+    ('"Clear all"', "en"), ("„Alles löschen“", "de"),
 ])
-def test_a_question_about_an_undo_command_is_typed_and_deletes_nothing(said, lang):
+def test_a_question_about_an_undo_command_or_its_name_in_quotes_deletes_nothing(said, lang):
     assert detect_undo_command(said, lang) is None
 
 
@@ -401,7 +402,7 @@ def test_deleting_the_last_sentence_stops_at_a_german_closing_quote():
     assert text[:len(text) - calculate_undo_length(text, "sentence", 1)] == "Er sagte „Hallo.“ "
 
 
-@pytest.mark.parametrize("said", ["Clear all.", "“Delete everything!”", "  delete last word, "])
+@pytest.mark.parametrize("said", ["Clear all.", "Delete everything!", "  delete last word, "])
 def test_the_engines_marks_around_a_command_still_leave_it_a_command(said):
     assert detect_undo_command(said) is not None
 
