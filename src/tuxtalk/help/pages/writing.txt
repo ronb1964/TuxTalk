@@ -314,8 +314,9 @@ change, and "edit that file tonight" is typed as words. A question is typed too 
 that? Delete it", "Edit that, can we talk?", or "Delete it?" after "edit that" and a pause),
 all but one that starts with "can you" or "could you": <b>edit that, can you make it shorter?</b>
 A change with a quote mark in it is typed as well, unless the quotes hold the words to take
-out: <b>edit that, remove the word "please"</b>. Said with <b>Shift+{hold}</b>, such a change,
-or a deletion asked about ("Delete this?"), leaves the selection as it is.
+out: <b>edit that, remove the word "please"</b>, and so is a deletion asked about, "can you"
+or not ("Can you delete it?"). Said with <b>Shift+{hold}</b>, either one leaves the selection
+as it is.
 
 With hands-free (double-tap {toggle}) and Type at pause, you can say a message, look it
 over, say <b>edit that, make it friendlier</b>, then <b>press enter</b> to send it, all

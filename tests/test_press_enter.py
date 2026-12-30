@@ -137,6 +137,7 @@ def test_enter_after_a_spanish_exclamation_still_open_is_typed(said):
     ("Bitte nicht Enter drücken.", "de"), ("Du musst kein Enter drücken", "de"),
     ("Don't press enter.", "de"), ("No pulsar intro.", "es"), ("¡No hay que pulsar intro!", "es"),
     ("Ne pas appuyer sur entrée.", "fr"), ("Il ne faut pas appuyer sur entrée", "fr"),
+    ("Ne plus appuyer sur Entrée.", "fr"),
     ("Non premere invio.", "it"), ("Não aperte enter.", "pt"), ("Не натиснете ентър.", "bg"),
     ("Не жми ввод.", "ru"),
 ])
@@ -147,13 +148,13 @@ def test_enter_told_not_to_is_typed(said, lang):
     assert split_key_command(said, lang) == (said, "")
 
 
-@pytest.mark.parametrize("said, sent", [
-    ("No press tab", "No"), ("Not applicable press tab", "Not applicable"),
-    ("Don't press tab", "Don't"),
+@pytest.mark.parametrize("said, lang", [
+    ("Don't press tab", "en"), ("No press tab", "en"), ("Bitte nicht Tab drücken.", "de"),
 ])
-def test_tab_after_a_not_word_is_pressed(said, sent):
-    """Tab can't send anything, and "No" answers a form's question."""
-    assert split_key_command(said) == (sent, "TAB")
+def test_tab_told_not_to_is_typed_as_words(said, lang):
+    """The "not" rule is Enter's too: what it can't tell from an answer
+    ("No. Press tab.") stays words."""
+    assert split_key_command(said, lang)[1] == ""
 
 
 @pytest.mark.parametrize("said, lang, sent", [

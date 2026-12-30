@@ -256,16 +256,17 @@ def test_a_quoted_word_to_take_out_is_still_taken_out():
     ("¿Borra todo?", "es", True), ("¿Por favor, borra todo?", "es", True),
     ("Alles löschen?", "de", True), ("Удали всё?", "ru", True),
     ("¿Quita la palabra prueba?", "es", True), ("Remove the word «please»?", "en", True),
-    ("Can you delete this?", "en", False), ("Please can you delete this?", "en", False),
-    ("¿Puedes borrar todo?", "es", False),
+    ("Can you delete this?", "en", True), ("Please can you delete this?", "en", True),
+    ("Can you remove the word please?", "en", True),
     ("Can you make it shorter?", "en", False), ("¿Puedes hacerlo más corto?", "es", False),
     ("Make it shorter?", "en", False), ("Delete everything", "en", False),
     ("Borra todo.", "es", False),
 ])
 def test_the_editing_key_refuses_a_deletion_asked_about(said, lang, refused):
     """Asked, a deletion or a removal may be a question about one, and the
-    AI given it could empty the selection; a request ("can you delete
-    this?") or any other question asks for a change."""
+    AI given it could empty the selection, "can you" or not ("Can you
+    remove the word please?" read as "remove the word" deleted it all);
+    any other question asks for a change."""
     assert r.named_or_asked(said, lang) is refused
 
 
@@ -282,12 +283,10 @@ def test_an_apostrophe_after_a_word_is_no_quote_for_an_edit(said, lang):
 
 @pytest.mark.parametrize("said", ["Edit that, can you delete this?",
                                   "Edit that, please can you delete this?"])
-def test_a_deletion_asked_for_after_edit_that_is_an_instruction(said):
-    """"Edit that" reads a request as the editing key does: it deletes, not
-    selects the text and then refuses."""
-    instruction = r.spoken_edit(said)
-    assert instruction and not r.named_or_asked(instruction, "en")
-    assert r.is_delete(instruction)
+def test_a_deletion_asked_for_after_edit_that_is_typed(said):
+    """"Edit that" reads a deletion asked about as the editing key does: its
+    words are typed, where it selected the text and then refused."""
+    assert r.spoken_edit(said) is None
 
 
 @pytest.mark.parametrize("text, instruction, lang, after", [
@@ -297,8 +296,12 @@ def test_a_deletion_asked_for_after_edit_that_is_an_instruction(said):
     ("Mira «esto» ya", "quita la palabra esto", "es", "Mira ya"),
     ("«Esto» es todo.", "quita la palabra «esto»", "es", "Es todo."),
     ("Use C++ here", "remove the word C++", "en", "Use here"),
+    ("Say hello world now", "Remove the phrase «hello, world»", "en", "Say now"),
+    ("Say one two now", "Remove the phrase «one  two»", "en", "Say now"),
 ])
 def test_a_word_taken_out_leaves_no_empty_quotes(text, instruction, lang, after):
+    """The quotes around the words to take out ask for nothing more."""
+    assert not r.named_or_asked(instruction, lang)
     assert r.mechanical_edit(text, instruction, lang) == after
 
 

@@ -93,28 +93,31 @@ def named_or_asked(instruction: str, lang: str) -> bool:
     anywhere but around the words a removal takes out ("remove the word
     «please»") names one ("make the title say “Hi”", «delete everything»),
     and a deletion or removal said as a question asks about one ("Delete
-    everything?", "¿Quita la palabra prueba?"), unless it is a request
-    ("can you delete this?"), which the Delete key does."""
+    everything?", "Can you delete this?", "¿Quita la palabra prueba?"):
+    cutting text is never a guess."""
     removed = _words_to_remove(instruction, _said(instruction, lang), lang)
     if undo.QUOTE.search(_without_quoted(instruction, removed)):
         return True
-    return bool(re.search("[?¿]", instruction)) and not _requested(instruction, lang) and bool(
+    return bool(re.search("[?¿]", instruction)) and bool(
         removed or is_delete(undo.EDGES.sub("", instruction), lang))
 
 
 def _without_quoted(instruction: str, removed) -> str:
     """*instruction* without the words *removed* in their quotes, the words a
-    removal takes out: "remove the word" alone of "remove the word «x»"."""
-    if not removed:
+    removal takes out: "remove the word" alone of "remove the word «x»".
+    They are matched word by word, as *removed* comes tidied ("«hello,
+    world»" made "«hello world»")."""
+    words = re.findall(r"\w+", removed or "")
+    if not words:
         return instruction
-    words = re.escape(removed.strip(undo.QUOTE_CHARS + " "))
-    return re.sub(rf"[{undo.QUOTE_MARKS}]\s*{words}\s*[{undo.QUOTE_MARKS}]", " ", instruction,
+    said = r"\W+".join(map(re.escape, words))
+    return re.sub(rf"[{undo.QUOTE_MARKS}]\W*?{said}\W*?[{undo.QUOTE_MARKS}]", " ", instruction,
                   count=1, flags=re.IGNORECASE)
 
 
 def _requested(instruction: str, lang: str) -> bool:
     """Whether *instruction* asks for a change, after any "please": "can you
-    delete this?", "please could you...", "¿puedes borrarlo?"."""
+    make it shorter?", "please could you...", "¿puedes acortarlo?"."""
     language = SAID_COMMANDS.get(lang)
     said = re.sub(r"^\W*please\b\W*", "", instruction, flags=re.IGNORECASE)
     said = language.without_please(said) if language else said
