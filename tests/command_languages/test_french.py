@@ -37,6 +37,7 @@ def test_a_name_finds_its_app_on_a_french_desktop(said, app):
 
 
 @pytest.mark.parametrize("sentence", [
+    "Cherche sur internet des pneus...Non, dossier privé.",
     "Ouvre la porte.", "Ouvre un fichier.", "Ouvre le fichier.", "Ouvre un autre fichier.",
     "Ouvrir fichier.", "Ouvre fenêtre.", "Ouvre un compte.", "Ouvre les yeux.",
     "Ouvre ça encore.", "Ouvre la fenêtre.", "Ouvre une autre bouteille.", "Ouvre-le demain.",
@@ -100,6 +101,9 @@ def test_an_address_is_opened(said, url):
 
 def test_literal_without_its_accent_still_types_the_key():
     assert key_commands.split_key_command("Litteral appuie sur entree.", "fr")[1] == ""
+    # French puts a space, often a non-breaking one, before the colon.
+    for said in ("Litteral : appuie sur entree.", "Littéral\u00a0: appuie sur entrée."):
+        assert key_commands.split_key_command(said, "fr")[1] == "", said
     assert key_commands.split_key_command("Bonjour, appuie sur entree.", "fr") == (
         "Bonjour", "ENTER")
 

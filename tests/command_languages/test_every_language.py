@@ -13,7 +13,7 @@ from language_checks import DEFAULTS, is_typed, menu, ways_to_say
 from tuxtalk.apps import app_commands
 from tuxtalk.command_languages.languages import SAID_COMMANDS
 from tuxtalk.commands import (command_phrases, reference, voice_actions, voice_commands,
-                              voice_edit_rules, voice_navigation)
+                              voice_edit, voice_edit_rules, voice_navigation)
 from tuxtalk.commands.voice_edit_rules import spoken_edit
 from tuxtalk.languages import language_name
 from tuxtalk.package_files import package_file
@@ -221,7 +221,8 @@ def test_each_reader_refuses_a_command_asked_about_or_quoted(lang):
     clear, please = listed["delete everything"][0], language.please[0].capitalize()
     assert language.undo_command(clear) == "delete everything"
     for asked in (f"{clear}?", f"«{clear}»", f"{please}, «{clear}»", f"… «{clear}»",
-                  f"¡«{clear}»!"):
+                  f"¡«{clear}»!", f"… {please}, «{clear}»", f"¡{please}, «{clear}»!",
+                  f"{please.replace(' ', '  ')}, «{clear}»"):
         assert language.undo_command(asked) is None
         assert language.edit_command(asked) is None
         assert voice_edit_rules.spoken_edit(f"{listed['edit that, make it shorter'][0].split(',')[0]}, {asked}", lang) is None
@@ -232,26 +233,37 @@ def test_each_reader_refuses_a_command_asked_about_or_quoted(lang):
 
 
 @pytest.mark.parametrize("lang", LANGUAGES)
-def test_a_clear_asked_with_please_empties_nothing_after_edit_that_too(lang, monkeypatch):
-    """The real undo, only the clearing recorded: the "?" around a "please"
-    asks ("Borra todo, por favor?"), with "edit that" waiting for its
-    instruction too, which undo is asked about before."""
+def test_a_clear_asked_or_quoted_changes_nothing_after_edit_that_too(lang, monkeypatch):
+    """The real undo and spoken edit, only the clearing and the edit
+    recorded: the "?" around a "please" asks ("Borra todo, por favor?"), and
+    a quote after marks and a "please" names it, with "edit that" waiting
+    for its instruction too, which undo is asked about before."""
     monkeypatch.setattr(live, "command_language", lang)
-    cleared = []
-    monkeypatch.setattr(voice_commands, "_clear_text_box", lambda *_: cleared.append(1))
+    monkeypatch.setattr(live, "voice_editing", True)
+    changed = []
+    monkeypatch.setattr(voice_commands, "_clear_text_box", lambda *_: changed.append("clear"))
+    monkeypatch.setattr(voice_edit, "_edit_target", lambda *said: changed.append(said[0]))
     message = rs.state.current.message
     job = types.SimpleNamespace(message=message, beeps_on=False, notify_on=False,
                                 chunk_role=None, injection_mode="type")
     language = SAID_COMMANDS[lang]
     clear, please = language.listed["delete everything"][0], language.please[0]
-    for waiting in (None, "the last dictation"):
-        monkeypatch.setattr(message, "edit_waiting", waiting)
-        for said in (f"{clear}, {please}?", f"{please.capitalize()}? {clear}", f"?{clear}",
-                     f"… «{clear}»", f"{please.capitalize()}: «{clear}»"):
-            pipeline._ran_as_command(said, job)
-    assert cleared == []
+    for said in (f"{clear}, {please}?", f"{please.capitalize()}? {clear}", f"?{clear}",
+                 f"… «{clear}»", f"{please.capitalize()}: «{clear}»", f"… {please}, «{clear}»",
+                 f"¡{please}, «{clear}»!"):
+        for waiting in (None, "the last dictation"):
+            monkeypatch.setattr(message, "edit_waiting", waiting)
+            assert not pipeline._ran_as_command(said, job), said
+    assert changed == []
     assert pipeline._ran_as_command(f"{clear}, {please}.", job)
-    assert cleared == [1]
+    assert changed == ["clear"]
+
+
+@pytest.mark.parametrize("lang", LANGUAGES)
+def test_an_english_address_with_a_query_opens_in_every_language(lang):
+    """Its "?" is the query's, said in English as in the language."""
+    assert command_phrases.parse("Go to example.com/a?b=c", navigation=True, actions=True,
+                                 lang=lang) == command_phrases.AddressRequest("https://example.com/a?b=c")
 
 
 @pytest.mark.parametrize("lang", LANGUAGES)

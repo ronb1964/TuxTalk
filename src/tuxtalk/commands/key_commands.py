@@ -22,7 +22,7 @@ sending half a sentence can't be taken back (auto_send).
 
 import re
 
-from tuxtalk.text.french_marks import MOT_ALONE
+from tuxtalk.text.french_marks import LITTERAL, MOT_ALONE
 from tuxtalk.logger import setup_logger
 from tuxtalk.text.german_marks import WOERTLICH
 from tuxtalk.text.normalize import LITERAL_REPLACEMENTS
@@ -56,7 +56,7 @@ _LITERAL = r"(?:literal|the\s+words?)"
 # word" and its kin in the other languages are typed with it. A French
 # engine writes "literal" as "littéral", an Italian "letterale", a Russian
 # or Bulgarian "литерал".
-_DROPPED_LITERAL = re.compile(r"(?:literal|litt[ée]ral|letterale|литерал|wörtlich|mot)[,:]?\s",
+_DROPPED_LITERAL = re.compile(rf"(?:{LITTERAL}|letterale|литерал|wörtlich|mot)\s*[,:]?\s",
                               re.IGNORECASE)
 # With German on, either language's word for it does, before either's
 # command: "literal Enter drücken" asked for the words as surely. "wörtlich"
@@ -70,9 +70,10 @@ def _start(literal: str) -> str:
     """What comes before a command at the end: the start or a mark, then
     maybe *literal*, the words that keep it words. Spanish opens a question
     or an exclamation with a mark of its own, before the command or after
-    those words ("literal ¿Press tab?")."""
+    those words ("literal ¿Press tab?"), and French puts a space before
+    the colon after them ("Littéral : appuie sur entrée")."""
     return (r"(?P<lead>^|[\s,;:.!?]+)(?:[¿¡]\s*)?"
-            rf"(?:(?P<literal>{literal}[,:]?\s+)(?:[¿¡]\s*)?)?")
+            rf"(?:(?P<literal>{literal}\s*[,:]?\s+)(?:[¿¡]\s*)?)?")
 
 
 def _english_trailing(literal: str) -> re.Pattern:
@@ -110,7 +111,7 @@ _SPANISH_LITERAL = r"(?:literal|the\s+words?|la\s+palabra|las\s+palabras)"
 _SPANISH_TRAILING = _said_key(_SPANISH_LITERAL, r"pulsa|presiona|pulsar|presionar|dale\s+a",
                               r"la\s+tecla", r"intro|enter|tabulador|tab")
 # French: "appuie sur entrée", "appuyez sur la touche tabulation".
-_FRENCH_LITERAL = rf"(?:literal|litt[ée]ral|the\s+words?|le\s+mot|les\s+mots|{MOT_ALONE})"
+_FRENCH_LITERAL = rf"(?:{LITTERAL}|the\s+words?|le\s+mot|les\s+mots|{MOT_ALONE})"
 _FRENCH_TRAILING = _said_key(_FRENCH_LITERAL, r"appuie|appuyez|appuyer|tape|tapez",
                              r"sur\s+la\s+touche|sur|la\s+touche",
                              r"entr[ée]e|entrer|enter|tabulation|tab")
@@ -197,9 +198,10 @@ def split_key_command(raw: str, lang: str = "en") -> tuple[str, str]:
         # Typed as words, without "literal", like "literal new line", and
         # with "the words" ("das Wort", "la palabra", "le mot"), which are
         # part of what was said.
+        held = _held_as_words(raw, match)
         if _DROPPED_LITERAL.match(match.group("literal")):
-            raw = raw[:match.start("literal")] + raw[match.end("literal"):]
-        return _held_as_words(raw), ""
+            held = held[:match.start("literal")] + held[match.end("literal"):]
+        return held, ""
     lead = match.group("lead").strip()
     ending = next((c for c in lead if c in ("!?" if key == "TAB" else ".!?")), "") \
         or ("?" if key == "ENTER" and "?" in raw[match.end("key"):] else "")

@@ -75,6 +75,21 @@ OPENING_QUOTE = re.compile(r"""^\W*["'“”„«»‘’‚‹›]""")
 # A question mark or "¿" anywhere asks, read on the words as the engine
 # wrote them: a reader drops the marks around a command and a "please".
 ASKED_OR_QUOTED = re.compile(rf"[?¿]|{OPENING_QUOTE.pattern}")
+_PLEASE = re.compile(r"^(?:please|bitte)\b", re.IGNORECASE)
+
+
+def quoted(text: str, without_please=lambda said: _PLEASE.sub("", said)) -> bool:
+    """Whether a quote opens *text* before its first word, past any marks
+    and any "please" *without_please* takes off: "… por favor, «borra todo»"
+    names the command as «borra todo» does, though a reader drops all of
+    those before it reads the command."""
+    said = " ".join(text.split())
+    while not OPENING_QUOTE.match(said):
+        rest = without_please(re.sub(r"^\W+", "", said)).strip()
+        if rest == said:
+            return False
+        said = rest
+    return True
 
 
 def detect_undo_command(raw_text: str, lang: str = "en") -> tuple[str, int] | None:

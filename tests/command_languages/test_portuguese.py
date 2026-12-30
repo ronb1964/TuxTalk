@@ -36,6 +36,8 @@ def test_a_name_finds_its_app_on_a_brazilian_desktop(said, app):
 
 
 @pytest.mark.parametrize("sentence", [
+    # "de" and "da" are "of", where "dê" and "dá" click.
+    "De dois cliques.", "Da um clique direito.",
     "Abre a porta.", "Abra um arquivo.", "Abre o arquivo.", "Abre outro arquivo.",
     "Abrir arquivo.", "Abre janela.", "Abra uma conta.", "Abre os olhos.", "Abre isso de novo.",
     "Abre a janela.", "Abre outra garrafa.", "Abre amanhã.", "Abra o documento do Word.",

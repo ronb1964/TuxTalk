@@ -27,7 +27,7 @@ from itertools import product
 from tuxtalk.text import spoken_numbers
 from tuxtalk.text.said_marks import MarkWords
 from tuxtalk.text.spoken_addresses import split_scheme
-from tuxtalk.text.undo import ASKED_OR_QUOTED, EDGES, OPENING_QUOTE
+from tuxtalk.text.undo import EDGES, quoted
 
 _PARTS = {"n": r"\d+|[^\W\d]+(?: [^\W\d]+){0,2}", "app": ".+", "name": ".+"}
 _NOTATION = {"[": "(?:", "]": ")?", "(": "(?:", ")": ")", "|": "|"}
@@ -35,11 +35,22 @@ _TOKEN = re.compile(r"<(?P<part>\w+)>|(?P<mark>[][()|])|(?P<words>[^][()|<>]+)")
 # The engine's curly apostrophe, and Russian's ё, which is mostly written е.
 _ONE_SPELLING = str.maketrans({"’": "'", "ё": "е", "Ё": "Е"})
 # An accented letter in a phrase stands for the plain one too. Not ñ, a letter
-# of its own, nor any Cyrillic one.
+# of its own, nor any Cyrillic one, nor in the words whose plain spelling is
+# an everyday word: Portuguese "dê" and "dá" (give) are "de" and "da" (of),
+# and "De dois cliques" would click.
 _ACCENTED, _PLAIN = "áàâãäéèêëíìîïóòôõöúùûüç", "aaaaaeeeeiiiiooooouuuuc"
 _WITHOUT_ACCENTS = str.maketrans(_ACCENTED, _PLAIN)
 _EITHER_LETTER = str.maketrans({a: f"[{a}{b}]" for a, b in zip(_ACCENTED, _PLAIN, strict=True)})
+_ACCENT_KEPT = frozenset({"dê", "dá"})
+
+
+def _accents_optional(words: str) -> str:
+    """*words*, an expression's words, with their accents optional."""
+    return re.sub(r"\w+", lambda word: word[0] if word[0].lower() in _ACCENT_KEPT
+                  else word[0].translate(_EITHER_LETTER), words)
 _A_QUESTION = "what can i say"
+# A web address with a path, said last: a "?" in it starts its query.
+_ADDRESS_LAST = re.compile(r"[\w-]+(?:\.[\w-]+)+/\S*$")
 _CYRILLIC = re.compile(r"[а-я]")
 _INSTALL = re.compile(r"(?P<name>.+?)(?P<install> (?:flatpak|snap|appimage))?")
 _HOST = re.compile(r"[\w-]+(?:\.[\w-]+)+")
@@ -54,7 +65,7 @@ def pattern(phrase: str) -> str:
             return f"(?P<{m['part']}_{m.start()}>{_PARTS[m['part']]})"
         if m["mark"]:
             return _NOTATION[m["mark"]]
-        return re.escape(m["words"]).replace("'", "['’]").translate(_EITHER_LETTER)
+        return _accents_optional(re.escape(m["words"]).replace("'", "['’]"))
     return _TOKEN.sub(written, phrase.translate(_ONE_SPELLING))
 
 
@@ -116,6 +127,8 @@ class SaidCommands:
     edit_verbs: str        # the words a change to the text starts with
     can_you: str           # and those that ask for one: "¿puedes hacerlo más corto?"
     and_word: str
+    # These two are expressions: an accented letter stands on its own there,
+    # never inside [ ], as it's made optional ("después" fits "despues").
     then_words: str        # "luego|después|también", between two changes
     relayout: str          # words of an edit that lays the text out anew ("lista|une")
     go_to: tuple           # before a web address
@@ -130,21 +143,20 @@ class SaidCommands:
         """Whether *raw* asks about a command or names it, and so is never
         one, whatever it says: "¿Borra todo?" asks what a button does, and
         «Borrar todo» is what it says. Only "what can I say" is a command
-        that is a question itself, and "go to" a web address whose query
-        holds the only "?" ("ve a example.com/buscar?q=hola"). A quote
-        after a "please" names it too: "Por favor, «borra todo»".
+        that is a question itself, and a web address said last is no
+        question for a "?" in its query ("ve a example.com/buscar?q=hola",
+        "go to example.com/a?b=c"). A quote after a "please" names it too:
+        "Por favor, «borra todo»".
 
-        The readers of a command said alone (undo, select, action, edit,
-        fix that word, remember that) ask this themselves, so no caller can
-        run one asked about by leaving the check out."""
-        said = self.without_please(raw)
-        if OPENING_QUOTE.match(raw) or OPENING_QUOTE.match(said):
+        The readers of the language's own words for a command said alone
+        (undo, select, action, edit, fix that word, remember that) ask this
+        themselves; English words said with the language on are asked about
+        by the dictation pipeline, before any command."""
+        if quoted(raw, self.without_please):
             return True
-        if not ASKED_OR_QUOTED.search(raw):
+        if "¿" not in raw and "?" not in _ADDRESS_LAST.sub("", raw.strip()):
             return False
-        page = self._web_page(raw) or ""
-        if page.startswith("go to ") and "¿" not in raw and raw.count("?") == page.count("?"):
-            return False
+        said = self.without_please(raw)
         return (self._english(said, self._actions) != _A_QUESTION
                 and self._tidy(said) != _A_QUESTION)
 
@@ -224,14 +236,14 @@ class SaidCommands:
     @cached_property
     def step_break(self) -> re.Pattern:
         """What stands between two changes: ", luego", "y también", "y", a comma."""
-        link, then = self.and_word, self.then_words.translate(_EITHER_LETTER)
+        link, then = self.and_word, _accents_optional(self.then_words)
         return re.compile(rf"\s*(?:,\s*(?:{link}\s+)?(?:{then})|\s+{link}\s+(?:{then})"
                           rf"|,?\s+{link}|,)\s+", re.IGNORECASE)
 
     @cached_property
     def new_layout(self) -> re.Pattern:
         """What finds a word of an edit that may change the lines."""
-        return re.compile(rf"\b(?:{self.relayout.translate(_EITHER_LETTER)})\b")
+        return re.compile(rf"\b(?:{_accents_optional(self.relayout)})\b")
 
     @cached_property
     def literal_start(self) -> re.Pattern:
@@ -274,7 +286,8 @@ class SaidCommands:
 
     @cached_property
     def _please(self) -> re.Pattern:
-        please = _any_of(self.please)
+        # A longer pause between its words is more space ("моля  те").
+        please = _any_of(self.please).replace(r"\ ", r"\s+")
         # Never the "?" with it, which makes the command a question.
         return re.compile(rf"^\s*{please}\b[\s,.!]*|[\s,]*\b{please}[\s.!]*(?=[\s.!?]*$)",
                           re.IGNORECASE)

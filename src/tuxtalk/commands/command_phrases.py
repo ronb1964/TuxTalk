@@ -191,9 +191,10 @@ _NO_SUCH_DESKTOP = re.compile(
     rf"(?:(?:switch|go) to|move {_THIS} to) (?:the )?desktop(?: .*)?")
 
 _SEARCH = re.compile(r"^\s*web\s+search\s*[,:]?\s+(?P<words>.+?)[\s.!?]*$", re.IGNORECASE)
-# Words after a trailing-off "…" are another sentence, no part of the search
-# ("Web search Paris… No, don't tell anyone"), in every command language.
-_AFTER_ELLIPSIS = re.compile(r"…\W*\w")
+# Words after a trailing-off "…" or "..." are another sentence, no part of
+# the search ("Web search Paris… No, don't tell anyone"), in every command
+# language.
+_AFTER_ELLIPSIS = re.compile(r"(?:…|\.{3,})\W*\w")
 _GO_TO = re.compile(r"^\s*(?:go\s+to|open)\s+(?P<rest>.+)$", re.IGNORECASE)
 # "literal" before a command types its words; a pause after it comes from
 # the engine as a comma ("literal, new tab").

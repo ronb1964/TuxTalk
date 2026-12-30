@@ -305,8 +305,8 @@ before 0.15.0, so older entries use that name.
   Enter?" or "Return drücken?" said on its own, which no longer presses
   Enter or starts a new line; "Call me back, press enter?" still sends.
 
-- "Web search" stops at a trailing-off "…": "Web search Paris… No, don't
-  tell anyone" is typed, and nothing goes to the search engine.
+- "Web search" stops at a trailing-off "…" or "...": "Web search Paris…
+  No, don't tell anyone" is typed, and nothing goes to the search engine.
 
 - With the Labs app commands, "Open 2 files", "Open other connections" and
   "Open more settings" are typed as the sentences they are, instead of

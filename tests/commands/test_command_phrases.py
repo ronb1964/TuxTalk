@@ -119,6 +119,7 @@ def test_web_search_keeps_the_words_as_said():
     # What's said after a trailing-off "…" is another sentence, kept from the search engine.
     assert P("Web search Paris… No, don't tell anyone.") is None
     assert P("Web search Paris…No.") is None and P("Web search Paris…") == SearchRequest("Paris…")
+    assert P("Web search Paris...No") is None
 
 def test_open_still_opens():
     assert P("open Firefox") == OpenRequest("firefox")

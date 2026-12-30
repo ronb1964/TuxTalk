@@ -822,7 +822,7 @@ def handle_spoken_edit(raw: str, chunk_role, beeps_on: bool, injection_mode: str
         return False
     waiting, message.edit_waiting = message.edit_waiting, None
     if waiting is not None:
-        # "Edit that", a pause, then "Delete it?" asks; it's typed, as said in one go.
+        # "Edit that", a pause, then "Delete it?" asks: it's typed, and nothing edited.
         if voice_edit_rules.asked_instead(raw, live.command_language):
             return False
         instruction, target = raw, waiting

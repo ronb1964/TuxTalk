@@ -275,7 +275,8 @@ ITALIAN = SaidCommands(
         "make this strikethrough": (f"(barra|barrare) {_TARGET}", "[in ]barrato"),
     },
     remove_word=(f"{_TAKE_OUT} (la parola|le parole|l'espressione) <name>",),
-    # "Corregge" is how the engines write "correggi" here.
+    # "Corregge" is how the engines write "correggi" here. "Corregge la
+    # parola." said alone as a sentence opens Fix a Word too, rare enough.
     fix_word=("(correggi|corregge|correggere) (la |questa |l'ultima |)parola",),
     remember=("(ricorda|ricordati|memorizza) (questo|questa parola|queste parole)",),
     edit_that=("(modifica|modificare) (questo|quello|ciò)",),
