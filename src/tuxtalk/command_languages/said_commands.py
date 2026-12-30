@@ -22,27 +22,18 @@ from functools import cached_property
 
 from tuxtalk.text import spoken_numbers
 from tuxtalk.text.said_marks import MarkWords
-from tuxtalk.text.undo import EDGES
+from tuxtalk.text.spoken_addresses import split_scheme
+from tuxtalk.text.undo import ASKED_OR_QUOTED, EDGES
 
 _PARTS = {"n": r"\d+|[^\W\d]+(?: [^\W\d]+){0,2}", "app": ".+", "name": ".+"}
 _NOTATION = {"[": "(?:", "]": ")?", "(": "(?:", ")": ")", "|": "|"}
 _TOKEN = re.compile(r"<(?P<part>\w+)>|(?P<mark>[][()|])|(?P<words>[^][()|<>]+)")
 # The engine's curly apostrophe, and Russian's ё, which is mostly written е.
 _ONE_SPELLING = str.maketrans({"’": "'", "ё": "е", "Ё": "Е"})
-# "¿Borra todo?" asks what a button does, whatever stands after its ?, and
-# «Borrar todo» names it. Only one command is a question itself.
-_ASKED_OR_QUOTED = re.compile(r"""^\s*[¿"“„«]|\?""")
 _A_QUESTION = "what can i say"
-_INSTALL = re.compile(r"(?P<name>.+?)(?P<install> (?:flatpak|snap|appimage))?")
 _CYRILLIC = re.compile(r"[а-я]")
+_INSTALL = re.compile(r"(?P<name>.+?)(?P<install> (?:flatpak|snap|appimage))?")
 _HOST = re.compile(r"[\w-]+(?:\.[\w-]+)+")
-_SCHEME = re.compile(r"((?i:https?://)?)(.*)", re.DOTALL)
-# Apps mostly called by one word of their menu name. After an article
-# app_finder takes only a whole name ("Open the file." is a sentence), and
-# in Portuguese, say, an app is hardly ever named without one ("abre o Chrome").
-_MENU_NAMES = {"chrome": "google chrome", "vs code": "visual studio code",
-               "writer": "libreoffice writer", "calc": "libreoffice calc",
-               "impress": "libreoffice impress"}
 
 
 def pattern(phrase: str) -> str:
@@ -89,17 +80,14 @@ def _any_of(phrases: tuple) -> str:
 class SaidCommands:
     """One language's commands. *undo*, *select*, *actions* and *edits* are
     {English command: (phrases, ...)}, kept apart as each needs its own
-    setting; the other fields are what the parsers need besides them. In an
-    English command {the app} is an <app> whose article is part of the word
-    before it ("cambia al <app>")."""
+    setting; the other fields are what the parsers need besides them."""
     lang: str
     please: tuple          # said before or after a command, no part of it
     numbers: dict          # small numbers in every form ("una"), as text2num leaves them
     articles: dict         # before an app's name: {"el": "the", "una": "a", "mi": "my"}
-    sentence_words: str    # one in a "name" makes it a sentence ("abre eso otra vez")
-    apps: dict             # what an app is called here, as app_finder knows it; may name
-                           # one with its article ("i file"), where the bare noun is a file
-    never_apps: str        # everyday nouns that only look like the start of an app's name
+    apps: dict             # what an app is called here, as app_finder knows it, with its
+                           # article where that tells it apart ("i file", the app, from
+                           # "il file"); None for words that are mostly no app
     marks: MarkWords       # its spoken marks: "abre comillas" opens no app
     literal: tuple         # before a command, types its words
     undo: dict
@@ -111,6 +99,7 @@ class SaidCommands:
     remember: tuple        # "remember that"
     edit_that: tuple       # starts a dictation that changes the last one
     edit_verbs: str        # the words a change to the text starts with
+    can_you: str           # and those that ask for one: "¿puedes hacerlo más corto?"
     and_word: str
     then_words: str        # "luego|después|también", between two changes
     relayout: str          # words of an edit that lays the text out anew ("lista|une")
@@ -120,6 +109,17 @@ class SaidCommands:
     web_search: tuple
     not_searched: str      # after "busca en la web", makes it a sentence: "de Ana", "pero ..."
     listed: dict           # what the Voice Commands list shows: {a row's first English way: ways}
+
+    def asked_or_quoted(self, raw: str) -> bool:
+        """Whether *raw* asks about a command or names it, and so is never
+        one, whatever it says: "¿Borra todo?" asks what a button does, and
+        «Borrar todo» is what it says. Only "what can I say" is a command
+        that is a question itself."""
+        if not ASKED_OR_QUOTED.search(raw):
+            return False
+        return bool(ASKED_OR_QUOTED.match(raw.lstrip(" ¿"))
+                    or self._english(raw, self._actions) != _A_QUESTION
+                    and self._tidy(raw) != _A_QUESTION)
 
     def undo_command(self, raw: str) -> str | None:
         """The English undo *raw* is. A mark inside it makes it text to type,
@@ -146,12 +146,12 @@ class SaidCommands:
     def word_to_remove(self, raw: str) -> str | None:
         """The words "quita la palabra prueba" takes out ("prueba"), with the
         marks they were said with ("teórico-práctico")."""
-        said = EDGES.sub("", raw)
-        m = self._remove_word.fullmatch(said.translate(_ONE_SPELLING))
-        if not m:
-            return None
-        words = EDGES.sub("", said[-len(_found(m)["name"]):])
-        return self.without_please(words) or words
+        # First without a "please" at the end of all of it, never of the words
+        # quoted («ven, por favor»); then with, as it may be the word itself.
+        for said in (EDGES.sub("", self.without_please(raw)), EDGES.sub("", raw)):
+            if m := self._remove_word.fullmatch(said.translate(_ONE_SPELLING)):
+                return EDGES.sub("", said[-len(_found(m)["name"]):])
+        return None
 
     def is_fix_word(self, raw: str) -> bool:
         """Whether *raw* is "fix that word"."""
@@ -172,7 +172,7 @@ class SaidCommands:
     @cached_property
     def change_words(self) -> frozenset:
         """The words a change to the text starts with."""
-        return frozenset(self.edit_verbs.split())
+        return frozenset(f"{self.edit_verbs} {self.can_you}".split())
 
     @cached_property
     def spoken_edit(self) -> re.Pattern:
@@ -201,15 +201,7 @@ class SaidCommands:
         return re.compile(rf"^\s*(?:{'|'.join(self.literal)}),?\s+(?P<rest>.+)$",
                           re.IGNORECASE)
 
-    # The patterns, made when the language is first used: only one of them is.
-    @cached_property
-    def _never_apps(self) -> frozenset:
-        return frozenset(self.never_apps.split())
-
-    @cached_property
-    def _sentence_words(self) -> frozenset:
-        return frozenset(self.sentence_words.split())
-
+    # Made when the language is first used, as most users never use one.
     @cached_property
     def _undo(self) -> tuple:
         return _compiled(self.undo)
@@ -250,12 +242,15 @@ class SaidCommands:
 
     @cached_property
     def _web_search(self) -> re.Pattern:
-        return re.compile(rf"^\s*{_any_of(self.web_search)}\s*[,:]?\s+(?!(?:{self.not_searched})\b)"
-                          r"(?P<words>(?:(?![.!?]\s+\S).)+?)[\s.!?]*$", re.IGNORECASE)
+        return re.compile(rf"^\s*{_any_of(self.web_search)}(?:\s*[,:])?\s+(?P<words>.+)$",
+                          re.IGNORECASE | re.DOTALL)
+
+    @cached_property
+    def _not_searched(self) -> re.Pattern:
+        return re.compile(rf"(?:{self.not_searched})\b", re.IGNORECASE)
 
     def _says(self, command: re.Pattern, raw: str) -> bool:
-        """Whether *raw* is *command*, said and not asked about."""
-        return not _ASKED_OR_QUOTED.search(raw) and bool(command.fullmatch(self._tidy(raw)))
+        return bool(command.fullmatch(self._tidy(raw)))
 
     def _tidy(self, raw: str) -> str:
         """*raw* in lower case, letters, digits and single spaces, no "please"."""
@@ -269,12 +264,8 @@ class SaidCommands:
         for phrase, english in commands:
             if not (m := phrase.fullmatch(said)):
                 continue
-            if english != _A_QUESTION and _ASKED_OR_QUOTED.search(raw):
-                return None
             found = _found(m)
             parts = {"n": ""} | {part: self._part(part, words) for part, words in found.items()}
-            if "{the app}" in english:
-                parts["the app"] = self._app(found["app"], contracted=True)
             if None not in parts.values():
                 return " ".join(english.format(**parts).split())
         return None
@@ -289,49 +280,39 @@ class SaidCommands:
     def _web_page(self, raw: str) -> str | None:
         """"go to youtube.com" or "web search ..." for the page or the search
         *raw* asks for, from the words as said: a path and a search keep
-        their capitals. Only a host with a dot in it is a page ("ve a casa"),
+        their capitals. Only a host with a dot in it is a page, one said or
+        written with no space after it ("Ve a casa. No." is two sentences),
         and a search is one sentence, as what follows it is no part of it."""
         raw = self.without_please(raw)
         if m := self._web_search.match(raw):
-            return f"web search {m['words']}"
+            words = m["words"].strip(" \t\n\u00a0,:;.!")
+            sentence = self._not_searched.match(words) or re.search(r"[.!]\s", words)
+            return f"web search {words}" if words and not sentence else None
         if not (m := self._go_to.match(raw)):
             return None
-        scheme, page = _SCHEME.match(m["page"]).groups()
+        scheme, page = split_scheme(m["page"])
         page = re.sub(rf"\s+{self.slash}\s+", "/", page, flags=re.IGNORECASE)
         host, slash, path = page.partition("/")
         host = re.sub(rf"\s+{self.dot}\s+", ".", host, flags=re.IGNORECASE)
-        # A full stop before a capital ends a sentence: "Ve a casa. No."
-        host = re.sub(r"\s*\.(?!\s+[^\W\d_a-zа-я])\s*", ".", host)
         host = re.sub(r"(?i)^www ", "www.", host)
-        return f"go to {scheme}{host}{slash}{path}" if _HOST.fullmatch(host) else None
+        is_page = _HOST.fullmatch(host) and not re.search(r"\s", path)
+        return f"go to {scheme}{host}{slash}{path}" if is_page else None
 
     def _number(self, words: str) -> str | None:
         """*words* ("cinco", "veinticinco", "25") as digits, or None."""
-        if words in self.numbers:
-            return str(self.numbers[words])
-        digits = spoken_numbers.to_digits(words, self.lang)
-        return digits if digits.isascii() and digits.isdigit() else None
+        return spoken_numbers.number_said(words, self.numbers, self.lang)
 
-    def _app(self, said: str, contracted: bool = False) -> str | None:
-        """The app *said* names, its article in English, or None for an
-        everyday noun ("archivo", which Archivos starts with).
+    def _app(self, said: str) -> str | None:
+        """The app *said* names, its article in English, or None for words
+        that are mostly no app ("la caja").
 
-        app_finder takes the start of a name, or one spelled nearly so, only
-        for a name said bare, and knows a sentence by its English words. So
-        one with *sentence_words* gets a "the", and so does one in Cyrillic:
-        Bulgarian and Russian say "открой файл" with no article, which must
-        not open Файлы. *contracted* says its article went with the word
-        before it ("al Chrome")."""
-        if said in self.apps:
-            return self.apps[said]
+        The article stays, as "restore the files" is a sentence on a desktop
+        that can't tell which windows are open (window_actions). A name in
+        Cyrillic gets one: Bulgarian and Russian say "восстанови файлы" of
+        files too, with no article to tell."""
         first, _, rest = re.sub(r"^(l|un|dell)'", r"\1' ", said).partition(" ")
         article, name = (self.articles[first], rest) if first in self.articles and rest \
-            else ("the" if contracted else "", said)
-        if name in self._never_apps:
-            return None
+            else ("the" if _CYRILLIC.search(said) else "", said)
         name, install = _INSTALL.fullmatch(name).group("name", "install")
-        name = self.apps.get(name, _MENU_NAMES.get(name, name) if article else name)
-        if not article and (self._sentence_words.intersection(name.split())
-                            or _CYRILLIC.search(name)):
-            article = "the"
-        return f"{article} {name}{install or ''}".lstrip()
+        name = self.apps[said] if said in self.apps else self.apps.get(name, name)
+        return f"{article} {name}{install or ''}".lstrip() if name else None

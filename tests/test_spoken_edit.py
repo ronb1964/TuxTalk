@@ -38,6 +38,7 @@ S = "SHIFT"
     ("Edit that.", ""),
     ("edit that", ""),
     ("Edit that, file please", "file please"),        # a pause after it: a command
+    ("Edit that, can you make it shorter?", "can you make it shorter?"),
 ])
 def test_a_dictation_starting_with_edit_that_is_an_instruction(raw, instruction):
     assert spoken_edit(raw) == instruction
@@ -49,6 +50,12 @@ def test_a_dictation_starting_with_edit_that_is_an_instruction(raw, instruction)
     "Edited that yesterday.",
     "Edit thatch roofs.",
     "Make it shorter.",
+    # Asked, not told.
+    "Edit that? Delete it.", "Edit that?", "Edit that, delete this?", "Make that formal?",
+    "Edit that, can you? Delete it.",
+    # A hyphen joins one word, which is no change.
+    "Edit that make-believe story.", "Edit that cut-and-paste job.", "Edit that add-on.",
+    "Edit that write-up.",
     "",
 ])
 def test_anything_else_is_words(raw):

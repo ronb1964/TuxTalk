@@ -13,7 +13,8 @@ MENU = menu(Files="Fichiers", Settings="Paramètres", Calculator="Calculatrice",
             System_Settings="Configuration du système", Online_Accounts="Comptes en ligne",
             Save_Session="Enregistrer la session Plasma", Recent="Fichiers récents",
             Windows="Comportement des fenêtres", Help="Aide", Screen="Verrouillage de l'écran",
-            Volume="Contrôle du volume", Trash="Corbeille", Doors="Portes")
+            Volume="Contrôle du volume", Trash="Corbeille", Doors="Portes",
+            Network_Connections="Connexions réseau")
 
 
 @pytest.mark.parametrize("said, app", [
@@ -59,6 +60,11 @@ def test_a_name_finds_its_app_on_a_french_desktop(said, app):
     "Cherche sur le web de la mairie.", "Recherche web. Merci. Au revoir.",
     "Cherche sur le web d’Orange.", "Cherche sur internet, mais ne le dis à personne.",
     "Modifie ça ? Tu es sûr ?", "Efface tout ?!",
+    "Ouvrez deux fichiers.", "Ouvre deux connexions.", "Ouvre des fichiers.",
+    "Ferme deux fichiers.", "Fermez ces fichiers.", "Ouvre ces fichiers.", "Ferme des fichiers.",
+    "Ouvre d'autres connexions.", "Ferme connexions.", "Ferme ce navigateur.",
+    "Cherche sur le web le rapport privé ?", "Cherche sur le web,  mais pas maintenant.",
+    "Va à Paris. fr.", "Affiche les commandes vocales ?", "«\u00a0Que puis-je dire\u00a0»",
 ])
 def test_an_everyday_sentence_is_typed(sentence):
     assert is_typed(sentence, "fr", MENU, DEFAULTS)

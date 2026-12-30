@@ -20,7 +20,7 @@ The order matters, first match wins:
 - addresses before open-app, so "open youtube.com" isn't an app.
 """
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from tuxtalk.command_languages.languages import SAID_COMMANDS
 from tuxtalk.pointer import click_phrases, mouse_phrases
@@ -296,16 +296,24 @@ def parse(text: str, *, navigation: bool, actions: bool, grid: bool = False,
     *navigation* is select and move being on, *actions* the voice commands,
     *grid* the mouse grid being on screen, *numbers* click numbers being on
     screen (click_by_name), *lang* the command language: a command in it is
-    read as the English one it means.
+    read as the English one it means, and one asked about or quoted is none
+    in the languages of SAID_COMMANDS.
     """
+    language = SAID_COMMANDS.get(lang)
+    if language and language.asked_or_quoted(text):
+        return None
     if navigation and (command := voice_navigation.parse(text, lang)):
         return command
     if not actions:
         return None
     # Not as select and move again: an action's caller runs no move.
-    if (english := _in_english(text, lang)) and (request := parse(
-            english, navigation=False, actions=actions, grid=grid, numbers=numbers)):
-        return request
+    if (english := _in_english(text, lang)) and (request := _action(english, grid, numbers)):
+        return _by_whole_name(request) if language else request
+    return _action(text, grid, numbers)
+
+
+def _action(text: str, grid: bool, numbers: bool):
+    """The voice action the English *text* asks for, or None."""
     if m := _SEARCH.match(text):
         return SearchRequest(m.group("words"))
     said = normalize(text)
@@ -325,6 +333,15 @@ def _pointing(said: str, grid: bool, numbers: bool) -> MouseRequest | ClickReque
     """A mouse request while a grid shows, or a click by name (with a
     number while click numbers show), or None."""
     return (grid and mouse_phrases.parse(said, grid)) or click_phrases.parse(said, numbers)
+
+
+def _by_whole_name(request):
+    """*request*, taking only a whole name for the app it names, if any."""
+    if isinstance(request, OpenRequest):
+        return replace(request, whole_name=True)
+    if isinstance(request, WindowRequest) and request.app:
+        return replace(request, app=replace(request.app, whole_name=True))
+    return request
 
 
 def _in_english(text: str, lang: str) -> str | None:

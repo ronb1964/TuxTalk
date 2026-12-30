@@ -24,6 +24,7 @@ from tuxtalk.service import (
     send_countdown,
     type_at_pause,
 )
+from tuxtalk.command_languages.languages import SAID_COMMANDS
 from tuxtalk.hotkeys import compose_key
 from tuxtalk.desktop import focused_window
 from tuxtalk.output import keyboard_output
@@ -725,8 +726,13 @@ def _ran_as_command(raw: str, job: Job) -> bool:
     # The mouse grid and the click numbers close for anything but their own
     # words, before a command acts or the words are typed under them.
     voice_actions.close_pickers_unless_for_them(raw)
+    # In these languages one asked about or quoted is no command of any kind,
+    # an English one said there included ("Minimize o Firefox?").
+    language = SAID_COMMANDS.get(live.command_language)
+    asked = language is not None and language.asked_or_quoted(raw)
     with keyboard_output.until_cancelled(job.message):
-        if (voice_commands.handle_undo(raw, job.beeps_on, job.notify_on)
+        if not asked and (
+                voice_commands.handle_undo(raw, job.beeps_on, job.notify_on)
                 # Select and move by voice ("select the last sentence"), TuxTalk Labs.
                 or voice_commands.handle_navigation(raw, job.beeps_on)
                 # "fix that word": Fix a Word on the dictation before this one.

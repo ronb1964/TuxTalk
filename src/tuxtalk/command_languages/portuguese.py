@@ -67,23 +67,15 @@ PORTUGUESE = SaidCommands(
     please=("por favor", "por gentileza"),
     numbers={"um": 1, "uma": 1, "dois": 2, "duas": 2, "três": 3, "tres": 3, "quatro": 4,
              "cinco": 5, "seis": 6, "sete": 7, "oito": 8, "nove": 9, "dez": 10},
-    articles={"o": "the", "a": "the", "os": "the", "as": "the", "do": "the", "da": "the",
-              "um": "a", "uma": "a", "meu": "my", "minha": "my", "meus": "my", "minhas": "my",
-              "seu": "your", "sua": "your", "seus": "your", "suas": "your", "este": "this",
-              "esta": "this", "esse": "that", "essa": "that"},
-    sentence_words="""isso isto aquilo então agora depois aqui aí ali lá ainda outro outra outros
-        outras tudo todo toda todos todas algo nada mais menos bem melhor logo de do da dos das
-        em no na nos nas com sem para pra pro por pelo pela e ou que quem qual me te se nos ele
-        ela eles elas dele dela nosso nossa amanhã hoje também sobre até ao à não""",
+    articles={"o": "the", "a": "the", "os": "the", "as": "the", "do": "the", "da": "the", "um": "a",
+              "uma": "a", "meu": "my", "minha": "my", "meus": "my", "minhas": "my", "seu": "your",
+              "sua": "your", "seus": "your", "suas": "your"},
     apps={"navegador": "browser", "navegador web": "browser", "e mail": "email",
           "email": "email", "emails": "email", "e mails": "email", "correio": "email",
           "os arquivos": "files", "meus arquivos": "files", "os meus arquivos": "files",
           "gerenciador de arquivos": "files", "explorador de arquivos": "files",
           "editor de texto": "text editor", "editor de textos": "text editor",
           "calculadora": "calculator"},
-    never_apps="""arquivo documento pasta janela sessão conta aplicativo programa local conexão
-        imagem foto menu marcador favorito link mensagem rede sistema página porta caixa
-        configuração mapa""",
     marks=MARKS,
     literal=("literal",),
     undo={
@@ -206,7 +198,8 @@ PORTUGUESE = SaidCommands(
         "screenshot this window": (
             f"{_TAKE} (um print|uma captura[ de tela]) (da|desta|dessa) janela",),
         "take a screenshot": (f"{_TAKE} (um print|um print da tela|uma captura de tela)",),
-        "what can i say": ("o que (eu |)posso (dizer|falar)", f"{_SHOW} os comandos[ de voz]"),
+        "what can i say": ("o que (eu |)posso (dizer|falar)",),
+        "show voice commands": (f"{_SHOW} os comandos[ de voz]",),
         "mouse grid": ("grade do mouse", f"{_SHOW} a grade"),
         "close grid": (f"({_CLOSE}|{_HIDE}) a grade",),
         "cancel": ("cancela", "cancele", "cancelar"),
@@ -232,9 +225,7 @@ PORTUGUESE = SaidCommands(
         "close all {app}": (f"{_CLOSE} todas as janelas [de ]<app>",),
         "open {app}": (f"{_OPEN} <app>",),
         "start {app}": ("(inicia|inicie|iniciar) <app>",),
-        "switch to {the app}": (
-            "(muda|mude|mudar|troca|troque|trocar) (pro|pra) <app>",),
-        "switch to {app}": ("(muda|mude|mudar|troca|troque|trocar) para <app>",),
+        "switch to {app}": ("(muda|mude|mudar|troca|troque|trocar) (para|pro|pra) <app>",),
         "close {app}": (f"{_CLOSE} <app>",),
         "minimize {app}": ("(minimiza|minimize|minimizar) <app>",),
         "maximize {app}": ("(maximiza|maximize|maximizar) <app>",),
@@ -286,9 +277,10 @@ PORTUGUESE = SaidCommands(
         tire remove remova apaga apague exclui exclua encurta encurte resume resuma traduz traduza
         corrige corrija reformula reformule simplifica simplifique ordena ordene divide divida
         separa separe junta junte une una transforma transforme converte converta passa passe
-        melhora melhore numera numere recua recue torna torne pode poderia amplia amplie
+        melhora melhore numera numere recua recue torna torne amplia amplie
         desenvolve desenvolva traduzir corrigir encurtar resumir simplificar reescrever tirar
         remover trocar adicionar mudar""",
+    can_you="pode podes poderia consegue",
     and_word="e",
     then_words="depois|então|também",
     relayout=r"listas?|marcadores|numer\w*|junt\w*|combin\w*|un[ae]|uma (?:só |única )?linha"
@@ -313,7 +305,7 @@ PORTUGUESE = SaidCommands(
         "make this all caps": ("tudo em maiúsculas", "tudo em minúsculas", "iniciais maiúsculas",
                                "recua o texto", "tira o recuo"),
         "make this a bulleted list": ("faz uma lista com marcadores", "faz uma lista numerada"),
-        "remove the commas": ("tira as vírgulas", "tira a palavra testing",
+        "remove the commas": ("tira as vírgulas", "tira a palavra teste",
                               "tira os marcadores", "apaga isso"),
         "make this bold": ("coloca em negrito", "coloca em itálico", "sublinha isso"),
         "edit that, make it shorter": ("edita isso, deixa mais curto",),

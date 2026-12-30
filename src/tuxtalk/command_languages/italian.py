@@ -62,25 +62,18 @@ ITALIAN = SaidCommands(
     numbers={"un": 1, "uno": 1, "una": 1, "due": 2, "tre": 3, "quattro": 4, "cinque": 5,
              "sei": 6, "sette": 7, "otto": 8, "nove": 9, "dieci": 10},
     articles={"il": "the", "lo": "the", "la": "the", "l'": "the", "i": "the", "gli": "the",
-              "le": "the", "un": "a", "uno": "a", "una": "a", "un'": "a", "dei": "a",
-              "delle": "a", "degli": "a", "del": "the", "dello": "the", "della": "the",
-              "dell'": "the", "mio": "my", "mia": "my", "miei": "my", "mie": "my",
-              "tuo": "your", "tua": "your", "tuoi": "your", "tue": "your", "questo": "this",
-              "questa": "this", "questi": "this", "queste": "this"},
-    sentence_words="""ciò quello quella quelli quelle quindi ora adesso poi qui qua lì là ancora
-        altro altra altri altre tutto tutta tutti tutte qualcosa niente nulla più meno bene meglio
-        presto subito di del dello della dell dei degli delle a al allo alla all ai agli alle in
-        nel nella con senza da dal dalla per e ed o che chi me te se ci vi mi ti lui lei loro suo
-        sua suoi sue nostro nostra domani dopo anche su sul sulla così bocca casa""",
+              "le": "the", "un": "a", "uno": "a", "una": "a", "un'": "a", "del": "the",
+              "dello": "the", "della": "the", "dell'": "the", "mio": "my", "mia": "my",
+              "miei": "my", "mie": "my", "tuo": "your", "tua": "your", "tuoi": "your",
+              "tue": "your"},
     apps={"browser": "browser", "navigatore": "browser", "browser web": "browser",
           "posta": "email", "posta elettronica": "email", "mail": "email", "e mail": "email",
           "email": "email", "i file": "files", "i miei file": "files",
           "gestore file": "files", "gestore di file": "files",
           "gestore dei file": "files", "esplora file": "files", "editor di testo": "text editor",
-          "calcolatrice": "calculator", "terminale": "terminal"},
-    never_apps="""file documento cartella finestra sessione conto account applicazione programma
-        posizione connessione immagine foto menu menù segnalibro collegamento link messaggio rete
-        sistema pagina porta impostazione""",
+          "calcolatrice": "calculator", "terminale": "terminal",
+          # One file, photo or video, where the app has the same name as many.
+          "file": None, "la foto": None, "video": None, "i video": "video"},
     marks=MARKS,
     literal=("literal", "letterale"),
     undo={
@@ -204,7 +197,8 @@ ITALIAN = SaidCommands(
             "(fai|fare|scatta) uno screenshot (della|di questa) finestra",
             "(cattura|catturare) (la|questa) finestra"),
         "take a screenshot": ("(fai|fare|scatta) uno screenshot", "(cattura|catturare) lo schermo"),
-        "what can i say": ("[che ]cosa posso dire", f"{_SHOW} i comandi[ vocali]"),
+        "what can i say": ("[che ]cosa posso dire",),
+        "show voice commands": (f"{_SHOW} i comandi[ vocali]",),
         "mouse grid": ("griglia [del ]mouse", f"{_SHOW} la griglia"),
         "close grid": (f"({_CLOSE}|{_HIDE}) la griglia",),
         "cancel": ("annulla", "annullare"),
@@ -229,9 +223,8 @@ ITALIAN = SaidCommands(
         "close all {app}": (f"{_CLOSE} tutte le finestre [di ]<app>",),
         "open {app}": (f"{_OPEN} <app>",),
         "start {app}": ("(avvia|avviare|lancia|lanciare) <app>",),
-        "switch to {the app}": ("(passa|passare) (al |alla |allo |all')<app>",),
         "switch to files": ("(passa|passare) ai (file|miei file)",),
-        "switch to {app}": ("(passa|passare) a <app>",),
+        "switch to {app}": ("(passa|passare) (al |alla |allo |all'|a )<app>",),
         "close {app}": (f"{_CLOSE} <app>",),
         "minimize {app}": ("(riduci|ridurre) (a icona <app>|<app> a icona)",
                            "(riduci|ridurre|minimizza|minimizzare) <app>"),
@@ -291,9 +284,10 @@ ITALIAN = SaidCommands(
         traducilo traducila correggi correggilo riformula riformulalo riassumi riassumilo
         semplifica semplificalo ordina ordinalo dividi dividilo separa unisci uniscilo trasforma
         trasformalo converti convertilo migliora miglioralo numera rientra
-        indenta sottolinea aumenta riduci ingrandisci barra crea puoi potresti
+        indenta sottolinea aumenta riduci ingrandisci barra crea
         tradurre correggere accorciare riassumere semplificare riscrivere togliere rimuovere
         cambiare aggiungere""",
+    can_you="puoi può potresti potrebbe",
     and_word="e",
     then_words="poi|dopo|inoltre|anche",
     relayout=r"elench\w*|elenco|list[ae]|numera\w*|unisci\w*|combina\w*|una (?:sola )?riga"
@@ -317,7 +311,7 @@ ITALIAN = SaidCommands(
         "make this all caps": ("tutto maiuscolo", "tutto minuscolo", "iniziali maiuscole",
                                "rientra il testo", "togli il rientro"),
         "make this a bulleted list": ("fai un elenco puntato", "fai un elenco numerato"),
-        "remove the commas": ("togli le virgole", "togli la parola testing",
+        "remove the commas": ("togli le virgole", "togli la parola prova",
                               "togli i punti elenco", "elimina questo"),
         "make this bold": ("metti in grassetto", "metti in corsivo", "sottolinea questo"),
         "edit that, make it shorter": ("modifica questo, rendilo più corto",),

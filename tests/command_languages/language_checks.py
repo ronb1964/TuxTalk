@@ -81,18 +81,21 @@ def ways_to_say(phrase):
 
 def is_typed(raw, lang, entries, defaults):
     """Whether the dictation *raw* is text to type with every voice command
-    on: no undo, no edit, no select and move, no action, and no app of
-    *entries* by the name it says, where one is asked for. Only a part of a
-    name counts as none: it acts on an open window alone
-    (app_finder.Found.partial)."""
+    on, as pipeline._ran_as_command asks: no undo, no edit, no select and
+    move, no action, and no app of *entries* by the name it says, where one
+    is asked for. One that acts only on an open window (a part of an app's
+    name: app_finder.Found.partial) is used up when there is one, so it
+    counts as a command."""
     language = SAID_COMMANDS[lang]
-    if (undo.detect_undo_command(language.undo_command(raw) or raw)
-            or voice_edit_rules.spoken_edit(raw, lang) is not None
-            or voice_navigation.parse(raw, lang) or language.is_fix_word(raw)
+    if (voice_edit_rules.spoken_edit(raw, lang) is not None
             or key_commands.split_key_command(raw, lang)[1]):
+        return False
+    if not language.asked_or_quoted(raw) and (
+            undo.detect_undo_command(language.undo_command(raw) or raw)
+            or voice_navigation.parse(raw, lang) or language.is_fix_word(raw)
+            or language.is_remember(raw)):
         return False
     request = command_phrases.parse(raw, navigation=True, actions=True, lang=lang)
     if _names_an_app(request):
-        found = _found(request, entries, defaults)
-        return found.kind == "none" or found.partial
+        return _found(request, entries, defaults).kind == "none"
     return request is None

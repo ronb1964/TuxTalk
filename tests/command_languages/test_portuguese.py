@@ -13,7 +13,8 @@ MENU = menu(Files="Arquivos", Settings="Configurações", Calculator="Calculador
             System_Settings="Configurações do sistema", Online_Accounts="Contas online",
             Save_Session="Salvar sessão do Plasma", Recent="Arquivos recentes",
             Windows="Comportamento das janelas", Help="Ajuda", Screen="Bloqueio de tela",
-            Volume="Controle de volume", Trash="Lixeira", Doors="Portas")
+            Volume="Controle de volume", Trash="Lixeira", Doors="Portas",
+            Network_Connections="Conexões de rede")
 
 
 @pytest.mark.parametrize("said, app", [
@@ -55,6 +56,12 @@ def test_a_name_finds_its_app_on_a_brazilian_desktop(said, app):
     "Busca na web do banco o saldo.", "Pesquisa na web o relatório. Não conte.",
     "Cola isso.", "Modifica isso, por favor.", "Pesquisa na internet, mas não conte a ninguém.",
     "Apaga tudo? Por favor.",
+    "Abra estas configurações.", "Abra novas configurações.", "Abra duas conexões.",
+    "Abra dois arquivos.", "Feche estes arquivos.", "Feche dois arquivos.",
+    "Feche estas configurações.", "Abra outras conexões.", "Feche conexões.",
+    "Pesquisa na web o relatório privado?", "Pesquisa na web,  mas não agora.",
+    "Vai para casa. br.", "Mostra os comandos de voz?", "“O que posso dizer”",
+    "Minimize o Firefox?",
 ])
 def test_an_everyday_sentence_is_typed(sentence):
     assert is_typed(sentence, "pt", MENU, DEFAULTS)
@@ -66,8 +73,8 @@ def test_an_everyday_sentence_is_typed(sentence):
     ("Janela embaixo à direita.", "snap bottom right"),
     ("Clique com o botão esquerdo.", "left click"),
     ("Tira toda a pontuação.", "remove the punctuation"),
-    ("Muda para o VS Code.", "switch to the visual studio code"),
-    ("Muda pro Chrome.", "switch to the google chrome"), ("Toca a a música.", None),
+    ("Muda para o VS Code.", "switch to the vs code"),
+    ("Muda pro Chrome.", "switch to chrome"), ("Toca a a música.", None),
     ("Tira todos as vírgulas.", None), ("Vai para a desktop dois.", None),
 ])
 def test_a_natural_way_to_say_it_works_and_a_wrong_ending_does_not(said, command):

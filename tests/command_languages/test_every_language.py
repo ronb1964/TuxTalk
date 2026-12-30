@@ -1,27 +1,44 @@
 """What holds for every language whose commands are read as the English ones
 (command_languages): the list shows only what works, each phrase does what
 the English on its row does, and nothing works before its language is on."""
+import importlib
 import pathlib
 import re
+import types
 from dataclasses import replace
 
 import pytest
-from language_checks import is_typed, menu, ways_to_say
+from language_checks import DEFAULTS, is_typed, menu, ways_to_say
 
 from tuxtalk.apps import app_commands
 from tuxtalk.command_languages.languages import SAID_COMMANDS
-from tuxtalk.commands import (command_phrases, reference, voice_edit_rules, voice_navigation)
+from tuxtalk.commands import (command_phrases, reference, voice_actions, voice_commands,
+                              voice_edit_rules, voice_navigation)
 from tuxtalk.languages import language_name
 from tuxtalk.package_files import package_file
+from tuxtalk.service import live_settings as live, pipeline, recording_state as rs
 from tuxtalk.settings_schema import COMMAND_LANGUAGES
 from tuxtalk.text import undo
 
 LANGUAGES = sorted(SAID_COMMANDS)
+# The menu of a desktop in each language, from its own tests.
+MENUS = {lang: importlib.import_module(f"test_{language_name(lang).lower()}").MENU
+         for lang in LANGUAGES}
 ROWS = {command.said[0]: command for section in reference.SECTIONS
         for command in section.commands if command.said}
 LISTED = [(lang, row, phrase) for lang in LANGUAGES
           for row, phrases in SAID_COMMANDS[lang].listed.items() for phrase in phrases]
 EDITED = "one, two Testing\n    - three"
+# What each language's examples of the user's own words are: the word to take
+# out, the two names to click and the words to search for.
+OWN_WORDS = {
+    "es": ("prueba", "guardar", "abrir", "neumáticos baratos"),
+    "fr": ("test", "enregistrer", "ouvrir button", "pneus pas chers"),
+    "it": ("prova", "salva", "apri button", "gomme economiche"),
+    "pt": ("teste", "salvar", "abrir button", "pneus baratos"),
+    "bg": ("тест", "запази", "отвори button", "евтини гуми"),
+    "ru": ("тест", "сохранить", "открыть button", "дешёвые шины"),
+}
 # Rows with no phrase of their own in these languages: what only the AI acts
 # on in English (a self-correction, a tone), said in its own words.
 ENGLISH_ONLY = {"no wait", "see you then, make that formal"}
@@ -33,6 +50,8 @@ def _meaning(kind, phrase, lang):
     """What *phrase* does as a command of *kind*, comparable between
     languages; words of the user's own (a name to click, a search) aside."""
     language = SAID_COMMANDS.get(lang)
+    word = OWN_WORDS[lang][0] if language else "Testing"
+    edited = EDITED.replace("Testing", word) if word in phrase else EDITED
     if kind == "undo":
         english = language.undo_command(phrase) if language else None
         return undo.detect_undo_command(english or phrase)
@@ -47,7 +66,7 @@ def _meaning(kind, phrase, lang):
         return command and (command.said_unit, command.count, command.keys, command.first)
     if kind == "exact":
         return (voice_edit_rules.is_delete(phrase, lang)
-                or voice_edit_rules.mechanical_edit(EDITED, phrase, lang))
+                or voice_edit_rules.mechanical_edit(edited, phrase, lang))
     if kind == "format":
         return voice_edit_rules.formatting(phrase, lang)
     if kind == "instruction":
@@ -65,18 +84,37 @@ def _meaning(kind, phrase, lang):
 
 
 def _bare(app):
-    """*app* without the article most languages say before an app's name."""
-    return replace(app, name=app.name.removeprefix("the "))
+    """*app* without the article most languages say before an app's name, and
+    as English asks for it, by any part of its name."""
+    return replace(app, name=app.name.removeprefix("the "), whole_name=False)
 
 
 @pytest.mark.parametrize("lang, row, phrase", LISTED)
 def test_each_phrase_listed_does_what_its_row_says(lang, row, phrase):
-    command = ROWS[row]
+    command, phrases = ROWS[row], SAID_COMMANDS[lang].listed[row]
     meant = [_meaning(command.kind, english, "en") for english in command.said]
+    if len(phrases) == len(meant) and all(meant.count(one) == 1 for one in meant):
+        meant = [meant[phrases.index(phrase)]]      # "all lower case" is not "all caps"
     # As the speech model writes it: a capital first, and a period.
     for written in (phrase, f"{phrase[0].upper()}{phrase[1:]}."):
         said = _meaning(command.kind, written, lang)
         assert said and said in meant, (written, said)
+
+
+@pytest.mark.parametrize("lang", LANGUAGES)
+def test_the_users_own_words_reach_the_command(lang):
+    """A name to click, the words to search for, and the word to take out."""
+    word, first, second, searched = OWN_WORDS[lang]
+    listed = SAID_COMMANDS[lang].listed
+
+    def asked(phrase):
+        return command_phrases.parse(phrase, navigation=False, actions=True, lang=lang)
+    assert [asked(phrase) for phrase in listed["click Save"]] == [
+        command_phrases.ClickRequest(name) for name in (first, second)]
+    assert asked(listed["web search cheap tires"][0]) == command_phrases.SearchRequest(searched)
+    removal = listed["remove the commas"][1]
+    assert voice_edit_rules.mechanical_edit(f"One {word}, two {word}", removal, lang) == (
+        "One, two")
 
 
 @pytest.mark.parametrize("lang", LANGUAGES)
@@ -127,8 +165,63 @@ def test_a_question_about_a_command_is_typed(lang):
     wrong = [asked for command in commands
              for asked in (f"{command}?", f"{command} ?!", f"{command}?...",
                            f"{command}? {language.please[0]}.", f'"{command}?"')
-             if not is_typed(asked, lang, menu(), {})]
+             if not is_typed(asked, lang, menu(), DEFAULTS)]
     assert not wrong
+
+
+@pytest.mark.parametrize("lang", LANGUAGES)
+def test_the_pipeline_asks_no_command_about_a_question(lang, monkeypatch):
+    """The gate stands before every kind of command, English ones included,
+    and before a password field lets a command's words through."""
+    monkeypatch.setattr(live, "command_language", lang)
+    for setting in ("voice_navigation", "open_apps", "voice_editing"):
+        monkeypatch.setattr(live, setting, True)
+    asked = []
+    for handler in ("undo", "navigation", "fix_word", "remember", "voice_action"):
+        monkeypatch.setattr(voice_commands, f"handle_{handler}",
+                            lambda raw, *rest, handler=handler: asked.append((handler, raw)))
+    job = types.SimpleNamespace(message=rs.state.current.message, beeps_on=False,
+                                notify_on=False, chunk_role=None, injection_mode="type")
+    listed = SAID_COMMANDS[lang].listed
+    for row in ("delete everything", "select that", "fix that word", "open Firefox"):
+        for said in (f"{listed[row][0]}?", f"«{listed[row][0]}»", f"{row}?"):
+            assert not pipeline._ran_as_command(said, job)
+            assert not voice_actions.types_nothing(said)
+    assert asked == []
+    assert not pipeline._ran_as_command(listed["what can I say"][0], job)
+    assert len(asked) == 5
+
+
+@pytest.mark.parametrize("lang", LANGUAGES)
+def test_only_the_question_what_can_i_say_is_a_command(lang):
+    language = SAID_COMMANDS[lang]
+    for phrase in language.actions["what can i say"]:
+        for way in ways_to_say(phrase):
+            asked = command_phrases.parse(f"{way}?", navigation=True, actions=True, lang=lang)
+            assert asked == command_phrases.SystemRequest("commands"), way
+            assert is_typed(f'"{way}?"', lang, menu(), DEFAULTS), way
+
+
+@pytest.mark.parametrize("lang", LANGUAGES)
+@pytest.mark.parametrize("row", ["open Firefox", "close Firefox"])
+def test_an_app_opens_and_closes_by_its_whole_name_alone(lang, row):
+    """On a menu in the language: some of a name's words, or a number before
+    it, are a sentence's ("abre dos archivos", "cierra conexiones")."""
+    language = SAID_COMMANDS[lang]
+    entries = MENUS[lang]
+    phrase = language.listed[row][0]
+    two = next(word for word, number in language.numbers.items() if number == 2)
+    known = {said for entry in entries for said in (entry.name.lower(), entry.program)} | set(
+        language.apps) | {"chrome", "writer"}
+    wrong = []
+    for name in (entry.name for entry in entries):
+        said = [f"2 {name}", f"{two} {name}"]
+        said += [part for part in (name.split()[0], name.split()[-1], " ".join(name.split()[:2]))
+                 if part != name and part.lower() not in known]
+        wrong += [phrase.replace("Firefox", words) for words in said
+                  if not is_typed(phrase.replace("Firefox", words), lang, entries, DEFAULTS)]
+    assert not wrong
+    assert not is_typed(phrase, lang, entries, DEFAULTS)
 
 
 @pytest.mark.parametrize("lang", LANGUAGES)
@@ -231,7 +324,7 @@ def test_a_command_inside_a_sentence_is_typed(lang):
     for row in ("delete last word", "select that", "close window", "volume up"):
         phrase = language.listed[row][0]
         for sentence in (f"Firefox {phrase}", f"{phrase} Firefox KDE"):
-            assert is_typed(sentence, lang, menu(), {}), sentence
+            assert is_typed(sentence, lang, menu(), DEFAULTS), sentence
 
 
 @pytest.mark.parametrize("lang", LANGUAGES)

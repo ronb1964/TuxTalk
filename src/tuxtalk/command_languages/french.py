@@ -58,22 +58,13 @@ FRENCH = SaidCommands(
     numbers={"un": 1, "une": 1, "deux": 2, "trois": 3, "quatre": 4, "cinq": 5, "six": 6,
              "sept": 7, "huit": 8, "neuf": 9, "dix": 10},
     articles={"le": "the", "la": "the", "les": "the", "l'": "the", "un": "a", "une": "a",
-              "des": "a", "du": "the", "mon": "my", "ma": "my", "mes": "my", "ton": "your",
-              "ta": "your", "tes": "your", "votre": "your", "vos": "your", "ce": "this",
-              "cet": "this",
-              "cette": "this", "ces": "this"},
-    sentence_words="""ça cela ceci donc maintenant puis ici là encore autre autres tout tous toute
-        toutes quelque chose rien plus bien mieux vite de du des à au aux en avec sans par pour et
-        ou que qui moi toi me te se nous vous lui leur son sa ses notre nos demain après aussi y
-        sur dans""",
+              "du": "the", "mon": "my", "ma": "my", "mes": "my", "ton": "your", "ta": "your",
+              "tes": "your", "votre": "your", "vos": "your"},
     apps={"navigateur": "browser", "navigateur web": "browser", "courrier": "email",
           "courriel": "email", "courriels": "email", "mail": "email", "mails": "email",
           "e mail": "email", "e mails": "email", "messagerie": "email", "fichiers": "files",
           "gestionnaire de fichiers": "files", "explorateur de fichiers": "files",
           "éditeur de texte": "text editor", "calculatrice": "calculator"},
-    never_apps="""fichier document dossier fenêtre session compte application programme
-        emplacement connexion image photo menu signet lien message réseau système page paramètre
-        séance porte""",
     marks=MARKS,
     literal=("literal", "littéral"),
     undo={
@@ -199,8 +190,8 @@ FRENCH = SaidCommands(
         "screenshot this window": (
             f"{_TAKE} une capture[ d'écran] de (la|cette) fenêtre",),
         "take a screenshot": (f"{_TAKE} une capture d'écran",),
-        "what can i say": ("qu'est ce que je peux dire", "que puis je dire",
-                           f"{_SHOW} les commandes[ vocales]"),
+        "what can i say": ("qu'est ce que je peux dire", "que puis je dire"),
+        "show voice commands": (f"{_SHOW} les commandes[ vocales]",),
         "mouse grid": ("grille [de la |de ]souris", f"{_SHOW} la grille"),
         "close grid": (f"({_CLOSE}|{_HIDE}) la grille",),
         "cancel": ("annule", "annuler", "annulez"),
@@ -227,9 +218,9 @@ FRENCH = SaidCommands(
         "close all {app}": (f"{_CLOSE} toutes les fenêtres [de |d']<app>",),
         "open {app}": (f"{_OPEN} <app>",),
         "start {app}": ("(lance|lancer|lancez|démarre|démarrer|démarrez) <app>",),
-        "switch to {the app}": ("(passe|passer|passez|bascule|basculer) (au|aux) <app>",),
         "switch to {app}": (
-            "(passe|passer|passez) (à|sur) <app>", "(bascule|basculer|basculez) (vers|sur) <app>"),
+            "(passe|passer|passez) (à|au|aux|sur) <app>",
+            "(bascule|basculer|basculez) (au|aux|vers|sur) <app>"),
         "close {app}": (f"{_CLOSE} <app>",),
         "minimize {app}": ("(réduis|réduire|réduisez|minimise|minimiser) <app>",),
         "maximize {app}": ("(agrandis|agrandir|agrandissez|maximise|maximiser) <app>",),
@@ -282,10 +273,11 @@ FRENCH = SaidCommands(
     edit_verbs="""fais fait rends mets change remplace écris réécris ajoute enlève supprime retire
         efface raccourcis abrège allonge développe traduis corrige reformule résume simplifie trie
         classe divise sépare fusionne regroupe transforme convertis passe améliore numérote indente
-        désindente souligne augmente diminue réduis agrandis barre peux pourrais
+        désindente souligne augmente diminue réduis agrandis barre
         faites rendez mettez changez remplacez ajoutez supprimez traduisez corrigez résumez
         raccourcissez traduire corriger raccourcir résumer simplifier reformuler
         supprimer enlever remplacer ajouter""",
+    can_you="peux pouvez pourrais pourriez",
     and_word="et",
     then_words="puis|ensuite|aussi|après",
     relayout=r"listes?|puces|numérot\w*|fusionn\w*|regroup\w*|combin\w*|une (?:seule )?ligne"
@@ -312,7 +304,7 @@ FRENCH = SaidCommands(
                                "une majuscule à chaque mot", "indente le texte",
                                "enlève le retrait"),
         "make this a bulleted list": ("fais une liste à puces", "fais une liste numérotée"),
-        "remove the commas": ("enlève les virgules", "enlève le mot testing", "enlève les puces",
+        "remove the commas": ("enlève les virgules", "enlève le mot test", "enlève les puces",
                               "supprime ça"),
         "make this bold": ("mets ça en gras", "mets ça en italique", "souligne ça"),
         "edit that, make it shorter": ("modifie ça, rends-le plus court",),

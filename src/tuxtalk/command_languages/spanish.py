@@ -53,20 +53,13 @@ SPANISH = SaidCommands(
     numbers={"un": 1, "una": 1, "uno": 1, "dos": 2, "tres": 3, "cuatro": 4, "cinco": 5,
              "seis": 6, "siete": 7, "ocho": 8, "nueve": 9, "diez": 10},
     articles={"el": "the", "la": "the", "los": "the", "las": "the", "un": "a", "una": "a",
-              "mi": "my", "mis": "my", "tu": "your", "tus": "your", "este": "this",
-              "esta": "this", "ese": "that", "esa": "that",
-              "del": "the"},
-    sentence_words="""eso esto ya ahora luego aquí ahí allí otra otro vez todo todos todas algo
-        nada más bien mejor de del al a en con sin por para y o que me te se lo le nos su sus
-        nuestro nuestra mañana hoy después también""",
+              "mi": "my", "mis": "my", "tu": "your", "tus": "your", "del": "the"},
     apps={"navegador": "browser", "navegador web": "browser", "correo": "email",
           "correo electrónico": "email", "archivos": "files", "gestor de archivos": "files",
           "editor de texto": "text editor", "editor de textos": "text editor",
           "calculadora": "calculator",
           # "Cierra la caja" is any box: Caja, MATE's files, goes by its bare name.
           "la caja": None},
-    never_apps="""archivo documento carpeta ventana sesión cuenta aplicación programa ubicación
-        conexión imagen foto menú marcador enlace mensaje red sistema""",
     marks=MARKS,
     literal=("literal",),
     undo={
@@ -185,7 +178,8 @@ SPANISH = SaidCommands(
         "screenshot this window": (
             f"{_TAKE} una captura[ de pantalla] de (la|esta) ventana",),
         "take a screenshot": (f"{_TAKE} una captura de pantalla",),
-        "what can i say": ("qué puedo decir", f"{_SHOW} los comandos[ de voz]"),
+        "what can i say": ("qué puedo decir",),
+        "show voice commands": (f"{_SHOW} los comandos[ de voz]",),
         "mouse grid": ("(cuadrícula|rejilla) del ratón", f"{_SHOW} la (cuadrícula|rejilla)"),
         "close grid": (f"({_CLOSE}|{_HIDE}) la (cuadrícula|rejilla)",),
         "cancel": ("cancela", "cancelar"),
@@ -214,8 +208,7 @@ SPANISH = SaidCommands(
         "close all {app}": (f"{_CLOSE} todas las ventanas [de ]<app>",),
         "open {app}": (f"{_OPEN} <app>",),
         "start {app}": ("(inicia|iniciar|lanza|lanzar|arranca|arrancar) <app>",),
-        "switch to {the app}": ("(cambia|cambiar) al <app>",),
-        "switch to {app}": ("(cambia|cambiar) a <app>",),
+        "switch to {app}": ("(cambia|cambiar) (al|a) <app>",),
         "close {app}": (f"{_CLOSE} <app>",),
         "minimize {app}": ("(minimiza|minimizar) <app>",),
         "maximize {app}": ("(maximiza|maximizar) <app>",),
@@ -259,8 +252,9 @@ SPANISH = SaidCommands(
     edit_verbs="""haz hazlo hazla cambia cámbialo escribe escríbelo pon ponlo quita
         elimina borra añade agrega reemplaza sustituye acorta acórtalo alarga traduce tradúcelo
         corrige corrígelo reescribe reescríbelo resume resúmelo simplifica simplifícalo ordena
-        divide une junta convierte conviértelo pasa mejora numera sangra puedes podrías
+        divide une junta convierte conviértelo pasa mejora numera sangra
         quitar eliminar borrar cambiar corregir traducir acortar resumir""",
+    can_you="puedes puede podrías podría",
     and_word="y",
     then_words="luego|después|también",
     relayout=r"listas?|viñetas|numera\w*|une\w*|junta\w*|combina\w*|una (?:sola )?línea"
@@ -284,7 +278,7 @@ SPANISH = SaidCommands(
                                "cada palabra con mayúscula", "sangra el texto",
                                "quita la sangría"),
         "make this a bulleted list": ("haz una lista", "haz una lista numerada"),
-        "remove the commas": ("quita las comas", "quita la palabra testing", "quita las viñetas",
+        "remove the commas": ("quita las comas", "quita la palabra prueba", "quita las viñetas",
                               "borra esto"),
         "make this bold": ("pon esto en negrita", "pon esto en cursiva", "subraya esto"),
         "edit that, make it shorter": ("edita eso, hazlo más corto",),

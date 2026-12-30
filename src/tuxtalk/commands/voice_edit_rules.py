@@ -31,51 +31,67 @@ from tuxtalk.ai.cleanup import ends_with_correction
 # and send it" stays words, the instruction must come after a pause (the
 # engine writes a comma or a period there) or start with an editing word.
 _SPOKEN_EDIT = re.compile(r"^\s*(?:please\s+)?edit\s+that\b"
-                          r"(?P<pause>[\s]*[,.:;!?-])?\s*(?P<rest>.*?)\s*$",
+                          r"(?P<pause>[\s]*[,.:;!-])?\s*(?P<rest>.*?)\s*$",
                           re.IGNORECASE | re.DOTALL)
 _EDIT_WORDS = frozenset("""make change turn remove delete take add put replace rewrite reword
     fix correct shorten lengthen expand simplify use say write translate capitalize
     capitalise uppercase lowercase bold italicize underline swap move cut drop
     spell format convert please can could""".split())
+# Those that ask for a change: "edit that, can you make it shorter?" is an
+# instruction, and any other question ("edit that? delete it") is text.
+_CAN_YOU = frozenset({"can", "could"})
 # German, with voice commands in German: "bearbeite das, mach es kürzer",
 # or the verb last, "das bearbeiten, ...". Not "ändere das", a sentence on
 # its own too. The instruction goes to the AI as any instruction the exact
 # rules below don't know does.
 _GERMAN_SPOKEN_EDIT = re.compile(
     r"^\s*(?:bitte\s+)?(?:bearbeite?\s+das|das\s+bearbeiten)"
-    r"\b(?P<pause>[\s]*[,.:;!?-])?\s*(?P<rest>.*?)\s*$", re.IGNORECASE | re.DOTALL)
+    r"\b(?P<pause>[\s]*[,.:;!-])?\s*(?P<rest>.*?)\s*$", re.IGNORECASE | re.DOTALL)
 _GERMAN_EDIT_WORDS = frozenset({
     "mach", "mache", "ändere", "änder", "schreib", "schreibe", "entferne", "entfern", "lösche",
     "lösch", "füge", "ersetze", "ersetz", "kürze", "kürz", "übersetze", "übersetz",
     "korrigiere", "korrigier", "formuliere", "formulier", "setze", "setz", "nimm", "verwandle",
     "wandle", "bitte", "kannst", "könntest"})
+_GERMAN_CAN_YOU = frozenset({"kannst", "könntest", "können", "könnten"})
+
+
+def _spoken_edits(lang: str):
+    """How "edit that, ..." is said in *lang*, then in English: the pattern,
+    the words a change starts with, those that ask for one, and what ends a
+    word."""
+    if lang == "de":
+        yield _GERMAN_SPOKEN_EDIT, _GERMAN_EDIT_WORDS, _GERMAN_CAN_YOU, r"\s"
+    elif language := SAID_COMMANDS.get(lang):
+        # Its verb may have a pronoun joined on: "rends-le plus court".
+        yield language.spoken_edit, language.change_words, language.can_you.split(), r"[\s-]"
+    yield _SPOKEN_EDIT, _EDIT_WORDS, _CAN_YOU, r"\s"
 
 
 def spoken_edit(raw: str, lang: str = "en"):
     """The instruction in "edit that, make it shorter": "make it shorter";
     "" for "edit that" alone (the next phrase says what); None when the
     dictation doesn't start with "edit that", or what follows it reads as
-    a sentence ("edit that file"). With another *lang*, its own words for
-    it too ("bearbeite das, ..."). A tone said alone ("make that formal") gives its instruction
-    ("make this more formal"), as "edit that, make it more formal" would."""
-    own = ()
+    a sentence ("edit that file") or a question. With another *lang*, its own
+    words for it too ("bearbeite das, ..."). A tone said alone ("make that
+    formal") gives its instruction ("make this more formal"), as "edit that,
+    make it more formal" would."""
+    raw = raw or ""
     language = SAID_COMMANDS.get(lang)
-    if lang == "de":
-        own = ((_GERMAN_SPOKEN_EDIT, _GERMAN_EDIT_WORDS),)
-    elif language:
-        own = ((language.spoken_edit, language.change_words),)
-    for pattern, words in (*own, (_SPOKEN_EDIT, _EDIT_WORDS)):
-        m = pattern.match(raw or "")
+    asked = "?" in raw
+    for pattern, words, can_you, word_end in _spoken_edits(lang):
+        m = pattern.match(raw)
         if m is None:
             continue
         rest = language.without_please(m.group("rest")) if language else m.group("rest")
+        first = re.sub(r"[^\w]", "", re.split(word_end, rest)[0].lower())
+        if asked and ("?" in raw.rstrip(" .!?") or first not in can_you):
+            return None
         if not rest or m.group("pause"):
             return rest
-        first = re.sub(r"[^\w]", "", re.split(r"[\s-]", rest)[0].lower())  # "rends-le"
         exact = language and language.edit_command(rest)
         return rest if exact or first in words else None
-    alone = _TONE_ALONE.match(raw or "")
-    return _TONES[alone.group("tone").lower()] if alone else None
+    alone = _TONE_ALONE.match(raw)
+    return _TONES[alone.group("tone").lower()] if alone and not asked else None
 
 
 # --- "..., make that formal" at the end of a dictation ----------------------------------
@@ -358,15 +374,14 @@ _GERMAN_DATE_PERIOD = re.compile(
 
 def _remove_marks(text: str, marks: str, lang: str) -> str:
     """*text* without the punctuation *marks*, line by line; with *lang* "de"
-    a German date keeps its period, and French's no-break space goes with the
-    mark it belongs to."""
+    a German date keeps its period. The no-break space French sets before a
+    mark, or inside «, goes with it, whatever language the edit is said in."""
     cls = re.escape(marks)
     # A mark goes unless it sits between two digits. Dashes become a space, so
     # "well-known" reads "well known" rather than "wellknown".
     pattern = re.compile(rf"(?<!\d)[{cls}]|[{cls}](?!\d)")
-    if lang == "fr":
-        inside = r"|(?<=«)\u00a0" if "«" in marks else ""
-        text = re.sub(rf"\u00a0(?=[{cls}]){inside}", "", text)
+    inside = r"|(?<=«)[\u00a0\u202f]" if "«" in marks else ""
+    text = re.sub(rf"[\u00a0\u202f](?=[{cls}]){inside}", "", text)
     keep_dates = lang == "de" and "." in marks
 
     def change(body):
@@ -567,6 +582,7 @@ _STEP_BREAK = re.compile(r"\s*(?:,\s*(?:and\s+)?then|\s+and\s+(?:then|also)|,?\s
 _GERMAN_STEP_BREAK = re.compile(
     r"\s*(?:,\s*(?:und\s+)?dann|\s+und\s+(?:dann|auch)|,?\s+und|,)\s+", re.IGNORECASE)
 MAX_STEPS = 3
+_QUOTED = re.compile(r"""«[^«»]*»|[“„][^“„”]*[”“]|"[^"]*\"""")
 
 
 def split_steps(instruction: str, lang: str = "en") -> list:
@@ -597,8 +613,15 @@ def _is_change(said: str) -> bool:
 
 def _split(text, step_break, is_change, lang):
     """*text* split at *step_break* where *is_change* says every piece is a
-    change (split_steps); [] where one isn't."""
-    pieces = [p.strip() for p in step_break.split(text) if p.strip()]
+    change (split_steps); [] where one isn't. Never inside quotes: «come and
+    remove the commas» can be words to take out."""
+    quoted = [m.span() for m in _QUOTED.finditer(text)]
+    pieces, start = [], 0
+    for m in step_break.finditer(text):
+        if not any(first < m.start() < last for first, last in quoted):
+            pieces.append(text[start:m.start()])
+            start = m.end()
+    pieces = [p.strip() for p in (*pieces, text[start:]) if p.strip()]
     if not 1 < len(pieces) <= MAX_STEPS:
         return []
     for piece in pieces:

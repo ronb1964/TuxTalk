@@ -13,7 +13,8 @@ MENU = menu(Files="Archivos", Settings="Configuración", Calculator="Calculadora
             System_Settings="Preferencias del sistema", Online_Accounts="Cuentas en línea",
             Save_Session="Guardar sesión de Plasma", Recent="Archivos recientes",
             Windows="Comportamiento de las ventanas", Help="Ayuda", Screen="Bloqueo de pantalla",
-            Volume="Control de volumen", Trash="Papelera", Community="Comunidad")
+            Volume="Control de volumen", Trash="Papelera", Community="Comunidad",
+            Network_Connections="Conexiones de red")
 
 
 @pytest.mark.parametrize("said, app", [
@@ -54,6 +55,11 @@ def test_a_name_finds_its_app_on_a_spanish_desktop(said, app):
     "Ve a casa. No.", "Visita Madrid. No.", "Cierra la caja.", "Busca en la web de Ana la foto.",
     "Busca en la web, pero no se lo digas a nadie.", "¿Borra todo?!",
     "Busca en la web, por favor.", "Busca en la web el informe. No lo compartas.",
+    "Abre otras conexiones.", "Abre dos archivos.", "Abre 2 archivos.", "Cierra dos archivos.",
+    "Cierra otras conexiones.", "Abre conexiones.", "Cierra estos archivos.", "Abre esos archivos.",
+    "Cierra este navegador.", "Abre unos archivos.", "Busca en la web el informe privado?",
+    "Busca en la web,  pero no se lo digas.", "Ve a casa. no.", "Muestra los comandos de voz?",
+    "«Qué puedo decir»", "Edita eso, delete this?", "Edita eso? Bórralo.",
 ])
 def test_an_everyday_sentence_is_typed(sentence):
     assert is_typed(sentence, "es", MENU, DEFAULTS)
@@ -65,6 +71,7 @@ def test_an_everyday_sentence_is_typed(sentence):
     ("Ve a https://example.com/ResetToken", "https://example.com/ResetToken"),
     ("Ir a elpais.com, por favor", "https://elpais.com"),
     ("Ve a www google punto es", "https://www.google.es"),
+    ("Ve a example.com/Informe", "https://example.com/Informe"),
 ])
 def test_an_address_is_opened(said, url):
     assert command_phrases.parse(said, navigation=True, actions=True, lang="es") == (
@@ -81,6 +88,7 @@ def test_a_web_search_keeps_the_words_as_said():
     ("quita las comas y hazlo más corto", ["quita las comas", "hazlo más corto"]),
     ("tradúcelo al inglés, luego acórtalo", ["tradúcelo al inglés", "acórtalo"]),
     ("hazlo más corto y sencillo", ["hazlo más corto y sencillo"]),
+    ("quita la expresión «ven y quita las comas»", ["quita la expresión «ven y quita las comas»"]),
 ])
 def test_two_changes_are_made_one_after_the_other(instruction, steps):
     assert voice_edit_rules.split_steps(instruction, "es") == steps
@@ -90,6 +98,7 @@ def test_two_changes_are_made_one_after_the_other(instruction, steps):
     ("Edita eso, hazlo más corto.", "hazlo más corto."), ("Edita esto", ""),
     ("edita eso tradúcelo al inglés", "tradúcelo al inglés"),
     ("Edita eso centra el texto.", "centra el texto."), ("Edita eso, por favor.", ""),
+    ("Edita eso, ¿puedes hacerlo más corto?", "¿puedes hacerlo más corto?"),
     ("Edita eso de la página dos.", None), ("Edita el documento.", None),
 ])
 def test_edit_that_is_told_from_a_sentence(said, instruction):
@@ -108,6 +117,10 @@ def test_an_edit_takes_the_opening_mark_too():
     ("teórico práctico o teórico-práctico", "quita la palabra teórico-práctico",
      "teórico práctico o"),
     ("Ven, por favor, hoy", "quita la expresión «por favor»", "Ven, hoy"),
+    ("Ven por favor, ven hoy", "quita la expresión «ven por favor»", "Ven hoy"),
+    ("Ven por favor, ven hoy", "quita la palabra «hoy», por favor", "Ven por favor, ven"),
+    ("Sí, por favor", "quita la expresión por favor", "Sí,"),
+    ("«\u00a0Oui\u00a0!\u00a0» Ça\u00a0?", "quita la puntuación", "Oui Ça"),
     ("A (x) [z]", "quita los paréntesis", "A x [z]"), ("A (x) [z]", "quita los corchetes", "A (x) z"),
 ])
 def test_an_edit_takes_out_what_was_said_and_no_more(text, instruction, edited):

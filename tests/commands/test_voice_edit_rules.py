@@ -280,6 +280,11 @@ def test_colour_and_point_words_about_the_wording_still_go_to_the_ai(said):
     ("remove the commas and periods", ["remove the commas and periods"]),
     ("make it sound friendly and professional", ["make it sound friendly and professional"]),
     ("replace cats and dogs with pets", ["replace cats and dogs with pets"]),
+    # Quoted, it's what to take out.
+    ('remove the phrase "come and remove the commas"',
+     ['remove the phrase "come and remove the commas"']),
+    ('remove the word "come" and remove the commas',
+     ['remove the word "come"', "remove the commas"]),
     ("make it formal", ["make it formal"]),
     # Keys pressed in the app (bold, Delete) can't follow a rewrite: one step.
     ("make it bold and remove the commas", ["make it bold and remove the commas"]),
@@ -288,6 +293,12 @@ def test_colour_and_point_words_about_the_wording_still_go_to_the_ai(said):
 def test_split_steps(said, steps):
     from tuxtalk.commands.voice_edit_rules import split_steps
     assert split_steps(said) == steps
+
+
+def test_french_text_loses_its_no_break_spaces_with_the_marks():
+    """Said in English too: what the text holds decides, not the language."""
+    assert r.mechanical_edit("«\u00a0Oui\u202f!\u00a0» Ça\u00a0?", "remove the punctuation") == (
+        "Oui Ça")
 
 
 @pytest.mark.parametrize("said, steps", [
