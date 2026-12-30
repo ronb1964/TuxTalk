@@ -8,6 +8,7 @@ import re
 import time
 
 from tuxtalk.audio import beeps
+from tuxtalk.command_languages.languages import SAID_COMMANDS
 from tuxtalk.service import correction_watch, delivery, last_dictation, notices, remember_note
 from tuxtalk.desktop import focused_window
 from tuxtalk.ui import screen_message
@@ -31,7 +32,9 @@ def handle_undo(raw: str, beeps_on: bool, notify_on: bool) -> bool:
 
     Returns True if an undo was handled (caller should return early).
     """
-    detected = detect_undo_command(raw, live.command_language)
+    language = SAID_COMMANDS.get(live.command_language)
+    english = language.undo_command(raw) if language else None
+    detected = detect_undo_command(english or raw, live.command_language)
     if not detected:
         return False
 
@@ -204,7 +207,9 @@ def handle_fix_word(raw: str, beeps_on: bool) -> bool:
     True when the dictation was that command."""
     said = _said(raw)
     german = said in _GERMAN_FIX_WORD_PHRASES and live.command_language == "de"
-    if said not in _FIX_WORD_PHRASES and not german:
+    language = SAID_COMMANDS.get(live.command_language)
+    if (said not in _FIX_WORD_PHRASES and not german
+            and not (language and language.is_fix_word(raw))):
         return False
     logger.info("Voice command: fix that word")
     # Right after a dictation, in its window, Fix a Word can also fix it in
@@ -261,7 +266,9 @@ def handle_remember(raw: str, beeps_on: bool) -> bool:
     "Remember that?" alone can be a chat message, and is typed."""
     said = _said(raw)
     german = said in _GERMAN_REMEMBER_PHRASES and live.command_language == "de"
-    if said not in _REMEMBER_PHRASES and not german:
+    language = SAID_COMMANDS.get(live.command_language)
+    if (said not in _REMEMBER_PHRASES and not german
+            and not (language and language.is_remember(raw))):
         return False
     saved = remember_note.answer_shown()
     if saved is not None:

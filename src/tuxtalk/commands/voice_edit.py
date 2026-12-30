@@ -446,7 +446,8 @@ def restyle(text: str, instruction: str, beeps_on: bool):
         why = "the AI is off" if ai is None else "the AI is still starting"
     else:
         result = ai.edit(plain, instruction,
-                         keep_lines=voice_edit_rules.keeps_lines(instruction))
+                         keep_lines=voice_edit_rules.keeps_lines(instruction,
+                                                                 live.command_language))
         if result is not None:
             result = _as_typed(result)
         if result is None or _same_words(plain, result) or "SHIFT_ENTER" in result:
@@ -480,7 +481,8 @@ def _apply_steps(selected, steps, beeps_on):
             notices.edit_problem("not_ready", beeps_on)
             return None
         else:
-            done = ai.edit(text, step, keep_lines=voice_edit_rules.keeps_lines(step))
+            done = ai.edit(text, step, keep_lines=voice_edit_rules.keeps_lines(
+                step, live.command_language))
             if done and done.split() == text.split():
                 # Only spacing changed ("select all" got the line ends
                 # trimmed): not an edit anyone asked for.

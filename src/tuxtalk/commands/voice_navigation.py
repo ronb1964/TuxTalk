@@ -8,8 +8,9 @@ do the same.
 
 A dictation is a command only when the WHOLE of it is one of the phrases
 here, so "I want to select the last sentence" is typed as text. With voice
-commands in German ("den letzten Satz markieren", "geh zum Zeilenende")
-the German phrases count too. These only
+commands in another language its phrases count too: German's rules are here
+("den letzten Satz markieren", "geh zum Zeilenende"), and the others' are read
+as the English command they mean (command_languages). These only
 select and move: changing the words is voice editing's (Shift with the
 dictation key, or a dictation that starts with "edit that").
 
@@ -19,6 +20,7 @@ into key codes, the letter A for the active keyboard layout.
 import re
 from dataclasses import dataclass
 
+from tuxtalk.command_languages.languages import SAID_COMMANDS
 from tuxtalk.text.undo import GERMAN_NUMBER_WORDS, GERMAN_UNITS, NUMBER_WORDS, calculate_undo_length
 
 C, S = "CTRL", "SHIFT"
@@ -168,13 +170,15 @@ _GERMAN_COMPILED = [(re.compile(rf"^(?:{pattern})$"), build) for pattern, build 
 
 def parse(text: str, lang: str = "en"):
     """The Command *text* is, or None when it's dictation to type. With
-    *lang* "de" the German phrases count too."""
+    another *lang* its phrases count too."""
     said = normalize(text)
     if not said:
         return None
     if lang == "de" and (command := _match(german_verb_last(said, _GERMAN_VERBS),
                                            _GERMAN_COMPILED)):
         return command
+    if (language := SAID_COMMANDS.get(lang)) and (english := language.select_command(text)):
+        said = english
     return _match(said, _COMPILED)
 
 

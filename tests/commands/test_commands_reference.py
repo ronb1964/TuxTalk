@@ -105,7 +105,13 @@ def _own_phrases(lang):
             for c in s.commands for phrase in c.said_in(lang)]
 
 
-GERMAN, SPANISH, FRENCH = _own_phrases("de"), _own_phrases("es"), _own_phrases("fr")
+def _marks_and_keys(lang):
+    """_own_phrases of the marks, breaks and keys said while dictating; the
+    other commands of these languages are tested in tests/command_languages."""
+    return [row for row in _own_phrases(lang) if row[0] in ("inline", "key", "literal")]
+
+
+GERMAN, SPANISH, FRENCH = _own_phrases("de"), _marks_and_keys("es"), _marks_and_keys("fr")
 
 
 @pytest.mark.parametrize("kind,phrase,result", GERMAN)
@@ -655,8 +661,8 @@ def test_with_german_commands_the_window_says_english_keeps_working(monkeypatch)
 
 @pytest.mark.parametrize("kind,phrase,result", SPANISH)
 def test_each_spanish_phrase_listed_works_with_spanish_commands_on(kind, phrase, result):
-    """Spanish's first try lists only what it does: each phrase types what its
-    row shows, mid-sentence and twice, or presses its key at the end."""
+    """Each mark or key phrase types what its row shows, mid-sentence and
+    twice, or presses its key at the end."""
     if kind == "inline":
         typed = normalize.normalize_text(f"manzana {phrase} pera {phrase} cereza", lang="es")
         left = [word for word in phrase.lower().split()
@@ -715,7 +721,7 @@ _FIRST_TRIES = {
 
 
 @pytest.mark.parametrize("lang,kind,phrase,result", [
-    (lang, *row) for lang in _FIRST_TRIES for row in _own_phrases(lang)])
+    (lang, *row) for lang in _FIRST_TRIES for row in _marks_and_keys(lang)])
 def test_each_phrase_of_the_later_first_tries_works(lang, kind, phrase, result):
     """As Spanish's: each phrase types what its row shows, mid-sentence and
     twice, or presses its key at the end."""

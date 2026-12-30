@@ -67,7 +67,7 @@ _GERMAN_UNIT_RE = re.compile(
 
 
 _EDGE_MARKS = r"""[\s.,!?;:…"'“”„«»¿¡]*"""
-_EDGES = re.compile(rf"^{_EDGE_MARKS}|{_EDGE_MARKS}$")
+EDGES = re.compile(rf"^{_EDGE_MARKS}|{_EDGE_MARKS}$")
 
 
 def detect_undo_command(raw_text: str, lang: str = "en") -> tuple[str, int] | None:
@@ -83,7 +83,7 @@ def detect_undo_command(raw_text: str, lang: str = "en") -> tuple[str, int] | No
     # "1,5", "--delete-all", "clear-all") makes it text to type, never a
     # count or a clear. Only the engine's sentence marks and quotes around
     # it go.
-    said = _EDGES.sub('', raw_text.lower())
+    said = EDGES.sub('', raw_text.lower())
     if re.search(r'[^\w\s]', said):
         return None
     normalized = ' '.join(said.split())

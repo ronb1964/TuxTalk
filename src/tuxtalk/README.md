@@ -11,6 +11,9 @@ each module's docstring what it is for.
 - `apps/`: programs by voice: finding, opening and switching to them.
 - `audio/`: sound as data: the microphone stream (`mic_stream.py`), silence
   and voice detection, chunks, long audio cut at its quiet moments, beeps.
+- `command_languages/`: the voice commands of each language besides English
+  and German, a module a language of phrases its speakers can correct, read as
+  the English commands they mean (`said_commands.py`).
 - `commands/`: voice commands: the one parser (`command_phrases.py`), the
   actions (`voice_actions.py`), voice editing, window and desktop commands,
   and the Voice Commands list (`reference.py`).
@@ -79,8 +82,8 @@ each module's docstring what it is for.
 
 ## The portable brain
 
-The dictation logic a Windows or Mac app could reuse: all of `text/` and
-`audio/`, and named modules elsewhere (the AI's requests and check, the
+The dictation logic a Windows or Mac app could reuse: all of `text/`,
+`audio/` and `command_languages/`, and named modules elsewhere (the AI's requests and check, the
 command parsers, the mouse phrases, the wake word's phrases and judge, the
 settings' fields, among others). `BRAIN` in `tests/test_brain_wall.py` lists
 them and keeps each free of GTK, D-Bus and other Linux-only imports. New

@@ -173,8 +173,7 @@ def test_la_palabra_types_every_mark_phrase_the_list_shows():
     typed the mark."""
     from tuxtalk.commands.reference import SECTIONS
     phrases = [phrase for section in SECTIONS for command in section.commands
-               for phrase in command.said_in("es")
-               if not phrase.startswith(("literal", "pulsa", "presiona"))]
+               if command.kind == "inline" for phrase in command.said_in("es")]
     assert phrases
     for phrase in phrases:
         typed = normalize_text(f"Escribe la palabra {phrase} aquí", lang="es")

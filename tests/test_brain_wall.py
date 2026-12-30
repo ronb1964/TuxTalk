@@ -6,8 +6,8 @@ the correction check, the microphone, silence and voice detection, the
 sounds TuxTalk plays and the thread that transcribes and types in turn. A
 Windows or Mac TuxTalk would run it under screens of its own, so it stays
 free of GTK, D-Bus, the Linux keyboard and the other modules that exist
-only on Linux. A module in text/ or audio/ is brain by where it is; one
-elsewhere joins NAMED once everything it imports, lazily too, is another
+only on Linux. A module in text/, audio/ or command_languages/ is brain by
+where it is; one elsewhere joins NAMED once everything it imports, lazily too, is another
 brain module, Python's portable library or a package that runs everywhere;
 what it needs from the desktop it gets from its caller.
 """
@@ -22,9 +22,9 @@ from tuxtalk import package_files
 
 SRC = pathlib.Path(package_files.PACKAGE)
 
-# Every module in text/ and audio/ is brain, so one added there is checked
+# Every module in these folders is brain, so one added there is checked
 # without being listed; the brain's modules in other folders are named.
-BRAIN_FOLDERS = ("text", "audio")
+BRAIN_FOLDERS = ("text", "audio", "command_languages")
 NAMED = frozenset({
     "tuxtalk.ai.cleanup",
     "tuxtalk.ai.correction_safety",

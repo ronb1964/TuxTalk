@@ -13,12 +13,13 @@ can't be done at all, and the user is told so.
 
 Every pattern here matches the whole instruction, so anything longer
 ("remove the word testing and make it formal") still goes to the AI. With
-voice commands in German, the German wording of these edits counts too
-(german_edits).
+voice commands in another language, its wording of these edits counts too
+(german_edits, and command_languages for the others).
 """
 import collections
 import re
 
+from tuxtalk.command_languages.languages import SAID_COMMANDS
 from tuxtalk.commands import german_edits
 from tuxtalk.ai.cleanup import ends_with_correction
 
@@ -54,19 +55,25 @@ def spoken_edit(raw: str, lang: str = "en"):
     """The instruction in "edit that, make it shorter": "make it shorter";
     "" for "edit that" alone (the next phrase says what); None when the
     dictation doesn't start with "edit that", or what follows it reads as
-    a sentence ("edit that file"). With *lang* "de", "bearbeite das, ..."
-    too. A tone said alone ("make that formal") gives its instruction
+    a sentence ("edit that file"). With another *lang*, its own words for
+    it too ("bearbeite das, ..."). A tone said alone ("make that formal") gives its instruction
     ("make this more formal"), as "edit that, make it more formal" would."""
-    german = ((_GERMAN_SPOKEN_EDIT, _GERMAN_EDIT_WORDS),) if lang == "de" else ()
-    for pattern, words in (*german, (_SPOKEN_EDIT, _EDIT_WORDS)):
+    own = ()
+    language = SAID_COMMANDS.get(lang)
+    if lang == "de":
+        own = ((_GERMAN_SPOKEN_EDIT, _GERMAN_EDIT_WORDS),)
+    elif language:
+        own = ((language.spoken_edit, language.change_words),)
+    for pattern, words in (*own, (_SPOKEN_EDIT, _EDIT_WORDS)):
         m = pattern.match(raw or "")
         if m is None:
             continue
-        rest = m.group("rest")
+        rest = language.without_please(m.group("rest")) if language else m.group("rest")
         if not rest or m.group("pause"):
             return rest
-        first = re.sub(r"[^\w]", "", rest.split()[0].lower())
-        return rest if first in words else None
+        first = re.sub(r"[^\w]", "", re.split(r"[\s-]", rest)[0].lower())  # "rends-le"
+        exact = language and language.edit_command(rest)
+        return rest if exact or first in words else None
     alone = _TONE_ALONE.match(raw or "")
     return _TONES[alone.group("tone").lower()] if alone else None
 
@@ -237,11 +244,14 @@ def _norm(instruction: str) -> str:
 
 
 def _said(instruction: str, lang: str) -> str:
-    """*instruction* tidied (_norm); with *lang* "de", a German edit done
-    in code as the English one it means ("die Kommas entfernen" is "remove
+    """*instruction* tidied (_norm); an edit done in code said in another
+    *lang* as the English one it means ("die Kommas entfernen" is "remove
     the commas")."""
     said = _norm(instruction)
-    return (german_edits.to_english(said) or said) if lang == "de" else said
+    if lang == "de":
+        return german_edits.to_english(said) or said
+    language = SAID_COMMANDS.get(lang)
+    return (language.edit_command(instruction) if language else None) or said
 
 
 _TARGET = (r"(?:this|it|that|these|everything|all of (?:this|it)|the (?:whole )?(?:text|selection"
@@ -268,12 +278,12 @@ _TITLE = re.compile(rf"^(?:{_LEAD}title case|capitali[sz]e (?:the first letter o
 # 1,250.50 is a number, not punctuation.
 _MARKS = {
     "commas": ",", "periods": ".", "full stops": ".", "dots": ".",
-    "exclamation points": "!", "exclamation marks": "!", "question marks": "?",
+    "exclamation points": "!¡", "exclamation marks": "!¡", "question marks": "?¿",
     "semicolons": ";", "colons": ":", "quotes": "\"“”„«»‹›",
     "quotation marks": "\"“”„«»‹›", "apostrophes": "'’",
     "dashes": "-–—", "hyphens": "-–—",
-    "brackets": "()[]", "parentheses": "()",
-    "punctuation": ",.!?;:\"“”„«»‹›–—",
+    "brackets": "()[]", "square brackets": "[]", "parentheses": "()",
+    "punctuation": ",.!?¡¿;:\"“”„«»‹›–—",
 }
 # German's single quotes too, ‚so‘, with German commands on: in English ‘ is
 # a single quote's opening, whose closing ’ is also the apostrophe, so
@@ -326,7 +336,7 @@ def _tidy(body: str) -> str:
     """Spaces after something was taken out: no doubles, none before
     punctuation, no comma left leading the line or doubled."""
     body = re.sub(r"[ \t]{2,}", " ", body)
-    body = re.sub(r" +([,.!?;:])", r"\1", body)
+    body = re.sub(r" +([,.!?;:])|(?<=[¿¡]) +", r"\1", body)
     body = re.sub(r",(?:\s*,)+", ",", body)
     body = re.sub(r",(?=[.!?;:])", "", body)
     return body.strip().lstrip(",;: ")
@@ -348,11 +358,15 @@ _GERMAN_DATE_PERIOD = re.compile(
 
 def _remove_marks(text: str, marks: str, lang: str) -> str:
     """*text* without the punctuation *marks*, line by line; with *lang* "de"
-    a German date keeps its period."""
+    a German date keeps its period, and French's no-break space goes with the
+    mark it belongs to."""
     cls = re.escape(marks)
     # A mark goes unless it sits between two digits. Dashes become a space, so
     # "well-known" reads "well known" rather than "wellknown".
     pattern = re.compile(rf"(?<!\d)[{cls}]|[{cls}](?!\d)")
+    if lang == "fr":
+        inside = r"|(?<=«)\u00a0" if "«" in marks else ""
+        text = re.sub(rf"\u00a0(?=[{cls}]){inside}", "", text)
     keep_dates = lang == "de" and "." in marks
 
     def change(body):
@@ -388,7 +402,7 @@ def _remove_phrase(text: str, phrase: str):
             # Only that word: other sentences keep their letters ("iPhone").
             head = "".join(out)
             capitalise = capitalise or (m.group()[0].isupper()
-                                        and re.search(r"(?:^|[.!?])\s*$", head) is not None)
+                                        and re.search(r"(?:^|[.!?])\s*[¿¡]?$", head) is not None)
             pos = m.end()
         tail = body[pos:]
         if capitalise:
@@ -419,8 +433,8 @@ def _title(body: str) -> str:
 
 def mechanical_edit(text: str, instruction: str, lang: str = "en"):
     """*text* changed exactly as *instruction* asks, for the jobs done in code,
-    or None for everything that goes to the AI; *lang* "de" knows the German
-    wording too."""
+    or None for everything that goes to the AI; another *lang*'s wording
+    counts too."""
     said = _said(instruction, lang)
     if _UPPER.match(said):
         return text.upper()
@@ -452,9 +466,14 @@ def mechanical_edit(text: str, instruction: str, lang: str = "en"):
 
 def _words_to_remove(instruction: str, said: str, lang: str):
     """What "remove the word testing" (*said*, as _said made it) takes out,
-    or None; in German the words of "das Wort Test entfernen", found in
-    *instruction* as said, so none of them is read as a command."""
-    if lang == "de" and (words := german_edits.word_to_remove(_norm(instruction))):
+    or None; in another *lang* the words of "das Wort Test entfernen", found
+    in *instruction* as said, so none of them is read as a command."""
+    if lang == "de":
+        words = german_edits.word_to_remove(_norm(instruction))
+    else:
+        language = SAID_COMMANDS.get(lang)
+        words = language.word_to_remove(instruction) if language else None
+    if words:
         return words
     m = _REMOVE_WORD.match(said)
     return m.group(1) if m else None
@@ -473,7 +492,7 @@ _DELETE = re.compile(rf"^(?:delete|remove|erase|clear|get rid of|take out)\s+"
 
 
 def is_delete(instruction: str, lang: str = "en") -> bool:
-    """"Delete this" ("das löschen" with *lang* "de"): the selection goes,
+    """"Delete this" ("das löschen" in German): the selection goes,
     with the Delete key. Sent to the AI, it can come back as "None.", which
     would replace the text."""
     return bool(_DELETE.match(_said(instruction, lang)))
@@ -505,8 +524,8 @@ _COLOURS = {"red", "blue", "green", "yellow", "orange", "purple", "black", "whit
 def formatting(instruction: str, lang: str = "en"):
     """None for an instruction about the words. Otherwise the shortcut kinds
     asked for, in order (["bold", "italic"]), or CANT_FORMAT for formatting no
-    shortcut does (font, size, colour); *lang* "de" knows German's words for
-    both ("fett", "kursiv", "mach das rot": german_edits)."""
+    shortcut does (font, size, colour); another *lang*'s words for both
+    count too ("fett", "kursiv", "mach das rot")."""
     said = _said(instruction, lang)
     said = re.sub(r"\b(?:strike ?through|strike ?out|cross(?:ed)? out)\b", "strikethrough", said)
     said = re.sub(r"\b(\d+)\s*-?\s*(?:pt|points?)\b", r"\1 point", said)     # "14pt", "14-point"
@@ -552,8 +571,8 @@ MAX_STEPS = 3
 
 def split_steps(instruction: str, lang: str = "en") -> list:
     """*instruction* as the changes it asks for, in order: "make it formal and
-    remove the commas" -> ["make it formal", "remove the commas"]; with
-    *lang* "de", "die Kommas entfernen und mach es kürzer" too.
+    remove the commas" -> ["make it formal", "remove the commas"]; in
+    another *lang* too, "die Kommas entfernen und mach es kürzer".
 
     Split only where every piece is said as a change (a command word first,
     or German's verb first or last); otherwise, and for more than MAX_STEPS
@@ -561,24 +580,29 @@ def split_steps(instruction: str, lang: str = "en") -> list:
     Delete press keys in the app, which can't follow a rewrite that's typed
     in afterwards, so an instruction holding one of those stays whole too."""
     text = instruction.strip().rstrip(".!?")
-    # English is understood with German commands on, so its split is tried too.
-    if lang == "de" and len(steps := _split(text, _GERMAN_STEP_BREAK, lang)) > 1:
-        return steps
-    return _split(text, _STEP_BREAK, lang) or [instruction.strip()]
+    steps = []
+    if lang == "de":
+        steps = _split(text, _GERMAN_STEP_BREAK, german_edits.is_change, lang)
+    elif language := SAID_COMMANDS.get(lang):
+        steps = _split(text, language.step_break, language.is_change, lang)
+    # English is understood with another language's commands on, so its split
+    # is tried too.
+    return steps or _split(text, _STEP_BREAK, _is_change, lang) or [instruction.strip()]
 
 
-def _split(text, step_break, lang):
-    """*text* split at *step_break* where every piece is said as a change in
-    that language's way (split_steps); [] where it isn't."""
-    german = step_break is _GERMAN_STEP_BREAK
+def _is_change(said: str) -> bool:
+    """Whether *said* (_norm) starts with a word a change starts with."""
+    return said.partition(" ")[0] in _COMMANDS
+
+
+def _split(text, step_break, is_change, lang):
+    """*text* split at *step_break* where *is_change* says every piece is a
+    change (split_steps); [] where one isn't."""
     pieces = [p.strip() for p in step_break.split(text) if p.strip()]
     if not 1 < len(pieces) <= MAX_STEPS:
         return []
     for piece in pieces:
-        said = _norm(piece)
-        first = said.split()[0] if said else ""
-        change = german_edits.is_change(said) if german else first in _COMMANDS
-        if not change or is_delete(piece, lang) or formatting(piece, lang):
+        if not is_change(_norm(piece)) or is_delete(piece, lang) or formatting(piece, lang):
             return []
     return pieces
 
@@ -595,7 +619,10 @@ _RELAYOUT = re.compile(
     r"|alphabetisch\w*|gedicht|tabelle|gliederung)\b")
 
 
-def keeps_lines(instruction: str) -> bool:
+def keeps_lines(instruction: str, lang: str = "en") -> bool:
     """Whether the edit should come back with the selection's lines: false
-    for edits that lay the text out anew (lists, joining, shortening)."""
-    return not _RELAYOUT.search(_norm(instruction))
+    for edits that lay the text out anew (lists, joining, shortening), said
+    in English, German or *lang*."""
+    said = _norm(instruction)
+    language = SAID_COMMANDS.get(lang)
+    return not (_RELAYOUT.search(said) or (language and language.new_layout.search(said)))

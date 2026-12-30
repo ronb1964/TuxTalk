@@ -28,6 +28,7 @@ processor's own shortcut),
 from types import MappingProxyType
 from typing import NamedTuple
 
+from tuxtalk.command_languages.languages import SAID_COMMANDS
 from tuxtalk.i18n import tr
 from tuxtalk.text.normalize import LINE_BREAK, LITERAL_REPLACEMENTS, SAID, SOFT_BREAK
 
@@ -54,9 +55,9 @@ class Command(NamedTuple):
     language ("de", "es", "ru"), its Ways there. One with no English ways is only
     for the languages it has ways in. One with no German ways says why it's
     English only in what it does in German or its section's note
-    (tests/commands/test_commands_reference.py checks). Each first try (Spanish,
-    French, Italian, ...) has only some of the commands: the rest show in
-    English."""
+    (tests/commands/test_commands_reference.py checks). A first try's phrases
+    for anything but marks, breaks and keys are its module's in
+    command_languages; what it has no words for shows in English."""
     said: tuple
     result: str
     kind: str
@@ -95,7 +96,11 @@ GROUP_TITLES = {DICTATION: tr("Dictation"), FIXING: tr("Fixing"), EDITING: tr("E
 
 def _command(said, result, kind, note="", **languages):
     """A Command; each of *languages* (de=..., fr=...) is its Ways in that
-    command language, or just the ways to say it there."""
+    command language, or just the ways to say it there. Those of
+    command_languages are listed with that language's commands."""
+    for lang, language in SAID_COMMANDS.items():
+        if said and (ways := language.listed.get(said[0])):
+            languages[lang] = ways
     return Command(said, result, kind, note, MappingProxyType(
         {lang: ways if isinstance(ways, Ways) else Ways(ways)
          for lang, ways in languages.items()}))

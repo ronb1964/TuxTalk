@@ -5,6 +5,16 @@ before 0.15.0, so older entries use that name.
 
 ## [0.30.0] - 2026-12-23
 
+- Voice commands in Spanish now cover nearly everything the English ones do,
+  not only punctuation: "borra la última palabra", "selecciona la última
+  frase", "abre Firefox", "cierra la ventana", "haz clic en Guardar" and
+  the rest, listed in Voice Commands once Voice commands in is set to
+  Español. They're a first try written without a Spanish speaker, so
+  corrections in Discussion #60 are welcome.
+
+- "Remove the square brackets" in a voice edit takes out [ and ] only, and
+  leaves the round ones.
+
 - In Dolphin on Plasma 5, as on Kubuntu 24.04, "click" and a folder's or
   file's name opens it: TuxTalk types the name, which selects it there,
   and presses Enter, only once it's sure nothing else is selected. The

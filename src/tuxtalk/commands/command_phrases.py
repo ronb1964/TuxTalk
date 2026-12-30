@@ -22,6 +22,7 @@ The order matters, first match wins:
 import re
 from dataclasses import dataclass
 
+from tuxtalk.command_languages.languages import SAID_COMMANDS
 from tuxtalk.pointer import click_phrases, mouse_phrases
 from tuxtalk.commands import german_commands, voice_navigation
 from tuxtalk.apps.app_commands import OpenRequest, app_name, parse as parse_open
@@ -294,14 +295,16 @@ def parse(text: str, *, navigation: bool, actions: bool, grid: bool = False,
 
     *navigation* is select and move being on, *actions* the voice commands,
     *grid* the mouse grid being on screen, *numbers* click numbers being on
-    screen (click_by_name), *lang* the command language: with "de" a German
-    command is read as the English one it means.
+    screen (click_by_name), *lang* the command language: a command in it is
+    read as the English one it means.
     """
     if navigation and (command := voice_navigation.parse(text, lang)):
         return command
     if not actions:
         return None
-    if lang == "de" and (request := _from_german(text, navigation, actions, grid, numbers)):
+    # Not as select and move again: an action's caller runs no move.
+    if (english := _in_english(text, lang)) and (request := parse(
+            english, navigation=False, actions=actions, grid=grid, numbers=numbers)):
         return request
     if m := _SEARCH.match(text):
         return SearchRequest(m.group("words"))
@@ -324,18 +327,21 @@ def _pointing(said: str, grid: bool, numbers: bool) -> MouseRequest | ClickReque
     return (grid and mouse_phrases.parse(said, grid)) or click_phrases.parse(said, numbers)
 
 
-def _from_german(text: str, navigation: bool, actions: bool, grid: bool, numbers: bool):
-    """What the German command *text* asks, read as the English one it
-    means; None when it is no German command."""
-    english = german_commands.to_english(text)
-    return english and parse(english, navigation=navigation, actions=actions, grid=grid,
-                             numbers=numbers)
+def _in_english(text: str, lang: str) -> str | None:
+    """The English command *text* means as one in *lang*, or None."""
+    if lang == "de":
+        return german_commands.to_english(text)
+    language = SAID_COMMANDS.get(lang)
+    return language.action_command(text) if language else None
 
 
 def literal_words(raw: str, *, navigation: bool, actions: bool, grid: bool = False,
                   numbers: bool = False, lang: str = "en") -> str:
     """The words to type for "literal <command>", else *raw* unchanged."""
-    m = (_GERMAN_LITERAL if lang == "de" else _LITERAL).match(raw)
+    language = SAID_COMMANDS.get(lang)
+    literal = (_GERMAN_LITERAL if lang == "de" else language.literal_start if language
+               else _LITERAL)
+    m = literal.match(raw)
     if m and parse(m.group("rest"), navigation=navigation, actions=actions, grid=grid,
                    numbers=numbers, lang=lang):
         return m.group("rest")
