@@ -82,7 +82,10 @@ def detect_undo_command(raw_text: str, lang: str = "en") -> tuple[str, int] | No
     # A command is words alone: a mark inside it ("1.5", ".5", German's
     # "1,5", "--delete-all", "clear-all") makes it text to type, never a
     # count or a clear. Only the engine's sentence marks and quotes around
-    # it go.
+    # it go, never a question mark: "Delete everything?" asks about the
+    # command, as SaidCommands.undo_command reads it in the other languages.
+    if "?" in raw_text:
+        return None
     said = EDGES.sub('', raw_text.lower())
     if re.search(r'[^\w\s]', said):
         return None

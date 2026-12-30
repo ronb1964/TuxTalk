@@ -298,6 +298,9 @@ before 0.15.0, so older entries use that name.
   read better, from hmsgde's read-through of the test build (Discussion
   #68).
 
+- Saying "Delete everything?" or "Alles löschen?" as a question no longer
+  clears the text box: a question about an undo command is typed as words.
+
 - Known issues, to be fixed in 0.31, all as in 0.29: with Numbers as
   digits, "twenty press tab three" can type 23, and a time said right
   after "press tab" ("Meet at press tab seven thirty") can lose the Tab.

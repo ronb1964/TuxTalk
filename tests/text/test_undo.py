@@ -85,6 +85,16 @@ def test_everything_with_punctuation():
     assert detect_undo_command("CLEAR ALL!") == ("everything", 1)
 
 
+@pytest.mark.parametrize("said, lang", [
+    ("Delete everything?", "en"), ("Delete everything?!", "en"),
+    ("Delete everything?...", "en"), ("Clear all?", "en"),
+    ("Delete the last two words?", "en"), ("Alles löschen?", "de"),
+    ("Die letzten zwei Wörter löschen?", "de"),
+])
+def test_a_question_about_an_undo_command_is_typed_and_deletes_nothing(said, lang):
+    assert detect_undo_command(said, lang) is None
+
+
 def test_non_undo_returns_none():
     assert detect_undo_command("hello world") is None
     assert detect_undo_command("please delete my account") is None
