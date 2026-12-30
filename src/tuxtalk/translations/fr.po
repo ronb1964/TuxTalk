@@ -5397,15 +5397,15 @@ msgstr "Commandes vocales en"
 msgid ""
 "The language you say voice commands in, like \"press enter\" or\n"
 "\"new line\" (\"Enter drücken\", \"neue Zeile\" in German).\n"
-"English commands always work too. Spanish and French are first tries,\n"
-"with punctuation, line breaks, Enter and Tab only (\"coma\", \"virgule\",\n"
-"\"pulsa intro\", \"appuie sur entrée\")."
+"English commands always work too. The languages marked (first try)\n"
+"have nearly all of them, not fully checked yet by someone who\n"
+"speaks each: \"coma\" and \"abre Firefox\" in Spanish, say."
 msgstr ""
 "La langue dans laquelle vous dites les commandes vocales, comme « appuie sur entrée »\n"
 "ou « à la ligne » (« press enter », « new line » en anglais).\n"
-"Les commandes anglaises marchent toujours aussi. L'espagnol et le français sont des premiers essais,\n"
-"avec seulement la ponctuation, les retours à la ligne, Entrée et Tab (« coma », « virgule »,\n"
-"« pulsa intro », « appuie sur entrée »)."
+"Les commandes anglaises marchent toujours aussi. Les langues marquées\n"
+"(premier essai) les ont presque toutes, pas encore entièrement vérifiées\n"
+"par quelqu'un qui les parle : « coma » et « abre Firefox » en espagnol, par exemple."
 
 #: prefs/language.py
 msgid "The language you say “new line” and “period” in. English ones always work too."
@@ -8308,6 +8308,11 @@ msgstr "Retenu : {words}"
 msgid "Remember"
 msgstr "Retenir"
 
+#: service/remember_note.py
+#, python-brace-format
+msgid "or say “{phrase}”"
+msgstr "ou dites « {phrase} »"
+
 #: help/search_pane.py
 msgid "Try a shorter word, or another name for it."
 msgstr "Essayez un mot plus court, ou un autre nom pour la chose."
@@ -10258,17 +10263,17 @@ msgid "Hold your dictation key, say the command, let go. Voice commands are in G
 msgstr "Maintenez votre touche de dictée, dites la commande, relâchez. Les commandes vocales sont en allemand et en anglais : chaque ligne montre d'abord les mots allemands, et les mots anglais qui suivent marchent tout autant. Quelques lignes sont seulement en anglais, et le disent."
 
 #: help/voice_commands_dialog.py
-msgid "Hold your dictation key, say the command, let go. Voice commands are in Spanish and English: rows with Spanish words show them first, and the English ones work just the same. Spanish is a first try, written without a Spanish speaker yet, and has most punctuation, line breaks, Enter and Tab; the rest are English only for now. If a word sounds wrong, say so in Discussion #60 on TuxTalk's GitHub."
-msgstr "Maintenez votre touche de dictée, dites la commande, relâchez. Les commandes vocales sont en espagnol et en anglais : les lignes avec des mots espagnols les montrent d'abord, et les mots anglais marchent tout autant. L'espagnol est un premier essai, écrit sans hispanophone pour l'instant, et couvre la plupart de la ponctuation, les sauts de ligne, Entrée et Tab ; le reste est seulement en anglais pour le moment. Si un mot sonne faux, dites-le dans la Discussion #60 sur le GitHub de TuxTalk."
-
-#: help/voice_commands_dialog.py
-msgid "Hold your dictation key, say the command, let go. Voice commands are in French and English: rows with French words show them first, and the English ones work just the same. French is a first try, from a French speaker's list, and has most punctuation, line breaks, Enter and Tab; the rest are English only for now. If a word sounds wrong, say so in Discussion #75 on TuxTalk's GitHub."
-msgstr "Maintenez votre touche de dictée, dites la commande, relâchez. Les commandes vocales sont en français et en anglais : les lignes avec des mots français les montrent d'abord, et les mots anglais marchent tout autant. Le français est un premier essai, d'après la liste d'un francophone, et couvre la plupart de la ponctuation, les sauts de ligne, Entrée et Tab ; le reste est seulement en anglais pour le moment. Si un mot sonne faux, dites-le dans la Discussion #75 sur le GitHub de TuxTalk."
-
-#: help/voice_commands_dialog.py
 #, python-brace-format
-msgid "Hold your dictation key, say the command, let go. Voice commands are in {language} and English: rows with words in {language} show them first, and the English ones work just the same. {language} is a first try, written without a speaker of it yet, and has most punctuation, line breaks, Enter and Tab; the rest are English only for now. If a word sounds wrong, say so in Discussions on TuxTalk's GitHub."
-msgstr "Maintenez votre touche de dictée, dites la commande, relâchez. Les commandes vocales sont en anglais et dans la langue choisie ({language}) : les lignes avec des mots de cette langue ({language}) les montrent d'abord, et les mots anglais marchent tout autant. {language} : c'est un premier essai, écrit sans locuteur natif pour l'instant, qui couvre la plupart de la ponctuation, les sauts de ligne, Entrée et Tab ; le reste est seulement en anglais pour le moment. Si un mot sonne faux, dites-le dans les Discussions sur le GitHub de TuxTalk."
+msgid "Hold your dictation key, say the command, let go. Voice commands are in {language} and English: each row shows the words in {language} first, and the English ones after them work just the same. A few rows are English only. {language} is a first try, not fully checked yet by someone who speaks it: if a word sounds wrong, say so in {where} on TuxTalk's GitHub."
+msgstr "Maintenez votre touche de dictée, dites la commande, relâchez. Les commandes vocales sont en {language} et en anglais : chaque ligne montre d'abord les mots en {language}, et les mots anglais qui suivent marchent tout aussi bien. Quelques lignes sont en anglais seulement. {language} : c'est un premier essai, pas encore entièrement vérifié par quelqu'un qui le parle. Si un mot sonne faux, dites-le dans {where} sur le GitHub de TuxTalk."
+
+#: help/voice_commands_dialog.py
+msgid "Discussion #60"
+msgstr "la Discussion #60"
+
+#: help/voice_commands_dialog.py
+msgid "Discussion #75"
+msgstr "la Discussion #75"
 
 #: help/voice_commands_dialog.py
 msgid "<b>Snippets</b>: say a short phrase, get the full text. Add your own in <b>Preferences → Words</b>; wrap the text in <b>\"quotes\"</b> to type it exactly as written."
@@ -10290,6 +10295,10 @@ msgstr "Astuce : définissez-lui une touche dans Préférences → Dictée → 
 #: help/voice_commands_dialog.py
 msgid "Voice command groups"
 msgstr "Groupes de commandes vocales"
+
+#: help/voice_commands_dialog.py
+msgid "Discussions"
+msgstr "les Discussions"
 
 #: engines/vulkan_setup_dialogs.py
 #, python-brace-format
@@ -11082,8 +11091,8 @@ msgid "Windows, menus and Help in French, German and Spanish, following your des
 msgstr "Fenêtres, menus et aide en français, en allemand et en espagnol, selon la langue de votre bureau, et commandes vocales en français en premier essai."
 
 #: help/whats_new.py
-msgid "Windows, menus and Help in Italian, Portuguese, Bulgarian and Russian too, and voice commands in each of them as a first try."
-msgstr "Fenêtres, menus et Aide aussi en italien, portugais, bulgare et russe, et des commandes vocales dans chacune de ces langues en premier essai."
+msgid "Windows, menus and Help in Italian, Portuguese, Bulgarian and Russian too, and nearly every voice command in each of them, and in French and Spanish, as a first try."
+msgstr "Fenêtres, menus et aide aussi en italien, portugais, bulgare et russe, et presque toutes les commandes vocales dans chacune de ces langues, ainsi qu'en français et en espagnol, en premier essai."
 
 #: help/whats_new.py
 msgid "What's new in TuxTalk"

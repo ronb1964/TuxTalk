@@ -65,8 +65,8 @@ To type one as a word, say <b>literal</b> before it: <b>literal coma</b> types "
 {examples_literal_spanish}
 
 An address works too:
-<b>juan arroba gmail punto com</b> types juan@gmail.com. Every other command is English
-for now. If a word sounds wrong, say so in Discussion #60 on TuxTalk's GitHub.
+<b>juan arroba gmail punto com</b> types juan@gmail.com. If a word sounds wrong, say so in
+Discussion #60 on TuxTalk's GitHub.
 
 ### Voice commands in French (a first try)
 Most punctuation, line breaks, Enter and Tab can be said in French too, from a list a French
@@ -86,9 +86,8 @@ ordinary sentence ("un point de vue", "mettre au point", "trois virgule cinq"), 
 <b>mot</b> before it: <b>mot virgule</b> types "virgule" (<b>literal</b> works too). <b>le mot</b>
 before it keeps "le mot" as well: <b>le mot virgule</b> types "le mot virgule". <b>tiret</b>
 or <b>trait d'union</b> types a hyphen: <b>jean tiret pierre arobase gmail point fr</b> types
-jean-pierre@gmail.fr, and in an address <b>tiret bas</b> types an underscore. Every other command
-is English for now. If a word sounds wrong, say
-so in Discussion #75 on TuxTalk's GitHub.
+jean-pierre@gmail.fr, and in an address <b>tiret bas</b> types an underscore. If a word sounds wrong,
+say so in Discussion #75 on TuxTalk's GitHub.
 
 ### Voice commands in Italian, Portuguese, Bulgarian and Russian (first tries)
 Most punctuation, line breaks, Enter and Tab can be said in these too, Portuguese as
@@ -117,8 +116,37 @@ words stay words in an ordinary sentence ("punto di vista", "às três em ponto"
 before it is typed with it. An address works too, with <b>chiocciola</b>, <b>arroba</b>,
 <b>кльомба</b> or <b>собака</b> for @: <b>mario chiocciola gmail punto it</b> types
 mario@gmail.it, and <b>trattino basso</b>, <b>sublinhado</b>, <b>долна черта</b> or
-<b>подчеркивание</b> an underscore. Every other command is English for now. If a word
-sounds wrong, say so in Discussions on TuxTalk's GitHub.
+<b>подчеркивание</b> an underscore. If a word sounds wrong, say so in Discussions on
+TuxTalk's GitHub.
+
+### The other commands in your language (first tries)
+With <b>Voice commands in</b> set to Spanish, French, Italian, Portuguese, Bulgarian or
+Russian, nearly every other command can be said in that language too. Say it on its own, as
+in English, with the same <b>TuxTalk Labs</b> settings on. The Commands tab lists them all,
+your language first. Some of them:
+  • Spanish: <b>borra la última palabra</b>, <b>corrige la palabra</b>, <b>todo en
+    mayúsculas</b>, <b>selecciona la última frase</b>, <b>abre Firefox</b>, <b>cierra la
+    ventana</b>, <b>haz clic en Guardar</b>.
+  • French: <b>efface le dernier mot</b>, <b>corrige le mot</b>, <b>tout en majuscules</b>,
+    <b>sélectionne la dernière phrase</b>, <b>ouvre Firefox</b>, <b>ferme la fenêtre</b>,
+    <b>clique sur Enregistrer</b>.
+  • Italian: <b>cancella l'ultima parola</b>, <b>correggi la parola</b>, <b>tutto
+    maiuscolo</b>, <b>seleziona l'ultima frase</b>, <b>apri Firefox</b>, <b>chiudi la
+    finestra</b>, <b>clicca su Salva</b>.
+  • Portuguese: <b>apaga a última palavra</b>, <b>corrige a palavra</b>, <b>tudo em
+    maiúsculas</b>, <b>seleciona a última frase</b>, <b>abre o Firefox</b>, <b>fecha a
+    janela</b>, <b>clica em Salvar</b>.
+  • Bulgarian: <b>изтрий последната дума</b>, <b>поправи думата</b>, <b>всичко с главни
+    букви</b>, <b>маркирай последното изречение</b>, <b>отвори Firefox</b>, <b>затвори
+    прозореца</b>, <b>кликни върху Запази</b>.
+  • Russian: <b>удали последнее слово</b>, <b>исправь слово</b>, <b>всё заглавными
+    буквами</b>, <b>выдели последнее предложение</b>, <b>открой Firefox</b>, <b>закрой
+    окно</b>, <b>кликни на Сохранить</b>.
+
+The verb comes first, said as to a friend. English commands keep working beside them.
+Changing your mind mid-sentence ("no wait") and the tone word ("make that formal") stay
+English. They were written without a speaker of each, so if one sounds wrong or does
+nothing, say so on TuxTalk's GitHub.
 
 ### Into the middle of a sentence
 Click where the words should go, hold <b>{hold}</b>, say them, let go. TuxTalk looks at
@@ -302,7 +330,7 @@ Your words as you said them are always in <b>Recent Dictations</b> too, rewrite 
 with <b>Fix self-corrections with AI</b> on, "the dress code is casual, no wait, make
 that formal" becomes something like "the dress code is formal"; with it off, the words
 are typed as you said them. The tones are English words, also with voice commands in
-German.
+another language.
 
 ### What to say
 Say it in your own words; there's no fixed list. Some that work well:
@@ -516,7 +544,8 @@ menu item called that in the window you're in, as if you clicked it.
   • On Wayland desktops the numbers need X (XWayland), which most have. Without it
     <b>click</b> and a name still work.
   • In German: <b>klick auf Speichern</b> (or <b>auf Speichern klicken</b>), <b>Nummern
-    anzeigen</b>.
+    anzeigen</b>. In Spanish: <b>haz clic en Guardar</b>, <b>muestra los números</b>. The
+    Commands tab has them in your language.
 
 ### The mouse
 Hold <b>{hold}</b>, say <b>mouse grid</b>, let go. Numbers 1 to 9 appear over the screen.
@@ -645,5 +674,6 @@ Put <b>literal</b> before any of these to type the words: <b>literal new tab</b>
     or AppImageLauncher makes one).
   • The command words (open, close, new tab, web search, literal…) are English, whatever
     language you dictate in, or German with Voice commands in set to Deutsch: <b>Firefox
-    öffnen</b>, <b>Fenster schließen</b>, <b>neuer Tab</b>, <b>Mausraster</b>. App names can
-    be said as the menu shows them.
+    öffnen</b>, <b>Fenster schließen</b>, <b>neuer Tab</b>, <b>Mausraster</b>. Other
+    languages have theirs too (Writing → The other commands in your language (first
+    tries)). App names can be said as the menu shows them.

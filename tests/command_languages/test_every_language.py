@@ -1,6 +1,8 @@
 """What holds for every language whose commands are read as the English ones
 (command_languages): the list shows only what works, each phrase does what
 the English on its row does, and nothing works before its language is on."""
+import pathlib
+import re
 from dataclasses import replace
 
 import pytest
@@ -9,6 +11,8 @@ from language_checks import is_typed, menu, ways_to_say
 from tuxtalk.apps import app_commands
 from tuxtalk.command_languages.languages import SAID_COMMANDS
 from tuxtalk.commands import (command_phrases, reference, voice_edit_rules, voice_navigation)
+from tuxtalk.languages import language_name
+from tuxtalk.package_files import package_file
 from tuxtalk.settings_schema import COMMAND_LANGUAGES
 from tuxtalk.text import undo
 
@@ -228,6 +232,18 @@ def test_a_command_inside_a_sentence_is_typed(lang):
         phrase = language.listed[row][0]
         for sentence in (f"Firefox {phrase}", f"{phrase} Firefox KDE"):
             assert is_typed(sentence, lang, menu(), {}), sentence
+
+
+@pytest.mark.parametrize("lang", LANGUAGES)
+def test_each_command_help_shows_for_a_language_works(lang):
+    """Every phrase in the language's bullet in Help → Writing."""
+    pages = pathlib.Path(package_file("help", "pages", "writing.txt")).read_text("utf-8")
+    section = pages.split("\n### The other commands in your language")[1].split("\n### ")[0]
+    bullet = section.split(f"• {language_name(lang)}: ")[1].split("\n  •")[0].split("\n\n")[0]
+    shown = [" ".join(phrase.split()) for phrase in re.findall(r"<b>([^<]+)</b>", bullet)]
+    assert len(shown) >= 7
+    for phrase in shown:
+        assert any(_meaning(kind, phrase, lang) for kind in KINDS - {"instruction"}), phrase
 
 
 def test_each_language_can_be_picked():

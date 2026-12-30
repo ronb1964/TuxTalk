@@ -9,6 +9,7 @@ newer note, it goes, to be offered again the next time it's corrected:
 someone who can't reach the buttons declines nothing. It floats low over
 the active window without taking the keyboard (floating_note).
 """
+from tuxtalk.command_languages.languages import SAID_COMMANDS
 from tuxtalk.service import correction_watch
 from tuxtalk.ui import screen_message
 from tuxtalk import vocabulary
@@ -52,8 +53,11 @@ def question(corrections) -> str:
 def voice_answer() -> str:
     """The note's line on answering by voice, in the command language."""
     from tuxtalk.service import live_settings as live
-    return (tr("or say „merk dir das“") if live.command_language == "de"
-            else tr("or say “remember that”"))
+    if live.command_language == "de":
+        return tr("or say „merk dir das“")
+    if language := SAID_COMMANDS.get(live.command_language):
+        return tr("or say “{phrase}”").format(phrase=language.listed["remember that"][0])
+    return tr("or say “remember that”")
 
 
 def answer(corrections, remember: bool | None) -> bool:

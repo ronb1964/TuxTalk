@@ -12,11 +12,9 @@ said in German too: in Preferences → Dictation → Language, set
 <b>Voice commands in</b> to Deutsch, and say <b>Komma</b>, <b>neue Zeile</b>,
 <b>Enter drücken</b>, <b>das letzte Wort löschen</b> or <b>Wort korrigieren</b>,
 and with voice editing, <b>alles in Großbuchstaben</b>. English commands keep working
-(Writing → Voice commands in German). Most punctuation, line breaks, Enter and Tab can
-be said as a first try in Spanish, French, Italian, Portuguese, Bulgarian or Russian: set
-it to that language (Writing → Voice commands in Spanish (a first try), Voice commands
-in French (a first try), Voice commands in Italian, Portuguese, Bulgarian and Russian
-(first tries)).
+(Writing → Voice commands in German). Nearly all of them can be said as a first try in
+Spanish, French, Italian, Portuguese, Bulgarian or Russian: set it to that language
+(Writing → The other commands in your language (first tries)).
 Changing your mind mid-sentence ("no wait") and the tone word ("make that formal")
 stay English.
 

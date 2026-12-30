@@ -585,6 +585,8 @@ def test_the_note_says_it_can_be_answered_by_voice(note, monkeypatch):
                for w in widgets(win))
     monkeypatch.setattr(live, "command_language", "de")
     assert note.module.voice_answer() == "or say „merk dir das“"
+    monkeypatch.setattr(live, "command_language", "es")
+    assert note.module.voice_answer() == "or say “recuerda eso”"
 
 
 # --- "remember that" --------------------------------------------------------------------------

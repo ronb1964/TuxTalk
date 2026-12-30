@@ -299,9 +299,9 @@ class CommandLanguageRow(Tab):
             tr("Voice commands in"),
             tr("The language you say voice commands in, like \"press enter\" or\n"
                "\"new line\" (\"Enter drücken\", \"neue Zeile\" in German).\n"
-               "English commands always work too. Spanish and French are first tries,\n"
-               "with punctuation, line breaks, Enter and Tab only (\"coma\", \"virgule\",\n"
-               "\"pulsa intro\", \"appuie sur entrée\")."))
+               "English commands always work too. The languages marked (first try)\n"
+               "have nearly all of them, not fully checked yet by someone who\n"
+               "speaks each: \"coma\" and \"abre Firefox\" in Spanish, say."))
         self.combo = dropdown(Gtk.ComboBoxText())
         for code, name in COMMAND_LANGUAGES.items():
             self.combo.append(code, name)

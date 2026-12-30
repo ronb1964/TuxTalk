@@ -777,7 +777,7 @@ def test_with_spanish_commands_the_cards_show_the_spanish_words_first_and_say_it
     monkeypatch.setattr(Gtk.Window, "present", lambda self: None)
     dialog = voice_commands_dialog.show_voice_commands_dialog()
     try:
-        assert voice_commands_dialog.INTRO_SPANISH in _labels(dialog)
+        assert voice_commands_dialog.INTROS["es"] in _labels(dialog)
     finally:
         dialog.destroy()
 

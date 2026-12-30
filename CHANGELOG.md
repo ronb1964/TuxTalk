@@ -15,7 +15,7 @@ before 0.15.0, so older entries use that name.
 - So do voice commands in French, Italian, Brazilian Portuguese, Bulgarian and
   Russian: "efface le dernier mot", "apri Firefox", "fecha a janela", "отвори
   Firefox", "закрой окно". They're first tries too, so tell us in Discussions
-  what sounds wrong.
+  what sounds wrong. Help → Writing lists each language's commands.
 
 - "Remove the square brackets" in a voice edit takes out [ and ] only, and
   leaves the round ones.

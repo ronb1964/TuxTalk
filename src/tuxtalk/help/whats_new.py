@@ -60,7 +60,8 @@ NEWS = {
     "0.30": (
         Item(tr("TuxTalk in your language"),
              tr("Windows, menus and Help in Italian, Portuguese, Bulgarian and Russian too, "
-                "and voice commands in each of them as a first try."),
+                "and nearly every voice command in each of them, and in French and "
+               "Spanish, as a first try."),
              tr("Go there"), ("preferences", "dictation")),
     ),
 }

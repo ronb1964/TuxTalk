@@ -12,13 +12,13 @@ import gi
 gi.require_version('Gtk', '3.0')
 from gi.repository import Gtk, GLib
 
+from tuxtalk.command_languages.languages import SAID_COMMANDS
 from tuxtalk.help import cards, commands_cards
 from tuxtalk.commands import reference as commands_reference
 from tuxtalk import languages
 from tuxtalk.ui import style as ui_style, window_fit
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
-from tuxtalk.settings_schema import COMMAND_LANGUAGES
 from tuxtalk.ui.message_box import close_on_escape
 
 logger = setup_logger(__name__)
@@ -41,31 +41,20 @@ INTRO = tr("Hold your dictation key, say the command, let go. The commands are E
 INTRO_GERMAN = tr("Hold your dictation key, say the command, let go. Voice commands are in "
                   "German and English: each row shows the German words first, and the English "
                   "ones after them work just the same. A few rows are English only, and say so.")
-# Spanish and French are first tries with some commands only: say which, and
-# where to help.
-INTRO_SPANISH = tr("Hold your dictation key, say the command, let go. Voice commands are in "
-                   "Spanish and English: rows with Spanish words show them first, and the "
-                   "English ones work just the same. Spanish is a first try, written without a "
-                   "Spanish speaker yet, and has most punctuation, line breaks, Enter and Tab; "
-                   "the rest are English only for now. If a word sounds wrong, say so in "
-                   "Discussion #60 on TuxTalk's GitHub.")
-INTRO_FRENCH = tr("Hold your dictation key, say the command, let go. Voice commands are in "
-                  "French and English: rows with French words show them first, and the "
-                  "English ones work just the same. French is a first try, from a French "
-                  "speaker's list, and has most punctuation, line breaks, Enter and Tab; the "
-                  "rest are English only for now. If a word sounds wrong, say so in "
-                  "Discussion #75 on TuxTalk's GitHub.")
-# The later first tries, all written the same way so far: one text, the
-# language named in it. A language added to the setting has it at once.
+# The first tries (command_languages) have nearly every command: one text, with
+# the language and where to help named in it. A language added there has it at
+# once.
 INTRO_FIRST_TRY = tr("Hold your dictation key, say the command, let go. Voice commands are in "
-                     "{language} and English: rows with words in {language} show them first, "
-                     "and the English ones work just the same. {language} is a first try, "
-                     "written without a speaker of it yet, and has most punctuation, line breaks, "
-                     "Enter and Tab; the rest are English only for now. If a word sounds wrong, "
-                     "say so in Discussions on TuxTalk's GitHub.")
-INTROS = {**{lang: INTRO_FIRST_TRY.format(language=languages.language_name(lang))
-             for lang in COMMAND_LANGUAGES if lang != "en"},
-          "de": INTRO_GERMAN, "es": INTRO_SPANISH, "fr": INTRO_FRENCH}
+                     "{language} and English: each row shows the words in {language} first, "
+                     "and the English ones after them work just the same. A few rows are "
+                     "English only. {language} is a first try, not fully checked yet by someone "
+                     "who speaks it: if a word sounds wrong, say so in {where} on TuxTalk's "
+                     "GitHub.")
+WHERE_TO_HELP = {"es": tr("Discussion #60"), "fr": tr("Discussion #75")}
+INTROS = {"de": INTRO_GERMAN,
+          **{lang: INTRO_FIRST_TRY.format(language=languages.language_name(lang),
+                                          where=WHERE_TO_HELP.get(lang, tr("Discussions")))
+             for lang in SAID_COMMANDS}}
 SNIPPETS = tr("<b>Snippets</b>: say a short phrase, get the full text. Add your own in "
               "<b>Preferences → Words</b>; wrap the text in <b>\"quotes\"</b> to type it "
               "exactly as written.")
