@@ -29,9 +29,9 @@ _NOTATION = {"[": "(?:", "]": ")?", "(": "(?:", ")": ")", "|": "|"}
 _TOKEN = re.compile(r"<(?P<part>\w+)>|(?P<mark>[][()|])|(?P<words>[^][()|<>]+)")
 # The engine's curly apostrophe, and Russian's ё, which is mostly written е.
 _ONE_SPELLING = str.maketrans({"’": "'", "ё": "е", "Ё": "Е"})
-# "¿Borra todo?" asks what a button does, and «Borrar todo» names it. Only
-# one command is a question itself.
-_ASKED_OR_QUOTED = re.compile(r"""^\s*[¿"“„«]|\?[\s"“”»]*$""")
+# "¿Borra todo?" asks what a button does, whatever stands after its ?, and
+# «Borrar todo» names it. Only one command is a question itself.
+_ASKED_OR_QUOTED = re.compile(r"""^\s*[¿"“„«]|\?""")
 _A_QUESTION = "what can i say"
 _INSTALL = re.compile(r"(?P<name>.+?)(?P<install> (?:flatpak|snap|appimage))?")
 _CYRILLIC = re.compile(r"[а-я]")
@@ -52,7 +52,9 @@ def pattern(phrase: str) -> str:
     def written(m: re.Match) -> str:
         if m["part"]:
             return f"(?P<{m['part']}_{m.start()}>{_PARTS[m['part']]})"
-        return _NOTATION[m["mark"]] if m["mark"] else re.escape(m["words"])
+        if m["mark"]:
+            return _NOTATION[m["mark"]]
+        return re.escape(m["words"]).replace("'", "['’]")
     return _TOKEN.sub(written, phrase.translate(_ONE_SPELLING))
 
 
@@ -80,7 +82,9 @@ def _any_of(phrases: tuple) -> str:
 class SaidCommands:
     """One language's commands. *undo*, *select*, *actions* and *edits* are
     {English command: (phrases, ...)}, kept apart as each needs its own
-    setting; the other fields are what the parsers need besides them."""
+    setting; the other fields are what the parsers need besides them. In an
+    English command {the app} is an <app> whose article is part of the word
+    before it ("cambia al <app>")."""
     lang: str
     please: tuple          # said before or after a command, no part of it
     numbers: dict          # small numbers in every form ("una"), as text2num leaves them
@@ -107,7 +111,7 @@ class SaidCommands:
     dot: str
     slash: str
     web_search: tuple
-    of: str                # "busca en la web de Ana" is about her site: "de|del"
+    not_searched: str      # after "busca en la web", makes it a sentence: "de Ana", "pero ..."
     listed: dict           # what the Voice Commands list shows: {a row's first English way: ways}
 
     def undo_command(self, raw: str) -> str | None:
@@ -169,7 +173,7 @@ class SaidCommands:
         voice_edit_rules reads its groups."""
         said = _any_of(self.edit_that).replace(r"\ ", r"\s+")
         return re.compile(rf"^\s*(?:{_any_of(self.please)}\s+)?{said}\b"
-                          r"(?P<pause>\s*[,.:;!?-])?\s*(?P<rest>.*?)\s*$",
+                          r"(?P<pause>\s*[,.:;!-])?\s*(?P<rest>.*?)\s*$",
                           re.IGNORECASE | re.DOTALL)
 
     @cached_property
@@ -239,7 +243,7 @@ class SaidCommands:
 
     @cached_property
     def _web_search(self) -> re.Pattern:
-        return re.compile(rf"^\s*{_any_of(self.web_search)}\s*[,:]?\s+(?!(?:{self.of})\b)"
+        return re.compile(rf"^\s*{_any_of(self.web_search)}\s*[,:]?\s+(?!(?:{self.not_searched})\b)"
                           r"(?P<words>(?:(?![.!?]\s+\S).)+?)[\s.!?]*$", re.IGNORECASE)
 
     def _says(self, command: re.Pattern, raw: str) -> bool:
@@ -260,7 +264,10 @@ class SaidCommands:
                 continue
             if english != _A_QUESTION and _ASKED_OR_QUOTED.search(raw):
                 return None
-            parts = {"n": ""} | {part: self._part(part, words) for part, words in _found(m).items()}
+            found = _found(m)
+            parts = {"n": ""} | {part: self._part(part, words) for part, words in found.items()}
+            if "{the app}" in english:
+                parts["the app"] = self._app(found["app"], contracted=True)
             if None not in parts.values():
                 return " ".join(english.format(**parts).split())
         return None
@@ -298,7 +305,7 @@ class SaidCommands:
         digits = spoken_numbers.to_digits(words, self.lang)
         return digits if digits.isascii() and digits.isdigit() else None
 
-    def _app(self, said: str) -> str | None:
+    def _app(self, said: str, contracted: bool = False) -> str | None:
         """The app *said* names, its article in English, or None for an
         everyday noun ("archivo", which Archivos starts with).
 
@@ -306,12 +313,13 @@ class SaidCommands:
         for a name said bare, and knows a sentence by its English words. So
         one with *sentence_words* gets a "the", and so does one in Cyrillic:
         Bulgarian and Russian say "открой файл" with no article, which must
-        not open Файлы."""
+        not open Файлы. *contracted* says its article went with the word
+        before it ("al Chrome")."""
         if said in self.apps:
             return self.apps[said]
         first, _, rest = re.sub(r"^(l|un|dell)'", r"\1' ", said).partition(" ")
         article, name = (self.articles[first], rest) if first in self.articles and rest \
-            else ("", said)
+            else ("the" if contracted else "", said)
         if name in self._never_apps:
             return None
         name, install = _INSTALL.fullmatch(name).group("name", "install")

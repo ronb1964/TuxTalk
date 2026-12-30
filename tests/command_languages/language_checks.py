@@ -14,6 +14,9 @@ _EVERYWHERE = (("Firefox", "firefox"), ("Google Chrome", "google-chrome"), ("Kon
                ("Visual Studio Code", "code"), ("Steam", "steam"), ("Discord", "discord"),
                ("KWrite", "kwrite"), ("Dolphin", "dolphin"), ("VLC media player", "vlc"),
                ("Kontact", "kontact"), ("Kate", "kate"), ("Discover", "plasma-discover"))
+# What a desktop opens for "the browser" and the like, among the tests' apps.
+DEFAULTS = {"browser": "Firefox.desktop", "email": "Mail.desktop", "files": "Files.desktop",
+            "text editor": "Text Editor.desktop", "terminal": "Konsole.desktop"}
 
 
 def menu(**localized):

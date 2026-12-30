@@ -214,7 +214,7 @@ SPANISH = SaidCommands(
         "close all {app}": (f"{_CLOSE} todas las ventanas [de ]<app>",),
         "open {app}": (f"{_OPEN} <app>",),
         "start {app}": ("(inicia|iniciar|lanza|lanzar|arranca|arrancar) <app>",),
-        "switch to the {app}": ("(cambia|cambiar) al <app>",),
+        "switch to {the app}": ("(cambia|cambiar) al <app>",),
         "switch to {app}": ("(cambia|cambiar) a <app>",),
         "close {app}": (f"{_CLOSE} <app>",),
         "minimize {app}": ("(minimiza|minimizar) <app>",),
@@ -270,7 +270,7 @@ SPANISH = SaidCommands(
     dot="punto",
     slash="barra",
     web_search=("(busca|buscar) en la web", "búsqueda web"),
-    of="de|del",
+    not_searched="de|del|pero|y|e",
     listed={
         "delete last word": ("borra la última palabra", "deshaz la última palabra"),
         "delete last sentence": ("borra la última frase",),

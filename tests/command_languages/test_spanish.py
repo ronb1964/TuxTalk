@@ -1,7 +1,7 @@
 """Voice commands in Spanish: the app a name opens on a Spanish desktop, and
 the everyday sentences that stay text."""
 import pytest
-from language_checks import app_for, is_typed, menu
+from language_checks import DEFAULTS, app_for, is_typed, menu
 
 from tuxtalk.commands import command_phrases, voice_edit_rules
 from tuxtalk.command_languages.spanish import SPANISH
@@ -14,8 +14,6 @@ MENU = menu(Files="Archivos", Settings="Configuración", Calculator="Calculadora
             Save_Session="Guardar sesión de Plasma", Recent="Archivos recientes",
             Windows="Comportamiento de las ventanas", Help="Ayuda", Screen="Bloqueo de pantalla",
             Volume="Control de volumen", Trash="Papelera", Community="Comunidad")
-DEFAULTS = {"browser": "Firefox.desktop", "email": "Mail.desktop", "files": "Files.desktop",
-            "text editor": "Text Editor.desktop", "terminal": "Konsole.desktop"}
 
 
 @pytest.mark.parametrize("said, app", [
@@ -54,6 +52,7 @@ def test_a_name_finds_its_app_on_a_spanish_desktop(said, app):
     "Haz una captura.", "Muestra el resultado.", "Oculta el precio.", "Bloquea a ese usuario.",
     "¿Borra todo?", "«Borrar todo».", "¿Cierra la ventana?", "¿Borra la última frase?",
     "Ve a casa. No.", "Visita Madrid. No.", "Cierra la caja.", "Busca en la web de Ana la foto.",
+    "Busca en la web, pero no se lo digas a nadie.", "¿Borra todo?!",
     "Busca en la web, por favor.", "Busca en la web el informe. No lo compartas.",
 ])
 def test_an_everyday_sentence_is_typed(sentence):

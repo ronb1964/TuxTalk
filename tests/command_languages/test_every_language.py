@@ -55,9 +55,14 @@ def _meaning(kind, phrase, lang):
         return "search"
     if isinstance(request, command_phrases.ClickRequest):
         return "click", request.number
-    if isinstance(request, app_commands.OpenRequest):
-        return replace(request, name=request.name.removeprefix("the "))
-    return request
+    if isinstance(request, command_phrases.WindowRequest) and request.app:
+        return replace(request, app=_bare(request.app))
+    return _bare(request) if isinstance(request, app_commands.OpenRequest) else request
+
+
+def _bare(app):
+    """*app* without the article most languages say before an app's name."""
+    return replace(app, name=app.name.removeprefix("the "))
 
 
 @pytest.mark.parametrize("lang, row, phrase", LISTED)
@@ -97,12 +102,38 @@ def test_every_way_to_say_a_command_is_that_command(lang, table, reads):
     wrong = []
     for template, phrases in getattr(language, table).items():
         for said in (way for phrase in phrases for way in ways_to_say(phrase)):
-            wanted = template.format(n="2" if "<n>" in said else "", app="firefox", name="xyz")
+            wanted = template.format(n="2" if "<n>" in said else "", app="firefox", name="xyz",
+                                     **{"the app": "the firefox"})
             spoken = said.replace("<n>", two).replace("<app>", "firefox").replace("<name>", "xyz")
             read = getattr(language, reads)(spoken)
             if read != " ".join(wanted.split()):
                 wrong.append((spoken, read))
     assert not wrong
+
+
+@pytest.mark.parametrize("lang", LANGUAGES)
+def test_a_question_about_a_command_is_typed(lang):
+    """Whatever stands after its question mark: "Delete everything?!" must
+    never empty the text box."""
+    language = SAID_COMMANDS[lang]
+    commands = [way for phrases in language.undo.values() for phrase in phrases
+                for way in ways_to_say(phrase.replace("<n>", "2"))]
+    commands += list(language.listed["close window"]) + [
+        way for phrase in language.edit_that for way in ways_to_say(phrase)]
+    wrong = [asked for command in commands
+             for asked in (f"{command}?", f"{command} ?!", f"{command}?...",
+                           f"{command}? {language.please[0]}.", f'"{command}?"')
+             if not is_typed(asked, lang, menu(), {})]
+    assert not wrong
+
+
+@pytest.mark.parametrize("lang", LANGUAGES)
+def test_please_goes_before_or_after_a_command(lang):
+    language = SAID_COMMANDS[lang]
+    phrase = language.listed["new tab"][0]
+    for please in language.please:
+        for said in (f"{please}, {phrase}.", f"{phrase}, {please}."):
+            assert language.action_command(said) == "new tab", said
 
 
 @pytest.mark.parametrize("lang", LANGUAGES)
@@ -124,7 +155,7 @@ def test_the_top_and_bottom_work_with_select_and_move_on(lang):
 
 
 def _said(template):
-    return template.format(n=2, app="firefox", name="save")
+    return template.format(n=2, app="firefox", name="save", **{"the app": "the firefox"})
 
 
 @pytest.mark.parametrize("lang", LANGUAGES)
