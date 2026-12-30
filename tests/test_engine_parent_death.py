@@ -14,6 +14,8 @@ import sys
 import threading
 import time
 
+import pytest
+
 from tuxtalk import engine_launcher, engine_process
 
 # Standard modules of the AppImage's Python 3.10 that later ones dropped
@@ -93,6 +95,33 @@ def test_an_engine_never_loads_mangohud_even_when_the_session_turns_it_on(monkey
         ["/bin/sh", "-c", 'echo "$DISABLE_MANGOHUD"'])
     out = subprocess.run(command, env=env, capture_output=True, text=True).stdout
     assert out.strip() == "1"
+
+
+@pytest.mark.parametrize("drivers, switch", [
+    (["nouveau"], "1"),
+    (["amdgpu", "nouveau"], "1"),       # built-in graphics beside the card
+    (["nvidia"], ""),
+    (["amdgpu"], ""),
+    ([], "")])
+def test_only_on_nouveau_do_engines_copy_through_a_buffer(tmp_path, monkeypatch, drivers, switch):
+    """Parakeet's graphics helper crashed at every start on an RTX 3060 with
+    the open-source NVIDIA driver (#100). Other drivers keep the direct way."""
+    monkeypatch.delenv("GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM", raising=False)
+    for number, driver in enumerate(drivers):
+        device = tmp_path / f"card{number}" / "device"
+        device.mkdir(parents=True)
+        (device / "driver").symlink_to(f"/sys/bus/pci/drivers/{driver}")
+    command, env = engine_process.parent_death_command(
+        ["/bin/sh", "-c", 'echo "$GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM"'])
+    # The real launcher, looking at these cards instead of this computer's.
+    launcher = command.index(engine_launcher.__file__)
+    command[launcher:launcher + 1] = ["-c", (
+        "import sys; sys.path.insert(0, sys.argv.pop(1)); import engine_launcher\n"
+        "engine_launcher.CARD_DRIVERS = sys.argv.pop(1)\n"
+        "sys.exit(engine_launcher.main(sys.argv[1:]))"),
+        os.path.dirname(engine_launcher.__file__), str(tmp_path / "card*/device/driver")]
+    result = subprocess.run(command, env=env, capture_output=True, text=True)
+    assert (result.returncode, result.stdout.strip()) == (0, switch), result.stderr
 
 
 def test_an_engine_that_cant_start_says_why(tmp_path):

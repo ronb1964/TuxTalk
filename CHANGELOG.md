@@ -339,6 +339,11 @@ before 0.15.0, so older entries use that name.
   ("Edit that", then "Delete it?"), except a request such as "Edit that,
   can you make it shorter?". "Thanks, make that formal?" is typed too.
 
+- On an NVIDIA card with the open-source driver (nouveau, with NVK), Parakeet's
+  graphics helper could crash at every start, and dictation moved to the
+  processor. On that driver TuxTalk's engines now copy to the card another
+  way, which should stop it (issue #100, thanks to vfjr1968).
+
 - Known issues, to be fixed in 0.31, all as in 0.29: with Numbers as
   digits, "twenty press tab three" can type 23, and a time said right
   after "press tab" ("Meet at press tab seven thirty") can lose the Tab.
