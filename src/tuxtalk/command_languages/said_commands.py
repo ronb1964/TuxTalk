@@ -114,34 +114,42 @@ class SaidCommands:
         """Whether *raw* asks about a command or names it, and so is never
         one, whatever it says: "¿Borra todo?" asks what a button does, and
         «Borrar todo» is what it says. Only "what can I say" is a command
-        that is a question itself."""
-        if not ASKED_OR_QUOTED.search(raw):
+        that is a question itself. A quote after a "please" names it too:
+        "Por favor, «borra todo»".
+
+        Each reader below asks this itself, so no caller can run a command
+        asked about by leaving the check out."""
+        said = self.without_please(raw)
+        if not ASKED_OR_QUOTED.search(said):
             return False
-        return bool(ASKED_OR_QUOTED.match(raw.lstrip(" ¿"))
-                    or self._english(raw, self._actions) != _A_QUESTION
-                    and self._tidy(raw) != _A_QUESTION)
+        return bool(ASKED_OR_QUOTED.match(said.lstrip(" ¿"))
+                    or self._english(said, self._actions) != _A_QUESTION
+                    and self._tidy(said) != _A_QUESTION)
 
     def undo_command(self, raw: str) -> str | None:
         """The English undo *raw* is. A mark inside it makes it text to type,
         as in English (undo.detect_undo_command)."""
         said = EDGES.sub("", self.without_please(raw))
-        return None if re.search(r"[^\w\s'’]", said) else self._english(raw, self._undo)
+        if self.asked_or_quoted(raw) or re.search(r"[^\w\s'’]", said):
+            return None
+        return self._english(raw, self._undo)
 
     def select_command(self, raw: str) -> str | None:
         """The English select and move command *raw* is."""
-        return self._english(raw, self._select)
+        return None if self.asked_or_quoted(raw) else self._english(raw, self._select)
 
     def action_command(self, raw: str) -> str | None:
         """The English app, window, key, sound or mouse command *raw* is; a
         spoken mark ("abre comillas") opens no app."""
         said = self._tidy(raw)
-        if any(mark.fullmatch(said) for mark, _ in (*self.marks.quotes, *self.marks.to_english)):
+        if self.asked_or_quoted(raw) or any(
+                mark.fullmatch(said) for mark, _ in (*self.marks.quotes, *self.marks.to_english)):
             return None
         return self._web_page(raw) or self._english(raw, self._actions)
 
     def edit_command(self, raw: str) -> str | None:
         """The English instruction for an edit done in code *raw* is."""
-        return self._english(raw, self._edits)
+        return None if self.asked_or_quoted(raw) else self._english(raw, self._edits)
 
     def word_to_remove(self, raw: str) -> str | None:
         """The words "quita la palabra prueba" takes out ("prueba"), with the
@@ -155,11 +163,11 @@ class SaidCommands:
 
     def is_fix_word(self, raw: str) -> bool:
         """Whether *raw* is "fix that word"."""
-        return self._says(self._fix_word, raw)
+        return not self.asked_or_quoted(raw) and self._says(self._fix_word, raw)
 
     def is_remember(self, raw: str) -> bool:
         """Whether *raw* is "remember that"."""
-        return self._says(self._remember, raw)
+        return not self.asked_or_quoted(raw) and self._says(self._remember, raw)
 
     def is_change(self, raw: str) -> bool:
         """Whether *raw* is said as a change of its own, an edit's verb first."""
@@ -286,7 +294,7 @@ class SaidCommands:
         raw = self.without_please(raw)
         if m := self._web_search.match(raw):
             words = m["words"].strip(" \t\n\u00a0,:;.!")
-            sentence = self._not_searched.match(words) or re.search(r"[.!]\s", words)
+            sentence = self._not_searched.match(words) or re.search(r"[.!…]\s", words)
             return f"web search {words}" if words and not sentence else None
         if not (m := self._go_to.match(raw)):
             return None

@@ -68,7 +68,11 @@ _GERMAN_UNIT_RE = re.compile(
 
 _EDGE_MARKS = r"""[\s.,!?;:…"'“”„«»¿¡]*"""
 EDGES = re.compile(rf"^{_EDGE_MARKS}|{_EDGE_MARKS}$")
-ASKED_OR_QUOTED = re.compile(r"""^\s*[¿"“„«»‘‚‹›]|\?""")
+# Every quote that can open words named rather than said, closing ones and
+# the straight single quote included, as EDGES would strip them.
+OPENING_QUOTE = re.compile(r"""^\s*["'“”„«»‘’‚‹›]""")
+# A question mark in an address's query ("example.com/a?b=c") asks nothing.
+ASKED_OR_QUOTED = re.compile(rf"{OPENING_QUOTE.pattern}|^\s*¿|\?(?!\w)")
 
 
 def detect_undo_command(raw_text: str, lang: str = "en") -> tuple[str, int] | None:

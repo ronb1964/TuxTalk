@@ -163,9 +163,27 @@ def test_a_question_about_a_command_is_typed(lang):
         way for phrase in language.edit_that for way in ways_to_say(phrase)]
     wrong = [asked for command in commands
              for asked in (f"{command}?", f"{command} ?!", f"{command}?...",
-                           f"{command}? {language.please[0]}.", f'"{command}?"')
+                           f"{command}? {language.please[0]}.", f'"{command}?"',
+                           f"{language.please[0].capitalize()}, «{command}»", f"'{command}'")
              if not is_typed(asked, lang, menu(), DEFAULTS)]
     assert not wrong
+
+
+@pytest.mark.parametrize("lang", LANGUAGES)
+def test_each_reader_refuses_a_command_asked_about_or_quoted(lang):
+    """No caller can run one by leaving the pipeline's check out: with the
+    voice editing key, «borra todo» deleted the selection."""
+    language, listed = SAID_COMMANDS[lang], SAID_COMMANDS[lang].listed
+    clear, please = listed["delete everything"][0], language.please[0].capitalize()
+    assert language.undo_command(clear) == "delete everything"
+    for asked in (f"{clear}?", f"«{clear}»", f"{please}, «{clear}»"):
+        assert language.undo_command(asked) is None
+        assert language.edit_command(asked) is None
+        assert voice_edit_rules.spoken_edit(f"{listed['edit that, make it shorter'][0].split(',')[0]}, {asked}", lang) is None
+    assert language.select_command(f"{listed['select all'][0]}?") is None
+    assert language.action_command(f"{listed['new tab'][0]}?") is None
+    assert not language.is_fix_word(f"{listed['fix that word'][0]}?")
+    assert not language.is_remember(f"«{listed['remember that'][0]}»")
 
 
 @pytest.mark.parametrize("lang", LANGUAGES)

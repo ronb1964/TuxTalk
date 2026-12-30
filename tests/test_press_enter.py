@@ -59,6 +59,18 @@ def test_split_press_enter(raw, expected):
     assert split_key_command(raw) == (words, "ENTER" if said else "")
 
 
+@pytest.mark.parametrize("said, lang", [
+    ("Press Enter?", "en"), ("Hit the enter key?", "en"), ("Enter drücken?", "de"),
+    ("Pulsa intro?", "es"), ("Appuie sur entrée ?", "fr"), ("Premi invio?", "it"),
+    ("Aperte enter?", "pt"), ("Натисни ентър?", "bg"), ("Нажми ввод?", "ru"),
+])
+def test_enter_asked_about_is_typed_and_never_pressed(said, lang):
+    """Enter could send a message or run what's in a terminal; one said as a
+    question stays words. A question before it is no question about it."""
+    assert split_key_command(said, lang)[1] == ""
+    assert split_key_command(f"Are you there? {said.rstrip(' ?')}.", lang)[1] == "ENTER"
+
+
 @pytest.mark.parametrize("raw, expected", [
     ("Bis morgen, Enter drücken.", ("Bis morgen", "ENTER")),
     ("Bis morgen. Enter drücken.", ("Bis morgen.", "ENTER")),

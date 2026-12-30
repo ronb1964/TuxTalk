@@ -22,6 +22,7 @@ import re
 from tuxtalk.command_languages.languages import SAID_COMMANDS
 from tuxtalk.commands import german_edits
 from tuxtalk.ai.cleanup import ends_with_correction
+from tuxtalk.text.undo import OPENING_QUOTE
 
 # --- "edit that, ..." said in a dictation ------------------------------------------------
 
@@ -73,6 +74,27 @@ def _starts_with(said: str, starts) -> bool:
     return any(said.startswith(f"{start} ") for start in starts)
 
 
+def _asked(raw: str, rest: str, can_you) -> bool:
+    """Whether *rest*, what follows "edit that" in *raw*, asks or quotes
+    instead of saying a change: «borra todo», "Delete it?", or "¿borra todo"
+    with its "?" lost. A request for one ("can you make it shorter?") is a
+    change."""
+    if OPENING_QUOTE.match(rest):
+        return True
+    if "?" not in raw and "¿" not in raw:
+        return False
+    return "?" in raw.rstrip(" .!?") or not _starts_with(rest.lstrip(" ¿"), can_you)
+
+
+def asked_instead(said: str, lang: str = "en") -> bool:
+    """Whether *said*, the phrase after "edit that" and a pause, asks or
+    quotes instead of saying the change, read as the rest of "edit that,
+    ..." is in any of the languages: then it's typed, and nothing edited."""
+    language = SAID_COMMANDS.get(lang)
+    rest = language.without_please(said) if language else said
+    return all(_asked(said, rest, can_you) for _, _, can_you, _ in _spoken_edits(lang))
+
+
 def spoken_edit(raw: str, lang: str = "en"):
     """The instruction in "edit that, make it shorter": "make it shorter";
     "" for "edit that" alone (the next phrase says what); None when the
@@ -83,13 +105,12 @@ def spoken_edit(raw: str, lang: str = "en"):
     make it more formal" would."""
     raw = raw or ""
     language = SAID_COMMANDS.get(lang)
-    asked = "?" in raw
     for pattern, words, can_you, word_end in _spoken_edits(lang):
         m = pattern.match(raw)
         if m is None:
             continue
         rest = language.without_please(m.group("rest")) if language else m.group("rest")
-        if asked and ("?" in raw.rstrip(" .!?") or not _starts_with(rest, can_you)):
+        if _asked(raw, rest, can_you):
             return None
         if not rest or m.group("pause"):
             return rest
@@ -97,7 +118,7 @@ def spoken_edit(raw: str, lang: str = "en"):
         exact = language and language.edit_command(rest)
         return rest if exact or first in words else None
     alone = _TONE_ALONE.match(raw)
-    return _TONES[alone.group("tone").lower()] if alone and not asked else None
+    return _TONES[alone.group("tone").lower()] if alone else None
 
 
 # --- "..., make that formal" at the end of a dictation ----------------------------------
@@ -118,7 +139,7 @@ _TONES = {
 # typing, or "edit that" on the text on screen), must pass restyle_keeps_facts.
 TONE_INSTRUCTIONS = frozenset(_TONES.values())
 _TONE = (r"make\s+that\s+(?:sound\s+)?(?:a\s+(?:bit|little)\s+)?(?:more\s+)?"
-         rf"(?P<tone>{'|'.join(_TONES)})\s*[.!?]*\s*$")
+         rf"(?P<tone>{'|'.join(_TONES)})\s*[.!]*\s*$")       # "make that formal?" asks
 _TONE_AT_END = re.compile(
     r"^(?P<message>.*?\w.*?)(?P<pause>[,;:]|[.!?]|\s[-–—])\s+" + _TONE,
     re.IGNORECASE | re.DOTALL)

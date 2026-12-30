@@ -227,6 +227,32 @@ def test_edit_that_then_a_pause_waits_for_the_next_phrase(editing):
     assert pressed.count(((S,), "LEFT")) == len("We meet at three.")
 
 
+@pytest.mark.parametrize("lang, asked", [
+    ("en", "Delete it?"), ("en", "Is that right?"), ("en", "«Delete it»"), ("en", "'Delete it'"),
+    ("es", "¿Borra todo?"), ("es", "¿Borra todo"), ("es", "Por favor, «borra todo»"),
+    ("ru", "Удали всё?"),
+])
+def test_a_question_after_edit_that_and_a_pause_is_typed(editing, monkeypatch, lang, asked):
+    """"Edit that", a pause, then "Delete it?": the dictation was deleted,
+    where "Edit that? Delete it" said in one go is typed."""
+    pressed, edits, problems = editing
+    monkeypatch.setattr(live, "command_language", lang)
+    assert _said("Edit that.", "middle")
+    assert not _said(asked, "middle")
+    assert pressed == [] and edits == [] and problems == []
+
+
+@pytest.mark.parametrize("lang, change", [
+    ("en", "Can you make it shorter?"), ("es", "¿Puedes hacerlo más corto?")])
+def test_a_change_asked_for_after_edit_that_and_a_pause_is_made(editing, monkeypatch, lang,
+                                                                  change):
+    _pressed, edits, _ = editing
+    monkeypatch.setattr(live, "command_language", lang)
+    assert _said("Edit that.", "middle")
+    assert _said(change, "middle")
+    assert [edit[0] for edit in edits] == [change]
+
+
 def test_a_switch_during_the_pause_after_edit_that_changes_nothing(editing, monkeypatch):
     """"edit that", a pause, a click into another app, then what to change:
     as many characters of the other app's text were selected and rewritten."""
