@@ -74,6 +74,13 @@ def _compiled(commands: dict) -> tuple:
                  for english, phrases in commands.items() for phrase in phrases)
 
 
+def numbers_to_99(small: dict, tens: dict, link: str) -> dict:
+    """The numbers of a language text2num doesn't read, from its *small* ones
+    (1 to 19) and its *tens*, with *link* between a ten and a one."""
+    return small | tens | {f"{ten}{link}{one}": high + low for ten, high in tens.items()
+                           for one, low in small.items() if low < 10}
+
+
 def _any_of(phrases: tuple) -> str:
     return pattern("(" + "|".join(phrases) + ")")
 
