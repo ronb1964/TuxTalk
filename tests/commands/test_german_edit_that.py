@@ -11,6 +11,7 @@ from tuxtalk.commands.voice_edit_rules import spoken_edit
     ("Bearbeite das", ""),
     ("bearbeite das mach es formeller", "mach es formeller"),
     ("Bearbeite das, kannst du es kürzer machen?", "kannst du es kürzer machen?"),
+    ("Bearbeite das, können Sie es kürzen?", "können Sie es kürzen?"),
     # English stays understood.
     ("Edit that, make it shorter", "make it shorter"),
 ])
@@ -23,7 +24,7 @@ def test_a_german_edit_instruction_is_found(said, instruction):
     "Ändere das.",
     "Ändere das Passwort regelmäßig.",
     "Bearbeite das Lösch-Protokoll.", "Bearbeite das Schreib-Tool.",
-    "Bearbeite das? Lösche es.", "Bearbeite das, lösche es?",
+    "Bearbeite das, können wir gehen?", "Bearbeite das? Lösche es.", "Bearbeite das, lösche es?",
 ])
 def test_a_german_sentence_starting_the_same_way_stays_text(said):
     assert spoken_edit(said, "de") is None

@@ -28,7 +28,7 @@ from tuxtalk.commands import german_commands, voice_navigation
 from tuxtalk.apps.app_commands import OpenRequest, app_name, parse as parse_open
 from tuxtalk.pointer.click_phrases import ClickRequest, NumbersRequest
 from tuxtalk.pointer.mouse_phrases import MouseRequest
-from tuxtalk.text.spoken_addresses import ADDRESS_ENDINGS
+from tuxtalk.text.spoken_addresses import ADDRESS_ENDINGS, split_scheme
 from tuxtalk.text.undo import NUMBER_WORDS
 from tuxtalk.commands.voice_navigation import normalize, spoken_count
 
@@ -198,7 +198,6 @@ _LITERAL = re.compile(r"^\s*literal,?\s+(?P<rest>.+)$", re.IGNORECASE)
 _GERMAN_LITERAL = re.compile(r"^\s*(?:literal|wörtlich),?\s+(?P<rest>.+)$", re.IGNORECASE)
 
 _ADDRESS = re.compile(r"[a-z0-9-]+(\.[a-z0-9-]+)+(/\S*)?")
-_SCHEME = re.compile(r"^https?://", re.IGNORECASE)
 
 
 def address(said: str) -> str | None:
@@ -206,9 +205,7 @@ def address(said: str) -> str | None:
     "reddit dot com slash r slash linux" with its path), or None. Only the
     scheme and the host are lowercased: a path or a query may be
     case-sensitive (a reset link's token)."""
-    text = said.strip().rstrip(".!?,")
-    scheme = _SCHEME.match(text)
-    text = text[scheme.end():] if scheme else text
+    scheme, text = split_scheme(said.strip().rstrip(".!?,"))
     text = re.sub(r"(?i)\s+dot\s+", ".", text)
     text = re.sub(r"\s*\.\s*", ".", text)
     text = re.sub(r"(?i)\s+(?:forward\s+)?slash\s+", "/", text)
@@ -219,7 +216,7 @@ def address(said: str) -> str | None:
         return None
     if host.lower().split(".")[-1] not in ADDRESS_ENDINGS:
         return None
-    return (scheme.group().lower() if scheme else "https://") + text
+    return (scheme.lower() or "https://") + text
 
 
 def _key(said: str) -> KeyRequest | None:

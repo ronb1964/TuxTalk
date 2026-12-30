@@ -144,8 +144,7 @@ def test_every_way_to_say_a_command_is_that_command(lang, table, reads):
     wrong = []
     for template, phrases in getattr(language, table).items():
         for said in (way for phrase in phrases for way in ways_to_say(phrase)):
-            wanted = template.format(n="2" if "<n>" in said else "", app="firefox", name="xyz",
-                                     **{"the app": "the firefox"})
+            wanted = template.format(n="2" if "<n>" in said else "", app="firefox", name="xyz")
             spoken = said.replace("<n>", two).replace("<app>", "firefox").replace("<name>", "xyz")
             read = getattr(language, reads)(spoken)
             if read != " ".join(wanted.split()):
@@ -252,7 +251,7 @@ def test_the_top_and_bottom_work_with_select_and_move_on(lang):
 
 
 def _said(template):
-    return template.format(n=2, app="firefox", name="save", **{"the app": "the firefox"})
+    return template.format(n=2, app="firefox", name="save")
 
 
 @pytest.mark.parametrize("lang", LANGUAGES)

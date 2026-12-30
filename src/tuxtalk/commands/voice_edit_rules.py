@@ -39,7 +39,7 @@ _EDIT_WORDS = frozenset("""make change turn remove delete take add put replace r
     spell format convert please can could""".split())
 # Those that ask for a change: "edit that, can you make it shorter?" is an
 # instruction, and any other question ("edit that? delete it") is text.
-_CAN_YOU = frozenset({"can", "could"})
+_CAN_YOU = ("can you", "could you")
 # German, with voice commands in German: "bearbeite das, mach es kürzer",
 # or the verb last, "das bearbeiten, ...". Not "ändere das", a sentence on
 # its own too. The instruction goes to the AI as any instruction the exact
@@ -52,12 +52,12 @@ _GERMAN_EDIT_WORDS = frozenset({
     "lösch", "füge", "ersetze", "ersetz", "kürze", "kürz", "übersetze", "übersetz",
     "korrigiere", "korrigier", "formuliere", "formulier", "setze", "setz", "nimm", "verwandle",
     "wandle", "bitte", "kannst", "könntest"})
-_GERMAN_CAN_YOU = frozenset({"kannst", "könntest", "können", "könnten"})
+_GERMAN_CAN_YOU = ("kannst du", "könntest du", "können sie", "könnten sie")
 
 
 def _spoken_edits(lang: str):
     """How "edit that, ..." is said in *lang*, then in English: the pattern,
-    the words a change starts with, those that ask for one, and what ends a
+    the words a change starts with, how one is asked for, and what ends a
     word."""
     if lang == "de":
         yield _GERMAN_SPOKEN_EDIT, _GERMAN_EDIT_WORDS, _GERMAN_CAN_YOU, r"\s"
@@ -65,6 +65,12 @@ def _spoken_edits(lang: str):
         # Its verb may have a pronoun joined on: "rends-le plus court".
         yield language.spoken_edit, language.change_words, language.can_you.split(), r"[\s-]"
     yield _SPOKEN_EDIT, _EDIT_WORDS, _CAN_YOU, r"\s"
+
+
+def _starts_with(said: str, starts) -> bool:
+    """Whether *said* starts with one of *starts*, words in lower case."""
+    said = " ".join(re.findall(r"\w+", said.lower())) + " "
+    return any(said.startswith(f"{start} ") for start in starts)
 
 
 def spoken_edit(raw: str, lang: str = "en"):
@@ -83,11 +89,11 @@ def spoken_edit(raw: str, lang: str = "en"):
         if m is None:
             continue
         rest = language.without_please(m.group("rest")) if language else m.group("rest")
-        first = re.sub(r"[^\w]", "", re.split(word_end, rest)[0].lower())
-        if asked and ("?" in raw.rstrip(" .!?") or first not in can_you):
+        if asked and ("?" in raw.rstrip(" .!?") or not _starts_with(rest, can_you)):
             return None
         if not rest or m.group("pause"):
             return rest
+        first = re.sub(r"[^\w]", "", re.split(word_end, rest)[0].lower())
         exact = language and language.edit_command(rest)
         return rest if exact or first in words else None
     alone = _TONE_ALONE.match(raw)

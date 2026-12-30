@@ -52,7 +52,7 @@ def test_a_dictation_starting_with_edit_that_is_an_instruction(raw, instruction)
     "Make it shorter.",
     # Asked, not told.
     "Edit that? Delete it.", "Edit that?", "Edit that, delete this?", "Make that formal?",
-    "Edit that, can you? Delete it.",
+    "Edit that, can you? Delete it.", "Edit that, can we talk?",
     # A hyphen joins one word, which is no change.
     "Edit that make-believe story.", "Edit that cut-and-paste job.", "Edit that add-on.",
     "Edit that write-up.",
