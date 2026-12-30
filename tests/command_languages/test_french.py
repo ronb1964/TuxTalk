@@ -99,14 +99,20 @@ def test_an_address_is_opened(said, url):
         command_phrases.AddressRequest(url))
 
 
-def test_literal_without_its_accent_still_types_the_key():
-    assert key_commands.split_key_command("Litteral appuie sur entree.", "fr")[1] == ""
+@pytest.mark.parametrize("said, typed", [
+    ("Litteral appuie sur entree.", "appuie sur entree."),
     # French puts a space, often a non-breaking one, before the colon, and
     # an engine may leave out the one after it.
-    for said in ("Litteral : appuie sur entree.", "Littéral\u00a0: appuie sur entrée.",
-                 "Littéral:appuie sur entrée.", "Littéral :appuie sur entrée."):
-        assert key_commands.split_key_command(said, "fr") == ("appuie sur entrée."
-                                                              if "é" in said else "appuie sur entree.", ""), said
+    ("Litteral : appuie sur entree.", "appuie sur entree."),
+    ("Littéral\u00a0: appuie sur entrée.", "appuie sur entrée."),
+    ("Littéral:appuie sur entrée.", "appuie sur entrée."),
+    ("Littéral :appuie sur entrée.", "appuie sur entrée."),
+])
+def test_literal_without_its_accent_still_types_the_key(said, typed):
+    assert key_commands.split_key_command(said, "fr") == (typed, "")
+
+
+def test_a_message_before_enter_is_sent():
     assert key_commands.split_key_command("Bonjour, appuie sur entree.", "fr") == (
         "Bonjour", "ENTER")
 

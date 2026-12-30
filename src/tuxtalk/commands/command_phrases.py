@@ -190,7 +190,7 @@ _FIXED = tuple((re.compile(pattern), build) for pattern, build in
 _NO_SUCH_DESKTOP = re.compile(
     rf"(?:(?:switch|go) to|move {_THIS} to) (?:the )?desktop(?: .*)?")
 
-_SEARCH = re.compile(r"^\s*web\s+search\s*[,:]?\s+(?P<words>.+?)[\s.!?]*$", re.IGNORECASE)
+_SEARCH = re.compile(r"^\s*web\s+search\s*[,:]?\s+(?P<words>.+)$", re.IGNORECASE)
 # Words after a trailing-off "…" or "..." are another sentence, no part of
 # the search ("Web search Paris… No, don't tell anyone"), in every command
 # language.
@@ -292,7 +292,10 @@ def parse(text: str, *, navigation: bool, actions: bool, grid: bool = False,
 def _action(text: str, grid: bool, numbers: bool):
     """The voice action the English *text* asks for, or None."""
     if m := _SEARCH.match(text):
-        return None if _trails_off(m["words"]) else SearchRequest(m["words"])
+        # Its closing marks taken off here, not by the pattern, which went
+        # back and forth over a long run of them.
+        words = m["words"].rstrip(" \t\n.!?")
+        return SearchRequest(words) if words and not _trails_off(words) else None
     said = normalize(text)
     if pointing := _pointing(said, grid, numbers):
         return pointing
@@ -308,7 +311,7 @@ def _action(text: str, grid: bool, numbers: bool):
 
 def _trails_off(words: str) -> bool:
     """Whether more words follow a "…" or "..." in *words*, found in one
-    pass: a long run of dots from a confused engine stays quick."""
+    pass, as a confused engine may write a long run of dots."""
     ellipsis = _ELLIPSIS.search(words)
     return bool(ellipsis and re.search(r"\w", words[ellipsis.end():]))
 

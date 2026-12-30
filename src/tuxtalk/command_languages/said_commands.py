@@ -162,11 +162,12 @@ class SaidCommands:
 
     def _opens_page(self, raw: str) -> bool:
         """Whether *raw* opens a web address that holds every "?" said, in
-        the language's words or in English: a search is no page, and a "?"
-        the address drops ("Ve a example.com/a?") asks."""
+        the language's words or in English, read by the reader that opens
+        it: a search is no page, and a "?" the address drops ("Ve a
+        example.com/a?") asks."""
         page = self._web_page(raw) or ""
-        url = page.removeprefix("go to ") if page.startswith("go to ") else opened_address(raw)
-        return (url or "").count("?") == raw.count("?")
+        url = opened_address(page if page.startswith("go to ") else raw) or ""
+        return url.count("?") == raw.count("?")
 
     def undo_command(self, raw: str) -> str | None:
         """The English undo *raw* is. A mark inside it makes it text to type,
@@ -294,14 +295,15 @@ class SaidCommands:
 
     @cached_property
     def _please_words(self) -> str:
-        # A longer pause between its words is more space ("моля  те").
-        return _any_of(self.please).replace(r"\ ", r"\s+")
+        # English commands are understood beside the language's, with their
+        # "please". A longer pause between its words is more space ("моля  те").
+        return _any_of((*self.please, "please")).replace(r"\ ", r"\s+")
 
     @cached_property
     def _please(self) -> re.Pattern:
         please = self._please_words
         # Never the "?" with it, which makes the command a question.
-        return re.compile(rf"^\s*{please}\b[\s,.!]*|[\s,]*\b{please}[\s.!]*(?=[\s.!?]*$)",
+        return re.compile(rf"^\s*{please}\b[\s,.!]*|[\s,]+{please}[\s.!]*(?=[\s.!?]*$)",
                           re.IGNORECASE)
 
     @cached_property

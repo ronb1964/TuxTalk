@@ -291,13 +291,14 @@ def address(said: str) -> str | None:
     """The web address *said* is ("youtube dot com" -> https://youtube.com,
     "reddit dot com slash r slash linux" with its path), or None. Only the
     scheme and the host are lowercased: a path or a query may be
-    case-sensitive (a reset link's token)."""
+    case-sensitive (a reset link's token). A period with spaces joins only
+    the host: in a path or query it ends a sentence, which stays out of the
+    address ("example.com/a?b=c. Secret" is none)."""
     scheme, text = split_scheme(said.strip().rstrip(".!?,"))
     text = re.sub(r"(?i)\s+dot\s+", ".", text)
-    text = re.sub(r"\s*\.\s*", ".", text)
     text = re.sub(r"(?i)\s+(?:forward\s+)?slash\s+", "/", text)
-    text = re.sub(r"(?i)^www ", "www.", text)
     host, slash, path = text.partition("/")
+    host = re.sub(r"(?i)^www ", "www.", re.sub(r"\s*\.\s*", ".", host))
     text = host.lower() + slash + path
     if not _ADDRESS.fullmatch(text):
         return None

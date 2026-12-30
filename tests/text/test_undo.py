@@ -1,5 +1,8 @@
+import unicodedata
+
 import pytest
 
+from tuxtalk.text import undo
 from tuxtalk.text.undo import (
     detect_undo_command,
     calculate_undo_length,
@@ -412,3 +415,11 @@ def test_the_engines_marks_around_a_command_still_leave_it_a_command(said):
 def test_undoing_a_sentence_stops_at_a_line_break_said_after_a_single_letter():
     text = "Choose plan A.\nB. is the backup."
     assert text[:len(text) - calculate_undo_length(text, "sentence", 1)] == "Choose plan A.\n"
+
+
+def test_every_quote_mark_names_a_command():
+    """Unicode's opening and closing quotes, "‟" too, as well as the
+    straight, low and corner ones."""
+    marks = [c for c in map(chr, range(0x3000)) if unicodedata.category(c) in ("Pi", "Pf")]
+    assert all(undo.quoted(f"{mark}Delete everything") for mark in [*marks, '"', "„", "‚", "「"])
+    assert not undo.quoted("Delete everything") and not undo.quoted("I'll «delete everything»")

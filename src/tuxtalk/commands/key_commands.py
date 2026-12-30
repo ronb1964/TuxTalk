@@ -171,10 +171,10 @@ def _told_after_words(raw: str, match: re.Match, lang: str) -> bool:
     enter", not "Should I press enter" or "Please, press enter"."""
     if not any(mark in ",;:" for mark in match.group("lead")):
         return False
-    sentence = re.split(r"[.!?…]", raw[:match.start()])[-1].strip(" ,;:¿¡")
+    sentence = re.split(r"[.!?…]", raw[:match.start()])[-1]
     language = SAID_COMMANDS.get(lang)
     without_please = language.without_please if language else undo.without_please
-    return bool(without_please(sentence).strip(" ,;:"))
+    return not undo.only_please(sentence, without_please)
 
 
 def _asked_as_words(raw: str, match: re.Match, key: str, lang: str) -> bool:
@@ -185,10 +185,11 @@ def _asked_as_words(raw: str, match: re.Match, key: str, lang: str) -> bool:
     intro!"): pressing Enter could send a message. Said after a pause that
     follows other words, its "?" or Spanish marks are theirs: "Can you
     call me back, press enter?" and "¿Me llamas luego, pulsa intro?" are sent."""
-    head = raw[:match.start("key")]
-    told = _told_after_words(raw, match, lang)
-    asked = not told and ("?" in raw[match.end("key"):] or head.rfind("¿") > head.rfind("?")
-                          or head.rfind("¡") > head.rfind("!"))
+    head, own = raw[:match.start("key")], raw[match.start():match.start("key")]
+    # A Spanish mark opened after the pause asks about the key ("Hola, ¿pulsa intro?").
+    asked = "¿" in own or "¡" in own or (not _told_after_words(raw, match, lang) and (
+        "?" in raw[match.end("key"):] or head.rfind("¿") > head.rfind("?")
+        or head.rfind("¡") > head.rfind("!")))
     return (lang == "de" and bool(_WOERTLICH_BEFORE.search(raw, 0, match.start()))) \
         or (key == "ENTER" and asked and not match.group("literal"))
 

@@ -155,6 +155,8 @@ language to language. Words with a question mark in them are typed, all but the 
 ¿puedes hacerlo más corto?</b>) and a web address that has one in it
 (<b>ve a example.com/buscar?q=hola</b>). A command in quotes is typed too («borra todo»).
 "Press Enter?" on its own is typed in every language, while "Press Tab?" presses Tab.
+Said after a pause at the end of a message, Enter sends it with its "?"
+(<b>¿me llamas luego, pulsa intro?</b>).
 English commands keep working beside them.
 Changing your mind mid-sentence ("no wait") and the tone word ("make that formal") stay
 English. They were written without a speaker of each, so if one sounds wrong or does

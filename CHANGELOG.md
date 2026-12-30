@@ -16,9 +16,10 @@ before 0.15.0, so older entries use that name.
   Russian: "efface le dernier mot", "apri Firefox", "fecha a janela", "отвори
   Firefox", "закрой окно". They're first tries too, so tell us in Discussions
   what sounds wrong. Help → Writing has some of each, and Voice Commands lists
-  them all. An accent the speech engine leaves out doesn't matter. Said
-  in quotes or as a question, a command is typed, and an app needs its
-  whole name.
+  them all. Most accents the speech engine leaves out don't matter. Said
+  in quotes or asked about, a command is typed, and an app named in one
+  of these languages needs its whole name (an English command still finds
+  one by part of its name).
 
 - "Remove the square brackets" in a voice edit takes out [ and ] only, and
   leaves the round ones.

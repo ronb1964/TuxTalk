@@ -73,15 +73,27 @@ def test_enter_asked_about_is_typed_and_never_pressed(said, lang):
 
 @pytest.mark.parametrize("said, lang", [
     ("Should I press Enter?", "en"), ("Please, press enter?", "en"), ("Hello… Press Enter?", "en"),
+    ("Please, please, press enter?", "en"),
     ("Soll ich Enter drücken?", "de"), ("Bitte, Enter drücken?", "de"),
     ("Puedes pulsar intro?", "es"), ("¿Por favor, pulsa intro?", "es"),
+    ("¿Por, favor, pulsa intro?", "es"), ("S’il te, plaît, appuie sur entrée ?", "fr"),
     ("Devo premere invio?", "it"), ("Você quer que eu aperte enter?", "pt"),
-    ("Моля, натисни ентър?", "bg"), ("Пожалуйста, нажми ввод?", "ru"),
+    ("Моля, натисни ентър?", "bg"), ("Моля, те, натисни ентър?", "bg"),
+    ("Пожалуйста, нажми ввод?", "ru"),
+    # A Spanish mark opened after the pause, closed or not.
+    ("Hola, ¿pulsa intro?", "es"), ("Hola, ¡pulsa intro!", "es"), ("Vale, ¿pulsar intro?", "es"),
+    ("Hola, por favor, ¿pulsa intro?", "es"), ("ls, ¿pulsa intro", "es"),
 ])
 def test_a_question_about_pressing_enter_is_typed(said, lang):
     """Only a pause after other words makes the "?" theirs: with none, or
     only a "please" before it, the question is about the key."""
-    assert split_key_command(said, lang)[1] == ""
+    assert split_key_command(said, lang) == (said, "")
+
+
+@pytest.mark.parametrize("lang", ["en", "de", "es", "fr", "it", "pt", "bg", "ru"])
+def test_an_english_please_before_enter_asked_is_typed_in_every_language(lang):
+    """English commands work beside each language, their "please" with them."""
+    assert split_key_command("Please, press enter?", lang) == ("Please, press enter?", "")
 
 
 @pytest.mark.parametrize("said, lang, sent", [
@@ -90,6 +102,7 @@ def test_a_question_about_pressing_enter_is_typed(said, lang):
     ("Tu viens ce soir, appuie sur entrée ?", "fr", "Tu viens ce soir?"),
     ("Mi richiami, premi invio?", "it", "Mi richiami?"),
     ("¿Me llamas luego, pulsa intro?", "es", "¿Me llamas luego?"),
+    ("Por favor, llámame, pulsa intro?", "es", "Por favor, llámame?"),
     ("¡Qué bien, pulsa intro!", "es", "¡Qué bien!"),
 ])
 def test_a_question_said_in_one_breath_with_enter_is_sent(said, lang, sent):

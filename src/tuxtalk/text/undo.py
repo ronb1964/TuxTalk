@@ -7,6 +7,7 @@ without dragging in CUDA/Whisper/etc. The keystroke-sending side
 """
 
 import re
+import unicodedata
 
 # "Everything" phrases clear the entire input field (Ctrl+A + Backspace) and
 # don't require any tracked dictation. Exact-match strings.
@@ -71,7 +72,10 @@ EDGES = re.compile(rf"^{_EDGE_MARKS}|{_EDGE_MARKS}$")
 # Every quote that can open words named rather than said, closing ones and
 # the straight single quote included, anywhere before the first word, as
 # a command's reader drops all of it ("… «Delete everything»").
-_QUOTES = """"'“”„«»‘’‚‹›"""
+# Unicode's opening and closing quotes, the straight ones, the low ones it
+# files as opening brackets („ ‚), and the fullwidth and corner ones.
+_QUOTES = re.escape("\"'„‚＂＇「」『』〝〞" + "".join(
+    c for c in map(chr, range(0x3000)) if unicodedata.category(c) in ("Pi", "Pf")))
 OPENING_QUOTE = re.compile(rf"^\W*[{_QUOTES}]")
 # A question mark or "¿" anywhere asks, read on the words as the engine
 # wrote them: a reader drops the marks around a command and a "please".
@@ -84,18 +88,28 @@ def without_please(said: str) -> str:
     return _PLEASE.sub("", said)
 
 
+def _past_please(text: str, without_please) -> str:
+    """*text* past any marks and any "please" *without_please* takes off,
+    as a reader drops them all before it reads a command ("por, favor",
+    "s’il te, plaît"), up to a quote that opens it."""
+    text = re.sub(r"(?<=\w)[’'](?=\w)", "'", text)
+    said = " ".join(re.sub(rf"[^\w\s{_QUOTES}]+", " ", text).split())
+    while not OPENING_QUOTE.match(said) and (rest := without_please(said).strip()) != said:
+        said = rest
+    return said
+
+
 def quoted(text: str, without_please=without_please) -> bool:
     """Whether a quote opens *text* before its first word, past any marks
-    and any "please" *without_please* takes off: "… por favor, «borra todo»"
-    and "por, favor, «borra todo»" name the command as «borra todo» does,
-    as a reader drops all of those marks before it reads the command."""
-    said = " ".join(re.sub(rf"[^\w\s{_QUOTES}]+", " ", text).split())
-    while not OPENING_QUOTE.match(said):
-        rest = without_please(said).strip()
-        if rest == said:
-            return False
-        said = rest
-    return True
+    and "please": "… por favor, «borra todo»" names the command as «borra
+    todo» does."""
+    return bool(OPENING_QUOTE.match(_past_please(text, without_please)))
+
+
+def only_please(text: str, without_please=without_please) -> bool:
+    """Whether *text* says nothing but "please", any number of times, with
+    any marks: "Please, please", "¿Por, favor"."""
+    return not _past_please(text, without_please)
 
 
 def detect_undo_command(raw_text: str, lang: str = "en") -> tuple[str, int] | None:

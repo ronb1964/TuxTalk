@@ -127,12 +127,22 @@ def test_a_long_run_of_dots_in_a_search_stays_quick():
     """A confused engine's dots must not hold up the dictation."""
     start = time.perf_counter()
     P("Web search Paris" + "." * 1500 + "-")
+    P("Web search " + "." * 20000 + " x")
     assert time.perf_counter() - start < 1
 
 
 def test_open_still_opens():
     assert P("open Firefox") == OpenRequest("firefox")
     assert P("open youtube.com") == AddressRequest("https://youtube.com")
+
+
+def test_a_sentence_after_an_address_stays_out_of_it():
+    """Its period ends the address: the words after it are no part of its
+    path or query, and nothing opens."""
+    assert P("Go to example.com/a?b=c. Confidential.") is None
+    assert P("Go to example.com/private?. Secret") is None
+    assert P("go to example dot com slash page dot html") == AddressRequest("https://example.com/page.html")
+    assert P("Go to example. com/a") == AddressRequest("https://example.com/a")
 
 EVERY_COMMAND = ["new tab", "close tab", "next tab", "previous tab", "reopen tab",
     "go back a page", "go forward a page", "reload the page", "refresh page", "scroll down",
