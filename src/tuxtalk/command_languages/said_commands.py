@@ -26,8 +26,8 @@ from itertools import product
 
 from tuxtalk.text import spoken_numbers
 from tuxtalk.text.said_marks import MarkWords
-from tuxtalk.text.spoken_addresses import opened_address, split_scheme
-from tuxtalk.text.undo import EDGES, quoted
+from tuxtalk.text.spoken_addresses import ends_sentence_in_path, opened_address, split_scheme
+from tuxtalk.text.undo import EDGES, QUOTE_MARKS, quoted
 
 _PARTS = {"n": r"\d+|[^\W\d]+(?: [^\W\d]+){0,2}", "app": ".+", "name": ".+"}
 _NOTATION = {"[": "(?:", "]": ")?", "(": "(?:", ")": ")", "|": "|"}
@@ -102,6 +102,15 @@ def _any_of(phrases: tuple) -> str:
     return pattern("(" + "|".join(phrases) + ")")
 
 
+def _please_around(please: str) -> re.Pattern:
+    """What finds the expression *please* before or after a command's words,
+    never with the "?" that makes the command a question. A run of marks is
+    read once, from its start, as going back and forth over a long one took
+    a while."""
+    return re.compile(rf"^\s*{please}\b[\s,.!]*|(?<![\s,])[\s,]+{please}(?=[\s.!?]*$)[\s.!]*",
+                      re.IGNORECASE)
+
+
 @dataclass(frozen=True)
 class SaidCommands:
     """One language's commands. *undo*, *select*, *actions* and *edits* are
@@ -145,14 +154,14 @@ class SaidCommands:
         «Borrar todo» is what it says. Only "what can I say" is a command
         that is a question itself, and "go to" a web address that keeps every
         "?" said, in its query ("ve a example.com/buscar?q=hola", "go to
-        example.com/a?b=c"). A quote after a "please" names it too: "Por
-        favor, «borra todo»".
+        example.com/a?b=c"). A quote after a "please", the language's or
+        English's, names it too: "Por favor, «borra todo»".
 
         The readers of the language's own words for a command said alone
         (undo, select, action, edit, fix that word, remember that) ask this
         themselves; English words said with the language on are asked about
         by the dictation pipeline, before any command."""
-        if quoted(raw, self.without_please):
+        if quoted(raw, self.without_any_please):
             return True
         if "¿" not in raw and ("?" not in raw or self._opens_page(raw)):
             return False
@@ -219,6 +228,13 @@ class SaidCommands:
     def without_please(self, words: str) -> str:
         """*words* without a "please" before or after them."""
         return self._please.sub("", words)
+
+    def without_any_please(self, words: str) -> str:
+        """*words* without the language's or English's "please", which the
+        checks for a quote or a question about a command look past, as
+        English commands work beside the language's. A command's reader
+        takes off only the language's: "busca en la web please" searches."""
+        return self._any_please.sub("", words)
 
     @cached_property
     def change_words(self) -> frozenset:
@@ -295,16 +311,16 @@ class SaidCommands:
 
     @cached_property
     def _please_words(self) -> str:
-        # English commands are understood beside the language's, with their
-        # "please". A longer pause between its words is more space ("моля  те").
-        return _any_of((*self.please, "please")).replace(r"\ ", r"\s+")
+        # A longer pause between its words is more space ("моля  те").
+        return _any_of(self.please).replace(r"\ ", r"\s+")
 
     @cached_property
     def _please(self) -> re.Pattern:
-        please = self._please_words
-        # Never the "?" with it, which makes the command a question.
-        return re.compile(rf"^\s*{please}\b[\s,.!]*|[\s,]+{please}[\s.!]*(?=[\s.!?]*$)",
-                          re.IGNORECASE)
+        return _please_around(self._please_words)
+
+    @cached_property
+    def _any_please(self) -> re.Pattern:
+        return _please_around(f"(?:{self._please_words}|please)")
 
     @cached_property
     def _go_to(self) -> re.Pattern:
@@ -324,8 +340,10 @@ class SaidCommands:
         return bool(command.fullmatch(self._tidy(raw)))
 
     def _tidy(self, raw: str) -> str:
-        """*raw* in lower case, letters, digits and single spaces, no "please"."""
-        words = re.sub(r"[^\w\s']", " ", raw.translate(_ONE_SPELLING).lower())
+        """*raw* in lower case, letters, digits and single spaces, no "please".
+        Its quotes stay, so that a command quoted is none, wherever they are
+        ('por "favor", "borra todo"')."""
+        words = re.sub(rf"[^\w\s{QUOTE_MARKS}]", " ", raw.translate(_ONE_SPELLING).lower())
         return self.without_please(" ".join(words.split()))
 
     def _english(self, raw: str, commands: tuple) -> str | None:
@@ -359,7 +377,7 @@ class SaidCommands:
             words = m["words"].strip(" \t\n\u00a0,:;.!")
             sentence = self._not_searched.match(words) or re.search(r"[.!]\s", words)
             return f"web search {words}" if words and not sentence else None
-        if not (m := self._go_to.match(raw)):
+        if not (m := self._go_to.match(raw)) or ends_sentence_in_path(m["page"], self.slash):
             return None
         scheme, page = split_scheme(m["page"])
         page = re.sub(rf"\s+{self.slash}\s+", "/", page, flags=re.IGNORECASE)

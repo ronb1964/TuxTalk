@@ -76,8 +76,9 @@ def _start(literal: str) -> str:
     """What comes before a command at the end: the start or a mark, then
     maybe *literal*, the words that keep it words. Spanish opens a question
     or an exclamation with a mark of its own, before the command or after
-    those words ("literal ¿Press tab?")."""
-    return (r"(?P<lead>^|[\s,;:.!?]+)(?:[¿¡]\s*)?"
+    those words ("literal ¿Press tab?"). A run of marks is tried from its
+    start alone: from each of its marks, a long one took seconds."""
+    return (r"(?P<lead>^|(?<![\s,;:.!?])[\s,;:.!?]+)(?:[¿¡]\s*)?"
             rf"(?:(?P<literal>{literal}{_LITERAL_GAP})(?:[¿¡]\s*)?)?")
 
 
@@ -165,16 +166,33 @@ def _held_as_words(raw: str, match: re.Match) -> str:
         lambda m: LITERAL_REPLACEMENTS["press tab" if m.group("tab") else "return"], raw)
 
 
+def _without_please(lang: str):
+    """What takes a "please" off for the checks of *lang*: its own or English's."""
+    language = SAID_COMMANDS.get(lang)
+    return language.without_any_please if language else undo.without_please
+
+
 def _told_after_words(raw: str, match: re.Match, lang: str) -> bool:
     """Whether the command *match* found in *raw* follows a pause after
-    words of its sentence, more than a "please": "Call me back, press
-    enter", not "Should I press enter" or "Please, press enter"."""
+    words of its sentence, more than a "please", whatever marks are in it:
+    "Call me back, press enter", not "Should I press enter" or "Please…
+    please, press enter"."""
     if not any(mark in ",;:" for mark in match.group("lead")):
         return False
-    sentence = re.split(r"[.!?…]", raw[:match.start()])[-1]
-    language = SAID_COMMANDS.get(lang)
-    without_please = language.without_please if language else undo.without_please
-    return not undo.only_please(sentence, without_please)
+    head = raw[:match.start()]
+    sentence = re.split(r"[.!?…]", head)[-1]
+    return not any(undo.only_please(said, _without_please(lang)) for said in (head, sentence))
+
+
+def _opened_for_key(raw: str, match: re.Match, lang: str) -> bool:
+    """Whether a Spanish "¿" or "¡" still open before the key command
+    *match* found in *raw* has nothing but a "please" between it and the
+    command, and so asks about the key: "Hola, ¿pulsa intro?", "ls, ¿por
+    favor, pulsa intro?"."""
+    mark = max(raw.rfind("¿", 0, match.start("key")), raw.rfind("¡", 0, match.start("key")))
+    between = raw[mark + 1:max(mark + 1, match.start())]
+    return mark >= 0 and not re.search("[?!]", raw[mark:match.start("key")]) \
+        and undo.only_please(between, _without_please(lang))
 
 
 def _asked_as_words(raw: str, match: re.Match, key: str, lang: str) -> bool:
@@ -185,9 +203,8 @@ def _asked_as_words(raw: str, match: re.Match, key: str, lang: str) -> bool:
     intro!"): pressing Enter could send a message. Said after a pause that
     follows other words, its "?" or Spanish marks are theirs: "Can you
     call me back, press enter?" and "¿Me llamas luego, pulsa intro?" are sent."""
-    head, own = raw[:match.start("key")], raw[match.start():match.start("key")]
-    # A Spanish mark opened after the pause asks about the key ("Hola, ¿pulsa intro?").
-    asked = "¿" in own or "¡" in own or (not _told_after_words(raw, match, lang) and (
+    head = raw[:match.start("key")]
+    asked = _opened_for_key(raw, match, lang) or (not _told_after_words(raw, match, lang) and (
         "?" in raw[match.end("key"):] or head.rfind("¿") > head.rfind("?")
         or head.rfind("¡") > head.rfind("!")))
     return (lang == "de" and bool(_WOERTLICH_BEFORE.search(raw, 0, match.start()))) \

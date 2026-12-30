@@ -121,6 +121,9 @@ def test_web_search_keeps_the_words_as_said():
     assert P("Web search Paris… No, don't tell anyone.") is None
     assert P("Web search Paris…No.") is None and P("Web search Paris…") == SearchRequest("Paris…")
     assert P("Web search Paris...No") is None
+    # A French engine's no-break space before a mark goes with it; marks alone are no search.
+    assert P("Web search Paris\u00a0.") == SearchRequest("Paris")
+    assert P("Web search …") is None and P("Web search ¿?") is None
 
 
 def test_a_long_run_of_dots_in_a_search_stays_quick():
@@ -141,6 +144,8 @@ def test_a_sentence_after_an_address_stays_out_of_it():
     path or query, and nothing opens."""
     assert P("Go to example.com/a?b=c. Confidential.") is None
     assert P("Go to example.com/private?. Secret") is None
+    assert P("Go to example.com/a?b=c. Slash secret.") is None
+    assert P("Go to example.com/a?b=c. Dot secret.") is None
     assert P("go to example dot com slash page dot html") == AddressRequest("https://example.com/page.html")
     assert P("Go to example. com/a") == AddressRequest("https://example.com/a")
 

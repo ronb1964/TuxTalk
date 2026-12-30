@@ -18,8 +18,9 @@ before 0.15.0, so older entries use that name.
   what sounds wrong. Help → Writing has some of each, and Voice Commands lists
   them all. Most accents the speech engine leaves out don't matter. Said
   in quotes or asked about, a command is typed, and a command in one of
-  these languages needs an app's whole name (an English one still finds it
-  by part of its name).
+  these languages needs an app's whole name, or its program's (a few, like
+  Chrome, go by a short one, and an English command still finds an app by
+  part of its name).
 
 - "Remove the square brackets" in a voice edit takes out [ and ] only, and
   leaves the round ones.
@@ -313,6 +314,8 @@ before 0.15.0, so older entries use that name.
 
 - "Web search" stops at a trailing-off "…" or "...": "Web search Paris…
   No, don't tell anyone" is typed, and nothing goes to the search engine.
+  The same goes for a sentence after a web address: "Go to
+  example.com/page. Thanks." no longer opens the page with "Thanks" in it.
 
 - With the Labs app commands, "Open 2 files", "Open other connections" and
   "Open more settings" are typed as the sentences they are, instead of

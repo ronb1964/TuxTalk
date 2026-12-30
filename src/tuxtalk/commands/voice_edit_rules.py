@@ -79,9 +79,9 @@ def _asked(raw: str, rest: str, can_you, language) -> bool:
     instead of saying a change: «borra todo», "Delete it?", or "¿borra todo"
     with its "?" lost. A request for one ("can you make it shorter?") is a
     change. *language*, the SaidCommands of the command language, or None:
-    its "please" goes before the request is read, after the quote check
-    reads it with its marks ("моля, те, «изтрий всичко»")."""
-    if undo.quoted(rest, language.without_please if language else undo.without_please):
+    its "please" goes before the request is read; the quote check reads it
+    with its marks, and an English one ("моля, те, «изтрий всичко»")."""
+    if undo.quoted(rest, language.without_any_please if language else undo.without_please):
         return True
     if "?" not in raw and "¿" not in raw:
         return False

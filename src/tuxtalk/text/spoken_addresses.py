@@ -287,14 +287,24 @@ _ADDRESS = re.compile(r"[a-z0-9-]+(\.[a-z0-9-]+)+(/\S*)?")
 _GO_TO = re.compile(r"^\s*(?:go\s+to|open)\s+(?P<rest>.+)$", re.IGNORECASE)
 
 
+def ends_sentence_in_path(page: str, slash: str = r"(?:forward\s+)?slash") -> bool:
+    """Whether a sentence ends in the path or query of *page*, a web address
+    as said, its path started by a "/" or by *slash* said: the words after
+    it are no part of the address ("example.com/a?b=c. Slash secret")."""
+    start = re.search(rf"/|\s{slash}\s", page, re.IGNORECASE)
+    return bool(start and re.search(r"[.!…]\s", page[start.start():]))
+
+
 def address(said: str) -> str | None:
     """The web address *said* is ("youtube dot com" -> https://youtube.com,
     "reddit dot com slash r slash linux" with its path), or None. Only the
     scheme and the host are lowercased: a path or a query may be
     case-sensitive (a reset link's token). A period with spaces joins only
-    the host: in a path or query it ends a sentence, which stays out of the
-    address ("example.com/a?b=c. Secret" is none)."""
+    what comes before the path: in a path or query it ends a sentence,
+    which stays out of the address ("example.com/a?b=c. Secret" is none)."""
     scheme, text = split_scheme(said.strip().rstrip(".!?,"))
+    if ends_sentence_in_path(text):
+        return None
     text = re.sub(r"(?i)\s+dot\s+", ".", text)
     text = re.sub(r"(?i)\s+(?:forward\s+)?slash\s+", "/", text)
     host, slash, path = text.partition("/")

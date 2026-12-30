@@ -289,13 +289,21 @@ def parse(text: str, *, navigation: bool, actions: bool, grid: bool = False,
     return _action(text, grid, numbers)
 
 
+def _without_closing_marks(words: str) -> str:
+    """*words* without the spaces and periods, "!" and "?" closing them,
+    read back from the end once: a pattern went back and forth over a long
+    run of them."""
+    end = len(words)
+    while end and (words[end - 1].isspace() or words[end - 1] in ".!?"):
+        end -= 1
+    return words[:end]
+
+
 def _action(text: str, grid: bool, numbers: bool):
     """The voice action the English *text* asks for, or None."""
     if m := _SEARCH.match(text):
-        # Its closing marks taken off here, not by the pattern, which went
-        # back and forth over a long run of them.
-        words = m["words"].rstrip(" \t\n.!?")
-        return SearchRequest(words) if words and not _trails_off(words) else None
+        words = _without_closing_marks(m["words"])
+        return SearchRequest(words) if re.search(r"\w", words) and not _trails_off(words) else None
     said = normalize(text)
     if pointing := _pointing(said, grid, numbers):
         return pointing

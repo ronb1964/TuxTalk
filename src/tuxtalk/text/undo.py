@@ -69,14 +69,18 @@ _GERMAN_UNIT_RE = re.compile(
 
 _EDGE_MARKS = r"""[\s.,!?;:…"'“”„«»¿¡]*"""
 EDGES = re.compile(rf"^{_EDGE_MARKS}|{_EDGE_MARKS}$")
-# Every quote that can open words named rather than said, closing ones and
-# the straight single quote included, anywhere before the first word, as
-# a command's reader drops all of it ("… «Delete everything»").
-# Unicode's opening and closing quotes, the straight ones and the low ones
-# it files as opening brackets („ ‚).
-_QUOTES = re.escape("\"'„‚" + "".join(
-    c for c in map(chr, range(0x3000)) if unicodedata.category(c) in ("Pi", "Pf")))
-OPENING_QUOTE = re.compile(rf"^\W*[{_QUOTES}]")
+# Every mark Unicode files or names as a quote (opening, closing, straight,
+# low, corner, fullwidth), from the blocks that hold them all: one can open
+# words named rather than said, anywhere before the first word, as a
+# command's reader drops all of it ("… «Delete everything»").
+_QUOTE_BLOCKS = (range(0x100), range(0x2000, 0x2E80), range(0x3000, 0x3040),
+                 range(0xFE10, 0xFE50), range(0xFF00, 0xFFF0))
+_QUOTE_NAMES = ("QUOTATION", "APOSTROPHE", "CORNER BRACKET")
+QUOTE_MARKS = re.escape("".join(
+    c for block in _QUOTE_BLOCKS for c in map(chr, block)
+    if unicodedata.category(c) in ("Pi", "Pf")
+    or any(word in unicodedata.name(c, "") for word in _QUOTE_NAMES)))
+OPENING_QUOTE = re.compile(rf"^\W*[{QUOTE_MARKS}]")
 # A question mark or "¿" anywhere asks, read on the words as the engine
 # wrote them: a reader drops the marks around a command and a "please".
 ASKED_OR_QUOTED = re.compile(rf"[?¿]|{OPENING_QUOTE.pattern}")
@@ -88,28 +92,43 @@ def without_please(said: str) -> str:
     return _PLEASE.sub("", said)
 
 
-def _past_please(text: str, without_please) -> str:
-    """*text* past any marks and any "please" *without_please* takes off,
-    as a reader drops them all before it reads a command ("por, favor",
-    "s’il te, plaît"), up to a quote that opens it."""
+_WORD = re.compile(r"\w+(?:'\w+)*")
+
+
+def _past_please(text: str, without_please) -> tuple[str, str]:
+    """*text* split before its first word past any "please" *without_please*
+    takes off, any number of times, as a reader drops them and every mark
+    around them before it reads a command ("por, favor", "s’il te, plaît",
+    'por "favor"'); its marks dropped but quotes."""
     text = re.sub(r"(?<=\w)[’'](?=\w)", "'", text)
-    said = " ".join(re.sub(rf"[^\w\s{_QUOTES}]+", " ", text).split())
-    while not OPENING_QUOTE.match(said) and (rest := without_please(said).strip()) != said:
-        said = rest
-    return said
+    said = " ".join(re.sub(rf"[^\w\s{QUOTE_MARKS}]+", " ", text).split())
+    words = list(_WORD.finditer(said))
+    first = 0
+    while first < len(words):
+        # The next few words, more than a "please" has, and an end that
+        # holds back the one a "please" may have after the command.
+        line = " ".join(word.group() for word in words[first:first + 6]) + " \0"
+        taken = len(_WORD.findall(line[:len(line) - len(without_please(line))]))
+        if not taken:
+            break
+        first += taken
+    cut = words[first].start() if first < len(words) else len(said)
+    return said[:cut], said[cut:]
 
 
 def quoted(text: str, without_please=without_please) -> bool:
-    """Whether a quote opens *text* before its first word, past any marks
+    """Whether a quote comes before the first word of *text* past any marks
     and "please": "… por favor, «borra todo»" names the command as «borra
-    todo» does."""
-    return bool(OPENING_QUOTE.match(_past_please(text, without_please)))
+    todo» does, and so does 'por "favor", "borra todo"'."""
+    # Not an apostrophe inside a word, "s'il".
+    return bool(re.search(rf"(?<!\w)[{QUOTE_MARKS}]|[{QUOTE_MARKS}](?!\w)",
+                          _past_please(text, without_please)[0]))
 
 
 def only_please(text: str, without_please=without_please) -> bool:
     """Whether *text* says nothing but "please", any number of times, with
-    any marks: "Please, please", "¿Por, favor"."""
-    return not _past_please(text, without_please)
+    any marks ("Please, please", "¿Por, favor"), or nothing at all."""
+    return not _past_please(text, without_please)[1]
 
 
 def detect_undo_command(raw_text: str, lang: str = "en") -> tuple[str, int] | None:
