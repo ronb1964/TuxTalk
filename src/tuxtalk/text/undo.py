@@ -72,9 +72,9 @@ EDGES = re.compile(rf"^{_EDGE_MARKS}|{_EDGE_MARKS}$")
 # Every quote that can open words named rather than said, closing ones and
 # the straight single quote included, anywhere before the first word, as
 # a command's reader drops all of it ("… «Delete everything»").
-# Unicode's opening and closing quotes, the straight ones, the low ones it
-# files as opening brackets („ ‚), and the fullwidth and corner ones.
-_QUOTES = re.escape("\"'„‚＂＇「」『』〝〞" + "".join(
+# Unicode's opening and closing quotes, the straight ones and the low ones
+# it files as opening brackets („ ‚).
+_QUOTES = re.escape("\"'„‚" + "".join(
     c for c in map(chr, range(0x3000)) if unicodedata.category(c) in ("Pi", "Pf")))
 OPENING_QUOTE = re.compile(rf"^\W*[{_QUOTES}]")
 # A question mark or "¿" anywhere asks, read on the words as the engine

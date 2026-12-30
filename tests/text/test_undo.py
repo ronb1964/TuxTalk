@@ -419,7 +419,7 @@ def test_undoing_a_sentence_stops_at_a_line_break_said_after_a_single_letter():
 
 def test_every_quote_mark_names_a_command():
     """Unicode's opening and closing quotes, "‟" too, as well as the
-    straight, low and corner ones."""
+    straight and low ones."""
     marks = [c for c in map(chr, range(0x3000)) if unicodedata.category(c) in ("Pi", "Pf")]
-    assert all(undo.quoted(f"{mark}Delete everything") for mark in [*marks, '"', "„", "‚", "「"])
+    assert all(undo.quoted(f"{mark}Delete everything") for mark in [*marks, '"', "„", "‚"])
     assert not undo.quoted("Delete everything") and not undo.quoted("I'll «delete everything»")
