@@ -167,10 +167,12 @@ def _asked_as_words(raw: str, match: re.Match, key: str, lang: str) -> bool:
     ("¿Pulsa intro?", "¿Puedes pulsar intro?") or asked as a sentence of its
     own ("Press Enter?"), which may be said to someone. Pressing Enter could
     send a message. After other words a "?" ends their question, said in one
-    breath: "Can you call me back, press enter?" is sent."""
+    breath, and so does a "¿...?" with a pause before the command: "Can you
+    call me back, press enter?" and "¿Me llamas luego, pulsa intro?" are sent."""
     head = raw[:match.start("key")]
     alone = not re.split(r"[.!?]", raw[:match.end("lead")])[-1].strip()
-    asked = (head.rfind("¿") > head.rfind("?") or head.rfind("¡") > head.rfind("!")
+    paused = any(mark in ",;:" for mark in match.group("lead"))
+    asked = (not paused and (head.rfind("¿") > head.rfind("?") or head.rfind("¡") > head.rfind("!"))
              or alone and "?" in raw[match.end("key"):])
     return (lang == "de" and bool(_WOERTLICH_BEFORE.search(raw, 0, match.start()))) \
         or (key == "ENTER" and asked and not match.group("literal"))
@@ -183,7 +185,7 @@ def split_key_command(raw: str, lang: str = "en") -> tuple[str, str]:
 
     The words before Enter keep their own sentence-ending punctuation
     ("noon."), but a comma or colon that only led into the command is dropped,
-    and a "?" after the command ends them ("Call me back, press enter?").
+    and a "?" or "!" after the command ends them ("Call me back, press enter?").
     Before Tab a period goes too: the engine ends "John" with one, and a name
     or a number in a form box doesn't; a "?" or "!" was said and stays.
     """
@@ -202,10 +204,10 @@ def split_key_command(raw: str, lang: str = "en") -> tuple[str, str]:
         if _DROPPED_LITERAL.match(match.group("literal")):
             held = held[:match.start("literal")] + held[match.end("literal"):]
         return held, ""
-    lead = match.group("lead").strip()
-    ending = next((c for c in lead if c in ("!?" if key == "TAB" else ".!?")), "") \
-        or ("?" if key == "ENTER" and "?" in raw[match.end("key"):] else "")
-    return (raw[:match.start()].rstrip(" ,;:") + ending).strip(), key
+    lead, words = match.group("lead").strip(), raw[:match.start()].rstrip(" ,;:")
+    after = next((c for c in raw[match.end("key"):] if c in "?!"), "") if key == "ENTER" else ""
+    ending = next((c for c in lead if c in ("!?" if key == "TAB" else ".!?")), "") or after
+    return (words + ending).strip() if words.strip() else "", key
 
 
 # Words an English sentence doesn't end on: letting go of the key after one

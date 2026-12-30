@@ -76,6 +76,8 @@ def test_enter_asked_about_is_typed_and_never_pressed(said, lang):
     ("Kommst du heute, Enter drücken?", "de", "Kommst du heute?"),
     ("Tu viens ce soir, appuie sur entrée ?", "fr", "Tu viens ce soir?"),
     ("Mi richiami, premi invio?", "it", "Mi richiami?"),
+    ("¿Me llamas luego, pulsa intro?", "es", "¿Me llamas luego?"),
+    ("¡Qué bien, pulsa intro!", "es", "¡Qué bien!"),
 ])
 def test_a_question_said_in_one_breath_with_enter_is_sent(said, lang, sent):
     """The engine puts the message's "?" after the command: the message is
