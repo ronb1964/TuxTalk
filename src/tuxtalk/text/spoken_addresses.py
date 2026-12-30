@@ -277,6 +277,12 @@ def finish_addresses(text: str) -> str:
     return _fix_email_spacing(text)
 
 
+def split_scheme(address: str) -> tuple[str, str]:
+    """*address*'s "https://" as written, "" for none, and what follows it."""
+    scheme = re.match(r"(?i:https?://)?", address)[0]
+    return scheme, address[len(scheme):]
+
+
 def is_address(word: str) -> bool:
     """Whether *word* is written as an email or web address."""
     return "@" in word or "://" in word or bool(_RE_JOINED_TLD.search(word))

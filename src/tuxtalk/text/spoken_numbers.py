@@ -651,3 +651,13 @@ def to_digits(text: str, language: str, small_as_words: bool = False) -> str:
     for i, phrase in enumerate(hidden):
         text = text.replace(chr(0xE000 + i), phrase)
     return text
+
+
+def number_said(words: str, small: dict[str, int], language: str) -> str | None:
+    """The one number *words* are ("fünf", "veinticinco", "25") in digits, or
+    None; *small* holds the forms of the small ones that to_digits leaves as
+    words ("una")."""
+    if words in small:
+        return str(small[words])
+    digits = to_digits(words, language)
+    return digits if digits.isascii() and digits.isdigit() else None

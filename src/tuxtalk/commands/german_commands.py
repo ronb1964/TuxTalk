@@ -15,6 +15,7 @@ anything else gives None and is typed.
 import re
 
 from tuxtalk.text import spoken_numbers
+from tuxtalk.text.spoken_addresses import split_scheme
 from tuxtalk.text.undo import GERMAN_NUMBER_WORDS
 from tuxtalk.commands.voice_navigation import german_verb_last, normalize
 
@@ -118,16 +119,6 @@ _FIXED = {
 }
 
 
-def _number(words: str) -> str | None:
-    """*words* ("fünf", "zwölf", "25") as digits, or None."""
-    if words.isdigit():
-        return words
-    if words in GERMAN_NUMBER_WORDS:
-        return str(GERMAN_NUMBER_WORDS[words])
-    digits = spoken_numbers.to_digits(words, "de")
-    return digits if digits.isascii() and digits.isdigit() else None
-
-
 def _app(words: str) -> str:
     """An app's name as said, an app kind in English, after its article in
     English."""
@@ -140,7 +131,7 @@ def _app(words: str) -> str:
 def _numbered(template: str, said: str | None) -> str | None:
     """*template* with the number *said* says in its {} (nothing, when none
     was said), or None when *said* is no number."""
-    number = _number(said) if said else ""
+    number = spoken_numbers.number_said(said, GERMAN_NUMBER_WORDS, "de") if said else ""
     return None if number is None else template.format(number).strip()
 
 
@@ -202,7 +193,6 @@ _COMPILED = [(re.compile(swiss_pattern(pattern)), build) for pattern, build in _
 _GO_TO = re.compile(
     r"^\s*(?:bitte\s+)?(?:geh(?:e)?\s+zu\s+(?P<first>.+?)|zu\s+(?P<last>.+?)\s+gehen)"
     r"(?:\s+bitte)?[\s.!?]*$", re.IGNORECASE)
-_SCHEME = re.compile(r"((?i:https?://)?)(.*)", re.DOTALL)
 # A web search, read from the words as said so their capitals stay. Not
 # "suche nach ...", which starts everyday sentences ("Suche nach einer
 # Wohnung in Berlin.").
@@ -219,7 +209,7 @@ def to_english(text: str) -> str | None:
         return f"web search {m.group('words')}"
     if m := _GO_TO.match(text):
         # A spoken "Punkt" is a dot in the host only: a path keeps its words.
-        scheme, rest = _SCHEME.match(m["first"] or m["last"]).groups()
+        scheme, rest = split_scheme(m["first"] or m["last"])
         host, slash, path = rest.partition("/")
         return ("go to " + scheme + re.sub(r"(?i)\s*\bpunkt\b\s*", " dot ", host)
                 + slash + path)
