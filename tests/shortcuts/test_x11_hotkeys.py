@@ -17,7 +17,7 @@ import time
 
 import pytest
 
-from desktop_fakes import hotkey_settings as _cfg
+from desktop_fakes import hotkey_settings as _cfg, private_x_server
 from tuxtalk.desktop import xcb_ctypes
 from tuxtalk.shortcuts import x11_hotkeys as xh
 
@@ -35,23 +35,14 @@ _KEY_PRESS = 2
 
 @pytest.fixture
 def xserver(monkeypatch):
-    """A private X server on an X11 Cinnamon session; DISPLAY points at it.
-    -noreset as desktop_fakes.x11's: a connection made while it starts over
-    for its last client gone fails."""
-    read, write = os.pipe()
-    server = subprocess.Popen(["Xvfb", "-displayfd", str(write), "-nolisten", "tcp", "-noreset"],
-                              pass_fds=(write,), stderr=subprocess.DEVNULL)
-    os.close(write)
-    with os.fdopen(read) as f:
-        display = f":{f.readline().strip()}"
-    monkeypatch.setenv("DISPLAY", display)
-    monkeypatch.setenv("XDG_SESSION_TYPE", "x11")
-    monkeypatch.setenv("XDG_CURRENT_DESKTOP", "X-Cinnamon")
-    monkeypatch.delenv("FLATPAK_ID", raising=False)
-    monkeypatch.setattr(xh, "_x", None)
-    yield display
-    server.terminate()
-    server.wait()
+    """A private X server on an X11 Cinnamon session; DISPLAY points at it."""
+    with private_x_server() as display:
+        monkeypatch.setenv("DISPLAY", display)
+        monkeypatch.setenv("XDG_SESSION_TYPE", "x11")
+        monkeypatch.setenv("XDG_CURRENT_DESKTOP", "X-Cinnamon")
+        monkeypatch.delenv("FLATPAK_ID", raising=False)
+        monkeypatch.setattr(xh, "_x", None)
+        yield display
     if xh._x is not None:
         # The server is gone, so the reader thread has stopped waiting on
         # the connection and it can be freed.

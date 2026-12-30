@@ -88,9 +88,9 @@ def is_quote_mark(c: str) -> bool:
         category[0] in "PS" and any(word in unicodedata.name(c, "") for word in QUOTE_NAMES))
 
 
-_QUOTE_CHARS = "`´" + "".join(
+QUOTE_CHARS = "`´" + "".join(
     c for block in QUOTE_BLOCKS for c in map(chr, block) if is_quote_mark(c))
-QUOTE_MARKS = re.escape(_QUOTE_CHARS)
+QUOTE_MARKS = re.escape(QUOTE_CHARS)
 OPENING_QUOTE = re.compile(rf"^\W*[{QUOTE_MARKS}]")
 # The marks written as an apostrophe inside a word ("s'il", "l’ultima",
 # "don´t"); any other quote mark there is a quote ("borra«todo»").
@@ -98,7 +98,7 @@ OPENING_QUOTE = re.compile(rf"^\W*[{QUOTE_MARKS}]")
 # written out here as shown ones.
 APOSTROPHES = "'’‘´`՚" + chr(0xFF07)
 _IN_WORD = re.escape(APOSTROPHES)
-QUOTE = re.compile(rf"[{re.escape(''.join(c for c in _QUOTE_CHARS if c not in APOSTROPHES))}]"
+QUOTE = re.compile(rf"[{re.escape(''.join(c for c in QUOTE_CHARS if c not in APOSTROPHES))}]"
                    rf"|(?<!\w)[{_IN_WORD}]|[{_IN_WORD}](?!\w)")
 # A question mark or "¿" anywhere asks, read on the words as the engine
 # wrote them: a reader drops the marks around a command and a "please".

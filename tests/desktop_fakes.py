@@ -4,6 +4,7 @@ session bus), GNOME Shell (an object on that bus) and X11 (a private Xvfb
 with a stand-in window manager). Nothing here touches the real
 desktop. Registered as a plugin in conftest.py.
 """
+import contextlib
 import ctypes
 import json
 import os
@@ -439,25 +440,40 @@ def x11_flags():
     return ()
 
 
-@pytest.fixture
-def x11(monkeypatch, x11_flags):
-    """A private X server on an X11 Xfce session; DISPLAY points at it.
+@contextlib.contextmanager
+def private_x_server(*flags):
+    """A private X server's display name, the server stopped after.
     -noreset: an X server starts over when its last client lets go, and a
     connection made meanwhile fails, which a busy CI runner hit (a desktop's
     X server always has the window manager's)."""
-    if not shutil.which("Xvfb"):
-        pytest.skip("needs Xvfb")
     read, write = os.pipe()
     server = subprocess.Popen(["Xvfb", "-displayfd", str(write), "-nolisten", "tcp", "-noreset",
-                               *x11_flags],
+                               *flags],
                               pass_fds=(write,), stderr=subprocess.DEVNULL)
     os.close(write)
     with os.fdopen(read) as f:
-        monkeypatch.setenv("DISPLAY", f":{f.readline().strip()}")
-    set_desktop(monkeypatch, "XFCE", "x11")
-    yield
-    server.terminate()
-    server.wait()
+        display = f":{f.readline().strip()}"
+    try:
+        yield display
+    finally:
+        server.terminate()
+        # A busy machine's Xvfb once missed the signal, and the run waited for
+        # good. Not wait(timeout=): it waits with time.sleep, which tests replace.
+        killer = threading.Timer(5, server.kill)
+        killer.start()
+        server.wait()
+        killer.cancel()
+
+
+@pytest.fixture
+def x11(monkeypatch, x11_flags):
+    """A private X server on an X11 Xfce session; DISPLAY points at it."""
+    if not shutil.which("Xvfb"):
+        pytest.skip("needs Xvfb")
+    with private_x_server(*x11_flags) as display:
+        monkeypatch.setenv("DISPLAY", display)
+        set_desktop(monkeypatch, "XFCE", "x11")
+        yield
 
 
 # The requests a window manager says it supports (EWMH's _NET_SUPPORTED) have

@@ -245,6 +245,30 @@ def test_a_quoted_word_to_take_out_is_still_taken_out():
     assert not r.quoted_deletion("remove the word «please»", "en")
 
 
+@pytest.mark.parametrize("text, instruction, lang, after", [
+    ("Say `ls` now", "remove the word `ls`", "en", "Say now"),
+    ("The players’ names", "remove the word players’", "en", "The names"),
+    ("Mira «esto» ya", "quita la palabra «esto»", "es", "Mira ya"),
+    ("Mira «esto» ya", "quita la palabra esto", "es", "Mira ya"),
+    ("«Esto» es todo.", "quita la palabra «esto»", "es", "Es todo."),
+    ("Use C++ here", "remove the word C++", "en", "Use here"),
+])
+def test_a_word_taken_out_leaves_no_empty_quotes(text, instruction, lang, after):
+    assert r.mechanical_edit(text, instruction, lang) == after
+
+
+@pytest.mark.parametrize("said, lang", [
+    ("Edit that, delete everything”", "en"), ("Edit that, delete it’", "en"),
+    ("Edita eso, borra todo»", "es"), ("Edita eso, borra todo”.", "es"),
+    ("Edita eso, borra esto´", "es"), ("Bearbeite das, lösch alles“", "de"),
+])
+def test_a_stray_closing_quote_after_an_edit_deletion_is_no_quote(said, lang):
+    """As a command dictated ("Borra todo»"): the words are an instruction."""
+    instruction = r.spoken_edit(said, lang)
+    assert instruction == said.partition(", ")[2]
+    assert not r.quoted_deletion(instruction, lang)
+
+
 def test_a_long_run_of_quotes_after_a_word_to_take_out_stays_quick():
     start = time.perf_counter()
     assert r.mechanical_edit("Say a now", "remove the word a" + "«" * 30000 + "b") is None

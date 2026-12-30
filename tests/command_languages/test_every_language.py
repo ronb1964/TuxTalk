@@ -312,6 +312,7 @@ def test_an_address_opens_only_with_every_question_mark_its_own(lang):
                  "Go to example.com/a?b=c. Slash secret.", "Go to example.com/a?b=c. Dot secret.",
                  "Go to example.com/a?b=c? Slash secret.", "Go to example.com/a?b=c.” Slash secret.",
                  "Go to example.com/a?b=c?“ Slash secret.", "Go to example.com/a?b=c.」 Slash secret.",
+                 "Go to example.com/a.“ Slash secret.", f"{go_to} example.com/a.“ {slash} privado",
                  f"{go_to} example.com/a?b=c. {slash.capitalize()} secreto.",
                  f"{go_to} example.com/a?b=c? {slash} privado", f"{go_to} example.com/a?b=c?« {slash} privado"):
         assert command_phrases.parse(said, navigation=True, actions=True, lang=lang) is None, said

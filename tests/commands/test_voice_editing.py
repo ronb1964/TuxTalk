@@ -1004,19 +1004,22 @@ def test_other_text_selected_while_it_was_heard_is_left_alone(edit_env, keys_sen
     assert "Recent Dictations" not in edit_env["notices"][0]
 
 
-@pytest.mark.parametrize("said, lang", [
-    ("borra “todo”", "es"), ("удали “всё”", "ru"), ('delete "everything"', "en"),
-    ("borra«todo»por favor", "es"), ("lösch „alles“", "de"),
+@pytest.mark.parametrize("said, lang, deletes", [
+    ("borra “todo”", "es", False), ("удали “всё”", "ru", False), ('delete "everything"', "en", False),
+    ("borra«todo»por favor", "es", False), ("lösch „alles“", "de", False),
+    ("Borra todo»", "es", True), ("Borra todo”.", "es", True),
 ])
-def test_a_deletion_with_a_quote_in_it_changes_nothing_with_the_editing_key(
-        edit_env, keys_sent, monkeypatch, said, lang):
-    """Said with the key held, as after "edit that": no Delete, no rewrite,
-    and the notice that no instruction was caught."""
+def test_only_quotes_around_a_deletion_stop_the_editing_key(edit_env, keys_sent, monkeypatch,
+                                                            said, lang, deletes):
+    """Said with the key held, as after "edit that": quoted, the words press
+    no Delete, go to no AI and bring the notice that no instruction was
+    caught; a stray closing quote doesn't stop them."""
     monkeypatch.setattr(live, "command_language", lang)
     monkeypatch.setattr(speech_engine, "transcribe", lambda audio, heard_in: said)
     run_edit()
-    assert keys_sent == [] and edit_env["engine"].asked == [] and edit_env["typed"] == []
-    assert len(edit_env["notices"]) == 1
+    assert keys_sent == ([[(111, 1), (111, 0)]] if deletes else [])
+    assert edit_env["engine"].asked == edit_env["typed"] == []
+    assert len(edit_env["notices"]) == (not deletes)
 
 
 def test_esc_while_the_instruction_is_heard_deletes_nothing(edit_env, keys_sent, monkeypatch):

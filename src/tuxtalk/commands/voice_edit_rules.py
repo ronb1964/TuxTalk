@@ -91,13 +91,19 @@ def _asked(raw: str, rest: str, can_you, lang: str) -> bool:
     return "?" in raw.rstrip(" .!?") or not _starts_with(rest, can_you)
 
 
+_QUOTE_OR_SPACE = rf"[\s{undo.QUOTE_MARKS}]"
+# Matched from a run's start only: going back and forth over a long one took a while.
+_END_MARKS = re.compile(rf"(?<![\s.,!?;:…{undo.QUOTE_MARKS}])[\s.,!?;:…{undo.QUOTE_MARKS}]+$")
+
+
 def quoted_deletion(instruction: str, lang: str) -> bool:
     """Whether *instruction* deletes the selection with a quote in it
     ("borra “todo”", "delete “everything”, por favor"): a command named,
     perhaps, rather than given, so nothing may delete or rewrite the
     selection for it. Not one naming the words to take out ("remove the
     word «please»")."""
-    if not undo.QUOTE.search(instruction) or _words_to_remove(
+    # A stray closing quote ("delete everything”") runs it, as dictated.
+    if not undo.QUOTE.search(_END_MARKS.sub("", instruction)) or _words_to_remove(
             instruction, _said(instruction, lang), lang):
         return False
     bare = undo.QUOTE.sub(" ", instruction)
@@ -453,14 +459,20 @@ def _remove_marks(text: str, marks: str, lang: str) -> str:
 
 
 def _remove_phrase(text: str, phrase: str):
-    """*text* without *phrase* (whole words, any case, its quotes of any
-    kind off), or None if it isn't there."""
-    marks = rf"[\s{undo.QUOTE_MARKS}]"
-    phrase = re.sub(rf"^{marks}+|(?<!{marks}){marks}+$", "", phrase)
-    if not phrase:
+    """*text* without *phrase* (whole words, any case): as said, quotes and
+    all, when the text has it so ("players’"), else without its quotes, and
+    with the text's quotes around it ("Mira «esto» ya" loses «esto»);
+    None if it isn't there."""
+    said = phrase.strip()
+    bare = re.sub(rf"^{_QUOTE_OR_SPACE}+|(?<!{_QUOTE_OR_SPACE}){_QUOTE_OR_SPACE}+$", "", said)
+    if not bare:
         return None
-    pattern = re.compile(rf"\b{re.escape(phrase)}\b", re.IGNORECASE)
-    if not pattern.search(text):
+    quote, words = f"[{undo.QUOTE_MARKS}]", re.escape(bare)
+    ways = [re.escape(said)] if said != bare else []
+    ways.append(f"{quote}{words}{quote}|{words}")
+    found = (re.compile(rf"(?<!\w)(?:{way})(?!\w)", re.IGNORECASE) for way in ways)
+    pattern = next((p for p in found if p.search(text)), None)
+    if not pattern:
         return None                       # not there: let the AI make sense of it
 
     def change(body):
@@ -477,7 +489,7 @@ def _remove_phrase(text: str, phrase: str):
             # The phrase opened a sentence: the word after it opens it now.
             # Only that word: other sentences keep their letters ("iPhone").
             head = "".join(out)
-            capitalise = capitalise or (m.group()[0].isupper()
+            capitalise = capitalise or (m.group().lstrip(undo.QUOTE_CHARS)[:1].isupper()
                                         and re.search(r"(?:^|[.!?])\s*[¿¡]?$", head) is not None)
             pos = m.end()
         tail = body[pos:]
