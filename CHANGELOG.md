@@ -17,9 +17,9 @@ before 0.15.0, so older entries use that name.
   Firefox", "закрой окно". They're first tries too, so tell us in Discussions
   what sounds wrong. Help → Writing has some of each, and Voice Commands lists
   them all. Most accents the speech engine leaves out don't matter. Said
-  in quotes or asked about, a command is typed, and an app named in one
-  of these languages needs its whole name (an English command still finds
-  one by part of its name).
+  in quotes or asked about, a command is typed, and a command in one of
+  these languages needs an app's whole name (an English one still finds it
+  by part of its name).
 
 - "Remove the square brackets" in a voice edit takes out [ and ] only, and
   leaves the round ones.
@@ -304,12 +304,12 @@ before 0.15.0, so older entries use that name.
   #68).
 
 - Saying "Delete everything?" or "Alles löschen?" as a question, or naming
-  it in quotes (" ' “ „ « » ‹ ›), no longer clears the text box: the words
-  are typed, with a "please" too ("Borra todo, por favor?"). So is a
-  question about Enter ("Press Enter?", "Should I press enter?", "Return
-  drücken?"), which no longer presses Enter or starts a new line. After a
-  pause, "Call me back, press enter?" still sends, now as "Call me back?",
-  and "Great, press enter!" as "Great!".
+  it in quotes of any kind (" “ „ « ‹ and the rest), no longer clears the
+  text box: the words are typed, with a "please" too ("Borra todo, por
+  favor?"). So is a question about Enter ("Press Enter?", "Should I press
+  enter?", "Return drücken?"), which no longer presses Enter or starts a
+  new line. After a pause, "Call me back, press enter?" still sends, now
+  as "Call me back?", and "Great, press enter!" as "Great!".
 
 - "Web search" stops at a trailing-off "…" or "...": "Web search Paris…
   No, don't tell anyone" is typed, and nothing goes to the search engine.

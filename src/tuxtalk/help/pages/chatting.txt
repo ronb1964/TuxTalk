@@ -3,7 +3,8 @@
 ### Sending a message
 Hold <b>{hold}</b>, say your message ending with <b>press enter</b>, let go: it's typed,
 then Enter is pressed, which sends it. Hold <b>{hold}</b> and say only "press enter" to
-just press Enter.
+just press Enter. To send a question, pause before <b>press enter</b>: a question about
+the key itself ("Should I press enter?") is typed, not sent.
 {examples_send}
 
 <b>new line</b> starts a new line and never sends anything.
