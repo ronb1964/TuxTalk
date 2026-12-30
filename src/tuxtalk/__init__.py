@@ -17,6 +17,14 @@ __version__ = "0.30.0"
 # would never move. launch_env keeps it out of the apps TuxTalk starts.
 os.environ["HF_HUB_DISABLE_XET"] = "1"
 
+# Also read once, when onnxruntime loads: from 1.29 it reports the computer's
+# details (processor, memory, distribution) to Microsoft unless this is set.
+# The user's own value, "" for none, is kept beside it for launch_env to give
+# the apps TuxTalk starts; one an earlier TuxTalk process kept stays.
+USERS_ORT_TELEMETRY = "TUXTALK_USERS_ORT_DISABLE_TELEMETRY"
+os.environ.setdefault(USERS_ORT_TELEMETRY, os.environ.get("ORT_DISABLE_TELEMETRY", ""))
+os.environ["ORT_DISABLE_TELEMETRY"] = "1"
+
 # Where the AppImage (and the .deb/.rpm made from it) keeps its own PortAudio:
 # <root>/usr/src/tuxtalk/ -> <root>/usr/lib/portaudio/. In a dev checkout or
 # the Flatpak this folder doesn't exist and nothing changes.

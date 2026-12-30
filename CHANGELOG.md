@@ -287,6 +287,13 @@ before 0.15.0, so older entries use that name.
   as long as the clock went back, nor makes TuxTalk give up on an AI or
   graphics engine that is starting.
 
+- Installed from source on Python 3.11 or newer, TuxTalk no longer lets
+  ONNX Runtime, the library that runs speech models on the processor, send
+  Microsoft details about your computer, such as its processor, memory and
+  Linux version. The library does that by default since its version 1.29,
+  and TuxTalk now switches it off before the library loads. The AppImage,
+  .deb and .rpm have an older version that doesn't do it.
+
 - Under the hood, TuxTalk's code is sorted into folders by what it does,
   with its tests grouped the same way, and the build scripts are in
   scripts/. Nothing changes in how TuxTalk works, but a running 0.29 can't

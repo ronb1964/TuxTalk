@@ -1,5 +1,9 @@
 """The environment of programs TuxTalk starts: no trace of TuxTalk's own."""
+import os
 import subprocess
+import sys
+
+import pytest
 
 from tuxtalk.install import update_checker
 from tuxtalk.apps.launch_env import clean
@@ -79,6 +83,23 @@ def test_certificate_list_set_by_tuxtalk_only():
     assert clean({"SSL_CERT_FILE": "/mine.pem"})["SSL_CERT_FILE"] == "/mine.pem"
 
 
+@pytest.mark.parametrize("users", [None, "0", "1", "true"])
+def test_an_app_gets_the_users_own_onnxruntime_reporting_switch(users):
+    """Also from a TuxTalk process another one started, as the service is."""
+    names = ("ORT_DISABLE_TELEMETRY", "TUXTALK_USERS_ORT_DISABLE_TELEMETRY")
+    env = {k: v for k, v in os.environ.items() if k not in names}
+    if users is not None:
+        env["ORT_DISABLE_TELEMETRY"] = users
+    app = ("import os, tuxtalk; from tuxtalk.apps.launch_env import clean;"
+           " print(clean(os.environ).get('ORT_DISABLE_TELEMETRY'))")
+    service = ("import subprocess, sys, tuxtalk;"
+               f" subprocess.run([sys.executable, '-c', {app!r}], check=True)")
+    for code in (app, service):
+        out = subprocess.run([sys.executable, "-c", code], env=env,
+                             capture_output=True, text=True, timeout=60)
+        assert out.returncode == 0 and out.stdout.strip() == str(users), out.stderr
+
+
 def test_tuxtalks_own_variables_go():
     env = clean({"HF_HUB_DISABLE_XET": "1", "DEV_MODE": "1", "TUXTALK_LOG_DIR": "/x",
                  "HOME": "/home/u"})
@@ -124,8 +145,6 @@ def test_every_tuxtalk_process_turns_off_huggingfaces_xet_downloads():
     """XET skips the progress callback, so a model's download window would
     sit at 0 % to the end. Set on the package's import, so it's there before
     huggingface_hub reads it, in the tray, the service and Preferences alike."""
-    import os
-    import sys
     env = {k: v for k, v in os.environ.items() if k != "HF_HUB_DISABLE_XET"}
     out = subprocess.run(
         [sys.executable, "-c", "import tuxtalk, huggingface_hub.constants as c;"

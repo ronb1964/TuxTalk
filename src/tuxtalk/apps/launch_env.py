@@ -10,7 +10,7 @@ import os
 import sys
 from collections.abc import Mapping
 
-from tuxtalk import SSL_CERT_FILE_SET_BY_TUXTALK
+from tuxtalk import SSL_CERT_FILE_SET_BY_TUXTALK, USERS_ORT_TELEMETRY
 
 # Set by TuxTalk or its launchers, never by the user's desktop.
 _TUXTALK_VARIABLES = (
@@ -42,17 +42,23 @@ _SET_BY_TUXTALK = (
 USERS_GDK_BACKEND = "TUXTALK_USERS_GDK_BACKEND"
 
 
+def _give_back(env: dict, name: str, kept: str):
+    """Put the user's *name* in *env* in place of TuxTalk's, from the
+    variable *kept* ("" for none), which is dropped. Without it, no change."""
+    if kept in env:
+        users = env.pop(kept)
+        env.pop(name, None)
+        if users:
+            env[name] = users
+
+
 def with_users_gdk_backend(environ) -> dict:
     """A copy of *environ* with the user's GDK_BACKEND in place of the
     service's, from USERS_GDK_BACKEND, which is dropped: for a window or
     app the service starts, as under XWayland a dropdown doesn't open on a
     click. Outside the service, a plain copy."""
     env = dict(environ)
-    if USERS_GDK_BACKEND in env:
-        users = env.pop(USERS_GDK_BACKEND)
-        env.pop("GDK_BACKEND", None)
-        if users:
-            env["GDK_BACKEND"] = users
+    _give_back(env, "GDK_BACKEND", USERS_GDK_BACKEND)
     return env
 
 
@@ -88,7 +94,9 @@ def clean(environ: Mapping[str, str], venv: str | None = None) -> dict[str, str]
     venv's ctranslate2 libraries on LD_LIBRARY_PATH without setting VIRTUAL_ENV.
     """
     venv = _running_venv() if venv is None else venv
-    env = {k: v for k, v in with_users_gdk_backend(environ).items()
+    users = with_users_gdk_backend(environ)
+    _give_back(users, "ORT_DISABLE_TELEMETRY", USERS_ORT_TELEMETRY)
+    env = {k: v for k, v in users.items()
            if k not in _TUXTALK_VARIABLES and not k.startswith("TUXTALK_")}
     ours = [root.rstrip("/") for root in (environ.get("APPDIR", ""), _apprun_folder(environ),
                                           venv) if root]

@@ -26,7 +26,7 @@ NO_MATCH = "Open command: no app matched; typed as words"
 # CUDA download, so TuxTalk hides the GPU there with CUDA_VISIBLE_DEVICES;
 # the dictation service runs with GDK_BACKEND=x11.
 LEAKS = ("APPDIR|APPIMAGE|ARGV0|OWD|PYTHONPATH|PYTHONHOME|GI_TYPELIB_PATH|CUDA_VISIBLE_DEVICES"
-         "|GDK_BACKEND|HF_HUB_DISABLE_XET|TUXTALK_[A-Z_]*")
+         "|GDK_BACKEND|HF_HUB_DISABLE_XET|ORT_DISABLE_TELEMETRY|TUXTALK_[A-Z_]*")
 # A search path still holding the AppImage's mount.
 MOUNT_ON_A_PATH = r"(LD_LIBRARY_PATH|PATH)=.*/\.mount_"
 # Python or GTK apps to try, with the phrase that opens each.
@@ -367,9 +367,10 @@ def _inherited(run, program):
         check=False).stdout
     if "NOT_FOUND" in answer or "READ" not in answer:
         return [f"couldn't find {program}'s process to read its environment"]
-    # The session's own GDK_BACKEND is the user's, which clean() puts back.
+    # The session's own values of these are the user's, which clean() puts back.
     session = run.vm.ssh("systemctl --user show-environment", check=False).stdout
-    users = {line for line in session.splitlines() if line.startswith("GDK_BACKEND=")}
+    users = {line for line in session.splitlines()
+             if line.startswith(("GDK_BACKEND=", "ORT_DISABLE_TELEMETRY="))}
     names = sorted(line.split("=", 1)[0] for line in answer.splitlines()
                    if "=" in line and line not in users)
     return [f"{program} started with TuxTalk's {', '.join(names)}"] if names else []
