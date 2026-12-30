@@ -70,8 +70,9 @@ the VM run, a fresh start, a tag or a release), read RELEASE.md in full too.
   every file Step 11 lists.
 - Push to GitHub, or post or send anything public (PUBLISHING.md).
 - Restart TuxTalk, dev or AppImage, while Ron may be using it: if the newest
-  line of `~/.config/tuxtalk/tuxtalk.log` is under five minutes old, wait
-  until he's idle.
+  line of `~/.config/tuxtalk-dev/tuxtalk.log` (the AppImage's:
+  `~/.config/tuxtalk/tuxtalk.log`) is under five minutes old, wait until
+  he's idle.
 - Set GDK_BACKEND globally, or damage `.venv/`, `src/tuxtalk/`, the dev
   launcher or Ron's config files ("RON'S DAILY SETUP").
 
