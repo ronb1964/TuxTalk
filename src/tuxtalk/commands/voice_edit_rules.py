@@ -83,7 +83,7 @@ def _asked(raw: str, rest: str, can_you) -> bool:
         return True
     if "?" not in raw and "¿" not in raw:
         return False
-    return "?" in raw.rstrip(" .!?") or not _starts_with(rest.lstrip(" ¿"), can_you)
+    return "?" in raw.rstrip(" .!?") or not _starts_with(rest, can_you)
 
 
 def asked_instead(said: str, lang: str = "en") -> bool:

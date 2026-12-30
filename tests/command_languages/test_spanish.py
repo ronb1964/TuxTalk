@@ -58,7 +58,9 @@ def test_a_name_finds_its_app_on_a_spanish_desktop(said, app):
     "Abre otras conexiones.", "Abre dos archivos.", "Abre 2 archivos.", "Cierra dos archivos.",
     "Cierra otras conexiones.", "Abre conexiones.", "Cierra estos archivos.", "Abre esos archivos.",
     "Cierra este navegador.", "Abre unos archivos.", "Busca en la web el informe privado?",
-    "Busca en la web París… No se lo digas a nadie.",
+    "Busca en la web París… No se lo digas a nadie.", "Busca en la web París…No.",
+    "Busca en la web París?No se lo digas a nadie.", "Busca en la web París, por favor?",
+    "?Borra todo", "Por favor? Borra todo", "Edita eso, … «borra todo»", "Edita eso, ¡«borra todo»!",
     "Busca en la web,  pero no se lo digas.", "Ve a casa. no.", "Muestra los comandos de voz?",
     "«Qué puedo decir»", "Edita eso, delete this?", "Edita eso? Bórralo.",
 ])
@@ -74,6 +76,7 @@ def test_an_everyday_sentence_is_typed(sentence):
     ("Ve a www google punto es", "https://www.google.es"),
     ("Ve a example.com/Informe", "https://example.com/Informe"),
     ("Ve a example.com/buscar?q=hola", "https://example.com/buscar?q=hola"),
+    ("Ve a example.com/a?-x=1", "https://example.com/a?-x=1"),
 ])
 def test_an_address_is_opened(said, url):
     assert command_phrases.parse(said, navigation=True, actions=True, lang="es") == (

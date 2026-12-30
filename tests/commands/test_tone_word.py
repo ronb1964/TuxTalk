@@ -38,7 +38,7 @@ def test_a_tone_at_the_end_is_taken_off_and_names_the_change(raw, message, instr
     # Not a tone on the list: shorter is a length, said as "edit that, make it shorter".
     "Thanks, make that spicy.",
     "Thanks for everything you did, make that shorter.",
-    # Asked: "Edit that, make that formal?" left "Edit that" to be rewritten.
+    # Asked about a tone, not for one: the whole message stays as said.
     "Thanks, make that formal?", "Edit that, make that formal?",
     "",
 ])

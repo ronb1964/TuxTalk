@@ -149,9 +149,12 @@ _KEY_WORDS_AT_END = re.compile(r"\b(?:(?P<tab>press,?\s+tab)|return)\b(?=[\s.!?,
                                re.IGNORECASE)
 
 
-def _held_as_words(raw: str) -> str:
-    """*raw* with the English key words at its end held as words through
-    normalize, in any language."""
+def _held_as_words(raw: str, match: re.Match | None = None) -> str:
+    """*raw* with the English key words at its end, and the key *match*
+    found, held as words through normalize, in any language: German says
+    the verb after it, and "Return drücken?" made a line break."""
+    if match is not None and match.group("key").lower() == "return":
+        raw = raw[:match.start("key")] + LITERAL_REPLACEMENTS["return"] + raw[match.end("key"):]
     return _KEY_WORDS_AT_END.sub(
         lambda m: LITERAL_REPLACEMENTS["press tab" if m.group("tab") else "return"], raw)
 
@@ -186,7 +189,7 @@ def split_key_command(raw: str, lang: str = "en") -> tuple[str, str]:
         return raw, ""
     key = "TAB" if match.group("key").lower() in _TAB_NAMES else "ENTER"
     if _asked_as_words(raw, match, key, lang):
-        return _held_as_words(raw), ""
+        return _held_as_words(raw, match), ""
     if match.group("literal"):
         # Typed as words, without "literal", like "literal new line", and
         # with "the words" ("das Wort", "la palabra", "le mot"), which are

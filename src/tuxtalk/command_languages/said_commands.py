@@ -23,7 +23,7 @@ from functools import cached_property
 from tuxtalk.text import spoken_numbers
 from tuxtalk.text.said_marks import MarkWords
 from tuxtalk.text.spoken_addresses import split_scheme
-from tuxtalk.text.undo import ASKED_OR_QUOTED, EDGES
+from tuxtalk.text.undo import ASKED_OR_QUOTED, EDGES, OPENING_QUOTE
 
 _PARTS = {"n": r"\d+|[^\W\d]+(?: [^\W\d]+){0,2}", "app": ".+", "name": ".+"}
 _NOTATION = {"[": "(?:", "]": ")?", "(": "(?:", ")": ")", "|": "|"}
@@ -114,17 +114,23 @@ class SaidCommands:
         """Whether *raw* asks about a command or names it, and so is never
         one, whatever it says: "¿Borra todo?" asks what a button does, and
         «Borrar todo» is what it says. Only "what can I say" is a command
-        that is a question itself. A quote after a "please" names it too:
-        "Por favor, «borra todo»".
+        that is a question itself, and "go to" a web address whose query
+        holds the only "?" ("ve a example.com/buscar?q=hola"). A quote
+        after a "please" names it too: "Por favor, «borra todo»".
 
-        Each reader below asks this itself, so no caller can run a command
-        asked about by leaving the check out."""
+        The readers of a command said alone (undo, select, action, edit,
+        fix that word, remember that) ask this themselves, so no caller can
+        run one asked about by leaving the check out."""
         said = self.without_please(raw)
-        if not ASKED_OR_QUOTED.search(said):
+        if OPENING_QUOTE.match(raw) or OPENING_QUOTE.match(said):
+            return True
+        if not ASKED_OR_QUOTED.search(raw):
             return False
-        return bool(ASKED_OR_QUOTED.match(said.lstrip(" ¿"))
-                    or self._english(said, self._actions) != _A_QUESTION
-                    and self._tidy(said) != _A_QUESTION)
+        page = self._web_page(raw) or ""
+        if page.startswith("go to ") and "¿" not in raw and raw.count("?") == page.count("?"):
+            return False
+        return (self._english(said, self._actions) != _A_QUESTION
+                and self._tidy(said) != _A_QUESTION)
 
     def undo_command(self, raw: str) -> str | None:
         """The English undo *raw* is. A mark inside it makes it text to type,
@@ -294,7 +300,7 @@ class SaidCommands:
         raw = self.without_please(raw)
         if m := self._web_search.match(raw):
             words = m["words"].strip(" \t\n\u00a0,:;.!")
-            sentence = self._not_searched.match(words) or re.search(r"[.!…]\s", words)
+            sentence = self._not_searched.match(words) or re.search(r"[.!]\s", words)
             return f"web search {words}" if words and not sentence else None
         if not (m := self._go_to.match(raw)):
             return None

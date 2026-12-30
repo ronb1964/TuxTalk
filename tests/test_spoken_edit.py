@@ -233,8 +233,8 @@ def test_edit_that_then_a_pause_waits_for_the_next_phrase(editing):
     ("ru", "Удали всё?"),
 ])
 def test_a_question_after_edit_that_and_a_pause_is_typed(editing, monkeypatch, lang, asked):
-    """"Edit that", a pause, then "Delete it?": the dictation was deleted,
-    where "Edit that? Delete it" said in one go is typed."""
+    """A pause makes no question an instruction: "Edit that", a pause, then
+    "Delete it?" is typed, as "Edit that? Delete it" said in one go is."""
     pressed, edits, problems = editing
     monkeypatch.setattr(live, "command_language", lang)
     assert _said("Edit that.", "middle")

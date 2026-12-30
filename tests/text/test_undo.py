@@ -92,6 +92,7 @@ def test_everything_with_punctuation():
     ("Die letzten zwei Wörter löschen?", "de"), ("«Delete everything»", "en"),
     ('"Clear all"', "en"), ("„Alles löschen“", "de"), ("»Alles löschen«", "de"),
     ("‹Delete everything›", "en"), ("'Delete everything'", "en"), ("”Delete everything”", "en"),
+    ("… «Delete everything»", "en"), ("?Delete everything", "en"), ("?Alles löschen", "de"),
 ])
 def test_a_question_about_an_undo_command_or_its_name_in_quotes_deletes_nothing(said, lang):
     assert detect_undo_command(said, lang) is None

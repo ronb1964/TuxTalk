@@ -101,6 +101,15 @@ def test_german_press_enter_and_tab_with_german_commands_on(raw, expected):
     assert split_key_command(raw, "de") == expected
 
 
+@pytest.mark.parametrize("said", ["Return drücken?", "Return-Taste drücken?",
+                                  "Hallo, Return drücken?"])
+def test_return_asked_about_in_german_is_typed_with_no_new_line(said):
+    """German says the verb after the key: a "Return" held only at the very
+    end still became a line break."""
+    kept, key = split_key_command(said, "de")
+    assert key == "" and "return" in normalize_text(kept).lower()
+
+
 def test_literal_press_return_types_the_words():
     """Not "Press" and a new line: normalize makes a "return" left at the
     end a line break."""

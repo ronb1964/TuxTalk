@@ -161,10 +161,13 @@ def test_a_question_about_a_command_is_typed(lang):
                 for way in ways_to_say(phrase.replace("<n>", "2"))]
     commands += list(language.listed["close window"]) + [
         way for phrase in language.edit_that for way in ways_to_say(phrase)]
+    please = language.please[0]
     wrong = [asked for command in commands
              for asked in (f"{command}?", f"{command} ?!", f"{command}?...",
-                           f"{command}? {language.please[0]}.", f'"{command}?"',
-                           f"{language.please[0].capitalize()}, «{command}»", f"'{command}'")
+                           f"{command}? {please}.", f"{command}, {please}?",
+                           f"{please.capitalize()}? {command}", f"?{command}", f'"{command}?"',
+                           f"{please.capitalize()}, «{command}»", f"{please.capitalize()}: «{command}»",
+                           f"'{command}'", f"… «{command}»")
              if not is_typed(asked, lang, menu(), DEFAULTS)]
     assert not wrong
 
@@ -176,7 +179,8 @@ def test_each_reader_refuses_a_command_asked_about_or_quoted(lang):
     language, listed = SAID_COMMANDS[lang], SAID_COMMANDS[lang].listed
     clear, please = listed["delete everything"][0], language.please[0].capitalize()
     assert language.undo_command(clear) == "delete everything"
-    for asked in (f"{clear}?", f"«{clear}»", f"{please}, «{clear}»"):
+    for asked in (f"{clear}?", f"«{clear}»", f"{please}, «{clear}»", f"… «{clear}»",
+                  f"¡«{clear}»!"):
         assert language.undo_command(asked) is None
         assert language.edit_command(asked) is None
         assert voice_edit_rules.spoken_edit(f"{listed['edit that, make it shorter'][0].split(',')[0]}, {asked}", lang) is None
@@ -184,6 +188,29 @@ def test_each_reader_refuses_a_command_asked_about_or_quoted(lang):
     assert language.action_command(f"{listed['new tab'][0]}?") is None
     assert not language.is_fix_word(f"{listed['fix that word'][0]}?")
     assert not language.is_remember(f"«{listed['remember that'][0]}»")
+
+
+@pytest.mark.parametrize("lang", LANGUAGES)
+def test_a_clear_asked_with_please_empties_nothing_after_edit_that_too(lang, monkeypatch):
+    """The real undo, only the clearing recorded: the "?" around a "please"
+    asks ("Borra todo, por favor?"), with "edit that" waiting for its
+    instruction too, which undo is asked about before."""
+    monkeypatch.setattr(live, "command_language", lang)
+    cleared = []
+    monkeypatch.setattr(voice_commands, "_clear_text_box", lambda *_: cleared.append(1))
+    message = rs.state.current.message
+    job = types.SimpleNamespace(message=message, beeps_on=False, notify_on=False,
+                                chunk_role=None, injection_mode="type")
+    language = SAID_COMMANDS[lang]
+    clear, please = language.listed["delete everything"][0], language.please[0]
+    for waiting in (None, "the last dictation"):
+        monkeypatch.setattr(message, "edit_waiting", waiting)
+        for said in (f"{clear}, {please}?", f"{please.capitalize()}? {clear}", f"?{clear}",
+                     f"… «{clear}»", f"{please.capitalize()}: «{clear}»"):
+            pipeline._ran_as_command(said, job)
+    assert cleared == []
+    assert pipeline._ran_as_command(f"{clear}, {please}.", job)
+    assert cleared == [1]
 
 
 @pytest.mark.parametrize("lang", LANGUAGES)

@@ -301,7 +301,12 @@ before 0.15.0, so older entries use that name.
 
 - Saying "Delete everything?" or "Alles löschen?" as a question, or naming
   it in quotes (" ' “ „ « » ‹ ›), no longer clears the text box: the words
-  are typed. So is "Press Enter?", which no longer presses Enter.
+  are typed, with a "please" too ("Delete everything, please?"). So is
+  "Press Enter?" or "Return drücken?", which no longer presses Enter or
+  starts a new line.
+
+- "Web search" stops at a trailing-off "…": "Web search Paris… No, don't
+  tell anyone" is typed, and nothing goes to the search engine.
 
 - With the Labs app commands, "Open 2 files", "Open other connections" and
   "Open more settings" are typed as the sentences they are, instead of
