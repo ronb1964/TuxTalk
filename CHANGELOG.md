@@ -15,7 +15,8 @@ before 0.15.0, so older entries use that name.
 - So do voice commands in French, Italian, Brazilian Portuguese, Bulgarian and
   Russian: "efface le dernier mot", "apri Firefox", "fecha a janela", "отвори
   Firefox", "закрой окно". They're first tries too, so tell us in Discussions
-  what sounds wrong. Help → Writing lists each language's commands.
+  what sounds wrong. Help → Writing has some of each, and Voice Commands lists
+  them all.
 
 - "Remove the square brackets" in a voice edit takes out [ and ] only, and
   leaves the round ones.
@@ -138,8 +139,8 @@ before 0.15.0, so older entries use that name.
   its size while the computer was busy. It now shows where you put it.
 
 - TuxTalk's windows, messages and Help come in Italian, Brazilian
-  Portuguese, Bulgarian and Russian too, and each has voice commands for
-  punctuation, new lines, Enter and Tab as a first try, with its own words
+  Portuguese, Bulgarian and Russian too, and each has voice commands as a
+  first try (nearly every command, see above), with its own words
   for @ and the underscore in an address, and Remove "um" takes out their
   hesitation sounds ("ehm", "эм", "ъм"). They were written without a speaker
   of each yet, so corrections in Discussions are welcome.

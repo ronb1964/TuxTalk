@@ -608,7 +608,7 @@ Said on their own, nearly all the commands above work in Spanish too, with their
 | "borra la última palabra" / "borra las últimas tres frases" | Undoes what you dictated |
 | "borra todo" | Clears the whole box |
 | "corrige la palabra" | Opens Fix a Word |
-| "edita eso, hazlo más corto" | Changes what you just dictated |
+| "edita eso, hazlo más corto" (voice editing) | Changes what you just dictated |
 | "todo en mayúsculas" / "quita las comas" (voice editing) | Done exactly, without the AI |
 | "selecciona la última frase" / "ve al final" (Labs) | Selects and moves |
 | "abre Firefox" / "cierra la ventana" / "nueva pestaña" (Labs) | Apps, windows and keys |
