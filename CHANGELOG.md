@@ -12,8 +12,9 @@ before 0.15.0, so older entries use that name.
   Español. They're a first try written without a Spanish speaker, so
   corrections in Discussion #60 are welcome.
 
-- So do voice commands in French: "efface le dernier mot". It's a first try
-  too, so tell us in Discussions what sounds wrong.
+- So do voice commands in French and Italian: "efface le dernier mot", "apri
+  Firefox". They're first tries too, so tell us in Discussions what sounds
+  wrong.
 
 - "Remove the square brackets" in a voice edit takes out [ and ] only, and
   leaves the round ones.
