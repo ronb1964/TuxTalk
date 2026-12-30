@@ -423,6 +423,19 @@ def test_every_quote_mark_unicode_has_names_a_command():
     assert not [mark for mark in marks if not undo.quoted(f"{mark}Delete everything")]
 
 
+@pytest.mark.parametrize("code", [0x2BC, 0x149, 0xE0022, 0x41])
+def test_a_letter_named_an_apostrophe_or_an_invisible_tag_is_no_quote(code):
+    assert not undo.is_quote_mark(chr(code)) and not undo.quoted(f"{chr(code)}Delete everything")
+
+
+def test_only_an_apostrophe_inside_a_word_is_no_quote():
+    """"s'il", "l’ultima", "don´t" are words; "borra«todo»el" holds quotes."""
+    for word in ("s'il", "l’ultima", "don´t", "l‘onglet", "rock＇n"):
+        assert not undo.QUOTE.search(word), word
+    for word in ("borra«todo»el", 'borra"todo"el', "borra“todo”el", "borra「todo」el"):
+        assert undo.QUOTE.search(word), word
+
+
 @pytest.mark.parametrize("code", [0x22, 0x201F, 0x201E, 0x300C, 0xFF02, 0x275D, 0x1F676, 0x60, 0xB4, 0x55A])
 def test_each_kind_of_quote_names_a_command(code):
     """Straight, reversed, low, corner, fullwidth and ornamental quotes, and

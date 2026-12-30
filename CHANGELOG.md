@@ -310,7 +310,9 @@ before 0.15.0, so older entries use that name.
   favor?"). So is a question about Enter ("Press Enter?", "Should I press
   enter?", "Return drücken?"), which no longer presses Enter or starts a
   new line. After a pause, "Call me back, press enter?" still sends, now
-  as "Call me back?", and "Great, press enter!" as "Great!".
+  as "Call me back?", and "Great, press enter!" as "Great!". With the
+  voice editing key, or after "edit that", a deletion with quotes in it
+  ("delete “everything”") deletes nothing and goes to no AI.
 
 - "Web search" stops at a trailing-off "…" or "...": "Web search Paris…
   No, don't tell anyone" is typed, and nothing goes to the search engine.

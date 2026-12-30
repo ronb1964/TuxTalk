@@ -595,8 +595,7 @@ def _change_selection(get_instruction, beeps_on, injection_mode, where, t0, mess
     # may change the selection after it.
     if _cancelled(message):
         return _UNCHANGED
-    if not instruction:
-        notices.edit_problem("no_instruction", beeps_on)
+    if _no_instruction(instruction, beeps_on):
         return _UNCHANGED
     # Esc a moment before stops their keys at the first.
     with keyboard_output.until_cancelled(message):
@@ -615,6 +614,18 @@ def _change_selection(get_instruction, beeps_on, injection_mode, where, t0, mess
                 f"(took {time.monotonic() - t0:.2f}s)")
     return _rewrite_over_selection(result, selected, injection_mode, message, beeps_on, where,
                                    went_in)
+
+
+def _no_instruction(instruction, beeps_on) -> bool:
+    """Whether *instruction* gives none, the user told: nothing heard, or a
+    deletion with a quote in it ("borra “todo”"), named rather than asked
+    for, perhaps, as "edit that" reads it too."""
+    if instruction and voice_edit_rules.quoted_deletion(instruction, live.command_language):
+        logger.info("Voice edit: a deletion with a quote in it, not taken as one")
+    elif instruction:
+        return False
+    notices.edit_problem("no_instruction", beeps_on)
+    return True
 
 
 def _copy_selection(where, beeps_on, message, ask=True):

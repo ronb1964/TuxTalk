@@ -33,7 +33,9 @@ _PARTS = {"n": r"\d+|[^\W\d]+(?: [^\W\d]+){0,2}", "app": ".+", "name": ".+"}
 _NOTATION = {"[": "(?:", "]": ")?", "(": "(?:", ")": ")", "|": "|"}
 _TOKEN = re.compile(r"<(?P<part>\w+)>|(?P<mark>[][()|])|(?P<words>[^][()|<>]+)")
 # The engine's curly apostrophe, and Russian's ё, which is mostly written е.
-_ONE_SPELLING = str.maketrans({"’": "'", "ё": "е", "Ё": "Е"})
+# What engines write for an apostrophe ("l’onglet", "S´il").
+_APOSTROPHES = "'’‘´"
+_ONE_SPELLING = str.maketrans({**dict.fromkeys(_APOSTROPHES[1:], "'"), "ё": "е", "Ё": "Е"})
 # An accented letter in a phrase stands for the plain one too. Not ñ, a letter
 # of its own, nor any Cyrillic one, nor in the words whose plain spelling is
 # an everyday word: Portuguese "dê" and "dá" (give) are "de" and "da" (of),
@@ -65,7 +67,7 @@ def pattern(phrase: str) -> str:
             return f"(?P<{m['part']}_{m.start()}>{_PARTS[m['part']]})"
         if m["mark"]:
             return _NOTATION[m["mark"]]
-        return _accents_optional(re.escape(m["words"]).replace("'", "['’]"))
+        return _accents_optional(re.escape(m["words"]).replace("'", f"[{_APOSTROPHES}]"))
     return _TOKEN.sub(written, phrase.translate(_ONE_SPELLING))
 
 
@@ -104,12 +106,13 @@ def _any_of(phrases: tuple) -> str:
 
 def _please_around(please: str) -> re.Pattern:
     """What finds the expression *please* before or after a command's words,
-    never with the "?" that makes the command a question, and after another
-    mark with no space too ("Borra todo;por favor"). A run of marks is read
+    never with the "?" that makes the command a question, and right after
+    a pause's mark too ("Borra todo;por favor"), never a word's or an
+    address's ("example.com/porfa", "super-porfa"). A run of marks is read
     once, from its start, as going back and forth over a long one took a
     while."""
-    return re.compile(rf"^\s*{please}\b[\s,.!]*|(?<![\s,])[\s,]*\b{please}(?=[\s.!?]*$)[\s.!]*",
-                      re.IGNORECASE)
+    return re.compile(rf"^\s*{please}\b[\s,.!]*|(?<![\s,])(?:[\s,]+|(?<=[;:!…])|(?<=\.\.))"
+                      rf"{please}(?=[\s.!?]*$)[\s.!]*", re.IGNORECASE)
 
 
 @dataclass(frozen=True)
@@ -183,7 +186,7 @@ class SaidCommands:
         """The English undo *raw* is. A mark inside it makes it text to type,
         as in English (undo.detect_undo_command)."""
         said = EDGES.sub("", self.without_please(raw))
-        if self.asked_or_quoted(raw) or re.search(r"[^\w\s'’]", said):
+        if self.asked_or_quoted(raw) or re.search(rf"[^\w\s{_APOSTROPHES}]", said):
             return None
         return self._english(raw, self._undo)
 

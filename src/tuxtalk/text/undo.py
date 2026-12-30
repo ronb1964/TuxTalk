@@ -88,11 +88,18 @@ def is_quote_mark(c: str) -> bool:
         category[0] in "PS" and any(word in unicodedata.name(c, "") for word in QUOTE_NAMES))
 
 
-QUOTE_MARKS = re.escape("`´" + "".join(
-    c for block in QUOTE_BLOCKS for c in map(chr, block) if is_quote_mark(c)))
+_QUOTE_CHARS = "`´" + "".join(
+    c for block in QUOTE_BLOCKS for c in map(chr, block) if is_quote_mark(c))
+QUOTE_MARKS = re.escape(_QUOTE_CHARS)
 OPENING_QUOTE = re.compile(rf"^\W*[{QUOTE_MARKS}]")
-# A quote mark that is no apostrophe inside a word ("s'il").
-QUOTE = re.compile(rf"(?<!\w)[{QUOTE_MARKS}]|[{QUOTE_MARKS}](?!\w)")
+# The marks written as an apostrophe inside a word ("s'il", "l’ultima",
+# "don´t"); any other quote mark there is a quote ("borra«todo»").
+# The fullwidth one by its code: the emoji font's check reads the marks
+# written out here as shown ones.
+APOSTROPHES = "'’‘´`՚" + chr(0xFF07)
+_IN_WORD = re.escape(APOSTROPHES)
+QUOTE = re.compile(rf"[{re.escape(''.join(c for c in _QUOTE_CHARS if c not in APOSTROPHES))}]"
+                   rf"|(?<!\w)[{_IN_WORD}]|[{_IN_WORD}](?!\w)")
 # A question mark or "¿" anywhere asks, read on the words as the engine
 # wrote them: a reader drops the marks around a command and a "please".
 ASKED_OR_QUOTED = re.compile(rf"[?¿]|{OPENING_QUOTE.pattern}")
@@ -112,7 +119,7 @@ def _past_please(text: str, without_please) -> tuple[str, str]:
     takes off, any number of times, as a reader drops them and every mark
     around them before it reads a command ("por, favor", "s’il te, plaît",
     'por "favor"'); its marks dropped but quotes."""
-    text = re.sub(r"(?<=\w)[’'](?=\w)", "'", text)
+    text = re.sub(rf"(?<=\w)[{_IN_WORD}](?=\w)", "'", text)
     said = " ".join(re.sub(rf"[^\w\s{QUOTE_MARKS}]+", " ", text).split())
     words = list(_WORD.finditer(said))
     first = 0

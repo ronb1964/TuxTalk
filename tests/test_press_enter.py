@@ -90,6 +90,8 @@ def test_enter_asked_about_is_typed_and_never_pressed(said, lang):
     ("S’il te… plaît, appuie sur entrée ?", "fr"),
     ("Hola. Por… favor, pulsa intro?", "es"), ("Bonjour. S’il te… plaît, appuie sur entrée ?", "fr"),
     ("Моля ви, натисни ентър?", "bg"), ("Porfa, pulsa intro?", "es"), ("Faz favor, pressione enter?", "pt"),
+    ("Hola. Por. . . . Favor, pulsa intro?", "es"), ("Bonjour. S´il te plaît, appuie sur entrée ?", "fr"),
+    ("Uno. Dos. Tres. Cuatro. Cinco. Por favor, por favor, pulsa intro?", "es"),
 ])
 def test_a_question_about_pressing_enter_is_typed(said, lang):
     """Only a pause after other words makes the "?" theirs: with none, or

@@ -166,6 +166,10 @@ def _held_as_words(raw: str, match: re.Match) -> str:
         lambda m: LITERAL_REPLACEMENTS["press tab" if m.group("tab") else "return"], raw)
 
 
+# More words than any "please", said a few times, has.
+_PLEASE_WORDS = 12
+
+
 def _told_after_words(raw: str, match: re.Match, lang: str) -> bool:
     """Whether the command *match* found in *raw* follows a pause after
     words of its sentence, more than a "please", whatever marks are in it:
@@ -174,9 +178,12 @@ def _told_after_words(raw: str, match: re.Match, lang: str) -> bool:
     if not any(mark in ",;:" for mark in match.group("lead")):
         return False
     head = raw[:match.start()]
-    # From the start, or from one of the last sentence ends: a "please" has
-    # no more words than that, and so no more marks in it.
-    starts = [0, *[m.end() for m in re.finditer(r"[.!?…]+", head)][-4:]]
+    # From the start, or from a sentence end among the last words: "please"
+    # said a few times has no more words than that. A run of marks, spaced
+    # or not, is one end ("Por. . . . Favor").
+    words = list(re.finditer(r"\w+", head))
+    near = words[-_PLEASE_WORDS].start() if len(words) >= _PLEASE_WORDS else 0
+    starts = [0, *[m.end() for m in re.finditer(r"[.!?…][\s.!?…]*", head) if m.end() >= near]]
     return not any(undo.only_please(head[start:], without_any_please(lang)) for start in starts)
 
 

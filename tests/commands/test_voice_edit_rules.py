@@ -6,6 +6,8 @@ all caps, never removed a comma, dropped the second line for "remove the word
 testing", and could only say "No change" to "make this bold". So exact jobs
 are done in code; formatting is the app's own shortcut, or an honest "can't".
 """
+import time
+
 import pytest
 
 from tuxtalk.output import keyboard_layout as kl
@@ -225,6 +227,8 @@ def test_deleting_the_selection(said, yes):
 @pytest.mark.parametrize("said, lang", [
     ('delete "everything"', "en"), ("Delete everything, «please»", "en"), ("remove `it`", "en"),
     ("lösch „alles“", "de"), ("borra “todo”", "es"), ("borra todo, «por favor»", "es"),
+    ("borra«todo»el texto", "es"), ('borra"todo"el texto', "es"), ("borra«todo»por favor", "es"),
+    ("delete “everything”, por favor", "es"),
 ])
 def test_a_deletion_with_a_quote_in_it_is_no_edit(said, lang):
     """Quoted, a deletion may be named, not asked for: the selection stays,
@@ -232,11 +236,19 @@ def test_a_deletion_with_a_quote_in_it_is_no_edit(said, lang):
     edit = {"en": "Edit that", "de": "Bearbeite das", "es": "Edita eso"}[lang]
     assert r.spoken_edit(f"{edit}, {said}", lang) is None
     assert r.asked_instead(said, lang)
+    assert r.quoted_deletion(said, lang)
 
 
 def test_a_quoted_word_to_take_out_is_still_taken_out():
     assert r.spoken_edit("Edit that, remove the word «please»") == "remove the word «please»"
     assert r.mechanical_edit("Say please now", "remove the word «please»") == "Say now"
+    assert not r.quoted_deletion("remove the word «please»", "en")
+
+
+def test_a_long_run_of_quotes_after_a_word_to_take_out_stays_quick():
+    start = time.perf_counter()
+    assert r.mechanical_edit("Say a now", "remove the word a" + "«" * 30000 + "b") is None
+    assert time.perf_counter() - start < 1
 
 
 # --- only what was asked about changes ---------------------------------------------------

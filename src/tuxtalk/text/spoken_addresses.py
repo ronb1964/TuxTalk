@@ -292,9 +292,9 @@ def ends_sentence_in_path(page: str, slash: str = _SLASH_WORD) -> bool:
     """Whether a sentence ends in the path or query of *page*, a web address
     as said, its path started by a "/" or by *slash* said: the words after
     it are no part of the address ("example.com/a?b=c. Slash secret",
-    "example.com/a?b=c? Dot secret", a quote or bracket closed after it)."""
+    "example.com/a?b=c? Dot secret", any quote or bracket after the mark)."""
     start = re.search(rf"/|\s{slash}\s", page, re.IGNORECASE)
-    return bool(start and re.search(r"[.!?…][\])}\"'”’»›]*\s", page[start.start():]))
+    return bool(start and re.search(r"[.!?…][^\w\s]*\s", page[start.start():]))
 
 
 def address(said: str) -> str | None:
