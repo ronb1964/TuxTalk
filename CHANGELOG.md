@@ -115,7 +115,8 @@ before 0.15.0, so older entries use that name.
   question or exclamation mark after it goes, as its period always did (#84,
   thanks to sxe). "¿Press tab?" at the end of a dictation, with Spanish's
   opening mark, moves on to the next field as "Press tab?" does, and Enter
-  in a Spanish question ("¿Puedes pulsar intro?") is typed, not pressed.
+  in a Spanish question ("¿Puedes pulsar intro?") is typed, not pressed;
+  after a pause it sends the question ("¿Me llamas luego, pulsa intro?").
 
 - A short pause at a said dash, hyphen or "dot dot dot", or before an
   opening bracket, no longer leaves the speech model's comma or period
