@@ -178,17 +178,25 @@ def _asked_as_words(raw: str, match: re.Match, key: str, lang: str) -> bool:
         or (key == "ENTER" and asked and not match.group("literal"))
 
 
+def _words_before(raw: str, match: re.Match, key: str) -> str:
+    """The words said before the key command *match* found in *raw*. Before
+    Enter they keep their own sentence-ending punctuation ("noon."), but a
+    comma or colon that only led into the command is dropped, and a "?" or
+    "!" after the command ends them ("Call me back, press enter?"). Before
+    Tab a period goes too: the engine ends "John" with one, and a name or a
+    number in a form box doesn't; a "?" or "!" was said and stays."""
+    lead, words = match.group("lead").strip(), raw[:match.start()].rstrip(" ,;:")
+    if not words.strip():
+        return ""
+    after = next((c for c in raw[match.end("key"):] if c in "?!"), "") if key == "ENTER" else ""
+    ending = next((c for c in lead if c in ("!?" if key == "TAB" else ".!?")), "") or after
+    return (words + ending).strip()
+
+
 def split_key_command(raw: str, lang: str = "en") -> tuple[str, str]:
     """(the dictation without a closing "press enter" or "press tab", the key
     said: "ENTER", "TAB" or ""), with *lang*'s words for it understood too
-    ("Enter drücken").
-
-    The words before Enter keep their own sentence-ending punctuation
-    ("noon."), but a comma or colon that only led into the command is dropped,
-    and a "?" or "!" after the command ends them ("Call me back, press enter?").
-    Before Tab a period goes too: the engine ends "John" with one, and a name
-    or a number in a form box doesn't; a "?" or "!" was said and stays.
-    """
+    ("Enter drücken")."""
     match = next((m for pattern in _TRAILING_BY_LANGUAGE.get(lang, (_TRAILING,))
                   if raw and (m := pattern.search(raw))), None)
     if not match:
@@ -204,10 +212,7 @@ def split_key_command(raw: str, lang: str = "en") -> tuple[str, str]:
         if _DROPPED_LITERAL.match(match.group("literal")):
             held = held[:match.start("literal")] + held[match.end("literal"):]
         return held, ""
-    lead, words = match.group("lead").strip(), raw[:match.start()].rstrip(" ,;:")
-    after = next((c for c in raw[match.end("key"):] if c in "?!"), "") if key == "ENTER" else ""
-    ending = next((c for c in lead if c in ("!?" if key == "TAB" else ".!?")), "") or after
-    return (words + ending).strip() if words.strip() else "", key
+    return _words_before(raw, match, key), key
 
 
 # Words an English sentence doesn't end on: letting go of the key after one
