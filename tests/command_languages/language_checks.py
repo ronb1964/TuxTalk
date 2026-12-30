@@ -51,6 +51,13 @@ def app_for(raw, lang, entries, defaults):
     return found.entries[0].english_name if found.kind == "one" else None
 
 
+def english_for(raw, lang):
+    """The English command *raw* is, whichever setting it needs."""
+    language = SAID_COMMANDS[lang]
+    return (language.undo_command(raw) or language.select_command(raw)
+            or language.action_command(raw) or language.edit_command(raw))
+
+
 def ways_to_say(phrase):
     """Each way to say *phrase*, in said_commands' notation: "[la ]ventana"
     is "ventana" and "la ventana"."""

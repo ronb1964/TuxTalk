@@ -218,8 +218,7 @@ def test_le_mot_types_every_mark_phrase_the_list_shows():
     """Help says "le mot" before a mark types its words, "le mot" with them."""
     from tuxtalk.commands.reference import SECTIONS
     phrases = [phrase for section in SECTIONS for command in section.commands
-               for phrase in command.said_in("fr")
-               if not phrase.startswith(("literal", "appuie", "appuyez"))]
+               if command.kind == "inline" for phrase in command.said_in("fr")]
     assert phrases
     for phrase in phrases:
         typed = normalize_text(f"Écris le mot {phrase} ici", lang="fr")
