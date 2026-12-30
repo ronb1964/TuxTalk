@@ -299,8 +299,9 @@ ITALIAN = SaidCommands(
     dot="punto",
     slash="(?:slash|barra)",
     web_search=("(cerca|cercare) (sul web|su internet|in internet|in rete)", "ricerca web"),
-    # Not "dei", "degli" and "delle": "cerca su internet delle scarpe". "Della"
-    # names whose site it is ("sul web della banca").
+    # Not "dei", "degli" and "delle": "cerca su internet delle scarpe". "Del"
+    # and "della" may name whose site it is ("sul web della banca") or what to
+    # search for ("del pane"): an unclear search is typed rather than sent.
     not_searched="di|del|dello|della|dell['’]|ma|e|ed",
     listed={
         "delete last word": ("cancella l'ultima parola", "elimina l'ultima parola"),

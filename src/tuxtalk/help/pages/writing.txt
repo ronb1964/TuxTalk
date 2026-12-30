@@ -143,15 +143,19 @@ your language first. Some of them:
     буквами</b>, <b>выдели последнее предложение</b>, <b>открой Firefox</b>, <b>закрой
     окно</b>, <b>кликни на Сохранить</b>.
 
-An app needs its whole name in these languages, as your menu shows it, its program's name,
-or what it is (<b>abre el navegador</b>). Only a few go by a short one too: Chrome,
-Chromium, Brave, Edge, GIMP, Writer, Calc, Impress, Telegram, VS Code and Zoom.
+A command said in one of these languages needs an app's whole name, as your menu shows it,
+its program's name, or what it is (<b>abre el navegador</b>). Only a few go by a short one
+too: Chrome, Chromium, Brave, Edge, GIMP, Writer, Calc, Impress, Telegram, VS Code and Zoom.
+An English command still finds an app by part of its name: <b>open thunder</b> opens
+Thunderbird.
 
 These forms work, and so do some others: how many ways there are to say one differs from
 language to language. Words with a question mark in them are typed, all but the question
-"what can I say?" in your language and a change asked for after "edit that" (<b>edita eso,
-¿puedes hacerlo más corto?</b>). "Press Enter?" is typed too, in every language, while
-"Press Tab?" presses Tab. English commands keep working beside them.
+"what can I say?" in your language, a change asked for after "edit that" (<b>edita eso,
+¿puedes hacerlo más corto?</b>) and a web address that has one in it
+(<b>ve a example.com/buscar?q=hola</b>). A command in quotes is typed too («borra todo»).
+"Press Enter?" on its own is typed in every language, while "Press Tab?" presses Tab.
+English commands keep working beside them.
 Changing your mind mid-sentence ("no wait") and the tone word ("make that formal") stay
 English. They were written without a speaker of each, so if one sounds wrong or does
 nothing, say so on TuxTalk's GitHub.
@@ -525,7 +529,7 @@ Hold <b>{hold}</b>, say <b>close Firefox</b>, let go. Nothing is typed.
   • <b>close Firefox</b> closes its front window (the one you used last), <b>close all
     Firefox</b> closes every one, <b>close window</b> closes the one you're in.
   • Say the app's name as your menu shows it. For an open app, one word of it is enough
-    in English and German: <b>close Chrome</b> for Google Chrome.
+    when the command is in English or German: <b>close Chrome</b> for Google Chrome.
   • <b>switch to Firefox</b> brings it to the front. If Firefox isn't open, a note says
     so; say <b>open Firefox</b> to start it.
   • <b>minimize window</b>, <b>maximize window</b> and <b>restore window</b>.
@@ -673,9 +677,9 @@ Put <b>literal</b> before any of these to type the words: <b>literal new tab</b>
   • Only a dictation that is just the command counts. "I opened Firefox yesterday" and
     "open the door and come in" are typed as usual.
   • A name that fits no app is typed as usual. The start of a name, or a close spelling,
-    counts only in English and German, when you say the name alone, and the start of a name
-    only after "open" or "launch": <b>open thunder</b> opens Thunderbird, while "Open the file.",
-    "Start work." and "Start over." are typed. "The" and an app's whole name still open it
+    counts only when the command is in English or German and you say the name alone, and the
+    start of a name only after "open" or "launch": <b>open thunder</b> opens Thunderbird, while
+    "Open the file.", "Start work." and "Start over." are typed. "The" and an app's whole name still open it
     ("Open the maps."); put <b>literal</b> first to type it. After a number, or a word like
     other, more or these, it's typed ("Open 2 files."). Two apps that
     fit equally well (<b>open libre</b>): the cancel beep sounds, a note floats over your

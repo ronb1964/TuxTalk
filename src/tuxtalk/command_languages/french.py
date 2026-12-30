@@ -289,8 +289,9 @@ FRENCH = SaidCommands(
     slash="(?:slash|barre oblique)",
     web_search=("(cherche|chercher|cherchez|recherche|rechercher) sur (le web|internet)",
                 "recherche web"),
-    # Not "des": "cherche sur internet des pneus". "Du" and "de la" name whose
-    # site it is ("sur le web de la mairie").
+    # Not "des": "cherche sur internet des pneus". "Du" and "de la" may name
+    # whose site it is ("sur le web de la mairie") or what to search for ("du
+    # pain"): an unclear search is typed rather than sent.
     not_searched="de|du|d['’]|mais|et",
     listed={
         "delete last word": ("efface le dernier mot", "supprime le dernier mot"),
