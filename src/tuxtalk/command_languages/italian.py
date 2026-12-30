@@ -275,7 +275,8 @@ ITALIAN = SaidCommands(
         "make this strikethrough": (f"(barra|barrare) {_TARGET}", "[in ]barrato"),
     },
     remove_word=(f"{_TAKE_OUT} (la parola|le parole|l'espressione) <name>",),
-    fix_word=("(correggi|correggere) (la |questa |l'ultima |)parola",),
+    # "Corregge" is how the engines write "correggi" here.
+    fix_word=("(correggi|corregge|correggere) (la |questa |l'ultima |)parola",),
     remember=("(ricorda|ricordati|memorizza) (questo|questa parola|queste parole)",),
     edit_that=("(modifica|modificare) (questo|quello|ciò)",),
     edit_verbs="""fai fallo falla fanne rendi rendilo rendila metti mettilo mettila cambia
@@ -297,7 +298,9 @@ ITALIAN = SaidCommands(
     dot="punto",
     slash="(?:slash|barra)",
     web_search=("(cerca|cercare) (sul web|su internet|in internet|in rete)", "ricerca web"),
-    not_searched="di|del|dello|della|dell['’]|dei|degli|delle|ma|e|ed",
+    # Not "dei", "degli" and "delle": "cerca su internet delle scarpe". "Della"
+    # names whose site it is ("sul web della banca").
+    not_searched="di|del|dello|della|dell['’]|ma|e|ed",
     listed={
         "delete last word": ("cancella l'ultima parola", "elimina l'ultima parola"),
         "delete last sentence": ("cancella l'ultima frase",),

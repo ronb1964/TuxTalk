@@ -51,7 +51,9 @@ SPANISH = SaidCommands(
     lang="es",
     please=("por favor",),
     numbers={"un": 1, "una": 1, "uno": 1, "dos": 2, "tres": 3, "cuatro": 4, "cinco": 5,
-             "seis": 6, "siete": 7, "ocho": 8, "nueve": 9, "diez": 10},
+             "seis": 6, "siete": 7, "ocho": 8, "nueve": 9, "diez": 10,
+             # to_digits knows these two only with their accent.
+             "veintidos": 22, "veintitres": 23},
     articles={"el": "the", "la": "the", "los": "the", "las": "the", "un": "a", "una": "a",
               "mi": "my", "mis": "my", "tu": "your", "tus": "your", "del": "the"},
     apps={"navegador": "browser", "navegador web": "browser", "correo": "email",
@@ -258,7 +260,7 @@ SPANISH = SaidCommands(
     and_word="y",
     then_words="luego|después|también",
     relayout=r"listas?|viñetas|numera\w*|une\w*|junta\w*|combina\w*|una (?:sola )?línea"
-             r"|párrafos?|ac[oó]rta\w*|más corto|res[uú]m\w*|correo|carta|divide\w*"
+             r"|párrafos?|acórta\w*|más corto|resúm\w*|correo|carta|divide\w*"
              r"|separa\w*|frases|oraciones|ordena\w*|alfabétic\w*|poema|tabla|esquema",
     go_to=("(ve|ir|entra) a", _OPEN, "visita"),
     dot="punto",

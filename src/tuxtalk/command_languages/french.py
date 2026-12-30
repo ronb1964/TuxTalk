@@ -54,7 +54,7 @@ _COLOURS = {"red": "rouge", "blue": "bleu", "green": "vert", "yellow": "jaune",
 
 FRENCH = SaidCommands(
     lang="fr",
-    please=("s'il te plaît", "s'il vous plaît", "s'il te plait", "s'il vous plait"),
+    please=("s'il te plaît", "s'il vous plaît"),
     numbers={"un": 1, "une": 1, "deux": 2, "trois": 3, "quatre": 4, "cinq": 5, "six": 6,
              "sept": 7, "huit": 8, "neuf": 9, "dix": 10},
     articles={"le": "the", "la": "the", "les": "the", "l'": "the", "un": "a", "une": "a",
@@ -282,14 +282,16 @@ FRENCH = SaidCommands(
     then_words="puis|ensuite|aussi|après",
     relayout=r"listes?|puces|numérot\w*|fusionn\w*|regroup\w*|combin\w*|une (?:seule )?ligne"
              r"|paragraphes?|raccourci\w*|plus court\w*|abrèg\w*|abrég\w*|résum\w*|e ?-?mail"
-             r"|courriel|lettre|divis\w*|sépar\w*|phrases|tri[eé]\w*|class\w*|alphabétique"
+             r"|courriel|lettre|divis\w*|sépar\w*|phrases|trié\w*|class\w*|alphabétique"
              r"|poème|tableau|plan",
     go_to=(f"{_GO} (sur|à)", _OPEN, "visite"),
     dot="point",
     slash="(?:slash|barre oblique)",
     web_search=("(cherche|chercher|cherchez|recherche|rechercher) sur (le web|internet)",
                 "recherche web"),
-    not_searched="de|du|des|d['’]|mais|et",
+    # Not "des": "cherche sur internet des pneus". "Du" and "de la" name whose
+    # site it is ("sur le web de la mairie").
+    not_searched="de|du|d['’]|mais|et",
     listed={
         "delete last word": ("efface le dernier mot", "supprime le dernier mot"),
         "delete last sentence": ("efface la dernière phrase",),

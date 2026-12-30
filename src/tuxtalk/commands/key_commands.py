@@ -56,7 +56,7 @@ _LITERAL = r"(?:literal|the\s+words?)"
 # word" and its kin in the other languages are typed with it. A French
 # engine writes "literal" as "littéral", an Italian "letterale", a Russian
 # or Bulgarian "литерал".
-_DROPPED_LITERAL = re.compile(r"(?:literal|littéral|letterale|литерал|wörtlich|mot)[,:]?\s",
+_DROPPED_LITERAL = re.compile(r"(?:literal|litt[ée]ral|letterale|литерал|wörtlich|mot)[,:]?\s",
                               re.IGNORECASE)
 # With German on, either language's word for it does, before either's
 # command: "literal Enter drücken" asked for the words as surely. "wörtlich"
@@ -110,10 +110,10 @@ _SPANISH_LITERAL = r"(?:literal|the\s+words?|la\s+palabra|las\s+palabras)"
 _SPANISH_TRAILING = _said_key(_SPANISH_LITERAL, r"pulsa|presiona|pulsar|presionar|dale\s+a",
                               r"la\s+tecla", r"intro|enter|tabulador|tab")
 # French: "appuie sur entrée", "appuyez sur la touche tabulation".
-_FRENCH_LITERAL = rf"(?:literal|littéral|the\s+words?|le\s+mot|les\s+mots|{MOT_ALONE})"
+_FRENCH_LITERAL = rf"(?:literal|litt[ée]ral|the\s+words?|le\s+mot|les\s+mots|{MOT_ALONE})"
 _FRENCH_TRAILING = _said_key(_FRENCH_LITERAL, r"appuie|appuyez|appuyer|tape|tapez",
                              r"sur\s+la\s+touche|sur|la\s+touche",
-                             r"entrée|entrer|enter|tabulation|tab")
+                             r"entr[ée]e|entrer|enter|tabulation|tab")
 # Italian: "premi invio", "premi il tasto tab".
 _ITALIAN_LITERAL = r"(?:literal|letterale|the\s+words?|la\s+parola|le\s+parole)"
 _ITALIAN_TRAILING = _said_key(_ITALIAN_LITERAL, r"premi|premere|schiaccia",

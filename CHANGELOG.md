@@ -16,7 +16,7 @@ before 0.15.0, so older entries use that name.
   Russian: "efface le dernier mot", "apri Firefox", "fecha a janela", "отвори
   Firefox", "закрой окно". They're first tries too, so tell us in Discussions
   what sounds wrong. Help → Writing has some of each, and Voice Commands lists
-  them all.
+  them all. An accent the speech engine leaves out doesn't matter.
 
 - "Remove the square brackets" in a voice edit takes out [ and ] only, and
   leaves the round ones.

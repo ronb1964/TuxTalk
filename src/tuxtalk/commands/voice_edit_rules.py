@@ -64,7 +64,7 @@ def _spoken_edits(lang: str):
         yield _GERMAN_SPOKEN_EDIT, _GERMAN_EDIT_WORDS, _GERMAN_CAN_YOU, r"\s"
     elif language := SAID_COMMANDS.get(lang):
         # Its verb may have a pronoun joined on: "rends-le plus court".
-        yield language.spoken_edit, language.change_words, language.can_you.split(), r"[\s-]"
+        yield language.spoken_edit, language.change_words, language.asking_words, r"[\s-]"
     yield _SPOKEN_EDIT, _EDIT_WORDS, _CAN_YOU, r"\s"
 
 

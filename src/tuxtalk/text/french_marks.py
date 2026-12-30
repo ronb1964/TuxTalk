@@ -50,7 +50,7 @@ _WORDS_BEFORE_A_MOT = (_FR_DETERMINER + "|" + _FR_ADJECTIVE
                        + "|à|a|pour|gros|nouveau|vieux|beau|vrai|dit|simple|deuxième|troisième")
 MOT_ALONE = not_after(_WORDS_BEFORE_A_MOT) + r"(?<!-)\bmot"
 _RE_FRENCH_LITERAL = re.compile(
-    rf"(?:\b(?:literal|littéral),?\s+|{MOT_ALONE}\s+|(\ble\s+mot\s+))"
+    rf"(?:\b(?:literal|litt[ée]ral),?\s+|{MOT_ALONE}\s+|(\ble\s+mot\s+))"
     rf"({_FR_LITERAL_MARK})\b", re.IGNORECASE)
 _FRENCH_HOLD = tuple(re.compile(pattern, re.IGNORECASE) for pattern in (
     # With "l'" elided before an adjective's vowel too: "l'autre point".
@@ -97,7 +97,7 @@ FRENCH = MarkWords(
     # pierre" is the name Petit_Pierre.
     join_addresses=address_joiner(
         "arr?obase", "point", {"-": _FR_HYPHEN, "_": _FR_UNDERSCORE},
-        rf"{_FR_DETERMINER}|{after(_FR_DETERMINER)}(?:{_FR_ADJECTIVE})|sans|avec|literal|littéral|"
-        "mot",
+        rf"{_FR_DETERMINER}|{after(_FR_DETERMINER)}(?:{_FR_ADJECTIVE})|sans|avec|literal|"
+        "litt[ée]ral|mot",
         r"com|fr|org|net|be|ch|ca|eu|io|edu|info|dev", "ca"),
 )

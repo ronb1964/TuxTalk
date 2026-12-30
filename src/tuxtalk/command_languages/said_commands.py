@@ -12,6 +12,9 @@ can read and correct the lists without knowing the code:
 
     "scroll down {n}": ("desplázate hacia abajo[ <n>]",),
 
+An accent may be missing from what the engine wrote ("Selectionne tout"), but
+one it wrote counts: "fermé la fenêtre" isn't "ferme la fenêtre".
+
 The first phrase that fits all of the words counts, so a longer command
 stands before a shorter one that would take it for a name. German's commands
 put the verb last, and have modules of their own (commands.german_commands).
@@ -19,6 +22,7 @@ put the verb last, and have modules of their own (commands.german_commands).
 import re
 from dataclasses import dataclass
 from functools import cached_property
+from itertools import product
 
 from tuxtalk.text import spoken_numbers
 from tuxtalk.text.said_marks import MarkWords
@@ -30,6 +34,11 @@ _NOTATION = {"[": "(?:", "]": ")?", "(": "(?:", ")": ")", "|": "|"}
 _TOKEN = re.compile(r"<(?P<part>\w+)>|(?P<mark>[][()|])|(?P<words>[^][()|<>]+)")
 # The engine's curly apostrophe, and Russian's ё, which is mostly written е.
 _ONE_SPELLING = str.maketrans({"’": "'", "ё": "е", "Ё": "Е"})
+# An accented letter in a phrase stands for the plain one too. Not ñ, a letter
+# of its own, nor any Cyrillic one.
+_ACCENTED, _PLAIN = "áàâãäéèêëíìîïóòôõöúùûüç", "aaaaaeeeeiiiiooooouuuuc"
+_WITHOUT_ACCENTS = str.maketrans(_ACCENTED, _PLAIN)
+_EITHER_LETTER = str.maketrans({a: f"[{a}{b}]" for a, b in zip(_ACCENTED, _PLAIN, strict=True)})
 _A_QUESTION = "what can i say"
 _CYRILLIC = re.compile(r"[а-я]")
 _INSTALL = re.compile(r"(?P<name>.+?)(?P<install> (?:flatpak|snap|appimage))?")
@@ -45,7 +54,7 @@ def pattern(phrase: str) -> str:
             return f"(?P<{m['part']}_{m.start()}>{_PARTS[m['part']]})"
         if m["mark"]:
             return _NOTATION[m["mark"]]
-        return re.escape(m["words"]).replace("'", "['’]")
+        return re.escape(m["words"]).replace("'", "['’]").translate(_EITHER_LETTER)
     return _TOKEN.sub(written, phrase.translate(_ONE_SPELLING))
 
 
@@ -70,6 +79,12 @@ def numbers_to_99(small: dict, tens: dict, link: str) -> dict:
     (1 to 19) and its *tens*, with *link* between a ten and a one."""
     return small | tens | {f"{ten}{link}{one}": high + low for ten, high in tens.items()
                            for one, low in small.items() if low < 10}
+
+
+def _spellings(word: str) -> set[str]:
+    """*word* with any of its accents left out: "réécris", "reécris", ..."""
+    return {"".join(letters) for letters in product(
+        *({letter, letter.translate(_WITHOUT_ACCENTS)} for letter in word))}
 
 
 def _any_of(phrases: tuple) -> str:
@@ -109,6 +124,7 @@ class SaidCommands:
     web_search: tuple
     not_searched: str      # after "busca en la web", makes it a sentence: "de Ana", "pero ..."
     listed: dict           # what the Voice Commands list shows: {a row's first English way: ways}
+    edit_that_apart: str = ""   # an expression for edit_that with its pause heard too early
 
     def asked_or_quoted(self, raw: str) -> bool:
         """Whether *raw* asks about a command or names it, and so is never
@@ -186,13 +202,21 @@ class SaidCommands:
     @cached_property
     def change_words(self) -> frozenset:
         """The words a change to the text starts with."""
-        return frozenset(f"{self.edit_verbs} {self.can_you}".split())
+        verbs = (spelling for verb in self.edit_verbs.split() for spelling in _spellings(verb))
+        return frozenset([*verbs, *self.asking_words])
+
+    @cached_property
+    def asking_words(self) -> frozenset:
+        """The words a question that asks for a change starts with."""
+        return frozenset(s for word in self.can_you.split() for s in _spellings(word))
 
     @cached_property
     def spoken_edit(self) -> re.Pattern:
         """What finds "edit that, ..." at the start of a dictation, as
         voice_edit_rules reads its groups."""
         said = _any_of(self.edit_that).replace(r"\ ", r"\s+")
+        if self.edit_that_apart:
+            said = f"(?:{said}|{self.edit_that_apart})"
         return re.compile(rf"^\s*(?:{_any_of(self.please)}\s+)?{said}\b"
                           r"(?P<pause>\s*[,.:;!-])?\s*(?P<rest>.*?)\s*$",
                           re.IGNORECASE | re.DOTALL)
@@ -200,22 +224,26 @@ class SaidCommands:
     @cached_property
     def step_break(self) -> re.Pattern:
         """What stands between two changes: ", luego", "y también", "y", a comma."""
-        link, then = self.and_word, self.then_words
+        link, then = self.and_word, self.then_words.translate(_EITHER_LETTER)
         return re.compile(rf"\s*(?:,\s*(?:{link}\s+)?(?:{then})|\s+{link}\s+(?:{then})"
                           rf"|,?\s+{link}|,)\s+", re.IGNORECASE)
 
     @cached_property
     def new_layout(self) -> re.Pattern:
         """What finds a word of an edit that may change the lines."""
-        return re.compile(rf"\b(?:{self.relayout})\b")
+        return re.compile(rf"\b(?:{self.relayout.translate(_EITHER_LETTER)})\b")
 
     @cached_property
     def literal_start(self) -> re.Pattern:
         """What finds "literal" before a command, typed as the words after it."""
-        return re.compile(rf"^\s*(?:{'|'.join(self.literal)}),?\s+(?P<rest>.+)$",
+        return re.compile(rf"^\s*{_any_of(self.literal)},?\s+(?P<rest>.+)$",
                           re.IGNORECASE)
 
     # Made when the language is first used, as most users never use one.
+    @cached_property
+    def _apps(self) -> dict:
+        return {spelling: app for name, app in self.apps.items() for spelling in _spellings(name)}
+
     @cached_property
     def _undo(self) -> tuple:
         return _compiled(self.undo)
@@ -247,7 +275,9 @@ class SaidCommands:
     @cached_property
     def _please(self) -> re.Pattern:
         please = _any_of(self.please)
-        return re.compile(rf"^\s*{please}\b[\s,.!?]*|[\s,]*\b{please}[\s.!?]*$", re.IGNORECASE)
+        # Never the "?" with it, which makes the command a question.
+        return re.compile(rf"^\s*{please}\b[\s,.!]*|[\s,]*\b{please}[\s.!]*(?=[\s.!?]*$)",
+                          re.IGNORECASE)
 
     @cached_property
     def _go_to(self) -> re.Pattern:
@@ -328,5 +358,5 @@ class SaidCommands:
         article, name = (self.articles[first], rest) if first in self.articles and rest \
             else ("the" if _CYRILLIC.search(said) else "", said)
         name, install = _INSTALL.fullmatch(name).group("name", "install")
-        name = self.apps[said] if said in self.apps else self.apps.get(name, name)
+        name = self._apps[said] if said in self._apps else self._apps.get(name, name)
         return f"{article} {name}{install or ''}".lstrip() if name else None

@@ -14,6 +14,7 @@ from tuxtalk.apps import app_commands
 from tuxtalk.command_languages.languages import SAID_COMMANDS
 from tuxtalk.commands import (command_phrases, reference, voice_actions, voice_commands,
                               voice_edit_rules, voice_navigation)
+from tuxtalk.commands.voice_edit_rules import spoken_edit
 from tuxtalk.languages import language_name
 from tuxtalk.package_files import package_file
 from tuxtalk.service import live_settings as live, pipeline, recording_state as rs
@@ -28,6 +29,7 @@ ROWS = {command.said[0]: command for section in reference.SECTIONS
         for command in section.commands if command.said}
 LISTED = [(lang, row, phrase) for lang in LANGUAGES
           for row, phrases in SAID_COMMANDS[lang].listed.items() for phrase in phrases]
+WITHOUT_ACCENTS = str.maketrans("áàâãéèêíìîóôõúùûç", "aaaaeeeiiiooouuuc")
 EDITED = "one, two Testing\n    - three"
 # What each language's examples of the user's own words are: the word to take
 # out, the two names to click and the words to search for.
@@ -99,6 +101,45 @@ def test_each_phrase_listed_does_what_its_row_says(lang, row, phrase):
     for written in (phrase, f"{phrase[0].upper()}{phrase[1:]}."):
         said = _meaning(command.kind, written, lang)
         assert said and said in meant, (written, said)
+
+
+@pytest.mark.parametrize("lang, row, phrase", [
+    listed for listed in LISTED if listed[2] != listed[2].translate(WITHOUT_ACCENTS)])
+def test_a_command_written_without_its_accents_is_the_same_command(lang, row, phrase):
+    """As the engines may write it: "Selectionne tout."."""
+    kind = ROWS[row].kind
+    plain = phrase.translate(WITHOUT_ACCENTS)
+    assert _meaning(kind, plain, lang) == _meaning(kind, phrase, lang)
+
+
+@pytest.mark.parametrize("lang, said", [
+    ("es", "Edita. Esto borra todo."), ("fr", "Modifie. Ça supprime tout."),
+    ("it", "Modifica. Questo cancella tutto."), ("pt", "Edita. Isso apaga tudo."),
+    ("bg", "Редактирай. Това промени всичко.")])
+def test_a_sentence_after_the_word_edit_is_no_change(lang, said):
+    assert spoken_edit(said, lang) is None
+
+
+@pytest.mark.parametrize("lang, said", [
+    ("es", "Borra la última frase, por favor?"), ("fr", "Efface tout, s'il vous plaît ?"),
+    ("fr", "Cherche sur internet des hôtels, s'il te plaît ?"),
+    ("it", "Cancella tutto, per favore?"), ("pt", "Por favor? Apaga tudo.")])
+def test_a_question_that_says_please_is_typed(lang, said):
+    language = SAID_COMMANDS[lang]
+    assert not (language.undo_command(said) or language.action_command(said))
+
+
+@pytest.mark.parametrize("lang, said, change", [
+    ("es", "Edita eso, ¿podrias hacerlo más corto?", "¿podrias hacerlo más corto?"),
+    ("it", "Modifica questo, puo accorciarlo?", "puo accorciarlo?"),
+    ("fr", "Modifie ça reécris tout", "reécris tout")])
+def test_a_change_may_miss_an_accent_too(lang, said, change):
+    assert spoken_edit(said, lang) == change
+
+
+def test_a_spanish_number_may_miss_its_accent():
+    assert SAID_COMMANDS["es"].undo_command("Borra las ultimas veintidos palabras.") == (
+        "delete last 22 words")
 
 
 @pytest.mark.parametrize("lang", LANGUAGES)

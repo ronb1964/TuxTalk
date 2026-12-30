@@ -3,7 +3,7 @@ the everyday sentences that stay text."""
 import pytest
 from language_checks import DEFAULTS, app_for, english_for, is_typed, menu
 
-from tuxtalk.commands import command_phrases, voice_edit_rules
+from tuxtalk.commands import command_phrases, key_commands, voice_edit_rules
 from tuxtalk.command_languages.french import FRENCH
 
 MENU = menu(Files="Fichiers", Settings="Paramètres", Calculator="Calculatrice",
@@ -96,6 +96,28 @@ def test_a_natural_way_to_say_it_works_and_a_wrong_ending_does_not(said, command
 def test_an_address_is_opened(said, url):
     assert command_phrases.parse(said, navigation=True, actions=True, lang="fr") == (
         command_phrases.AddressRequest(url))
+
+
+def test_literal_without_its_accent_still_types_the_key():
+    assert key_commands.split_key_command("Litteral appuie sur entree.", "fr")[1] == ""
+    assert key_commands.split_key_command("Bonjour, appuie sur entree.", "fr") == (
+        "Bonjour", "ENTER")
+
+
+def test_things_to_search_for_may_start_with_des():
+    assert FRENCH.action_command("Cherche sur internet des pneus pas chers.") == (
+        "web search des pneus pas chers")
+
+
+@pytest.mark.parametrize("said, english", [
+    ("Selectionne tout.", "select all"), ("Efface la derniere phrase.", "delete last sentence"),
+    ("Ferme la fenetre.", "close window"), ("Lance l'editeur de texte.", "start the text editor"),
+    ("Enleve les virgules.", "remove the commas"),
+    # Written with one the command hasn't, it's another word: "closed the window".
+    ("Fermé la fenêtre.", None), ("Effacé tout.", None),
+])
+def test_the_engine_may_leave_an_accent_out_but_adds_none(said, english):
+    assert english_for(said, "fr") == english
 
 
 def test_a_web_search_keeps_the_words_as_said():

@@ -97,6 +97,15 @@ def test_an_address_is_opened(said, url):
         command_phrases.AddressRequest(url))
 
 
+def test_things_to_search_for_may_start_with_delle():
+    assert ITALIAN.action_command("Cerca su internet delle scarpe economiche.") == (
+        "web search delle scarpe economiche")
+
+
+def test_correggi_heard_as_corregge_still_opens_fix_a_word():
+    assert ITALIAN.is_fix_word("Corregge la parola.")
+
+
 def test_a_web_search_keeps_the_words_as_said():
     assert ITALIAN.action_command("Cerca sul web: Hotel a Napoli.") == (
         "web search Hotel a Napoli")
