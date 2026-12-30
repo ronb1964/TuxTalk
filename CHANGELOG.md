@@ -300,7 +300,16 @@ before 0.15.0, so older entries use that name.
   #68).
 
 - Saying "Delete everything?" or "Alles löschen?" as a question, or naming
-  it in quotes, no longer clears the text box: the words are typed.
+  it in quotes (" “ „ « » ‹ ›), no longer clears the text box: the words
+  are typed.
+
+- With the Labs app commands, "Open 2 files", "Open other connections" and
+  "Open more settings" are typed as the sentences they are, instead of
+  opening Files, Connections or Settings. Saying the app's name still opens it.
+
+- With voice editing by voice (Labs), a question after "edit that" is typed
+  ("Edit that? Delete it", "Edit that, can we talk?"), except a request
+  such as "Edit that, can you make it shorter?".
 
 - Known issues, to be fixed in 0.31, all as in 0.29: with Numbers as
   digits, "twenty press tab three" can type 23, and a time said right

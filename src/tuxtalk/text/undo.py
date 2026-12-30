@@ -68,7 +68,7 @@ _GERMAN_UNIT_RE = re.compile(
 
 _EDGE_MARKS = r"""[\s.,!?;:…"'“”„«»¿¡]*"""
 EDGES = re.compile(rf"^{_EDGE_MARKS}|{_EDGE_MARKS}$")
-ASKED_OR_QUOTED = re.compile(r"""^\s*[¿"“„«]|\?""")
+ASKED_OR_QUOTED = re.compile(r"""^\s*[¿"“„«»‘‚‹›]|\?""")
 
 
 def detect_undo_command(raw_text: str, lang: str = "en") -> tuple[str, int] | None:

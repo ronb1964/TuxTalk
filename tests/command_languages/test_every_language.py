@@ -183,7 +183,8 @@ def test_the_pipeline_asks_no_command_about_a_question(lang, monkeypatch):
                                 notify_on=False, chunk_role=None, injection_mode="type")
     listed = SAID_COMMANDS[lang].listed
     for row in ("delete everything", "select that", "fix that word", "open Firefox"):
-        for said in (f"{listed[row][0]}?", f"«{listed[row][0]}»", f"{row}?"):
+        for said in (f"{listed[row][0]}?", f"«{listed[row][0]}»", f"»{listed[row][0]}«",
+                     f"{row}?"):
             assert not pipeline._ran_as_command(said, job)
             assert not voice_actions.types_nothing(said)
     assert asked == []
