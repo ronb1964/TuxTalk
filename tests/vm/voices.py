@@ -1,8 +1,10 @@
 """The WAV the pretend microphone plays for each phrase in phrases.toml.
 
 A person's recording wins (record_phrases.py writes them). Without one, a
-computer voice reads the text: piper if its venv is set up (README), else
-espeak-ng. Generated files are cached and remade when the text changes.
+computer voice reads the text: in a language piper has no voice for here,
+the voice model's take if voice_model.py made one, then piper if its venv
+is set up (README), else espeak-ng. Generated files are cached and remade
+when the text changes.
 """
 import hashlib
 import re
@@ -17,6 +19,7 @@ from vmlib import TOOLS
 PHRASES_FILE = Path(__file__).parent / "phrases.toml"
 PHRASE_DIR = TOOLS / "phrases"
 RECORDED_DIR = PHRASE_DIR / "recorded"
+VOICED_DIR = PHRASE_DIR / "voice-model"
 GENERATED_DIR = PHRASE_DIR / "generated"
 PIPER = TOOLS / "tts/bin/piper"
 PIPER_VOICES = {"en": TOOLS / "tts/voices/en_US-lessac-medium.onnx",
@@ -55,6 +58,13 @@ def heard_as_played(phrase_id, heard):
     return any(same_words(heard, form) for form in [phrase["say"], *phrase.get("heard", [])])
 
 
+def spoken(phrase):
+    """(language, the text the computer voice reads, its stamp) of *phrase*."""
+    lang = phrase.get("lang", "en")
+    text = phrase.get("tts", phrase["say"])
+    return lang, text, hashlib.sha1(f"{lang}:{text}".encode()).hexdigest()[:10]
+
+
 def _speak(text, lang, raw_path):
     voice = PIPER_VOICES.get(lang)
     if PIPER.exists() and voice and voice.exists():
@@ -72,10 +82,10 @@ def wav_for(phrase_id):
     recorded = RECORDED_DIR / f"{phrase_id}.wav"
     if recorded.exists():
         return recorded, "recorded"
-    phrase = load_phrases()[phrase_id]
-    lang = phrase.get("lang", "en")
-    text = phrase.get("tts", phrase["say"])
-    stamp = hashlib.sha1(f"{lang}:{text}".encode()).hexdigest()[:10]
+    lang, text, stamp = spoken(load_phrases()[phrase_id])
+    voiced = VOICED_DIR / f"{phrase_id}-{stamp}.wav"
+    if voiced.exists():
+        return voiced, "voice model"
     GENERATED_DIR.mkdir(parents=True, exist_ok=True)
     for voice in ("piper", "espeak-ng"):
         cached = GENERATED_DIR / f"{phrase_id}-{voice}-{stamp}.wav"

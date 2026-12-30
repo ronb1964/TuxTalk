@@ -79,6 +79,28 @@ say = "Liebe Anna Komma neue Zeile wie geht es dir Fragezeichen"
 lang = "de"
 heard = ["Liebe Anna, neue Zeile, wie geht es dir? Fragezeichen."]
 
+# Spanish and Russian commands: voice_model.py reads these, as Parakeet
+# mishears espeak-ng in both.
+[es_sentence]
+say = "Mañana vamos a la playa con Ana."
+lang = "es"
+
+[es_delete_word]
+say = "Borra la última palabra."
+lang = "es"
+
+[es_asked]
+say = "¿Borra todo?"
+lang = "es"
+
+[ru_sentence]
+say = "Завтра мы поедем на дачу."
+lang = "ru"
+
+[ru_delete_word]
+say = "Удали последнее слово."
+lang = "ru"
+
 [your_words]
 say = "I dictate everything with TuxTalk."
 

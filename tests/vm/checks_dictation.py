@@ -688,6 +688,63 @@ def german_commands(run):
     return outcome
 
 
+def _misheard_or_fail(run, phrase_id, problems, typed, heard):
+    """The Outcome of a dictation of *phrase_id* that went wrong: misheard
+    when Parakeet heard other words, else TuxTalk's fail."""
+    outcome = run.expect_typed(phrase_id, "\0", typed, heard)
+    outcome.detail = "; ".join(problems) if outcome.status == "fail" else outcome.detail
+    return outcome
+
+
+def _last_word_undone(run, lang, phrases, kept, gone, command_word):
+    """Outcome for the sentence then the "delete last word" of *phrases*,
+    said with *lang* as the dictation and command language: the last word,
+    *gone*, is taken away, *kept* stays, and *command_word* isn't typed."""
+    sentence, command = phrases
+    run.set_config(command_language=lang, language_mode="manual", language=lang)
+    run.sink_ready(fresh=True)
+    typed, heard, _log = run.say(sentence)
+    problems, typed = contains_all(typed, [kept, gone])
+    if problems:
+        return _misheard_or_fail(run, sentence, problems, typed, heard)
+    typed, heard, _log = run.say(command)
+    problems, typed = contains_all(typed, [kept], absent=[gone, command_word])
+    if problems:
+        return _misheard_or_fail(run, command, problems, typed, heard)
+    return Outcome("pass", "The last word went", expected=kept, typed=typed, heard=heard)
+
+
+@check("Words and numbers", "spanish_commands", "Voice commands in Spanish (borra la última palabra)")
+def spanish_commands(run):
+    """The first-try languages' commands end to end, in Spanish: "borra la
+    última palabra" takes the last word away, and "¿Borra todo?", asked,
+    is typed and clears nothing. With no "?" from Parakeet it's misheard,
+    as TuxTalk can't know it was asked."""
+    with run.settings_put_back("command_language", "language_mode", "language"):
+        outcome = _last_word_undone(run, "es", ("es_sentence", "es_delete_word"),
+                                    "playa con", "Ana", "Borra")
+        if outcome.status != "pass":
+            return outcome
+        typed, heard, _log = run.say("es_asked")
+    if heard is not None and "?" not in heard:
+        return Outcome("misheard", "Parakeet wrote no question mark, so it's a command",
+                       typed=typed, heard=heard)
+    problems, typed = contains_all(typed, ["playa con", "orra todo?"])
+    if problems:
+        return _misheard_or_fail(run, "es_asked", problems, typed, heard)
+    return Outcome("pass", "The last word went, and the question was typed",
+                   expected="… playa con ¿Borra todo?", typed=typed, heard=heard)
+
+
+@check("Words and numbers", "russian_commands", "Voice commands in Russian (удали последнее слово)")
+def russian_commands(run):
+    """The same in Russian, Cyrillic both in what's typed and in the
+    command: "удали последнее слово" takes the last word away."""
+    with run.settings_put_back("command_language", "language_mode", "language"):
+        return _last_word_undone(run, "ru", ("ru_sentence", "ru_delete_word"),
+                                 "поедем на", "дачу", "Удали")
+
+
 @check("Words and numbers", "your_words", "Your Words for Parakeet")
 def your_words(run):
     words_file = CONFIG.replace("config.toml", "custom_words.txt")

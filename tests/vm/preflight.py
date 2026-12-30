@@ -11,7 +11,8 @@ report and tests nothing there.
 
 Piper reads a little differently each time, so a new take often fixes a
 mishearing; one still misheard after RETAKES needs its "tts" spelled
-another way (phrases.toml). A person's recording is never remade. Parakeet
+another way (phrases.toml). A person's recording, and the voice model's
+take (voice_model.py), are never remade here. Parakeet
 Ultra's processor files come from TuxTalk's own download, or the folder
 TOOLS/parakeet. The VMs hear through a pretend microphone, so a phrase can
 still be misheard there now and then; this catches the ones misheard every
@@ -56,7 +57,7 @@ def check_phrase(model, phrase_id, retake):
         heard = hear(model, path)
         if voices.heard_as_played(phrase_id, heard):
             return None
-        if voice == "recorded" or take == takes:
+        if voice in ("recorded", "voice model") or take == takes:
             break
         path.unlink()       # wav_for makes a new take next time
     return heard

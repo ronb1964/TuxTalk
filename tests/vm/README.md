@@ -183,6 +183,15 @@ for f in en_US-lessac-medium.onnx{,.json}; do curl -sSfLO "https://huggingface.c
 for f in de_DE-thorsten-medium.onnx{,.json}; do curl -sSfLO "https://huggingface.co/rhasspy/piper-voices/resolve/main/de/de_DE/thorsten/medium/$f"; done
 ```
 
+Spanish and Russian have no piper voice here, and Parakeet mishears
+espeak-ng in both, so a voice model already on this computer (Qwen3-TTS
+VoiceDesign, in `~/Applications/qwen-tts`) reads those phrases. After adding
+or changing one, make its take, then run preflight.py:
+
+```bash
+~/Applications/qwen-tts/.venv/bin/python voice_model.py
+```
+
 To record them in a real voice (about ten minutes, once):
 
 ```bash

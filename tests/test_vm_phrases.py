@@ -54,6 +54,20 @@ def test_a_misheard_computer_voice_take_is_made_again(monkeypatch, tmp_path):
     assert [path.exists() for path in made] == [False, True]
 
 
+def test_the_voice_models_take_is_played_and_never_made_again(monkeypatch, tmp_path):
+    """Parakeet mishears espeak-ng in Spanish and Russian nearly always: the
+    take voice_model.py made for the phrase's text is played instead, and
+    a misheard one is named, never swapped for an espeak-ng take."""
+    monkeypatch.setattr(preflight.voices, "VOICED_DIR", tmp_path)
+    _lang, _text, stamp = preflight.voices.spoken(preflight.voices.load_phrases()["es_asked"])
+    take = tmp_path / f"es_asked-{stamp}.wav"
+    take.write_bytes(b"")
+    assert preflight.voices.wav_for("es_asked") == (take, "voice model")
+    monkeypatch.setattr(preflight, "hear", lambda _model, _path: "Ahora todo.")
+    assert preflight.check_phrase(None, "es_asked", retake=True) == "Ahora todo."
+    assert take.exists()
+
+
 def test_without_retake_a_misheard_phrase_is_named_and_kept(monkeypatch, tmp_path):
     path = tmp_path / "take.wav"
     path.write_bytes(b"")
