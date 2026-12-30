@@ -24,6 +24,7 @@ from gi.repository import Gio, GLib
 from tuxtalk.apps import launch_env, launch_match, xfce_helpers
 from tuxtalk.apps.launch_match import install_kind, program_name
 from tuxtalk.logger import setup_logger
+from tuxtalk.text.undo import NUMBER_WORDS
 from tuxtalk.text.word_spelling import MIN_SOUND_LETTERS, sound_key
 from tuxtalk.commands.voice_navigation import normalize
 
@@ -71,6 +72,7 @@ _SENTENCE_WORDS = _DETERMINERS | _FUNCTION_WORDS | frozenset({
     "some", "any", "every", "all", "our", "his", "her", "their", "it", "them", "me", "us",
     "you", "him", "over", "up", "down", "out", "off", "back", "again", "now", "here",
     "there", "away", "later", "today", "together", "is", "are", "be", "at", "by", "from",
+    "other", "others", "more", "few", "many", "several", "both", "these", "those",
 })
 
 # What people say for "the app I use for this", mapped to the kind
@@ -81,6 +83,15 @@ _DEFAULT_WORDS = {
     "files": "files", "file manager": "files",
     "text editor": "text editor",
     "terminal": "terminal",
+}
+# Apps mostly called by a short name that isn't the menu's, for a request that
+# takes only whole names (OpenRequest.whole_name).
+_SHORT_NAMES = {
+    "brave": "brave web browser", "calc": "libreoffice calc", "chrome": "google chrome",
+    "chromium": "chromium web browser", "edge": "microsoft edge",
+    "gimp": "gnu image manipulation program", "impress": "libreoffice impress",
+    "telegram": "telegram desktop", "vs code": "visual studio code",
+    "writer": "libreoffice writer", "zoom": "zoom workplace",
 }
 _KDEGLOBALS = os.path.join("~", ".config", "kdeglobals")
 # Beyond Your Words' sound folds: the silent letters a speech engine writes
@@ -216,10 +227,21 @@ def _candidates(words, indexed, strict=False, bare=True, whole_words=False):
 
 
 def _bare(request) -> bool:
-    """Whether *request*'s name was said bare, with no article and no word
-    a sentence is made of ("thunder", "libre writer"): only then may the
-    start of a name or a close spelling name the app."""
-    return not _SENTENCE_WORDS.intersection(normalize(request.name).split())
+    """Whether *request*'s name was said bare, with no article, no number
+    before it ("2 files") and no word a sentence is made of ("thunder",
+    "libre writer"): only then may the start of a name or a close spelling
+    name the app."""
+    words = normalize(request.name).split()
+    return not (words[0].isdigit() or words[0] in NUMBER_WORDS
+                or _SENTENCE_WORDS.intersection(words))
+
+
+def _called(words, indexed):
+    """The entries *words* name whole, by the menu's name or the short one
+    most people use (OpenRequest.whole_name)."""
+    short = _SHORT_NAMES.get(" ".join(words))
+    return _candidates(words, indexed, strict=True) or (
+        _candidates(short.split(), indexed, strict=True) if short else [])
 
 
 def _some_name_words(request, words, indexed):
@@ -313,7 +335,8 @@ def find(request, entries, defaults, strict=False):
     to app ids; saying one of those words opens the default app. *strict*:
     the name as said only (_candidates), else some whole words of it, then
     Found.partial (_some_name_words). A request that isn't _bare, or says
-    "start", is matched by fewer rules (_candidates).
+    "start", is matched by fewer rules (_candidates), and one with
+    whole_name by a name said whole alone (_called).
     """
     words = _clean(request.name)
     if not words:
@@ -322,8 +345,9 @@ def find(request, entries, defaults, strict=False):
     if default is not None:
         return Found("one", (default,))
     indexed = [_Indexed(e) for e in entries]
-    hits = _candidates(words, indexed, strict, _bare(request), request.whole_words)
-    partial = strict and not hits
+    hits = (_called(words, indexed) if request.whole_name else
+            _candidates(words, indexed, strict, _bare(request), request.whole_words))
+    partial = strict and not hits and not request.whole_name
     if partial:
         hits = _some_name_words(request, words, indexed)
     if not hits:

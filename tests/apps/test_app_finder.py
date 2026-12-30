@@ -1,7 +1,7 @@
 """Open apps by voice (TuxTalk Labs): which installed app a spoken name means."""
 import pytest
 
-from tuxtalk.apps.app_commands import parse
+from tuxtalk.apps.app_commands import OpenRequest, parse
 from tuxtalk.apps import app_finder
 from tuxtalk.apps.app_finder import AppEntry, find, install_kind, program_name
 
@@ -83,11 +83,33 @@ SENTENCE_MENU = [
 @pytest.mark.parametrize("said", ["Start over.", "Open the file.", "Launch the file.",
                                   "Open the books.", "Open the map.", "Start the show.",
                                   "Start again.", "Open it up.", "Start work.",
-                                  "Start chat."])
+                                  "Start chat.", "Open 2 files.", "Open two files.",
+                                  "Open other files.", "Open more files.", "Open other maps.",
+                                  "Open these files."])
 def test_a_short_sentence_is_never_taken_for_an_app_it_only_starts_like(said):
     """With an article, or a word sentences are made of, only a name said
     whole counts: the start of one or a close spelling doesn't."""
     assert find(parse(said), SENTENCE_MENU, {}).kind == "none"
+
+
+def test_a_name_that_starts_with_a_number_is_said_whole():
+    menu = [*SENTENCE_MENU, entry("7zip.desktop", "7-Zip"), entry("2048.desktop", "2048")]
+    assert ids(find(parse("open 7 zip"), menu, {})) == ["7zip.desktop"]
+    assert ids(find(parse("open 2048"), menu, {})) == ["2048.desktop"]
+
+
+@pytest.mark.parametrize("said, app", [
+    ("chrome", "Google Chrome"), ("brave", "Brave Web Browser"), ("google chrome", "Google Chrome"),
+    ("goggle chrome", None), ("web", None), ("media", None), ("vlc", "VLC media player"),
+    ("google", None),
+])
+def test_asked_for_by_its_whole_name_only_that_or_its_short_name_counts(said, app):
+    menu = [entry("chrome", "Google Chrome", program="google-chrome-stable"),
+            entry("brave", "Brave Web Browser", program="brave-browser-stable"),
+            entry("vlc", "VLC media player", program="vlc")]
+    for strict in (False, True):
+        found = find(OpenRequest(said, whole_name=True), menu, {}, strict=strict)
+        assert [e.name for e in found.entries] == ([app] if app else []), strict
 
 
 def test_a_sentence_that_says_an_apps_whole_name_still_opens_it():

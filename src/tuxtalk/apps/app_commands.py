@@ -32,6 +32,9 @@ class OpenRequest:
     # Said after "start", a verb sentences use with any noun ("Start work.",
     # "Start video."): the start of a name's word doesn't name the app.
     whole_words: bool = False
+    # Said in a language whose sentences app_finder can't tell from a name
+    # cut short ("abre dos archivos"): only a name said whole names the app.
+    whole_name: bool = False
 
 
 def parse(text: str) -> OpenRequest | None:
