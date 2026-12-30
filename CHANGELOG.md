@@ -9,7 +9,7 @@ before 0.15.0, so older entries use that name.
   not only punctuation: "borra la última palabra", "selecciona la última
   frase", "abre Firefox", "cierra la ventana", "haz clic en Guardar" and
   the rest, listed in Voice Commands once Voice commands in is set to
-  Español. They're a first try written without a Spanish speaker, so
+  Español (first try). They were written without a Spanish speaker, so
   corrections in Discussion #60 are welcome.
 
 - So do voice commands in French, Italian, Brazilian Portuguese, Bulgarian and

@@ -322,7 +322,7 @@ PORTUGUESE = SaidCommands(
                             "palavra anterior", "volta duas letras", "sobe duas linhas",
                             "desce uma linha"),
         "unselect": ("tira a seleção", "desmarca tudo"),
-        "open Firefox": ("abre o Firefox", "inicia o Firefox"),
+        "open Firefox": ("abra o Firefox", "inicia o Firefox"),
         "open another Firefox": ("abre outra janela do Firefox",),
         "open Firefox Flatpak": ("abre o Firefox Flatpak", "abre o Firefox Snap"),
         "open the browser": ("abre o navegador", "abre o e-mail", "abre os arquivos",

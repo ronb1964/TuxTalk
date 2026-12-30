@@ -134,7 +134,7 @@ your language first. Some of them:
     maiuscolo</b>, <b>seleziona l'ultima frase</b>, <b>apri Firefox</b>, <b>chiudi la
     finestra</b>, <b>clicca su Salva</b>.
   • Portuguese: <b>apaga a última palavra</b>, <b>corrige a palavra</b>, <b>tudo em
-    maiúsculas</b>, <b>seleciona a última frase</b>, <b>abre o Firefox</b>, <b>fecha a
+    maiúsculas</b>, <b>seleciona a última frase</b>, <b>abra o Firefox</b>, <b>fecha a
     janela</b>, <b>clica em Salvar</b>.
   • Bulgarian: <b>изтрий последната дума</b>, <b>поправи думата</b>, <b>всичко с главни
     букви</b>, <b>маркирай последното изречение</b>, <b>отвори Firefox</b>, <b>затвори
@@ -143,9 +143,15 @@ your language first. Some of them:
     буквами</b>, <b>выдели последнее предложение</b>, <b>открой Firefox</b>, <b>закрой
     окно</b>, <b>кликни на Сохранить</b>.
 
+An app needs its whole name in these languages, as your menu shows it, its program's name,
+or what it is (<b>abre el navegador</b>). Only a few go by a short one too: Chrome,
+Chromium, Brave, Edge, GIMP, Writer, Calc, Impress, Telegram, VS Code and Zoom.
+
 These forms work, and so do some others: how many ways there are to say one differs from
 language to language. Words with a question mark in them are typed, all but the question
-"what can I say?" in your language. English commands keep working beside them.
+"what can I say?" in your language and a change asked for after "edit that" (<b>edita eso,
+¿puedes hacerlo más corto?</b>). "Press Enter?" is typed too, in every language, while
+"Press Tab?" presses Tab. English commands keep working beside them.
 Changing your mind mid-sentence ("no wait") and the tone word ("make that formal") stay
 English. They were written without a speaker of each, so if one sounds wrong or does
 nothing, say so on TuxTalk's GitHub.
@@ -298,7 +304,9 @@ Change text by saying how you want it changed.
 Right after a dictation, say the change as your next one, all in one go: hold <b>{hold}</b>,
 say <b>edit that, make it shorter</b>, let go. TuxTalk selects what it just typed and
 rewrites it, with no Shift needed. Saying only "edit that" gets a reminder to say what to
-change, and "edit that file tonight" is typed as words.
+change, and "edit that file tonight" is typed as words. A question is typed too ("Edit
+that? Delete it", "Edit that, can we talk?", or "Delete it?" after "edit that" and a pause),
+all but one that starts with "can you" or "could you": <b>edit that, can you make it shorter?</b>
 
 With hands-free (double-tap {toggle}) and Type at pause, you can say a message, look it
 over, say <b>edit that, make it friendlier</b>, then <b>press enter</b> to send it, all
@@ -516,8 +524,8 @@ and the name is whatever the app is called in your menu: <b>open the calculator<
 Hold <b>{hold}</b>, say <b>close Firefox</b>, let go. Nothing is typed.
   • <b>close Firefox</b> closes its front window (the one you used last), <b>close all
     Firefox</b> closes every one, <b>close window</b> closes the one you're in.
-  • Say the app's name as your menu shows it. For an open app, one word of it is enough:
-    <b>close Chrome</b> for Google Chrome.
+  • Say the app's name as your menu shows it. For an open app, one word of it is enough
+    in English and German: <b>close Chrome</b> for Google Chrome.
   • <b>switch to Firefox</b> brings it to the front. If Firefox isn't open, a note says
     so; say <b>open Firefox</b> to start it.
   • <b>minimize window</b>, <b>maximize window</b> and <b>restore window</b>.
@@ -665,10 +673,11 @@ Put <b>literal</b> before any of these to type the words: <b>literal new tab</b>
   • Only a dictation that is just the command counts. "I opened Firefox yesterday" and
     "open the door and come in" are typed as usual.
   • A name that fits no app is typed as usual. The start of a name, or a close spelling,
-    counts only when you say the name alone, and the start of a name only after "open" or
-    "launch": <b>open thunder</b> opens Thunderbird, while "Open the file.", "Start work."
-    and "Start over." are typed. A sentence that says an app's whole name
-    still opens it ("Open the maps."); put <b>literal</b> first to type it. Two apps that
+    counts only in English and German, when you say the name alone, and the start of a name
+    only after "open" or "launch": <b>open thunder</b> opens Thunderbird, while "Open the file.",
+    "Start work." and "Start over." are typed. "The" and an app's whole name still open it
+    ("Open the maps."); put <b>literal</b> first to type it. After a number, or a word like
+    other, more or these, it's typed ("Open 2 files."). Two apps that
     fit equally well (<b>open libre</b>): the cancel beep sounds, a note floats over your
     window naming them, and nothing opens.
   • Where it works: KDE Plasma 5 and 6 have everything. GNOME has it with the TuxTalk extension
