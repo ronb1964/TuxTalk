@@ -22,7 +22,7 @@ sending half a sentence can't be taken back (auto_send).
 
 import re
 
-from tuxtalk.command_languages.languages import SAID_COMMANDS
+from tuxtalk.command_languages.languages import without_any_please
 from tuxtalk.text import undo
 from tuxtalk.text.french_marks import LITTERAL, MOT_ALONE
 from tuxtalk.logger import setup_logger
@@ -166,22 +166,18 @@ def _held_as_words(raw: str, match: re.Match) -> str:
         lambda m: LITERAL_REPLACEMENTS["press tab" if m.group("tab") else "return"], raw)
 
 
-def _without_please(lang: str):
-    """What takes a "please" off for the checks of *lang*: its own or English's."""
-    language = SAID_COMMANDS.get(lang)
-    return language.without_any_please if language else undo.without_please
-
-
 def _told_after_words(raw: str, match: re.Match, lang: str) -> bool:
     """Whether the command *match* found in *raw* follows a pause after
     words of its sentence, more than a "please", whatever marks are in it:
-    "Call me back, press enter", not "Should I press enter" or "Please…
-    please, press enter"."""
+    "Call me back, press enter", not "Should I press enter", "Please…
+    please, press enter" or "Hola. Por… favor, pulsa intro"."""
     if not any(mark in ",;:" for mark in match.group("lead")):
         return False
     head = raw[:match.start()]
-    sentence = re.split(r"[.!?…]", head)[-1]
-    return not any(undo.only_please(said, _without_please(lang)) for said in (head, sentence))
+    # From the start, or from one of the last sentence ends: a "please" has
+    # no more words than that, and so no more marks in it.
+    starts = [0, *[m.end() for m in re.finditer(r"[.!?…]+", head)][-4:]]
+    return not any(undo.only_please(head[start:], without_any_please(lang)) for start in starts)
 
 
 def _opened_for_key(raw: str, match: re.Match, lang: str) -> bool:
@@ -192,7 +188,7 @@ def _opened_for_key(raw: str, match: re.Match, lang: str) -> bool:
     mark = max(raw.rfind("¿", 0, match.start("key")), raw.rfind("¡", 0, match.start("key")))
     between = raw[mark + 1:max(mark + 1, match.start())]
     return mark >= 0 and not re.search("[?!]", raw[mark:match.start("key")]) \
-        and undo.only_please(between, _without_please(lang))
+        and undo.only_please(between, without_any_please(lang))
 
 
 def _asked_as_words(raw: str, match: re.Match, key: str, lang: str) -> bool:

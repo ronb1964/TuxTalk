@@ -88,6 +88,8 @@ def test_enter_asked_about_is_typed_and_never_pressed(said, lang):
     # A pause inside the "please".
     ("¿Por… favor, pulsa intro?", "es"), ("¿Por. Favor, pulsa intro?", "es"),
     ("S’il te… plaît, appuie sur entrée ?", "fr"),
+    ("Hola. Por… favor, pulsa intro?", "es"), ("Bonjour. S’il te… plaît, appuie sur entrée ?", "fr"),
+    ("Моля ви, натисни ентър?", "bg"), ("Porfa, pulsa intro?", "es"), ("Faz favor, pressione enter?", "pt"),
 ])
 def test_a_question_about_pressing_enter_is_typed(said, lang):
     """Only a pause after other words makes the "?" theirs: with none, or
@@ -98,9 +100,11 @@ def test_a_question_about_pressing_enter_is_typed(said, lang):
 def test_a_long_run_of_marks_before_enter_stays_quick():
     """A confused engine's marks must not hold up the dictation."""
     start = time.perf_counter()
-    split_key_command("borra todo" + " ," * 10000 + "x, pulsa intro?", "es")
-    split_key_command("Hello" + "!" * 20000 + "x, press enter")
+    spanish = split_key_command("borra todo" + " ," * 10000 + "x, pulsa intro?", "es")
+    english = split_key_command("Hello" + "!" * 20000 + "x, press enter")
     assert time.perf_counter() - start < 1
+    assert spanish == ("borra todo" + " ," * 10000 + "x?", "ENTER")
+    assert english == ("Hello" + "!" * 20000 + "x", "ENTER")
 
 
 @pytest.mark.parametrize("lang", ["en", "de", "es", "fr", "it", "pt", "bg", "ru"])
@@ -116,6 +120,7 @@ def test_an_english_please_before_enter_asked_is_typed_in_every_language(lang):
     ("Mi richiami, premi invio?", "it", "Mi richiami?"),
     ("¿Me llamas luego, pulsa intro?", "es", "¿Me llamas luego?"),
     ("Por favor, llámame, pulsa intro?", "es", "Por favor, llámame?"),
+    ("Hola. Llámame, pulsa intro?", "es", "Hola. Llámame?"),
     ("¡Qué bien, pulsa intro!", "es", "¡Qué bien!"),
 ])
 def test_a_question_said_in_one_breath_with_enter_is_sent(said, lang, sent):

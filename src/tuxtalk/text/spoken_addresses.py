@@ -100,14 +100,15 @@ _RE_CLAUSE_GOES_ON = re.compile(
 _HOST_NAME = (r"(?i:localhost|\d{1,3}(?:\.\d{1,3}){3}|[\w-]+(?:\.[\w-]+)*\.(?:"
               + _EMAIL_TLDS_ALL + r"))\b")
 _HOST = r"(?<![\w.@-])" + _HOST_NAME
-_SLASH = r"\s+(?i:(?:forward\s+)?slash)\s+"
+_SLASH_WORD = r"(?i:(?:forward\s+)?slash)"
+_SLASH = r"\s+" + _SLASH_WORD + r"\s+"
 _RE_SPOKEN_SCHEME = re.compile(r"(?<![\w'’])((?i:https?))\s+(?i:colon)" + _SLASH
-                               + r"(?i:(?:forward\s+)?slash)\s+(?=" + _HOST_NAME + ")")
+                               + _SLASH_WORD + r"\s+(?=" + _HOST_NAME + ")")
 # After a spoken scheme the host is an address whatever its ending, so a
 # spoken "dot" joins before one that is also a word: "https colon slash slash
 # tuxtalk dot app", where "tuxtalk dot app" alone stays words.
 _RE_SPOKEN_DOTS_AFTER_SCHEME = re.compile(
-    r"(?<![\w'’])((?i:https?)\s+(?i:colon)" + _SLASH + r"(?i:(?:forward\s+)?slash)\s+)"
+    r"(?<![\w'’])((?i:https?)\s+(?i:colon)" + _SLASH + _SLASH_WORD + r"\s+)"
     r"((?i:[a-z0-9-]+(?:\s+dot\s+[a-z0-9-]+)*\s+dot\s+(?:" + _EMAIL_TLDS_ALL + r")))\b")
 _RE_SPOKEN_DOT = re.compile(r"(?i)\s+dot\s+")
 _RE_SPOKEN_PORT = re.compile("(" + _HOST + r")\s+(?i:colon)\s+(\d{1,5})\b")
@@ -287,12 +288,13 @@ _ADDRESS = re.compile(r"[a-z0-9-]+(\.[a-z0-9-]+)+(/\S*)?")
 _GO_TO = re.compile(r"^\s*(?:go\s+to|open)\s+(?P<rest>.+)$", re.IGNORECASE)
 
 
-def ends_sentence_in_path(page: str, slash: str = r"(?:forward\s+)?slash") -> bool:
+def ends_sentence_in_path(page: str, slash: str = _SLASH_WORD) -> bool:
     """Whether a sentence ends in the path or query of *page*, a web address
     as said, its path started by a "/" or by *slash* said: the words after
-    it are no part of the address ("example.com/a?b=c. Slash secret")."""
+    it are no part of the address ("example.com/a?b=c. Slash secret",
+    "example.com/a?b=c? Dot secret", a quote or bracket closed after it)."""
     start = re.search(rf"/|\s{slash}\s", page, re.IGNORECASE)
-    return bool(start and re.search(r"[.!…]\s", page[start.start():]))
+    return bool(start and re.search(r"[.!?…][\])}\"'”’»›]*\s", page[start.start():]))
 
 
 def address(said: str) -> str | None:
@@ -305,8 +307,7 @@ def address(said: str) -> str | None:
     scheme, text = split_scheme(said.strip().rstrip(".!?,"))
     if ends_sentence_in_path(text):
         return None
-    text = re.sub(r"(?i)\s+dot\s+", ".", text)
-    text = re.sub(r"(?i)\s+(?:forward\s+)?slash\s+", "/", text)
+    text = _RE_SAID_SLASH.sub("/", _RE_SPOKEN_DOT.sub(".", text))
     host, slash, path = text.partition("/")
     host = re.sub(r"(?i)^www ", "www.", re.sub(r"\s*\.\s*", ".", host))
     text = host.lower() + slash + path

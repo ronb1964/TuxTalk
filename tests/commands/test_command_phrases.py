@@ -146,6 +146,8 @@ def test_a_sentence_after_an_address_stays_out_of_it():
     assert P("Go to example.com/private?. Secret") is None
     assert P("Go to example.com/a?b=c. Slash secret.") is None
     assert P("Go to example.com/a?b=c. Dot secret.") is None
+    assert P("Go to example.com/a?b=c? Dot secret.") is None
+    assert P("Go to example.com/a?b=c.” Slash secret.") is None
     assert P("go to example dot com slash page dot html") == AddressRequest("https://example.com/page.html")
     assert P("Go to example. com/a") == AddressRequest("https://example.com/a")
 

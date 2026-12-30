@@ -303,7 +303,9 @@ def _action(text: str, grid: bool, numbers: bool):
     """The voice action the English *text* asks for, or None."""
     if m := _SEARCH.match(text):
         words = _without_closing_marks(m["words"])
-        return SearchRequest(words) if re.search(r"\w", words) and not _trails_off(words) else None
+        # Letters or digits, not only marks ("Web search …") or an "_".
+        searched = re.search(r"[^\W_]", words) and not _trails_off(words)
+        return SearchRequest(words) if searched else None
     said = normalize(text)
     if pointing := _pointing(said, grid, numbers):
         return pointing

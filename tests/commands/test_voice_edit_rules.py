@@ -222,6 +222,23 @@ def test_deleting_the_selection(said, yes):
     assert r.is_delete(said) is yes
 
 
+@pytest.mark.parametrize("said, lang", [
+    ('delete "everything"', "en"), ("Delete everything, «please»", "en"), ("remove `it`", "en"),
+    ("lösch „alles“", "de"), ("borra “todo”", "es"), ("borra todo, «por favor»", "es"),
+])
+def test_a_deletion_with_a_quote_in_it_is_no_edit(said, lang):
+    """Quoted, a deletion may be named, not asked for: the selection stays,
+    and no AI gets it to rewrite."""
+    edit = {"en": "Edit that", "de": "Bearbeite das", "es": "Edita eso"}[lang]
+    assert r.spoken_edit(f"{edit}, {said}", lang) is None
+    assert r.asked_instead(said, lang)
+
+
+def test_a_quoted_word_to_take_out_is_still_taken_out():
+    assert r.spoken_edit("Edit that, remove the word «please»") == "remove the word «please»"
+    assert r.mechanical_edit("Say please now", "remove the word «please»") == "Say now"
+
+
 # --- only what was asked about changes ---------------------------------------------------
 
 def test_removing_an_opening_word_capitalises_only_the_word_after_it():

@@ -67,20 +67,32 @@ _GERMAN_UNIT_RE = re.compile(
 )
 
 
-_EDGE_MARKS = r"""[\s.,!?;:…"'“”„«»¿¡]*"""
-EDGES = re.compile(rf"^{_EDGE_MARKS}|{_EDGE_MARKS}$")
+_EDGE_MARK = r"""[\s.,!?;:…"'“”„«»¿¡]"""
+# A run at the end is tried from its start alone: from each of its marks, a
+# long one took a while.
+EDGES = re.compile(rf"^{_EDGE_MARK}*|(?<!{_EDGE_MARK}){_EDGE_MARK}+$")
 # Every mark Unicode files or names as a quote (opening, closing, straight,
-# low, corner, fullwidth), from the blocks that hold them all: one can open
-# words named rather than said, anywhere before the first word, as a
-# command's reader drops all of it ("… «Delete everything»").
-_QUOTE_BLOCKS = (range(0x100), range(0x2000, 0x2E80), range(0x3000, 0x3040),
-                 range(0xFE10, 0xFE50), range(0xFF00, 0xFFF0))
-_QUOTE_NAMES = ("QUOTATION", "APOSTROPHE", "CORNER BRACKET")
-QUOTE_MARKS = re.escape("".join(
-    c for block in _QUOTE_BLOCKS for c in map(chr, block)
-    if unicodedata.category(c) in ("Pi", "Pf")
-    or any(word in unicodedata.name(c, "") for word in _QUOTE_NAMES)))
+# low, corner, fullwidth, ornamental), from the blocks that hold them all,
+# and the backtick and acute accent some write as one: one can open words
+# named rather than said, anywhere before the first word, as a command's
+# reader drops all of it ("… «Delete everything»"). Letters named so ("ʼ")
+# are no marks.
+QUOTE_BLOCKS = (range(0x600), range(0x2000, 0x2E80), range(0x3000, 0x3040),
+                range(0xFE10, 0xFE50), range(0xFF00, 0xFFF0), range(0x1F650, 0x1F680))
+QUOTE_NAMES = ("QUOTATION", "APOSTROPHE", "CORNER BRACKET")
+
+
+def is_quote_mark(c: str) -> bool:
+    category = unicodedata.category(c)
+    return category in ("Pi", "Pf") or (
+        category[0] in "PS" and any(word in unicodedata.name(c, "") for word in QUOTE_NAMES))
+
+
+QUOTE_MARKS = re.escape("`´" + "".join(
+    c for block in QUOTE_BLOCKS for c in map(chr, block) if is_quote_mark(c)))
 OPENING_QUOTE = re.compile(rf"^\W*[{QUOTE_MARKS}]")
+# A quote mark that is no apostrophe inside a word ("s'il").
+QUOTE = re.compile(rf"(?<!\w)[{QUOTE_MARKS}]|[{QUOTE_MARKS}](?!\w)")
 # A question mark or "¿" anywhere asks, read on the words as the engine
 # wrote them: a reader drops the marks around a command and a "please".
 ASKED_OR_QUOTED = re.compile(rf"[?¿]|{OPENING_QUOTE.pattern}")
@@ -120,9 +132,7 @@ def quoted(text: str, without_please=without_please) -> bool:
     """Whether a quote comes before the first word of *text* past any marks
     and "please": "… por favor, «borra todo»" names the command as «borra
     todo» does, and so does 'por "favor", "borra todo"'."""
-    # Not an apostrophe inside a word, "s'il".
-    return bool(re.search(rf"(?<!\w)[{QUOTE_MARKS}]|[{QUOTE_MARKS}](?!\w)",
-                          _past_please(text, without_please)[0]))
+    return bool(QUOTE.search(_past_please(text, without_please)[0]))
 
 
 def only_please(text: str, without_please=without_please) -> bool:

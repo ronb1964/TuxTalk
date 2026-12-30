@@ -49,7 +49,7 @@ _COLOURS = {"red": "rojo", "blue": "azul", "green": "verde", "yellow": "amarillo
 
 SPANISH = SaidCommands(
     lang="es",
-    please=("por favor",),
+    please=("por favor", "porfa"),
     numbers={"un": 1, "una": 1, "uno": 1, "dos": 2, "tres": 3, "cuatro": 4, "cinco": 5,
              "seis": 6, "siete": 7, "ocho": 8, "nueve": 9, "diez": 10,
              # to_digits knows these two only with their accent.

@@ -220,7 +220,14 @@ def _quoted_around_please(please: str, command: str) -> tuple:
     rarer quotes Unicode has."""
     first, _, more = please.partition(" ")
     return (f'{first} "{more}", "{command}"' if more else f'"{please}", "{command}"',
-            f"“{please}”, «{command}»", f"❝{command}❞", f"｢{command}｣")
+            f"“{please}”, «{command}»", f"❝{command}❞", f"｢{command}｣",
+            f"\U0001F676{command}\U0001F677", f"{please}, `{command}`")
+
+
+def _quoted_in_part(please: str, command: str) -> tuple:
+    """*command* with only some of its words quoted, or its "please"."""
+    first, _, more = command.partition(" ")
+    return (f"{first} “{more}”" if more else f"“{first}”", f"{command}, «{please}»")
 
 
 @pytest.mark.parametrize("lang", LANGUAGES)
@@ -229,6 +236,7 @@ def test_each_reader_refuses_a_command_asked_about_or_quoted(lang):
     voice editing key, «borra todo» deleted the selection."""
     language, listed = SAID_COMMANDS[lang], SAID_COMMANDS[lang].listed
     clear, please = listed["delete everything"][0], language.please[0].capitalize()
+    edit = listed["edit that, make it shorter"][0].split(",")[0]
     assert language.undo_command(clear) == "delete everything"
     for asked in (f"{clear}?", f"«{clear}»", f"{please}, «{clear}»", f"… «{clear}»",
                   f"¡«{clear}»!", f"… {please}, «{clear}»", f"¡{please}, «{clear}»!",
@@ -238,6 +246,11 @@ def test_each_reader_refuses_a_command_asked_about_or_quoted(lang):
         assert language.undo_command(asked) is None
         assert language.edit_command(asked) is None
         assert voice_edit_rules.asked_instead(asked, lang), asked
+    # The edit reader drops the quotes, but nothing reaches it.
+    for asked in _quoted_in_part(please, clear):
+        assert language.undo_command(asked) is None
+        assert voice_edit_rules.asked_instead(asked, lang), asked
+        assert voice_edit_rules.spoken_edit(f"{edit}, {asked}", lang) is None, asked
         assert voice_edit_rules.spoken_edit(f"{listed['edit that, make it shorter'][0].split(',')[0]}, {asked}", lang) is None
     assert language.select_command(f"{listed['select all'][0]}?") is None
     assert language.action_command(f"{listed['new tab'][0]}?") is None
@@ -264,11 +277,16 @@ def test_a_clear_asked_or_quoted_changes_nothing_after_edit_that_too(lang, monke
     for said in (f"{clear}, {please}?", f"{please.capitalize()}? {clear}", f"?{clear}",
                  f"… «{clear}»", f"{please.capitalize()}: «{clear}»", f"… {please}, «{clear}»",
                  f"¡{please}, «{clear}»!", f"{please.replace(' ', ', ')}, «{clear}»", f"‟{clear}”",
-                 f"Please, «{clear}»", *_quoted_around_please(please, clear)):
+                 f"Please, «{clear}»", *_quoted_around_please(please, clear),
+                 *_quoted_in_part(please, clear)):
         for waiting in (None, "the last dictation"):
             monkeypatch.setattr(message, "edit_waiting", waiting)
             assert not pipeline._ran_as_command(said, job), said
     assert changed == []
+    # A long run of marks inside, a confused engine's, is read quickly too.
+    start = time.perf_counter()
+    assert not pipeline._ran_as_command(clear + "," * 12000 + "-", job)
+    assert time.perf_counter() - start < 1
     assert pipeline._ran_as_command(f"{clear}, {please}.", job)
     assert changed == ["clear"]
 
@@ -291,7 +309,9 @@ def test_an_address_opens_only_with_every_question_mark_its_own(lang):
                  f"{go_to} example.com/a?", f"{go_to} example.com/a?b=c?", f"{go_to} example.com/a?,",
                  "Go to example.com/a?b=c. Confidential.", "Go to example.com/a?b=c... Secret.",
                  "Go to example.com/a?b=c. Slash secret.", "Go to example.com/a?b=c. Dot secret.",
-                 f"{go_to} example.com/a?b=c. {slash.capitalize()} secreto."):
+                 "Go to example.com/a?b=c? Slash secret.", "Go to example.com/a?b=c.” Slash secret.",
+                 f"{go_to} example.com/a?b=c. {slash.capitalize()} secreto.",
+                 f"{go_to} example.com/a?b=c? {slash} privado"):
         assert command_phrases.parse(said, navigation=True, actions=True, lang=lang) is None, said
 
 
@@ -394,12 +414,38 @@ def test_an_english_please_is_words_a_command_keeps(lang):
 
 
 @pytest.mark.parametrize("lang", LANGUAGES)
+def test_a_stray_closing_quote_or_a_please_against_a_mark_still_runs(lang):
+    """As in English: an engine's stray closing quote names nothing, and a
+    "please" is one with no space before it ("Borra todo;por favor")."""
+    language = SAID_COMMANDS[lang]
+    clear = language.listed["delete everything"][0]
+    for said in (f"{clear}»", f"{clear}”", f"{clear}”.", *(f"{clear}{mark}{please}" for mark in (";", "...")
+                                                          for please in language.please)):
+        assert language.undo_command(said) == "delete everything", said
+
+
+@pytest.mark.parametrize("lang", LANGUAGES)
+def test_the_languages_own_please_can_be_the_words_taken_out(lang):
+    """"Edita eso, quita la palabra por favor" takes out "por favor"."""
+    language = SAID_COMMANDS[lang]
+    edit = language.listed["edit that, make it shorter"][0].split(",")[0]
+    remove = ways_to_say(language.remove_word[0].removesuffix(" <name>"))[0]
+    for please in language.please:
+        assert spoken_edit(f"{edit}, {remove} {please}", lang) == f"{remove} {please}"
+        assert voice_edit_rules.mechanical_edit(f"Say {please} now", f"{remove} {please}", lang) \
+            == "Say now", please
+
+
+@pytest.mark.parametrize("lang", LANGUAGES)
 def test_a_long_run_of_marks_after_a_please_stays_quick(lang):
     language, please = SAID_COMMANDS[lang], SAID_COMMANDS[lang].please[0]
+    said = f"x {please}" + "." * 20000 + "a"
+    commas = "Web search Paris" + "," * 20000 + "-"
     start = time.perf_counter()
-    language.without_please(f"x {please}" + "." * 20000 + "a")
-    language.without_please("x" + "," * 20000 + "-")
-    language.asked_or_quoted(f"{please} " * 2000)
+    assert language.without_please(said) == said
+    assert language.without_please(commas) == commas
+    assert not language.asked_or_quoted(f"{please} " * 2000)
+    assert language.undo_command(commas) is None and undo.detect_undo_command(commas, "de") is None
     assert time.perf_counter() - start < 1
 
 

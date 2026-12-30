@@ -27,7 +27,7 @@ from itertools import product
 from tuxtalk.text import spoken_numbers
 from tuxtalk.text.said_marks import MarkWords
 from tuxtalk.text.spoken_addresses import ends_sentence_in_path, opened_address, split_scheme
-from tuxtalk.text.undo import EDGES, QUOTE_MARKS, quoted
+from tuxtalk.text.undo import EDGES, quoted
 
 _PARTS = {"n": r"\d+|[^\W\d]+(?: [^\W\d]+){0,2}", "app": ".+", "name": ".+"}
 _NOTATION = {"[": "(?:", "]": ")?", "(": "(?:", ")": ")", "|": "|"}
@@ -104,10 +104,11 @@ def _any_of(phrases: tuple) -> str:
 
 def _please_around(please: str) -> re.Pattern:
     """What finds the expression *please* before or after a command's words,
-    never with the "?" that makes the command a question. A run of marks is
-    read once, from its start, as going back and forth over a long one took
-    a while."""
-    return re.compile(rf"^\s*{please}\b[\s,.!]*|(?<![\s,])[\s,]+{please}(?=[\s.!?]*$)[\s.!]*",
+    never with the "?" that makes the command a question, and after another
+    mark with no space too ("Borra todo;por favor"). A run of marks is read
+    once, from its start, as going back and forth over a long one took a
+    while."""
+    return re.compile(rf"^\s*{please}\b[\s,.!]*|(?<![\s,])[\s,]*\b{please}(?=[\s.!?]*$)[\s.!]*",
                       re.IGNORECASE)
 
 
@@ -340,10 +341,8 @@ class SaidCommands:
         return bool(command.fullmatch(self._tidy(raw)))
 
     def _tidy(self, raw: str) -> str:
-        """*raw* in lower case, letters, digits and single spaces, no "please".
-        Its quotes stay, so that a command quoted is none, wherever they are
-        ('por "favor", "borra todo"')."""
-        words = re.sub(rf"[^\w\s{QUOTE_MARKS}]", " ", raw.translate(_ONE_SPELLING).lower())
+        """*raw* in lower case, letters, digits and single spaces, no "please"."""
+        words = re.sub(r"[^\w\s']", " ", raw.translate(_ONE_SPELLING).lower())
         return self.without_please(" ".join(words.split()))
 
     def _english(self, raw: str, commands: tuple) -> str | None:

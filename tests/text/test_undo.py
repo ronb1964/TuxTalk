@@ -1,5 +1,3 @@
-import unicodedata
-
 import pytest
 
 from tuxtalk.text import undo
@@ -417,9 +415,17 @@ def test_undoing_a_sentence_stops_at_a_line_break_said_after_a_single_letter():
     assert text[:len(text) - calculate_undo_length(text, "sentence", 1)] == "Choose plan A.\n"
 
 
-def test_every_quote_mark_names_a_command():
-    """Unicode's opening and closing quotes, "‟" too, as well as the
-    straight and low ones."""
-    marks = [c for c in map(chr, range(0x3000)) if unicodedata.category(c) in ("Pi", "Pf")]
-    assert all(undo.quoted(f"{mark}Delete everything") for mark in [*marks, '"', "„", "‚"])
+def test_every_quote_mark_unicode_has_names_a_command():
+    """Every mark it files or names as a quote, in all its blocks, so the
+    few that hold them are all there are."""
+    marks = [mark for mark in map(chr, range(0x110000)) if undo.is_quote_mark(mark)]
+    assert len(marks) > 50
+    assert not [mark for mark in marks if not undo.quoted(f"{mark}Delete everything")]
+
+
+@pytest.mark.parametrize("code", [0x22, 0x201F, 0x201E, 0x300C, 0xFF02, 0x275D, 0x1F676, 0x60, 0xB4, 0x55A])
+def test_each_kind_of_quote_names_a_command(code):
+    """Straight, reversed, low, corner, fullwidth and ornamental quotes, and
+    the backtick and acute accent some write as one."""
+    assert undo.quoted(f"{chr(code)}Delete everything")
     assert not undo.quoted("Delete everything") and not undo.quoted("I'll «delete everything»")

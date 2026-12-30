@@ -19,7 +19,7 @@ voice commands in another language, its wording of these edits counts too
 import collections
 import re
 
-from tuxtalk.command_languages.languages import SAID_COMMANDS
+from tuxtalk.command_languages.languages import SAID_COMMANDS, without_any_please
 from tuxtalk.commands import german_edits
 from tuxtalk.ai.cleanup import ends_with_correction
 from tuxtalk.text import undo
@@ -74,27 +74,46 @@ def _starts_with(said: str, starts) -> bool:
     return any(said.startswith(f"{start} ") for start in starts)
 
 
-def _asked(raw: str, rest: str, can_you, language) -> bool:
+def _asked(raw: str, rest: str, can_you, lang: str) -> bool:
     """Whether *rest*, what follows "edit that" in *raw*, asks or quotes
     instead of saying a change: «borra todo», "Delete it?", or "¿borra todo"
     with its "?" lost. A request for one ("can you make it shorter?") is a
-    change. *language*, the SaidCommands of the command language, or None:
-    its "please" goes before the request is read; the quote check reads it
-    with its marks, and an English one ("моля, те, «изтрий всичко»")."""
-    if undo.quoted(rest, language.without_any_please if language else undo.without_please):
+    change. *lang*'s "please" goes before the request is read; the quote
+    check reads it with its marks, and an English one ("моля, те, «изтрий
+    всичко»"). A deletion with a quote anywhere ("borra “todo”") is no
+    change either: nothing deletes the selection, and no AI gets it."""
+    if undo.quoted(rest, without_any_please(lang)) or _quoted_deletion(rest, lang):
         return True
     if "?" not in raw and "¿" not in raw:
         return False
+    language = SAID_COMMANDS.get(lang)
     rest = language.without_please(rest) if language else rest
     return "?" in raw.rstrip(" .!?") or not _starts_with(rest, can_you)
+
+
+def _quoted_deletion(rest: str, lang: str) -> bool:
+    """Whether *rest* deletes the selection with a quote in it ("borra
+    “todo”"), not one naming the words to take out ("remove the word
+    «please»")."""
+    return bool(undo.QUOTE.search(rest)) and is_delete(undo.QUOTE.sub(" ", rest), lang) \
+        and not _words_to_remove(rest, _said(rest, lang), lang)
 
 
 def asked_instead(said: str, lang: str = "en") -> bool:
     """Whether *said*, the phrase after "edit that" and a pause, asks or
     quotes instead of saying the change, read as the rest of "edit that,
     ..." is in any of the languages: then it's typed, and nothing edited."""
-    language = SAID_COMMANDS.get(lang)
-    return all(_asked(said, said, can_you, language) for _, _, can_you, _ in _spoken_edits(lang))
+    return all(_asked(said, said, can_you, lang) for _, _, can_you, _ in _spoken_edits(lang))
+
+
+def _without_please(rest: str, language) -> str:
+    """*rest* without the "please" of *language*, a SaidCommands or None,
+    unless it is the word a removal takes out ("quita la expresión por
+    favor")."""
+    if not language:
+        return rest
+    bare = language.without_please(rest)
+    return rest if language.word_to_remove(rest) and not language.word_to_remove(bare) else bare
 
 
 def spoken_edit(raw: str, lang: str = "en"):
@@ -111,9 +130,9 @@ def spoken_edit(raw: str, lang: str = "en"):
         m = pattern.match(raw)
         if m is None:
             continue
-        if _asked(raw, m.group("rest"), can_you, language):
+        if _asked(raw, m.group("rest"), can_you, lang):
             return None
-        rest = language.without_please(m.group("rest")) if language else m.group("rest")
+        rest = _without_please(m.group("rest"), language)
         if not rest or m.group("pause"):
             return rest
         first = re.sub(r"[^\w]", "", re.split(word_end, rest)[0].lower())
@@ -423,8 +442,9 @@ def _remove_marks(text: str, marks: str, lang: str) -> str:
 
 
 def _remove_phrase(text: str, phrase: str):
-    """*text* without *phrase* (whole words, any case), or None if it isn't there."""
-    phrase = phrase.strip(" '\"“”‘’")
+    """*text* without *phrase* (whole words, any case, its quotes of any
+    kind off), or None if it isn't there."""
+    phrase = re.sub(rf"^[\s{undo.QUOTE_MARKS}]+|[\s{undo.QUOTE_MARKS}]+$", "", phrase)
     if not phrase:
         return None
     pattern = re.compile(rf"\b{re.escape(phrase)}\b", re.IGNORECASE)
