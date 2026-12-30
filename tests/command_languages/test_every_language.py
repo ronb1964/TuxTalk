@@ -247,12 +247,12 @@ def test_each_reader_refuses_a_command_asked_about_or_quoted(lang):
         assert language.edit_command(asked) is None
         assert voice_edit_rules.asked_instead(asked, lang), asked
     # The edit reader drops the quotes; "edit that" and the editing key
-    # refuse them before it (quoted_deletion).
+    # refuse them before it (named_or_asked).
     for asked in (*_quoted_in_part(please, clear), clear.replace(" ", "«", 1) + "»"):
         assert language.undo_command(asked) is None
         assert voice_edit_rules.asked_instead(asked, lang), asked
         assert voice_edit_rules.spoken_edit(f"{edit}, {asked}", lang) is None, asked
-        assert voice_edit_rules.quoted_deletion(asked, lang), asked
+        assert voice_edit_rules.named_or_asked(asked, lang), asked
     assert language.select_command(f"{listed['select all'][0]}?") is None
     assert language.action_command(f"{listed['new tab'][0]}?") is None
     assert not language.is_fix_word(f"{listed['fix that word'][0]}?")
@@ -314,7 +314,9 @@ def test_an_address_opens_only_with_every_question_mark_its_own(lang):
                  "Go to example.com/a?b=c?“ Slash secret.", "Go to example.com/a?b=c.」 Slash secret.",
                  "Go to example.com/a.“ Slash secret.", f"{go_to} example.com/a.“ {slash} privado",
                  f"{go_to} example.com/a?b=c. {slash.capitalize()} secreto.",
-                 f"{go_to} example.com/a?b=c? {slash} privado", f"{go_to} example.com/a?b=c?« {slash} privado"):
+                 f"{go_to} example.com/a?b=c? {slash} privado", f"{go_to} example.com/a?b=c?« {slash} privado",
+                 "Go to example.com/a?b=c。 Slash secret.", "Go to example.com/a?b=c！ Slash secret.",
+                 f"{go_to} example.com/a?b=c。 {slash} privado", f"{go_to} example.com/a?b=c？{slash} privado"):
         assert command_phrases.parse(said, navigation=True, actions=True, lang=lang) is None, said
 
 
@@ -418,8 +420,9 @@ def test_an_english_please_is_words_a_command_keeps(lang):
 
 @pytest.mark.parametrize("lang", LANGUAGES)
 def test_a_please_in_an_address_or_a_word_stays(lang):
-    """Only a pause's mark lets a "please" go with no space before it: in an
-    address or a word it's what was said ("example.com/porfa")."""
+    """A "please" at the end goes only with a space before it: joined on,
+    in an address or a word, it's what was said ("example.com/porfa",
+    "example.com/a?b=c:porfa")."""
     language = SAID_COMMANDS[lang]
     search = ways_to_say(language.web_search[0])[0]
     go_to = language.listed["go to youtube dot com"][0].partition(" youtube ")[0]
@@ -429,8 +432,9 @@ def test_a_please_in_an_address_or_a_word_stays(lang):
         assert parse(f"{search} super-{please}") == command_phrases.SearchRequest(f"super-{please}")
         assert parse(f"{go_to} example.com/{bare}") == command_phrases.AddressRequest(
             f"https://example.com/{bare}")
-        assert parse(f"{go_to} example.com/a?b={bare}") == command_phrases.AddressRequest(
-            f"https://example.com/a?b={bare}")
+        for mark in ("=", ":", ";", "!", ","):
+            assert parse(f"{go_to} example.com/a?b=c{mark}{bare}") == command_phrases.AddressRequest(
+                f"https://example.com/a?b=c{mark}{bare}")
 
 
 @pytest.mark.parametrize("lang", LANGUAGES)
@@ -447,14 +451,17 @@ def test_the_languages_please_is_a_word_an_english_removal_takes_out(lang):
 
 
 @pytest.mark.parametrize("lang", LANGUAGES)
-def test_a_stray_closing_quote_or_a_please_against_a_mark_still_runs(lang):
-    """As in English: an engine's stray closing quote names nothing, and a
-    "please" is one with no space before it ("Borra todo;por favor")."""
+def test_a_stray_closing_quote_or_a_please_joined_on_is_typed(lang):
+    """Any quote mark keeps the words words, a stray one the engine added
+    too, and a "please" with no space before it is part of them ("Borra
+    todo;por favor"); with a space it's no part of the command."""
     language = SAID_COMMANDS[lang]
     clear = language.listed["delete everything"][0]
     for said in (f"{clear}»", f"{clear}”", f"{clear}”.", *(f"{clear}{mark}{please}" for mark in (";", "...")
                                                           for please in language.please)):
-        assert language.undo_command(said) == "delete everything", said
+        assert language.undo_command(said) is None, said
+    for please in language.please:
+        assert language.undo_command(f"{clear}, {please}.") == "delete everything", please
 
 
 @pytest.mark.parametrize("lang", LANGUAGES)

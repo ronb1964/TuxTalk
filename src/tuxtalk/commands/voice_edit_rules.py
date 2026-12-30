@@ -19,7 +19,7 @@ voice commands in another language, its wording of these edits counts too
 import collections
 import re
 
-from tuxtalk.command_languages.languages import SAID_COMMANDS, without_any_please
+from tuxtalk.command_languages.languages import SAID_COMMANDS
 from tuxtalk.commands import german_edits
 from tuxtalk.ai.cleanup import ends_with_correction
 from tuxtalk.text import undo
@@ -76,13 +76,11 @@ def _starts_with(said: str, starts) -> bool:
 
 def _asked(raw: str, rest: str, can_you, lang: str) -> bool:
     """Whether *rest*, what follows "edit that" in *raw*, asks or quotes
-    instead of saying a change: «borra todo», "Delete it?", or "¿borra todo"
-    with its "?" lost. A request for one ("can you make it shorter?") is a
-    change. *lang*'s "please" goes before the request is read; the quote
-    check reads it with its marks, and an English one ("моля, те, «изтрий
-    всичко»"). So is a deletion with a quote anywhere ("borra “todo”"),
-    which the editing key refuses too (quoted_deletion)."""
-    if undo.quoted(rest, without_any_please(lang)) or quoted_deletion(rest, lang):
+    instead of saying a change: «borra todo», "make it say “Hi”", "Delete
+    it?", or "¿borra todo" with its "?" lost. A request for one ("can you
+    make it shorter?") is a change, and so is "remove the word «please»";
+    *lang*'s "please" goes before the request is read."""
+    if undo.QUOTE.search(rest) and not _words_to_remove(rest, _said(rest, lang), lang):
         return True
     if "?" not in raw and "¿" not in raw:
         return False
@@ -91,23 +89,18 @@ def _asked(raw: str, rest: str, can_you, lang: str) -> bool:
     return "?" in raw.rstrip(" .!?") or not _starts_with(rest, can_you)
 
 
-_QUOTE_OR_SPACE = rf"[\s{undo.QUOTE_MARKS}]"
-# Matched from a run's start only: going back and forth over a long one took a while.
-_END_MARKS = re.compile(rf"(?<![\s.,!?;:…{undo.QUOTE_MARKS}])[\s.,!?;:…{undo.QUOTE_MARKS}]+$")
-
-
-def quoted_deletion(instruction: str, lang: str) -> bool:
-    """Whether *instruction* deletes the selection with a quote in it
-    ("borra “todo”", "delete “everything”, por favor"): a command named,
-    perhaps, rather than given, so nothing may delete or rewrite the
-    selection for it. Not one naming the words to take out ("remove the
-    word «please»")."""
-    # A stray closing quote ("delete everything”") runs it, as dictated.
-    if not undo.QUOTE.search(_END_MARKS.sub("", instruction)) or _words_to_remove(
-            instruction, _said(instruction, lang), lang):
+def named_or_asked(instruction: str, lang: str) -> bool:
+    """Whether the editing key takes no change from *instruction*, so no
+    key, rule or AI acts on it: with a quote in it, it names a change
+    rather than asking for one ("make the title say “Hi”", «delete
+    everything»), unless it names the words a removal takes out ("remove
+    the word «please»"); and a deletion said as a question ("Delete
+    everything?", "¿Borra todo?") asks about one, which the AI would do."""
+    if _words_to_remove(instruction, _said(instruction, lang), lang):
         return False
-    bare = undo.QUOTE.sub(" ", instruction)
-    return is_delete(bare, lang) or is_delete(without_any_please(lang)(bare), lang)
+    if undo.QUOTE.search(instruction):
+        return True
+    return bool(re.search("[?¿]", instruction)) and is_delete(undo.EDGES.sub("", instruction), lang)
 
 
 def asked_instead(said: str, lang: str = "en") -> bool:
@@ -456,6 +449,9 @@ def _remove_marks(text: str, marks: str, lang: str) -> str:
         return _tidy(pattern.sub(lambda m: m.group() if m.start() in kept
                                  else " " if m.group() in "-–—" else "", body))
     return _per_line(text, change)
+
+
+_QUOTE_OR_SPACE = rf"[\s{undo.QUOTE_MARKS}]"
 
 
 def _remove_phrase(text: str, phrase: str):

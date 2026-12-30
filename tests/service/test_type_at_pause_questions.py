@@ -365,7 +365,7 @@ def test_a_key_that_doesnt_end_the_message_leaves_the_phrase_in_the_sentence(
         if key_goes:
             type_at_pause.start_afresh(message)
     monkeypatch.setattr(after_words, "press_said", press_said)
-    texts.extend(["don't you think press tab"])
+    texts.extend(["don't you think, press tab"])
     type_chunk(frames_of(speech(1.0)), "middle")
     assert bool(rs.state.current.message.sentence_audio) is not key_goes
 

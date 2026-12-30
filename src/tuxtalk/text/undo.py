@@ -73,10 +73,9 @@ _EDGE_MARK = r"""[\s.,!?;:…"'“”„«»¿¡]"""
 EDGES = re.compile(rf"^{_EDGE_MARK}*|(?<!{_EDGE_MARK}){_EDGE_MARK}+$")
 # Every mark Unicode files or names as a quote (opening, closing, straight,
 # low, corner, fullwidth, ornamental), from the blocks that hold them all,
-# and the backtick and acute accent some write as one: one can open words
-# named rather than said, anywhere before the first word, as a command's
-# reader drops all of it ("… «Delete everything»"). Letters named so ("ʼ")
-# are no marks.
+# and the backtick and acute accent some write as one: in a command, one
+# names the words rather than saying them. Letters named so ("ʼ") are no
+# marks.
 QUOTE_BLOCKS = (range(0x600), range(0x2000, 0x2E80), range(0x3000, 0x3040),
                 range(0xFE10, 0xFE50), range(0xFF00, 0xFFF0), range(0x1F650, 0x1F680))
 QUOTE_NAMES = ("QUOTATION", "APOSTROPHE", "CORNER BRACKET")
@@ -91,61 +90,18 @@ def is_quote_mark(c: str) -> bool:
 QUOTE_CHARS = "`´" + "".join(
     c for block in QUOTE_BLOCKS for c in map(chr, block) if is_quote_mark(c))
 QUOTE_MARKS = re.escape(QUOTE_CHARS)
-OPENING_QUOTE = re.compile(rf"^\W*[{QUOTE_MARKS}]")
-# The marks written as an apostrophe inside a word ("s'il", "l’ultima",
-# "don´t"); any other quote mark there is a quote ("borra«todo»").
-# The fullwidth one by its code: the emoji font's check reads the marks
-# written out here as shown ones.
-APOSTROPHES = "'’‘´`՚" + chr(0xFF07)
+# What engines write for an apostrophe inside a word ("s'il", "l’ultima",
+# "don´t"), which every command reader keeps as one; there any other quote
+# mark is a quote ("borra«todo»", "borra`todo`"), and so is an apostrophe
+# outside a word.
+APOSTROPHES = "'’‘´"
 _IN_WORD = re.escape(APOSTROPHES)
 QUOTE = re.compile(rf"[{re.escape(''.join(c for c in QUOTE_CHARS if c not in APOSTROPHES))}]"
                    rf"|(?<!\w)[{_IN_WORD}]|[{_IN_WORD}](?!\w)")
-# A question mark or "¿" anywhere asks, read on the words as the engine
-# wrote them: a reader drops the marks around a command and a "please".
-ASKED_OR_QUOTED = re.compile(rf"[?¿]|{OPENING_QUOTE.pattern}")
-_PLEASE = re.compile(r"^(?:please|bitte)\b", re.IGNORECASE)
-
-
-def without_please(said: str) -> str:
-    """*said* without an English or German "please" first."""
-    return _PLEASE.sub("", said)
-
-
-_WORD = re.compile(r"\w+(?:'\w+)*")
-
-
-def _past_please(text: str, without_please) -> tuple[str, str]:
-    """*text* split before its first word past any "please" *without_please*
-    takes off, any number of times, as a reader drops them and every mark
-    around them before it reads a command ("por, favor", "s’il te, plaît",
-    'por "favor"'); its marks dropped but quotes."""
-    text = re.sub(rf"(?<=\w)[{_IN_WORD}](?=\w)", "'", text)
-    said = " ".join(re.sub(rf"[^\w\s{QUOTE_MARKS}]+", " ", text).split())
-    words = list(_WORD.finditer(said))
-    first = 0
-    while first < len(words):
-        # The next few words, more than a "please" has, and an end that
-        # holds back the one a "please" may have after the command.
-        line = " ".join(word.group() for word in words[first:first + 6]) + " \0"
-        taken = len(_WORD.findall(line[:len(line) - len(without_please(line))]))
-        if not taken:
-            break
-        first += taken
-    cut = words[first].start() if first < len(words) else len(said)
-    return said[:cut], said[cut:]
-
-
-def quoted(text: str, without_please=without_please) -> bool:
-    """Whether a quote comes before the first word of *text* past any marks
-    and "please": "… por favor, «borra todo»" names the command as «borra
-    todo» does, and so does 'por "favor", "borra todo"'."""
-    return bool(QUOTE.search(_past_please(text, without_please)[0]))
-
-
-def only_please(text: str, without_please=without_please) -> bool:
-    """Whether *text* says nothing but "please", any number of times, with
-    any marks ("Please, please", "¿Por, favor"), or nothing at all."""
-    return not _past_please(text, without_please)[1]
+# A question mark, a "¿" or a quote anywhere makes a dictation words, never
+# a command: "Delete everything?" asks about it, and «Delete everything» or
+# "delete “everything”" names it.
+ASKED_OR_QUOTED = re.compile(rf"[?¿]|{QUOTE.pattern}")
 
 
 def detect_undo_command(raw_text: str, lang: str = "en") -> tuple[str, int] | None:
@@ -160,9 +116,8 @@ def detect_undo_command(raw_text: str, lang: str = "en") -> tuple[str, int] | No
     # A command is words alone: a mark inside it ("1.5", ".5", German's
     # "1,5", "--delete-all", "clear-all") makes it text to type, never a
     # count or a clear. Only the engine's sentence marks around it go. A
-    # question mark anywhere or a quote opening it makes it text too:
-    # "Delete everything?" asks about the command and «Delete everything»
-    # names it, as the other languages read it (said_commands).
+    # question or quote mark anywhere makes it text too, as the other
+    # languages read it (said_commands).
     if ASKED_OR_QUOTED.search(raw_text):
         return None
     said = EDGES.sub('', raw_text.lower())

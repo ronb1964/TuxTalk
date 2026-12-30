@@ -73,29 +73,23 @@ def test_enter_asked_about_is_typed_and_never_pressed(said, lang):
 
 @pytest.mark.parametrize("said, lang", [
     ("Should I press Enter?", "en"), ("Please, press enter?", "en"), ("Hello… Press Enter?", "en"),
-    ("Please, please, press enter?", "en"),
+    ("Can you call me back, press enter?", "en"),
     ("Soll ich Enter drücken?", "de"), ("Bitte, Enter drücken?", "de"),
+    ("Kommst du heute, Enter drücken?", "de"),
     ("Puedes pulsar intro?", "es"), ("¿Por favor, pulsa intro?", "es"),
-    ("¿Por, favor, pulsa intro?", "es"), ("S’il te, plaît, appuie sur entrée ?", "fr"),
-    ("Devo premere invio?", "it"), ("Você quer que eu aperte enter?", "pt"),
-    ("Моля, натисни ентър?", "bg"), ("Моля, те, натисни ентър?", "bg"),
-    ("Пожалуйста, нажми ввод?", "ru"),
-    # A Spanish mark opened after the pause, closed or not.
-    ("Hola, ¿pulsa intro?", "es"), ("Hola, ¡pulsa intro!", "es"), ("Vale, ¿pulsar intro?", "es"),
-    ("Hola, por favor, ¿pulsa intro?", "es"), ("ls, ¿pulsa intro", "es"),
-    ("ls, ¿por favor, pulsa intro?", "es"), ("ls, ¿por favor pulsa intro?", "es"),
-    ("ls, ¿, pulsa intro?", "es"),
-    # A pause inside the "please".
-    ("¿Por… favor, pulsa intro?", "es"), ("¿Por. Favor, pulsa intro?", "es"),
-    ("S’il te… plaît, appuie sur entrée ?", "fr"),
-    ("Hola. Por… favor, pulsa intro?", "es"), ("Bonjour. S’il te… plaît, appuie sur entrée ?", "fr"),
-    ("Моля ви, натисни ентър?", "bg"), ("Porfa, pulsa intro?", "es"), ("Faz favor, pressione enter?", "pt"),
-    ("Hola. Por. . . . Favor, pulsa intro?", "es"), ("Bonjour. S´il te plaît, appuie sur entrée ?", "fr"),
-    ("Uno. Dos. Tres. Cuatro. Cinco. Por favor, por favor, pulsa intro?", "es"),
+    ("¿Me llamas luego, pulsa intro?", "es"), ("Hola. Llámame, pulsa intro?", "es"),
+    ("Hola, ¿pulsa intro?", "es"), ("ls, ¿pulsa intro", "es"), ("ls, ¿por favor pulsa intro?", "es"),
+    ("S’il te, plaît, appuie sur entrée ?", "fr"), ("Tu viens ce soir, appuie sur entrée ?", "fr"),
+    ("Bonjour. S’il te plaît, s’il te plaît, s’il te plaît, s’il te plaît, appuie sur entrée ?", "fr"),
+    ("Devo premere invio?", "it"), ("Mi richiami, premi invio?", "it"),
+    ("Você quer que eu aperte enter?", "pt"), ("Faz favor, pressione enter?", "pt"),
+    ("Моля, те, натисни ентър?", "bg"), ("Пожалуйста, нажми ввод?", "ru"),
 ])
-def test_a_question_about_pressing_enter_is_typed(said, lang):
-    """Only a pause after other words makes the "?" theirs: with none, or
-    only a "please" before it, the question is about the key."""
+def test_a_question_with_enter_in_it_is_typed(said, lang):
+    """A "?" after Enter, or a Spanish "¿" still open before it, keeps the
+    whole dictation words, whatever was said before it: the "?" may be the
+    message's ("Can you call me back, press enter?"), but Enter could send
+    one, and isn't pressed on a guess."""
     assert split_key_command(said, lang) == (said, "")
 
 
@@ -104,9 +98,11 @@ def test_a_long_run_of_marks_before_enter_stays_quick():
     start = time.perf_counter()
     spanish = split_key_command("borra todo" + " ," * 10000 + "x, pulsa intro?", "es")
     english = split_key_command("Hello" + "!" * 20000 + "x, press enter")
+    not_said = split_key_command("Hello" + ".;" * 4000 + " press enter")
     assert time.perf_counter() - start < 1
-    assert spanish == ("borra todo" + " ," * 10000 + "x?", "ENTER")
+    assert spanish == ("borra todo" + " ," * 10000 + "x, pulsa intro?", "")
     assert english == ("Hello" + "!" * 20000 + "x", "ENTER")
+    assert not_said[1] == "ENTER"
 
 
 @pytest.mark.parametrize("lang", ["en", "de", "es", "fr", "it", "pt", "bg", "ru"])
@@ -116,18 +112,45 @@ def test_an_english_please_before_enter_asked_is_typed_in_every_language(lang):
 
 
 @pytest.mark.parametrize("said, lang, sent", [
-    ("Can you call me back, press enter?", "en", "Can you call me back?"),
-    ("Kommst du heute, Enter drücken?", "de", "Kommst du heute?"),
-    ("Tu viens ce soir, appuie sur entrée ?", "fr", "Tu viens ce soir?"),
-    ("Mi richiami, premi invio?", "it", "Mi richiami?"),
-    ("¿Me llamas luego, pulsa intro?", "es", "¿Me llamas luego?"),
-    ("Por favor, llámame, pulsa intro?", "es", "Por favor, llámame?"),
-    ("Hola. Llámame, pulsa intro?", "es", "Hola. Llámame?"),
-    ("¡Qué bien, pulsa intro!", "es", "¡Qué bien!"),
+    ("¡Pulsa intro!", "es", ""), ("Hola, ¡pulsa intro!", "es", "Hola!"),
+    ("¡Qué bien, pulsa intro!", "es", "¡Qué bien!"), ("Thanks! Press enter!", "en", "Thanks!"),
 ])
-def test_a_question_said_in_one_breath_with_enter_is_sent(said, lang, sent):
-    """The engine puts the message's "?" after the command: the message is
-    sent, with its question mark."""
+def test_enter_said_with_an_exclamation_is_pressed(said, lang, sent):
+    """Only a question keeps it words: "¡Pulsa intro!" is said as an order,
+    as "Press enter!" is."""
+    assert split_key_command(said, lang) == (sent, "ENTER")
+
+
+@pytest.mark.parametrize("said, lang", [
+    ("Don't press enter.", "en"), ("Don’t press enter", "en"), ("You don't need to press enter.", "en"),
+    ("Please do not hit enter", "en"), ("Never press the enter key.", "en"),
+    ("Bitte nicht Enter drücken.", "de"), ("Du musst kein Enter drücken", "de"),
+    ("Don't press enter.", "de"), ("No pulsar intro.", "es"), ("¡No hay que pulsar intro!", "es"),
+    ("Ne pas appuyer sur entrée.", "fr"), ("Il ne faut pas appuyer sur entrée", "fr"),
+    ("Non premere invio.", "it"), ("Não aperte enter.", "pt"), ("Не натиснете ентър.", "bg"),
+    ("Не жми ввод.", "ru"),
+])
+def test_enter_told_not_to_is_typed(said, lang):
+    """"Don't press enter" typed "Don't" and sent it: a "not" word before
+    the command, with no pause between, keeps it words, in English too
+    with another language's commands on."""
+    assert split_key_command(said, lang) == (said, "")
+
+
+def test_tab_told_not_to_is_typed_as_words():
+    kept, key = split_key_command("Don't press tab")
+    assert (normalize_text(kept), key) == ("Don't press tab.", "")
+
+
+@pytest.mark.parametrize("said, lang, sent", [
+    ("Don't worry, press enter.", "en", "Don't worry"), ("No. Press enter.", "en", "No."),
+    ("No, pulsa intro.", "es", "No"), ("Kein Problem. Enter drücken.", "de", "Kein Problem."),
+    ("Escreva no campo aperte enter", "pt", "Escreva no campo"),
+    ("I want to press enter", "en", "I want to"),
+])
+def test_enter_after_a_not_and_a_pause_is_pressed(said, lang, sent):
+    """The pause ends what the "not" was about, and Portuguese "no" is "in
+    the"; a word that ends in "nt" is no "not"."""
     assert split_key_command(said, lang) == (sent, "ENTER")
 
 

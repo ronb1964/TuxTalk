@@ -103,15 +103,15 @@ def test_a_tab_said_with_spanish_opening_marks_moves_on(said, kept, key):
     ("¿Puedes pulsar intro?", "¿Puedes pulsar intro?"),
     ("¿Con la versión 3.5 puedes pulsar intro?", "¿Con la versión 3.5 puedes pulsar intro?"),
     ("¿El Sr. García pulsa intro?", "¿El Sr. García pulsa intro?"),
-    ("¡ Press enter!", "¡Press enter!"),
+    ("¡ No pulsar intro!", "¡No pulsar intro!"),
     ("¿ Press return?", "¿Press return?"),
     ("literal ¿Press tab?", "¿Press tab?"),
     ("la palabra ¿Pulsa tabulador?", "La palabra ¿Pulsa tabulador?"),
     ("¿¡Pulsa tabulador!?", "¿¡Pulsa tabulador! ?"),
 ])
 def test_no_key_is_pressed_for_enter_asked_or_the_words_asked_for(said, typed):
-    """Enter in a question may be said to someone, and could send a message;
-    "literal" and "la palabra" ask for the words."""
+    """Enter in a question may be said to someone, and could send a message,
+    as Enter told not to would; "literal" and "la palabra" ask for the words."""
     kept, key = split_key_command(said, "es")
     assert (normalize_text(kept, lang="es"), key) == (typed, "")
 

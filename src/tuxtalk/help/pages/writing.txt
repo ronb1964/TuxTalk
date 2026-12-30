@@ -153,10 +153,10 @@ These forms work, and so do some others: how many ways there are to say one diff
 language to language. Words with a question mark in them are typed, all but the question
 "what can I say?" in your language, a change asked for after "edit that" (<b>edita eso,
 ¿puedes hacerlo más corto?</b>) and a web address that has one in it
-(<b>ve a example.com/buscar?q=hola</b>). A command in quotes is typed too («borra todo»).
-"Press Enter?" on its own is typed in every language, while "Press Tab?" presses Tab.
-Said after a pause at the end of a message, Enter sends it with its "?"
-(<b>¿me llamas luego, pulsa intro?</b>).
+(<b>ve a example.com/buscar?q=hola</b>). A command with a quote mark in it is typed too,
+a stray one included («borra todo», borra todo»). "Press Enter?" is typed in every
+language, after a message too (<b>¿me llamas luego, pulsa intro?</b>), and so is "Don't
+press Enter" (<b>no pulsar intro</b>), while "Press Tab?" presses Tab.
 English commands keep working beside them.
 Changing your mind mid-sentence ("no wait") and the tone word ("make that formal") stay
 English. They were written without a speaker of each, so if one sounds wrong or does

@@ -117,8 +117,7 @@ before 0.15.0, so older entries use that name.
   question or exclamation mark after it goes, as its period always did (#84,
   thanks to sxe). "¿Press tab?" at the end of a dictation, with Spanish's
   opening mark, moves on to the next field as "Press tab?" does, and Enter
-  in a Spanish question ("¿Puedes pulsar intro?") is typed, not pressed;
-  after a pause it sends the question ("¿Me llamas luego, pulsa intro?").
+  in a Spanish question ("¿Puedes pulsar intro?") is typed, not pressed.
 
 - A short pause at a said dash, hyphen or "dot dot dot", or before an
   opening bracket, no longer leaves the speech model's comma or period
@@ -311,15 +310,15 @@ before 0.15.0, so older entries use that name.
   read better, from hmsgde's read-through of the test build (Discussion
   #68).
 
-- Saying "Delete everything?" or "Alles löschen?" as a question, or naming
-  it in quotes of any kind (" “ „ « ‹ and the rest), no longer clears the
-  text box: the words are typed, with a "please" too ("Borra todo, por
-  favor?"). So is a question about Enter ("Press Enter?", "Should I press
-  enter?", "Return drücken?"), which no longer presses Enter or starts a
-  new line. After a pause, "Call me back, press enter?" still sends, now
-  as "Call me back?", and "Great, press enter!" as "Great!". With the
-  voice editing key, or after "edit that", a deletion with quotes in it
-  ("delete “everything”") deletes nothing and goes to no AI.
+- Saying "Delete everything?" or "Alles löschen?" as a question, or with a
+  quote mark of any kind in it (" “ „ « ‹ and the rest, one the speech
+  model added included), no longer clears the text box: the words are
+  typed. So are Enter said with a question ("Press Enter?", "Call me back,
+  press enter?", "Return drücken?") and Enter told not to ("Don't press
+  enter", "No pulsar intro"), which typed "Don't" and sent it. With the
+  voice editing key, an instruction with quotes in it, other than "remove
+  the word «x»", or a deletion asked about ("Delete this?") changes nothing
+  and goes to no AI; after "edit that" its words are typed.
 
 - "Web search" stops at a trailing-off "…" or "...": "Web search Paris…
   No, don't tell anyone" is typed, and nothing goes to the search engine.

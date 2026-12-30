@@ -226,23 +226,40 @@ def test_deleting_the_selection(said, yes):
 
 @pytest.mark.parametrize("said, lang", [
     ('delete "everything"', "en"), ("Delete everything, «please»", "en"), ("remove `it`", "en"),
-    ("lösch „alles“", "de"), ("borra “todo”", "es"), ("borra todo, «por favor»", "es"),
-    ("borra«todo»el texto", "es"), ('borra"todo"el texto', "es"), ("borra«todo»por favor", "es"),
-    ("delete “everything”, por favor", "es"),
+    ("make the title say “Hello”", "en"), ("delete everything”", "en"), ("Delete it’", "en"),
+    ("lösch „alles“", "de"), ("lösch alles“", "de"), ("borra “todo”", "es"),
+    ("borra todo, «por favor»", "es"), ("borra«todo»el texto", "es"), ('borra"todo"el texto', "es"),
+    ("borra«todo»por favor", "es"), ("borra`todo`el texto", "es"), ("Borra todo»", "es"),
+    ("borra esto´", "es"), ("delete “everything”, por favor", "es"), ("borra “todo”?", "es"),
+    ("borra «todo»; please", "es"),
 ])
-def test_a_deletion_with_a_quote_in_it_is_no_edit(said, lang):
-    """Quoted, a deletion may be named, not asked for: the selection stays,
-    and no AI gets it to rewrite."""
+def test_an_instruction_with_a_quote_in_it_is_no_edit(said, lang):
+    """Quoted, a change may be named, not asked for, and a stray quote the
+    engine added can't be told from one: "edit that" types the words, and
+    the editing key leaves the selection as it is, with no AI to rewrite it."""
     edit = {"en": "Edit that", "de": "Bearbeite das", "es": "Edita eso"}[lang]
     assert r.spoken_edit(f"{edit}, {said}", lang) is None
     assert r.asked_instead(said, lang)
-    assert r.quoted_deletion(said, lang)
+    assert r.named_or_asked(said, lang)
 
 
 def test_a_quoted_word_to_take_out_is_still_taken_out():
     assert r.spoken_edit("Edit that, remove the word «please»") == "remove the word «please»"
     assert r.mechanical_edit("Say please now", "remove the word «please»") == "Say now"
-    assert not r.quoted_deletion("remove the word «please»", "en")
+    assert not r.named_or_asked("remove the word «please»", "en")
+
+
+@pytest.mark.parametrize("said, lang, refused", [
+    ("Delete everything?", "en", True), ("Can you delete this?", "en", True),
+    ("Delete it, please?", "en", True), ("¿Borra todo?", "es", True),
+    ("¿Por favor, borra todo?", "es", True), ("Alles löschen?", "de", True), ("Удали всё?", "ru", True),
+    ("Can you make it shorter?", "en", False), ("¿Puedes hacerlo más corto?", "es", False),
+    ("Delete everything", "en", False), ("Borra todo.", "es", False),
+])
+def test_the_editing_key_refuses_a_deletion_asked_about(said, lang, refused):
+    """Asked, a deletion may be a question about one, and the AI given it
+    could empty the selection; any other question asks for a change."""
+    assert r.named_or_asked(said, lang) is refused
 
 
 @pytest.mark.parametrize("text, instruction, lang, after", [
@@ -255,18 +272,6 @@ def test_a_quoted_word_to_take_out_is_still_taken_out():
 ])
 def test_a_word_taken_out_leaves_no_empty_quotes(text, instruction, lang, after):
     assert r.mechanical_edit(text, instruction, lang) == after
-
-
-@pytest.mark.parametrize("said, lang", [
-    ("Edit that, delete everything”", "en"), ("Edit that, delete it’", "en"),
-    ("Edita eso, borra todo»", "es"), ("Edita eso, borra todo”.", "es"),
-    ("Edita eso, borra esto´", "es"), ("Bearbeite das, lösch alles“", "de"),
-])
-def test_a_stray_closing_quote_after_an_edit_deletion_is_no_quote(said, lang):
-    """As a command dictated ("Borra todo»"): the words are an instruction."""
-    instruction = r.spoken_edit(said, lang)
-    assert instruction == said.partition(", ")[2]
-    assert not r.quoted_deletion(instruction, lang)
 
 
 def test_a_long_run_of_quotes_after_a_word_to_take_out_stays_quick():

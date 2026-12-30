@@ -13,7 +13,9 @@ Only the very end of a dictation counts, so "press enter to continue" in the
 middle of a sentence is typed as words, and a "press tab" mid-sentence types
 a tab character (text/normalize.py). "press the tab key" and "press the enter key"
 count at the end too, so "To indent, press the tab key." presses Tab, while
-mid-sentence they're typed as words. "literal press enter" types the words.
+mid-sentence they're typed as words. "literal press enter" types the words,
+and so does Enter asked about ("Press enter?") or told not to ("Don't press
+enter").
 
 "Send each dictation automatically" presses Enter without being asked, so it
 holds back when the dictation was plainly cut off ("... and I think and"):
@@ -22,7 +24,6 @@ sending half a sentence can't be taken back (auto_send).
 
 import re
 
-from tuxtalk.command_languages.languages import without_any_please
 from tuxtalk.text import undo
 from tuxtalk.text.french_marks import LITTERAL, MOT_ALONE
 from tuxtalk.logger import setup_logger
@@ -166,52 +167,42 @@ def _held_as_words(raw: str, match: re.Match) -> str:
         lambda m: LITERAL_REPLACEMENTS["press tab" if m.group("tab") else "return"], raw)
 
 
-# More words than any "please", said a few times, has.
-_PLEASE_WORDS = 12
+# The words that say not to: said before the command with no pause between,
+# they keep it words ("Don't press enter", "No pulsar intro", "Bitte nicht
+# Enter drücken"). English's count in every language, as its command does,
+# but for its "no" in Portuguese, where it's "in the".
+_NOT = rf"not|never|nor|cannot|dont|\w+n[{undo.APOSTROPHES}]t"
+_NOT_WORDS = {"en": f"no|{_NOT}", "de": rf"no|{_NOT}|nicht|kein\w*|nie|niemals|ohne",
+              "es": f"no|{_NOT}|nunca|jam[aá]s|ni|tampoco|sin",
+              "fr": f"no|{_NOT}|ne|n[{undo.APOSTROPHES}]|pas|jamais|sans",
+              "it": f"no|{_NOT}|non|mai|né|senza", "pt": f"{_NOT}|n[aã]o|nunca|nem|jamais|sem",
+              "bg": f"no|{_NOT}|не|никога|недей|без",
+              "ru": f"no|{_NOT}|не|никогда|нельзя|нет|ни|без"}
+_NOT_BY_LANGUAGE = {lang: re.compile(rf"\b(?:{words})\b", re.IGNORECASE)
+                    for lang, words in _NOT_WORDS.items()}
 
 
-def _told_after_words(raw: str, match: re.Match, lang: str) -> bool:
-    """Whether the command *match* found in *raw* follows a pause after
-    words of its sentence, more than a "please", whatever marks are in it:
-    "Call me back, press enter", not "Should I press enter", "Please…
-    please, press enter" or "Hola. Por… favor, pulsa intro"."""
-    if not any(mark in ",;:" for mark in match.group("lead")):
+def _told_not_to(raw: str, match: re.Match, lang: str) -> bool:
+    """Whether a "not" word of *lang* or English comes before the command
+    *match* found in *raw*, with no pause between: "Don't press enter",
+    "You don't need to press enter", not "Don't worry, press enter"."""
+    if any(mark in ",;:.!?" for mark in match.group("lead")):
         return False
-    head = raw[:match.start()]
-    # From the start, or from a sentence end among the last words: "please"
-    # said a few times has no more words than that. A run of marks, spaced
-    # or not, is one end ("Por. . . . Favor").
-    words = list(re.finditer(r"\w+", head))
-    near = words[-_PLEASE_WORDS].start() if len(words) >= _PLEASE_WORDS else 0
-    starts = [0, *[m.end() for m in re.finditer(r"[.!?…][\s.!?…]*", head) if m.end() >= near]]
-    return not any(undo.only_please(head[start:], without_any_please(lang)) for start in starts)
-
-
-def _opened_for_key(raw: str, match: re.Match, lang: str) -> bool:
-    """Whether a Spanish "¿" or "¡" still open before the key command
-    *match* found in *raw* has nothing but a "please" between it and the
-    command, and so asks about the key: "Hola, ¿pulsa intro?", "ls, ¿por
-    favor, pulsa intro?"."""
-    mark = max(raw.rfind("¿", 0, match.start("key")), raw.rfind("¡", 0, match.start("key")))
-    between = raw[mark + 1:max(mark + 1, match.start())]
-    return mark >= 0 and not re.search("[?!]", raw[mark:match.start("key")]) \
-        and undo.only_please(between, without_any_please(lang))
+    words = re.split(r"[,;:.!?…¿¡]", raw[:match.start()])[-1]
+    return bool(_NOT_BY_LANGUAGE.get(lang, _NOT_BY_LANGUAGE["en"]).search(words))
 
 
 def _asked_as_words(raw: str, match: re.Match, key: str, lang: str) -> bool:
     """Whether the command *match* found at the end of *raw* is typed as
-    words: after German's "wörtlich", which may be the everyday word, or
-    Enter asked about, which may be said to someone ("Press Enter?",
-    "Should I press enter?", Spanish "¿Pulsa intro?", "¡No hay que pulsar
-    intro!"): pressing Enter could send a message. Said after a pause that
-    follows other words, its "?" or Spanish marks are theirs: "Can you
-    call me back, press enter?" and "¿Me llamas luego, pulsa intro?" are sent."""
+    words: after German's "wörtlich", which may be the everyday word; told
+    not to (_told_not_to); or Enter asked about, a "?" after it or a
+    Spanish "¿" still open before it ("Press Enter?", "Can you call me
+    back, press enter?", "¿Pulsa intro"), as a question may be said to
+    someone. Pressing Enter could send a message."""
     head = raw[:match.start("key")]
-    asked = _opened_for_key(raw, match, lang) or (not _told_after_words(raw, match, lang) and (
-        "?" in raw[match.end("key"):] or head.rfind("¿") > head.rfind("?")
-        or head.rfind("¡") > head.rfind("!")))
-    return (lang == "de" and bool(_WOERTLICH_BEFORE.search(raw, 0, match.start()))) \
-        or (key == "ENTER" and asked and not match.group("literal"))
+    asked = key == "ENTER" and ("?" in raw[match.end("key"):] or head.rfind("¿") > head.rfind("?"))
+    return (lang == "de" and bool(_WOERTLICH_BEFORE.search(raw, 0, match.start()))) or (
+        (asked or _told_not_to(raw, match, lang)) and not match.group("literal"))
 
 
 def _words_before(raw: str, match: re.Match, key: str) -> str:

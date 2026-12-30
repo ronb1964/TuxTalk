@@ -27,15 +27,15 @@ from itertools import product
 from tuxtalk.text import spoken_numbers
 from tuxtalk.text.said_marks import MarkWords
 from tuxtalk.text.spoken_addresses import ends_sentence_in_path, opened_address, split_scheme
-from tuxtalk.text.undo import EDGES, quoted
+from tuxtalk.text.undo import APOSTROPHES, EDGES, QUOTE
 
 _PARTS = {"n": r"\d+|[^\W\d]+(?: [^\W\d]+){0,2}", "app": ".+", "name": ".+"}
 _NOTATION = {"[": "(?:", "]": ")?", "(": "(?:", ")": ")", "|": "|"}
 _TOKEN = re.compile(r"<(?P<part>\w+)>|(?P<mark>[][()|])|(?P<words>[^][()|<>]+)")
-# The engine's curly apostrophe, and Russian's ё, which is mostly written е.
-# What engines write for an apostrophe ("l’onglet", "S´il").
-_APOSTROPHES = "'’‘´"
-_ONE_SPELLING = str.maketrans({**dict.fromkeys(_APOSTROPHES[1:], "'"), "ё": "е", "Ё": "Е"})
+# Each way engines write an apostrophe as one ("l’onglet", "S´il"), kept in
+# the word, as the quote check keeps it there; and Russian's ё, which is
+# mostly written е.
+_ONE_SPELLING = str.maketrans({**dict.fromkeys(APOSTROPHES[1:], "'"), "ё": "е", "Ё": "Е"})
 # An accented letter in a phrase stands for the plain one too. Not ñ, a letter
 # of its own, nor any Cyrillic one, nor in the words whose plain spelling is
 # an everyday word: Portuguese "dê" and "dá" (give) are "de" and "da" (of),
@@ -67,7 +67,7 @@ def pattern(phrase: str) -> str:
             return f"(?P<{m['part']}_{m.start()}>{_PARTS[m['part']]})"
         if m["mark"]:
             return _NOTATION[m["mark"]]
-        return _accents_optional(re.escape(m["words"]).replace("'", f"[{_APOSTROPHES}]"))
+        return _accents_optional(re.escape(m["words"]).replace("'", f"[{APOSTROPHES}]"))
     return _TOKEN.sub(written, phrase.translate(_ONE_SPELLING))
 
 
@@ -105,14 +105,13 @@ def _any_of(phrases: tuple) -> str:
 
 
 def _please_around(please: str) -> re.Pattern:
-    """What finds the expression *please* before or after a command's words,
-    never with the "?" that makes the command a question, and right after
-    a pause's mark too ("Borra todo;por favor"), never a word's or an
-    address's ("example.com/porfa", "super-porfa"). A run of marks is read
-    once, from its start, as going back and forth over a long one took a
-    while."""
-    return re.compile(rf"^\s*{please}\b[\s,.!]*|(?<![\s,])(?:[\s,]+|(?<=[;:!…])|(?<=\.\.))"
-                      rf"{please}(?=[\s.!?]*$)[\s.!]*", re.IGNORECASE)
+    """What finds the expression *please* before a command's words, or
+    after them with a space before it, never with the "?" that makes the
+    command a question: one joined on is part of the words
+    ("example.com/a?b=c:porfa"). A run of spaces and commas is read once,
+    from its start, as going back and forth over a long one took a while."""
+    return re.compile(rf"^\s*{please}\b[\s,.!]*|(?<![\s,])[\s,]*\s{please}(?=[\s.!?]*$)[\s.!]*",
+                      re.IGNORECASE)
 
 
 @dataclass(frozen=True)
@@ -155,17 +154,17 @@ class SaidCommands:
     def asked_or_quoted(self, raw: str) -> bool:
         """Whether *raw* asks about a command or names it, and so is never
         one, whatever it says: "¿Borra todo?" asks what a button does, and
-        «Borrar todo» is what it says. Only "what can I say" is a command
-        that is a question itself, and "go to" a web address that keeps every
-        "?" said, in its query ("ve a example.com/buscar?q=hola", "go to
-        example.com/a?b=c"). A quote after a "please", the language's or
-        English's, names it too: "Por favor, «borra todo»".
+        «Borrar todo» or "borra “todo”" is what it says. Any quote mark
+        names it, a stray one the engine added too, but an apostrophe inside
+        a word. Only "what can I say" is a command that is a question
+        itself, and "go to" a web address that keeps every "?" said, in its
+        query ("ve a example.com/buscar?q=hola", "go to example.com/a?b=c").
 
         The readers of the language's own words for a command said alone
         (undo, select, action, edit, fix that word, remember that) ask this
         themselves; English words said with the language on are asked about
         by the dictation pipeline, before any command."""
-        if quoted(raw, self.without_any_please):
+        if QUOTE.search(raw):
             return True
         if "¿" not in raw and ("?" not in raw or self._opens_page(raw)):
             return False
@@ -186,7 +185,7 @@ class SaidCommands:
         """The English undo *raw* is. A mark inside it makes it text to type,
         as in English (undo.detect_undo_command)."""
         said = EDGES.sub("", self.without_please(raw))
-        if self.asked_or_quoted(raw) or re.search(rf"[^\w\s{_APOSTROPHES}]", said):
+        if self.asked_or_quoted(raw) or re.search(rf"[^\w\s{APOSTROPHES}]", said):
             return None
         return self._english(raw, self._undo)
 
@@ -232,13 +231,6 @@ class SaidCommands:
     def without_please(self, words: str) -> str:
         """*words* without a "please" before or after them."""
         return self._please.sub("", words)
-
-    def without_any_please(self, words: str) -> str:
-        """*words* without the language's or English's "please", which the
-        checks for a quote or a question about a command look past, as
-        English commands work beside the language's. A command's reader
-        takes off only the language's: "busca en la web please" searches."""
-        return self._any_please.sub("", words)
 
     @cached_property
     def change_words(self) -> frozenset:
@@ -321,10 +313,6 @@ class SaidCommands:
     @cached_property
     def _please(self) -> re.Pattern:
         return _please_around(self._please_words)
-
-    @cached_property
-    def _any_please(self) -> re.Pattern:
-        return _please_around(f"(?:{self._please_words}|please)")
 
     @cached_property
     def _go_to(self) -> re.Pattern:
