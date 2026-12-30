@@ -301,9 +301,9 @@ before 0.15.0, so older entries use that name.
 
 - Saying "Delete everything?" or "Alles löschen?" as a question, or naming
   it in quotes (" ' “ „ « » ‹ ›), no longer clears the text box: the words
-  are typed, with a "please" too ("Delete everything, please?"). So is
-  "Press Enter?" or "Return drücken?", which no longer presses Enter or
-  starts a new line.
+  are typed, with a "please" too ("Borra todo, por favor?"). So is "Press
+  Enter?" or "Return drücken?" said on its own, which no longer presses
+  Enter or starts a new line; "Call me back, press enter?" still sends.
 
 - "Web search" stops at a trailing-off "…": "Web search Paris… No, don't
   tell anyone" is typed, and nothing goes to the search engine.

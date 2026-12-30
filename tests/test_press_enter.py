@@ -71,6 +71,18 @@ def test_enter_asked_about_is_typed_and_never_pressed(said, lang):
     assert split_key_command(f"Are you there? {said.rstrip(' ?')}.", lang)[1] == "ENTER"
 
 
+@pytest.mark.parametrize("said, lang, sent", [
+    ("Can you call me back, press enter?", "en", "Can you call me back?"),
+    ("Kommst du heute, Enter drücken?", "de", "Kommst du heute?"),
+    ("Tu viens ce soir, appuie sur entrée ?", "fr", "Tu viens ce soir?"),
+    ("Mi richiami, premi invio?", "it", "Mi richiami?"),
+])
+def test_a_question_said_in_one_breath_with_enter_is_sent(said, lang, sent):
+    """The engine puts the message's "?" after the command: the message is
+    sent, with its question mark."""
+    assert split_key_command(said, lang) == (sent, "ENTER")
+
+
 @pytest.mark.parametrize("raw, expected", [
     ("Bis morgen, Enter drücken.", ("Bis morgen", "ENTER")),
     ("Bis morgen. Enter drücken.", ("Bis morgen.", "ENTER")),
@@ -102,7 +114,7 @@ def test_german_press_enter_and_tab_with_german_commands_on(raw, expected):
 
 
 @pytest.mark.parametrize("said", ["Return drücken?", "Return-Taste drücken?",
-                                  "Hallo, Return drücken?"])
+                                  "Hallo. Return drücken?"])
 def test_return_asked_about_in_german_is_typed_with_no_new_line(said):
     """German says the verb after the key: a "Return" held only at the very
     end still became a line break."""
