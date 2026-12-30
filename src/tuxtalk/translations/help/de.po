@@ -1887,7 +1887,7 @@ msgid ""
 msgstr ""
 "Ein Befehl in einer dieser Sprachen braucht den ganzen Namen der App, wie Ihr Menü ihn zeigt, den ihres\n"
 "Programms oder was sie ist (<b>abre el navegador</b>). Nur wenige gehen auch mit einem kurzen: Chrome, Chromium, Brave, Edge, GIMP, Writer, Calc, Impress, Telegram, VS Code und Zoom.\n"
-"Ein englischer Befehl findet eine App weiter an einem Teil ihres Namens: <b>open thunder</b> öffnet\n"
+"Ein englischer Befehl erkennt eine App weiterhin schon an einem Teil ihres Namens: <b>open thunder</b> öffnet\n"
 "Thunderbird."
 
 #: help/pages/writing.txt

@@ -26,7 +26,7 @@ from itertools import product
 
 from tuxtalk.text import spoken_numbers
 from tuxtalk.text.said_marks import MarkWords
-from tuxtalk.text.spoken_addresses import split_scheme
+from tuxtalk.text.spoken_addresses import opened_address, split_scheme
 from tuxtalk.text.undo import EDGES, quoted
 
 _PARTS = {"n": r"\d+|[^\W\d]+(?: [^\W\d]+){0,2}", "app": ".+", "name": ".+"}
@@ -48,9 +48,9 @@ def _accents_optional(words: str) -> str:
     """*words*, an expression's words, with their accents optional."""
     return re.sub(r"\w+", lambda word: word[0] if word[0].lower() in _ACCENT_KEPT
                   else word[0].translate(_EITHER_LETTER), words)
+
+
 _A_QUESTION = "what can i say"
-# A web address with a path, said last: a "?" in it starts its query.
-_ADDRESS_LAST = re.compile(r"[\w-]+(?:\.[\w-]+)+/\S*$")
 _CYRILLIC = re.compile(r"[а-я]")
 _INSTALL = re.compile(r"(?P<name>.+?)(?P<install> (?:flatpak|snap|appimage))?")
 _HOST = re.compile(r"[\w-]+(?:\.[\w-]+)+")
@@ -143,10 +143,10 @@ class SaidCommands:
         """Whether *raw* asks about a command or names it, and so is never
         one, whatever it says: "¿Borra todo?" asks what a button does, and
         «Borrar todo» is what it says. Only "what can I say" is a command
-        that is a question itself, and a web address said last is no
-        question for a "?" in its query ("ve a example.com/buscar?q=hola",
-        "go to example.com/a?b=c"). A quote after a "please" names it too:
-        "Por favor, «borra todo»".
+        that is a question itself, and "go to" a web address that keeps every
+        "?" said, in its query ("ve a example.com/buscar?q=hola", "go to
+        example.com/a?b=c"). A quote after a "please" names it too: "Por
+        favor, «borra todo»".
 
         The readers of the language's own words for a command said alone
         (undo, select, action, edit, fix that word, remember that) ask this
@@ -154,11 +154,19 @@ class SaidCommands:
         by the dictation pipeline, before any command."""
         if quoted(raw, self.without_please):
             return True
-        if "¿" not in raw and "?" not in _ADDRESS_LAST.sub("", raw.strip()):
+        if "¿" not in raw and ("?" not in raw or self._opens_page(raw)):
             return False
         said = self.without_please(raw)
         return (self._english(said, self._actions) != _A_QUESTION
                 and self._tidy(said) != _A_QUESTION)
+
+    def _opens_page(self, raw: str) -> bool:
+        """Whether *raw* opens a web address that holds every "?" said, in
+        the language's words or in English: a search is no page, and a "?"
+        the address drops ("Ve a example.com/a?") asks."""
+        page = self._web_page(raw) or ""
+        url = page.removeprefix("go to ") if page.startswith("go to ") else opened_address(raw)
+        return (url or "").count("?") == raw.count("?")
 
     def undo_command(self, raw: str) -> str | None:
         """The English undo *raw* is. A mark inside it makes it text to type,
@@ -229,7 +237,7 @@ class SaidCommands:
         said = _any_of(self.edit_that).replace(r"\ ", r"\s+")
         if self.edit_that_apart:
             said = f"(?:{said}|{self.edit_that_apart})"
-        return re.compile(rf"^\s*(?:{_any_of(self.please)}\s+)?{said}\b"
+        return re.compile(rf"^\s*(?:{self._please_words}\s+)?{said}\b"
                           r"(?P<pause>\s*[,.:;!-])?\s*(?P<rest>.*?)\s*$",
                           re.IGNORECASE | re.DOTALL)
 
@@ -285,9 +293,13 @@ class SaidCommands:
         return re.compile(_any_of(self.remember))
 
     @cached_property
-    def _please(self) -> re.Pattern:
+    def _please_words(self) -> str:
         # A longer pause between its words is more space ("моля  те").
-        please = _any_of(self.please).replace(r"\ ", r"\s+")
+        return _any_of(self.please).replace(r"\ ", r"\s+")
+
+    @cached_property
+    def _please(self) -> re.Pattern:
+        please = self._please_words
         # Never the "?" with it, which makes the command a question.
         return re.compile(rf"^\s*{please}\b[\s,.!]*|[\s,]*\b{please}[\s.!]*(?=[\s.!?]*$)",
                           re.IGNORECASE)

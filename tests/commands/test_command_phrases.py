@@ -1,5 +1,6 @@
 """Voice commands: which dictations are a command, and which command."""
 import functools
+import time
 
 import pytest
 
@@ -120,6 +121,14 @@ def test_web_search_keeps_the_words_as_said():
     assert P("Web search Paris… No, don't tell anyone.") is None
     assert P("Web search Paris…No.") is None and P("Web search Paris…") == SearchRequest("Paris…")
     assert P("Web search Paris...No") is None
+
+
+def test_a_long_run_of_dots_in_a_search_stays_quick():
+    """A confused engine's dots must not hold up the dictation."""
+    start = time.perf_counter()
+    P("Web search Paris" + "." * 1500 + "-")
+    assert time.perf_counter() - start < 1
+
 
 def test_open_still_opens():
     assert P("open Firefox") == OpenRequest("firefox")

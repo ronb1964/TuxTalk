@@ -78,11 +78,14 @@ def _asked(raw: str, rest: str, can_you, language) -> bool:
     """Whether *rest*, what follows "edit that" in *raw*, asks or quotes
     instead of saying a change: «borra todo», "Delete it?", or "¿borra todo"
     with its "?" lost. A request for one ("can you make it shorter?") is a
-    change. *language*, the SaidCommands of the command language, or None."""
-    if undo.quoted(rest, language.without_please) if language else undo.quoted(rest):
+    change. *language*, the SaidCommands of the command language, or None:
+    its "please" goes before the request is read, after the quote check
+    reads it with its marks ("моля, те, «изтрий всичко»")."""
+    if undo.quoted(rest, language.without_please if language else undo.without_please):
         return True
     if "?" not in raw and "¿" not in raw:
         return False
+    rest = language.without_please(rest) if language else rest
     return "?" in raw.rstrip(" .!?") or not _starts_with(rest, can_you)
 
 
@@ -91,8 +94,7 @@ def asked_instead(said: str, lang: str = "en") -> bool:
     quotes instead of saying the change, read as the rest of "edit that,
     ..." is in any of the languages: then it's typed, and nothing edited."""
     language = SAID_COMMANDS.get(lang)
-    rest = language.without_please(said) if language else said
-    return all(_asked(said, rest, can_you, language) for _, _, can_you, _ in _spoken_edits(lang))
+    return all(_asked(said, said, can_you, language) for _, _, can_you, _ in _spoken_edits(lang))
 
 
 def spoken_edit(raw: str, lang: str = "en"):
@@ -109,9 +111,9 @@ def spoken_edit(raw: str, lang: str = "en"):
         m = pattern.match(raw)
         if m is None:
             continue
-        rest = language.without_please(m.group("rest")) if language else m.group("rest")
-        if _asked(raw, rest, can_you, language):
+        if _asked(raw, m.group("rest"), can_you, language):
             return None
+        rest = language.without_please(m.group("rest")) if language else m.group("rest")
         if not rest or m.group("pause"):
             return rest
         first = re.sub(r"[^\w]", "", re.split(word_end, rest)[0].lower())

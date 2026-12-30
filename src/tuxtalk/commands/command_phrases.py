@@ -28,7 +28,7 @@ from tuxtalk.commands import german_commands, voice_navigation
 from tuxtalk.apps.app_commands import OpenRequest, app_name, parse as parse_open
 from tuxtalk.pointer.click_phrases import ClickRequest, NumbersRequest
 from tuxtalk.pointer.mouse_phrases import MouseRequest
-from tuxtalk.text.spoken_addresses import ADDRESS_ENDINGS, split_scheme
+from tuxtalk.text.spoken_addresses import opened_address
 from tuxtalk.text.undo import NUMBER_WORDS
 from tuxtalk.commands.voice_navigation import normalize, spoken_count
 
@@ -194,34 +194,11 @@ _SEARCH = re.compile(r"^\s*web\s+search\s*[,:]?\s+(?P<words>.+?)[\s.!?]*$", re.I
 # Words after a trailing-off "…" or "..." are another sentence, no part of
 # the search ("Web search Paris… No, don't tell anyone"), in every command
 # language.
-_AFTER_ELLIPSIS = re.compile(r"(?:…|\.{3,})\W*\w")
-_GO_TO = re.compile(r"^\s*(?:go\s+to|open)\s+(?P<rest>.+)$", re.IGNORECASE)
+_ELLIPSIS = re.compile(r"…|\.{3}")
 # "literal" before a command types its words; a pause after it comes from
 # the engine as a comma ("literal, new tab").
 _LITERAL = re.compile(r"^\s*literal,?\s+(?P<rest>.+)$", re.IGNORECASE)
 _GERMAN_LITERAL = re.compile(r"^\s*(?:literal|wörtlich),?\s+(?P<rest>.+)$", re.IGNORECASE)
-
-_ADDRESS = re.compile(r"[a-z0-9-]+(\.[a-z0-9-]+)+(/\S*)?")
-
-
-def address(said: str) -> str | None:
-    """The web address *said* is ("youtube dot com" -> https://youtube.com,
-    "reddit dot com slash r slash linux" with its path), or None. Only the
-    scheme and the host are lowercased: a path or a query may be
-    case-sensitive (a reset link's token)."""
-    scheme, text = split_scheme(said.strip().rstrip(".!?,"))
-    text = re.sub(r"(?i)\s+dot\s+", ".", text)
-    text = re.sub(r"\s*\.\s*", ".", text)
-    text = re.sub(r"(?i)\s+(?:forward\s+)?slash\s+", "/", text)
-    text = re.sub(r"(?i)^www ", "www.", text)
-    host, slash, path = text.partition("/")
-    text = host.lower() + slash + path
-    if not _ADDRESS.fullmatch(text):
-        return None
-    if host.lower().split(".")[-1] not in ADDRESS_ENDINGS:
-        return None
-    return (scheme.lower() or "https://") + text
-
 
 def _key(said: str) -> KeyRequest | None:
     if name := KEY_PHRASES.get(said):
@@ -282,8 +259,7 @@ def _window(said: str) -> WindowRequest | None:
 
 
 def _address_request(raw: str) -> AddressRequest | None:
-    m = _GO_TO.match(re.sub(r"(?i)^\s*please\s+|\s+please\W*$", "", raw))
-    url = address(m.group("rest")) if m else None
+    url = opened_address(raw)
     return AddressRequest(url) if url else None
 
 
@@ -316,7 +292,7 @@ def parse(text: str, *, navigation: bool, actions: bool, grid: bool = False,
 def _action(text: str, grid: bool, numbers: bool):
     """The voice action the English *text* asks for, or None."""
     if m := _SEARCH.match(text):
-        return None if _AFTER_ELLIPSIS.search(m["words"]) else SearchRequest(m["words"])
+        return None if _trails_off(m["words"]) else SearchRequest(m["words"])
     said = normalize(text)
     if pointing := _pointing(said, grid, numbers):
         return pointing
@@ -328,6 +304,13 @@ def _action(text: str, grid: bool, numbers: bool):
         return _address_request(text)
     return (_window(said) or _address_request(text) or parse_open(text)
             or mouse_phrases.parse(said, grid))
+
+
+def _trails_off(words: str) -> bool:
+    """Whether more words follow a "…" or "..." in *words*, found in one
+    pass: a long run of dots from a confused engine stays quick."""
+    ellipsis = _ELLIPSIS.search(words)
+    return bool(ellipsis and re.search(r"\w", words[ellipsis.end():]))
 
 
 def _pointing(said: str, grid: bool, numbers: bool) -> MouseRequest | ClickRequest | None:

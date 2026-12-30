@@ -22,6 +22,8 @@ sending half a sentence can't be taken back (auto_send).
 
 import re
 
+from tuxtalk.command_languages.languages import SAID_COMMANDS
+from tuxtalk.text import undo
 from tuxtalk.text.french_marks import LITTERAL, MOT_ALONE
 from tuxtalk.logger import setup_logger
 from tuxtalk.text.german_marks import WOERTLICH
@@ -52,11 +54,15 @@ US_LETTER_KEYS = dict(zip("abcdefghijklmnopqrstuvwxyz",
 # after them too, which the engine writes as a comma or a colon ("literal:
 # press enter"). Not a period: "... the word. Press enter." ends a sentence.
 _LITERAL = r"(?:literal|the\s+words?)"
+# What follows them: a space, or a comma or colon with or without one, as
+# French puts a space before the colon and an engine may leave out the one
+# after ("Littéral :appuie sur entrée").
+_LITERAL_GAP = r"(?:\s*[,:]\s*|\s+)"
 # The words before a command that only say "type it": these go, while "the
 # word" and its kin in the other languages are typed with it. A French
 # engine writes "literal" as "littéral", an Italian "letterale", a Russian
 # or Bulgarian "литерал".
-_DROPPED_LITERAL = re.compile(rf"(?:{LITTERAL}|letterale|литерал|wörtlich|mot)\s*[,:]?\s",
+_DROPPED_LITERAL = re.compile(rf"(?:{LITTERAL}|letterale|литерал|wörtlich|mot){_LITERAL_GAP}",
                               re.IGNORECASE)
 # With German on, either language's word for it does, before either's
 # command: "literal Enter drücken" asked for the words as surely. "wörtlich"
@@ -70,10 +76,9 @@ def _start(literal: str) -> str:
     """What comes before a command at the end: the start or a mark, then
     maybe *literal*, the words that keep it words. Spanish opens a question
     or an exclamation with a mark of its own, before the command or after
-    those words ("literal ¿Press tab?"), and French puts a space before
-    the colon after them ("Littéral : appuie sur entrée")."""
+    those words ("literal ¿Press tab?")."""
     return (r"(?P<lead>^|[\s,;:.!?]+)(?:[¿¡]\s*)?"
-            rf"(?:(?P<literal>{literal}\s*[,:]?\s+)(?:[¿¡]\s*)?)?")
+            rf"(?:(?P<literal>{literal}{_LITERAL_GAP})(?:[¿¡]\s*)?)?")
 
 
 def _english_trailing(literal: str) -> re.Pattern:
@@ -150,30 +155,40 @@ _KEY_WORDS_AT_END = re.compile(r"\b(?:(?P<tab>press,?\s+tab)|return)\b(?=[\s.!?,
                                re.IGNORECASE)
 
 
-def _held_as_words(raw: str, match: re.Match | None = None) -> str:
+def _held_as_words(raw: str, match: re.Match) -> str:
     """*raw* with the English key words at its end, and the key *match*
     found, held as words through normalize, in any language: German says
     the verb after it, and "Return drücken?" made a line break."""
-    if match is not None and match.group("key").lower() == "return":
+    if match.group("key").lower() == "return":
         raw = raw[:match.start("key")] + LITERAL_REPLACEMENTS["return"] + raw[match.end("key"):]
     return _KEY_WORDS_AT_END.sub(
         lambda m: LITERAL_REPLACEMENTS["press tab" if m.group("tab") else "return"], raw)
 
 
+def _told_after_words(raw: str, match: re.Match, lang: str) -> bool:
+    """Whether the command *match* found in *raw* follows a pause after
+    words of its sentence, more than a "please": "Call me back, press
+    enter", not "Should I press enter" or "Please, press enter"."""
+    if not any(mark in ",;:" for mark in match.group("lead")):
+        return False
+    sentence = re.split(r"[.!?…]", raw[:match.start()])[-1].strip(" ,;:¿¡")
+    language = SAID_COMMANDS.get(lang)
+    without_please = language.without_please if language else undo.without_please
+    return bool(without_please(sentence).strip(" ,;:"))
+
+
 def _asked_as_words(raw: str, match: re.Match, key: str, lang: str) -> bool:
     """Whether the command *match* found at the end of *raw* is typed as
     words: after German's "wörtlich", which may be the everyday word, or
-    Enter in a Spanish question or exclamation not closed before it
-    ("¿Pulsa intro?", "¿Puedes pulsar intro?") or asked as a sentence of its
-    own ("Press Enter?"), which may be said to someone. Pressing Enter could
-    send a message. After other words a "?" ends their question, said in one
-    breath, and so does a "¿...?" with a pause before the command: "Can you
+    Enter asked about, which may be said to someone ("Press Enter?",
+    "Should I press enter?", Spanish "¿Pulsa intro?", "¡No hay que pulsar
+    intro!"): pressing Enter could send a message. Said after a pause that
+    follows other words, its "?" or Spanish marks are theirs: "Can you
     call me back, press enter?" and "¿Me llamas luego, pulsa intro?" are sent."""
     head = raw[:match.start("key")]
-    alone = not re.split(r"[.!?]", raw[:match.end("lead")])[-1].strip()
-    paused = any(mark in ",;:" for mark in match.group("lead"))
-    asked = (not paused and (head.rfind("¿") > head.rfind("?") or head.rfind("¡") > head.rfind("!"))
-             or alone and "?" in raw[match.end("key"):])
+    told = _told_after_words(raw, match, lang)
+    asked = not told and ("?" in raw[match.end("key"):] or head.rfind("¿") > head.rfind("?")
+                          or head.rfind("¡") > head.rfind("!"))
     return (lang == "de" and bool(_WOERTLICH_BEFORE.search(raw, 0, match.start()))) \
         or (key == "ENTER" and asked and not match.group("literal"))
 

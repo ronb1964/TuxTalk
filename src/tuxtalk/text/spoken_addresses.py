@@ -17,7 +17,7 @@ _EMAIL_TLDS_SAFE = "com|org|net|edu|gov|io"
 _EMAIL_TLDS_ALL = (_EMAIL_TLDS_SAFE + "|co|uk|ca|de|fr|us|au|jp|cn|in|br|mx|ru|kr|es|it|nl|se|"
                    "no|fi|pl|cz|hu|ro|gr|pt|ie|nz|za|ae|il|tr|th|vn|ph|id|my|sg|hk|tw|"
                    "ar|cl|pe|info|dev|be|ch|eu|bg|app|ai|me|tv|at|dk")
-# The same endings make "go to" a web address (command_phrases.address).
+# The same endings make "go to" a web address (address, below).
 ADDRESS_ENDINGS = frozenset(_EMAIL_TLDS_ALL.split("|"))
 # A name may be said with its marks between two of its words: "john dot doe",
 # "jane underscore smith", "john no space doe" (as in Dragon). The speech
@@ -281,6 +281,36 @@ def split_scheme(address: str) -> tuple[str, str]:
     """*address*'s "https://" as written, "" for none, and what follows it."""
     scheme = re.match(r"(?i:https?://)?", address)[0]
     return scheme, address[len(scheme):]
+
+
+_ADDRESS = re.compile(r"[a-z0-9-]+(\.[a-z0-9-]+)+(/\S*)?")
+_GO_TO = re.compile(r"^\s*(?:go\s+to|open)\s+(?P<rest>.+)$", re.IGNORECASE)
+
+
+def address(said: str) -> str | None:
+    """The web address *said* is ("youtube dot com" -> https://youtube.com,
+    "reddit dot com slash r slash linux" with its path), or None. Only the
+    scheme and the host are lowercased: a path or a query may be
+    case-sensitive (a reset link's token)."""
+    scheme, text = split_scheme(said.strip().rstrip(".!?,"))
+    text = re.sub(r"(?i)\s+dot\s+", ".", text)
+    text = re.sub(r"\s*\.\s*", ".", text)
+    text = re.sub(r"(?i)\s+(?:forward\s+)?slash\s+", "/", text)
+    text = re.sub(r"(?i)^www ", "www.", text)
+    host, slash, path = text.partition("/")
+    text = host.lower() + slash + path
+    if not _ADDRESS.fullmatch(text):
+        return None
+    if host.lower().split(".")[-1] not in ADDRESS_ENDINGS:
+        return None
+    return (scheme.lower() or "https://") + text
+
+
+def opened_address(raw: str) -> str | None:
+    """The web address "go to youtube dot com" or "open reddit.com, please"
+    opens, or None."""
+    m = _GO_TO.match(re.sub(r"(?i)^\s*please\s+|\s+please\W*$", "", raw))
+    return address(m["rest"]) if m else None
 
 
 def is_address(word: str) -> bool:

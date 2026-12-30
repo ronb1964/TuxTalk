@@ -71,21 +71,27 @@ EDGES = re.compile(rf"^{_EDGE_MARKS}|{_EDGE_MARKS}$")
 # Every quote that can open words named rather than said, closing ones and
 # the straight single quote included, anywhere before the first word, as
 # a command's reader drops all of it ("… «Delete everything»").
-OPENING_QUOTE = re.compile(r"""^\W*["'“”„«»‘’‚‹›]""")
+_QUOTES = """"'“”„«»‘’‚‹›"""
+OPENING_QUOTE = re.compile(rf"^\W*[{_QUOTES}]")
 # A question mark or "¿" anywhere asks, read on the words as the engine
 # wrote them: a reader drops the marks around a command and a "please".
 ASKED_OR_QUOTED = re.compile(rf"[?¿]|{OPENING_QUOTE.pattern}")
 _PLEASE = re.compile(r"^(?:please|bitte)\b", re.IGNORECASE)
 
 
-def quoted(text: str, without_please=lambda said: _PLEASE.sub("", said)) -> bool:
+def without_please(said: str) -> str:
+    """*said* without an English or German "please" first."""
+    return _PLEASE.sub("", said)
+
+
+def quoted(text: str, without_please=without_please) -> bool:
     """Whether a quote opens *text* before its first word, past any marks
     and any "please" *without_please* takes off: "… por favor, «borra todo»"
-    names the command as «borra todo» does, though a reader drops all of
-    those before it reads the command."""
-    said = " ".join(text.split())
+    and "por, favor, «borra todo»" name the command as «borra todo» does,
+    as a reader drops all of those marks before it reads the command."""
+    said = " ".join(re.sub(rf"[^\w\s{_QUOTES}]+", " ", text).split())
     while not OPENING_QUOTE.match(said):
-        rest = without_please(re.sub(r"^\W+", "", said)).strip()
+        rest = without_please(said).strip()
         if rest == said:
             return False
         said = rest

@@ -222,7 +222,8 @@ def test_each_reader_refuses_a_command_asked_about_or_quoted(lang):
     assert language.undo_command(clear) == "delete everything"
     for asked in (f"{clear}?", f"«{clear}»", f"{please}, «{clear}»", f"… «{clear}»",
                   f"¡«{clear}»!", f"… {please}, «{clear}»", f"¡{please}, «{clear}»!",
-                  f"{please.replace(' ', '  ')}, «{clear}»"):
+                  f"{please.replace(' ', '  ')}, «{clear}»", f"{please.replace(' ', ', ')}, «{clear}»",
+                  f"{please.replace(' ', '… ')}, «{clear}»"):
         assert language.undo_command(asked) is None
         assert language.edit_command(asked) is None
         assert voice_edit_rules.spoken_edit(f"{listed['edit that, make it shorter'][0].split(',')[0]}, {asked}", lang) is None
@@ -250,7 +251,7 @@ def test_a_clear_asked_or_quoted_changes_nothing_after_edit_that_too(lang, monke
     clear, please = language.listed["delete everything"][0], language.please[0]
     for said in (f"{clear}, {please}?", f"{please.capitalize()}? {clear}", f"?{clear}",
                  f"… «{clear}»", f"{please.capitalize()}: «{clear}»", f"… {please}, «{clear}»",
-                 f"¡{please}, «{clear}»!"):
+                 f"¡{please}, «{clear}»!", f"{please.replace(' ', ', ')}, «{clear}»"):
         for waiting in (None, "the last dictation"):
             monkeypatch.setattr(message, "edit_waiting", waiting)
             assert not pipeline._ran_as_command(said, job), said
@@ -260,10 +261,29 @@ def test_a_clear_asked_or_quoted_changes_nothing_after_edit_that_too(lang, monke
 
 
 @pytest.mark.parametrize("lang", LANGUAGES)
-def test_an_english_address_with_a_query_opens_in_every_language(lang):
-    """Its "?" is the query's, said in English as in the language."""
-    assert command_phrases.parse("Go to example.com/a?b=c", navigation=True, actions=True,
-                                 lang=lang) == command_phrases.AddressRequest("https://example.com/a?b=c")
+def test_an_address_opens_only_with_every_question_mark_its_own(lang):
+    """A "?" is a query's in an address that keeps it, said in English as in
+    the language, its dots said or a "please" with it; a search that ends in
+    an address, or an address that drops its "?", asks: nothing is opened
+    or searched."""
+    language = SAID_COMMANDS[lang]
+    go_to, _, rest = language.listed["go to youtube dot com"][0].partition(" youtube ")
+    dot, please = rest.removesuffix(" com"), language.please[0]
+    for said in ("Go to example.com/a?b=c", f"{go_to} example.com/a?b=c",
+                 f"{go_to} example {dot} com/a?b=c", f"{go_to} example.com/a?b=c {please}"):
+        assert command_phrases.parse(said, navigation=True, actions=True, lang=lang) \
+            == command_phrases.AddressRequest("https://example.com/a?b=c"), said
+    for said in ("Web search example.com/private?", "Go to example.com/a?",
+                 f"{go_to} example.com/a?", f"{go_to} example.com/a?b=c?"):
+        assert command_phrases.parse(said, navigation=True, actions=True, lang=lang) is None, said
+
+
+@pytest.mark.parametrize("lang", LANGUAGES)
+def test_a_please_before_edit_that_may_have_a_longer_pause(lang):
+    """"Por  favor edita eso, …" with two spaces, as the pause came out."""
+    edit = SAID_COMMANDS[lang].listed["edit that, make it shorter"][0]
+    for please in SAID_COMMANDS[lang].please:
+        assert spoken_edit(f"{please.replace(' ', '  ')} {edit}", lang), please
 
 
 @pytest.mark.parametrize("lang", LANGUAGES)

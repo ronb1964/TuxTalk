@@ -71,6 +71,19 @@ def test_enter_asked_about_is_typed_and_never_pressed(said, lang):
     assert split_key_command(f"Are you there? {said.rstrip(' ?')}.", lang)[1] == "ENTER"
 
 
+@pytest.mark.parametrize("said, lang", [
+    ("Should I press Enter?", "en"), ("Please, press enter?", "en"), ("Hello… Press Enter?", "en"),
+    ("Soll ich Enter drücken?", "de"), ("Bitte, Enter drücken?", "de"),
+    ("Puedes pulsar intro?", "es"), ("¿Por favor, pulsa intro?", "es"),
+    ("Devo premere invio?", "it"), ("Você quer que eu aperte enter?", "pt"),
+    ("Моля, натисни ентър?", "bg"), ("Пожалуйста, нажми ввод?", "ru"),
+])
+def test_a_question_about_pressing_enter_is_typed(said, lang):
+    """Only a pause after other words makes the "?" theirs: with none, or
+    only a "please" before it, the question is about the key."""
+    assert split_key_command(said, lang)[1] == ""
+
+
 @pytest.mark.parametrize("said, lang, sent", [
     ("Can you call me back, press enter?", "en", "Can you call me back?"),
     ("Kommst du heute, Enter drücken?", "de", "Kommst du heute?"),
@@ -121,7 +134,7 @@ def test_return_asked_about_in_german_is_typed_with_no_new_line(said):
     """German says the verb after the key: a "Return" held only at the very
     end still became a line break."""
     kept, key = split_key_command(said, "de")
-    assert key == "" and "return" in normalize_text(kept).lower()
+    assert (normalize_text(kept), key) == (said.removeprefix("Literal "), "")
 
 
 def test_literal_press_return_types_the_words():

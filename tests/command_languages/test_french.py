@@ -101,9 +101,12 @@ def test_an_address_is_opened(said, url):
 
 def test_literal_without_its_accent_still_types_the_key():
     assert key_commands.split_key_command("Litteral appuie sur entree.", "fr")[1] == ""
-    # French puts a space, often a non-breaking one, before the colon.
-    for said in ("Litteral : appuie sur entree.", "Littéral\u00a0: appuie sur entrée."):
-        assert key_commands.split_key_command(said, "fr")[1] == "", said
+    # French puts a space, often a non-breaking one, before the colon, and
+    # an engine may leave out the one after it.
+    for said in ("Litteral : appuie sur entree.", "Littéral\u00a0: appuie sur entrée.",
+                 "Littéral:appuie sur entrée.", "Littéral :appuie sur entrée."):
+        assert key_commands.split_key_command(said, "fr") == ("appuie sur entrée."
+                                                              if "é" in said else "appuie sur entree.", ""), said
     assert key_commands.split_key_command("Bonjour, appuie sur entree.", "fr") == (
         "Bonjour", "ENTER")
 
