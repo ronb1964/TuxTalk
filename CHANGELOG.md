@@ -312,13 +312,17 @@ before 0.15.0, so older entries use that name.
 
 - Saying "Delete everything?" or "Alles löschen?" as a question, or with a
   quote mark of any kind in it (" “ „ « ‹ and the rest, one the speech
-  model added included), no longer clears the text box: the words are
-  typed. So are Enter said with a question ("Press Enter?", "Call me back,
-  press enter?", "Return drücken?") and Enter told not to ("Don't press
-  enter", "No pulsar intro"), which typed "Don't" and sent it. With the
-  voice editing key, an instruction with quotes in it, other than "remove
-  the word «x»", or a deletion asked about ("Delete this?") changes nothing
-  and goes to no AI; after "edit that" its words are typed.
+  model added included; an apostrophe after a letter, as in "un po'", is
+  part of the word), no longer clears the text box: the words are typed.
+  So are Enter said with a question ("Press Enter?", "Call me back, press
+  enter?", "Return drücken?") and Enter told not to ("Don't press enter",
+  "No pulsar intro"), which typed "Don't" and sent it. With the voice
+  editing key, an instruction with quotes in it, other than "remove the
+  word «x»", or a deletion asked about ("Delete this?") changes nothing and
+  goes to no AI; after "edit that" its words are typed.
+
+- A tone rewrite of Russian or Bulgarian that drops a "не" or "няма" is no
+  longer typed, as one that drops a "not" never was.
 
 - "Web search" stops at a trailing-off "…" or "...": "Web search Paris…
   No, don't tell anyone" is typed, and nothing goes to the search engine.

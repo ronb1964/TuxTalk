@@ -426,7 +426,7 @@ def test_a_tone_on_text_already_typed_gets_the_same_check(answer, kept, monkeypa
     ("Do not cancel and do not refund.", "Please cancel and do not refund."),
     # A "don't hesitate" said is a "not" like any other.
     ("Do not hesitate to cancel the order.", "Please hesitate to cancel the order."),
-    # German and Spanish, rewritten with a tone said in English.
+    # Other languages, rewritten with a tone said in English.
     ("Ich kann nicht kommen.", "Ich kann kommen."),
     ("Wir haben keine Zeit.", "Wir haben Zeit."),
     ("Nunca pagaré la factura.", "Pagaré la factura."),
@@ -439,6 +439,8 @@ def test_a_tone_on_text_already_typed_gets_the_same_check(answer, kept, monkeypa
     ("Aucun client n'a payé.", "Un client a payé."),
     ("Nessuno è venuto.", "Tutti sono venuti."),
     ("Ninguém veio à reunião.", "Todos vieram à reunião."),
+    ("Я не приду завтра.", "Я приду завтра."), ("Няма да дойда, не мога.", "Ще дойда, мога."),
+    ("I shouldnt go.", "I should go."), ("I donʼt agree.", "I agree."),
     # Made "feel free", it says the same, but another "not" still counts.
     ("Don't hesitate to call me. Don't pay him.", "Feel free to call me. Pay him."),
 ])

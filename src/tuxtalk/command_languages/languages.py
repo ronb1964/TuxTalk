@@ -8,4 +8,3 @@ from tuxtalk.command_languages.spanish import SPANISH
 
 SAID_COMMANDS = {"es": SPANISH, "fr": FRENCH, "it": ITALIAN, "pt": PORTUGUESE,
                  "bg": BULGARIAN, "ru": RUSSIAN}
-

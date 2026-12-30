@@ -212,8 +212,10 @@ def _format_selection(fmt, selected, focused_class, window, beeps_on, message) -
 def _nothing_selected(get_instruction, spoken: bool, where, beeps_on, message):
     """Nothing is selected. "select the last sentence" needs nothing
     selected: it makes the selection the next edit works on, in *where*,
-    the window the edit started in. Anything else says to select some text
-    first. The clipboard is already back (copy_selection does that)."""
+    the window the edit started in, unless it was quoted («select all»)
+    as voice_edit_rules.named_or_asked refuses. Anything else says to
+    select some text first. The clipboard is already back (copy_selection
+    does that)."""
     if live.voice_navigation and not spoken:
         said = get_instruction()
         # Esc while it was heard: "Cancelled by ESC" was said, and nothing
@@ -221,7 +223,8 @@ def _nothing_selected(get_instruction, spoken: bool, where, beeps_on, message):
         if _cancelled(message):
             return
         with keyboard_output.until_cancelled(message):
-            if said and voice_commands.handle_navigation(said, beeps_on, where):
+            if said and not voice_edit_rules.named_or_asked(said, live.command_language) \
+                    and voice_commands.handle_navigation(said, beeps_on, where):
                 return
     notices.edit_problem("no_selection", beeps_on)
 

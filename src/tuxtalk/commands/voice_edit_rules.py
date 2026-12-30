@@ -74,40 +74,58 @@ def _starts_with(said: str, starts) -> bool:
     return any(said.startswith(f"{start} ") for start in starts)
 
 
-def _asked(raw: str, rest: str, can_you, lang: str) -> bool:
+def _asked(raw: str, rest: str, lang: str) -> bool:
     """Whether *rest*, what follows "edit that" in *raw*, asks or quotes
-    instead of saying a change: «borra todo», "make it say “Hi”", "Delete
-    it?", or "¿borra todo" with its "?" lost. A request for one ("can you
-    make it shorter?") is a change, and so is "remove the word «please»";
-    *lang*'s "please" goes before the request is read."""
-    if undo.QUOTE.search(rest) and not _words_to_remove(rest, _said(rest, lang), lang):
+    instead of saying a change: what the editing key refuses
+    (named_or_asked), any other question ("Make it shorter?") and "¿borra
+    todo" with its "?" lost. A request for one, its "?" at the end ("can
+    you make it shorter?"), is a change (_requested)."""
+    if named_or_asked(rest, lang):
         return True
     if "?" not in raw and "¿" not in raw:
         return False
-    language = SAID_COMMANDS.get(lang)
-    rest = language.without_please(rest) if language else rest
-    return "?" in raw.rstrip(" .!?") or not _starts_with(rest, can_you)
+    return "?" in raw.rstrip(" .!?") or not _requested(rest, lang)
 
 
 def named_or_asked(instruction: str, lang: str) -> bool:
-    """Whether the editing key takes no change from *instruction*, so no
-    key, rule or AI acts on it: with a quote in it, it names a change
-    rather than asking for one ("make the title say “Hi”", «delete
-    everything»), unless it names the words a removal takes out ("remove
-    the word «please»"); and a deletion said as a question ("Delete
-    everything?", "¿Borra todo?") asks about one, which the AI would do."""
-    if _words_to_remove(instruction, _said(instruction, lang), lang):
-        return False
-    if undo.QUOTE.search(instruction):
+    """Whether *instruction* names a change or asks about cutting text
+    rather than asking for it, so no key, rule or AI acts on it: a quote
+    anywhere but around the words a removal takes out ("remove the word
+    «please»") names one ("make the title say “Hi”", «delete everything»),
+    and a deletion or removal said as a question asks about one ("Delete
+    everything?", "¿Quita la palabra prueba?"), unless it is a request
+    ("can you delete this?"), which the Delete key does."""
+    removed = _words_to_remove(instruction, _said(instruction, lang), lang)
+    if undo.QUOTE.search(_without_quoted(instruction, removed)):
         return True
-    return bool(re.search("[?¿]", instruction)) and is_delete(undo.EDGES.sub("", instruction), lang)
+    return bool(re.search("[?¿]", instruction)) and not _requested(instruction, lang) and bool(
+        removed or is_delete(undo.EDGES.sub("", instruction), lang))
+
+
+def _without_quoted(instruction: str, removed) -> str:
+    """*instruction* without the words *removed* in their quotes, the words a
+    removal takes out: "remove the word" alone of "remove the word «x»"."""
+    if not removed:
+        return instruction
+    words = re.escape(removed.strip(undo.QUOTE_CHARS + " "))
+    return re.sub(rf"[{undo.QUOTE_MARKS}]\s*{words}\s*[{undo.QUOTE_MARKS}]", " ", instruction,
+                  count=1, flags=re.IGNORECASE)
+
+
+def _requested(instruction: str, lang: str) -> bool:
+    """Whether *instruction* asks for a change, after any "please": "can you
+    delete this?", "please could you...", "¿puedes borrarlo?"."""
+    language = SAID_COMMANDS.get(lang)
+    said = re.sub(r"^\W*please\b\W*", "", instruction, flags=re.IGNORECASE)
+    said = language.without_please(said) if language else said
+    return any(_starts_with(said, can_you) for _, _, can_you, _ in _spoken_edits(lang))
 
 
 def asked_instead(said: str, lang: str = "en") -> bool:
     """Whether *said*, the phrase after "edit that" and a pause, asks or
     quotes instead of saying the change, read as the rest of "edit that,
     ..." is in any of the languages: then it's typed, and nothing edited."""
-    return all(_asked(said, said, can_you, lang) for _, _, can_you, _ in _spoken_edits(lang))
+    return _asked(said, said, lang)
 
 
 def _without_please(rest: str, lang: str) -> str:
@@ -136,11 +154,11 @@ def spoken_edit(raw: str, lang: str = "en"):
     make it more formal" would."""
     raw = raw or ""
     language = SAID_COMMANDS.get(lang)
-    for pattern, words, can_you, word_end in _spoken_edits(lang):
+    for pattern, words, _, word_end in _spoken_edits(lang):
         m = pattern.match(raw)
         if m is None:
             continue
-        if _asked(raw, m.group("rest"), can_you, lang):
+        if _asked(raw, m.group("rest"), lang):
             return None
         rest = _without_please(m.group("rest"), lang)
         if not rest or m.group("pause"):
@@ -213,11 +231,12 @@ _NUMBER = re.compile(r"[-\u2212]?\d+(?:[.,:/]\d+)*")
 # the words a formal rewrite puts in its place ("We can't" is "We are unable
 # to"). Those of the other languages a tone rewrites too, counted whatever
 # the languages set ("Ich kann nicht kommen" made "Ich kann kommen"): German,
-# Spanish, French, Italian, Portuguese and Dutch. None is a common English
-# word; "non" before a hyphen is English's prefix ("non-profit"), not
-# counted. A language that says "not" twice in one sentence (Spanish "no
-# viene nadie", French "il ne dit jamais rien") counts both, so a rewrite
-# that says it once is refused: a fair rewrite lost, never a "not" dropped.
+# Spanish, French, Italian, Portuguese, Dutch, Bulgarian and Russian. None is
+# a common English word; "non" before a hyphen is English's prefix
+# ("non-profit"), not counted. A language that says "not" twice in one
+# sentence (Spanish "no viene nadie", French "il ne dit jamais rien") counts
+# both, so a rewrite that says it once is refused: a fair rewrite lost, never
+# a "not" dropped.
 # A word that is a "not" in one language and not in another (Italian "mai"
 # and German "Mai", French "pas" and Dutch "pas", "only") errs the same safe
 # way: a rewrite that drops it is refused.
@@ -230,9 +249,9 @@ _NEGATION = re.compile(
     r"|pas|jamais|rien|aucun(?:e|s|es)?"
     r"|mai|niente|nulla|nessun[oa]?"
     r"|não|nenhuma?|ninguém"
-    r"|niet|nooit|geen|niets|nergens)\b"
-    r"|\bnon\b(?![-\u2010\u2011])|\b\w+n['\u2019]t\b"
-    r"|\b(?:do|does|did|is|are|was|were|wo|ca|could|would|should|has|have|had|ai|must)nt\b",
+    r"|niet|nooit|geen|niets|nergens"
+    r"|не|ни|нет|никогда|нельзя|ничего|никто|нигде|никак|никога|нищо|никой|няма|недей)\b"
+    rf"|\bnon\b(?![-\u2010\u2011])|\b(?:{undo.NOT_JOINED_ON})\b",
     re.IGNORECASE)
 
 
@@ -310,10 +329,11 @@ def restyle_keeps_facts(before: str, after: str) -> bool:
 # --- the instruction, tidied ------------------------------------------------------------
 
 def _norm(instruction: str) -> str:
-    """Lower case, no closing punctuation or "please", single spaces."""
+    """Lower case, no closing punctuation, "please" or "can you", single
+    spaces."""
     s = " ".join(instruction.lower().replace(",", " ").split())
     s = s.strip(" .!?")
-    s = re.sub(r"^(?:please|can you|could you)\s+", "", s)
+    s = re.sub(r"^(?:please\s+)?(?:(?:can|could) you\s+)?(?:please\s+)?", "", s)
     return re.sub(r"\s+please$", "", s)
 
 

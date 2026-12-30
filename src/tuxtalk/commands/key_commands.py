@@ -167,14 +167,15 @@ def _held_as_words(raw: str, match: re.Match) -> str:
         lambda m: LITERAL_REPLACEMENTS["press tab" if m.group("tab") else "return"], raw)
 
 
-# The words that say not to: said before the command with no pause between,
-# they keep it words ("Don't press enter", "No pulsar intro", "Bitte nicht
-# Enter drücken"). English's count in every language, as its command does,
-# but for its "no" in Portuguese, where it's "in the".
-_NOT = rf"not|never|nor|cannot|dont|\w+n[{undo.APOSTROPHES}]t"
+# The words that say not to: said before Enter with no pause between, they
+# keep it words ("Don't press enter", "No pulsar intro", "Bitte nicht Enter
+# drücken"). English's count in every language, as its command does, but for
+# its "no" in Portuguese, where it's "in the". French says "pas" or "jamais"
+# with its "ne", which may go, and "n'" starts "n'importe" too.
+_NOT = rf"not|never|nor|cannot|{undo.NOT_JOINED_ON}"
 _NOT_WORDS = {"en": f"no|{_NOT}", "de": rf"no|{_NOT}|nicht|kein\w*|nie|niemals|ohne",
               "es": f"no|{_NOT}|nunca|jam[aá]s|ni|tampoco|sin",
-              "fr": f"no|{_NOT}|ne|n[{undo.APOSTROPHES}]|pas|jamais|sans",
+              "fr": f"no|{_NOT}|pas|jamais|sans",
               "it": f"no|{_NOT}|non|mai|né|senza", "pt": f"{_NOT}|n[aã]o|nunca|nem|jamais|sem",
               "bg": f"no|{_NOT}|не|никога|недей|без",
               "ru": f"no|{_NOT}|не|никогда|нельзя|нет|ни|без"}
@@ -194,28 +195,30 @@ def _told_not_to(raw: str, match: re.Match, lang: str) -> bool:
 
 def _asked_as_words(raw: str, match: re.Match, key: str, lang: str) -> bool:
     """Whether the command *match* found at the end of *raw* is typed as
-    words: after German's "wörtlich", which may be the everyday word; told
-    not to (_told_not_to); or Enter asked about, a "?" after it or a
-    Spanish "¿" still open before it ("Press Enter?", "Can you call me
-    back, press enter?", "¿Pulsa intro"), as a question may be said to
-    someone. Pressing Enter could send a message."""
+    words: after German's "wörtlich", which may be the everyday word; or
+    Enter told not to (_told_not_to) or asked about, a "?" after it or a
+    Spanish "¿" or "¡" still open before it ("Press Enter?", "Can you call
+    me back, press enter?", "¿Pulsa intro", "¡Deja de pulsar intro!"), as
+    a question may be said to someone. Pressing Enter could send a
+    message; Tab can't, and "No press tab" answers a form's question."""
     head = raw[:match.start("key")]
-    asked = key == "ENTER" and ("?" in raw[match.end("key"):] or head.rfind("¿") > head.rfind("?"))
-    return (lang == "de" and bool(_WOERTLICH_BEFORE.search(raw, 0, match.start()))) or (
-        (asked or _told_not_to(raw, match, lang)) and not match.group("literal"))
+    held = key == "ENTER" and not match.group("literal") and (
+        "?" in raw[match.end("key"):] or head.rfind("¿") > head.rfind("?")
+        or head.rfind("¡") > head.rfind("!") or _told_not_to(raw, match, lang))
+    return held or (lang == "de" and bool(_WOERTLICH_BEFORE.search(raw, 0, match.start())))
 
 
 def _words_before(raw: str, match: re.Match, key: str) -> str:
     """The words said before the key command *match* found in *raw*. Before
     Enter they keep their own sentence-ending punctuation ("noon."), but a
-    comma or colon that only led into the command is dropped, and a "?" or
-    "!" after the command ends them ("Call me back, press enter?"). Before
+    comma or colon that only led into the command is dropped, and a "!"
+    after the command ends them ("Call me back, press enter!"). Before
     Tab a period goes too: the engine ends "John" with one, and a name or a
     number in a form box doesn't; a "?" or "!" was said and stays."""
     lead, words = match.group("lead").strip(), raw[:match.start()].rstrip(" ,;:")
     if not words.strip():
         return ""
-    after = next((c for c in raw[match.end("key"):] if c in "?!"), "") if key == "ENTER" else ""
+    after = "!" if key == "ENTER" and "!" in raw[match.end("key"):] else ""
     ending = next((c for c in lead if c in ("!?" if key == "TAB" else ".!?")), "") or after
     return (words + ending).strip()
 

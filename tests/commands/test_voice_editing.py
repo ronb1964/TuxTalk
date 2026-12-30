@@ -1236,17 +1236,21 @@ def test_a_rewording_step_needs_the_ai(edit_env, monkeypatch):
     assert edit_env["notices"]
 
 
-def test_the_edit_key_understands_select_commands_with_nothing_selected(edit_env, monkeypatch):
-    """Shift+F8 "select the last sentence", then Shift+F8 "make it formal"."""
+@pytest.mark.parametrize("said, keys", [("select the last sentence", 1),
+                                        ("«select the last sentence»", 0)])
+def test_the_edit_key_understands_select_commands_with_nothing_selected(edit_env, monkeypatch,
+                                                                        said, keys):
+    """Shift+F8 "select the last sentence", then Shift+F8 "make it formal";
+    quoted, it is named, not asked for, and nothing is selected."""
     pressed = []
     monkeypatch.setattr(live, "voice_navigation", True)
     monkeypatch.setattr(output_backends, "output_backend",
                         lambda: type("B", (), {"press_keys": lambda self, c: pressed.append(c) or True})())
     monkeypatch.setattr(rs.state, "last_inserted_text", "One. Two.")
-    monkeypatch.setattr(speech_engine, "transcribe", lambda audio, lang: "select the last sentence")
+    monkeypatch.setattr(speech_engine, "transcribe", lambda audio, lang: said)
     edit_env["selection"]["text"] = ""
     run_edit()
-    assert len(pressed) == 1 and edit_env["notices"] == [] and edit_env["typed"] == []
+    assert len(pressed) == keys and len(edit_env["notices"]) == 1 - keys and edit_env["typed"] == []
 
 
 @pytest.mark.parametrize("esc_when", ["heard", "keys"])

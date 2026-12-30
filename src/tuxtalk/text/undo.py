@@ -90,14 +90,18 @@ def is_quote_mark(c: str) -> bool:
 QUOTE_CHARS = "`´" + "".join(
     c for block in QUOTE_BLOCKS for c in map(chr, block) if is_quote_mark(c))
 QUOTE_MARKS = re.escape(QUOTE_CHARS)
-# What engines write for an apostrophe inside a word ("s'il", "l’ultima",
-# "don´t"), which every command reader keeps as one; there any other quote
-# mark is a quote ("borra«todo»", "borra`todo`"), and so is an apostrophe
-# outside a word.
+# What engines write for an apostrophe after a letter ("s'il", "l’ultima",
+# "don´t", "un po'", "players’"), which every command reader keeps as one;
+# any other quote mark is a quote anywhere ("borra«todo»", "borra`todo`"),
+# and so is an apostrophe with no letter before it ("'borra todo'").
 APOSTROPHES = "'’‘´"
-_IN_WORD = re.escape(APOSTROPHES)
 QUOTE = re.compile(rf"[{re.escape(''.join(c for c in QUOTE_CHARS if c not in APOSTROPHES))}]"
-                   rf"|(?<!\w)[{_IN_WORD}]|[{_IN_WORD}](?!\w)")
+                   rf"|(?<!\w)[{re.escape(APOSTROPHES)}]")
+# English's "not" written onto its verb, with any apostrophe or none ("don't",
+# "can’t", "shouldnt", "donʼt" with the modifier letter some engines write).
+NOT_JOINED_ON = (rf"\w+n[{re.escape(APOSTROPHES)}\u02bc]t"
+                 r"|(?:do|does|did|is|are|was|were|wo|ca|could|would|should|has|have|had|ai"
+                 r"|must|need)nt")
 # A question mark, a "¿" or a quote anywhere makes a dictation words, never
 # a command: "Delete everything?" asks about it, and «Delete everything» or
 # "delete “everything”" names it.

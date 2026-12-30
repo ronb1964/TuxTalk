@@ -418,11 +418,12 @@ def test_undoing_a_sentence_stops_at_a_line_break_said_after_a_single_letter():
 def test_every_quote_mark_unicode_has_names_a_command():
     """Every mark it files or names as a quote, in all its blocks, so the
     few that hold them are all there are: before the words or after them,
-    a stray one the engine added too."""
+    a stray one the engine added too, but for the apostrophes, which after
+    a letter may be the word's ("players'")."""
     marks = [mark for mark in map(chr, range(0x110000)) if undo.is_quote_mark(mark)]
     assert len(marks) > 50
     assert not [mark for mark in marks if detect_undo_command(f"{mark}Delete everything")
-                or detect_undo_command(f"Delete everything{mark}")]
+                or mark not in undo.APOSTROPHES and detect_undo_command(f"Delete everything{mark}")]
 
 
 @pytest.mark.parametrize("code", [0x2BC, 0x149, 0xE0022, 0x41])
@@ -430,14 +431,15 @@ def test_a_letter_named_an_apostrophe_or_an_invisible_tag_is_no_quote(code):
     assert not undo.is_quote_mark(chr(code)) and not undo.QUOTE.search(f"{chr(code)}Delete everything")
 
 
-def test_only_an_apostrophe_inside_a_word_is_no_quote():
-    """"s'il", "l’ultima", "don´t" are words, as every command reader keeps
-    them; "borra«todo»el" holds quotes, and so does "borra`todo`el", whose
-    marks a reader takes for spaces."""
-    for word in ("s'il", "l’ultima", "don´t", "l‘onglet"):
+def test_only_an_apostrophe_after_a_letter_is_no_quote():
+    """"s'il", "l’ultima", "don´t", Italian's "un po'" and "players’" are
+    words, as every command reader keeps them; "borra«todo»el" holds
+    quotes, and so does "borra`todo`el", whose marks a reader takes for
+    spaces, and "'borra todo'"."""
+    for word in ("s'il", "l’ultima", "don´t", "l‘onglet", "un po'", "players’"):
         assert not undo.QUOTE.search(word), word
     for word in ("borra«todo»el", 'borra"todo"el', "borra“todo”el", "borra「todo」el",
-                 "borra`todo`el", "rock\uff07n", "l\u055aultima", "players’"):
+                 "borra`todo`el", "rock\uff07n", "l\u055aultima", "'borra todo'", "‘borra todo’"):
         assert undo.QUOTE.search(word), word
 
 

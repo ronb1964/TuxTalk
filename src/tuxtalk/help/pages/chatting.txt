@@ -6,7 +6,8 @@ then Enter is pressed, which sends it. Hold <b>{hold}</b> and say only "press en
 just press Enter. To send a question, finish asking it, then say <b>press enter</b> as a
 command ("What time is it? Press enter"): with a question mark after the key ("Should I
 press enter?", "Can you call me back, press enter?") the words are typed, not sent, and
-so is "Don't press enter".
+so is "Don't press enter". After a "no" or "not", pause before the key: "No thanks.
+Press enter."
 {examples_send}
 
 <b>new line</b> starts a new line and never sends anything.

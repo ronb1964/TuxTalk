@@ -112,18 +112,28 @@ def test_an_english_please_before_enter_asked_is_typed_in_every_language(lang):
 
 
 @pytest.mark.parametrize("said, lang, sent", [
-    ("¡Pulsa intro!", "es", ""), ("Hola, ¡pulsa intro!", "es", "Hola!"),
-    ("¡Qué bien, pulsa intro!", "es", "¡Qué bien!"), ("Thanks! Press enter!", "en", "Thanks!"),
+    ("Press enter!", "en", ""), ("Thanks! Press enter!", "en", "Thanks!"),
+    ("¡Qué bien! Pulsa intro.", "es", "¡Qué bien!"),
 ])
 def test_enter_said_with_an_exclamation_is_pressed(said, lang, sent):
-    """Only a question keeps it words: "¡Pulsa intro!" is said as an order,
-    as "Press enter!" is."""
+    """"Press enter!" is said as an order."""
     assert split_key_command(said, lang) == (sent, "ENTER")
+
+
+@pytest.mark.parametrize("said", [
+    "¡Pulsa intro!", "Hola, ¡pulsa intro!", "¡Qué bien, pulsa intro!", "¡Deja de pulsar intro!",
+    "¡Prohibido pulsar intro!", "¡Evita pulsar intro!",
+])
+def test_enter_after_a_spanish_exclamation_still_open_is_typed(said):
+    """A "¡" still open before it may say not to ("¡Deja de pulsar intro!"
+    sent "¡Deja de!"), with no "not" word to tell."""
+    assert split_key_command(said, "es") == (said, "")
 
 
 @pytest.mark.parametrize("said, lang", [
     ("Don't press enter.", "en"), ("Don’t press enter", "en"), ("You don't need to press enter.", "en"),
     ("Please do not hit enter", "en"), ("Never press the enter key.", "en"),
+    ("You shouldnt press enter", "en"), ("Donʼt press enter", "en"),
     ("Bitte nicht Enter drücken.", "de"), ("Du musst kein Enter drücken", "de"),
     ("Don't press enter.", "de"), ("No pulsar intro.", "es"), ("¡No hay que pulsar intro!", "es"),
     ("Ne pas appuyer sur entrée.", "fr"), ("Il ne faut pas appuyer sur entrée", "fr"),
@@ -137,9 +147,13 @@ def test_enter_told_not_to_is_typed(said, lang):
     assert split_key_command(said, lang) == (said, "")
 
 
-def test_tab_told_not_to_is_typed_as_words():
-    kept, key = split_key_command("Don't press tab")
-    assert (normalize_text(kept), key) == ("Don't press tab.", "")
+@pytest.mark.parametrize("said, sent", [
+    ("No press tab", "No"), ("Not applicable press tab", "Not applicable"),
+    ("Don't press tab", "Don't"),
+])
+def test_tab_after_a_not_word_is_pressed(said, sent):
+    """Tab can't send anything, and "No" answers a form's question."""
+    assert split_key_command(said) == (sent, "TAB")
 
 
 @pytest.mark.parametrize("said, lang, sent", [
@@ -147,10 +161,12 @@ def test_tab_told_not_to_is_typed_as_words():
     ("No, pulsa intro.", "es", "No"), ("Kein Problem. Enter drücken.", "de", "Kein Problem."),
     ("Escreva no campo aperte enter", "pt", "Escreva no campo"),
     ("I want to press enter", "en", "I want to"),
+    ("N'importe quoi appuie sur entrée", "fr", "N'importe quoi"),
 ])
 def test_enter_after_a_not_and_a_pause_is_pressed(said, lang, sent):
-    """The pause ends what the "not" was about, and Portuguese "no" is "in
-    the"; a word that ends in "nt" is no "not"."""
+    """The pause ends what the "not" was about, Portuguese "no" is "in the",
+    and French "n'" starts "n'importe"; a word that ends in "nt" is no
+    "not"."""
     assert split_key_command(said, lang) == (sent, "ENTER")
 
 

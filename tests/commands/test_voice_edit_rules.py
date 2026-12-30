@@ -226,17 +226,19 @@ def test_deleting_the_selection(said, yes):
 
 @pytest.mark.parametrize("said, lang", [
     ('delete "everything"', "en"), ("Delete everything, «please»", "en"), ("remove `it`", "en"),
-    ("make the title say “Hello”", "en"), ("delete everything”", "en"), ("Delete it’", "en"),
+    ("make the title say “Hello”", "en"), ("delete everything”", "en"), ("‘Delete it’", "en"),
     ("lösch „alles“", "de"), ("lösch alles“", "de"), ("borra “todo”", "es"),
     ("borra todo, «por favor»", "es"), ("borra«todo»el texto", "es"), ('borra"todo"el texto', "es"),
     ("borra«todo»por favor", "es"), ("borra`todo`el texto", "es"), ("Borra todo»", "es"),
-    ("borra esto´", "es"), ("delete “everything”, por favor", "es"), ("borra “todo”?", "es"),
-    ("borra «todo»; please", "es"),
+    ("delete “everything”, por favor", "es"), ("borra “todo”?", "es"),
+    ("borra «todo»; please", "es"), ("«quita la palabra prueba»", "es"),
+    ('remove the word "please" and make it bold', "en"),
 ])
 def test_an_instruction_with_a_quote_in_it_is_no_edit(said, lang):
     """Quoted, a change may be named, not asked for, and a stray quote the
     engine added can't be told from one: "edit that" types the words, and
-    the editing key leaves the selection as it is, with no AI to rewrite it."""
+    the editing key leaves the selection as it is, with no AI to rewrite it.
+    Only quotes around the words a removal takes out are no quote."""
     edit = {"en": "Edit that", "de": "Bearbeite das", "es": "Edita eso"}[lang]
     assert r.spoken_edit(f"{edit}, {said}", lang) is None
     assert r.asked_instead(said, lang)
@@ -250,16 +252,42 @@ def test_a_quoted_word_to_take_out_is_still_taken_out():
 
 
 @pytest.mark.parametrize("said, lang, refused", [
-    ("Delete everything?", "en", True), ("Can you delete this?", "en", True),
-    ("Delete it, please?", "en", True), ("¿Borra todo?", "es", True),
-    ("¿Por favor, borra todo?", "es", True), ("Alles löschen?", "de", True), ("Удали всё?", "ru", True),
+    ("Delete everything?", "en", True), ("Delete it, please?", "en", True),
+    ("¿Borra todo?", "es", True), ("¿Por favor, borra todo?", "es", True),
+    ("Alles löschen?", "de", True), ("Удали всё?", "ru", True),
+    ("¿Quita la palabra prueba?", "es", True), ("Remove the word «please»?", "en", True),
+    ("Can you delete this?", "en", False), ("Please can you delete this?", "en", False),
+    ("¿Puedes borrar todo?", "es", False),
     ("Can you make it shorter?", "en", False), ("¿Puedes hacerlo más corto?", "es", False),
-    ("Delete everything", "en", False), ("Borra todo.", "es", False),
+    ("Make it shorter?", "en", False), ("Delete everything", "en", False),
+    ("Borra todo.", "es", False),
 ])
 def test_the_editing_key_refuses_a_deletion_asked_about(said, lang, refused):
-    """Asked, a deletion may be a question about one, and the AI given it
-    could empty the selection; any other question asks for a change."""
+    """Asked, a deletion or a removal may be a question about one, and the
+    AI given it could empty the selection; a request ("can you delete
+    this?") or any other question asks for a change."""
     assert r.named_or_asked(said, lang) is refused
+
+
+@pytest.mark.parametrize("said, lang", [
+    ("Rendilo un po’ più corto.", "it"), ("Make the players’ names bold", "en"),
+    ("Change James' name to John", "en"),
+])
+def test_an_apostrophe_after_a_word_is_no_quote_for_an_edit(said, lang):
+    """Italian's "un po'" and a plural's possessive are words."""
+    edit = {"en": "Edit that", "it": "Modifica questo"}[lang]
+    assert not r.named_or_asked(said, lang)
+    assert r.spoken_edit(f"{edit}, {said}", lang) == said
+
+
+@pytest.mark.parametrize("said", ["Edit that, can you delete this?",
+                                  "Edit that, please can you delete this?"])
+def test_a_deletion_asked_for_after_edit_that_is_an_instruction(said):
+    """"Edit that" reads a request as the editing key does: it deletes, not
+    selects the text and then refuses."""
+    instruction = r.spoken_edit(said)
+    assert instruction and not r.named_or_asked(instruction, "en")
+    assert r.is_delete(instruction)
 
 
 @pytest.mark.parametrize("text, instruction, lang, after", [
