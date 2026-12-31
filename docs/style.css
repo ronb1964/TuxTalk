@@ -3,6 +3,9 @@
    is the F8 key and the lamp, blue is the wall. Light and dark are for the rest
    of the page; the desk keeps its own time. */
 @font-face { font-family: "Archivo"; src: url("fonts/archivo.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+/* only the letters of the greetings in "TuxTalk needs your ear" that Archivo doesn't have */
+@font-face { font-family: "Greetings"; src: url("fonts/greetings.woff2") format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+39C, U+3AC, U+3B5, U+3B7, U+3B9, U+3BA, U+3BB, U+3BD, U+3C4, U+412, U+413, U+430, U+431, U+432, U+433, U+435, U+437, U+438, U+43A, U+43B, U+43C, U+43D, U+43E, U+43F, U+440, U+441, U+442, U+443, U+44A, U+44B, U+44C, U+44E, U+44F, U+454, U+457; }
+@font-face { font-family: "Greetings"; src: url("fonts/greetings-cjk.woff2") format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+304B, U+304C, U+3059, U+305B, U+307E, U+4E2D, U+4F1A, U+4F60, U+5417, U+6587, U+65E5, U+672C, U+8A71, U+8A9E, U+8BF4, U+AD6D, U+B098, U+B97C, U+C2DC, U+C5B4, U+C694, U+D558, U+D55C, U+FF1F; }
 @font-face { font-family: "Atkinson Hyperlegible Next"; src: url("fonts/atkinson-next.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
 @font-face { font-family: "Atkinson Hyperlegible Mono"; src: url("fonts/atkinson-mono.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
 
@@ -12,7 +15,7 @@
   --ink: #12242f; --ink-2: #465a67; --line: #cfd9df;
   --link: #0d5a94; --hot: #ff8a2b; --hot-ink: #241103; --wall: #14313f; --wall-ink: #f4f7f8; --wall-2: #c3d1d8;
   --code-bg: #12242f; --code-fg: #e6eef2; --rec: #e5484d; --key: #4c6373; --key-side: #2c3d49;
-  --f-display: "Archivo", "Arial", sans-serif;
+  --f-display: "Archivo", "Greetings", "Arial", sans-serif;
   --f-body: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", system-ui, sans-serif;
   --f-mono: "Atkinson Hyperlegible Mono", ui-monospace, "DejaVu Sans Mono", monospace;
   --gutter: max(18px, 4vw); --radius: 8px; --bar: 60px; --rail: 78px;
@@ -196,7 +199,7 @@ code, kbd { font-family: var(--f-mono); }
   .stage { --ph: clamp(var(--w) * 0.285, 100svh - var(--bar) - 50px - 15.5rem, var(--w) * 0.366); } .rail { height: 50px; padding-block: 10px 2px; } .steps { top: calc(var(--ph) + 50px); } .step p { font-size: 0.97rem; line-height: 1.36; } .step .sub { font-size: min(1rem, 4.35vw); } .cta .btn { min-height: 44px; } .try { display: none; } .step h2 br { display: none; }
 }
 
-html:not(.js) .day, html:not(.js) .stage { height: auto; position: relative; top: 0; } html:not(.js) .view { position: relative; inset: 0; height: 37vw; } html:not(.js) .pic { --w: 100vw; left: 0; top: -9vw; bottom: auto; } html:not(.js) .pic canvas, html:not(.js) .glow { display: none; } html:not(.js) .pic .still { inset: 0; width: 100%; height: 100%; } html:not(.js) .rail { display: none; }
+html:not(.js) .day, html:not(.js) .stage { height: auto; position: relative; top: 0; } html:not(.js) .view { position: relative; inset: 0; height: 37vw; } html:not(.js) .pic { --w: 100vw; left: 0; top: -9vw; bottom: auto; } html:not(.js) .pic canvas, html:not(.js) .glow { display: none; } html:not(.js) .pic .still { inset: 0; width: 100%; height: 100%; } html:not(.js) .rail { display: none; } html:not(.js) .hey { position: absolute; inset: 0 0 auto; } html:not(.js) .bub { pointer-events: auto; }
 html:not(.js) .steps { position: static; width: auto; max-width: 44rem; margin-inline: auto; padding: 24px var(--gutter) 56px; } html:not(.js) .step { position: static; opacity: 1; translate: 0; pointer-events: auto; margin-top: 40px; }
 
 /* ---------- home page bands ---------- */
@@ -210,6 +213,23 @@ html:not(.js) .steps { position: static; width: auto; max-width: 44rem; margin-i
 .watch p, .watch figcaption { color: var(--wall-2); } .watch a { color: var(--wall-ink); }
 .watch figure { margin-top: 30px; max-width: max(20rem, min(100%, calc((100vh - 250px) * 16 / 9))); } .watch video { width: 100%; border-radius: var(--radius); background: #000; }
 .watch figcaption { margin-top: 16px; max-width: 78ch; font-size: 1rem; } .also { margin-top: 28px; }
+
+/* ---------- the call for people who speak something other than English ---------- */
+/* the penguin asks, at 7 AM only; the bubble sits on the picture so it follows the penguin */
+.hey { pointer-events: none; }
+.bub { position: absolute; right: 18.6%; bottom: 35.8%; display: grid; gap: 5px; padding: 13px 20px 14px; border-radius: 14px; background: #fff; color: #12242f; text-align: center; text-decoration: none; white-space: nowrap; box-shadow: 0 10px 26px rgb(5 20 30 / 0.4); transform-origin: 82% 115%; transition: opacity 0.25s, scale 0.3s cubic-bezier(0.2, 1.4, 0.5, 1), visibility 0.25s; }
+.js .bub:not(.up) { opacity: 0; scale: 0.6; visibility: hidden; } .bub.up { pointer-events: auto; }
+.bub::after { content: ""; position: absolute; right: 13%; top: calc(100% - 1px); border: 9px solid transparent; border-top: 15px solid #fff; border-bottom: 0; }
+.ask { display: grid; font: 660 clamp(1.05rem, 1.55vw, 1.6rem)/1.2 var(--f-display); letter-spacing: -0.012em; } .ask span { grid-area: 1 / 1; opacity: 0; transition: opacity 0.2s; } .ask .on { opacity: 1; }
+.bub b { font: 600 1rem/1.2 var(--f-body); color: #0d5a94; text-decoration: underline; text-underline-offset: 0.18em; } .bub:hover b { text-decoration-thickness: 2px; }
+.speak { scroll-margin-top: -16px; background: var(--hot); color: var(--hot-ink); padding-block: clamp(48px, 5.6vw, 88px); }
+.wall { font: 680 clamp(1.62rem, 3.35vw, 3.5rem)/1.22 var(--f-display); letter-spacing: -0.024em; text-wrap: wrap; } .wall span { margin-right: 0.42em; white-space: nowrap; } .wall span:nth-child(even) { color: #7d3300; }
+.plea { display: grid; grid-template: "ask why" auto "go why" 1fr / minmax(0, 1fr) minmax(0, 1.15fr); gap: 24px clamp(28px, 5vw, 80px); margin-top: clamp(32px, 3.6vw, 56px); padding-top: clamp(28px, 3vw, 44px); border-top: 2px solid var(--hot-ink); } .plea .btn { grid-area: go; place-self: start; }
+.speak .btn-main { background: var(--hot-ink); color: #fff; box-shadow: 0 5px 0 #7a3c08; } .speak .btn-main:hover { background: #43230b; } .speak .btn-main:active { box-shadow: 0 1px 0 #7a3c08; }
+.why { grid-area: why; display: grid; gap: 14px; font-size: var(--s1); line-height: 1.5; max-width: 38rem; } .speak :focus-visible { outline-color: var(--hot-ink); }
+@media (max-width: 800px) { .plea { grid-template: "ask" "why" "go" / minmax(0, 1fr); } .wall .wide { display: none; } .bub { padding: 8px 13px 9px; gap: 2px; border-radius: 11px; } .bub b { font-size: 0.86rem; } }
+@media (max-width: 600px) { .plea .btn { place-self: stretch; } }
+@media (max-width: 370px) { .ask { font-size: 0.95rem; } .wall { font-size: 1.45rem; } }
 
 .rows { margin-top: 30px; border-bottom: 1px solid var(--line); }
 .row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 6px clamp(20px, 4vw, 64px); align-items: baseline; padding-block: 22px; border-top: 1px solid var(--line); }
