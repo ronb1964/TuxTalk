@@ -7,3 +7,9 @@ atkinson-mono.woff2   Atkinson Hyperlegible Mono, by the Braille Institute
 
 They were downloaded from Google Fonts (Latin subset) and are served from
 this site so visitors' browsers never contact Google.
+
+greetings.woff2       35 Greek and Cyrillic letters from Inter, by The Inter Project Authors
+greetings-cjk.woff2   the Japanese, Korean and Chinese letters of the same greetings, from
+                      Noto Sans CJK, by Adobe and Google
+
+Those two were cut down from copies already on the author's computer.

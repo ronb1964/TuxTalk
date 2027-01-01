@@ -93,11 +93,11 @@
     if (i === 7) { sc.classList.add("p4"); later(finish, 2200); return; }
     if (!t) return;
     var caret = document.createElement("span"); caret.className = "caret";
-    later(function type() {                                          // about a fifth of a second, like the real one
+    later(function type() {                                          // about 0.4 seconds, like the real one
       k = Math.min(sc.full.length, k + 3); t.textContent = sc.full.slice(0, k); t.append(caret);
       if (k < sc.full.length) return later(type, 22);
       if (t.hasAttribute("data-send")) later(function () { sc.classList.add("sent"); }, 420); else later(function () { caret.remove(); }, 900);
-    }, 200);
+    }, 400);
   }
 
   /* ---------- hold F8 at the top of the page ---------- */
@@ -118,10 +118,23 @@
   hold.addEventListener("keyup", function (e) { if (e.key === " " || e.key === "Enter") { e.preventDefault(); release(); } });
   addEventListener("blur", release);
 
+  /* ---------- the penguin's question, one language after another ----------
+     Comes up when the first example is done, goes round once and then holds still. */
+  var bub = $(".bub"), asks = $$(".ask span"), turn = 0, ready = false;
+  function show() { bub.classList.toggle("up", ready && (at === 0 || flat.matches)); }
+  setTimeout(function () {
+    ready = true; show(); if (calm) return;
+    var t = setInterval(function () {
+      if (!bub.classList.contains("up") || bub.matches(":hover, :focus")) return;
+      asks[turn % asks.length].className = ""; turn++; asks[turn % asks.length].className = "on";
+      if (turn === asks.length) clearInterval(t);
+    }, 2000);
+  }, calm ? 0 : 3600);
+
   /* ---------- scrolling ---------- */
   var at = -1, target = 0, cur = -1, dirty = true, going = false;
   function read() {
-    if (flat.matches) { if (at >= 0) finish(); at = -1; return; }
+    if (flat.matches) { if (at >= 0) finish(); at = -1; show(); return; }
     var top = parseFloat(getComputedStyle(stage).top) || 0, len = day.offsetHeight - stage.offsetHeight;
     var p = Math.max(0, Math.min(N - 1, (top - day.getBoundingClientRect().top) / len * (N - 1)));
     var k = Math.min(N - 2, Math.floor(p)), t = Math.max(0, Math.min(1, (p - k - 0.2) / 0.6)); t = t * t * (3 - 2 * t);
@@ -133,6 +146,7 @@
     if (i === at) return; var first = at < 0; at = i; down = false;
     steps.forEach(function (s, k) { s.classList.toggle("on", k === i); }); scrs.forEach(function (s, k) { s.classList.toggle("on", k === i); });
     rail[0].parentNode.classList.toggle("night", i > 5); rail.forEach(function (a, k) { a.classList.toggle("on", k === i); if (k === i) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
+    show();
     finish(); if (!calm) { var t = $("[data-type]", scrs[i]); if (t) t.textContent = ""; if (i !== 6) scrs[i].classList.add("busy"); later(function () { start(i); }, first ? 900 : 450); }
   }
   function frame() {
