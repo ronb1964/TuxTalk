@@ -21,7 +21,7 @@
 <p align="center">
   <a href="https://tuxtalk.app/"><b>Website</b></a> &nbsp;&bull;&nbsp;
   <a href="#installation">Install</a> &nbsp;&bull;&nbsp;
-  <a href="#new-in-029">New in 0.29</a> &nbsp;&bull;&nbsp;
+  <a href="#new-in-030">New in 0.30</a> &nbsp;&bull;&nbsp;
   <a href="#what-it-does">What it does</a> &nbsp;&bull;&nbsp;
   <a href="#all-the-features">All the features</a> &nbsp;&bull;&nbsp;
   <a href="#how-its-made">How it's made</a> &nbsp;&bull;&nbsp;
@@ -46,17 +46,17 @@ Claude, Anthropic's AI, writes the code. I test it and use it every day, and I h
 
 ---
 
-## New in 0.29
+## New in 0.30
 
-**In French, German and Spanish.** TuxTalk follows your desktop's language now. Every window and message, the Voice Commands list and all of Help come in French, German and Spanish, with English where something isn't translated yet. French voice commands are a first try: set Voice commands in to Français and say "virgule", "point d'interrogation" or "à la ligne" (Joffrey, [#75](https://github.com/ronb1964/TuxTalk/discussions/75); German read by hmsgde, [#68](https://github.com/ronb1964/TuxTalk/discussions/68)).
+**Four more languages, and real voice commands in them.** TuxTalk's windows, menus and Help come in Italian, Brazilian Portuguese, Bulgarian and Russian too, following your desktop's language. Voice commands in Spanish, French and those four now do nearly everything the English ones do, not just punctuation: "borra la última palabra", "ouvre Firefox", "закрой окно". Nobody who speaks them has checked them yet, so they're marked as first tries, and corrections are welcome in [Discussion #102](https://github.com/ronb1964/TuxTalk/discussions/102).
 
-**Show me.** The end of setup offers a short practice run with a box TuxTalk types into, and Help and Preferences have the same for hands-free and editing by voice. After an update, a What's new window shows once, with a button to try each new thing.
+**Another program on the microphone doesn't stop dictation.** On Arch, or with a "(hw:…)" microphone picked in Preferences, TuxTalk records through PipeWire now, which shares the microphone, and where it can't it tells you in two seconds (sxe, [#84](https://github.com/ronb1964/TuxTalk/issues/84)).
 
-**A clearer Preferences.** The tabs are named for what you're doing (Dictation, Sound, Text, Words, Labs, Stats, System), every setting has a short line saying what it does, and the search understands everyday words like "filler" or "music".
+**You can see the AI working.** While it works on a self-correction, a tone word or an edit by voice, the recording indicator stays up as three dots taking turns, so a pause doesn't look like nothing's happening (sxe, [#79](https://github.com/ronb1964/TuxTalk/discussions/79)).
 
-**Two or more languages, easy to find.** First run asks if you speak another language too, and the setting sits right under Detect automatically (Rumen Petrov, [#77](https://github.com/ronb1964/TuxTalk/discussions/77); sxe, [#71](https://github.com/ronb1964/TuxTalk/issues/71)).
+**A pop-up doesn't get your words.** If a password prompt or any other window opens while TuxTalk is typing, it stops within a few letters (a couple of words on GNOME, Cinnamon and COSMIC), and the whole dictation is waiting in Recent Dictations.
 
-Plus speech on the processor is faster (Parakeet takes about half as long on 8 cores), Whisper cuts off the end of a sentence far less often, a word put into a sentence gets its capital from the text around it (sxe and Thomas, [#71](https://github.com/ronb1964/TuxTalk/issues/71)), and an AppImage installed with appimg stays appimg's (ackalker, [#76](https://github.com/ronb1964/TuxTalk/issues/76)). The [changelog](CHANGELOG.md) has the rest.
+Plus a tighter Preferences where everything lines up (sxe, [#71](https://github.com/ronb1964/TuxTalk/issues/71)), web addresses with "slash" and "https" come out right with Parakeet (pdchris77, [#61](https://github.com/ronb1964/TuxTalk/issues/61)), German key names like Strg and Umschalt (hmsgde, [#68](https://github.com/ronb1964/TuxTalk/discussions/68)), no stray comma around a said dash or bracket (moklitz, [#98](https://github.com/ronb1964/TuxTalk/issues/98)), hotkeys that keep working when the clock gets set back (Padde86, [#99](https://github.com/ronb1964/TuxTalk/issues/99)), and Parakeet on NVIDIA's open-source driver (vfjr1968, [#100](https://github.com/ronb1964/TuxTalk/issues/100)). Updating the .deb, .rpm or AUR package from 0.29? Quit TuxTalk and open it again right after. The [changelog](CHANGELOG.md) has the rest.
 
 ---
 

@@ -3,7 +3,7 @@
 All notable changes to TuxTalk are documented here. It was called TalkType
 before 0.15.0, so older entries use that name.
 
-## [0.30.0] - 2026-12-23
+## [0.30.0] - 2027-01-01
 
 - Voice commands in Spanish now cover nearly everything the English ones do,
   not only punctuation: "borra la última palabra", "selecciona la última
