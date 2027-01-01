@@ -324,11 +324,12 @@ def _engine(kind, monkeypatch):
         engine._model = types.SimpleNamespace(recognize=lambda audio, sample_rate: heard)
     elif kind == "parakeet on the graphics chip":
         engine = ParakeetGpuModel.__new__(ParakeetGpuModel)
-        engine._lock, engine._cpu, engine._proc = threading.Lock(), None, running
-        engine._words = engine._sent_words = ()
-        engine._held = engine._sent_held = frozenset()
-        engine._write = lambda data, timeout: None
-        engine._read_reply = lambda timeout: {"text": heard}
+        engine._lock, engine.on_processor = threading.Lock(), False
+        engine.settled_on_processor, engine._on_move = False, None
+        engine._words, engine._held = (), frozenset()
+        engine._helper = types.SimpleNamespace(
+            alive=lambda: True, sent_words=(), sent_held=frozenset(),
+            write=lambda data, timeout: None, read_reply=lambda timeout: {"text": heard})
     elif kind == "whisper on vulkan":
         engine = whisper_vulkan.VulkanWhisperModel.__new__(
             whisper_vulkan.VulkanWhisperModel)

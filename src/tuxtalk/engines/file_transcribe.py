@@ -165,12 +165,22 @@ def _silence_since(last_end, frame, lost: float):
 class FileEngine:
     """The user's model, loaded for a file: .text(audio) -> what was said.
 
-    *describe* is what the window shows, like "Parakeet on the graphics card"."""
+    *describe* is what the window shows, like "Parakeet on the graphics card";
+    *on_processor* what it shows instead while a model that can move between
+    the two is on the processor (ParakeetGpuModel)."""
 
     def __init__(self, model, kind, describe, language=None, limit_to=(), words=(),
-                 languages=()):
-        self.model, self.kind, self.describe = model, kind, describe
+                 languages=(), on_processor=None):
+        self.model, self.kind = model, kind
+        self._describe, self._on_processor = describe, on_processor
         self._steer(language, limit_to, words, languages)
+
+    @property
+    def describe(self):
+        """What the window shows the model runs as, now."""
+        if self._on_processor and self.model.on_processor:
+            return self._on_processor
+        return self._describe
 
     def _steer(self, language, limit_to, words, languages):
         self.language, self.limit_to, self.words = language, tuple(limit_to), list(words)
@@ -259,7 +269,8 @@ def load_engine(cfg):
                 if parakeet:
                     from tuxtalk.engines.parakeet_gpu import ParakeetGpuModel
                     model = ParakeetGpuModel(index)
-                    return FileEngine(model, "parakeet", on_card, **common)
+                    return FileEngine(model, "parakeet", on_card, on_processor=on_processor,
+                                      **common)
                 model = whisper_vulkan.VulkanWhisperModel(name, index)
                 return FileEngine(model, "vulkan", on_card, **common)
         except Exception as e:

@@ -16,7 +16,7 @@ from tuxtalk.service import engine
 
 @pytest.mark.parametrize("cfg_model,cfg_device,running,expected", [
     ("parakeet-v3", "vulkan", ("parakeet-v3", "vulkan"), ("parakeet-v3", "GPU (Vulkan)")),
-    ("parakeet-v3", "vulkan", ("parakeet-v3", "cpu"), ("parakeet-v3", "CPU (Vulkan didn't start)")),
+    ("parakeet-v3", "vulkan", ("parakeet-v3", "cpu"), ("parakeet-v3", "CPU (Vulkan isn't in use)")),
     ("large-v3", "cuda", ("large-v3", "cpu"), ("large-v3", "CPU (CUDA didn't start)")),
     ("parakeet-v3", "cuda", None, ("parakeet-v3", "CPU (Parakeet can't use CUDA)")),
     ("parakeet-v3", "cuda", ("parakeet-v3", "cpu"), ("parakeet-v3", "CPU (Parakeet can't use CUDA)")),
@@ -82,7 +82,7 @@ def loads(monkeypatch):
     monkeypatch.setattr(whisper_vulkan, "find_device", lambda wanted: 0)
     monkeypatch.setattr(whisper_vulkan, "VulkanWhisperModel", lambda m, d: "whisper on vulkan")
     monkeypatch.setattr(parakeet_gpu, "ParakeetGpuModel",
-                        lambda d, on_fallback=None: "parakeet on vulkan")
+                        lambda d, **callbacks: types.SimpleNamespace(on_processor=False))
     monkeypatch.setattr(cuda_helper, "has_cuda_libraries", lambda: True)
     monkeypatch.setattr(config, "load_config", config.Settings)
 
@@ -306,7 +306,7 @@ def test_the_tray_is_told_what_was_loaded(monkeypatch):
 
 @pytest.mark.parametrize("cfg_model,cfg_device,running,expected", [
     ("parakeet-v3", "vulkan", ("parakeet-v3", "vulkan"), "Parakeet on the graphics card (Vulkan)"),
-    ("parakeet-v3", "vulkan", ("parakeet-v3", "cpu"), "Parakeet on the processor (Vulkan didn't start)"),
+    ("parakeet-v3", "vulkan", ("parakeet-v3", "cpu"), "Parakeet on the processor (Vulkan isn't in use)"),
     ("small", "cpu", None, "Whisper Small on the processor"),
     ("large-v3", "cuda", ("large-v3", "cuda"), "Whisper Large-v3 on the graphics card (CUDA)"),
 ])
@@ -319,7 +319,7 @@ def test_the_menus_say_what_runs_in_one_line(cfg_model, cfg_device, running, exp
 def test_the_gnome_menu_gets_the_trays_line(svc):
     svc.app.current_preset = lambda: "custom"
     svc.NotifyRunningEngine("parakeet-v3", "cpu")
-    assert svc.GetStatus()["engine"] == "Parakeet on the processor (Vulkan didn't start)"
+    assert svc.GetStatus()["engine"] == "Parakeet on the processor (Vulkan isn't in use)"
 
 
 def test_the_dictation_services_status_doesnt_load_the_tray():

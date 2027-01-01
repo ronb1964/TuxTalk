@@ -102,10 +102,13 @@ a ~ or something like ^[[19~ before the words:
   • <b>CUDA (NVIDIA)</b>: NVIDIA only, for the Whisper models, a ~{CUDA_SIZE_TEXT} download.
     Parakeet can't use it.
   • If the graphics card can't start, TuxTalk uses the processor instead, and the
-    menu's line says so, for example "Parakeet on the processor (Vulkan didn't start)".
-    When the card is only out of memory (a game or another AI model is using it), TuxTalk
-    tries it again the next time it loads the speech model: close what uses it, then
-    choose Restart Service. If nothing else uses the card, pick a smaller model.
+    menu's line says so, for example "Parakeet on the processor (Vulkan isn't in use)".
+  • <b>A game or another AI model is filling the graphics card:</b> Parakeet moves to
+    the processor, from the dictation the card failed on, and tries the card again by
+    itself, going back once it works. Whisper tries the card again the next time it loads the
+    speech model: close what uses it, then choose Restart Service. If nothing else uses
+    the card, pick a smaller model. On a card with 4 GB or less, the AI's smaller model
+    (Preferences → Text → Fine-tuning → AI model) leaves Parakeet more room.
   • <b>Power Saving</b> (on by default on laptops): after 5 minutes without dictating,
     TuxTalk lets the speech model rest. Your keys keep working; the first dictation
     after a break takes a few seconds longer. Preferences → Dictation → Start-up and power.
@@ -136,11 +139,9 @@ Vulkan, a <b>Graphics card</b> choice shows under Device: Automatic, or the card
 ### Dictation stopped working
 Choose <b>Restart Service</b> in the TuxTalk menu, or turn dictation off and on
 again there. The log is {log_path}.{kde_notice}
-  • <b>"Parakeet stopped working on the graphics card":</b> Restart Service starts it
-    again. On a card with 4 GB or less, the AI's smaller model (Preferences →
-    Text → Fine-tuning → AI model) leaves Parakeet more room. If it keeps
-    happening, please <a href="{REPORT_LINK}">report it</a>: the log says why the
-    graphics card refused.
+  • <b>"Parakeet stopped working on the graphics card":</b> it didn't run on the
+    processor either. Restart Service starts it again. If it keeps happening, please
+    <a href="{REPORT_LINK}">report it</a>: the log says why.
   • <b>"Transcription failed":</b> when the speech engine itself failed, TuxTalk keeps
     the recording (up to three), and the notice says so. Once the engine works again,
     after Restart Service or your next dictation, it hears it again while you're not

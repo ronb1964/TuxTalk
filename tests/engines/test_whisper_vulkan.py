@@ -686,9 +686,11 @@ def test_parakeet_never_uses_the_whisper_engine(monkeypatch):
 
 
 class FakeParakeetGpu:
-    def __init__(self, device_index, on_fallback=None):
+    on_processor = False
+
+    def __init__(self, device_index, on_move=None):
         self.device_index = device_index
-        self.on_fallback = on_fallback
+        self.on_move = on_move
 
     def recognize(self, audio):
         return "Hello there."
@@ -705,7 +707,7 @@ def test_service_runs_parakeet_on_the_graphics_chip(monkeypatch):
     monkeypatch.setattr(wv, "update_in_background", lambda: updates.append(1))
     model = engine.build(_settings(model=PARAKEET_MODEL))
     assert isinstance(model, FakeParakeetGpu) and model.device_index == 0
-    assert model.on_fallback is engine.processor_took_over      # the menus follow a move
+    assert model.on_move is engine.parakeet_moved      # the menus follow a move
     assert updates == [1]
 
 
@@ -731,7 +733,7 @@ def test_parakeet_falls_back_to_the_processor_when_the_helper_fails(monkeypatch)
     from tuxtalk.engines.parakeet_name import PARAKEET_MODEL
     told = []
 
-    def broken(device_index, on_fallback=None):
+    def broken(device_index, on_move=None):
         raise RuntimeError("driver said no")
 
     monkeypatch.setattr(wv, "is_installed", lambda m: True)
@@ -748,6 +750,7 @@ def test_parakeet_falls_back_to_the_processor_when_the_helper_fails(monkeypatch)
 def test_parakeet_on_the_graphics_chip_transcribes(monkeypatch):
     from tuxtalk.engines import parakeet_gpu
     gpu = parakeet_gpu.ParakeetGpuModel.__new__(parakeet_gpu.ParakeetGpuModel)
+    gpu.on_processor = False
     monkeypatch.setattr(parakeet_gpu.ParakeetGpuModel, "recognize", lambda self, a: "Hello there.")
     monkeypatch.setattr(engine, "model", gpu, raising=False)
     assert engine.transcribe(np.zeros(16000, dtype=np.float32), None) == "Hello there."

@@ -1,16 +1,16 @@
 """
-The helper process that runs Parakeet on the graphics chip.
+The helper process that runs Parakeet on the graphics chip or the processor.
 
 Started by engines/parakeet_gpu.py as
 
     python -m tuxtalk.parakeet_gpu_worker <engine dir> <model> <device> <threads>
 
-It loads whisper.cpp's libparakeet (part of the Vulkan engine since
-whisper.cpp 1.9.4's second build) through ctypes, keeps the model on the
-graphics chip, and transcribes whatever the dictation service sends it. It
-is a separate process because a
-failed check inside the engine (GGML_ASSERT) aborts the whole process: here
-that loses the helper, not the dictation service.
+<device> is a graphics chip's number, or PROCESSOR. It loads whisper.cpp's
+libparakeet (part of the Vulkan engine since whisper.cpp 1.9.4's second
+build) through ctypes, keeps the model on that device, and transcribes what
+the dictation service sends it. It is a separate process because a failed
+check inside the engine (GGML_ASSERT) aborts the whole process: here that
+loses the helper, not the dictation service.
 
 Protocol, over stdin and stdout:
   service -> helper: a 4-byte little-endian sample count, then that many
@@ -28,6 +28,7 @@ Once the model is loaded and warmed up the helper sends {"ready": true}, or
 {"error": ...} if it couldn't load.
 """
 import ctypes as C
+import glob
 import json
 import os
 import struct
@@ -40,6 +41,7 @@ SAMPLE_RATE = 16000
 WORDS_REQUEST = 0xFFFFFFFF        # in the count's place: a word list follows
 HOLD_REQUEST = 0xFFFFFFFE         # in the count's place: the alphabets to hold back
 WARM_UP_SECONDS = (1, 30, 90)     # silence, covering short, long and very long dictations
+PROCESSOR = "cpu"                 # in the device's place
 
 
 # --- The protocol ------------------------------------------------------------------
@@ -183,18 +185,50 @@ def _word_booster(lib, ctx, words):
     return WordBooster(vocab, words, len(vocab))
 
 
+def processor_backend(engine_dir):
+    """The build of ggml's processor backend in *engine_dir* that suits this
+    processor best, by the score each gives itself, as ggml picks it."""
+    scores = {}
+    for path in glob.glob(os.path.join(engine_dir, "libggml-cpu-*.so")):
+        score = C.CDLL(path).ggml_backend_score     # 0: this processor can't run it
+        score.restype = C.c_int
+        scores[path] = score()
+    best = max(scores, key=scores.get, default=None)
+    if best is None or scores[best] <= 0:
+        raise EngineFailed("the engine has no processor backend for this computer")
+    return best
+
+
+def load_backends(ggml, engine_dir, device):
+    """Load the engine's backends for *device*. They are plug-ins
+    (GGML_BACKEND_DL) that must be loaded before the model, or the engine
+    finds no devices and aborts."""
+    if device != PROCESSOR:
+        ggml.ggml_backend_load_all_from_path.argtypes = [C.c_char_p]
+        ggml.ggml_backend_load_all_from_path(engine_dir.encode())
+        return
+    # The processor's alone: the Vulkan one opens the graphics driver as it
+    # loads, and a full or broken card can take the helper down with it.
+    ggml.ggml_backend_load.restype = C.c_void_p
+    ggml.ggml_backend_load.argtypes = [C.c_char_p]
+    ggml.ggml_backend_load(processor_backend(engine_dir).encode())
+
+
 def load_engine(engine_dir, model, device, threads):
-    """Load *model* onto graphics chip *device*; returns an Engine."""
+    """Load *model* onto graphics chip *device*, or for the processor
+    (PROCESSOR); returns an Engine."""
+    if device == PROCESSOR:
+        # ggml's threads wait for each other through libgomp, which spins by
+        # default and so slows a dictation badly while a game has the same
+        # cores. libgomp reads this once, as it loads, and libggml-base
+        # brings it in: it has to be set before the first library is opened.
+        os.environ.setdefault("OMP_WAIT_POLICY", "passive")
     # ggml's libraries first, shared, so libparakeet and the backends find them.
     # Opening libggml.so again only returns a handle to the loaded copy.
     for name in ("libggml-base.so", "libggml.so"):
         C.CDLL(os.path.join(engine_dir, name), mode=C.RTLD_GLOBAL)
     ggml = C.CDLL(os.path.join(engine_dir, "libggml.so"), mode=C.RTLD_GLOBAL)
-    # The engine is built with its Vulkan and processor backends as plug-ins
-    # (GGML_BACKEND_DL). They must be loaded before the model, or the engine
-    # finds no devices and aborts. whisper-server does the same at start-up.
-    ggml.ggml_backend_load_all_from_path.argtypes = [C.c_char_p]
-    ggml.ggml_backend_load_all_from_path(engine_dir.encode())
+    load_backends(ggml, engine_dir, device)
 
     lib = C.CDLL(os.path.join(engine_dir, "libparakeet.so"))
     lib.parakeet_init_from_file_with_params.restype = C.c_void_p
@@ -206,7 +240,9 @@ def load_engine(engine_dir, model, device, threads):
     lib.parakeet_full_get_segment_text.restype = C.c_char_p
     lib.parakeet_full_get_segment_text.argtypes = [C.c_void_p, C.c_int]
 
-    ctx = lib.parakeet_init_from_file_with_params(model.encode(), _ContextParams(True, device))
+    on_card = device != PROCESSOR
+    ctx = lib.parakeet_init_from_file_with_params(
+        model.encode(), _ContextParams(on_card, device if on_card else 0))
     if not ctx:
         raise RuntimeError(f"the engine could not load {os.path.basename(model)}")
     params = lib.parakeet_full_default_params(0)        # PARAKEET_SAMPLING_GREEDY
@@ -279,7 +315,11 @@ def load_engine(engine_dir, model, device, threads):
 
 def main(argv):
     """Load the model, report ready, then answer requests until stdin closes."""
-    engine_dir, model, device, threads = argv[0], argv[1], int(argv[2]), int(argv[3])
+    engine_dir, model, threads = argv[0], argv[1], int(argv[3])
+    device = argv[2] if argv[2] == PROCESSOR else int(argv[2])
+    # On an abort ggml runs gdb or lldb for a backtrace where one is
+    # installed, which holds up the restart, and nobody reads it.
+    os.environ.setdefault("GGML_NO_BACKTRACE", "1")
     # Replies go out on a private copy of stdout. The real stdout is pointed
     # at stderr, so nothing the engine prints can get mixed into a reply.
     out = os.fdopen(os.dup(1), "wb", buffering=0)
@@ -292,8 +332,9 @@ def main(argv):
         # of work the first time it meets one: 8 s for the first 1 s clip and
         # 7 s for the first 22 s one on an RTX 4070 Super. The driver keeps
         # them on disk after that, so this costs about 0.3 s on later starts,
-        # and nobody's first long dictation stalls for seconds.
-        for seconds in WARM_UP_SECONDS:
+        # and nobody's first long dictation stalls for seconds. The processor
+        # has no shaders, and a dictation may be waiting for this start.
+        for seconds in WARM_UP_SECONDS if device != PROCESSOR else ():
             transcribe(bytes(SAMPLE_RATE * seconds * 4))
     except Exception as e:
         write_reply(out, {"error": str(e)})
