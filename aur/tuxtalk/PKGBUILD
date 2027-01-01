@@ -38,7 +38,7 @@ source=("tuxtalk-${pkgver}.tar.gz::https://github.com/ronb1964/TuxTalk/archive/r
         "silero_vad-5cd79456.onnx::https://github.com/snakers4/silero-vad/raw/5cd7945676eb32225748052e2e6a0580e4686a08/src/silero_vad/data/silero_vad_16k_op15.onnx")
 # The archive's is set once the release's tag exists (makepkg -g); the tag
 # doesn't exist when pkgver is bumped.
-sha256sums=('SKIP'
+sha256sums=('d52be69a1ba26895b9d1f7a9087c7fa156e8d1caf65d660a2c3780ff105f00a9'
             '7ed98ddbad84ccac4cd0aeb3099049280713df825c610a8ed34543318f1b2c49')
 
 prepare() {
